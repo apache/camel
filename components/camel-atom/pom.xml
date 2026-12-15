@@ -31,10 +31,6 @@
     <name>Camel :: Atom</name>
     <description>Camel Atom support</description>
 
-    <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.apache.camel</groupId>

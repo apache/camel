@@ -41,7 +41,7 @@ public interface Langchain4jEmbeddingstoreComponentBuilderFactory {
      * Since: 4.14
      * Maven coordinates: org.apache.camel:camel-langchain4j-embeddingstore
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jEmbeddingstoreComponentBuilder langchain4jEmbeddingstore() {
         return new Langchain4jEmbeddingstoreComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface Langchain4jEmbeddingstoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param action the value to set
-         * @return the dsl builder
+         * &#64;param action the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingstoreComponentBuilder action(org.apache.camel.component.langchain4j.embeddingstore.LangChain4jEmbeddingStoreAction action) {
             doSetProperty("action", action);
@@ -81,8 +81,8 @@ public interface Langchain4jEmbeddingstoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingstoreComponentBuilder configuration(org.apache.camel.component.langchain4j.embeddingstore.LangChain4jEmbeddingStoreConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -103,8 +103,8 @@ public interface Langchain4jEmbeddingstoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param embeddingModel the value to set
-         * @return the dsl builder
+         * &#64;param embeddingModel the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingstoreComponentBuilder embeddingModel(dev.langchain4j.model.embedding.EmbeddingModel embeddingModel) {
             doSetProperty("embeddingModel", embeddingModel);
@@ -121,8 +121,8 @@ public interface Langchain4jEmbeddingstoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param embeddingStore the value to set
-         * @return the dsl builder
+         * &#64;param embeddingStore the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingstoreComponentBuilder embeddingStore(dev.langchain4j.store.embedding.EmbeddingStore<dev.langchain4j.data.segment.TextSegment> embeddingStore) {
             doSetProperty("embeddingStore", embeddingStore);
@@ -139,8 +139,8 @@ public interface Langchain4jEmbeddingstoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param embeddingStoreFactory the value to set
-         * @return the dsl builder
+         * &#64;param embeddingStoreFactory the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingstoreComponentBuilder embeddingStoreFactory(org.apache.camel.component.langchain4j.embeddingstore.EmbeddingStoreFactory embeddingStoreFactory) {
             doSetProperty("embeddingStoreFactory", embeddingStoreFactory);
@@ -164,8 +164,8 @@ public interface Langchain4jEmbeddingstoreComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingstoreComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -183,8 +183,8 @@ public interface Langchain4jEmbeddingstoreComponentBuilderFactory {
          * Default: 5
          * Group: producer
          * 
-         * @param maxResults the value to set
-         * @return the dsl builder
+         * &#64;param maxResults the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingstoreComponentBuilder maxResults(java.lang.Integer maxResults) {
             doSetProperty("maxResults", maxResults);
@@ -202,8 +202,8 @@ public interface Langchain4jEmbeddingstoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param minScore the value to set
-         * @return the dsl builder
+         * &#64;param minScore the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingstoreComponentBuilder minScore(java.lang.Double minScore) {
             doSetProperty("minScore", minScore);
@@ -221,8 +221,8 @@ public interface Langchain4jEmbeddingstoreComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param returnTextContent the value to set
-         * @return the dsl builder
+         * &#64;param returnTextContent the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingstoreComponentBuilder returnTextContent(boolean returnTextContent) {
             doSetProperty("returnTextContent", returnTextContent);
@@ -243,8 +243,8 @@ public interface Langchain4jEmbeddingstoreComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingstoreComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

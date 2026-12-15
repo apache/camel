@@ -39,7 +39,7 @@ public interface AlibabaOssComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-alibaba-oss
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AlibabaOssComponentBuilder alibabaOss() {
         return new AlibabaOssComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface AlibabaOssComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaOssComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -95,8 +95,8 @@ public interface AlibabaOssComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaOssComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -117,8 +117,8 @@ public interface AlibabaOssComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaOssComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -135,8 +135,8 @@ public interface AlibabaOssComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaOssComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -155,8 +155,8 @@ public interface AlibabaOssComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaOssComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);

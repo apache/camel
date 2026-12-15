@@ -39,7 +39,7 @@ public interface AwsParameterStoreComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-aws-parameter-store
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AwsParameterStoreComponentBuilder awsParameterStore() {
         return new AwsParameterStoreComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder configuration(org.apache.camel.component.aws.parameterstore.ParameterStoreConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -85,8 +85,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -102,8 +102,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder operation(org.apache.camel.component.aws.parameterstore.ParameterStoreOperations operation) {
             doSetProperty("operation", operation);
@@ -121,8 +121,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -144,8 +144,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -162,8 +162,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -181,8 +181,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -198,8 +198,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -218,8 +218,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -240,8 +240,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -260,8 +260,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param ssmClient the value to set
-         * @return the dsl builder
+         * &#64;param ssmClient the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder ssmClient(software.amazon.awssdk.services.ssm.SsmClient ssmClient) {
             doSetProperty("ssmClient", ssmClient);
@@ -278,8 +278,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -298,8 +298,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -315,8 +315,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -331,8 +331,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -351,8 +351,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -372,8 +372,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -389,8 +389,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -406,8 +406,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -426,8 +426,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -447,8 +447,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -467,8 +467,8 @@ public interface AwsParameterStoreComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default AwsParameterStoreComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

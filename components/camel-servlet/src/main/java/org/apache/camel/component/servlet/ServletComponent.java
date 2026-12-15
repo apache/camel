@@ -222,6 +222,10 @@ public class ServletComponent extends HttpCommonComponent implements RestConsume
         return servletName;
     }
 
+    /**
+     * The default servletName of the endpoints: the name of the CamelHttpTransportServlet that receives the requests of
+     * the consumers, as its servlet name in the servlet container, such as the servlet-name in web.xml.
+     */
     public void setServletName(String servletName) {
         this.servletName = servletName;
     }
@@ -230,6 +234,11 @@ public class ServletComponent extends HttpCommonComponent implements RestConsume
         return httpRegistry;
     }
 
+    /**
+     * A custom org.apache.camel.http.common.HttpRegistry that connects the consumers to the CamelHttpTransportServlet
+     * instances. When not set, each consumer registers in the shared registry of its servletName, where the
+     * CamelHttpTransportServlet of that name registers itself.
+     */
     public void setHttpRegistry(HttpRegistry httpRegistry) {
         this.httpRegistry = httpRegistry;
     }
@@ -238,6 +247,14 @@ public class ServletComponent extends HttpCommonComponent implements RestConsume
         return attachmentMultipartBinding;
     }
 
+    /**
+     * Whether to bind the parts of a multipart/form-data request as attachments on the Camel message, keyed by the part
+     * (form field) name and with the part headers as attachment headers. The parts are read with
+     * HttpServletRequest.getParts(), which the Servlet API allows only for a servlet with a multipart configuration
+     * (@MultipartConfig, or multipart-config in web.xml), so configure one for the CamelHttpTransportServlet. Enabling
+     * it turns on disableStreamCache; an explicit disableStreamCache=false fails the endpoint creation. This is the
+     * default of the endpoints, also of the Rest DSL consumers.
+     */
     public void setAttachmentMultipartBinding(boolean attachmentMultipartBinding) {
         this.attachmentMultipartBinding = attachmentMultipartBinding;
     }
@@ -246,6 +263,13 @@ public class ServletComponent extends HttpCommonComponent implements RestConsume
         return fileNameExtWhitelist;
     }
 
+    /**
+     * The accepted extensions of uploaded file names, without the dot and separated by comma, such as txt,xml. A file
+     * part of a multipart request with another extension is not bound as an attachment (see
+     * attachmentMultipartBinding). The extension is all after the first dot of the submitted file name (tar.gz for
+     * report.tar.gz) and is compared ignoring case. When not set, or set to *, every file is accepted. This is the
+     * default of the endpoints, also of the Rest DSL consumers.
+     */
     public void setFileNameExtWhitelist(String fileNameExtWhitelist) {
         this.fileNameExtWhitelist = fileNameExtWhitelist;
     }

@@ -41,7 +41,7 @@ public interface PineconeComponentBuilderFactory {
      * Since: 4.6
      * Maven coordinates: org.apache.camel:camel-pinecone
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PineconeComponentBuilder pinecone() {
         return new PineconeComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface PineconeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param action the value to set
-         * @return the dsl builder
+         * &#64;param action the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder action(org.apache.camel.component.pinecone.PineconeVectorDbAction action) {
             doSetProperty("action", action);
@@ -79,8 +79,8 @@ public interface PineconeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param cloud the value to set
-         * @return the dsl builder
+         * &#64;param cloud the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder cloud(java.lang.String cloud) {
             doSetProperty("cloud", cloud);
@@ -98,8 +98,8 @@ public interface PineconeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param cloudRegion the value to set
-         * @return the dsl builder
+         * &#64;param cloudRegion the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder cloudRegion(java.lang.String cloudRegion) {
             doSetProperty("cloudRegion", cloudRegion);
@@ -119,8 +119,8 @@ public interface PineconeComponentBuilderFactory {
          * Default: 1536
          * Group: producer
          * 
-         * @param collectionDimension the value to set
-         * @return the dsl builder
+         * &#64;param collectionDimension the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder collectionDimension(java.lang.Integer collectionDimension) {
             doSetProperty("collectionDimension", collectionDimension);
@@ -138,8 +138,8 @@ public interface PineconeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param collectionSimilarityMetric the value to set
-         * @return the dsl builder
+         * &#64;param collectionSimilarityMetric the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder collectionSimilarityMetric(java.lang.String collectionSimilarityMetric) {
             doSetProperty("collectionSimilarityMetric", collectionSimilarityMetric);
@@ -156,8 +156,8 @@ public interface PineconeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder configuration(org.apache.camel.component.pinecone.PineconeVectorDbConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -176,8 +176,8 @@ public interface PineconeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -194,8 +194,8 @@ public interface PineconeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param indexName the value to set
-         * @return the dsl builder
+         * &#64;param indexName the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder indexName(java.lang.String indexName) {
             doSetProperty("indexName", indexName);
@@ -219,8 +219,8 @@ public interface PineconeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -237,8 +237,8 @@ public interface PineconeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -255,8 +255,8 @@ public interface PineconeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -277,8 +277,8 @@ public interface PineconeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -299,8 +299,8 @@ public interface PineconeComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param tls the value to set
-         * @return the dsl builder
+         * &#64;param tls the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder tls(boolean tls) {
             doSetProperty("tls", tls);
@@ -318,8 +318,8 @@ public interface PineconeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param token the value to set
-         * @return the dsl builder
+         * &#64;param token the value to set
+         * &#64;return the dsl builder
          */
         default PineconeComponentBuilder token(java.lang.String token) {
             doSetProperty("token", token);

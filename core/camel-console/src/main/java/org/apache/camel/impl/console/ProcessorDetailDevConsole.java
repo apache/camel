@@ -57,6 +57,9 @@ public class ProcessorDetailDevConsole extends AbstractDevConsole {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProcessorDetailDevConsole.class);
 
+    /**
+     * The ID of the route to return; * or unset returns all routes
+     */
     @Metadata(label = "query",
               description = "The ID of the route to return; * or unset returns all routes",
               javaType = "java.lang.String")

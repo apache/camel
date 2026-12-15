@@ -192,6 +192,9 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return protocol;
     }
 
+    /**
+     * The protocol of the CouchDB server URL: http, or https for TLS.
+     */
     public void setProtocol(String protocol) {
         this.protocol = protocol;
     }
@@ -200,6 +203,9 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return hostname;
     }
 
+    /**
+     * The host name or IP address of the CouchDB server.
+     */
     public void setHostname(String hostname) {
         this.hostname = hostname;
     }
@@ -208,6 +214,11 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return style;
     }
 
+    /**
+     * The style of the _changes feed: main_only lists only the winning revision of the document in the changes of each
+     * change, all_docs all its leaf revisions, conflicts and deleted conflicts included. Not used: the consumer does
+     * not send a style in its _changes request, so CouchDB always uses main_only.
+     */
     public void setStyle(String style) {
         this.style = style;
     }
@@ -216,6 +227,10 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return username;
     }
 
+    /**
+     * The user name for HTTP basic authentication with the CouchDB server, together with the password. Without it, the
+     * requests are sent without authentication.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -224,6 +239,9 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return database;
     }
 
+    /**
+     * The name of the CouchDB database to read the changes of, or to save, get and delete the documents in.
+     */
     public void setDatabase(String database) {
         this.database = database;
     }
@@ -232,6 +250,9 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return password;
     }
 
+    /**
+     * The password for HTTP basic authentication with the CouchDB server. Used only with the username.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -240,6 +261,9 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return port;
     }
 
+    /**
+     * The port of the CouchDB server.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -248,6 +272,11 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return heartbeat;
     }
 
+    /**
+     * The heartbeat of the _changes feed, in milliseconds: how often CouchDB sends a newline to keep the connection of
+     * a longpoll or continuous feed open. Not used: the consumer reads the normal feed, which returns at once, and does
+     * not send a heartbeat in its _changes request.
+     */
     public void setHeartbeat(long heartbeat) {
         this.heartbeat = heartbeat;
     }
@@ -256,6 +285,10 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return createDatabase;
     }
 
+    /**
+     * Whether to create the database when it does not exist, when the consumer or producer is created. The database is
+     * looked for in _all_dbs and created with a PUT request, which CouchDB allows only to a server admin user.
+     */
     public void setCreateDatabase(boolean createDatabase) {
         this.createDatabase = createDatabase;
     }
@@ -264,6 +297,10 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return deletes;
     }
 
+    /**
+     * Whether the consumer sends a message for each change that deletes a document (a change with deleted set to true).
+     * When false, these changes are skipped.
+     */
     public void setDeletes(boolean deletes) {
         this.deletes = deletes;
     }
@@ -272,6 +309,10 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return updates;
     }
 
+    /**
+     * Whether the consumer sends a message for each change that creates or updates a document. When false, these
+     * changes are skipped.
+     */
     public void setUpdates(boolean updates) {
         this.updates = updates;
     }
@@ -280,6 +321,11 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of changes that the consumer reads in one poll, sent as the limit of its _changes request.
+     * Changes skipped by the deletes or updates options count too. 0 or a negative number sends no limit, so one poll
+     * reads all the changes since the last one.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }

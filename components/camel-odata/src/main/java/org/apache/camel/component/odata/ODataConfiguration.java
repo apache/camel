@@ -90,6 +90,12 @@ public class ODataConfiguration {
         return operation;
     }
 
+    /**
+     * The OData operation to perform: READ_SET reads a collection of entities (GET), READ_ENTRY reads one entity (GET),
+     * CREATE creates an entity from the message body (POST), UPDATE changes the properties of an entity that are in the
+     * message body (PATCH) and DELETE deletes an entity (DELETE). READ_ENTRY, UPDATE and DELETE take the key of the
+     * entity from the CamelODataKey header. The CamelODataOperation header overrides this option.
+     */
     public void setOperation(ODataOperation operation) {
         this.operation = operation;
     }
@@ -98,6 +104,10 @@ public class ODataConfiguration {
         return filter;
     }
 
+    /**
+     * The $filter query option: an expression that selects the entities to return, such as Name eq 'Laptop'. The
+     * CamelODataFilter header overrides this option.
+     */
     public void setFilter(String filter) {
         this.filter = filter;
     }
@@ -106,6 +116,10 @@ public class ODataConfiguration {
         return select;
     }
 
+    /**
+     * The $select query option: a comma-separated list of the properties to return, such as ID,Name. The
+     * CamelODataSelect header overrides this option.
+     */
     public void setSelect(String select) {
         this.select = select;
     }
@@ -114,6 +128,10 @@ public class ODataConfiguration {
         return expand;
     }
 
+    /**
+     * The $expand query option: a comma-separated list of the navigation properties whose related entities to include
+     * in the response, such as Category. The CamelODataExpand header overrides this option.
+     */
     public void setExpand(String expand) {
         this.expand = expand;
     }
@@ -122,6 +140,10 @@ public class ODataConfiguration {
         return orderBy;
     }
 
+    /**
+     * The $orderby query option: a comma-separated list of the properties to sort by, each optionally followed by asc
+     * or desc, such as Name desc. The CamelODataOrderBy header overrides this option.
+     */
     public void setOrderBy(String orderBy) {
         this.orderBy = orderBy;
     }
@@ -130,6 +152,9 @@ public class ODataConfiguration {
         return top;
     }
 
+    /**
+     * The $top query option: the maximum number of entities to return. The CamelODataTop header overrides this option.
+     */
     public void setTop(Integer top) {
         this.top = top;
     }
@@ -138,6 +163,10 @@ public class ODataConfiguration {
         return skip;
     }
 
+    /**
+     * The $skip query option: the number of entities to skip before the first one returned. The CamelODataSkip header
+     * overrides this option.
+     */
     public void setSkip(Integer skip) {
         this.skip = skip;
     }
@@ -146,6 +175,11 @@ public class ODataConfiguration {
         return count;
     }
 
+    /**
+     * Whether to send the $count query option, which asks the service to return the total number of matching entities
+     * (true) or not (false). The component sets the returned count in the CamelODataCount header. When not set, $count
+     * is not sent. The CamelODataIncludeCount header overrides this option.
+     */
     public void setCount(Boolean count) {
         this.count = count;
     }
@@ -154,6 +188,9 @@ public class ODataConfiguration {
         return authMethod;
     }
 
+    /**
+     * Authentication method to use (e.g., Basic, Bearer)
+     */
     public void setAuthMethod(String authMethod) {
         this.authMethod = authMethod;
     }
@@ -162,6 +199,9 @@ public class ODataConfiguration {
         return authUsername;
     }
 
+    /**
+     * Username for Basic authentication
+     */
     public void setAuthUsername(String authUsername) {
         this.authUsername = authUsername;
     }
@@ -170,6 +210,9 @@ public class ODataConfiguration {
         return authPassword;
     }
 
+    /**
+     * Password for Basic authentication
+     */
     public void setAuthPassword(String authPassword) {
         this.authPassword = authPassword;
     }
@@ -178,6 +221,9 @@ public class ODataConfiguration {
         return authBearerToken;
     }
 
+    /**
+     * Bearer token for Bearer authentication
+     */
     public void setAuthBearerToken(String authBearerToken) {
         this.authBearerToken = authBearerToken;
     }
@@ -186,6 +232,10 @@ public class ODataConfiguration {
         return sslContextParameters;
     }
 
+    /**
+     * The SSL/TLS configuration (SSLContextParameters) of the connections to the OData service, passed to the Camel
+     * HTTP endpoint that sends the requests.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }

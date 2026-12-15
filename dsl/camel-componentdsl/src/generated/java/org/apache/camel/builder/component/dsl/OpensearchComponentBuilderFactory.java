@@ -41,7 +41,7 @@ public interface OpensearchComponentBuilderFactory {
      * Since: 4.0
      * Maven coordinates: org.apache.camel:camel-opensearch
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpensearchComponentBuilder opensearch() {
         return new OpensearchComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface OpensearchComponentBuilderFactory {
          * Default: 30000
          * Group: producer
          * 
-         * @param connectionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder connectionTimeout(int connectionTimeout) {
             doSetProperty("connectionTimeout", connectionTimeout);
@@ -81,8 +81,8 @@ public interface OpensearchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param hostAddresses the value to set
-         * @return the dsl builder
+         * &#64;param hostAddresses the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder hostAddresses(java.lang.String hostAddresses) {
             doSetProperty("hostAddresses", hostAddresses);
@@ -106,8 +106,8 @@ public interface OpensearchComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -124,8 +124,8 @@ public interface OpensearchComponentBuilderFactory {
          * Default: 30000
          * Group: producer
          * 
-         * @param maxRetryTimeout the value to set
-         * @return the dsl builder
+         * &#64;param maxRetryTimeout the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default OpensearchComponentBuilder maxRetryTimeout(int maxRetryTimeout) {
@@ -144,8 +144,8 @@ public interface OpensearchComponentBuilderFactory {
          * Default: 30000
          * Group: producer
          * 
-         * @param socketTimeout the value to set
-         * @return the dsl builder
+         * &#64;param socketTimeout the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder socketTimeout(int socketTimeout) {
             doSetProperty("socketTimeout", socketTimeout);
@@ -166,8 +166,8 @@ public interface OpensearchComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -187,8 +187,8 @@ public interface OpensearchComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param client the value to set
-         * @return the dsl builder
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder client(org.opensearch.client.RestClient client) {
             doSetProperty("client", client);
@@ -208,8 +208,8 @@ public interface OpensearchComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param enableSniffer the value to set
-         * @return the dsl builder
+         * &#64;param enableSniffer the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder enableSniffer(boolean enableSniffer) {
             doSetProperty("enableSniffer", enableSniffer);
@@ -229,8 +229,8 @@ public interface OpensearchComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param openSearchClient the value to set
-         * @return the dsl builder
+         * &#64;param openSearchClient the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder openSearchClient(org.opensearch.client.opensearch.OpenSearchClient openSearchClient) {
             doSetProperty("openSearchClient", openSearchClient);
@@ -249,8 +249,8 @@ public interface OpensearchComponentBuilderFactory {
          * Default: 60000
          * Group: advanced
          * 
-         * @param sniffAfterFailureDelay the value to set
-         * @return the dsl builder
+         * &#64;param sniffAfterFailureDelay the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder sniffAfterFailureDelay(int sniffAfterFailureDelay) {
             doSetProperty("sniffAfterFailureDelay", sniffAfterFailureDelay);
@@ -267,8 +267,8 @@ public interface OpensearchComponentBuilderFactory {
          * Default: 300000
          * Group: advanced
          * 
-         * @param snifferInterval the value to set
-         * @return the dsl builder
+         * &#64;param snifferInterval the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder snifferInterval(int snifferInterval) {
             doSetProperty("snifferInterval", snifferInterval);
@@ -287,8 +287,8 @@ public interface OpensearchComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);
@@ -307,8 +307,8 @@ public interface OpensearchComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param enableSSL the value to set
-         * @return the dsl builder
+         * &#64;param enableSSL the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder enableSSL(boolean enableSSL) {
             doSetProperty("enableSSL", enableSSL);
@@ -324,8 +324,8 @@ public interface OpensearchComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -343,8 +343,8 @@ public interface OpensearchComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -361,8 +361,8 @@ public interface OpensearchComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -378,8 +378,8 @@ public interface OpensearchComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param user the value to set
-         * @return the dsl builder
+         * &#64;param user the value to set
+         * &#64;return the dsl builder
          */
         default OpensearchComponentBuilder user(java.lang.String user) {
             doSetProperty("user", user);

@@ -191,6 +191,10 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         return dataSet;
     }
 
+    /**
+     * The name of the DataSet bean to look up in the registry. The DataSet creates the messages that the consumer
+     * sends, and the messages that the producer expects to receive.
+     */
     public void setDataSet(DataSet dataSet) {
         this.dataSet = dataSet;
     }
@@ -199,6 +203,11 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         return minRate;
     }
 
+    /**
+     * The minimum message rate, in messages per second, that keeps the assertions of the producer waiting: when not all
+     * the messages of the DataSet have arrived within resultWaitTime, assertIsSatisfied() keeps waiting in steps of 1
+     * second as long as at least this number of messages arrived in the last second. 0 turns it off.
+     */
     public void setMinRate(int minRate) {
         this.minRate = minRate;
     }
@@ -207,6 +216,10 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         return preloadSize;
     }
 
+    /**
+     * The number of messages that the consumer sends while it starts, so the start of the route waits until they are
+     * processed. The other messages of the DataSet are sent afterwards from a background thread, after initialDelay.
+     */
     public void setPreloadSize(long preloadSize) {
         this.preloadSize = preloadSize;
     }
@@ -215,6 +228,11 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         return consumeDelay;
     }
 
+    /**
+     * The time in milliseconds that the producer waits after it has received and checked each message, to simulate slow
+     * processing. The thread that sent the message waits as well, and the endpoint receives one message at a time. 0
+     * means no delay.
+     */
     public void setConsumeDelay(long consumeDelay) {
         this.consumeDelay = consumeDelay;
     }
@@ -223,6 +241,10 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         return produceDelay;
     }
 
+    /**
+     * The time in milliseconds that the consumer waits after each message it sent (after the route has processed it),
+     * to set the rate of the messages. This also applies to the preloaded messages. 0 sends the messages without delay.
+     */
     public void setProduceDelay(long produceDelay) {
         this.produceDelay = produceDelay;
     }
@@ -231,10 +253,20 @@ public class DataSetEndpoint extends MockEndpoint implements Service {
         return initialDelay;
     }
 
+    /**
+     * The time in milliseconds that the consumer waits after it started before it sends the messages of the DataSet.
+     * The preloaded messages (preloadSize) are sent before, without this delay.
+     */
     public void setInitialDelay(long initialDelay) {
         this.initialDelay = initialDelay;
     }
 
+    /**
+     * How the CamelDataSetIndex header (the index of the message in the DataSet, starting at 0) is used. The consumer
+     * sets the header on each message it sends, unless off. The producer, with strict, requires the header on each
+     * message and checks that it equals the number of messages received before; with lenient, it checks the header when
+     * present and sets it when missing; with off, it neither checks nor sets the header.
+     */
     public void setDataSetIndex(String dataSetIndex) {
         switch (dataSetIndex) {
             case "off":

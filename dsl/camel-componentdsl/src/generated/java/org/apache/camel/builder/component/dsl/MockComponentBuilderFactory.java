@@ -41,7 +41,7 @@ public interface MockComponentBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-mock
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MockComponentBuilder mock() {
         return new MockComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface MockComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MockComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -88,8 +88,8 @@ public interface MockComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param log the value to set
-         * @return the dsl builder
+         * &#64;param log the value to set
+         * &#64;return the dsl builder
          */
         default MockComponentBuilder log(boolean log) {
             doSetProperty("log", log);
@@ -110,8 +110,8 @@ public interface MockComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MockComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -129,8 +129,8 @@ public interface MockComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param exchangeFormatter the value to set
-         * @return the dsl builder
+         * &#64;param exchangeFormatter the value to set
+         * &#64;return the dsl builder
          */
         default MockComponentBuilder exchangeFormatter(org.apache.camel.spi.ExchangeFormatter exchangeFormatter) {
             doSetProperty("exchangeFormatter", exchangeFormatter);

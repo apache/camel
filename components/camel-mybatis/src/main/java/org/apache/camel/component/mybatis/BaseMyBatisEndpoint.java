@@ -72,10 +72,24 @@ public abstract class BaseMyBatisEndpoint extends DefaultPollingEndpoint {
         return executorType;
     }
 
+    /**
+     * The MyBatis executor type of the session that the producer opens for each message: SIMPLE prepares a new
+     * statement for each call, REUSE reuses the prepared statements, and BATCH batches the updates and sends them
+     * together when the session is committed. With BATCH, MyBatis returns a fixed placeholder value instead of the
+     * count of rows of an insert, update or delete. If not set, the defaultExecutorType of the MyBatis configuration is
+     * used.
+     */
     public void setExecutorType(ExecutorType executorType) {
         this.executorType = executorType;
     }
 
+    /**
+     * The MyBatis executor type of the session that the producer opens for each message: SIMPLE prepares a new
+     * statement for each call, REUSE reuses the prepared statements, and BATCH batches the updates and sends them
+     * together when the session is committed. With BATCH, MyBatis returns a fixed placeholder value instead of the
+     * count of rows of an insert, update or delete. If not set, the defaultExecutorType of the MyBatis configuration is
+     * used.
+     */
     public void setExecutorType(String executorType) {
         this.executorType = ExecutorType.valueOf(executorType.toUpperCase());
     }
@@ -84,6 +98,10 @@ public abstract class BaseMyBatisEndpoint extends DefaultPollingEndpoint {
         return inputHeader;
     }
 
+    /**
+     * The name of the header that holds the parameter of the statement, read instead of the message body. If not set,
+     * the producer reads the message body.
+     */
     public void setInputHeader(String inputHeader) {
         this.inputHeader = inputHeader;
     }
@@ -92,6 +110,11 @@ public abstract class BaseMyBatisEndpoint extends DefaultPollingEndpoint {
         return outputHeader;
     }
 
+    /**
+     * The name of the header to store the result in, instead of the message body, which then stays unchanged. The
+     * producer then does not set the CamelMyBatisResult header, and the consumer puts each polled row, or the List of
+     * rows, in this header and leaves the body empty.
+     */
     public void setOutputHeader(String outputHeader) {
         this.outputHeader = outputHeader;
     }

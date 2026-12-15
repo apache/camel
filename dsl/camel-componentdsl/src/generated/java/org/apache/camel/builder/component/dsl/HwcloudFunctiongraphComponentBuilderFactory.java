@@ -39,7 +39,7 @@ public interface HwcloudFunctiongraphComponentBuilderFactory {
      * Since: 3.11
      * Maven coordinates: org.apache.camel:camel-huaweicloud-functiongraph
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudFunctiongraphComponentBuilder hwcloudFunctiongraph() {
         return new HwcloudFunctiongraphComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface HwcloudFunctiongraphComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HwcloudFunctiongraphComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface HwcloudFunctiongraphComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HwcloudFunctiongraphComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

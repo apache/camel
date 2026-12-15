@@ -20,6 +20,9 @@ import org.apache.camel.spi.Metadata;
 
 public final class DrillConstants {
 
+    /**
+     * The SQL query to run on Drill. The producer takes the query only from this header, not from the message body.
+     */
     @Metadata(description = "The SQL query to run on Drill. The producer takes the query only from this header,"
                             + " not from the message body.",
               javaType = "String")

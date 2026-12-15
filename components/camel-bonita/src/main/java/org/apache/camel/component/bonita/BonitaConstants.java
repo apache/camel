@@ -23,6 +23,9 @@ import org.apache.camel.spi.Metadata;
  */
 public final class BonitaConstants {
 
+    /**
+     * The id of the case that the startCase operation started.
+     */
     @Metadata(label = "producer", description = "The id of the case that the startCase operation started.",
               javaType = "String")
     public static final String CASE_ID = "CamelBonitaCaseId";

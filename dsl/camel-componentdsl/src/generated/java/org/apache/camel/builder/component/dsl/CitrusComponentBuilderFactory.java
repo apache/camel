@@ -42,7 +42,7 @@ public interface CitrusComponentBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-test-citrus
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CitrusComponentBuilder citrus() {
         return new CitrusComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface CitrusComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default CitrusComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface CitrusComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param log the value to set
-         * @return the dsl builder
+         * &#64;param log the value to set
+         * &#64;return the dsl builder
          */
         default CitrusComponentBuilder log(boolean log) {
             doSetProperty("log", log);
@@ -111,8 +111,8 @@ public interface CitrusComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CitrusComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -130,8 +130,8 @@ public interface CitrusComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param exchangeFormatter the value to set
-         * @return the dsl builder
+         * &#64;param exchangeFormatter the value to set
+         * &#64;return the dsl builder
          */
         default CitrusComponentBuilder exchangeFormatter(org.apache.camel.spi.ExchangeFormatter exchangeFormatter) {
             doSetProperty("exchangeFormatter", exchangeFormatter);

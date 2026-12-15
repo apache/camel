@@ -152,6 +152,9 @@ public class WatsonxDataEndpoint extends DefaultEndpoint implements EndpointServ
         return label;
     }
 
+    /**
+     * A logical name of your choice for the endpoint. It is not sent to watsonx.data.
+     */
     public void setLabel(String label) {
         this.label = label;
     }

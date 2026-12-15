@@ -41,7 +41,7 @@ public interface ReactiveStreamsComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-reactive-streams
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ReactiveStreamsComponentBuilder reactiveStreams() {
         return new ReactiveStreamsComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface ReactiveStreamsComponentBuilderFactory {
          * Default: 10
          * Group: common
          * 
-         * @param threadPoolMaxSize the value to set
-         * @return the dsl builder
+         * &#64;param threadPoolMaxSize the value to set
+         * &#64;return the dsl builder
          */
         default ReactiveStreamsComponentBuilder threadPoolMaxSize(int threadPoolMaxSize) {
             doSetProperty("threadPoolMaxSize", threadPoolMaxSize);
@@ -88,8 +88,8 @@ public interface ReactiveStreamsComponentBuilderFactory {
          * Default: 10
          * Group: common
          * 
-         * @param threadPoolMinSize the value to set
-         * @return the dsl builder
+         * &#64;param threadPoolMinSize the value to set
+         * &#64;return the dsl builder
          */
         default ReactiveStreamsComponentBuilder threadPoolMinSize(int threadPoolMinSize) {
             doSetProperty("threadPoolMinSize", threadPoolMinSize);
@@ -110,8 +110,8 @@ public interface ReactiveStreamsComponentBuilderFactory {
          * Default: CamelReactiveStreamsWorker
          * Group: common
          * 
-         * @param threadPoolName the value to set
-         * @return the dsl builder
+         * &#64;param threadPoolName the value to set
+         * &#64;return the dsl builder
          */
         default ReactiveStreamsComponentBuilder threadPoolName(java.lang.String threadPoolName) {
             doSetProperty("threadPoolName", threadPoolName);
@@ -138,8 +138,8 @@ public interface ReactiveStreamsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default ReactiveStreamsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -163,8 +163,8 @@ public interface ReactiveStreamsComponentBuilderFactory {
          * Default: BUFFER
          * Group: producer
          * 
-         * @param backpressureStrategy the value to set
-         * @return the dsl builder
+         * &#64;param backpressureStrategy the value to set
+         * &#64;return the dsl builder
          */
         default ReactiveStreamsComponentBuilder backpressureStrategy(org.apache.camel.component.reactive.streams.ReactiveStreamsBackpressureStrategy backpressureStrategy) {
             doSetProperty("backpressureStrategy", backpressureStrategy);
@@ -188,8 +188,8 @@ public interface ReactiveStreamsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ReactiveStreamsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -210,8 +210,8 @@ public interface ReactiveStreamsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ReactiveStreamsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -229,8 +229,8 @@ public interface ReactiveStreamsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param reactiveStreamsEngineConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param reactiveStreamsEngineConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default ReactiveStreamsComponentBuilder reactiveStreamsEngineConfiguration(org.apache.camel.component.reactive.streams.engine.ReactiveStreamsEngineConfiguration reactiveStreamsEngineConfiguration) {
             doSetProperty("reactiveStreamsEngineConfiguration", reactiveStreamsEngineConfiguration);
@@ -251,8 +251,8 @@ public interface ReactiveStreamsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param serviceType the value to set
-         * @return the dsl builder
+         * &#64;param serviceType the value to set
+         * &#64;return the dsl builder
          */
         default ReactiveStreamsComponentBuilder serviceType(java.lang.String serviceType) {
             doSetProperty("serviceType", serviceType);

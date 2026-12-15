@@ -50,6 +50,10 @@ public class MicrosoftTeamsComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the
+     * options of the endpoint replace its values.
+     */
     public void setConfiguration(MicrosoftTeamsConfiguration configuration) {
         this.configuration = configuration;
     }

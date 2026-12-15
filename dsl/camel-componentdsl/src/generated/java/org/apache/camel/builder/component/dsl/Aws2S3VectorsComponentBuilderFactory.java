@@ -41,7 +41,7 @@ public interface Aws2S3VectorsComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-aws2-s3-vectors
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2S3VectorsComponentBuilder aws2S3Vectors() {
         return new Aws2S3VectorsComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder configuration(org.apache.camel.component.aws2.s3vectors.AWS2S3VectorsConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -78,8 +78,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: float32
          * Group: common
          * 
-         * @param dataType the value to set
-         * @return the dsl builder
+         * &#64;param dataType the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder dataType(java.lang.String dataType) {
             doSetProperty("dataType", dataType);
@@ -96,8 +96,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: cosine
          * Group: common
          * 
-         * @param distanceMetric the value to set
-         * @return the dsl builder
+         * &#64;param distanceMetric the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder distanceMetric(java.lang.String distanceMetric) {
             doSetProperty("distanceMetric", distanceMetric);
@@ -115,8 +115,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -133,8 +133,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -152,8 +152,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param similarityThreshold the value to set
-         * @return the dsl builder
+         * &#64;param similarityThreshold the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default Aws2S3VectorsComponentBuilder similarityThreshold(java.lang.Float similarityThreshold) {
@@ -173,8 +173,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: 10
          * Group: common
          * 
-         * @param topK the value to set
-         * @return the dsl builder
+         * &#64;param topK the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder topK(java.lang.Integer topK) {
             doSetProperty("topK", topK);
@@ -190,8 +190,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -211,8 +211,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: 1536
          * Group: common
          * 
-         * @param vectorDimensions the value to set
-         * @return the dsl builder
+         * &#64;param vectorDimensions the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder vectorDimensions(java.lang.Integer vectorDimensions) {
             doSetProperty("vectorDimensions", vectorDimensions);
@@ -231,8 +231,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param vectorIndexName the value to set
-         * @return the dsl builder
+         * &#64;param vectorIndexName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder vectorIndexName(java.lang.String vectorIndexName) {
             doSetProperty("vectorIndexName", vectorIndexName);
@@ -259,8 +259,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -277,8 +277,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param consumerMetadataFilter the value to set
-         * @return the dsl builder
+         * &#64;param consumerMetadataFilter the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder consumerMetadataFilter(java.lang.String consumerMetadataFilter) {
             doSetProperty("consumerMetadataFilter", consumerMetadataFilter);
@@ -296,8 +296,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param consumerQueryVector the value to set
-         * @return the dsl builder
+         * &#64;param consumerQueryVector the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder consumerQueryVector(java.lang.String consumerQueryVector) {
             doSetProperty("consumerQueryVector", consumerQueryVector);
@@ -314,8 +314,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: 500
          * Group: consumer
          * 
-         * @param delay the value to set
-         * @return the dsl builder
+         * &#64;param delay the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder delay(long delay) {
             doSetProperty("delay", delay);
@@ -335,8 +335,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param deleteAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param deleteAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder deleteAfterRead(boolean deleteAfterRead) {
             doSetProperty("deleteAfterRead", deleteAfterRead);
@@ -355,8 +355,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: 10
          * Group: consumer
          * 
-         * @param maxMessagesPerPoll the value to set
-         * @return the dsl builder
+         * &#64;param maxMessagesPerPoll the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder maxMessagesPerPoll(int maxMessagesPerPoll) {
             doSetProperty("maxMessagesPerPoll", maxMessagesPerPoll);
@@ -380,8 +380,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -398,8 +398,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder operation(org.apache.camel.component.aws2.s3vectors.AWS2S3VectorsOperations operation) {
             doSetProperty("operation", operation);
@@ -420,8 +420,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -441,8 +441,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param s3VectorsClient the value to set
-         * @return the dsl builder
+         * &#64;param s3VectorsClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder s3VectorsClient(software.amazon.awssdk.services.s3vectors.S3VectorsClient s3VectorsClient) {
             doSetProperty("s3VectorsClient", s3VectorsClient);
@@ -459,8 +459,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -479,8 +479,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -495,8 +495,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -511,8 +511,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -530,8 +530,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -548,8 +548,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -566,8 +566,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -584,8 +584,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -602,8 +602,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -621,8 +621,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -642,8 +642,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -662,8 +662,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -682,8 +682,8 @@ public interface Aws2S3VectorsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3VectorsComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

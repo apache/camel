@@ -39,7 +39,7 @@ public interface Aws2KinesisComponentBuilderFactory {
      * Since: 3.2
      * Maven coordinates: org.apache.camel:camel-aws2-kinesis
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2KinesisComponentBuilder aws2Kinesis() {
         return new Aws2KinesisComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param cborEnabled the value to set
-         * @return the dsl builder
+         * &#64;param cborEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder cborEnabled(boolean cborEnabled) {
             doSetProperty("cborEnabled", cborEnabled);
@@ -83,8 +83,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder configuration(org.apache.camel.component.aws2.kinesis.Kinesis2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -102,8 +102,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -121,8 +121,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -139,8 +139,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -167,8 +167,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -193,8 +193,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: TRIM_HORIZON
          * Group: consumer
          * 
-         * @param iteratorType the value to set
-         * @return the dsl builder
+         * &#64;param iteratorType the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder iteratorType(software.amazon.awssdk.services.kinesis.model.ShardIteratorType iteratorType) {
             doSetProperty("iteratorType", iteratorType);
@@ -215,8 +215,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: 10
          * Group: consumer
          * 
-         * @param maxConcurrentShards the value to set
-         * @return the dsl builder
+         * &#64;param maxConcurrentShards the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder maxConcurrentShards(int maxConcurrentShards) {
             doSetProperty("maxConcurrentShards", maxConcurrentShards);
@@ -234,8 +234,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: 1000
          * Group: consumer
          * 
-         * @param maxResultsPerRequest the value to set
-         * @return the dsl builder
+         * &#64;param maxResultsPerRequest the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder maxResultsPerRequest(int maxResultsPerRequest) {
             doSetProperty("maxResultsPerRequest", maxResultsPerRequest);
@@ -256,8 +256,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param messageTimestamp the value to set
-         * @return the dsl builder
+         * &#64;param messageTimestamp the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder messageTimestamp(java.lang.String messageTimestamp) {
             doSetProperty("messageTimestamp", messageTimestamp);
@@ -277,8 +277,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param sequenceNumber the value to set
-         * @return the dsl builder
+         * &#64;param sequenceNumber the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder sequenceNumber(java.lang.String sequenceNumber) {
             doSetProperty("sequenceNumber", sequenceNumber);
@@ -307,8 +307,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: ignore
          * Group: consumer
          * 
-         * @param shardClosed the value to set
-         * @return the dsl builder
+         * &#64;param shardClosed the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder shardClosed(org.apache.camel.component.aws2.kinesis.Kinesis2ShardClosedStrategyEnum shardClosed) {
             doSetProperty("shardClosed", shardClosed);
@@ -326,8 +326,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param shardId the value to set
-         * @return the dsl builder
+         * &#64;param shardId the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder shardId(java.lang.String shardId) {
             doSetProperty("shardId", shardId);
@@ -350,8 +350,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param kclStopCheckpointOnFailure the value to set
-         * @return the dsl builder
+         * &#64;param kclStopCheckpointOnFailure the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder kclStopCheckpointOnFailure(boolean kclStopCheckpointOnFailure) {
             doSetProperty("kclStopCheckpointOnFailure", kclStopCheckpointOnFailure);
@@ -372,8 +372,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: 10000
          * Group: consumer (advanced)
          * 
-         * @param shardMonitorInterval the value to set
-         * @return the dsl builder
+         * &#64;param shardMonitorInterval the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder shardMonitorInterval(long shardMonitorInterval) {
             doSetProperty("shardMonitorInterval", shardMonitorInterval);
@@ -397,8 +397,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -419,8 +419,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param amazonKinesisAsyncClient the value to set
-         * @return the dsl builder
+         * &#64;param amazonKinesisAsyncClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder amazonKinesisAsyncClient(software.amazon.awssdk.services.kinesis.KinesisAsyncClient amazonKinesisAsyncClient) {
             doSetProperty("amazonKinesisAsyncClient", amazonKinesisAsyncClient);
@@ -439,8 +439,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param amazonKinesisClient the value to set
-         * @return the dsl builder
+         * &#64;param amazonKinesisClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder amazonKinesisClient(software.amazon.awssdk.services.kinesis.KinesisClient amazonKinesisClient) {
             doSetProperty("amazonKinesisClient", amazonKinesisClient);
@@ -457,8 +457,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param applicationName the value to set
-         * @return the dsl builder
+         * &#64;param applicationName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder applicationName(java.lang.String applicationName) {
             doSetProperty("applicationName", applicationName);
@@ -480,8 +480,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param asyncClient the value to set
-         * @return the dsl builder
+         * &#64;param asyncClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder asyncClient(boolean asyncClient) {
             doSetProperty("asyncClient", asyncClient);
@@ -502,8 +502,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -521,8 +521,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param cloudWatchAsyncClient the value to set
-         * @return the dsl builder
+         * &#64;param cloudWatchAsyncClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder cloudWatchAsyncClient(software.amazon.awssdk.services.cloudwatch.CloudWatchAsyncClient cloudWatchAsyncClient) {
             doSetProperty("cloudWatchAsyncClient", cloudWatchAsyncClient);
@@ -540,8 +540,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param dynamoDbAsyncClient the value to set
-         * @return the dsl builder
+         * &#64;param dynamoDbAsyncClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder dynamoDbAsyncClient(software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient dynamoDbAsyncClient) {
             doSetProperty("dynamoDbAsyncClient", dynamoDbAsyncClient);
@@ -558,8 +558,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param kclDisableCloudwatchMetricsExport the value to set
-         * @return the dsl builder
+         * &#64;param kclDisableCloudwatchMetricsExport the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder kclDisableCloudwatchMetricsExport(boolean kclDisableCloudwatchMetricsExport) {
             doSetProperty("kclDisableCloudwatchMetricsExport", kclDisableCloudwatchMetricsExport);
@@ -580,8 +580,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param useKclConsumers the value to set
-         * @return the dsl builder
+         * &#64;param useKclConsumers the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder useKclConsumers(boolean useKclConsumers) {
             doSetProperty("useKclConsumers", useKclConsumers);
@@ -598,8 +598,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -618,8 +618,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -636,8 +636,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -652,8 +652,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -672,8 +672,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -693,8 +693,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -713,8 +713,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -734,8 +734,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -755,8 +755,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -774,8 +774,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -795,8 +795,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -816,8 +816,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -837,8 +837,8 @@ public interface Aws2KinesisComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

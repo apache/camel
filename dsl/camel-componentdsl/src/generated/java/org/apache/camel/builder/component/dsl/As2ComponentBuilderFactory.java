@@ -39,7 +39,7 @@ public interface As2ComponentBuilderFactory {
      * Since: 2.22
      * Maven coordinates: org.apache.camel:camel-as2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static As2ComponentBuilder as2() {
         return new As2ComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface As2ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default As2ComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -95,8 +95,8 @@ public interface As2ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default As2ComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -117,8 +117,8 @@ public interface As2ComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default As2ComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -133,8 +133,8 @@ public interface As2ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default As2ComponentBuilder configuration(org.apache.camel.component.as2.AS2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -149,8 +149,8 @@ public interface As2ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default As2ComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -166,8 +166,8 @@ public interface As2ComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default As2ComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

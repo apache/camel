@@ -39,7 +39,7 @@ public interface GraphqlComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-graphql
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GraphqlComponentBuilder graphql() {
         return new GraphqlComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface GraphqlComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GraphqlComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -88,8 +88,8 @@ public interface GraphqlComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param throwExceptionOnFailure the value to set
-         * @return the dsl builder
+         * &#64;param throwExceptionOnFailure the value to set
+         * &#64;return the dsl builder
          */
         default GraphqlComponentBuilder throwExceptionOnFailure(boolean throwExceptionOnFailure) {
             doSetProperty("throwExceptionOnFailure", throwExceptionOnFailure);
@@ -110,8 +110,8 @@ public interface GraphqlComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GraphqlComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -130,8 +130,8 @@ public interface GraphqlComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpClient the value to set
-         * @return the dsl builder
+         * &#64;param httpClient the value to set
+         * &#64;return the dsl builder
          */
         default GraphqlComponentBuilder httpClient(org.apache.hc.client5.http.classic.HttpClient httpClient) {
             doSetProperty("httpClient", httpClient);
@@ -148,8 +148,8 @@ public interface GraphqlComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default GraphqlComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);

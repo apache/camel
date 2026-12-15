@@ -39,7 +39,7 @@ public interface AwsCloudtrailComponentBuilderFactory {
      * Since: 3.19
      * Maven coordinates: org.apache.camel:camel-aws-cloudtrail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AwsCloudtrailComponentBuilder awsCloudtrail() {
         return new AwsCloudtrailComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -88,8 +88,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder configuration(org.apache.camel.component.aws.cloudtrail.CloudtrailConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -107,8 +107,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param eventSource the value to set
-         * @return the dsl builder
+         * &#64;param eventSource the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder eventSource(java.lang.String eventSource) {
             doSetProperty("eventSource", eventSource);
@@ -128,8 +128,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: 60000
          * Group: consumer
          * 
-         * @param lookBackInterval the value to set
-         * @return the dsl builder
+         * &#64;param lookBackInterval the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder lookBackInterval(long lookBackInterval) {
             doSetProperty("lookBackInterval", lookBackInterval);
@@ -149,8 +149,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: 600000
          * Group: consumer
          * 
-         * @param lookBackWindow the value to set
-         * @return the dsl builder
+         * &#64;param lookBackWindow the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder lookBackWindow(long lookBackWindow) {
             doSetProperty("lookBackWindow", lookBackWindow);
@@ -168,8 +168,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: 50
          * Group: consumer
          * 
-         * @param maxResults the value to set
-         * @return the dsl builder
+         * &#64;param maxResults the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder maxResults(int maxResults) {
             doSetProperty("maxResults", maxResults);
@@ -187,8 +187,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -205,8 +205,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -222,8 +222,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -244,8 +244,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -265,8 +265,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param cloudTrailClient the value to set
-         * @return the dsl builder
+         * &#64;param cloudTrailClient the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder cloudTrailClient(software.amazon.awssdk.services.cloudtrail.CloudTrailClient cloudTrailClient) {
             doSetProperty("cloudTrailClient", cloudTrailClient);
@@ -283,8 +283,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -303,8 +303,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -320,8 +320,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -337,8 +337,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -357,8 +357,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -376,8 +376,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -394,8 +394,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -413,8 +413,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -431,8 +431,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -451,8 +451,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -472,8 +472,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -492,8 +492,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -512,8 +512,8 @@ public interface AwsCloudtrailComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default AwsCloudtrailComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

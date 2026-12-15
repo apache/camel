@@ -33,7 +33,6 @@
     <description>LangChain4j Embedding Store support</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <skipITs.ppc64le>true</skipITs.ppc64le>
         <skipITs.s390x>true</skipITs.s390x>
         <skipTests.ppc64le>true</skipTests.ppc64le>

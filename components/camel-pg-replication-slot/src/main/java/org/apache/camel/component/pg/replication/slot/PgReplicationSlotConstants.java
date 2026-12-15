@@ -23,6 +23,10 @@ import org.apache.camel.spi.Metadata;
  */
 public final class PgReplicationSlotConstants {
 
+    /**
+     * The log sequence number (LSN) of the message, in the text form of PostgreSQL such as 0/16B3748. Several messages
+     * can have the same LSN, for example the BEGIN and the first change of a transaction.
+     */
     @Metadata(label = "consumer",
               description = "The log sequence number (LSN) of the message, in the text form of PostgreSQL such as 0/16B3748."
                             + " Several messages can have the same LSN, for example the BEGIN and the first change of a"

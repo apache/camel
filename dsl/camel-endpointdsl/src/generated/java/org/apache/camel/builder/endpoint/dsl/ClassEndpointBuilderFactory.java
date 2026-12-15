@@ -47,10 +47,10 @@ public interface ClassEndpointBuilderFactory {
         /**
          * The name of the method to invoke on the bean. When not set, Camel
          * chooses the method with the bean binding rules, for example the
-         * method annotated with Handler or the method whose parameter matches
-         * the message body. Parameters can follow in parentheses, as types to
-         * choose among overloaded methods, such as foo(String), or as values to
-         * bind, such as foo(${body}, true).
+         * method annotated with &#64;Handler or the method whose parameter
+         * matches the message body. Parameters can follow in parentheses, as
+         * types to choose among overloaded methods, such as foo(String), or as
+         * values to bind, such as foo(${body}, true).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

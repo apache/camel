@@ -31,10 +31,6 @@
     <name>Camel :: Chunk</name>
     <description>Camel Chunk support</description>
 
-    <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
-    </properties>
-
     <dependencies>
 
         <dependency>

@@ -41,7 +41,7 @@ public interface StateStoreComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-state-store
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StateStoreComponentBuilder stateStore() {
         return new StateStoreComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface StateStoreComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default StateStoreComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface StateStoreComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param namespaced the value to set
-         * @return the dsl builder
+         * &#64;param namespaced the value to set
+         * &#64;return the dsl builder
          */
         default StateStoreComponentBuilder namespaced(boolean namespaced) {
             doSetProperty("namespaced", namespaced);
@@ -111,8 +111,8 @@ public interface StateStoreComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default StateStoreComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -131,8 +131,8 @@ public interface StateStoreComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param backendFactory the value to set
-         * @return the dsl builder
+         * &#64;param backendFactory the value to set
+         * &#64;return the dsl builder
          */
         default StateStoreComponentBuilder backendFactory(org.apache.camel.component.statestore.StateStoreBackendFactory backendFactory) {
             doSetProperty("backendFactory", backendFactory);

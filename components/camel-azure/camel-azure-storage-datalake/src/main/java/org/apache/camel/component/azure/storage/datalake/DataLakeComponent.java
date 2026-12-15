@@ -92,6 +92,10 @@ public class DataLakeComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that each endpoint of this component starts from, before the options of the endpoint are
+     * applied.
+     */
     public void setConfiguration(DataLakeConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -75,35 +75,60 @@ public class SendDevConsole extends AbstractDevConsole {
               description = "Timeout of the send, or of the poll in poll mode, in millis")
     private int pollTimeout = 20000;
 
+    /**
+     * Maximum number of characters of the body of the returned message (0 means no limit, a negative value leaves the
+     * body out)
+     */
     @Metadata(label = "query",
               description = "Maximum number of characters of the body of the returned message (0 means no limit, a negative value leaves the body out)",
               javaType = "java.lang.Integer", defaultValue = "32768")
     public static final String BODY_MAX_CHARS = "bodyMaxChars";
 
+    /**
+     * The message body to send (empty when not given). With the file: prefix the content of that file is sent. Any
+     * other option of the call is sent as a message header
+     */
     @Metadata(label = "query",
               description = "The message body to send (empty when not given). With the file: prefix the content of that file is sent. Any other option of the call is sent as a message header",
               javaType = "java.lang.String")
     public static final String BODY = "body";
 
+    /**
+     * Encoding of the body option. Use base64 to send binary content, which is decoded and sent as byte[].
+     */
     @Metadata(label = "query",
               description = "Encoding of the body option. Use base64 to send binary content, which is decoded and sent as byte[].",
               javaType = "java.lang.String", enums = "base64")
     public static final String BODY_ENCODING = "bodyEncoding";
 
+    /**
+     * Whether to poll one message from the endpoint instead of sending, waiting up to pollTimeout
+     */
     @Metadata(label = "query",
               description = "Whether to poll one message from the endpoint instead of sending, waiting up to pollTimeout",
               javaType = "java.lang.Boolean")
     public static final String POLL = "poll";
 
+    /**
+     * Timeout of the send, or of the poll in poll mode, in millis
+     */
     @Metadata(label = "query", description = "Timeout of the send, or of the poll in poll mode, in millis",
               javaType = "java.lang.Integer", defaultValue = "20000")
     public static final String POLL_TIMEOUT = "pollTimeout";
 
+    /**
+     * The exchange pattern of the send: InOnly (default) or InOut. With InOut the reply message is returned
+     */
     @Metadata(label = "query",
               description = "The exchange pattern of the send: InOnly (default) or InOut. With InOut the reply message is returned",
               javaType = "java.lang.String", enums = "InOnly,InOut")
     public static final String EXCHANGE_PATTERN = "exchangePattern";
 
+    /**
+     * Where to send: an endpoint URI, or a pattern matched against the endpoints the routes consume from and then
+     * against the route ids (a text without a colon matches as a prefix). The endpoint of the first route when not
+     * given
+     */
     @Metadata(label = "query",
               description = "Where to send: an endpoint URI, or a pattern matched against the endpoints the routes consume from and then against the route ids (a text without a colon matches as a prefix). The endpoint of the first route when not given",
               javaType = "java.lang.String")

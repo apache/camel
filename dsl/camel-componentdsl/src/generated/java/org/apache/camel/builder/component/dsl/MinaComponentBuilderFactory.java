@@ -41,7 +41,7 @@ public interface MinaComponentBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-mina
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MinaComponentBuilder mina() {
         return new MinaComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface MinaComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param disconnect the value to set
-         * @return the dsl builder
+         * &#64;param disconnect the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder disconnect(boolean disconnect) {
             doSetProperty("disconnect", disconnect);
@@ -82,8 +82,8 @@ public interface MinaComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param minaLogger the value to set
-         * @return the dsl builder
+         * &#64;param minaLogger the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder minaLogger(boolean minaLogger) {
             doSetProperty("minaLogger", minaLogger);
@@ -102,8 +102,8 @@ public interface MinaComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param sync the value to set
-         * @return the dsl builder
+         * &#64;param sync the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder sync(boolean sync) {
             doSetProperty("sync", sync);
@@ -121,8 +121,8 @@ public interface MinaComponentBuilderFactory {
          * Default: 30000
          * Group: common
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder timeout(long timeout) {
             doSetProperty("timeout", timeout);
@@ -140,8 +140,8 @@ public interface MinaComponentBuilderFactory {
          * Default: 10000
          * Group: common
          * 
-         * @param writeTimeout the value to set
-         * @return the dsl builder
+         * &#64;param writeTimeout the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder writeTimeout(long writeTimeout) {
             doSetProperty("writeTimeout", writeTimeout);
@@ -168,8 +168,8 @@ public interface MinaComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -187,8 +187,8 @@ public interface MinaComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param clientMode the value to set
-         * @return the dsl builder
+         * &#64;param clientMode the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder clientMode(boolean clientMode) {
             doSetProperty("clientMode", clientMode);
@@ -206,8 +206,8 @@ public interface MinaComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param muteException the value to set
-         * @return the dsl builder
+         * &#64;param muteException the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder muteException(boolean muteException) {
             doSetProperty("muteException", muteException);
@@ -231,8 +231,8 @@ public interface MinaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -250,8 +250,8 @@ public interface MinaComponentBuilderFactory {
          * Default: true
          * Group: producer (advanced)
          * 
-         * @param cachedAddress the value to set
-         * @return the dsl builder
+         * &#64;param cachedAddress the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder cachedAddress(boolean cachedAddress) {
             doSetProperty("cachedAddress", cachedAddress);
@@ -269,8 +269,8 @@ public interface MinaComponentBuilderFactory {
          * Default: true
          * Group: producer (advanced)
          * 
-         * @param lazySessionCreation the value to set
-         * @return the dsl builder
+         * &#64;param lazySessionCreation the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder lazySessionCreation(boolean lazySessionCreation) {
             doSetProperty("lazySessionCreation", lazySessionCreation);
@@ -291,8 +291,8 @@ public interface MinaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -308,8 +308,8 @@ public interface MinaComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder configuration(org.apache.camel.component.mina.MinaConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -328,8 +328,8 @@ public interface MinaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param disconnectOnNoReply the value to set
-         * @return the dsl builder
+         * &#64;param disconnectOnNoReply the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder disconnectOnNoReply(boolean disconnectOnNoReply) {
             doSetProperty("disconnectOnNoReply", disconnectOnNoReply);
@@ -346,8 +346,8 @@ public interface MinaComponentBuilderFactory {
          * Default: 16
          * Group: advanced
          * 
-         * @param maximumPoolSize the value to set
-         * @return the dsl builder
+         * &#64;param maximumPoolSize the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder maximumPoolSize(int maximumPoolSize) {
             doSetProperty("maximumPoolSize", maximumPoolSize);
@@ -366,8 +366,8 @@ public interface MinaComponentBuilderFactory {
          * Default: WARN
          * Group: advanced
          * 
-         * @param noReplyLogLevel the value to set
-         * @return the dsl builder
+         * &#64;param noReplyLogLevel the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder noReplyLogLevel(org.apache.camel.LoggingLevel noReplyLogLevel) {
             doSetProperty("noReplyLogLevel", noReplyLogLevel);
@@ -386,8 +386,8 @@ public interface MinaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param orderedThreadPoolExecutor the value to set
-         * @return the dsl builder
+         * &#64;param orderedThreadPoolExecutor the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder orderedThreadPoolExecutor(boolean orderedThreadPoolExecutor) {
             doSetProperty("orderedThreadPoolExecutor", orderedThreadPoolExecutor);
@@ -408,8 +408,8 @@ public interface MinaComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param transferExchange the value to set
-         * @return the dsl builder
+         * &#64;param transferExchange the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default MinaComponentBuilder transferExchange(boolean transferExchange) {
@@ -430,8 +430,8 @@ public interface MinaComponentBuilderFactory {
          * Default: true
          * Group: codec
          * 
-         * @param allowDefaultCodec the value to set
-         * @return the dsl builder
+         * &#64;param allowDefaultCodec the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder allowDefaultCodec(boolean allowDefaultCodec) {
             doSetProperty("allowDefaultCodec", allowDefaultCodec);
@@ -447,8 +447,8 @@ public interface MinaComponentBuilderFactory {
          * 
          * Group: codec
          * 
-         * @param codec the value to set
-         * @return the dsl builder
+         * &#64;param codec the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder codec(org.apache.mina.filter.codec.ProtocolCodecFactory codec) {
             doSetProperty("codec", codec);
@@ -465,8 +465,8 @@ public interface MinaComponentBuilderFactory {
          * Default: 1024
          * Group: codec
          * 
-         * @param decoderMaxLineLength the value to set
-         * @return the dsl builder
+         * &#64;param decoderMaxLineLength the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder decoderMaxLineLength(int decoderMaxLineLength) {
             doSetProperty("decoderMaxLineLength", decoderMaxLineLength);
@@ -484,8 +484,8 @@ public interface MinaComponentBuilderFactory {
          * Default: -1
          * Group: codec
          * 
-         * @param encoderMaxLineLength the value to set
-         * @return the dsl builder
+         * &#64;param encoderMaxLineLength the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder encoderMaxLineLength(int encoderMaxLineLength) {
             doSetProperty("encoderMaxLineLength", encoderMaxLineLength);
@@ -501,8 +501,8 @@ public interface MinaComponentBuilderFactory {
          * 
          * Group: codec
          * 
-         * @param encoding the value to set
-         * @return the dsl builder
+         * &#64;param encoding the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder encoding(java.lang.String encoding) {
             doSetProperty("encoding", encoding);
@@ -518,8 +518,8 @@ public interface MinaComponentBuilderFactory {
          * 
          * Group: codec
          * 
-         * @param filters the value to set
-         * @return the dsl builder
+         * &#64;param filters the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder filters(java.util.List<org.apache.mina.core.filterchain.IoFilter> filters) {
             doSetProperty("filters", filters);
@@ -540,8 +540,8 @@ public interface MinaComponentBuilderFactory {
          * 
          * Group: codec
          * 
-         * @param objectCodecPattern the value to set
-         * @return the dsl builder
+         * &#64;param objectCodecPattern the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder objectCodecPattern(java.lang.String objectCodecPattern) {
             doSetProperty("objectCodecPattern", objectCodecPattern);
@@ -559,8 +559,8 @@ public interface MinaComponentBuilderFactory {
          * Default: false
          * Group: codec
          * 
-         * @param textline the value to set
-         * @return the dsl builder
+         * &#64;param textline the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder textline(boolean textline) {
             doSetProperty("textline", textline);
@@ -578,8 +578,8 @@ public interface MinaComponentBuilderFactory {
          * 
          * Group: codec
          * 
-         * @param textlineDelimiter the value to set
-         * @return the dsl builder
+         * &#64;param textlineDelimiter the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder textlineDelimiter(org.apache.camel.component.mina.MinaTextLineDelimiter textlineDelimiter) {
             doSetProperty("textlineDelimiter", textlineDelimiter);
@@ -598,8 +598,8 @@ public interface MinaComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param hostnameVerification the value to set
-         * @return the dsl builder
+         * &#64;param hostnameVerification the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder hostnameVerification(boolean hostnameVerification) {
             doSetProperty("hostnameVerification", hostnameVerification);
@@ -615,8 +615,8 @@ public interface MinaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -633,8 +633,8 @@ public interface MinaComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default MinaComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

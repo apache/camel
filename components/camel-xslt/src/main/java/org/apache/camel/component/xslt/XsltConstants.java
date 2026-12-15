@@ -21,15 +21,28 @@ import org.apache.camel.spi.Metadata;
 
 public final class XsltConstants {
 
+    /**
+     * The URI of a stylesheet to use for this message instead of the one of the endpoint, in the same format as the
+     * resourceUri option. Used only when allowTemplateFromHeader is enabled. It takes precedence over
+     * CamelXsltStylesheet, and it is removed from the message.
+     */
     @Metadata(description = "The URI of a stylesheet to use for this message instead of the one of the endpoint, in the"
                             + " same format as the resourceUri option. Used only when allowTemplateFromHeader is enabled. It"
                             + " takes precedence over CamelXsltStylesheet, and it is removed from the message.",
               javaType = "String")
     public static final String XSLT_RESOURCE_URI = "CamelXsltResourceUri";
+    /**
+     * The stylesheet (the XSLT text) to use for this message instead of the one of the endpoint. It is compiled for
+     * each message. Used only when allowTemplateFromHeader is enabled.
+     */
     @Metadata(description = "The stylesheet (the XSLT text) to use for this message instead of the one of the endpoint."
                             + " It is compiled for each message. Used only when allowTemplateFromHeader is enabled.",
               javaType = "String")
     public static final String XSLT_STYLESHEET = "CamelXsltStylesheet";
+    /**
+     * The name of the file to write the result to when the output option is file. It is also the file that the
+     * deleteOutputFile option deletes.
+     */
     @Metadata(description = "The name of the file to write the result to when the output option is file. It is also"
                             + " the file that the deleteOutputFile option deletes.",
               javaType = "String")

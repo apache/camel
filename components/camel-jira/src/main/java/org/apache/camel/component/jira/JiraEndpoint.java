@@ -302,6 +302,11 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
         return type;
     }
 
+    /**
+     * The operation of the endpoint, case-insensitive. The consumer types are newIssues, newComments and watchUpdates.
+     * The producer types are addIssue, addComment, addIssueLink, addWorkLog, attach, deleteIssue, fetchComments,
+     * fetchIssue, transitionIssue, updateIssue and watchers.
+     */
     public void setType(JiraType type) {
         this.type = type;
     }
@@ -310,6 +315,12 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
         return jql;
     }
 
+    /**
+     * The JQL query that selects the issues that the consumer reads, for example project=CAMEL AND status=Open. The
+     * newIssues consumer adds a condition on the creation date and ORDER BY created DESC to it, so the query must not
+     * have an ORDER BY clause. Wrap the query in RAW() so that Camel does not decode it, for example RAW(project in
+     * (MYP, COM) AND resolution = Unresolved).
+     */
     public void setJql(String jql) {
         this.jql = jql;
     }
@@ -333,6 +344,11 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
         return maxResults;
     }
 
+    /**
+     * The maximum number of issues that the consumer reads from the JQL search in one poll, or no limit if 0 or less:
+     * newComments reads the comments of these issues, and watchUpdates watches them. The newIssues consumer reads every
+     * issue created since its previous poll and uses this value as the page size of the search, at most 50.
+     */
     public void setMaxResults(Integer maxResults) {
         this.maxResults = maxResults;
     }
@@ -341,6 +357,11 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
         return watchedFields;
     }
 
+    /**
+     * The comma-separated list of the issue fields that the watchUpdates consumer watches for changes, without spaces.
+     * Each name is the name of a getter of com.atlassian.jira.rest.client.api.domain.Issue without the get prefix,
+     * case-sensitive, for example Status, Priority, Summary or Assignee.
+     */
     public void setWatchedFields(String watchChange) {
         this.watchedFields = watchChange;
     }
@@ -349,6 +370,11 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
         return sendOnlyUpdatedField;
     }
 
+    /**
+     * Whether the watchUpdates consumer sends only the new value of the changed field as the body, for example a
+     * Status, or null when the field was cleared. If false, the body is the whole updated Issue. Either way, the
+     * consumer sends one message per watched field that changed.
+     */
     public void setSendOnlyUpdatedField(boolean sendOnlyUpdatedField) {
         this.sendOnlyUpdatedField = sendOnlyUpdatedField;
     }

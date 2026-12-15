@@ -41,7 +41,7 @@ public interface EventComponentBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-event
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static EventComponentBuilder event() {
         return new EventComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface EventComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default EventComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -94,8 +94,8 @@ public interface EventComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default EventComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

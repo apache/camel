@@ -39,7 +39,7 @@ public interface XsltComponentBuilderFactory {
      * Since: 1.3
      * Maven coordinates: org.apache.camel:camel-xslt
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XsltComponentBuilder xslt() {
         return new XsltComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface XsltComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default XsltComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -84,8 +84,8 @@ public interface XsltComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default XsltComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -109,8 +109,8 @@ public interface XsltComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default XsltComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -131,8 +131,8 @@ public interface XsltComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default XsltComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -148,8 +148,8 @@ public interface XsltComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param transformerFactoryClass the value to set
-         * @return the dsl builder
+         * &#64;param transformerFactoryClass the value to set
+         * &#64;return the dsl builder
          */
         default XsltComponentBuilder transformerFactoryClass(java.lang.String transformerFactoryClass) {
             doSetProperty("transformerFactoryClass", transformerFactoryClass);
@@ -167,8 +167,8 @@ public interface XsltComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param transformerFactoryConfigurationStrategy the value to set
-         * @return the dsl builder
+         * &#64;param transformerFactoryConfigurationStrategy the value to set
+         * &#64;return the dsl builder
          */
         default XsltComponentBuilder transformerFactoryConfigurationStrategy(org.apache.camel.component.xslt.TransformerFactoryConfigurationStrategy transformerFactoryConfigurationStrategy) {
             doSetProperty("transformerFactoryConfigurationStrategy", transformerFactoryConfigurationStrategy);
@@ -186,8 +186,8 @@ public interface XsltComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param uriResolver the value to set
-         * @return the dsl builder
+         * &#64;param uriResolver the value to set
+         * &#64;return the dsl builder
          */
         default XsltComponentBuilder uriResolver(javax.xml.transform.URIResolver uriResolver) {
             doSetProperty("uriResolver", uriResolver);
@@ -206,8 +206,8 @@ public interface XsltComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param uriResolverFactory the value to set
-         * @return the dsl builder
+         * &#64;param uriResolverFactory the value to set
+         * &#64;return the dsl builder
          */
         default XsltComponentBuilder uriResolverFactory(org.apache.camel.component.xslt.XsltUriResolverFactory uriResolverFactory) {
             doSetProperty("uriResolverFactory", uriResolverFactory);
@@ -228,8 +228,8 @@ public interface XsltComponentBuilderFactory {
          * Default: 10000
          * Group: advanced
          * 
-         * @param xpathTotalOpLimit the value to set
-         * @return the dsl builder
+         * &#64;param xpathTotalOpLimit the value to set
+         * &#64;return the dsl builder
          */
         default XsltComponentBuilder xpathTotalOpLimit(int xpathTotalOpLimit) {
             doSetProperty("xpathTotalOpLimit", xpathTotalOpLimit);

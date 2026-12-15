@@ -41,7 +41,7 @@ public interface DnsComponentBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-dns
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DnsComponentBuilder dns() {
         return new DnsComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface DnsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DnsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface DnsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DnsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

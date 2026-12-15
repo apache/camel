@@ -40,7 +40,7 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-google-calendar
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleCalendarStreamComponentBuilder googleCalendarStream() {
         return new GoogleCalendarStreamComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param applicationName the value to set
-         * @return the dsl builder
+         * &#64;param applicationName the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder applicationName(java.lang.String applicationName) {
             doSetProperty("applicationName", applicationName);
@@ -87,8 +87,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -105,8 +105,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * Default: primary
          * Group: consumer
          * 
-         * @param calendarId the value to set
-         * @return the dsl builder
+         * &#64;param calendarId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder calendarId(java.lang.String calendarId) {
             doSetProperty("calendarId", calendarId);
@@ -120,8 +120,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -137,8 +137,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder configuration(org.apache.camel.component.google.calendar.stream.GoogleCalendarStreamConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -157,8 +157,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param considerLastUpdate the value to set
-         * @return the dsl builder
+         * &#64;param considerLastUpdate the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder considerLastUpdate(boolean considerLastUpdate) {
             doSetProperty("considerLastUpdate", considerLastUpdate);
@@ -176,8 +176,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param consumeFromNow the value to set
-         * @return the dsl builder
+         * &#64;param consumeFromNow the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder consumeFromNow(boolean consumeFromNow) {
             doSetProperty("consumeFromNow", consumeFromNow);
@@ -192,8 +192,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param delegate the value to set
-         * @return the dsl builder
+         * &#64;param delegate the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder delegate(java.lang.String delegate) {
             doSetProperty("delegate", delegate);
@@ -211,8 +211,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * Default: 10
          * Group: consumer
          * 
-         * @param maxResults the value to set
-         * @return the dsl builder
+         * &#64;param maxResults the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder maxResults(int maxResults) {
             doSetProperty("maxResults", maxResults);
@@ -227,8 +227,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param query the value to set
-         * @return the dsl builder
+         * &#64;param query the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder query(java.lang.String query) {
             doSetProperty("query", query);
@@ -244,8 +244,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param scopes the value to set
-         * @return the dsl builder
+         * &#64;param scopes the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder scopes(java.lang.String scopes) {
             doSetProperty("scopes", scopes);
@@ -265,8 +265,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param syncFlow the value to set
-         * @return the dsl builder
+         * &#64;param syncFlow the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder syncFlow(boolean syncFlow) {
             doSetProperty("syncFlow", syncFlow);
@@ -287,8 +287,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -304,8 +304,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param clientFactory the value to set
-         * @return the dsl builder
+         * &#64;param clientFactory the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder clientFactory(org.apache.camel.component.google.calendar.GoogleCalendarClientFactory clientFactory) {
             doSetProperty("clientFactory", clientFactory);
@@ -322,8 +322,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -342,8 +342,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -358,8 +358,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -373,8 +373,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -388,8 +388,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param emailAddress the value to set
-         * @return the dsl builder
+         * &#64;param emailAddress the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder emailAddress(java.lang.String emailAddress) {
             doSetProperty("emailAddress", emailAddress);
@@ -404,8 +404,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param p12FileName the value to set
-         * @return the dsl builder
+         * &#64;param p12FileName the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder p12FileName(java.lang.String p12FileName) {
             doSetProperty("p12FileName", p12FileName);
@@ -421,8 +421,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param refreshToken the value to set
-         * @return the dsl builder
+         * &#64;param refreshToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder refreshToken(java.lang.String refreshToken) {
             doSetProperty("refreshToken", refreshToken);
@@ -438,8 +438,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serviceAccountKey the value to set
-         * @return the dsl builder
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
             doSetProperty("serviceAccountKey", serviceAccountKey);
@@ -454,8 +454,8 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param user the value to set
-         * @return the dsl builder
+         * &#64;param user the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarStreamComponentBuilder user(java.lang.String user) {
             doSetProperty("user", user);

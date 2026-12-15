@@ -39,7 +39,7 @@ public interface MvelComponentBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-mvel
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MvelComponentBuilder mvel() {
         return new MvelComponentBuilderImpl();
@@ -66,8 +66,8 @@ public interface MvelComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowContextMapAll the value to set
-         * @return the dsl builder
+         * &#64;param allowContextMapAll the value to set
+         * &#64;return the dsl builder
          */
         default MvelComponentBuilder allowContextMapAll(boolean allowContextMapAll) {
             doSetProperty("allowContextMapAll", allowContextMapAll);
@@ -90,8 +90,8 @@ public interface MvelComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default MvelComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -113,8 +113,8 @@ public interface MvelComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default MvelComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -138,8 +138,8 @@ public interface MvelComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MvelComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -160,8 +160,8 @@ public interface MvelComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MvelComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

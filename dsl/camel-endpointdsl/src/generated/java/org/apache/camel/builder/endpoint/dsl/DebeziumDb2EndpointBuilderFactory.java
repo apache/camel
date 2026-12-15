@@ -2119,7 +2119,7 @@ public interface DebeziumDb2EndpointBuilderFactory {
          * snapshot. Using a value of 'exclusive' ensures that the connector
          * holds the exclusive lock (and thus prevents any reads and updates)
          * for all monitored tables during the entire snapshot duration. In
-         * 'read_committed' mode no table locks or any long-lasting* row-level
+         * 'read_committed' mode no table locks or any *long-lasting* row-level
          * locks are acquired, but connector does not guarantee snapshot
          * consistency.In 'read_uncommitted' mode neither table nor row-level
          * locks are acquired, but connector does not guarantee snapshot

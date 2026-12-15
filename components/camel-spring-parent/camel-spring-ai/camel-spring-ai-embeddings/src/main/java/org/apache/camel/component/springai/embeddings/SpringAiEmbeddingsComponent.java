@@ -44,6 +44,9 @@ public class SpringAiEmbeddingsComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that each endpoint starts from. The options of an endpoint override it.
+     */
     public void setConfiguration(SpringAiEmbeddingsConfiguration configuration) {
         this.configuration = configuration;
     }

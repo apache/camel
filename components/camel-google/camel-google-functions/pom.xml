@@ -33,7 +33,6 @@
     <description>Camel Component for Google Cloud Platform Functions</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <firstVersion>3.9.0</firstVersion>
         <camel.surefire.forkTimeout>300</camel.surefire.forkTimeout>
     </properties>

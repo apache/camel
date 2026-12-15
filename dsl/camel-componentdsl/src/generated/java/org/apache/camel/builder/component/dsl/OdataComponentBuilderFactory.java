@@ -41,7 +41,7 @@ public interface OdataComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-odata
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OdataComponentBuilder odata() {
         return new OdataComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface OdataComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default OdataComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface OdataComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OdataComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

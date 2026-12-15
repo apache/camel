@@ -6022,7 +6022,7 @@ public interface NettyHttpEndpointBuilderFactory {
         }
         /**
          * To set the content-type of the HTTP body. For example: text/plain;
-         * charset=UTF-8.
+         * charset=&quot;UTF-8&quot;.
          * 
          * The option is a: {@code String} type.
          * 

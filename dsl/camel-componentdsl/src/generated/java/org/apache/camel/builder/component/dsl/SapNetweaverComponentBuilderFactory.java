@@ -39,7 +39,7 @@ public interface SapNetweaverComponentBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-sap-netweaver
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SapNetweaverComponentBuilder sapNetweaver() {
         return new SapNetweaverComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface SapNetweaverComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SapNetweaverComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface SapNetweaverComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SapNetweaverComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

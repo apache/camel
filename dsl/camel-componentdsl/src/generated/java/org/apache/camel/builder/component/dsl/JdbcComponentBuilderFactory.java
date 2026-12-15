@@ -41,7 +41,7 @@ public interface JdbcComponentBuilderFactory {
      * Since: 1.2
      * Maven coordinates: org.apache.camel:camel-jdbc
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JdbcComponentBuilder jdbc() {
         return new JdbcComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface JdbcComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param dataSource the value to set
-         * @return the dsl builder
+         * &#64;param dataSource the value to set
+         * &#64;return the dsl builder
          */
         default JdbcComponentBuilder dataSource(javax.sql.DataSource dataSource) {
             doSetProperty("dataSource", dataSource);
@@ -86,8 +86,8 @@ public interface JdbcComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JdbcComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -108,8 +108,8 @@ public interface JdbcComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JdbcComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -131,8 +131,8 @@ public interface JdbcComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param connectionStrategy the value to set
-         * @return the dsl builder
+         * &#64;param connectionStrategy the value to set
+         * &#64;return the dsl builder
          */
         default JdbcComponentBuilder connectionStrategy(org.apache.camel.component.jdbc.ConnectionStrategy connectionStrategy) {
             doSetProperty("connectionStrategy", connectionStrategy);

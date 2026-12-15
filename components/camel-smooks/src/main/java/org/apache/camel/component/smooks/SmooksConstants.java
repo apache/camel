@@ -23,6 +23,10 @@ import org.apache.camel.spi.Metadata;
  */
 public final class SmooksConstants {
 
+    /**
+     * The Smooks ExecutionContext of the call. The component sets it on the message on every call, and reads it only
+     * when allowExecutionContextFromHeader is true.
+     */
     @Metadata(label = "advanced",
               description = "The Smooks ExecutionContext of the call. The component sets it on the message on"
                             + " every call, and reads it only when allowExecutionContextFromHeader"

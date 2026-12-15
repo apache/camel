@@ -56,37 +56,63 @@ public class BrowseDevConsole extends AbstractDevConsole {
               "The messages pending on browsable endpoints (such as seda, mock or stub), with their headers and body");
     }
 
+    /**
+     * Filters the endpoints by endpoint URI (with or without the // after the scheme), as an exact URI, a wildcard
+     * pattern ending with *, or a regular expression (case insensitive)
+     */
     @Metadata(label = "query",
               description = "Filters the endpoints by endpoint URI (with or without the // after the scheme), as an exact URI, a wildcard pattern ending with *, or a regular expression (case insensitive)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Maximum number of messages to browse and return per endpoint
+     */
     @Metadata(label = "query", description = "Maximum number of messages to browse and return per endpoint",
               javaType = "java.lang.Integer",
               defaultValue = "100")
     public static final String LIMIT = "limit";
 
+    /**
+     * Returns only the last N messages of the endpoint, and no more than limit of them. All the messages of the
+     * endpoint are browsed to find them, as with freshSize
+     */
     @Metadata(label = "query",
               description = "Returns only the last N messages of the endpoint, and no more than limit of them. All the messages of the endpoint are browsed to find them, as with freshSize",
               javaType = "java.lang.Integer")
     public static final String TAIL = "tail";
 
+    /**
+     * Whether to return the messages. When false, only the number of messages and the time of the first and last
+     * message are returned
+     */
     @Metadata(label = "query",
               description = "Whether to return the messages. When false, only the number of messages and the time of the first and last message are returned",
               javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String DUMP = "dump";
 
+    /**
+     * Whether to include the message body in the dumped messages
+     */
     @Metadata(label = "query", description = "Whether to include the message body in the dumped messages",
               javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String INCLUDE_BODY = "includeBody";
 
+    /**
+     * Whether to browse all the messages of the endpoint to report its real number of messages, instead of stopping at
+     * the limit (slow on endpoints with many messages)
+     */
     @Metadata(label = "query",
               description = "Whether to browse all the messages of the endpoint to report its real number of messages, instead of stopping at the limit (slow on endpoints with many messages)",
               javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String FRESH_SIZE = "freshSize";
 
+    /**
+     * Maximum number of characters of the message body to include in the dump; a longer body is clipped. 0 means no
+     * limit
+     */
     @Metadata(label = "query",
               description = "Maximum number of characters of the message body to include in the dump; a longer body is clipped. 0 means no limit",
               javaType = "java.lang.Integer", defaultValue = "32768")

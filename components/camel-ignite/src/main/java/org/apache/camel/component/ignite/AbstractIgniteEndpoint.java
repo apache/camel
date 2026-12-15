@@ -72,6 +72,11 @@ public abstract class AbstractIgniteEndpoint extends DefaultEndpoint implements 
         return propagateIncomingBodyIfNoReturnValue;
     }
 
+    /**
+     * Whether the producer keeps the incoming message body when the Ignite operation has no result, such as a cache
+     * PUT, REMOVE or CLEAR, a queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY_RUN, or a messaging send. When
+     * false, the body is null after such an operation. Not used by ignite-idgen and ignite-events.
+     */
     public void setPropagateIncomingBodyIfNoReturnValue(boolean propagateIncomingBodyIfNoReturnValue) {
         this.propagateIncomingBodyIfNoReturnValue = propagateIncomingBodyIfNoReturnValue;
     }
@@ -80,6 +85,13 @@ public abstract class AbstractIgniteEndpoint extends DefaultEndpoint implements 
         return treatCollectionsAsCacheObjects;
     }
 
+    /**
+     * Whether a Collection in the body is one object, instead of several elements. By default a cache PUT of a Map
+     * without the CamelIgniteCacheKey header puts each of its entries, a cache GET or REMOVE of a Set works on each of
+     * its keys, a queue or set ADD, CONTAINS or REMOVE works on each element, and an UNORDERED messaging send sends
+     * each element as a message. When true, the Collection is stored, looked up or sent as one object. Not used by
+     * ignite-compute, ignite-idgen and ignite-events.
+     */
     public void setTreatCollectionsAsCacheObjects(boolean treatCollectionsAsCacheObjects) {
         this.treatCollectionsAsCacheObjects = treatCollectionsAsCacheObjects;
     }

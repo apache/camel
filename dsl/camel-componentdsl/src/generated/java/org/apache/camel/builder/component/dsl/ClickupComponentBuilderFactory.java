@@ -39,7 +39,7 @@ public interface ClickupComponentBuilderFactory {
      * Since: 4.9
      * Maven coordinates: org.apache.camel:camel-clickup
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ClickupComponentBuilder clickup() {
         return new ClickupComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface ClickupComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default ClickupComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -92,8 +92,8 @@ public interface ClickupComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ClickupComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

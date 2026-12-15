@@ -83,6 +83,9 @@ public abstract class InfinispanConfiguration {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelInfinispanOperation header replaces this option.
+     */
     public void setOperation(InfinispanOperation operation) {
         this.operation = operation;
     }
@@ -95,6 +98,12 @@ public abstract class InfinispanConfiguration {
         return configurationUri;
     }
 
+    /**
+     * The location of the configuration file of the cache manager that Camel creates, read from the classpath unless it
+     * has a prefix such as file:. Not used when cacheContainer or cacheContainerConfiguration is set. For
+     * infinispan-embedded it is an Infinispan XML configuration file, read on the component only; for infinispan it is
+     * a Hot Rod client properties file.
+     */
     public void setConfigurationUri(String configurationUri) {
         this.configurationUri = configurationUri;
     }
@@ -103,6 +112,10 @@ public abstract class InfinispanConfiguration {
         return resultHeader;
     }
 
+    /**
+     * The name of the header in which the producer stores the result of the operation, keeping the message body. If not
+     * set, the result replaces the message body. The CamelInfinispanOperationResultHeader header replaces this option.
+     */
     public void setResultHeader(String resultHeader) {
         this.resultHeader = resultHeader;
     }
@@ -111,6 +124,11 @@ public abstract class InfinispanConfiguration {
         return remappingFunction;
     }
 
+    /**
+     * The java.util.function.BiFunction that the COMPUTE and COMPUTEASYNC operations call with the key and the current
+     * value of the entry, or null if there is none, to compute its new value. If the function returns null, the entry
+     * is removed.
+     */
     public void setRemappingFunction(BiFunction remappingFunction) {
         this.remappingFunction = remappingFunction;
     }
@@ -119,6 +137,10 @@ public abstract class InfinispanConfiguration {
         return key;
     }
 
+    /**
+     * The key of the entry for the producer operations that take a key, such as PUT, GET, REMOVE and COMPUTE. When set,
+     * it takes precedence over the CamelInfinispanKey header.
+     */
     public void setKey(Object key) {
         this.key = key;
     }
@@ -127,6 +149,11 @@ public abstract class InfinispanConfiguration {
         return value;
     }
 
+    /**
+     * The value of the entry for the PUT, PUTIFABSENT and REPLACE operations and their ASYNC variants, the value to
+     * look for with CONTAINSVALUE, and the value that REMOVE and REMOVEASYNC compare with the current value, to remove
+     * the entry only if they are equal. The CamelInfinispanValue header replaces this option.
+     */
     public void setValue(Object value) {
         this.value = value;
     }
@@ -135,6 +162,11 @@ public abstract class InfinispanConfiguration {
         return oldValue;
     }
 
+    /**
+     * The value that the REPLACE and REPLACEASYNC operations compare with the current value of the entry, to replace
+     * the entry only if they are equal. If not set, an existing entry is replaced whatever its value. The
+     * CamelInfinispanOldValue header replaces this option.
+     */
     public void setOldValue(Object oldValue) {
         this.oldValue = oldValue;
     }
@@ -143,6 +175,10 @@ public abstract class InfinispanConfiguration {
         return defaultValue;
     }
 
+    /**
+     * The value that the GETORDEFAULT operation returns when the key is not in the cache. The
+     * CamelInfinispanDefaultValue header replaces this option.
+     */
     public void setDefaultValue(Object defaultValue) {
         this.defaultValue = defaultValue;
     }
@@ -151,6 +187,12 @@ public abstract class InfinispanConfiguration {
         return queryBuilder;
     }
 
+    /**
+     * To use a custom org.apache.camel.component.infinispan.InfinispanQueryBuilder that builds the query of the QUERY
+     * operation of the producer, which the CamelInfinispanQueryBuilder header replaces. When set, the consumer
+     * registers a continuous query instead of a listener, and receives the CacheEntryJoining, CacheEntryUpdated and
+     * CacheEntryLeaving events of the entries that match the query.
+     */
     public void setQueryBuilder(InfinispanQueryBuilder queryBuilder) {
         this.queryBuilder = queryBuilder;
     }

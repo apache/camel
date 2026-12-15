@@ -39,7 +39,7 @@ public interface AlibabaEventbridgeComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-alibaba-eventbridge
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AlibabaEventbridgeComponentBuilder alibabaEventbridge() {
         return new AlibabaEventbridgeComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface AlibabaEventbridgeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaEventbridgeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface AlibabaEventbridgeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaEventbridgeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -107,8 +107,8 @@ public interface AlibabaEventbridgeComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaEventbridgeComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -127,8 +127,8 @@ public interface AlibabaEventbridgeComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaEventbridgeComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);

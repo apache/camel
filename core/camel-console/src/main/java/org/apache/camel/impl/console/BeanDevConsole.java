@@ -54,21 +54,34 @@ public class BeanDevConsole extends AbstractDevConsole {
         super("camel", "bean", "Bean", "The beans in the registry, with their class and property values");
     }
 
+    /**
+     * Filters the beans by bean name, as an exact name, a wildcard pattern ending with *, or a regular expression (case
+     * insensitive)
+     */
     @Metadata(label = "query",
               description = "Filters the beans by bean name, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Whether to include the properties of each bean, with their values
+     */
     @Metadata(label = "query", description = "Whether to include the properties of each bean, with their values",
               javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String PROPERTIES = "properties";
 
+    /**
+     * Whether to include the properties that have a null value
+     */
     @Metadata(label = "query", description = "Whether to include the properties that have a null value",
               javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String NULLS = "nulls";
 
+    /**
+     * Whether to include the beans whose class is in an org.apache.camel package
+     */
     @Metadata(label = "query", description = "Whether to include the beans whose class is in an org.apache.camel package",
               javaType = "java.lang.Boolean",
               defaultValue = "true")

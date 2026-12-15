@@ -148,6 +148,10 @@ public class KuduEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return host;
     }
 
+    /**
+     * The host name or IP address of the Kudu master. The endpoint creates its Kudu client for this host and port,
+     * unless the kuduClient component option is set.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -167,6 +171,9 @@ public class KuduEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         this.kuduClient = kuduClient;
     }
 
+    /**
+     * The RPC port of the Kudu master, which is 7051 in a default Kudu installation.
+     */
     public void setPort(String port) {
         this.port = port;
     }
@@ -185,6 +192,9 @@ public class KuduEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return tableName;
     }
 
+    /**
+     * The name of the Kudu table that the operation reads, writes or creates.
+     */
     public void setTableName(String tableName) {
         this.tableName = tableName;
     }
@@ -193,6 +203,12 @@ public class KuduEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return operation;
     }
 
+    /**
+     * The operation that the producer performs on the table. INSERT, UPDATE, UPSERT and DELETE write the one row in the
+     * Map of the message body, CREATE_TABLE creates the table from the CamelKuduSchema and CamelKuduTableOptions
+     * headers, and SCAN puts the rows of the table in the message body. There is no default, and an exchange fails when
+     * the option is not set.
+     */
     public void setOperation(KuduOperations operation) {
         this.operation = operation;
     }

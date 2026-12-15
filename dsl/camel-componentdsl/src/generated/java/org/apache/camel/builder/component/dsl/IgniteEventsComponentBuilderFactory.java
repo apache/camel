@@ -41,7 +41,7 @@ public interface IgniteEventsComponentBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-ignite
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IgniteEventsComponentBuilder igniteEvents() {
         return new IgniteEventsComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface IgniteEventsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default IgniteEventsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -91,8 +91,8 @@ public interface IgniteEventsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configurationResource the value to set
-         * @return the dsl builder
+         * &#64;param configurationResource the value to set
+         * &#64;return the dsl builder
          */
         default IgniteEventsComponentBuilder configurationResource(java.lang.Object configurationResource) {
             doSetProperty("configurationResource", configurationResource);
@@ -109,8 +109,8 @@ public interface IgniteEventsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param ignite the value to set
-         * @return the dsl builder
+         * &#64;param ignite the value to set
+         * &#64;return the dsl builder
          */
         default IgniteEventsComponentBuilder ignite(org.apache.ignite.Ignite ignite) {
             doSetProperty("ignite", ignite);
@@ -127,8 +127,8 @@ public interface IgniteEventsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param igniteConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param igniteConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default IgniteEventsComponentBuilder igniteConfiguration(org.apache.ignite.configuration.IgniteConfiguration igniteConfiguration) {
             doSetProperty("igniteConfiguration", igniteConfiguration);
@@ -149,8 +149,8 @@ public interface IgniteEventsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IgniteEventsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

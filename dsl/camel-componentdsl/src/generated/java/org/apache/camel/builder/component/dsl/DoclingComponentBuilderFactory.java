@@ -43,7 +43,7 @@ public interface DoclingComponentBuilderFactory {
      * Since: 4.15
      * Maven coordinates: org.apache.camel:camel-docling
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DoclingComponentBuilder docling() {
         return new DoclingComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder configuration(org.apache.camel.component.docling.DoclingConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -85,8 +85,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param contentInBody the value to set
-         * @return the dsl builder
+         * &#64;param contentInBody the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder contentInBody(boolean contentInBody) {
             doSetProperty("contentInBody", contentInBody);
@@ -102,8 +102,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: http://localhost:5001
          * Group: common
          * 
-         * @param doclingServeUrl the value to set
-         * @return the dsl builder
+         * &#64;param doclingServeUrl the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder doclingServeUrl(java.lang.String doclingServeUrl) {
             doSetProperty("doclingServeUrl", doclingServeUrl);
@@ -123,8 +123,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param enableOCR the value to set
-         * @return the dsl builder
+         * &#64;param enableOCR the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder enableOCR(boolean enableOCR) {
             doSetProperty("enableOCR", enableOCR);
@@ -143,8 +143,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param includeLayoutInfo the value to set
-         * @return the dsl builder
+         * &#64;param includeLayoutInfo the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder includeLayoutInfo(boolean includeLayoutInfo) {
             doSetProperty("includeLayoutInfo", includeLayoutInfo);
@@ -161,8 +161,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param ocrLanguage the value to set
-         * @return the dsl builder
+         * &#64;param ocrLanguage the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder ocrLanguage(java.lang.String ocrLanguage) {
             doSetProperty("ocrLanguage", ocrLanguage);
@@ -180,8 +180,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: CONVERT_TO_MARKDOWN
          * Group: common
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder operation(org.apache.camel.component.docling.DoclingOperations operation) {
             doSetProperty("operation", operation);
@@ -201,8 +201,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: markdown
          * Group: common
          * 
-         * @param outputFormat the value to set
-         * @return the dsl builder
+         * &#64;param outputFormat the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder outputFormat(java.lang.String outputFormat) {
             doSetProperty("outputFormat", outputFormat);
@@ -220,8 +220,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param useDoclingServe the value to set
-         * @return the dsl builder
+         * &#64;param useDoclingServe the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder useDoclingServe(boolean useDoclingServe) {
             doSetProperty("useDoclingServe", useDoclingServe);
@@ -248,8 +248,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -273,8 +273,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -290,8 +290,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param abortOnError the value to set
-         * @return the dsl builder
+         * &#64;param abortOnError the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder abortOnError(java.lang.Boolean abortOnError) {
             doSetProperty("abortOnError", abortOnError);
@@ -309,8 +309,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: 2000
          * Group: advanced
          * 
-         * @param asyncPollInterval the value to set
-         * @return the dsl builder
+         * &#64;param asyncPollInterval the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder asyncPollInterval(long asyncPollInterval) {
             doSetProperty("asyncPollInterval", asyncPollInterval);
@@ -329,8 +329,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: 86400000
          * Group: advanced
          * 
-         * @param asyncTaskTtl the value to set
-         * @return the dsl builder
+         * &#64;param asyncTaskTtl the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder asyncTaskTtl(long asyncTaskTtl) {
             doSetProperty("asyncTaskTtl", asyncTaskTtl);
@@ -348,8 +348,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: 300000
          * Group: advanced
          * 
-         * @param asyncTimeout the value to set
-         * @return the dsl builder
+         * &#64;param asyncTimeout the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder asyncTimeout(long asyncTimeout) {
             doSetProperty("asyncTimeout", asyncTimeout);
@@ -370,8 +370,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -389,8 +389,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param chartExtractionPreset the value to set
-         * @return the dsl builder
+         * &#64;param chartExtractionPreset the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder chartExtractionPreset(java.lang.String chartExtractionPreset) {
             doSetProperty("chartExtractionPreset", chartExtractionPreset);
@@ -408,8 +408,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param codeFormulaPreset the value to set
-         * @return the dsl builder
+         * &#64;param codeFormulaPreset the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder codeFormulaPreset(java.lang.String codeFormulaPreset) {
             doSetProperty("codeFormulaPreset", codeFormulaPreset);
@@ -426,8 +426,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param doChartExtraction the value to set
-         * @return the dsl builder
+         * &#64;param doChartExtraction the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder doChartExtraction(java.lang.Boolean doChartExtraction) {
             doSetProperty("doChartExtraction", doChartExtraction);
@@ -442,8 +442,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param doclingCommand the value to set
-         * @return the dsl builder
+         * &#64;param doclingCommand the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder doclingCommand(java.lang.String doclingCommand) {
             doSetProperty("doclingCommand", doclingCommand);
@@ -459,8 +459,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param doCodeEnrichment the value to set
-         * @return the dsl builder
+         * &#64;param doCodeEnrichment the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder doCodeEnrichment(java.lang.Boolean doCodeEnrichment) {
             doSetProperty("doCodeEnrichment", doCodeEnrichment);
@@ -476,8 +476,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param documentTimeout the value to set
-         * @return the dsl builder
+         * &#64;param documentTimeout the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder documentTimeout(java.lang.Long documentTimeout) {
             doSetProperty("documentTimeout", documentTimeout);
@@ -493,8 +493,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param doFormulaEnrichment the value to set
-         * @return the dsl builder
+         * &#64;param doFormulaEnrichment the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder doFormulaEnrichment(java.lang.Boolean doFormulaEnrichment) {
             doSetProperty("doFormulaEnrichment", doFormulaEnrichment);
@@ -511,8 +511,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param doOcr the value to set
-         * @return the dsl builder
+         * &#64;param doOcr the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder doOcr(java.lang.Boolean doOcr) {
             doSetProperty("doOcr", doOcr);
@@ -532,8 +532,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param doPdfHeadingHierarchy the value to set
-         * @return the dsl builder
+         * &#64;param doPdfHeadingHierarchy the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder doPdfHeadingHierarchy(boolean doPdfHeadingHierarchy) {
             doSetProperty("doPdfHeadingHierarchy", doPdfHeadingHierarchy);
@@ -549,8 +549,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param doPictureClassification the value to set
-         * @return the dsl builder
+         * &#64;param doPictureClassification the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder doPictureClassification(java.lang.Boolean doPictureClassification) {
             doSetProperty("doPictureClassification", doPictureClassification);
@@ -566,8 +566,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param doPictureDescription the value to set
-         * @return the dsl builder
+         * &#64;param doPictureDescription the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder doPictureDescription(java.lang.Boolean doPictureDescription) {
             doSetProperty("doPictureDescription", doPictureDescription);
@@ -584,8 +584,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param doTableStructure the value to set
-         * @return the dsl builder
+         * &#64;param doTableStructure the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder doTableStructure(java.lang.Boolean doTableStructure) {
             doSetProperty("doTableStructure", doTableStructure);
@@ -610,8 +610,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param failOnPartialSuccess the value to set
-         * @return the dsl builder
+         * &#64;param failOnPartialSuccess the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder failOnPartialSuccess(boolean failOnPartialSuccess) {
             doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
@@ -627,8 +627,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param forceOcr the value to set
-         * @return the dsl builder
+         * &#64;param forceOcr the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder forceOcr(java.lang.Boolean forceOcr) {
             doSetProperty("forceOcr", forceOcr);
@@ -644,8 +644,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param imageExportMode the value to set
-         * @return the dsl builder
+         * &#64;param imageExportMode the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder imageExportMode(java.lang.String imageExportMode) {
             doSetProperty("imageExportMode", imageExportMode);
@@ -661,8 +661,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param imagesScale the value to set
-         * @return the dsl builder
+         * &#64;param imagesScale the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder imagesScale(java.lang.Double imagesScale) {
             doSetProperty("imagesScale", imagesScale);
@@ -678,8 +678,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param includeImages the value to set
-         * @return the dsl builder
+         * &#64;param includeImages the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder includeImages(java.lang.Boolean includeImages) {
             doSetProperty("includeImages", includeImages);
@@ -697,8 +697,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param includePageImages the value to set
-         * @return the dsl builder
+         * &#64;param includePageImages the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder includePageImages(java.lang.Boolean includePageImages) {
             doSetProperty("includePageImages", includePageImages);
@@ -715,8 +715,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param layoutPreset the value to set
-         * @return the dsl builder
+         * &#64;param layoutPreset the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder layoutPreset(java.lang.String layoutPreset) {
             doSetProperty("layoutPreset", layoutPreset);
@@ -733,8 +733,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param mdCompactTables the value to set
-         * @return the dsl builder
+         * &#64;param mdCompactTables the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder mdCompactTables(java.lang.Boolean mdCompactTables) {
             doSetProperty("mdCompactTables", mdCompactTables);
@@ -749,8 +749,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param mdPageBreakPlaceholder the value to set
-         * @return the dsl builder
+         * &#64;param mdPageBreakPlaceholder the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder mdPageBreakPlaceholder(java.lang.String mdPageBreakPlaceholder) {
             doSetProperty("mdPageBreakPlaceholder", mdPageBreakPlaceholder);
@@ -769,8 +769,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param ocrEngine the value to set
-         * @return the dsl builder
+         * &#64;param ocrEngine the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default DoclingComponentBuilder ocrEngine(java.lang.String ocrEngine) {
@@ -791,8 +791,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param ocrPreset the value to set
-         * @return the dsl builder
+         * &#64;param ocrPreset the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder ocrPreset(java.lang.String ocrPreset) {
             doSetProperty("ocrPreset", ocrPreset);
@@ -808,8 +808,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param pageRange the value to set
-         * @return the dsl builder
+         * &#64;param pageRange the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder pageRange(java.lang.String pageRange) {
             doSetProperty("pageRange", pageRange);
@@ -824,8 +824,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param pdfBackend the value to set
-         * @return the dsl builder
+         * &#64;param pdfBackend the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder pdfBackend(java.lang.String pdfBackend) {
             doSetProperty("pdfBackend", pdfBackend);
@@ -843,8 +843,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param pictureClassificationPreset the value to set
-         * @return the dsl builder
+         * &#64;param pictureClassificationPreset the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder pictureClassificationPreset(java.lang.String pictureClassificationPreset) {
             doSetProperty("pictureClassificationPreset", pictureClassificationPreset);
@@ -863,8 +863,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param pictureDescriptionPreset the value to set
-         * @return the dsl builder
+         * &#64;param pictureDescriptionPreset the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder pictureDescriptionPreset(java.lang.String pictureDescriptionPreset) {
             doSetProperty("pictureDescriptionPreset", pictureDescriptionPreset);
@@ -881,8 +881,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param pipeline the value to set
-         * @return the dsl builder
+         * &#64;param pipeline the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder pipeline(java.lang.String pipeline) {
             doSetProperty("pipeline", pipeline);
@@ -901,8 +901,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: 30000
          * Group: advanced
          * 
-         * @param processTimeout the value to set
-         * @return the dsl builder
+         * &#64;param processTimeout the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder processTimeout(long processTimeout) {
             doSetProperty("processTimeout", processTimeout);
@@ -919,8 +919,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param tableCellMatching the value to set
-         * @return the dsl builder
+         * &#64;param tableCellMatching the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder tableCellMatching(java.lang.Boolean tableCellMatching) {
             doSetProperty("tableCellMatching", tableCellMatching);
@@ -936,8 +936,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param tableMode the value to set
-         * @return the dsl builder
+         * &#64;param tableMode the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder tableMode(java.lang.String tableMode) {
             doSetProperty("tableMode", tableMode);
@@ -957,8 +957,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param tableStructurePreset the value to set
-         * @return the dsl builder
+         * &#64;param tableStructurePreset the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder tableStructurePreset(java.lang.String tableStructurePreset) {
             doSetProperty("tableStructurePreset", tableStructurePreset);
@@ -979,8 +979,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param useAsyncMode the value to set
-         * @return the dsl builder
+         * &#64;param useAsyncMode the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder useAsyncMode(boolean useAsyncMode) {
             doSetProperty("useAsyncMode", useAsyncMode);
@@ -1001,8 +1001,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param vlmPipelinePreset the value to set
-         * @return the dsl builder
+         * &#64;param vlmPipelinePreset the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder vlmPipelinePreset(java.lang.String vlmPipelinePreset) {
             doSetProperty("vlmPipelinePreset", vlmPipelinePreset);
@@ -1018,8 +1018,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param workingDirectory the value to set
-         * @return the dsl builder
+         * &#64;param workingDirectory the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder workingDirectory(java.lang.String workingDirectory) {
             doSetProperty("workingDirectory", workingDirectory);
@@ -1038,8 +1038,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: true
          * Group: batch
          * 
-         * @param batchFailOnFirstError the value to set
-         * @return the dsl builder
+         * &#64;param batchFailOnFirstError the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder batchFailOnFirstError(boolean batchFailOnFirstError) {
             doSetProperty("batchFailOnFirstError", batchFailOnFirstError);
@@ -1056,8 +1056,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: 4
          * Group: batch
          * 
-         * @param batchParallelism the value to set
-         * @return the dsl builder
+         * &#64;param batchParallelism the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder batchParallelism(int batchParallelism) {
             doSetProperty("batchParallelism", batchParallelism);
@@ -1077,8 +1077,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: 10
          * Group: batch
          * 
-         * @param batchSize the value to set
-         * @return the dsl builder
+         * &#64;param batchSize the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder batchSize(int batchSize) {
             doSetProperty("batchSize", batchSize);
@@ -1097,8 +1097,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: 300000
          * Group: batch
          * 
-         * @param batchTimeout the value to set
-         * @return the dsl builder
+         * &#64;param batchTimeout the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder batchTimeout(long batchTimeout) {
             doSetProperty("batchTimeout", batchTimeout);
@@ -1117,8 +1117,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: batch
          * 
-         * @param splitBatchResults the value to set
-         * @return the dsl builder
+         * &#64;param splitBatchResults the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder splitBatchResults(boolean splitBatchResults) {
             doSetProperty("splitBatchResults", splitBatchResults);
@@ -1135,8 +1135,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: chunking
          * 
-         * @param chunkingIncludeRawText the value to set
-         * @return the dsl builder
+         * &#64;param chunkingIncludeRawText the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder chunkingIncludeRawText(java.lang.Boolean chunkingIncludeRawText) {
             doSetProperty("chunkingIncludeRawText", chunkingIncludeRawText);
@@ -1152,8 +1152,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: chunking
          * 
-         * @param chunkingMaxTokens the value to set
-         * @return the dsl builder
+         * &#64;param chunkingMaxTokens the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder chunkingMaxTokens(java.lang.Integer chunkingMaxTokens) {
             doSetProperty("chunkingMaxTokens", chunkingMaxTokens);
@@ -1172,8 +1172,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: true
          * Group: chunking
          * 
-         * @param chunkingMergePeers the value to set
-         * @return the dsl builder
+         * &#64;param chunkingMergePeers the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder chunkingMergePeers(java.lang.Boolean chunkingMergePeers) {
             doSetProperty("chunkingMergePeers", chunkingMergePeers);
@@ -1189,8 +1189,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: chunking
          * 
-         * @param chunkingTokenizer the value to set
-         * @return the dsl builder
+         * &#64;param chunkingTokenizer the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder chunkingTokenizer(java.lang.String chunkingTokenizer) {
             doSetProperty("chunkingTokenizer", chunkingTokenizer);
@@ -1207,8 +1207,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: chunking
          * 
-         * @param chunkingUseMarkdownTables the value to set
-         * @return the dsl builder
+         * &#64;param chunkingUseMarkdownTables the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder chunkingUseMarkdownTables(java.lang.Boolean chunkingUseMarkdownTables) {
             doSetProperty("chunkingUseMarkdownTables", chunkingUseMarkdownTables);
@@ -1225,8 +1225,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: true
          * Group: metadata
          * 
-         * @param includeMetadataInHeaders the value to set
-         * @return the dsl builder
+         * &#64;param includeMetadataInHeaders the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder includeMetadataInHeaders(boolean includeMetadataInHeaders) {
             doSetProperty("includeMetadataInHeaders", includeMetadataInHeaders);
@@ -1244,8 +1244,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: metadata
          * 
-         * @param includeRawMetadata the value to set
-         * @return the dsl builder
+         * &#64;param includeRawMetadata the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder includeRawMetadata(boolean includeRawMetadata) {
             doSetProperty("includeRawMetadata", includeRawMetadata);
@@ -1265,8 +1265,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allowFilePathSource the value to set
-         * @return the dsl builder
+         * &#64;param allowFilePathSource the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder allowFilePathSource(boolean allowFilePathSource) {
             doSetProperty("allowFilePathSource", allowFilePathSource);
@@ -1285,8 +1285,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allowUrlSource the value to set
-         * @return the dsl builder
+         * &#64;param allowUrlSource the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder allowUrlSource(boolean allowUrlSource) {
             doSetProperty("allowUrlSource", allowUrlSource);
@@ -1304,8 +1304,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: X-Api-Key
          * Group: security
          * 
-         * @param apiKeyHeader the value to set
-         * @return the dsl builder
+         * &#64;param apiKeyHeader the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default DoclingComponentBuilder apiKeyHeader(java.lang.String apiKeyHeader) {
@@ -1325,8 +1325,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: NONE
          * Group: security
          * 
-         * @param authenticationScheme the value to set
-         * @return the dsl builder
+         * &#64;param authenticationScheme the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder authenticationScheme(org.apache.camel.component.docling.AuthenticationScheme authenticationScheme) {
             doSetProperty("authenticationScheme", authenticationScheme);
@@ -1342,8 +1342,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param authenticationToken the value to set
-         * @return the dsl builder
+         * &#64;param authenticationToken the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder authenticationToken(java.lang.String authenticationToken) {
             doSetProperty("authenticationToken", authenticationToken);
@@ -1360,8 +1360,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param inputBaseDirectory the value to set
-         * @return the dsl builder
+         * &#64;param inputBaseDirectory the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder inputBaseDirectory(java.lang.String inputBaseDirectory) {
             doSetProperty("inputBaseDirectory", inputBaseDirectory);
@@ -1377,8 +1377,8 @@ public interface DoclingComponentBuilderFactory {
          * Default: 52428800
          * Group: security
          * 
-         * @param maxFileSize the value to set
-         * @return the dsl builder
+         * &#64;param maxFileSize the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder maxFileSize(long maxFileSize) {
             doSetProperty("maxFileSize", maxFileSize);
@@ -1396,8 +1396,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthProfile the value to set
-         * @return the dsl builder
+         * &#64;param oauthProfile the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder oauthProfile(java.lang.String oauthProfile) {
             doSetProperty("oauthProfile", oauthProfile);
@@ -1417,8 +1417,8 @@ public interface DoclingComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param outputBaseDirectory the value to set
-         * @return the dsl builder
+         * &#64;param outputBaseDirectory the value to set
+         * &#64;return the dsl builder
          */
         default DoclingComponentBuilder outputBaseDirectory(java.lang.String outputBaseDirectory) {
             doSetProperty("outputBaseDirectory", outputBaseDirectory);

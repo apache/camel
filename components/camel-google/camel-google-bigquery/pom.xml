@@ -33,7 +33,6 @@
     <description>Camel Component for Google Cloud Platform BigQuery</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <!-- Floci GCP is not available for these -->
         <skipITs.ppc64le>true</skipITs.ppc64le>
         <skipITs.s390x>true</skipITs.s390x>

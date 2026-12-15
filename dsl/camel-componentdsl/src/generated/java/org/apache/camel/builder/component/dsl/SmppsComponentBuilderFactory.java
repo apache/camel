@@ -41,7 +41,7 @@ public interface SmppsComponentBuilderFactory {
      * Since: 2.2
      * Maven coordinates: org.apache.camel:camel-smpp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SmppsComponentBuilder smpps() {
         return new SmppsComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: 5000
          * Group: common
          * 
-         * @param initialReconnectDelay the value to set
-         * @return the dsl builder
+         * &#64;param initialReconnectDelay the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder initialReconnectDelay(long initialReconnectDelay) {
             doSetProperty("initialReconnectDelay", initialReconnectDelay);
@@ -85,8 +85,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: 2147483647
          * Group: common
          * 
-         * @param maxReconnect the value to set
-         * @return the dsl builder
+         * &#64;param maxReconnect the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder maxReconnect(int maxReconnect) {
             doSetProperty("maxReconnect", maxReconnect);
@@ -103,8 +103,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: 5000
          * Group: common
          * 
-         * @param reconnectDelay the value to set
-         * @return the dsl builder
+         * &#64;param reconnectDelay the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder reconnectDelay(long reconnectDelay) {
             doSetProperty("reconnectDelay", reconnectDelay);
@@ -127,8 +127,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: ALLOW
          * Group: common
          * 
-         * @param splittingPolicy the value to set
-         * @return the dsl builder
+         * &#64;param splittingPolicy the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder splittingPolicy(org.apache.camel.component.smpp.SmppSplittingPolicy splittingPolicy) {
             doSetProperty("splittingPolicy", splittingPolicy);
@@ -144,8 +144,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param systemType the value to set
-         * @return the dsl builder
+         * &#64;param systemType the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder systemType(java.lang.String systemType) {
             doSetProperty("systemType", systemType);
@@ -162,8 +162,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param addressRange the value to set
-         * @return the dsl builder
+         * &#64;param addressRange the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder addressRange(java.lang.String addressRange) {
             doSetProperty("addressRange", addressRange);
@@ -190,8 +190,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -210,8 +210,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: 1717
          * Group: producer
          * 
-         * @param destAddr the value to set
-         * @return the dsl builder
+         * &#64;param destAddr the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder destAddr(java.lang.String destAddr) {
             doSetProperty("destAddr", destAddr);
@@ -228,8 +228,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param destAddrNpi the value to set
-         * @return the dsl builder
+         * &#64;param destAddrNpi the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder destAddrNpi(byte destAddrNpi) {
             doSetProperty("destAddrNpi", destAddrNpi);
@@ -246,8 +246,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param destAddrTon the value to set
-         * @return the dsl builder
+         * &#64;param destAddrTon the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder destAddrTon(byte destAddrTon) {
             doSetProperty("destAddrTon", destAddrTon);
@@ -267,8 +267,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazySessionCreation the value to set
-         * @return the dsl builder
+         * &#64;param lazySessionCreation the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder lazySessionCreation(boolean lazySessionCreation) {
             doSetProperty("lazySessionCreation", lazySessionCreation);
@@ -292,8 +292,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -312,8 +312,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param messageReceiverRouteId the value to set
-         * @return the dsl builder
+         * &#64;param messageReceiverRouteId the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder messageReceiverRouteId(java.lang.String messageReceiverRouteId) {
             doSetProperty("messageReceiverRouteId", messageReceiverRouteId);
@@ -330,8 +330,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param numberingPlanIndicator the value to set
-         * @return the dsl builder
+         * &#64;param numberingPlanIndicator the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder numberingPlanIndicator(byte numberingPlanIndicator) {
             doSetProperty("numberingPlanIndicator", numberingPlanIndicator);
@@ -347,8 +347,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param priorityFlag the value to set
-         * @return the dsl builder
+         * &#64;param priorityFlag the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder priorityFlag(byte priorityFlag) {
             doSetProperty("priorityFlag", priorityFlag);
@@ -364,8 +364,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param protocolId the value to set
-         * @return the dsl builder
+         * &#64;param protocolId the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder protocolId(byte protocolId) {
             doSetProperty("protocolId", protocolId);
@@ -383,8 +383,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param registeredDelivery the value to set
-         * @return the dsl builder
+         * &#64;param registeredDelivery the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder registeredDelivery(byte registeredDelivery) {
             doSetProperty("registeredDelivery", registeredDelivery);
@@ -402,8 +402,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replaceIfPresentFlag the value to set
-         * @return the dsl builder
+         * &#64;param replaceIfPresentFlag the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder replaceIfPresentFlag(byte replaceIfPresentFlag) {
             doSetProperty("replaceIfPresentFlag", replaceIfPresentFlag);
@@ -422,8 +422,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param serviceType the value to set
-         * @return the dsl builder
+         * &#64;param serviceType the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder serviceType(java.lang.String serviceType) {
             doSetProperty("serviceType", serviceType);
@@ -442,8 +442,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: 1616
          * Group: producer
          * 
-         * @param sourceAddr the value to set
-         * @return the dsl builder
+         * &#64;param sourceAddr the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder sourceAddr(java.lang.String sourceAddr) {
             doSetProperty("sourceAddr", sourceAddr);
@@ -461,8 +461,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param sourceAddrNpi the value to set
-         * @return the dsl builder
+         * &#64;param sourceAddrNpi the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder sourceAddrNpi(byte sourceAddrNpi) {
             doSetProperty("sourceAddrNpi", sourceAddrNpi);
@@ -480,8 +480,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param sourceAddrTon the value to set
-         * @return the dsl builder
+         * &#64;param sourceAddrTon the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder sourceAddrTon(byte sourceAddrTon) {
             doSetProperty("sourceAddrTon", sourceAddrTon);
@@ -497,8 +497,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param typeOfNumber the value to set
-         * @return the dsl builder
+         * &#64;param typeOfNumber the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder typeOfNumber(byte typeOfNumber) {
             doSetProperty("typeOfNumber", typeOfNumber);
@@ -519,8 +519,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -536,8 +536,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder configuration(org.apache.camel.component.smpp.SmppConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -556,8 +556,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: 60000
          * Group: advanced
          * 
-         * @param enquireLinkTimer the value to set
-         * @return the dsl builder
+         * &#64;param enquireLinkTimer the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder enquireLinkTimer(java.lang.Integer enquireLinkTimer) {
             doSetProperty("enquireLinkTimer", enquireLinkTimer);
@@ -577,8 +577,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: 3.4
          * Group: advanced
          * 
-         * @param interfaceVersion the value to set
-         * @return the dsl builder
+         * &#64;param interfaceVersion the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder interfaceVersion(java.lang.String interfaceVersion) {
             doSetProperty("interfaceVersion", interfaceVersion);
@@ -595,8 +595,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: 3
          * Group: advanced
          * 
-         * @param pduProcessorDegree the value to set
-         * @return the dsl builder
+         * &#64;param pduProcessorDegree the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder pduProcessorDegree(java.lang.Integer pduProcessorDegree) {
             doSetProperty("pduProcessorDegree", pduProcessorDegree);
@@ -614,8 +614,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: 100
          * Group: advanced
          * 
-         * @param pduProcessorQueueCapacity the value to set
-         * @return the dsl builder
+         * &#64;param pduProcessorQueueCapacity the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder pduProcessorQueueCapacity(java.lang.Integer pduProcessorQueueCapacity) {
             doSetProperty("pduProcessorQueueCapacity", pduProcessorQueueCapacity);
@@ -633,8 +633,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param sessionStateListener the value to set
-         * @return the dsl builder
+         * &#64;param sessionStateListener the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder sessionStateListener(org.jsmpp.session.SessionStateListener sessionStateListener) {
             doSetProperty("sessionStateListener", sessionStateListener);
@@ -652,8 +652,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param singleDLR the value to set
-         * @return the dsl builder
+         * &#64;param singleDLR the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder singleDLR(boolean singleDLR) {
             doSetProperty("singleDLR", singleDLR);
@@ -672,8 +672,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: 10000
          * Group: advanced
          * 
-         * @param transactionTimer the value to set
-         * @return the dsl builder
+         * &#64;param transactionTimer the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder transactionTimer(java.lang.Integer transactionTimer) {
             doSetProperty("transactionTimer", transactionTimer);
@@ -693,8 +693,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: codec
          * 
-         * @param alphabet the value to set
-         * @return the dsl builder
+         * &#64;param alphabet the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder alphabet(byte alphabet) {
             doSetProperty("alphabet", alphabet);
@@ -715,8 +715,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: codec
          * 
-         * @param dataCoding the value to set
-         * @return the dsl builder
+         * &#64;param dataCoding the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder dataCoding(byte dataCoding) {
             doSetProperty("dataCoding", dataCoding);
@@ -736,8 +736,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: ISO-8859-1
          * Group: codec
          * 
-         * @param encoding the value to set
-         * @return the dsl builder
+         * &#64;param encoding the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder encoding(java.lang.String encoding) {
             doSetProperty("encoding", encoding);
@@ -753,8 +753,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyHost the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyHost the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder httpProxyHost(java.lang.String httpProxyHost) {
             doSetProperty("httpProxyHost", httpProxyHost);
@@ -769,8 +769,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyPassword the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyPassword the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder httpProxyPassword(java.lang.String httpProxyPassword) {
             doSetProperty("httpProxyPassword", httpProxyPassword);
@@ -786,8 +786,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: 3128
          * Group: proxy
          * 
-         * @param httpProxyPort the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyPort the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder httpProxyPort(java.lang.Integer httpProxyPort) {
             doSetProperty("httpProxyPort", httpProxyPort);
@@ -802,8 +802,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyUsername the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyUsername the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder httpProxyUsername(java.lang.String httpProxyUsername) {
             doSetProperty("httpProxyUsername", httpProxyUsername);
@@ -819,8 +819,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHeaders the value to set
-         * @return the dsl builder
+         * &#64;param proxyHeaders the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder proxyHeaders(java.util.Map<java.lang.String, java.lang.String> proxyHeaders) {
             doSetProperty("proxyHeaders", proxyHeaders);
@@ -843,8 +843,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allowSystemIdAndPasswordFromHeaders the value to set
-         * @return the dsl builder
+         * &#64;param allowSystemIdAndPasswordFromHeaders the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder allowSystemIdAndPasswordFromHeaders(boolean allowSystemIdAndPasswordFromHeaders) {
             doSetProperty("allowSystemIdAndPasswordFromHeaders", allowSystemIdAndPasswordFromHeaders);
@@ -862,8 +862,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param hostnameVerification the value to set
-         * @return the dsl builder
+         * &#64;param hostnameVerification the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder hostnameVerification(boolean hostnameVerification) {
             doSetProperty("hostnameVerification", hostnameVerification);
@@ -877,8 +877,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -896,8 +896,8 @@ public interface SmppsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -908,15 +908,15 @@ public interface SmppsComponentBuilderFactory {
         /**
          * The system_id with which the consumer or producer binds to the SMSC:
          * the user name that the SMSC authenticates. The user info of the URI,
-         * as in smpp://userhost, sets it too.
+         * as in smpp://user&#64;host, sets it too.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Default: smppclient
          * Group: security
          * 
-         * @param systemId the value to set
-         * @return the dsl builder
+         * &#64;param systemId the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder systemId(java.lang.String systemId) {
             doSetProperty("systemId", systemId);
@@ -932,8 +932,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -952,8 +952,8 @@ public interface SmppsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param usingSSL the value to set
-         * @return the dsl builder
+         * &#64;param usingSSL the value to set
+         * &#64;return the dsl builder
          */
         default SmppsComponentBuilder usingSSL(boolean usingSSL) {
             doSetProperty("usingSSL", usingSSL);

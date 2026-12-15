@@ -39,7 +39,7 @@ public interface AvroComponentBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-avro-rpc
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AvroComponentBuilder avro() {
         return new AvroComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface AvroComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param protocol the value to set
-         * @return the dsl builder
+         * &#64;param protocol the value to set
+         * &#64;return the dsl builder
          */
         default AvroComponentBuilder protocol(org.apache.avro.Protocol protocol) {
             doSetProperty("protocol", protocol);
@@ -83,8 +83,8 @@ public interface AvroComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param protocolClassName the value to set
-         * @return the dsl builder
+         * &#64;param protocolClassName the value to set
+         * &#64;return the dsl builder
          */
         default AvroComponentBuilder protocolClassName(java.lang.String protocolClassName) {
             doSetProperty("protocolClassName", protocolClassName);
@@ -104,8 +104,8 @@ public interface AvroComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param protocolLocation the value to set
-         * @return the dsl builder
+         * &#64;param protocolLocation the value to set
+         * &#64;return the dsl builder
          */
         default AvroComponentBuilder protocolLocation(java.lang.String protocolLocation) {
             doSetProperty("protocolLocation", protocolLocation);
@@ -126,8 +126,8 @@ public interface AvroComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param reflectionProtocol the value to set
-         * @return the dsl builder
+         * &#64;param reflectionProtocol the value to set
+         * &#64;return the dsl builder
          */
         default AvroComponentBuilder reflectionProtocol(boolean reflectionProtocol) {
             doSetProperty("reflectionProtocol", reflectionProtocol);
@@ -144,8 +144,8 @@ public interface AvroComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param uriAuthority the value to set
-         * @return the dsl builder
+         * &#64;param uriAuthority the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default AvroComponentBuilder uriAuthority(java.lang.String uriAuthority) {
@@ -173,8 +173,8 @@ public interface AvroComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AvroComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -194,8 +194,8 @@ public interface AvroComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param singleParameter the value to set
-         * @return the dsl builder
+         * &#64;param singleParameter the value to set
+         * &#64;return the dsl builder
          */
         default AvroComponentBuilder singleParameter(boolean singleParameter) {
             doSetProperty("singleParameter", singleParameter);
@@ -219,8 +219,8 @@ public interface AvroComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AvroComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -241,8 +241,8 @@ public interface AvroComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AvroComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -258,8 +258,8 @@ public interface AvroComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AvroComponentBuilder configuration(org.apache.camel.component.avro.AvroConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -282,8 +282,8 @@ public interface AvroComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serializablePackages the value to set
-         * @return the dsl builder
+         * &#64;param serializablePackages the value to set
+         * &#64;return the dsl builder
          */
         default AvroComponentBuilder serializablePackages(java.lang.String serializablePackages) {
             doSetProperty("serializablePackages", serializablePackages);

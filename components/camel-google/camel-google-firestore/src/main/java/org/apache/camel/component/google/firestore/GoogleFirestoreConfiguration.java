@@ -89,6 +89,10 @@ public class GoogleFirestoreConfiguration implements Cloneable, GoogleCommonConf
         return collectionName;
     }
 
+    /**
+     * The name of the collection. The consumer reads the documents of this collection, and the
+     * CamelGoogleFirestoreCollectionName header replaces it for the producer.
+     */
     public void setCollectionName(String collectionName) {
         this.collectionName = collectionName;
     }
@@ -97,6 +101,10 @@ public class GoogleFirestoreConfiguration implements Cloneable, GoogleCommonConf
         return projectId;
     }
 
+    /**
+     * The ID of the Google Cloud project. If not set, the Firestore client takes it from the service account key, or
+     * from the environment, such as the GOOGLE_CLOUD_PROJECT environment variable.
+     */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
     }
@@ -105,6 +113,9 @@ public class GoogleFirestoreConfiguration implements Cloneable, GoogleCommonConf
         return databaseId;
     }
 
+    /**
+     * The Firestore database ID. If not specified, the default database '(default)' will be used.
+     */
     public void setDatabaseId(String databaseId) {
         this.databaseId = databaseId;
     }
@@ -114,6 +125,11 @@ public class GoogleFirestoreConfiguration implements Cloneable, GoogleCommonConf
         return serviceAccountKey;
     }
 
+    /**
+     * The service account key file in JSON format that the Firestore client uses as credentials. It is loaded from the
+     * classpath by default, or from another location with the prefix file: or http:. If not set, the client uses
+     * Application Default Credentials.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -122,6 +138,10 @@ public class GoogleFirestoreConfiguration implements Cloneable, GoogleCommonConf
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. If not set, the producer performs setDocument. The
+     * CamelGoogleFirestoreOperation header replaces this option.
+     */
     public void setOperation(GoogleFirestoreOperations operation) {
         this.operation = operation;
     }
@@ -130,6 +150,11 @@ public class GoogleFirestoreConfiguration implements Cloneable, GoogleCommonConf
         return documentId;
     }
 
+    /**
+     * The ID of the document for setDocument, getDocumentById, updateDocument and deleteDocument, which fail without
+     * one. For listCollections it is the document whose subcollections are listed, and if not set the root collections
+     * are listed. The CamelGoogleFirestoreDocumentId header replaces this option.
+     */
     public void setDocumentId(String documentId) {
         this.documentId = documentId;
     }
@@ -138,6 +163,11 @@ public class GoogleFirestoreConfiguration implements Cloneable, GoogleCommonConf
         return firestoreClient;
     }
 
+    /**
+     * To use a custom com.google.cloud.firestore.Firestore client. When this option is set or autowired, the projectId,
+     * databaseId and serviceAccountKey options are not used. The Camel endpoint does not close a client that is set or
+     * autowired.
+     */
     public void setFirestoreClient(Firestore firestoreClient) {
         this.firestoreClient = firestoreClient;
     }
@@ -146,6 +176,11 @@ public class GoogleFirestoreConfiguration implements Cloneable, GoogleCommonConf
         return realtimeUpdates;
     }
 
+    /**
+     * Whether the consumer listens for realtime changes of the collection with a snapshot listener. The first snapshot
+     * reports every existing document as ADDED, and each poll routes the changes buffered since the previous poll. If
+     * false, each poll reads all documents of the collection, so a document is consumed again in every poll.
+     */
     public void setRealtimeUpdates(boolean realtimeUpdates) {
         this.realtimeUpdates = realtimeUpdates;
     }
@@ -154,6 +189,12 @@ public class GoogleFirestoreConfiguration implements Cloneable, GoogleCommonConf
         return maxPendingChanges;
     }
 
+    /**
+     * Maximum number of realtime document changes buffered between two polls. The changes reported by the snapshot
+     * listener are buffered until the next poll picks them up, so a collection changing faster than the route consumes
+     * it makes that buffer grow. When the buffer is full the oldest buffered change is discarded and a warning is
+     * logged. Use 0 for an unbounded buffer. Only used when realtimeUpdates is enabled.
+     */
     public void setMaxPendingChanges(int maxPendingChanges) {
         this.maxPendingChanges = maxPendingChanges;
     }

@@ -118,6 +118,12 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
         return evaluationType;
     }
 
+    /**
+     * The type of flag evaluation: boolean and isEnabled both evaluate a boolean flag (Client.getBooleanDetails), and
+     * variant evaluates a string flag (Client.getStringDetails). It overrides the evaluationType option, and the
+     * CamelOpenFeatureEvaluationType header overrides it. When no type is set, true or false (ignoring case) in
+     * defaultValue selects a boolean evaluation, and any other value a string evaluation.
+     */
     public void setEvaluationType(String evaluationType) {
         this.evaluationType = evaluationType;
     }
@@ -476,6 +482,11 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
         return domain;
     }
 
+    /**
+     * The OpenFeature domain that the provider is bound to, and whose client evaluates the flags. Endpoints with the
+     * same domain share one provider: the first endpoint that starts sets it up, and the provider options of the other
+     * endpoints are ignored.
+     */
     public void setDomain(String domain) {
         this.domain = domain;
     }

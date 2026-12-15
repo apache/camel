@@ -32,10 +32,6 @@
     <name>Camel :: HTTP</name>
     <description>Camel HTTP support</description>
 
-    <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
-    </properties>
-
     <dependencies>        <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-http-common</artifactId>

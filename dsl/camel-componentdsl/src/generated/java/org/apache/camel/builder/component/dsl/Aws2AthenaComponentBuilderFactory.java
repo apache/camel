@@ -41,7 +41,7 @@ public interface Aws2AthenaComponentBuilderFactory {
      * Since: 3.4
      * Maven coordinates: org.apache.camel:camel-aws2-athena
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2AthenaComponentBuilder aws2Athena() {
         return new Aws2AthenaComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder configuration(org.apache.camel.component.aws2.athena.Athena2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -78,8 +78,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param database the value to set
-         * @return the dsl builder
+         * &#64;param database the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder database(java.lang.String database) {
             doSetProperty("database", database);
@@ -97,8 +97,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: 2000
          * Group: producer
          * 
-         * @param delay the value to set
-         * @return the dsl builder
+         * &#64;param delay the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder delay(long delay) {
             doSetProperty("delay", delay);
@@ -117,8 +117,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: 1000
          * Group: producer
          * 
-         * @param initialDelay the value to set
-         * @return the dsl builder
+         * &#64;param initialDelay the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder initialDelay(long initialDelay) {
             doSetProperty("initialDelay", initialDelay);
@@ -142,8 +142,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -165,8 +165,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: 1
          * Group: producer
          * 
-         * @param maxAttempts the value to set
-         * @return the dsl builder
+         * &#64;param maxAttempts the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder maxAttempts(int maxAttempts) {
             doSetProperty("maxAttempts", maxAttempts);
@@ -184,8 +184,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param maxResults the value to set
-         * @return the dsl builder
+         * &#64;param maxResults the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder maxResults(java.lang.Integer maxResults) {
             doSetProperty("maxResults", maxResults);
@@ -202,8 +202,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param nextToken the value to set
-         * @return the dsl builder
+         * &#64;param nextToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder nextToken(java.lang.String nextToken) {
             doSetProperty("nextToken", nextToken);
@@ -221,8 +221,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: startQueryExecution
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder operation(org.apache.camel.component.aws2.athena.Athena2Operations operation) {
             doSetProperty("operation", operation);
@@ -242,8 +242,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param outputLocation the value to set
-         * @return the dsl builder
+         * &#64;param outputLocation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder outputLocation(java.lang.String outputLocation) {
             doSetProperty("outputLocation", outputLocation);
@@ -266,8 +266,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: StreamList
          * Group: producer
          * 
-         * @param outputType the value to set
-         * @return the dsl builder
+         * &#64;param outputType the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder outputType(org.apache.camel.component.aws2.athena.Athena2OutputType outputType) {
             doSetProperty("outputType", outputType);
@@ -285,8 +285,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -303,8 +303,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param queryExecutionId the value to set
-         * @return the dsl builder
+         * &#64;param queryExecutionId the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder queryExecutionId(java.lang.String queryExecutionId) {
             doSetProperty("queryExecutionId", queryExecutionId);
@@ -322,8 +322,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param queryString the value to set
-         * @return the dsl builder
+         * &#64;param queryString the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder queryString(java.lang.String queryString) {
             doSetProperty("queryString", queryString);
@@ -340,8 +340,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -362,8 +362,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param resetWaitTimeoutOnRetry the value to set
-         * @return the dsl builder
+         * &#64;param resetWaitTimeoutOnRetry the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder resetWaitTimeoutOnRetry(boolean resetWaitTimeoutOnRetry) {
             doSetProperty("resetWaitTimeoutOnRetry", resetWaitTimeoutOnRetry);
@@ -387,8 +387,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: never
          * Group: producer
          * 
-         * @param retry the value to set
-         * @return the dsl builder
+         * &#64;param retry the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder retry(java.lang.String retry) {
             doSetProperty("retry", retry);
@@ -404,8 +404,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -424,8 +424,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param useMessageBodyForSql the value to set
-         * @return the dsl builder
+         * &#64;param useMessageBodyForSql the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder useMessageBodyForSql(boolean useMessageBodyForSql) {
             doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
@@ -446,8 +446,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param waitTimeout the value to set
-         * @return the dsl builder
+         * &#64;param waitTimeout the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder waitTimeout(long waitTimeout) {
             doSetProperty("waitTimeout", waitTimeout);
@@ -464,8 +464,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param workGroup the value to set
-         * @return the dsl builder
+         * &#64;param workGroup the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder workGroup(java.lang.String workGroup) {
             doSetProperty("workGroup", workGroup);
@@ -484,8 +484,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param amazonAthenaClient the value to set
-         * @return the dsl builder
+         * &#64;param amazonAthenaClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder amazonAthenaClient(software.amazon.awssdk.services.athena.AthenaClient amazonAthenaClient) {
             doSetProperty("amazonAthenaClient", amazonAthenaClient);
@@ -506,8 +506,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -530,8 +530,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param clientRequestToken the value to set
-         * @return the dsl builder
+         * &#64;param clientRequestToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder clientRequestToken(java.lang.String clientRequestToken) {
             doSetProperty("clientRequestToken", clientRequestToken);
@@ -551,8 +551,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param includeTrace the value to set
-         * @return the dsl builder
+         * &#64;param includeTrace the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder includeTrace(boolean includeTrace) {
             doSetProperty("includeTrace", includeTrace);
@@ -569,8 +569,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -589,8 +589,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -605,8 +605,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -621,8 +621,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -640,8 +640,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -657,8 +657,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -678,8 +678,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param encryptionOption the value to set
-         * @return the dsl builder
+         * &#64;param encryptionOption the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder encryptionOption(software.amazon.awssdk.services.athena.model.EncryptionOption encryptionOption) {
             doSetProperty("encryptionOption", encryptionOption);
@@ -696,8 +696,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param kmsKey the value to set
-         * @return the dsl builder
+         * &#64;param kmsKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder kmsKey(java.lang.String kmsKey) {
             doSetProperty("kmsKey", kmsKey);
@@ -714,8 +714,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -730,8 +730,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -747,8 +747,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -766,8 +766,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -787,8 +787,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -807,8 +807,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -827,8 +827,8 @@ public interface Aws2AthenaComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2AthenaComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

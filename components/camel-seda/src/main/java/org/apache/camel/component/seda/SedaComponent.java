@@ -74,6 +74,11 @@ public class SedaComponent extends DefaultComponent {
     public SedaComponent() {
     }
 
+    /**
+     * The default capacity of the queues: the maximum number of messages a queue can hold, used when an endpoint does
+     * not set size. 0 or less creates the queues with the default capacity of the queue factory, which is unbounded
+     * (Integer.MAX_VALUE) for the default LinkedBlockingQueue.
+     */
     public void setQueueSize(int size) {
         queueSize = size;
     }
@@ -82,6 +87,10 @@ public class SedaComponent extends DefaultComponent {
         return queueSize;
     }
 
+    /**
+     * The default of the concurrentConsumers option of the endpoints: the number of threads that poll the queue and
+     * process the messages.
+     */
     public void setConcurrentConsumers(int size) {
         concurrentConsumers = size;
     }
@@ -94,6 +103,10 @@ public class SedaComponent extends DefaultComponent {
         return defaultQueueFactory;
     }
 
+    /**
+     * The BlockingQueueFactory that creates the queues, unless an endpoint gives its own queue or queueFactory. The
+     * default creates a LinkedBlockingQueue.
+     */
     public void setDefaultQueueFactory(BlockingQueueFactory<Exchange> defaultQueueFactory) {
         this.defaultQueueFactory = defaultQueueFactory;
     }
@@ -102,6 +115,10 @@ public class SedaComponent extends DefaultComponent {
         return defaultBlockWhenFull;
     }
 
+    /**
+     * The default of the blockWhenFull option of the endpoints: whether a producer that sends to a full queue waits
+     * until there is free space, instead of failing.
+     */
     public void setDefaultBlockWhenFull(boolean defaultBlockWhenFull) {
         this.defaultBlockWhenFull = defaultBlockWhenFull;
     }
@@ -110,6 +127,10 @@ public class SedaComponent extends DefaultComponent {
         return defaultDiscardWhenFull;
     }
 
+    /**
+     * The default of the discardWhenFull option of the endpoints: whether a producer that sends to a full queue drops
+     * the message and continues, instead of failing.
+     */
     public void setDefaultDiscardWhenFull(boolean defaultDiscardWhenFull) {
         this.defaultDiscardWhenFull = defaultDiscardWhenFull;
     }
@@ -118,6 +139,10 @@ public class SedaComponent extends DefaultComponent {
         return defaultOfferTimeout;
     }
 
+    /**
+     * The default of the offerTimeout option of the endpoints: the time in milliseconds a producer waits for free space
+     * in a full queue, when blockWhenFull is enabled. 0 waits without a time limit.
+     */
     public void setDefaultOfferTimeout(long defaultOfferTimeout) {
         this.defaultOfferTimeout = defaultOfferTimeout;
     }
@@ -126,6 +151,10 @@ public class SedaComponent extends DefaultComponent {
         return defaultPollTimeout;
     }
 
+    /**
+     * The default of the pollTimeout option of the endpoints: the time in milliseconds a consumer thread waits for a
+     * message before it checks whether it should keep running.
+     */
     public void setDefaultPollTimeout(int defaultPollTimeout) {
         this.defaultPollTimeout = defaultPollTimeout;
     }

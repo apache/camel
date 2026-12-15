@@ -60,11 +60,18 @@ public class BodyTypeDevConsole extends AbstractDevConsole {
             @Metadata(description = "The routes with a step that a message has reached (the message history records the body types, such as in the dev profile)") List<RouteEntry> routes) {
     }
 
+    /**
+     * Filters the routes by route ID, the URI of the route input, or the source file name, as an exact name, a wildcard
+     * pattern ending with *, or a regular expression (case insensitive)
+     */
     @Metadata(label = "query",
               description = "Filters the routes by route ID, the URI of the route input, or the source file name, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Whether to include only the steps that have been reached with more than one body type, or more than one format
+     */
     @Metadata(label = "query",
               description = "Whether to include only the steps that have been reached with more than one body type, or more than one format",
               javaType = "java.lang.Boolean", defaultValue = "false")

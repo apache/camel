@@ -87,6 +87,12 @@ public class VertxComponent extends DefaultComponent {
         return vertxFactory;
     }
 
+    /**
+     * A custom Vert.x VertxBuilder that the component creates its Vert.x instance with, such as a builder with a
+     * cluster manager, metrics or tracing. The vertxOptions option is not applied to it. Setting host or port makes the
+     * component build a clustered instance with it, but their values are not passed to the builder. Not used when the
+     * vertx option is set.
+     */
     public void setVertxFactory(VertxBuilder vertxFactory) {
         this.vertxFactory = vertxFactory;
     }
@@ -95,6 +101,12 @@ public class VertxComponent extends DefaultComponent {
         return host;
     }
 
+    /**
+     * The host that the event bus binds to for the messages between the cluster nodes, when the component creates a
+     * clustered Vert.x instance. Setting it makes the component create a clustered instance, which needs a Vert.x
+     * cluster manager (such as vertx-hazelcast) on the classpath. When not set, the event bus binds to the host of the
+     * cluster manager. Not used when the vertx or vertxOptions option is set.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -103,6 +115,12 @@ public class VertxComponent extends DefaultComponent {
         return port;
     }
 
+    /**
+     * The port that the event bus listens on for the messages between the cluster nodes, when the component creates a
+     * clustered Vert.x instance. A port above 0 makes the component create a clustered instance, which needs a Vert.x
+     * cluster manager (such as vertx-hazelcast) on the classpath. When not set (0), a clustered event bus uses a random
+     * port. Not used when the vertx or vertxOptions option is set.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -111,6 +129,10 @@ public class VertxComponent extends DefaultComponent {
         return vertxOptions;
     }
 
+    /**
+     * The VertxOptions that the component creates its Vert.x instance with. When set, the host and port options are not
+     * used, and the component creates a non-clustered instance. Not used when the vertx or vertxFactory option is set.
+     */
     public void setVertxOptions(VertxOptions vertxOptions) {
         this.vertxOptions = vertxOptions;
     }
@@ -119,6 +141,12 @@ public class VertxComponent extends DefaultComponent {
         return vertx;
     }
 
+    /**
+     * The Vert.x instance whose event bus the component uses, such as the instance the application already has. The
+     * component does not close it when it stops. When not set, the component creates its own Vert.x instance, which it
+     * closes when it stops; the host, port, timeout, vertxOptions and vertxFactory options only apply to an instance
+     * that the component creates.
+     */
     public void setVertx(Vertx vertx) {
         this.vertx = vertx;
     }
@@ -127,6 +155,11 @@ public class VertxComponent extends DefaultComponent {
         return timeout;
     }
 
+    /**
+     * The time in seconds to wait for a clustered Vert.x instance, which the component creates, to be ready. The
+     * component fails to start when the instance is not ready in time. Must be a positive number. Not used for a
+     * non-clustered instance.
+     */
     public void setTimeout(int timeout) {
         this.timeout = timeout;
     }

@@ -21,10 +21,18 @@ import org.apache.camel.spi.Metadata;
 
 public final class JettyHttpConstants {
 
+    /**
+     * The path of the endpoint that received the request, for example /myapp for jetty:http://0.0.0.0:8080/myapp.
+     */
     @Metadata(description = "The path of the endpoint that received the request, for example /myapp for"
                             + " jetty:http://0.0.0.0:8080/myapp.",
               javaType = "String")
     public static final String SERVLET_CONTEXT_PATH = "CamelServletContextPath";
+    /**
+     * The path of the request without the path of the endpoint (CamelServletContextPath), as received (not
+     * URL-decoded), for example /orders/1 for a request to /myapp/orders/1 on the endpoint
+     * jetty:http://0.0.0.0:8080/myapp?matchOnUriPrefix=true.
+     */
     @Metadata(description = "The path of the request without the path of the endpoint (CamelServletContextPath), as received"
                             + " (not URL-decoded), for example /orders/1 for a request to /myapp/orders/1 on the endpoint"
                             + " jetty:http://0.0.0.0:8080/myapp?matchOnUriPrefix=true.",

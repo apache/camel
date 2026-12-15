@@ -41,7 +41,7 @@ public interface HwcloudIamComponentBuilderFactory {
      * Since: 3.11
      * Maven coordinates: org.apache.camel:camel-huaweicloud-iam
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudIamComponentBuilder hwcloudIam() {
         return new HwcloudIamComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface HwcloudIamComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HwcloudIamComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface HwcloudIamComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HwcloudIamComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

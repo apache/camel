@@ -64,6 +64,10 @@ public class KMS2Component extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its
+     * own URI options replace the values.
+     */
     public void setConfiguration(KMS2Configuration configuration) {
         this.configuration = configuration;
     }

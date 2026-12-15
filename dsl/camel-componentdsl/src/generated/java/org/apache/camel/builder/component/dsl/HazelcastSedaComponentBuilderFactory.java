@@ -41,7 +41,7 @@ public interface HazelcastSedaComponentBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastSedaComponentBuilder hazelcastSeda() {
         return new HazelcastSedaComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface HazelcastSedaComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastSedaComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -97,8 +97,8 @@ public interface HazelcastSedaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastSedaComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -119,8 +119,8 @@ public interface HazelcastSedaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastSedaComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -141,8 +141,8 @@ public interface HazelcastSedaComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param hazelcastInstance the value to set
-         * @return the dsl builder
+         * &#64;param hazelcastInstance the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastSedaComponentBuilder hazelcastInstance(com.hazelcast.core.HazelcastInstance hazelcastInstance) {
             doSetProperty("hazelcastInstance", hazelcastInstance);
@@ -161,8 +161,8 @@ public interface HazelcastSedaComponentBuilderFactory {
          * Default: node
          * Group: advanced
          * 
-         * @param hazelcastMode the value to set
-         * @return the dsl builder
+         * &#64;param hazelcastMode the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastSedaComponentBuilder hazelcastMode(java.lang.String hazelcastMode) {
             doSetProperty("hazelcastMode", hazelcastMode);

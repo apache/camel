@@ -74,6 +74,12 @@ import quickfix.SessionID;
                                                  + " quickfix.Message is the body. An InOut exchange without the property"
                                                  + " fails before the message is sent"))
 public class QuickfixjEndpoint extends DefaultEndpoint implements QuickfixjEventListener, MultipleConsumersSupport {
+    /**
+     * The kind of QuickFIX/J event the consumer received: AppMessageReceived, AppMessageSent, AdminMessageReceived or
+     * AdminMessageSent for an application or session-level (admin) message received or sent (the fromApp, toApp,
+     * fromAdmin and toAdmin callbacks of the QuickFIX/J Application), or SessionCreated, SessionLogon or SessionLogoff
+     * for a session that was created, logged on or logged out, with no body.
+     */
     @Metadata(description = "The kind of QuickFIX/J event the consumer received: AppMessageReceived, AppMessageSent,"
                             + " AdminMessageReceived or AdminMessageSent for an application or session-level (admin) message"
                             + " received or sent (the fromApp, toApp, fromAdmin and toAdmin callbacks of the QuickFIX/J"
@@ -81,12 +87,22 @@ public class QuickfixjEndpoint extends DefaultEndpoint implements QuickfixjEvent
                             + " logged on or logged out, with no body.",
               javaType = "org.apache.camel.component.quickfixj.QuickfixjEventCategory")
     public static final String EVENT_CATEGORY_KEY = "EventCategory";
+    /**
+     * The SessionID of the FIX session the event belongs to. A consumer with exchangePattern=InOut sends the reply on
+     * this session, as it was before routing. The producer does not use this header to choose the session (it uses the
+     * sessionID option or the header fields of the FIX message), only to find the data dictionary of the session when
+     * it parses a text or bytes body.
+     */
     @Metadata(description = "The SessionID of the FIX session the event belongs to. A consumer with exchangePattern=InOut"
                             + " sends the reply on this session, as it was before routing. The producer does not use this"
                             + " header to choose the session (it uses the sessionID option or the header fields of the FIX"
                             + " message), only to find the data dictionary of the session when it parses a text or bytes body.",
               javaType = "quickfix.SessionID")
     public static final String SESSION_ID_KEY = "SessionID";
+    /**
+     * The MsgType (tag 35) of the FIX message the consumer received or sent, such as D for a NewOrderSingle or 8 for an
+     * ExecutionReport. Not set for the SessionCreated, SessionLogon and SessionLogoff events.
+     */
     @Metadata(description = "The MsgType (tag 35) of the FIX message the consumer received or sent, such as D for a"
                             + " NewOrderSingle or 8 for an ExecutionReport. Not set for the SessionCreated, SessionLogon and"
                             + " SessionLogoff events.",
@@ -145,6 +161,15 @@ public class QuickfixjEndpoint extends DefaultEndpoint implements QuickfixjEvent
         return sid;
     }
 
+    /**
+     * The SessionID of the FIX session to use, in the format
+     * BeginString:SenderCompID[/SenderSubID[/SenderLocationID]]-&gt;TargetCompID[/TargetSubID[/TargetLocationID]], with
+     * an optional :SessionQualifier at the end, such as FIX.4.2:TRADER-&gt;MARKET. A consumer receives only the events
+     * of the sessions that match: a part set to * or a sub or location ID left out matches any value. Without the
+     * option, a consumer receives the events of all the sessions of the engine. A producer sends on this session, which
+     * must exist in the settings, and cannot use *. Without the option, a producer sends on the session named by the
+     * BeginString, SenderCompID and TargetCompID (and sub and location ID) header fields of the FIX message.
+     */
     public void setSessionID(String sessionID) {
         this.sessionID = sessionID;
         this.sid = new SessionID(sessionID);
@@ -154,6 +179,13 @@ public class QuickfixjEndpoint extends DefaultEndpoint implements QuickfixjEvent
         return configurationName;
     }
 
+    /**
+     * The QuickFIX/J settings file that defines the sessions of the engine, loaded from the classpath by default.
+     * Prefix it with file:, http:, ref: (a lookup in the registry) or bean: (the result of a bean method, such as
+     * bean:myBean.myMethod) to load it from elsewhere. When the name is a key of the configurations map of the
+     * component, that QuickfixjConfiguration is used instead of a file. All endpoints with the same configurationName
+     * share one engine, with the initiator and acceptor that the settings define.
+     */
     public void setConfigurationName(String configurationName) {
         this.configurationName = configurationName;
     }
@@ -162,6 +194,13 @@ public class QuickfixjEndpoint extends DefaultEndpoint implements QuickfixjEvent
         return lazyCreateEngine;
     }
 
+    /**
+     * Whether to create and start the QuickFIX/J engine of the configuration only when it is used: when a consumer that
+     * uses it starts, or when the first message is sent (or a producer starts after CamelContext has started). When
+     * false, the engine is created, and its settings checked, when the endpoint is created, and it is started when
+     * CamelContext has started. Only the endpoint that creates the engine of a configurationName applies the option;
+     * when it is not set, the lazyCreateEngines option of the component is used.
+     */
     public void setLazyCreateEngine(boolean lazyCreateEngine) {
         this.lazyCreateEngine = lazyCreateEngine;
     }

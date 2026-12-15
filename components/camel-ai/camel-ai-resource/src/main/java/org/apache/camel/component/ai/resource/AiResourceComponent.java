@@ -69,6 +69,10 @@ public class AiResourceComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that every endpoint starts from. The endpoint copies it, and the options of the endpoint URI
+     * replace its values.
+     */
     public void setConfiguration(AiResourceConfiguration configuration) {
         this.configuration = configuration;
     }

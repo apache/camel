@@ -24,6 +24,8 @@ import org.apache.camel.spi.Metadata;
 public interface TensorFlowServingConstants {
 
     /**
+     * The gRPC target of the model server. The component does not read this header.
+     *
      * @deprecated Never read by the component. The gRPC channel is built once when the endpoint is initialised, so it
      *             cannot be redirected per exchange. Use the {@code target} endpoint option instead, or route to a
      *             different endpoint with {@code toD} when the destination varies per message.
@@ -36,6 +38,8 @@ public interface TensorFlowServingConstants {
     String TARGET = "CamelTensorFlowServingTarget";
 
     /**
+     * The credentials of the gRPC channel. The component does not read this header.
+     *
      * @deprecated Never read by the component. The gRPC channel is built once when the endpoint is initialised, so it
      *             cannot be re-authenticated per exchange. Use the {@code credentials} endpoint option instead.
      */
@@ -47,21 +51,35 @@ public interface TensorFlowServingConstants {
     @Deprecated
     String CREDENTIALS = "CamelTensorFlowServingCredentials";
 
+    /**
+     * The name of the model (servable) to call. It replaces the modelName option, and the model_spec of a request in
+     * the body replaces it.
+     */
     @Metadata(description = "The name of the model (servable) to call. It replaces the modelName option, and the model_spec"
                             + " of a request in the body replaces it.",
               javaType = "String")
     String MODEL_NAME = "CamelTensorFlowServingModelName";
 
+    /**
+     * The version number of the model to use. It replaces the modelVersion option. A version label, if one is set, is
+     * used instead of it.
+     */
     @Metadata(description = "The version number of the model to use. It replaces the modelVersion option. A version label, if"
                             + " one is set, is used instead of it.",
               javaType = "long")
     String MODEL_VERSION = "CamelTensorFlowServingModelVersion";
 
+    /**
+     * The label of the model version to use, for example stable or canary. It replaces the modelVersionLabel option.
+     */
     @Metadata(description = "The label of the model version to use, for example stable or canary. It replaces the"
                             + " modelVersionLabel option.",
               javaType = "String")
     String MODEL_VERSION_LABEL = "CamelTensorFlowServingModelVersionLabel";
 
+    /**
+     * The name of the signature (SignatureDef) of the model to evaluate. It replaces the signatureName option.
+     */
     @Metadata(description = "The name of the signature (SignatureDef) of the model to evaluate. It replaces the signatureName"
                             + " option.",
               javaType = "String")

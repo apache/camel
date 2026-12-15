@@ -104,6 +104,10 @@ public class SmooksEndpoint extends DefaultEndpoint {
         return smooksConfig;
     }
 
+    /**
+     * The Smooks configuration file. It is loaded from the classpath by default; use the file: or http: prefix to load
+     * it from the file system or a URL. The file is loaded once, when the endpoint starts.
+     */
     public void setSmooksConfig(String smooksConfig) {
         this.smooksConfig = smooksConfig;
     }
@@ -112,6 +116,11 @@ public class SmooksEndpoint extends DefaultEndpoint {
         return reportPath;
     }
 
+    /**
+     * The file to write the Smooks HTML execution report to, for diagnosing a transformation. Each message overwrites
+     * the file, and missing parent directories are created. If the file cannot be created, a warning is logged and the
+     * message is processed without a report. Generating the report is slow: do not set it in production.
+     */
     public void setReportPath(String reportPath) {
         this.reportPath = reportPath;
     }
@@ -120,6 +129,10 @@ public class SmooksEndpoint extends DefaultEndpoint {
         return allowExecutionContextFromHeader;
     }
 
+    /**
+     * Whether to use the Smooks ExecutionContext of the CamelSmooksExecutionContext header, when the message has one,
+     * instead of creating a new ExecutionContext for the message.
+     */
     public void setAllowExecutionContextFromHeader(Boolean allowExecutionContextFromHeader) {
         this.allowExecutionContextFromHeader = allowExecutionContextFromHeader;
     }
@@ -128,6 +141,11 @@ public class SmooksEndpoint extends DefaultEndpoint {
         return allowExternalEntities;
     }
 
+    /**
+     * Whether to allow the XML reader used by Smooks to resolve external XML entities (external general and parameter
+     * entities) when parsing XML input. This is disabled by default so that external entities in the message body are
+     * not resolved; enable it only for trusted legacy configurations that rely on external entity resolution.
+     */
     public void setAllowExternalEntities(boolean allowExternalEntities) {
         this.allowExternalEntities = allowExternalEntities;
     }

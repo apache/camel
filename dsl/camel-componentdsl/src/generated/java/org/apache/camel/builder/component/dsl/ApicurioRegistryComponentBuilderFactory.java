@@ -41,7 +41,7 @@ public interface ApicurioRegistryComponentBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-apicurio-registry
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ApicurioRegistryComponentBuilder apicurioRegistry() {
         return new ApicurioRegistryComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param registryUrl the value to set
-         * @return the dsl builder
+         * &#64;param registryUrl the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder registryUrl(java.lang.String registryUrl) {
             doSetProperty("registryUrl", registryUrl);
@@ -90,8 +90,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -111,8 +111,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param fetchContent the value to set
-         * @return the dsl builder
+         * &#64;param fetchContent the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder fetchContent(boolean fetchContent) {
             doSetProperty("fetchContent", fetchContent);
@@ -133,8 +133,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * Default: JSON
          * Group: producer
          * 
-         * @param artifactType the value to set
-         * @return the dsl builder
+         * &#64;param artifactType the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder artifactType(java.lang.String artifactType) {
             doSetProperty("artifactType", artifactType);
@@ -155,8 +155,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param failOnValidation the value to set
-         * @return the dsl builder
+         * &#64;param failOnValidation the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder failOnValidation(boolean failOnValidation) {
             doSetProperty("failOnValidation", failOnValidation);
@@ -176,8 +176,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * Default: FAIL
          * Group: producer
          * 
-         * @param ifExists the value to set
-         * @return the dsl builder
+         * &#64;param ifExists the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder ifExists(java.lang.String ifExists) {
             doSetProperty("ifExists", ifExists);
@@ -201,8 +201,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -217,8 +217,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder operation(java.lang.String operation) {
             doSetProperty("operation", operation);
@@ -239,8 +239,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -255,8 +255,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder configuration(org.apache.camel.component.apicurioregistry.ApicurioRegistryConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -273,8 +273,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param vertx the value to set
-         * @return the dsl builder
+         * &#64;param vertx the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder vertx(io.vertx.core.Vertx vertx) {
             doSetProperty("vertx", vertx);
@@ -288,8 +288,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -303,8 +303,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPassword the value to set
-         * @return the dsl builder
+         * &#64;param proxyPassword the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder proxyPassword(java.lang.String proxyPassword) {
             doSetProperty("proxyPassword", proxyPassword);
@@ -319,8 +319,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -334,8 +334,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyUsername the value to set
-         * @return the dsl builder
+         * &#64;param proxyUsername the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder proxyUsername(java.lang.String proxyUsername) {
             doSetProperty("proxyUsername", proxyUsername);
@@ -354,8 +354,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * Default: none
          * Group: security
          * 
-         * @param authType the value to set
-         * @return the dsl builder
+         * &#64;param authType the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder authType(java.lang.String authType) {
             doSetProperty("authType", authType);
@@ -369,8 +369,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -384,8 +384,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -399,8 +399,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -415,8 +415,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param scope the value to set
-         * @return the dsl builder
+         * &#64;param scope the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder scope(java.lang.String scope) {
             doSetProperty("scope", scope);
@@ -433,8 +433,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -449,8 +449,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param tokenEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param tokenEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder tokenEndpoint(java.lang.String tokenEndpoint) {
             doSetProperty("tokenEndpoint", tokenEndpoint);
@@ -464,8 +464,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default ApicurioRegistryComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

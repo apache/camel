@@ -41,7 +41,7 @@ public interface NatsComponentBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-nats
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static NatsComponentBuilder nats() {
         return new NatsComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder configuration(org.apache.camel.component.nats.NatsConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -78,8 +78,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 2000
          * Group: common
          * 
-         * @param connectionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder connectionTimeout(int connectionTimeout) {
             doSetProperty("connectionTimeout", connectionTimeout);
@@ -96,8 +96,8 @@ public interface NatsComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param flushConnection the value to set
-         * @return the dsl builder
+         * &#64;param flushConnection the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder flushConnection(boolean flushConnection) {
             doSetProperty("flushConnection", flushConnection);
@@ -114,8 +114,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 1000
          * Group: common
          * 
-         * @param flushTimeout the value to set
-         * @return the dsl builder
+         * &#64;param flushTimeout the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder flushTimeout(int flushTimeout) {
             doSetProperty("flushTimeout", flushTimeout);
@@ -134,8 +134,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param jetstreamEnabled the value to set
-         * @return the dsl builder
+         * &#64;param jetstreamEnabled the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder jetstreamEnabled(boolean jetstreamEnabled) {
             doSetProperty("jetstreamEnabled", jetstreamEnabled);
@@ -155,8 +155,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param jetstreamName the value to set
-         * @return the dsl builder
+         * &#64;param jetstreamName the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder jetstreamName(java.lang.String jetstreamName) {
             doSetProperty("jetstreamName", jetstreamName);
@@ -173,8 +173,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 2
          * Group: common
          * 
-         * @param maxPingsOut the value to set
-         * @return the dsl builder
+         * &#64;param maxPingsOut the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder maxPingsOut(int maxPingsOut) {
             doSetProperty("maxPingsOut", maxPingsOut);
@@ -191,8 +191,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 60
          * Group: common
          * 
-         * @param maxReconnectAttempts the value to set
-         * @return the dsl builder
+         * &#64;param maxReconnectAttempts the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder maxReconnectAttempts(int maxReconnectAttempts) {
             doSetProperty("maxReconnectAttempts", maxReconnectAttempts);
@@ -210,8 +210,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param noEcho the value to set
-         * @return the dsl builder
+         * &#64;param noEcho the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder noEcho(boolean noEcho) {
             doSetProperty("noEcho", noEcho);
@@ -228,8 +228,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param noRandomizeServers the value to set
-         * @return the dsl builder
+         * &#64;param noRandomizeServers the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder noRandomizeServers(boolean noRandomizeServers) {
             doSetProperty("noRandomizeServers", noRandomizeServers);
@@ -246,8 +246,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param pedantic the value to set
-         * @return the dsl builder
+         * &#64;param pedantic the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder pedantic(boolean pedantic) {
             doSetProperty("pedantic", pedantic);
@@ -264,8 +264,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 120000
          * Group: common
          * 
-         * @param pingInterval the value to set
-         * @return the dsl builder
+         * &#64;param pingInterval the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder pingInterval(int pingInterval) {
             doSetProperty("pingInterval", pingInterval);
@@ -282,8 +282,8 @@ public interface NatsComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param reconnect the value to set
-         * @return the dsl builder
+         * &#64;param reconnect the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder reconnect(boolean reconnect) {
             doSetProperty("reconnect", reconnect);
@@ -300,8 +300,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 2000
          * Group: common
          * 
-         * @param reconnectTimeWait the value to set
-         * @return the dsl builder
+         * &#64;param reconnectTimeWait the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder reconnectTimeWait(int reconnectTimeWait) {
             doSetProperty("reconnectTimeWait", reconnectTimeWait);
@@ -320,8 +320,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 5000
          * Group: common
          * 
-         * @param requestCleanupInterval the value to set
-         * @return the dsl builder
+         * &#64;param requestCleanupInterval the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder requestCleanupInterval(int requestCleanupInterval) {
             doSetProperty("requestCleanupInterval", requestCleanupInterval);
@@ -337,8 +337,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param servers the value to set
-         * @return the dsl builder
+         * &#64;param servers the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder servers(java.lang.String servers) {
             doSetProperty("servers", servers);
@@ -355,8 +355,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param verbose the value to set
-         * @return the dsl builder
+         * &#64;param verbose the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder verbose(boolean verbose) {
             doSetProperty("verbose", verbose);
@@ -379,8 +379,8 @@ public interface NatsComponentBuilderFactory {
          * Default: Explicit
          * Group: consumer
          * 
-         * @param ackPolicy the value to set
-         * @return the dsl builder
+         * &#64;param ackPolicy the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder ackPolicy(io.nats.client.api.AckPolicy ackPolicy) {
             doSetProperty("ackPolicy", ackPolicy);
@@ -399,8 +399,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 30000
          * Group: consumer
          * 
-         * @param ackWait the value to set
-         * @return the dsl builder
+         * &#64;param ackWait the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder ackWait(long ackWait) {
             doSetProperty("ackWait", ackWait);
@@ -427,8 +427,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -448,8 +448,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param durableName the value to set
-         * @return the dsl builder
+         * &#64;param durableName the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder durableName(java.lang.String durableName) {
             doSetProperty("durableName", durableName);
@@ -470,8 +470,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param manualAck the value to set
-         * @return the dsl builder
+         * &#64;param manualAck the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder manualAck(boolean manualAck) {
             doSetProperty("manualAck", manualAck);
@@ -490,8 +490,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param maxDeliver the value to set
-         * @return the dsl builder
+         * &#64;param maxDeliver the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder maxDeliver(long maxDeliver) {
             doSetProperty("maxDeliver", maxDeliver);
@@ -506,8 +506,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param maxMessages the value to set
-         * @return the dsl builder
+         * &#64;param maxMessages the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder maxMessages(java.lang.String maxMessages) {
             doSetProperty("maxMessages", maxMessages);
@@ -527,8 +527,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param nackWait the value to set
-         * @return the dsl builder
+         * &#64;param nackWait the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder nackWait(long nackWait) {
             doSetProperty("nackWait", nackWait);
@@ -548,8 +548,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 10
          * Group: consumer
          * 
-         * @param poolSize the value to set
-         * @return the dsl builder
+         * &#64;param poolSize the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder poolSize(int poolSize) {
             doSetProperty("poolSize", poolSize);
@@ -566,8 +566,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 10
          * Group: consumer
          * 
-         * @param pullBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param pullBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder pullBatchSize(int pullBatchSize) {
             doSetProperty("pullBatchSize", pullBatchSize);
@@ -584,8 +584,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 1000
          * Group: consumer
          * 
-         * @param pullFetchTimeout the value to set
-         * @return the dsl builder
+         * &#64;param pullFetchTimeout the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder pullFetchTimeout(long pullFetchTimeout) {
             doSetProperty("pullFetchTimeout", pullFetchTimeout);
@@ -603,8 +603,8 @@ public interface NatsComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param pullSubscription the value to set
-         * @return the dsl builder
+         * &#64;param pullSubscription the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder pullSubscription(boolean pullSubscription) {
             doSetProperty("pullSubscription", pullSubscription);
@@ -621,8 +621,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param queueName the value to set
-         * @return the dsl builder
+         * &#64;param queueName the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder queueName(java.lang.String queueName) {
             doSetProperty("queueName", queueName);
@@ -639,8 +639,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param replyToDisabled the value to set
-         * @return the dsl builder
+         * &#64;param replyToDisabled the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder replyToDisabled(boolean replyToDisabled) {
             doSetProperty("replyToDisabled", replyToDisabled);
@@ -659,8 +659,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param consumerConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param consumerConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder consumerConfiguration(io.nats.client.api.ConsumerConfiguration consumerConfiguration) {
             doSetProperty("consumerConfiguration", consumerConfiguration);
@@ -684,8 +684,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -703,8 +703,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replySubject the value to set
-         * @return the dsl builder
+         * &#64;param replySubject the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder replySubject(java.lang.String replySubject) {
             doSetProperty("replySubject", replySubject);
@@ -727,8 +727,8 @@ public interface NatsComponentBuilderFactory {
          * Default: 20000
          * Group: producer
          * 
-         * @param requestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder requestTimeout(long requestTimeout) {
             doSetProperty("requestTimeout", requestTimeout);
@@ -749,8 +749,8 @@ public interface NatsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -767,8 +767,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param connection the value to set
-         * @return the dsl builder
+         * &#64;param connection the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder connection(io.nats.client.Connection connection) {
             doSetProperty("connection", connection);
@@ -788,8 +788,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -808,8 +808,8 @@ public interface NatsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param jetstreamAsync the value to set
-         * @return the dsl builder
+         * &#64;param jetstreamAsync the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder jetstreamAsync(boolean jetstreamAsync) {
             doSetProperty("jetstreamAsync", jetstreamAsync);
@@ -826,8 +826,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param traceConnection the value to set
-         * @return the dsl builder
+         * &#64;param traceConnection the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder traceConnection(boolean traceConnection) {
             doSetProperty("traceConnection", traceConnection);
@@ -843,8 +843,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param credentialsFilePath the value to set
-         * @return the dsl builder
+         * &#64;param credentialsFilePath the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder credentialsFilePath(java.lang.String credentialsFilePath) {
             doSetProperty("credentialsFilePath", credentialsFilePath);
@@ -866,8 +866,8 @@ public interface NatsComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param hostnameVerification the value to set
-         * @return the dsl builder
+         * &#64;param hostnameVerification the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder hostnameVerification(boolean hostnameVerification) {
             doSetProperty("hostnameVerification", hostnameVerification);
@@ -883,8 +883,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param secure the value to set
-         * @return the dsl builder
+         * &#64;param secure the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder secure(boolean secure) {
             doSetProperty("secure", secure);
@@ -899,8 +899,8 @@ public interface NatsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -916,8 +916,8 @@ public interface NatsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default NatsComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

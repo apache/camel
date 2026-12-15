@@ -166,6 +166,9 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return smnService;
     }
 
+    /**
+     * The SMN service that the producer calls. Only publishMessageService is supported.
+     */
     public void setSmnService(String smnService) {
         this.smnService = smnService;
     }
@@ -174,6 +177,10 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs: publishAsTextMessage or publishAsTemplatedMessage. The
+     * CamelHwCloudSmnOperation exchange property replaces this option.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -190,6 +197,10 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. Its accessKey and its
+     * secretKey are each used when the option of the same name is not set.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -198,6 +209,10 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return accessKey;
     }
 
+    /**
+     * The access key ID (AK) of the Huawei Cloud credentials. If not set, the accessKey of the serviceKeys option is
+     * used.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -206,6 +221,10 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return secretKey;
     }
 
+    /**
+     * The secret access key (SK) of the Huawei Cloud credentials. If not set, the secretKey of the serviceKeys option
+     * is used.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -214,6 +233,10 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return projectId;
     }
 
+    /**
+     * The ID of the Huawei Cloud project of the topic. The producer uses it in the URN of the topic and in the
+     * credentials of the requests.
+     */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
     }
@@ -222,6 +245,9 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return proxyUser;
     }
 
+    /**
+     * The user name to authenticate with the proxy server. It is used only when the proxyHost option is set.
+     */
     public void setProxyUser(String proxyUser) {
         this.proxyUser = proxyUser;
     }
@@ -230,6 +256,10 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return proxyPassword;
     }
 
+    /**
+     * The password to authenticate with the proxy server. It is used only when the proxyHost and proxyUser options are
+     * set.
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
@@ -238,6 +268,9 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return proxyHost;
     }
 
+    /**
+     * The host name or IP address of the proxy server. The producer uses a proxy only when this option is set.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -246,6 +279,9 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy server. It is used only when the proxyHost option is set.
+     */
     public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -254,6 +290,10 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return region;
     }
 
+    /**
+     * The region ID of SMN, for example cn-north-4. The producer uses it in the URN of the topic, and to find the
+     * endpoint of SMN when the endpoint option is not set.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -262,6 +302,10 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return endpoint;
     }
 
+    /**
+     * The endpoint URL of SMN, for example https://smn.cn-north-4.myhuaweicloud.com. When set, the client uses it
+     * instead of the endpoint of the region option. The region option is still needed for the URN of the topic.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -270,6 +314,10 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return messageTtl;
     }
 
+    /**
+     * The time to live of the published message in seconds, after which SMN no longer delivers it. SMN accepts at most
+     * 86400 (one day). The CamelHwCloudSmnMessageTtl exchange property replaces this option.
+     */
     public void setMessageTtl(int messageTtl) {
         this.messageTtl = messageTtl;
     }
@@ -278,6 +326,10 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
         return ignoreSslVerification;
     }
 
+    /**
+     * Whether to skip the verification of the TLS certificate of the server. This makes the connection insecure: use it
+     * only for testing.
+     */
     public void setIgnoreSslVerification(boolean ignoreSslVerification) {
         this.ignoreSslVerification = ignoreSslVerification;
     }

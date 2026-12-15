@@ -111,6 +111,10 @@ public class OpenFeatureConfiguration implements Cloneable {
         return flagKey;
     }
 
+    /**
+     * The flag key of the feature flag to evaluate. The CamelOpenFeatureFlagKey header (or an exchange property of that
+     * name) overrides it for a message. One of them must be set.
+     */
     public void setFlagKey(String flagKey) {
         this.flagKey = flagKey;
     }
@@ -119,6 +123,13 @@ public class OpenFeatureConfiguration implements Cloneable {
         return defaultValue;
     }
 
+    /**
+     * The default value that the evaluation returns when the flag cannot be evaluated, for example when the flag is not
+     * found, has another type, or the provider is not ready; the CamelOpenFeatureErrorCode header then holds the error
+     * code. For a boolean evaluation the text is parsed with Boolean.parseBoolean, so any value other than true
+     * (ignoring case) is false. When no evaluation type is set, true or false (ignoring case) selects a boolean
+     * evaluation, and any other value a string evaluation.
+     */
     public void setDefaultValue(String defaultValue) {
         this.defaultValue = defaultValue;
     }
@@ -127,6 +138,12 @@ public class OpenFeatureConfiguration implements Cloneable {
         return evaluationType;
     }
 
+    /**
+     * The type of flag evaluation, used when the endpoint URI has no evaluationType path: boolean and isEnabled both
+     * evaluate a boolean flag (Client.getBooleanDetails), and variant evaluates a string flag
+     * (Client.getStringDetails). The CamelOpenFeatureEvaluationType header overrides it. When no type is set, the type
+     * follows defaultValue.
+     */
     public void setEvaluationType(String evaluationType) {
         this.evaluationType = evaluationType;
     }
@@ -135,6 +152,10 @@ public class OpenFeatureConfiguration implements Cloneable {
         return resultProperty;
     }
 
+    /**
+     * The name of the exchange property that receives the flag value. When set, the message body is not changed; when
+     * not set, the flag value replaces the message body.
+     */
     public void setResultProperty(String resultProperty) {
         this.resultProperty = resultProperty;
     }
@@ -143,6 +164,10 @@ public class OpenFeatureConfiguration implements Cloneable {
         return host;
     }
 
+    /**
+     * The host name of a remote flagd service, which the flagd provider calls over gRPC for each flag evaluation. Used
+     * only when no provider bean is used and neither flags nor flagsResource is set.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -151,6 +176,9 @@ public class OpenFeatureConfiguration implements Cloneable {
         return port;
     }
 
+    /**
+     * The gRPC port of the remote flagd service set by host.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -159,6 +187,10 @@ public class OpenFeatureConfiguration implements Cloneable {
         return tls;
     }
 
+    /**
+     * Whether the gRPC connection to the remote flagd service set by host uses TLS. When false, the connection is plain
+     * text, unless the FLAGD_TLS environment variable enables TLS.
+     */
     public void setTls(boolean tls) {
         this.tls = tls;
     }
@@ -167,6 +199,11 @@ public class OpenFeatureConfiguration implements Cloneable {
         return certPath;
     }
 
+    /**
+     * The path of a PEM file with the CA certificates that the TLS connection to the remote flagd service trusts, in
+     * place of the default trust store of the JVM. Used only when tls is true; a path to a file that does not exist is
+     * ignored.
+     */
     public void setCertPath(String certPath) {
         this.certPath = certPath;
     }
@@ -175,6 +212,12 @@ public class OpenFeatureConfiguration implements Cloneable {
         return deadline;
     }
 
+    /**
+     * The deadline in milliseconds of the flagd provider. When the endpoint starts, it waits up to twice this time for
+     * the provider to be ready (connected to the flagd service, or the flag definitions of flags or flagsResource
+     * loaded), and fails to start when it is not. With host, it is also the gRPC deadline of each flag evaluation call.
+     * Use a value greater than 0, and a higher value, such as 5000, when the start times out under load.
+     */
     public void setDeadline(int deadline) {
         this.deadline = deadline;
     }
@@ -183,6 +226,11 @@ public class OpenFeatureConfiguration implements Cloneable {
         return flags;
     }
 
+    /**
+     * The flag definitions in the flagd JSON format, given inline, for a flagd provider that evaluates the flags in
+     * this JVM. The JSON is written to a temporary file that the flagd provider reads in file mode. Used only when no
+     * provider bean is used. Cannot be combined with flagsResource, and host is ignored when it is set.
+     */
     public void setFlags(String flags) {
         this.flags = flags;
     }
@@ -191,6 +239,13 @@ public class OpenFeatureConfiguration implements Cloneable {
         return flagsResource;
     }
 
+    /**
+     * The location of a file with flag definitions in the flagd JSON format, for a flagd provider that evaluates the
+     * flags in this JVM. Any Camel resource location, such as classpath:flags.json or file:/etc/camel/flags.json. A
+     * file: location is read by the flagd provider itself, which reloads the file when it changes; other locations are
+     * read once when the endpoint starts. Used only when no provider bean is used. Cannot be combined with flags, and
+     * host is ignored when it is set.
+     */
     public void setFlagsResource(String flagsResource) {
         this.flagsResource = flagsResource;
     }
@@ -199,6 +254,11 @@ public class OpenFeatureConfiguration implements Cloneable {
         return provider;
     }
 
+    /**
+     * The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is optional). When not
+     * set, a FeatureProvider bean named flags is used when there is one, and otherwise the endpoint creates a flagd
+     * provider from flags, flagsResource or host. The flagd options do not apply to a provider bean.
+     */
     public void setProvider(String provider) {
         this.provider = provider;
     }
@@ -207,6 +267,12 @@ public class OpenFeatureConfiguration implements Cloneable {
         return contextFromBody;
     }
 
+    /**
+     * Whether a Map message body is the evaluation context: its entries become the context attributes, and a
+     * targetingKey entry the targeting key. A body of another type is ignored. Not used when the
+     * CamelOpenFeatureEvaluationContext header (or an exchange property of that name) holds a Map, which takes
+     * precedence.
+     */
     public void setContextFromBody(boolean contextFromBody) {
         this.contextFromBody = contextFromBody;
     }

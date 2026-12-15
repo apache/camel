@@ -306,6 +306,12 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
         return restOpenapiProcessorStrategy;
     }
 
+    /**
+     * A custom RestOpenapiProcessorStrategy, which checks the operations of the specification against the routes at
+     * startup and processes the requests of each operation. The default strategy routes each operation to {@code
+     * direct:} and its operationId, and applies missingOperation and mockIncludePattern. Set on the component, the one
+     * strategy is used by all its endpoints.
+     */
     public void setRestOpenapiProcessorStrategy(RestOpenapiProcessorStrategy restOpenapiProcessorStrategy) {
         this.restOpenapiProcessorStrategy = restOpenapiProcessorStrategy;
     }
@@ -314,6 +320,14 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
         return missingOperation;
     }
 
+    /**
+     * What the consumer does with the operations of the specification that have no route (with the default strategy, a
+     * route from {@code direct:} and the operationId), checked at startup: fail fails the start, ignore logs a WARN and
+     * answers their requests without a route (the response is the request message), and mock answers them with mock
+     * data (see mockIncludePattern), else with the request message for PUT, POST, DELETE and PATCH, else with the
+     * example of the 200 response in the specification, else with HTTP 204. When not set: mock with the dev profile,
+     * else fail.
+     */
     public void setMissingOperation(String missingOperation) {
         this.missingOperation = missingOperation;
     }
@@ -322,6 +336,12 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
         return mockIncludePattern;
     }
 
+    /**
+     * Ant-style patterns, separated by comma, of the mock data files for missingOperation=mock, such as
+     * `classpath:camel-mock/**` or `file:mocks/**`. For a request of an operation without a route, the first file whose
+     * path without extension ends with the request path is the response, with HTTP 200; when the request has a JSON or
+     * XML Content-Type, only a .json or .xml file matches.
+     */
     public void setMockIncludePattern(String mockIncludePattern) {
         this.mockIncludePattern = mockIncludePattern;
     }
@@ -330,6 +350,11 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
         return apiContextPath;
     }
 
+    /**
+     * The path, under the base path, where the consumer serves the specification document as it is (Content-Type
+     * application/json, or text/yaml for a .yaml or .yml file), for example {@code api-doc}. The document is not served
+     * when not set.
+     */
     public void setApiContextPath(String apiContextPath) {
         this.apiContextPath = apiContextPath;
     }
@@ -338,6 +363,10 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
         return unmatchedRequestHandling;
     }
 
+    /**
+     * Who answers requests that match no operation in the OpenAPI specification: the HTTP layer (platform) or Camel via
+     * the unmatched request handler (camel). Can be overridden in endpoint configuration.
+     */
     public void setUnmatchedRequestHandling(String unmatchedRequestHandling) {
         this.unmatchedRequestHandling = unmatchedRequestHandling;
     }
@@ -346,47 +375,112 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
         return externalReferences;
     }
 
+    /**
+     * Which external references ($ref) the OpenAPI specification may use: all allows any reference, local allows
+     * references to the classpath and the file system only, and none allows only references inside the document. A
+     * reference the option does not allow fails the start. Can be overridden in endpoint configuration.
+     */
     public void setExternalReferences(String externalReferences) {
         this.externalReferences = externalReferences;
     }
 
+    /**
+     * The base path of the API, for example {@code /v3}: the producer puts it before the path of the operation, and the
+     * consumer serves the operations under it. When not set: the context path of the REST configuration, then the path
+     * of the servers URL in the specification, then {@code /}.
+     */
     public void setBasePath(final String basePath) {
         this.basePath = basePath;
     }
 
+    /**
+     * Name of the component that sends the HTTP requests of the producer, which must implement RestProducerFactory,
+     * such as http, vertx-http, undertow or netty-http; it is looked up in the registry, then as a component. When not
+     * set: the producerComponent of the REST configuration, then the first component in the CamelContext that
+     * implements RestProducerFactory, then the only RestProducerFactory in the registry, then the first of http,
+     * vertx-http, undertow and netty-http on the classpath.
+     */
     public void setComponentName(final String componentName) {
         this.componentName = componentName;
     }
 
+    /**
+     * Name of the component that receives the HTTP requests of the consumer, which must implement
+     * RestOpenApiConsumerFactory, such as platform-http; it is looked up in the registry, then as a component. When not
+     * set: the first component in the CamelContext that implements RestOpenApiConsumerFactory, then platform-http if it
+     * is on the classpath, then the only RestOpenApiConsumerFactory in the registry.
+     */
     public void setConsumerComponentName(String consumerComponentName) {
         this.consumerComponentName = consumerComponentName;
     }
 
+    /**
+     * The media types the producer accepts in the response, which it sets as the Accept header when the message has
+     * none, such as {@code application/json} or `application/json, application/xml;q=0.5` (RFC 7231). When not set: the
+     * content types of the responses of the operation in the specification. The consumer does not use it.
+     */
     public void setConsumes(final String consumes) {
         this.consumes = isMediaRange(consumes, "consumes");
     }
 
+    /**
+     * The scheme, host and optional port of the server the producer calls, in the form {@code
+     * http[s]://hostname[:port]}. When not set: an absolute URL of the servers of the operation or of the specification
+     * (with the default values of the server variables), then the scheme, host and port of the REST configuration, then
+     * the scheme, host and port of an http or https specificationUri. The producer fails to start when none of them
+     * gives a host.
+     */
     public void setHost(final String host) {
         this.host = isHostParam(host);
     }
 
+    /**
+     * The media type of the request body the producer sends, which it sets as the Content-Type header when the message
+     * has none, such as {@code application/json}. When not set: the content types of the requestBody of the operation
+     * in the specification. The consumer does not use it.
+     */
     public void setProduces(final String produces) {
         this.produces = isMediaRange(produces, "produces");
     }
 
+    /**
+     * The OpenAPI 3.x specification document, JSON or YAML, by default {@code openapi.json} on the classpath. Use the
+     * prefix classpath: (the default), file:, http: or https:, or another scheme of the Camel resource loader such as
+     * ref:. The consumer and the producer load and parse the document (with the swagger-parser) when they are created.
+     * A document over https is downloaded with the HttpURLConnection of the JDK, which uses the default trust store of
+     * the JVM (the javax.net.ssl system properties), not sslContextParameters.
+     */
     public void setSpecificationUri(String specificationUri) {
         this.specificationUri = specificationUri;
     }
 
+    /**
+     * The TLS configuration the producer sets on the HTTP component it delegates to (componentName). Only applied when
+     * the producer creates that component: a component already in the CamelContext is not changed (a WARN is logged),
+     * so configure TLS on that component instead. Not used to download the specification document.
+     */
     public void setSslContextParameters(final SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
 
+    /**
+     * Whether the producer sets useGlobalSslContextParameters on the HTTP component it delegates to (componentName), so
+     * that component uses the global SSLContextParameters of the CamelContext. Only applied when the producer creates
+     * that component: a component already in the CamelContext is not changed.
+     */
     @Override
     public void setUseGlobalSslContextParameters(final boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether the producer checks the message against the operation in the specification before it sends the request:
+     * the Content-Type header against the requestBody content types, that a required body is present and that a JSON
+     * body parses, that the required query and path parameters have a value (a header, an exchange variable or an
+     * endpoint parameter of that name), and that the required header parameters are headers. A failed check fails the
+     * exchange with a RestOpenApiValidationException, and no request is sent. The body is not validated against its
+     * schema.
+     */
     public void setRequestValidationEnabled(boolean requestValidationEnabled) {
         this.requestValidationEnabled = requestValidationEnabled;
     }
@@ -399,6 +493,13 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
         return clientRequestValidation;
     }
 
+    /**
+     * Whether the consumer checks each request against its operation in the specification: the Content-Type header
+     * against the requestBody content types (else HTTP 415), the Accept header against the response content types
+     * (406), the required query parameters, headers and request body (400), and that a JSON body parses (400). The body
+     * is not validated against its schema. The clientRequestValidation option of the REST configuration turns it on
+     * too.
+     */
     public void setClientRequestValidation(boolean clientRequestValidation) {
         this.clientRequestValidation = clientRequestValidation;
     }
@@ -407,6 +508,11 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
         return clientResponseValidation;
     }
 
+    /**
+     * Whether the consumer checks the response of the route: a body with a JSON Content-Type that does not parse is
+     * answered with HTTP 500. The response Content-Type and headers are not checked against the specification. The
+     * clientResponseValidation option of the REST configuration turns it on too.
+     */
     public void setClientResponseValidation(boolean clientResponseValidation) {
         this.clientResponseValidation = clientResponseValidation;
     }
@@ -415,6 +521,12 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
         return bindingPackageScan;
     }
 
+    /**
+     * Package names, separated by comma, to scan for the POJO classes the consumer binds the request and response
+     * bodies to when the REST configuration has a binding mode: the class whose simple name is the schema name (or
+     * title) of a JSON content, or the xml name of an XML content, of the operation. When not set: the
+     * bindingPackageScan of the REST configuration, then the base package scan of the CamelContext.
+     */
     public void setBindingPackageScan(String bindingPackageScan) {
         this.bindingPackageScan = bindingPackageScan;
     }

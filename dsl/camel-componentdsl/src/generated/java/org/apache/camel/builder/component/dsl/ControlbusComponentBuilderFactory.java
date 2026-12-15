@@ -39,7 +39,7 @@ public interface ControlbusComponentBuilderFactory {
      * Since: 2.11
      * Maven coordinates: org.apache.camel:camel-controlbus
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ControlbusComponentBuilder controlbus() {
         return new ControlbusComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface ControlbusComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ControlbusComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface ControlbusComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ControlbusComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -109,8 +109,8 @@ public interface ControlbusComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param allowedLanguages the value to set
-         * @return the dsl builder
+         * &#64;param allowedLanguages the value to set
+         * &#64;return the dsl builder
          */
         default ControlbusComponentBuilder allowedLanguages(java.lang.String allowedLanguages) {
             doSetProperty("allowedLanguages", allowedLanguages);

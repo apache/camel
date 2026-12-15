@@ -82,6 +82,10 @@ public class WatsonLanguageConfiguration implements Cloneable {
         return apiKey;
     }
 
+    /**
+     * The IBM Cloud API key of the Natural Language Understanding service instance. The IBM Cloud IAM authenticator of
+     * the SDK exchanges it for an access token. The endpoint fails to start if it is not set.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -90,6 +94,10 @@ public class WatsonLanguageConfiguration implements Cloneable {
         return serviceUrl;
     }
 
+    /**
+     * The URL of the Natural Language Understanding service instance, as given in its service credentials. If not set,
+     * the SDK uses https://api.us-south.natural-language-understanding.watson.cloud.ibm.com (Dallas).
+     */
     public void setServiceUrl(String serviceUrl) {
         this.serviceUrl = serviceUrl;
     }
@@ -98,6 +106,11 @@ public class WatsonLanguageConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs: analyzeText analyzes the given text, and analyzeUrl the web page at the
+     * given URL, which the service retrieves. The CamelIBMWatsonLanguageOperation header replaces this option. The
+     * producer fails if neither is set.
+     */
     public void setOperation(WatsonLanguageOperations operation) {
         this.operation = operation;
     }
@@ -106,6 +119,11 @@ public class WatsonLanguageConfiguration implements Cloneable {
         return analyzeSentiment;
     }
 
+    /**
+     * Whether to request the sentiment of the whole document. The producer then sets the
+     * CamelIBMWatsonLanguageSentimentScore and CamelIBMWatsonLanguageSentimentLabel headers. The
+     * CamelIBMWatsonLanguageAnalyzeSentiment header replaces this option.
+     */
     public void setAnalyzeSentiment(boolean analyzeSentiment) {
         this.analyzeSentiment = analyzeSentiment;
     }
@@ -114,6 +132,11 @@ public class WatsonLanguageConfiguration implements Cloneable {
         return analyzeEmotion;
     }
 
+    /**
+     * Whether to request the emotions of the whole document: a score from 0 to 1 for anger, disgust, fear, joy and
+     * sadness. The service supports it for English only. The CamelIBMWatsonLanguageAnalyzeEmotion header replaces this
+     * option.
+     */
     public void setAnalyzeEmotion(boolean analyzeEmotion) {
         this.analyzeEmotion = analyzeEmotion;
     }
@@ -122,6 +145,10 @@ public class WatsonLanguageConfiguration implements Cloneable {
         return analyzeEntities;
     }
 
+    /**
+     * Whether to request the entities, such as people, cities and organizations, that the content mentions. The
+     * CamelIBMWatsonLanguageAnalyzeEntities header replaces this option.
+     */
     public void setAnalyzeEntities(boolean analyzeEntities) {
         this.analyzeEntities = analyzeEntities;
     }
@@ -130,6 +157,10 @@ public class WatsonLanguageConfiguration implements Cloneable {
         return analyzeKeywords;
     }
 
+    /**
+     * Whether to request the important keywords of the content. The CamelIBMWatsonLanguageAnalyzeKeywords header
+     * replaces this option.
+     */
     public void setAnalyzeKeywords(boolean analyzeKeywords) {
         this.analyzeKeywords = analyzeKeywords;
     }
@@ -138,6 +169,10 @@ public class WatsonLanguageConfiguration implements Cloneable {
         return analyzeConcepts;
     }
 
+    /**
+     * Whether to request the high-level concepts of the content, which can include concepts that the text does not
+     * name. The CamelIBMWatsonLanguageAnalyzeConcepts header replaces this option.
+     */
     public void setAnalyzeConcepts(boolean analyzeConcepts) {
         this.analyzeConcepts = analyzeConcepts;
     }
@@ -146,6 +181,10 @@ public class WatsonLanguageConfiguration implements Cloneable {
         return analyzeCategories;
     }
 
+    /**
+     * Whether to request the categories of the content in a hierarchical taxonomy, by default the top three. The
+     * CamelIBMWatsonLanguageAnalyzeCategories header replaces this option.
+     */
     public void setAnalyzeCategories(boolean analyzeCategories) {
         this.analyzeCategories = analyzeCategories;
     }

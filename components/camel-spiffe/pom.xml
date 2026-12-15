@@ -33,7 +33,6 @@
     <description>Camel SPIFFE Workload Identity Component</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <!-- the SPIRE server/agent images are published for amd64/arm64 only, so the SPIRE-backed integration
              tests are skipped on the other CI architectures -->
         <skipITs.ppc64le>true</skipITs.ppc64le>

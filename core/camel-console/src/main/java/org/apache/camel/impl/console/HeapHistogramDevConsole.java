@@ -36,6 +36,9 @@ import org.apache.camel.util.json.JsonRecordSupport;
 @Configurer(extended = true)
 public class HeapHistogramDevConsole extends AbstractDevConsole {
 
+    /**
+     * Maximum number of classes to return, the ones using the most bytes first; 0 or a negative value returns all
+     */
     @Metadata(label = "query",
               description = "Maximum number of classes to return, the ones using the most bytes first; 0 or a negative value returns all",
               defaultValue = "100", javaType = "java.lang.Integer")

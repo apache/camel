@@ -23,12 +23,21 @@ import org.apache.camel.spi.Metadata;
  */
 public final class SchematronConstants {
 
+    /**
+     * Set by the producer after it validated the body: FAILED when the report has a failed assertion (failed-assert),
+     * otherwise SUCCESS. When the abort option is true, a failed validation throws a SchematronValidationException
+     * instead.
+     */
     @Metadata(label = "producer",
               description = "Set by the producer after it validated the body: FAILED when the report has a failed"
                             + " assertion (failed-assert), otherwise SUCCESS. When the abort option is true, a failed"
                             + " validation throws a SchematronValidationException instead.",
               javaType = "String")
     public static final String VALIDATION_STATUS = "CamelSchematronValidationStatus";
+    /**
+     * Set by the producer after it validated the body: the validation report, a Schematron Validation Report Language
+     * (SVRL) document as an XML String.
+     */
     @Metadata(label = "producer",
               description = "Set by the producer after it validated the body: the validation report, a Schematron"
                             + " Validation Report Language (SVRL) document as an XML String.",

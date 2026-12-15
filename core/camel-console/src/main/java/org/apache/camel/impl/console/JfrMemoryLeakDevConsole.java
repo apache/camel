@@ -60,27 +60,46 @@ public class JfrMemoryLeakDevConsole extends AbstractDevConsole {
 
     private static final Logger LOG = LoggerFactory.getLogger(JfrMemoryLeakDevConsole.class);
 
+    /**
+     * The command to run: start a recording, stop it and return its results, status of the recording, query the results
+     * of the last recording, or compare the last two recordings
+     */
     @Metadata(label = "query",
               description = "The command to run: start a recording, stop it and return its results, status of the recording, query the results of the last recording, or compare the last two recordings",
               javaType = "java.lang.String",
               defaultValue = "status", enums = "start,stop,status,query,compare")
     public static final String COMMAND = "command";
 
+    /**
+     * For the start command: how long to record, in seconds, after which the recording stops on its own. 0 records
+     * until the stop command
+     */
     @Metadata(label = "query",
               description = "For the start command: how long to record, in seconds, after which the recording stops on its own. 0 records until the stop command",
               javaType = "java.lang.Integer", defaultValue = "0")
     public static final String DURATION = "duration";
 
+    /**
+     * Maximum number of sample groups to return, the largest sampled size first (for compare: the comparisons with the
+     * highest growth first); 0 returns all
+     */
     @Metadata(label = "query",
               description = "Maximum number of sample groups to return, the largest sampled size first (for compare: the comparisons with the highest growth first); 0 returns all",
               javaType = "java.lang.Integer", defaultValue = "100")
     public static final String LIMIT = "limit";
 
+    /**
+     * Only the sample groups whose total sampled size is at least this many bytes (for compare: in either recording)
+     */
     @Metadata(label = "query",
               description = "Only the sample groups whose total sampled size is at least this many bytes (for compare: in either recording)",
               javaType = "java.lang.Long", defaultValue = "0")
     public static final String MIN_SIZE = "minSize";
 
+    /**
+     * Whether to include the allocation stack trace of each sample group in the stop and query results (compare always
+     * includes them)
+     */
     @Metadata(label = "query",
               description = "Whether to include the allocation stack trace of each sample group in the stop and query results (compare always includes them)",
               javaType = "java.lang.Boolean", defaultValue = "false")

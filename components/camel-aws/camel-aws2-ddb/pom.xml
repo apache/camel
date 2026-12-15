@@ -32,10 +32,6 @@
     <name>Camel :: AWS2 DDB</name>
     <description>Store and retrieve data and events from Amazon DynamoDB service</description>
 
-    <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.apache.camel</groupId>

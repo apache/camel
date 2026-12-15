@@ -65,10 +65,20 @@ public class XsltSaxonComponent extends XsltComponent {
         return saxonExtensionFunctions;
     }
 
+    /**
+     * Saxon integrated extension functions (net.sf.saxon.lib.ExtensionFunctionDefinition) to register on the Saxon
+     * configuration of each endpoint, so that the stylesheets can call them. Refer to the beans in the registry by
+     * name, separated by commas.
+     */
     public void setSaxonExtensionFunctions(List<Object> extensionFunctions) {
         this.saxonExtensionFunctions = extensionFunctions;
     }
 
+    /**
+     * Saxon integrated extension functions (net.sf.saxon.lib.ExtensionFunctionDefinition) to register on the Saxon
+     * configuration of each endpoint, so that the stylesheets can call them. Refer to the beans in the registry by
+     * name, separated by commas.
+     */
     public void setSaxonExtensionFunctions(String extensionFunctions) {
         this.saxonExtensionFunctions = EndpointHelper.resolveReferenceListParameter(
                 getCamelContext(),
@@ -80,6 +90,14 @@ public class XsltSaxonComponent extends XsltComponent {
         return secureProcessing;
     }
 
+    /**
+     * Whether to enable XML secure processing (javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING) on the Saxon
+     * TransformerFactory of each endpoint, and to parse an input that is still to be parsed without access to external
+     * resources. With secure processing, Saxon does not allow xsl:result-document and calls of Java methods from the
+     * stylesheet (the reflexive extension functions of Saxon-PE and Saxon-EE); the integrated extension functions of
+     * saxonExtensionFunctions remain available. With a saxonConfiguration, the feature is set on that configuration, so
+     * endpoints that share the same configuration must use the same secureProcessing value.
+     */
     public void setSecureProcessing(boolean secureProcessing) {
         this.secureProcessing = secureProcessing;
     }
@@ -88,6 +106,11 @@ public class XsltSaxonComponent extends XsltComponent {
         return saxonConfiguration;
     }
 
+    /**
+     * A custom Saxon configuration (net.sf.saxon.Configuration) for the endpoints of this component that do not set
+     * their own. The secureProcessing option is applied to this configuration, which Saxon uses by reference, so
+     * endpoints that share the same configuration must use the same secureProcessing value.
+     */
     public void setSaxonConfiguration(Configuration saxonConfiguration) {
         this.saxonConfiguration = saxonConfiguration;
     }
@@ -96,6 +119,11 @@ public class XsltSaxonComponent extends XsltComponent {
         return saxonConfigurationProperties;
     }
 
+    /**
+     * Saxon configuration properties to set on the Saxon configuration of each endpoint, as feature names (the URIs of
+     * net.sf.saxon.lib.Feature, such as http://saxon.sf.net/feature/allow-external-functions) mapped to their values.
+     * They are applied after secureProcessing and can override it.
+     */
     public void setSaxonConfigurationProperties(Map<String, Object> configurationProperties) {
         this.saxonConfigurationProperties = configurationProperties;
     }

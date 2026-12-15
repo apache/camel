@@ -280,6 +280,11 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return connectionFactory;
     }
 
+    /**
+     * The Spring AMQP ConnectionFactory to connect to RabbitMQ with, such as a CachingConnectionFactory. It must be set
+     * on the component or the endpoint; the component uses the single ConnectionFactory in the registry when there is
+     * one.
+     */
     public void setConnectionFactory(ConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
     }
@@ -288,6 +293,11 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return amqpAdmin;
     }
 
+    /**
+     * The AmqpAdmin, such as a RabbitAdmin, that declares the exchanges, queues and bindings when auto-declaring
+     * (autoDeclare, autoDeclareProducer). The component uses the single AmqpAdmin in the registry when there is one;
+     * otherwise Camel creates a RabbitAdmin on the connection factory of the endpoint.
+     */
     public void setAmqpAdmin(AmqpAdmin amqpAdmin) {
         this.amqpAdmin = amqpAdmin;
     }
@@ -296,6 +306,11 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return testConnectionOnStartup;
     }
 
+    /**
+     * Whether the consumers and producers test the connection to RabbitMQ when they start, by opening a connection with
+     * the connection factory: if that fails, the start fails, so that Camel does not start without a connection to
+     * RabbitMQ. Without it, a consumer starts while RabbitMQ is not available and keeps trying to connect.
+     */
     public void setTestConnectionOnStartup(boolean testConnectionOnStartup) {
         this.testConnectionOnStartup = testConnectionOnStartup;
     }
@@ -304,6 +319,13 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return messageConverter;
     }
 
+    /**
+     * A custom Spring AMQP MessageConverter that converts the message body to and from the body of a RabbitMQ message
+     * (org.springframework.amqp.core.Message). The default converter turns a received message with a text content type
+     * into a String, decoded with its content encoding, and any other message into a byte array; it sends a String as
+     * text, converts any other body to a byte array with the type converters, and never serializes or deserializes Java
+     * objects.
+     */
     public void setMessageConverter(MessageConverter messageConverter) {
         this.messageConverter = messageConverter;
     }
@@ -312,6 +334,12 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return messagePropertiesConverter;
     }
 
+    /**
+     * A custom MessagePropertiesConverter of this component that maps the Camel message headers to and from the
+     * MessageProperties of a RabbitMQ message (org.springframework.amqp.core.MessageProperties). The default maps the
+     * CamelSpringRabbitmq headers to the message properties, and the other headers that the header filter strategy
+     * allows to the headers of the RabbitMQ message.
+     */
     public void setMessagePropertiesConverter(MessagePropertiesConverter messagePropertiesConverter) {
         this.messagePropertiesConverter = messagePropertiesConverter;
     }
@@ -320,6 +348,10 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return autoStartup;
     }
 
+    /**
+     * Whether the consumer starts its listener container, and so consumes messages, when it starts. If false, the
+     * listener container is started later, when the consumer is resumed.
+     */
     public void setAutoStartup(boolean autoStartup) {
         this.autoStartup = autoStartup;
     }
@@ -328,6 +360,13 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return autoDeclare;
     }
 
+    /**
+     * Whether the consumer declares the exchange (of the exchangeType), its queues and their bindings to the exchange
+     * with the routing key, and the dead letter exchange and queue when they are configured, when it starts, and again
+     * on every new connection of the connection factory (except with a CachingConnectionFactory in CONNECTION cache
+     * mode). The exchange and the queues are durable and not auto-delete, unless the args option says otherwise. The
+     * amqpAdmin of the component declares them, else a RabbitAdmin that Camel creates.
+     */
     public void setAutoDeclare(boolean autoDeclare) {
         this.autoDeclare = autoDeclare;
     }
@@ -336,6 +375,12 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return autoDeclareProducer;
     }
 
+    /**
+     * Whether the producer declares the exchange, the queues and their bindings, and the dead letter exchange and queue
+     * when they are configured, when it starts, as autoDeclare does for the consumer. Without the queues option, it
+     * declares a durable queue with a generated name: use skipDeclareQueue and skipBindQueue to declare the exchange
+     * only.
+     */
     public void setAutoDeclareProducer(boolean autoDeclareProducer) {
         this.autoDeclareProducer = autoDeclareProducer;
     }
@@ -344,6 +389,12 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return deadLetterExchange;
     }
 
+    /**
+     * The name of the dead letter exchange. Auto-declare (autoDeclare, autoDeclareProducer) declares it, of the
+     * deadLetterExchangeType, and declares the queues with it as their x-dead-letter-exchange argument, so that
+     * RabbitMQ dead-letters to it the messages that are rejected without requeue (see rejectAndDontRequeue) or that
+     * expire. Without auto-declare, this option is not used.
+     */
     public void setDeadLetterExchange(String deadLetterExchange) {
         this.deadLetterExchange = deadLetterExchange;
     }
@@ -352,6 +403,10 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return deadLetterQueue;
     }
 
+    /**
+     * The name of the dead letter queue, which auto-declare declares as a durable queue and binds to the
+     * deadLetterExchange with the deadLetterRoutingKey. Only used together with deadLetterExchange.
+     */
     public void setDeadLetterQueue(String deadLetterQueue) {
         this.deadLetterQueue = deadLetterQueue;
     }
@@ -360,6 +415,11 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return deadLetterRoutingKey;
     }
 
+    /**
+     * The routing key for the dead letter exchange (the x-dead-letter-routing-key of the consumer queue). An
+     * auto-declared deadLetterQueue is bound to the dead letter exchange with this routing key: it is required for a
+     * direct or topic dead letter exchange, and not needed for a fanout or headers one.
+     */
     public void setDeadLetterRoutingKey(String deadLetterRoutingKey) {
         this.deadLetterRoutingKey = deadLetterRoutingKey;
     }
@@ -368,6 +428,9 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return deadLetterExchangeType;
     }
 
+    /**
+     * The type of the dead letter exchange that auto-declare declares: direct, fanout, headers or topic.
+     */
     public void setDeadLetterExchangeType(String deadLetterExchangeType) {
         this.deadLetterExchangeType = deadLetterExchangeType;
     }
@@ -376,6 +439,11 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return errorHandler;
     }
 
+    /**
+     * A custom Spring ErrorHandler that the listener container calls with the exceptions that the message listener
+     * throws, such as for a message that is rejected after the retries. By default the listener container uses a
+     * ConditionalRejectingErrorHandler.
+     */
     public void setErrorHandler(ErrorHandler errorHandler) {
         this.errorHandler = errorHandler;
     }
@@ -384,6 +452,11 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return prefetchCount;
     }
 
+    /**
+     * The prefetch count (basic.qos) of each consumer: how many unacknowledged messages RabbitMQ sends to a consumer at
+     * a time. A high value improves throughput; after a reconnect, up to this many messages per consumer may be
+     * delivered again. Not used with acknowledgeMode NONE.
+     */
     public void setPrefetchCount(int prefetchCount) {
         this.prefetchCount = prefetchCount;
     }
@@ -392,6 +465,12 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return replyTimeout;
     }
 
+    /**
+     * The time in milliseconds that the producer waits for the reply to a request/reply (InOut) message, which it
+     * receives with RabbitMQ direct reply-to. When no reply arrives in time, the exchange fails with an
+     * AmqpReplyTimeoutException. 0 or a negative value waits forever: beware that every reply that never arrives then
+     * leaks memory.
+     */
     public void setReplyTimeout(long replyTimeout) {
         this.replyTimeout = replyTimeout;
     }
@@ -400,6 +479,10 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return shutdownTimeout;
     }
 
+    /**
+     * The time to wait for workers in milliseconds after the container is stopped. If any workers are active when the
+     * shutdown signal comes they will be allowed to finish processing as long as they can finish within this timeout.
+     */
     public void setShutdownTimeout(long shutdownTimeout) {
         this.shutdownTimeout = shutdownTimeout;
     }
@@ -408,6 +491,10 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return listenerContainerFactory;
     }
 
+    /**
+     * To use a custom factory for creating and configuring ListenerContainer to be used by the consumer for receiving
+     * messages
+     */
     public void setListenerContainerFactory(ListenerContainerFactory listenerContainerFactory) {
         this.listenerContainerFactory = listenerContainerFactory;
     }
@@ -416,6 +503,11 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return ignoreDeclarationExceptions;
     }
 
+    /**
+     * Whether the RabbitAdmin that Camel creates for auto-declaring ignores the exceptions of a declaration that fails,
+     * such as of a queue that exists with other arguments, so that the start does not fail: the consumer then binds and
+     * consumes such a queue by its name. Not used when the amqpAdmin option is set.
+     */
     public void setIgnoreDeclarationExceptions(boolean ignoreDeclarationExceptions) {
         this.ignoreDeclarationExceptions = ignoreDeclarationExceptions;
     }
@@ -424,6 +516,12 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return messageListenerContainerType;
     }
 
+    /**
+     * The type of the Spring AMQP listener container: DMLC (DirectMessageListenerContainer) calls the route on a thread
+     * of the RabbitMQ client, with concurrentConsumers consumers per queue; SMLC (SimpleMessageListenerContainer) calls
+     * it on its own consumer threads, each consuming from all the queues, and can add consumers up to
+     * maxConcurrentConsumers.
+     */
     public void setMessageListenerContainerType(String messageListenerContainerType) {
         this.messageListenerContainerType = messageListenerContainerType;
     }
@@ -432,6 +530,10 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return concurrentConsumers;
     }
 
+    /**
+     * The number of consumers: with DMLC, the consumers per queue; with SMLC, the consumers that each consume from all
+     * the queues. With more than one consumer, the messages are not processed in order.
+     */
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -440,6 +542,10 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return maxConcurrentConsumers;
     }
 
+    /**
+     * The maximum number of consumers, up to which a SimpleMessageListenerContainer (SMLC) adds consumers when the load
+     * increases. Not used with DMLC. If not set, the number of consumers stays at concurrentConsumers.
+     */
     public void setMaxConcurrentConsumers(Integer maxConcurrentConsumers) {
         this.maxConcurrentConsumers = maxConcurrentConsumers;
     }
@@ -448,6 +554,11 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return retry;
     }
 
+    /**
+     * A custom StatelessRetryOperationsInterceptor, such as one built with RetryInterceptorBuilder.stateless(), that
+     * the listener container uses to retry a message that the route failed to process. When it is set,
+     * maximumRetryAttempts, retryDelay and rejectAndDontRequeue are not used.
+     */
     public void setRetry(StatelessRetryOperationsInterceptor retry) {
         this.retry = retry;
     }
@@ -456,6 +567,11 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return maximumRetryAttempts;
     }
 
+    /**
+     * How many times the consumer retries a message that the route failed to process. The retries run in the listener
+     * container, without a redelivery by RabbitMQ. The first try is not counted, so 5 means up to 6 tries; 0 or less
+     * means no retry. After the last try, rejectAndDontRequeue decides what happens to the message.
+     */
     public void setMaximumRetryAttempts(int maximumRetryAttempts) {
         this.maximumRetryAttempts = maximumRetryAttempts;
     }
@@ -464,6 +580,11 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return retryDelay;
     }
 
+    /**
+     * The delay in milliseconds between the retries of a message that the route failed to process (see
+     * maximumRetryAttempts), the same for every retry. A value of 0 or less does not remove the delay: the default
+     * delay of Spring, 1000 milliseconds, is used then.
+     */
     public void setRetryDelay(int retryDelay) {
         this.retryDelay = retryDelay;
     }
@@ -472,6 +593,12 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return rejectAndDontRequeue;
     }
 
+    /**
+     * What the consumer does with a message that the route still failed to process after the retries. If true, it
+     * rejects the message without requeue, so that RabbitMQ dead-letters it when the queue has a dead letter exchange
+     * (see deadLetterExchange), and discards it otherwise. If false, Spring AMQP logs and drops the message: it is
+     * acknowledged (with acknowledgeMode AUTO), not requeued.
+     */
     public void setRejectAndDontRequeue(boolean rejectAndDontRequeue) {
         this.rejectAndDontRequeue = rejectAndDontRequeue;
     }
@@ -480,6 +607,10 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return allowNullBody;
     }
 
+    /**
+     * Whether to allow sending a message with a null body, which is then sent with an empty body. If false, the default
+     * message converter fails to send a null body with a MessageConversionException.
+     */
     public void setAllowNullBody(boolean allowNullBody) {
         this.allowNullBody = allowNullBody;
     }
@@ -488,6 +619,15 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
         return args;
     }
 
+    /**
+     * The arguments of the elements that are auto-declared and of the consumers, for all the endpoints (the arg.
+     * options of an endpoint add to them), each key with the prefix of its element: exchange., queue. and binding. for
+     * the exchange, the queues and their bindings; dlq.exchange., dlq.queue. and dlq.binding. for the dead letter
+     * exchange, queue and binding; and consumer. for the consumer arguments of basic.consume. The keys durable and
+     * autoDelete of the exchange, and durable, autoDelete and exclusive of a queue, set these flags (durable is true by
+     * default, the others false); the other keys are sent as arguments, such as queue.x-message-ttl=60000 for a message
+     * TTL of 60 seconds.
+     */
     public void setArgs(Map<String, Object> args) {
         this.args = args;
     }

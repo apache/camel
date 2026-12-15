@@ -237,6 +237,9 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return host;
     }
 
+    /**
+     * The host name or IP address of the PostgreSQL server.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -245,6 +248,9 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return port;
     }
 
+    /**
+     * The port of the PostgreSQL server.
+     */
     public void setPort(Integer port) {
         this.port = port;
     }
@@ -253,6 +259,10 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return database;
     }
 
+    /**
+     * The name of the database to connect to. A logical replication slot belongs to one database and decodes only the
+     * changes of that database. The endpoint accepts only letters, digits and underscores in the name.
+     */
     public void setDatabase(String database) {
         this.database = database;
     }
@@ -261,6 +271,10 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return slot;
     }
 
+    /**
+     * The name of the logical replication slot to read the changes from. PostgreSQL accepts only lower case letters,
+     * digits and underscores in a slot name.
+     */
     public void setSlot(String slot) {
         this.slot = slot;
     }
@@ -269,6 +283,11 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return outputPlugin;
     }
 
+    /**
+     * The name of the logical decoding output plugin, for example test_decoding, wal2json or pgoutput, which sets the
+     * format of the messages. The consumer uses it only when it creates the slot (see autoCreateSlot): an existing slot
+     * keeps the plugin that it was created with.
+     */
     public void setOutputPlugin(String outputPlugin) {
         this.outputPlugin = outputPlugin;
     }
@@ -277,6 +296,9 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return user;
     }
 
+    /**
+     * The name of the database user. The user needs the REPLICATION attribute, or must be a superuser.
+     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -285,6 +307,9 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return password;
     }
 
+    /**
+     * The password of the database user.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -293,6 +318,12 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return statusInterval;
     }
 
+    /**
+     * The number of seconds between the status updates that the consumer sends to the PostgreSQL server, which report
+     * the position that it has received and flushed. While a message is routed, the consumer also sends a status update
+     * at this interval, so that the server does not close the connection when routing takes longer than
+     * wal_sender_timeout.
+     */
     public void setStatusInterval(Integer statusInterval) {
         this.statusInterval = statusInterval;
     }
@@ -301,6 +332,11 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return slotOptions;
     }
 
+    /**
+     * The options that the consumer passes to the output plugin when it starts reading from the slot, for example
+     * slotOptions.include-xids=false for test_decoding, or slotOptions.proto_version=1 and
+     * slotOptions.publication_names=mypub for pgoutput. The plugin defines which options exist.
+     */
     public void setSlotOptions(Map<String, Object> slotOptions) {
         this.slotOptions = slotOptions;
     }
@@ -309,6 +345,11 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return autoCreateSlot;
     }
 
+    /**
+     * Whether the consumer creates a logical replication slot with the outputPlugin when it connects and no slot of
+     * this name exists. If false, the slot must exist, otherwise each poll fails. The consumer never drops the slot, so
+     * PostgreSQL keeps the WAL that the slot has not confirmed, also while the route is stopped.
+     */
     public void setAutoCreateSlot(Boolean autoCreateSlot) {
         this.autoCreateSlot = autoCreateSlot;
     }
@@ -317,6 +358,12 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return sslMode;
     }
 
+    /**
+     * The SSL mode of the connection to the PostgreSQL server: disable, allow, prefer, require, verify-ca or
+     * verify-full. When not set, the default of the PostgreSQL JDBC driver applies, which is prefer: TLS when the
+     * server offers it, without checking the server certificate, and a plain connection otherwise. Use verify-full to
+     * require TLS and check both the certificate and the host name of the server.
+     */
     public void setSslMode(String sslMode) {
         this.sslMode = sslMode;
     }
@@ -325,6 +372,11 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return sslRootCert;
     }
 
+    /**
+     * The file of the root certificates (PEM) that the server certificate is checked against with sslMode verify-ca or
+     * verify-full. When not set, the PostgreSQL JDBC driver reads root.crt in the .postgresql folder of the home
+     * directory of the user.
+     */
     public void setSslRootCert(String sslRootCert) {
         this.sslRootCert = sslRootCert;
     }
@@ -333,6 +385,11 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return sslCert;
     }
 
+    /**
+     * The file of the client certificate (PEM) for a server that checks client certificates. When not set, the
+     * PostgreSQL JDBC driver reads postgresql.crt in the .postgresql folder of the home directory of the user, if it
+     * exists.
+     */
     public void setSslCert(String sslCert) {
         this.sslCert = sslCert;
     }
@@ -341,6 +398,12 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return sslKey;
     }
 
+    /**
+     * The file of the private key of the client certificate. The PostgreSQL JDBC driver accepts PKCS-8 in DER format,
+     * PKCS-8 in PEM format (a .pem file, or a file that starts with -----BEGIN PRIVATE KEY-----), or a PKCS-12 file
+     * (.p12 or .pfx) that holds the certificate and the key. When not set, the driver reads postgresql.pk8 in the
+     * .postgresql folder of the home directory of the user, if it exists.
+     */
     public void setSslKey(String sslKey) {
         this.sslKey = sslKey;
     }
@@ -349,6 +412,9 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         return sslPassword;
     }
 
+    /**
+     * The password of the private key in sslKey.
+     */
     public void setSslPassword(String sslPassword) {
         this.sslPassword = sslPassword;
     }

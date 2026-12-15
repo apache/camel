@@ -202,6 +202,10 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return remotePath;
     }
 
+    /**
+     * The URL of the remote repository, such as https://github.com/apache/camel.git. The clone operation clones it, and
+     * remoteAdd adds it as the remote named remoteName.
+     */
     public void setRemotePath(String remotePath) {
         this.remotePath = remotePath;
     }
@@ -210,6 +214,12 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return branchName;
     }
 
+    /**
+     * The name of the branch. The commit consumer receives the commits reachable from it, or the commits of all refs
+     * when it is not set or not found. For the producer it is the branch to create or delete, to check out (clone and
+     * checkout, which creates it when it does not exist) or to merge into targetBranchName (merge), and add, remove,
+     * commit, commitAll, status, log, push, pull, cherryPick and clean check out this existing branch first.
+     */
     public void setBranchName(String branchName) {
         this.branchName = branchName;
     }
@@ -218,6 +228,10 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return username;
     }
 
+    /**
+     * The user name to authenticate with the remote repository in clone, pull, push and pushTag. Used only when
+     * password is set too.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -226,6 +240,10 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return password;
     }
 
+    /**
+     * The password, or an access token, to authenticate with the remote repository in clone, pull, push and pushTag.
+     * Used only when username is set too.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -234,6 +252,10 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return localPath;
     }
 
+    /**
+     * The path of the working tree of the local repository, the directory that holds the .git directory. The clone
+     * operation creates the repository there and fails if the directory exists, and init creates it there.
+     */
     public void setLocalPath(String localPath) {
         this.localPath = localPath;
     }
@@ -242,6 +264,9 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. If not set, the producer takes it from the CamelGitOperation header.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -250,6 +275,11 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return type;
     }
 
+    /**
+     * What the consumer receives: commit for each commit, tag for each tag, or branch for each local and
+     * remote-tracking branch. Required for the consumer. It receives all the existing items on its first poll and keeps
+     * the consumed ones in memory only, so after a restart it receives all of them again.
+     */
     public void setType(GitType type) {
         this.type = type;
     }
@@ -258,6 +288,10 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return tagName;
     }
 
+    /**
+     * The name of the tag for createTag, which creates an annotated tag of HEAD, and for deleteTag and pushTag. For
+     * checkout, the tag that the new branchName branch starts from.
+     */
     public void setTagName(String tagName) {
         this.tagName = tagName;
     }
@@ -266,6 +300,10 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return remoteName;
     }
 
+    /**
+     * The name of the remote, such as origin, that pull, push and pushTag use and that remoteAdd adds. Required by
+     * these operations.
+     */
     public void setRemoteName(String remoteName) {
         this.remoteName = remoteName;
     }
@@ -274,6 +312,11 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return allowEmpty;
     }
 
+    /**
+     * Whether commit and commitAll create a commit when there is nothing to commit. If false, they fail with the
+     * EmptyCommitException of JGit instead, as git commit does without --allow-empty. The CamelGitAllowEmpty header
+     * replaces this option.
+     */
     public void setAllowEmpty(boolean allowEmpty) {
         this.allowEmpty = allowEmpty;
     }
@@ -282,6 +325,10 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return depth;
     }
 
+    /**
+     * The depth of a shallow clone in the clone operation, as the number of commits of history to fetch. For example, 1
+     * fetches only the latest commit. The default 0 makes a full clone, and a negative value fails the clone.
+     */
     public void setDepth(int depth) {
         this.depth = depth;
     }
@@ -290,6 +337,10 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return this.targetBranchName;
     }
 
+    /**
+     * The branch that the merge operation checks out and merges branchName into. If not set, merge uses
+     * init.defaultBranch of the user git config, or master when that is not set either.
+     */
     public void setTargetBranchName(String targetBranchName) {
         this.targetBranchName = targetBranchName;
     }
@@ -298,6 +349,10 @@ public class GitEndpoint extends ScheduledPollEndpoint {
         return this.gitConfigFile;
     }
 
+    /**
+     * The git config file to read in place of the user git config (~/.gitconfig), as a URI with the classpath:, file:,
+     * http: or https: scheme. When it is set, the system git config is not read.
+     */
     public void setGitConfigFile(String gitConfigFile) {
         this.gitConfigFile = gitConfigFile;
     }

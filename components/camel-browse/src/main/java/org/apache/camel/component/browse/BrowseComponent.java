@@ -48,6 +48,11 @@ public class BrowseComponent extends DefaultComponent {
         return browseLimit;
     }
 
+    /**
+     * The maximum number of messages that each endpoint keeps in memory for browsing, for the endpoints that do not set
+     * their own browseLimit. When a new message goes over the limit, the oldest message is removed from the list. Use 0
+     * for no limit.
+     */
     public void setBrowseLimit(int browseLimit) {
         this.browseLimit = browseLimit;
     }

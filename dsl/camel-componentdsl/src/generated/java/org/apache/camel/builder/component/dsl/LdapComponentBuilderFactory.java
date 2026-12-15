@@ -39,7 +39,7 @@ public interface LdapComponentBuilderFactory {
      * Since: 1.5
      * Maven coordinates: org.apache.camel:camel-ldap
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LdapComponentBuilder ldap() {
         return new LdapComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface LdapComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default LdapComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface LdapComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default LdapComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

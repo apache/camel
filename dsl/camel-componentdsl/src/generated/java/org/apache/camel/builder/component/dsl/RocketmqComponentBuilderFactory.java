@@ -39,7 +39,7 @@ public interface RocketmqComponentBuilderFactory {
      * Since: 3.20
      * Maven coordinates: org.apache.camel:camel-rocketmq
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RocketmqComponentBuilder rocketmq() {
         return new RocketmqComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: LOCAL
          * Group: common
          * 
-         * @param accessChannel the value to set
-         * @return the dsl builder
+         * &#64;param accessChannel the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder accessChannel(java.lang.String accessChannel) {
             doSetProperty("accessChannel", accessChannel);
@@ -81,8 +81,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param enableTrace the value to set
-         * @return the dsl builder
+         * &#64;param enableTrace the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder enableTrace(boolean enableTrace) {
             doSetProperty("enableTrace", enableTrace);
@@ -99,8 +99,8 @@ public interface RocketmqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param namespace the value to set
-         * @return the dsl builder
+         * &#64;param namespace the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder namespace(java.lang.String namespace) {
             doSetProperty("namespace", namespace);
@@ -117,8 +117,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: localhost:9876
          * Group: common
          * 
-         * @param namesrvAddr the value to set
-         * @return the dsl builder
+         * &#64;param namesrvAddr the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder namesrvAddr(java.lang.String namesrvAddr) {
             doSetProperty("namesrvAddr", namesrvAddr);
@@ -134,8 +134,8 @@ public interface RocketmqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sendTag the value to set
-         * @return the dsl builder
+         * &#64;param sendTag the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder sendTag(java.lang.String sendTag) {
             doSetProperty("sendTag", sendTag);
@@ -162,8 +162,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -179,8 +179,8 @@ public interface RocketmqComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param consumerGroup the value to set
-         * @return the dsl builder
+         * &#64;param consumerGroup the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder consumerGroup(java.lang.String consumerGroup) {
             doSetProperty("consumerGroup", consumerGroup);
@@ -198,8 +198,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: tag
          * Group: consumer
          * 
-         * @param messageSelectorType the value to set
-         * @return the dsl builder
+         * &#64;param messageSelectorType the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder messageSelectorType(java.lang.String messageSelectorType) {
             doSetProperty("messageSelectorType", messageSelectorType);
@@ -218,8 +218,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: 1 = 1
          * Group: consumer
          * 
-         * @param subscribeSql the value to set
-         * @return the dsl builder
+         * &#64;param subscribeSql the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder subscribeSql(java.lang.String subscribeSql) {
             doSetProperty("subscribeSql", subscribeSql);
@@ -237,8 +237,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: *
          * Group: consumer
          * 
-         * @param subscribeTags the value to set
-         * @return the dsl builder
+         * &#64;param subscribeTags the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder subscribeTags(java.lang.String subscribeTags) {
             doSetProperty("subscribeTags", subscribeTags);
@@ -262,8 +262,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -278,8 +278,8 @@ public interface RocketmqComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param producerGroup the value to set
-         * @return the dsl builder
+         * &#64;param producerGroup the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder producerGroup(java.lang.String producerGroup) {
             doSetProperty("producerGroup", producerGroup);
@@ -296,8 +296,8 @@ public interface RocketmqComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replyToConsumerGroup the value to set
-         * @return the dsl builder
+         * &#64;param replyToConsumerGroup the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder replyToConsumerGroup(java.lang.String replyToConsumerGroup) {
             doSetProperty("replyToConsumerGroup", replyToConsumerGroup);
@@ -314,8 +314,8 @@ public interface RocketmqComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replyToTopic the value to set
-         * @return the dsl builder
+         * &#64;param replyToTopic the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder replyToTopic(java.lang.String replyToTopic) {
             doSetProperty("replyToTopic", replyToTopic);
@@ -336,8 +336,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param waitForSendResult the value to set
-         * @return the dsl builder
+         * &#64;param waitForSendResult the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder waitForSendResult(boolean waitForSendResult) {
             doSetProperty("waitForSendResult", waitForSendResult);
@@ -358,8 +358,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -377,8 +377,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: 1000
          * Group: advanced
          * 
-         * @param requestTimeoutCheckerIntervalMillis the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeoutCheckerIntervalMillis the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder requestTimeoutCheckerIntervalMillis(long requestTimeoutCheckerIntervalMillis) {
             doSetProperty("requestTimeoutCheckerIntervalMillis", requestTimeoutCheckerIntervalMillis);
@@ -397,8 +397,8 @@ public interface RocketmqComponentBuilderFactory {
          * Default: 10000
          * Group: advanced
          * 
-         * @param requestTimeoutMillis the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeoutMillis the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder requestTimeoutMillis(long requestTimeoutMillis) {
             doSetProperty("requestTimeoutMillis", requestTimeoutMillis);
@@ -414,8 +414,8 @@ public interface RocketmqComponentBuilderFactory {
          * 
          * Group: secret
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -431,8 +431,8 @@ public interface RocketmqComponentBuilderFactory {
          * 
          * Group: secret
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default RocketmqComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);

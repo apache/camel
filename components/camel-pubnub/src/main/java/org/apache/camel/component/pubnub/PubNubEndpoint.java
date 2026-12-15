@@ -111,6 +111,10 @@ public class PubNubEndpoint extends DefaultEndpoint {
         return pubnub;
     }
 
+    /**
+     * A PubNub client to use instead of creating one. When set, the publishKey, subscribeKey, secretKey, authKey and
+     * secure options are not used, and the endpoint does not destroy the client when it stops.
+     */
     public void setPubnub(PubNub pubnub) {
         this.pubnub = pubnub;
     }

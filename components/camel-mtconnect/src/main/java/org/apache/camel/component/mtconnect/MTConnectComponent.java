@@ -46,6 +46,9 @@ public class MTConnectComponent extends DefaultComponent implements SSLContextPa
         return useGlobalSslContextParameters;
     }
 
+    /**
+     * Enable usage of global SSL context parameters.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

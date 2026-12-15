@@ -42,10 +42,17 @@ import org.apache.camel.util.json.JsonRecordSupport;
             description = "Lists the meters of the Micrometer registry: counters, gauges, timers, long task timers and distribution summaries, with their tags")
 public class MicrometerConsole extends AbstractDevConsole {
 
+    /**
+     * Whether to include the tags of each meter
+     */
     @Metadata(label = "query", description = "Whether to include the tags of each meter", defaultValue = "true",
               javaType = "java.lang.Boolean")
     public static final String TAGS = "tags";
 
+    /**
+     * Only lists the meters whose name matches: exactly, by a pattern ending with *, or by a regular expression (case
+     * insensitive)
+     */
     @Metadata(label = "query",
               description = "Only lists the meters whose name matches: exactly, by a pattern ending with *, or by a regular expression (case insensitive)",
               javaType = "java.lang.String")

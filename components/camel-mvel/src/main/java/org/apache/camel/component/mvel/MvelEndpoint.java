@@ -95,6 +95,12 @@ public class MvelEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelMvelResourceUri and CamelMvelTemplate headers. If false, the producer ignores
+     * both headers. A template from a header can do all that MVEL allows, such as calling the methods of any Java
+     * class, for example System or Runtime, and the CamelMvelResourceUri header can name any resource, such as a file
+     * or an http URL. Enable it only when the route sets these headers, not a message sender.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -103,6 +109,11 @@ public class MvelEndpoint extends ResourceEndpoint {
         return encoding;
     }
 
+    /**
+     * The name of the character encoding (charset) that the producer uses to read the template of resourceUri, for
+     * example UTF-8. If not set, the default charset of the JVM is used. Not used for the template of the
+     * CamelMvelTemplate header, which is already text.
+     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }

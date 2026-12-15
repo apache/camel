@@ -115,6 +115,11 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return amazonEc2Client;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When this option is set or autowired, the region,
+     * credentials, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close
+     * a client that is set or autowired.
+     */
     public void setAmazonEc2Client(Ec2Client amazonEc2Client) {
         this.amazonEc2Client = amazonEc2Client;
     }
@@ -123,6 +128,10 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. It is not used when
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -131,6 +140,10 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. It is not used when
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -139,6 +152,10 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -147,6 +164,9 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsEC2Operation header replaces this option.
+     */
     public void setOperation(AWS2EC2Operations operation) {
         this.operation = operation;
     }
@@ -155,6 +175,10 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
+    /**
+     * The protocol of the proxy that the EC2 client uses. It is used only when the proxyHost and proxyPort options are
+     * both set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -163,6 +187,10 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the EC2 client uses. The client uses a proxy only when the proxyPort option is
+     * set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -171,6 +199,10 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the EC2 client uses. The client uses a proxy only when the proxyHost option is set
+     * too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -179,6 +211,11 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
+    /**
+     * The ID of the AWS region of the EC2 service, in lower case, for example eu-west-1 (the value of
+     * Region.EU_WEST_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS_REGION
+     * environment variable.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -187,6 +224,11 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return pojoRequest;
     }
 
+    /**
+     * Whether the body is the request of the AWS SDK for the operation, such as a DescribeInstancesRequest for
+     * describeInstances. If true, the producer sends that request as it is, and a body of another type fails. If false,
+     * the producer builds the request from the headers.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -195,6 +237,10 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the EC2 client accepts any TLS certificate of the server without checking it. It applies whether or not
+     * the endpoint is overridden. Use it only for tests, for example with a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -203,6 +249,10 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
+    /**
+     * Whether the EC2 client sends the requests to the URI of the uriEndpointOverride option instead of the EC2
+     * endpoint of the region. It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -211,10 +261,19 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI that the EC2 client sends the requests to, for example http://localhost:4566 for a local emulator. It is
+     * used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether the EC2 client loads the credentials with the default credentials provider chain of the AWS SDK: system
+     * properties, environment variables, web identity token, the shared credentials and config files, and container or
+     * instance profile credentials. It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -229,6 +288,11 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether the EC2 client loads the credentials of a profile of the shared AWS credentials and config files. The
+     * profileCredentialsName option names the profile. It takes precedence over useSessionCredentials and the accessKey
+     * and secretKey options.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -237,6 +301,11 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return useSessionCredentials;
     }
 
+    /**
+     * Whether the EC2 client uses temporary credentials made of the accessKey, secretKey and sessionToken options, for
+     * example to assume an IAM role. All three are required: if one of the three is missing, creating the client fails.
+     * It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -245,6 +314,10 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile to load when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its
+     * default profile, which the AWS_PROFILE environment variable can set.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

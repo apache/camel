@@ -41,7 +41,7 @@ public interface WasmComponentBuilderFactory {
      * Since: 4.4
      * Maven coordinates: org.apache.camel:camel-wasm
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WasmComponentBuilder wasm() {
         return new WasmComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface WasmComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default WasmComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface WasmComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default WasmComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

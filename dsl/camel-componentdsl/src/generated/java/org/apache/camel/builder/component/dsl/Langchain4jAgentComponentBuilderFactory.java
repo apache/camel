@@ -41,7 +41,7 @@ public interface Langchain4jAgentComponentBuilderFactory {
      * Since: 4.14
      * Maven coordinates: org.apache.camel:camel-langchain4j-agent
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jAgentComponentBuilder langchain4jAgent() {
         return new Langchain4jAgentComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param agent the value to set
-         * @return the dsl builder
+         * &#64;param agent the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder agent(org.apache.camel.component.langchain4j.agent.api.Agent agent) {
             doSetProperty("agent", agent);
@@ -83,8 +83,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param agentConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param agentConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder agentConfiguration(org.apache.camel.component.langchain4j.agent.api.AgentConfiguration agentConfiguration) {
             doSetProperty("agentConfiguration", agentConfiguration);
@@ -101,8 +101,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param agentFactory the value to set
-         * @return the dsl builder
+         * &#64;param agentFactory the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder agentFactory(org.apache.camel.component.langchain4j.agent.api.AgentFactory agentFactory) {
             doSetProperty("agentFactory", agentFactory);
@@ -111,17 +111,17 @@ public interface Langchain4jAgentComponentBuilderFactory {
     
         /**
          * Whether LangChain4j runs the compensating actions when a tool fails:
-         * the methods annotated with CompensateFor for the tools that already
-         * ran. When set, it replaces the value of the agentConfiguration. Only
-         * works when Camel creates the agent, from agentConfiguration or
-         * provider.
+         * the methods annotated with &#64;CompensateFor for the tools that
+         * already ran. When set, it replaces the value of the
+         * agentConfiguration. Only works when Camel creates the agent, from
+         * agentConfiguration or provider.
          * 
          * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
          * 
          * Group: producer
          * 
-         * @param compensateOnToolErrors the value to set
-         * @return the dsl builder
+         * &#64;param compensateOnToolErrors the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder compensateOnToolErrors(java.lang.Boolean compensateOnToolErrors) {
             doSetProperty("compensateOnToolErrors", compensateOnToolErrors);
@@ -137,8 +137,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder configuration(org.apache.camel.component.langchain4j.agent.LangChain4jAgentConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -157,8 +157,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param executeToolsConcurrently the value to set
-         * @return the dsl builder
+         * &#64;param executeToolsConcurrently the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder executeToolsConcurrently(java.lang.Boolean executeToolsConcurrently) {
             doSetProperty("executeToolsConcurrently", executeToolsConcurrently);
@@ -182,8 +182,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param guardrailMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param guardrailMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder guardrailMaxRetries(java.lang.Integer guardrailMaxRetries) {
             doSetProperty("guardrailMaxRetries", guardrailMaxRetries);
@@ -208,8 +208,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param guardrailTags the value to set
-         * @return the dsl builder
+         * &#64;param guardrailTags the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder guardrailTags(java.lang.String guardrailTags) {
             doSetProperty("guardrailTags", guardrailTags);
@@ -231,8 +231,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param jsonSchema the value to set
-         * @return the dsl builder
+         * &#64;param jsonSchema the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder jsonSchema(java.lang.String jsonSchema) {
             doSetProperty("jsonSchema", jsonSchema);
@@ -256,8 +256,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -276,8 +276,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param maxToolCallingRoundTrips the value to set
-         * @return the dsl builder
+         * &#64;param maxToolCallingRoundTrips the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder maxToolCallingRoundTrips(int maxToolCallingRoundTrips) {
             doSetProperty("maxToolCallingRoundTrips", maxToolCallingRoundTrips);
@@ -297,8 +297,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param outputClass the value to set
-         * @return the dsl builder
+         * &#64;param outputClass the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder outputClass(java.lang.Class<java.lang.Object> outputClass) {
             doSetProperty("outputClass", outputClass);
@@ -315,8 +315,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param tags the value to set
-         * @return the dsl builder
+         * &#64;param tags the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder tags(java.lang.String tags) {
             doSetProperty("tags", tags);
@@ -338,8 +338,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param toolSearch the value to set
-         * @return the dsl builder
+         * &#64;param toolSearch the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder toolSearch(boolean toolSearch) {
             doSetProperty("toolSearch", toolSearch);
@@ -356,8 +356,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param toolSearchEmbeddingModel the value to set
-         * @return the dsl builder
+         * &#64;param toolSearchEmbeddingModel the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder toolSearchEmbeddingModel(dev.langchain4j.model.embedding.EmbeddingModel toolSearchEmbeddingModel) {
             doSetProperty("toolSearchEmbeddingModel", toolSearchEmbeddingModel);
@@ -374,8 +374,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * Default: 5
          * Group: producer
          * 
-         * @param toolSearchMaxResults the value to set
-         * @return the dsl builder
+         * &#64;param toolSearchMaxResults the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder toolSearchMaxResults(int toolSearchMaxResults) {
             doSetProperty("toolSearchMaxResults", toolSearchMaxResults);
@@ -395,8 +395,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * Default: KEYWORD
          * Group: producer
          * 
-         * @param toolSearchStrategy the value to set
-         * @return the dsl builder
+         * &#64;param toolSearchStrategy the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder toolSearchStrategy(org.apache.camel.component.ai.tool.AiToolSearchStrategy toolSearchStrategy) {
             doSetProperty("toolSearchStrategy", toolSearchStrategy);
@@ -417,8 +417,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -436,8 +436,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param mcpClients the value to set
-         * @return the dsl builder
+         * &#64;param mcpClients the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder mcpClients(java.util.List<dev.langchain4j.mcp.client.McpClient> mcpClients) {
             doSetProperty("mcpClients", mcpClients);
@@ -461,8 +461,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param mcpServer the value to set
-         * @return the dsl builder
+         * &#64;param mcpServer the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder mcpServer(java.util.Map<java.lang.String, java.lang.Object> mcpServer) {
             doSetProperty("mcpServer", mcpServer);
@@ -478,8 +478,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param baseUrl the value to set
-         * @return the dsl builder
+         * &#64;param baseUrl the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder baseUrl(java.lang.String baseUrl) {
             doSetProperty("baseUrl", baseUrl);
@@ -494,8 +494,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param modelName the value to set
-         * @return the dsl builder
+         * &#64;param modelName the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder modelName(java.lang.String modelName) {
             doSetProperty("modelName", modelName);
@@ -516,8 +516,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param provider the value to set
-         * @return the dsl builder
+         * &#64;param provider the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder provider(java.lang.String provider) {
             doSetProperty("provider", provider);
@@ -532,8 +532,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param temperature the value to set
-         * @return the dsl builder
+         * &#64;param temperature the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder temperature(java.lang.Double temperature) {
             doSetProperty("temperature", temperature);
@@ -548,8 +548,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder timeout(java.time.Duration timeout) {
             doSetProperty("timeout", timeout);
@@ -567,8 +567,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: model (advanced)
          * 
-         * @param customProvider the value to set
-         * @return the dsl builder
+         * &#64;param customProvider the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder customProvider(java.lang.String customProvider) {
             doSetProperty("customProvider", customProvider);
@@ -586,8 +586,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: model (advanced)
          * 
-         * @param modelProperties the value to set
-         * @return the dsl builder
+         * &#64;param modelProperties the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder modelProperties(java.util.Map<java.lang.String, java.lang.Object> modelProperties) {
             doSetProperty("modelProperties", modelProperties);
@@ -602,8 +602,8 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jAgentComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);

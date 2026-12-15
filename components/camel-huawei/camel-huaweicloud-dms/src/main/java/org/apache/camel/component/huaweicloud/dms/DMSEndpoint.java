@@ -297,6 +297,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs: createInstance, deleteInstance, listInstances, queryInstance or
+     * updateInstance. The CamelHwCloudDmsOperation exchange property replaces this option.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -305,6 +309,11 @@ public class DMSEndpoint extends DefaultEndpoint {
         return region;
     }
 
+    /**
+     * The region ID of DMS, for example cn-north-4. The client uses the endpoint of this region when the endpoint
+     * option is not set. Only af-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3, cn-east-2, cn-east-3,
+     * cn-north-1, cn-north-4, cn-south-1 and cn-southwest-2 are known: for another region, set the endpoint option.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -313,6 +322,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return endpoint;
     }
 
+    /**
+     * The endpoint URL of DMS, for example https://dms.cn-north-4.myhuaweicloud.com. When set, the client uses it and
+     * the region option is not used. Without a scheme, https:// is added.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -321,6 +334,9 @@ public class DMSEndpoint extends DefaultEndpoint {
         return projectId;
     }
 
+    /**
+     * The ID of the Huawei Cloud project of the DMS instances. The producer uses it in the path of every request.
+     */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
     }
@@ -329,6 +345,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return proxyHost;
     }
 
+    /**
+     * The host name or IP address of the proxy server. The producer uses a proxy only when this option and the
+     * proxyPort option are set.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -337,6 +357,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy server. The producer uses a proxy only when this option is greater than 0 and the proxyHost
+     * option is set.
+     */
     public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -345,6 +369,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return proxyUser;
     }
 
+    /**
+     * The user name to authenticate with the proxy server. It is used only when the proxyHost and proxyPort options are
+     * set.
+     */
     public void setProxyUser(String proxyUser) {
         this.proxyUser = proxyUser;
     }
@@ -353,6 +381,9 @@ public class DMSEndpoint extends DefaultEndpoint {
         return proxyPassword;
     }
 
+    /**
+     * The password to authenticate with the proxy server. It is used only when the proxyUser option is set.
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
@@ -361,6 +392,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return ignoreSslVerification;
     }
 
+    /**
+     * Whether to skip the verification of the TLS certificate of the server. This makes the connection insecure: use it
+     * only for testing.
+     */
     public void setIgnoreSslVerification(boolean ignoreSslVerification) {
         this.ignoreSslVerification = ignoreSslVerification;
     }
@@ -369,6 +404,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When set, its accessKey
+     * and its secretKey are used, and the accessKey and secretKey options are not.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -377,6 +416,9 @@ public class DMSEndpoint extends DefaultEndpoint {
         return accessKey;
     }
 
+    /**
+     * The access key ID (AK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -385,6 +427,9 @@ public class DMSEndpoint extends DefaultEndpoint {
         return secretKey;
     }
 
+    /**
+     * The secret access key (SK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -393,6 +438,11 @@ public class DMSEndpoint extends DefaultEndpoint {
         return engine;
     }
 
+    /**
+     * The message engine: kafka or rabbitmq. It is required for createInstance from the options, and for listInstances
+     * it lists only the instances of this engine, or all instances if not set. The CamelHwCloudDmsEngine exchange
+     * property replaces this option.
+     */
     public void setEngine(String engine) {
         this.engine = engine;
     }
@@ -401,6 +451,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return instanceId;
     }
 
+    /**
+     * The ID of the instance, required for deleteInstance, queryInstance and updateInstance. The
+     * CamelHwCloudDmsInstanceId exchange property replaces this option.
+     */
     public void setInstanceId(String instanceId) {
         this.instanceId = instanceId;
     }
@@ -409,6 +463,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return name;
     }
 
+    /**
+     * The name of the new instance, required for createInstance from the options. updateInstance takes the name from
+     * the body only. The CamelHwCloudDmsName exchange property replaces this option.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -417,6 +475,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return engineVersion;
     }
 
+    /**
+     * The version of the message engine of the new instance, required for createInstance from the options. The
+     * CamelHwCloudDmsEngineVersion exchange property replaces this option.
+     */
     public void setEngineVersion(String engineVersion) {
         this.engineVersion = engineVersion;
     }
@@ -425,6 +487,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return specification;
     }
 
+    /**
+     * The baseline bandwidth of a new Kafka instance, for example 100MB. It is required for createInstance of a Kafka
+     * instance from the options. The CamelHwCloudDmsSpecification exchange property replaces this option.
+     */
     public void setSpecification(String specification) {
         this.specification = specification;
     }
@@ -433,6 +499,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return storageSpace;
     }
 
+    /**
+     * The message storage space of the new instance in GB. It must be greater than 0 for createInstance from the
+     * options. The CamelHwCloudDmsStorageSpace exchange property replaces this option.
+     */
     public void setStorageSpace(int storageSpace) {
         this.storageSpace = storageSpace;
     }
@@ -441,6 +511,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return partitionNum;
     }
 
+    /**
+     * The maximum number of partitions of a new Kafka instance. It must be greater than 0 for createInstance of a Kafka
+     * instance from the options. The CamelHwCloudDmsPartitionNum exchange property replaces this option.
+     */
     public void setPartitionNum(int partitionNum) {
         this.partitionNum = partitionNum;
     }
@@ -449,6 +523,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return accessUser;
     }
 
+    /**
+     * The user name of a new RabbitMQ instance, required for createInstance of a RabbitMQ instance from the options.
+     * The CamelHwCloudDmsAccessUser exchange property replaces this option.
+     */
     public void setAccessUser(String accessUser) {
         this.accessUser = accessUser;
     }
@@ -457,6 +535,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return password;
     }
 
+    /**
+     * The password of the accessUser of a new RabbitMQ instance, required for createInstance of a RabbitMQ instance
+     * from the options. The CamelHwCloudDmsPassword exchange property replaces this option.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -465,6 +547,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return vpcId;
     }
 
+    /**
+     * The ID of the VPC of the new instance, required for createInstance from the options. The CamelHwCloudDmsVpcId
+     * exchange property replaces this option.
+     */
     public void setVpcId(String vpcId) {
         this.vpcId = vpcId;
     }
@@ -473,6 +559,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return securityGroupId;
     }
 
+    /**
+     * The ID of the security group of the new instance, required for createInstance from the options. The
+     * CamelHwCloudDmsSecurityGroupId exchange property replaces this option.
+     */
     public void setSecurityGroupId(String securityGroupId) {
         this.securityGroupId = securityGroupId;
     }
@@ -481,6 +571,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return subnetId;
     }
 
+    /**
+     * The ID of the subnet of the new instance, required for createInstance from the options. The
+     * CamelHwCloudDmsSubnetId exchange property replaces this option.
+     */
     public void setSubnetId(String subnetId) {
         this.subnetId = subnetId;
     }
@@ -497,6 +591,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         }
     }
 
+    /**
+     * The IDs of the availability zones of the new instance, separated by commas, required for createInstance from the
+     * options. The CamelHwCloudDmsAvailableZones exchange property replaces this option.
+     */
     public void setAvailableZones(String availableZones) {
         this.availableZones = availableZones;
     }
@@ -505,6 +603,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return productId;
     }
 
+    /**
+     * The ID of the product (the instance flavor) of the new instance, required for createInstance from the options.
+     * The CamelHwCloudDmsProductId exchange property replaces this option.
+     */
     public void setProductId(String productId) {
         this.productId = productId;
     }
@@ -513,6 +615,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return kafkaManagerUser;
     }
 
+    /**
+     * The user name for logging in to Kafka Manager of a new Kafka instance, required for createInstance of a Kafka
+     * instance from the options. The CamelHwCloudDmsKafkaManagerUser exchange property replaces this option.
+     */
     public void setKafkaManagerUser(String kafkaManagerUser) {
         this.kafkaManagerUser = kafkaManagerUser;
     }
@@ -521,6 +627,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return kafkaManagerPassword;
     }
 
+    /**
+     * The password for logging in to Kafka Manager of a new Kafka instance, required for createInstance of a Kafka
+     * instance from the options. The CamelHwCloudDmsKafkaManagerPassword exchange property replaces this option.
+     */
     public void setKafkaManagerPassword(String kafkaManagerPassword) {
         this.kafkaManagerPassword = kafkaManagerPassword;
     }
@@ -529,6 +639,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         return storageSpecCode;
     }
 
+    /**
+     * The storage I/O specification of the new instance, for example dms.physical.storage.high. It is required for
+     * createInstance from the options. The CamelHwCloudDmsStorageSpecCode exchange property replaces this option.
+     */
     public void setStorageSpecCode(String storageSpecCode) {
         this.storageSpecCode = storageSpecCode;
     }

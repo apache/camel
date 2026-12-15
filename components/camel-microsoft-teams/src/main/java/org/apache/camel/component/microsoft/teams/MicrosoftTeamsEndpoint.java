@@ -68,6 +68,9 @@ public class MicrosoftTeamsEndpoint extends ScheduledPollEndpoint {
         return delay;
     }
 
+    /**
+     * Milliseconds before the next poll.
+     */
     @Override
     public void setDelay(long delay) {
         super.setDelay(delay);

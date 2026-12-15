@@ -120,6 +120,11 @@ public class BeanComponent extends DefaultComponent {
         return scope;
     }
 
+    /**
+     * The scope that the endpoints use when they do not set their own scope option. Singleton looks up or creates the
+     * bean once per endpoint, so it must be thread-safe. Request uses one instance per exchange, and Prototype looks up
+     * or creates the bean on each call.
+     */
     public void setScope(BeanScope scope) {
         this.scope = scope;
     }
@@ -128,6 +133,11 @@ public class BeanComponent extends DefaultComponent {
         return beanInfoCacheSize;
     }
 
+    /**
+     * The maximum number of entries in the cache of bean introspection results (the methods that Camel finds by
+     * reflection on a bean class). The cache of the bean component is also used by the class component and the bean
+     * language. A value of 0 or less disables the cache.
+     */
     public void setBeanInfoCacheSize(int beanInfoCacheSize) {
         this.beanInfoCacheSize = beanInfoCacheSize;
     }

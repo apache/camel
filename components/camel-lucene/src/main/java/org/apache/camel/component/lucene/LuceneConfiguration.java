@@ -146,6 +146,10 @@ public class LuceneConfiguration implements Cloneable {
         return host;
     }
 
+    /**
+     * A name of your choice for the endpoint. Lucene runs embedded, so this is not a server address: the index is
+     * located by indexDir.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -154,6 +158,10 @@ public class LuceneConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation: insert adds the message to the index as a Lucene document, query searches the index with the query
+     * in the CamelLuceneQuery header.
+     */
     public void setOperation(LuceneOperation operation) {
         this.operation = operation;
     }
@@ -162,6 +170,13 @@ public class LuceneConfiguration implements Cloneable {
         return srcDir;
     }
 
+    /**
+     * A directory of files that the insert operation adds to the index when the endpoint is created. Each file, also in
+     * subdirectories, is indexed as one Lucene document with the file text in the contents field and the file path in
+     * the path field; the document of a path that is already in the index is replaced. Not used by the query operation.
+     * Refer to a java.io.File bean in the registry, such as #mySourceDir: a plain path is looked up as a bean name. Set
+     * it on the endpoint: a value set on the component is not used.
+     */
     public void setSrcDir(File srcDir) {
         this.srcDir = srcDir;
     }
@@ -170,6 +185,13 @@ public class LuceneConfiguration implements Cloneable {
         return indexDir;
     }
 
+    /**
+     * The file system directory of the Lucene index: insert writes the index there (the directory is created when
+     * missing) and query searches the index there. Refer to a java.io.File bean in the registry, such as #myIndexDir: a
+     * plain path is looked up as a bean name. When not set, the relative path file:/indexDirectory is used, that is a
+     * directory named file: in the current working directory. Set it on the endpoint: a value set on the component is
+     * not used.
+     */
     public void setIndexDir(File indexDir) {
         this.indexDir = indexDir;
     }
@@ -178,6 +200,12 @@ public class LuceneConfiguration implements Cloneable {
         return analyzer;
     }
 
+    /**
+     * The Lucene Analyzer that breaks text into terms: insert uses it to analyze the fields of the documents it adds,
+     * and query uses it to analyze the query text, so use the same analyzer for both. Refer to an
+     * org.apache.lucene.analysis.Analyzer bean in the registry, such as #myAnalyzer. When not set, the Lucene
+     * StandardAnalyzer is used. Set it on the endpoint: a value set on the component is not used.
+     */
     public void setAnalyzer(Analyzer analyzer) {
         this.analyzer = analyzer;
     }
@@ -186,6 +214,11 @@ public class LuceneConfiguration implements Cloneable {
         return maxHits;
     }
 
+    /**
+     * The maximum number of hits that the query operation returns, the documents with the highest score first. Must be
+     * greater than 0, otherwise each query fails. When not set, 10 hits are returned. Not used by the insert operation.
+     * Set it on the endpoint: a value set on the component is not used.
+     */
     public void setMaxHits(int maxHits) {
         this.maxHits = maxHits;
     }

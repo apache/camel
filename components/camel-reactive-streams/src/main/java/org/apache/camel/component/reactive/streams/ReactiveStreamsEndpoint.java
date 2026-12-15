@@ -123,6 +123,13 @@ public class ReactiveStreamsEndpoint extends DefaultEndpoint {
         return stream;
     }
 
+    /**
+     * The name of the stream, which routes and external code of the same CamelContext share. A producer publishes the
+     * exchanges to the Subscribers of the stream (CamelReactiveStreamsService.fromStream), and completes each exchange
+     * once every Subscriber received it, or fails it with ReactiveStreamsNoActiveSubscriptionsException when the stream
+     * has no Subscriber. A consumer routes the items that a Publisher sends to the Subscriber of the stream
+     * (CamelReactiveStreamsService.streamSubscriber). A stream has at most one producer and one consumer.
+     */
     public void setStream(String stream) {
         this.stream = stream;
     }
@@ -132,6 +139,11 @@ public class ReactiveStreamsEndpoint extends DefaultEndpoint {
         return maxInflightExchanges;
     }
 
+    /**
+     * The maximum number of items that the consumer has requested from the Publisher with request(n) and not finished
+     * routing yet (the items not received yet, plus the items queued or being routed). This is the backpressure of the
+     * consumer. A value of 0 or less requests Long.MAX_VALUE items, which disables backpressure.
+     */
     public void setMaxInflightExchanges(Integer maxInflightExchanges) {
         this.maxInflightExchanges = maxInflightExchanges;
     }
@@ -141,6 +153,10 @@ public class ReactiveStreamsEndpoint extends DefaultEndpoint {
         return concurrentConsumers;
     }
 
+    /**
+     * The number of threads that route the items received from the stream. With more than one thread, the items can be
+     * routed out of order.
+     */
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -149,6 +165,13 @@ public class ReactiveStreamsEndpoint extends DefaultEndpoint {
         return backpressureStrategy;
     }
 
+    /**
+     * The backpressure strategy of the stream that the producer publishes to, instead of the one of the component: what
+     * the Publisher of the stream does with the exchanges sent to it while a Subscriber has not requested them yet with
+     * request(n). BUFFER keeps all of them, OLDEST keeps only the oldest one and discards the newer ones, LATEST keeps
+     * only the newest one and discards the older one. A discarded exchange fails with
+     * ReactiveStreamsDiscardedException.
+     */
     public void setBackpressureStrategy(ReactiveStreamsBackpressureStrategy backpressureStrategy) {
         this.backpressureStrategy = backpressureStrategy;
     }
@@ -158,6 +181,10 @@ public class ReactiveStreamsEndpoint extends DefaultEndpoint {
         return forwardOnComplete;
     }
 
+    /**
+     * Whether to route an exchange when the Publisher signals onComplete: the exchange has no body and the
+     * CamelReactiveStreamsEventType header set to onComplete. Otherwise the completion is only logged.
+     */
     public void setForwardOnComplete(boolean forwardOnComplete) {
         this.forwardOnComplete = forwardOnComplete;
     }
@@ -167,6 +194,10 @@ public class ReactiveStreamsEndpoint extends DefaultEndpoint {
         return forwardOnError;
     }
 
+    /**
+     * Whether to route an exchange when the Publisher signals onError: the exchange has the Throwable as body and the
+     * CamelReactiveStreamsEventType header set to onError. The error is logged at ERROR level in any case.
+     */
     public void setForwardOnError(boolean forwardOnError) {
         this.forwardOnError = forwardOnError;
     }
@@ -176,6 +207,13 @@ public class ReactiveStreamsEndpoint extends DefaultEndpoint {
         return exchangesRefillLowWatermark;
     }
 
+    /**
+     * When the consumer requests more items from the Publisher, as a fraction (from 0 to 1) of maxInflightExchanges:
+     * once the items requested and not finished routing drop to this fraction of maxInflightExchanges or below, the
+     * consumer calls request(n) for the items missing up to maxInflightExchanges. With 0, it requests a new batch of
+     * maxInflightExchanges items only after all the items of the previous batch are routed; with 1, it requests more
+     * items each time an item is routed. Not used when backpressure is disabled (maxInflightExchanges of 0 or less).
+     */
     public void setExchangesRefillLowWatermark(double exchangesRefillLowWatermark) {
         this.exchangesRefillLowWatermark = exchangesRefillLowWatermark;
     }

@@ -33,7 +33,6 @@
     <description>Camel CyberArk Conjur Vault support</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <firstVersion>4.17.0</firstVersion>
         <label>cloud,security</label>
         <!-- the cyberark/conjur image is only published for amd64 and arm64 -->

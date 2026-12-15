@@ -192,6 +192,10 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs: celebrityRecognition to recognize the celebrities in the image, or
+     * tagRecognition to return tags for the objects, scenes and concepts in the image.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -200,6 +204,10 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The access key and secret key as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. Its
+     * accessKey and its secretKey are each used when the option of the same name is not set.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -208,6 +216,10 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return accessKey;
     }
 
+    /**
+     * The access key ID (AK) of the Huawei Cloud account, which signs the requests to Image Recognition. If not set,
+     * the accessKey of the serviceKeys option is used.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -216,6 +228,10 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return secretKey;
     }
 
+    /**
+     * The secret access key (SK) of the Huawei Cloud account, which signs the requests to Image Recognition. If not
+     * set, the secretKey of the serviceKeys option is used.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -224,6 +240,9 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return projectId;
     }
 
+    /**
+     * The ID of the Huawei Cloud project that the requests to Image Recognition are made in.
+     */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
     }
@@ -232,6 +251,10 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return proxyHost;
     }
 
+    /**
+     * The host name or IP address of the proxy server for the requests to Image Recognition. If not set, no proxy is
+     * used.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -240,6 +263,9 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy server. It is used only when the proxyHost option is set.
+     */
     public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -248,6 +274,9 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return proxyUser;
     }
 
+    /**
+     * The user name for the authentication with the proxy server. It is used only when the proxyHost option is set.
+     */
     public void setProxyUser(String proxyUser) {
         this.proxyUser = proxyUser;
     }
@@ -256,6 +285,10 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return proxyPassword;
     }
 
+    /**
+     * The password for the authentication with the proxy server. It is used only when the proxyHost and proxyUser
+     * options are set.
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
@@ -264,6 +297,10 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return region;
     }
 
+    /**
+     * The region ID of Image Recognition, for example cn-north-4. If the endpoint option is not set, the producer looks
+     * up the endpoint of this region in the Huawei Cloud SDK, and fails for a region that the SDK does not know.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -272,6 +309,10 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return endpoint;
     }
 
+    /**
+     * The URL of Image Recognition, for example https://image.cn-north-4.myhuaweicloud.com. If set, the region option
+     * is not used.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -280,6 +321,11 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return imageContent;
     }
 
+    /**
+     * The image as a Base64 string, in JPG, PNG or BMP format and at most 10 MB. The CamelHwCloudImageContent exchange
+     * property replaces this option. Set this option or imageUrl; if both are set, the producer sends both to Image
+     * Recognition.
+     */
     public void setImageContent(String imageContent) {
         this.imageContent = imageContent;
     }
@@ -288,6 +334,11 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return imageUrl;
     }
 
+    /**
+     * The URL of the image: a public HTTP or HTTPS URL, or the URL of an object in Object Storage Service (OBS) that
+     * Image Recognition is authorized to read. The CamelHwCloudImageUrl exchange property replaces this option. Set
+     * this option or imageContent; if both are set, the producer sends both to Image Recognition.
+     */
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
     }
@@ -296,6 +347,10 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return tagLanguage;
     }
 
+    /**
+     * The language of the tags that tagRecognition returns: zh for Chinese or en for English. The
+     * CamelHwCloudImageTagLanguage exchange property replaces this option. The producer rejects any other value.
+     */
     public void setTagLanguage(String tagLanguage) {
         this.tagLanguage = tagLanguage;
     }
@@ -304,6 +359,11 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return threshold;
     }
 
+    /**
+     * The minimum confidence score of a returned result: from 0 to 100 for tagRecognition (60 if not set), and from 0
+     * to 1 for celebrityRecognition (0.48 if not set). The CamelHwCloudImageThreshold exchange property replaces this
+     * option. The producer rejects a value outside the range of the operation.
+     */
     public void setThreshold(float threshold) {
         this.threshold = threshold;
     }
@@ -312,6 +372,10 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return tagLimit;
     }
 
+    /**
+     * The maximum number of tags that tagRecognition returns. The CamelHwCloudImageTagLimit exchange property replaces
+     * this option.
+     */
     public void setTagLimit(int tagLimit) {
         this.tagLimit = tagLimit;
     }
@@ -320,6 +384,11 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return imageClient;
     }
 
+    /**
+     * An existing ImageClient for the producer to use, usually a reference to a bean in the registry. When it is set,
+     * the producer does not create a client, so the endpoint, region, proxy and ignoreSslVerification options do not
+     * configure one, and the accessKey, secretKey and serviceKeys options are not needed.
+     */
     public void setImageClient(ImageClient imageClient) {
         this.imageClient = imageClient;
     }
@@ -328,6 +397,10 @@ public class ImageRecognitionEndpoint extends DefaultEndpoint {
         return ignoreSslVerification;
     }
 
+    /**
+     * Whether to skip the verification of the TLS certificate of Image Recognition. This is unsafe, and meant for
+     * testing only.
+     */
     public void setIgnoreSslVerification(boolean ignoreSslVerification) {
         this.ignoreSslVerification = ignoreSslVerification;
     }

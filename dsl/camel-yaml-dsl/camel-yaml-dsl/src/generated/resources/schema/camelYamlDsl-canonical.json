@@ -6729,7 +6729,7 @@
           "jsonView" : {
             "type" : "string",
             "title" : "Json View",
-            "description" : "When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use JSON views to accomplish this. This option is to refer to the class which has JsonView annotations."
+            "description" : "When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use JSON views to accomplish this. This option is to refer to the class which has @JsonView annotations."
           },
           "library" : {
             "type" : "string",
@@ -7865,7 +7865,7 @@
           "attributeMapping" : {
             "type" : "boolean",
             "title" : "Attribute Mapping",
-            "description" : "Whether to enable attribute mapping. When enabled, keys that start with _ or character will be mapped to an XML attribute, and vice versa.",
+            "description" : "Whether to enable attribute mapping. When enabled, keys that start with _ or @ character will be mapped to an XML attribute, and vice versa.",
             "default" : true
           },
           "id" : {
@@ -8031,7 +8031,7 @@
           "jsonView" : {
             "type" : "string",
             "title" : "Json View",
-            "description" : "When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use JSON views to accomplish this. This option is to refer to the class which has JsonView annotations."
+            "description" : "When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use JSON views to accomplish this. This option is to refer to the class which has @JsonView annotations."
           },
           "maxStringLength" : {
             "type" : "number",
@@ -8125,7 +8125,7 @@
           "fragment" : {
             "type" : "boolean",
             "title" : "Fragment",
-            "description" : "To omit the XML declaration when marshalling, by setting the JAXB_FRAGMENT property on the JAXB marshaller. To marshal or unmarshal only part of the tree, or classes without the XmlRootElement annotation, use partClass and partNamespace instead.",
+            "description" : "To omit the XML declaration when marshalling, by setting the JAXB_FRAGMENT property on the JAXB marshaller. To marshal or unmarshal only part of the tree, or classes without the @XmlRootElement annotation, use partClass and partNamespace instead.",
             "default" : false
           },
           "id" : {
@@ -8305,7 +8305,7 @@
           "jsonView" : {
             "type" : "string",
             "title" : "Json View",
-            "description" : "When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use JSON views to accomplish this. This option is to refer to the class which has JsonView annotations."
+            "description" : "When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use JSON views to accomplish this. This option is to refer to the class which has @JsonView annotations."
           },
           "library" : {
             "type" : "string",
@@ -8735,7 +8735,7 @@
           "jsonView" : {
             "type" : "string",
             "title" : "Json View",
-            "description" : "When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use JSON views to accomplish this. This option is to refer to the class which has JsonView annotations."
+            "description" : "When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use JSON views to accomplish this. This option is to refer to the class which has @JsonView annotations."
           },
           "library" : {
             "type" : "string",
@@ -11502,7 +11502,7 @@
           "distributionRatio" : {
             "type" : "string",
             "title" : "Distribution Ratio",
-            "description" : "The distribution ratio is a delimited String consisting of integer weights separated by delimiters for example 2,3,5. The distributionRatio must match the number of endpoints and/or processors specified in the load balancer list."
+            "description" : "The distribution ratio is a delimited String consisting of integer weights separated by delimiters for example \"2,3,5\". The distributionRatio must match the number of endpoints and/or processors specified in the load balancer list."
           },
           "distributionRatioDelimiter" : {
             "type" : "string",

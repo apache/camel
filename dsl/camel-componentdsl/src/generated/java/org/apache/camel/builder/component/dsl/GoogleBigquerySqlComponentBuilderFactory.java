@@ -39,7 +39,7 @@ public interface GoogleBigquerySqlComponentBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-google-bigquery
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleBigquerySqlComponentBuilder googleBigquerySql() {
         return new GoogleBigquerySqlComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface GoogleBigquerySqlComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param connectionFactory the value to set
-         * @return the dsl builder
+         * &#64;param connectionFactory the value to set
+         * &#64;return the dsl builder
          */
         default GoogleBigquerySqlComponentBuilder connectionFactory(org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory connectionFactory) {
             doSetProperty("connectionFactory", connectionFactory);
@@ -84,8 +84,8 @@ public interface GoogleBigquerySqlComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleBigquerySqlComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -100,8 +100,8 @@ public interface GoogleBigquerySqlComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param projectId the value to set
-         * @return the dsl builder
+         * &#64;param projectId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleBigquerySqlComponentBuilder projectId(java.lang.String projectId) {
             doSetProperty("projectId", projectId);
@@ -122,8 +122,8 @@ public interface GoogleBigquerySqlComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleBigquerySqlComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

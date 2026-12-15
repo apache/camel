@@ -79,6 +79,9 @@ public class PubNubConfiguration implements Cloneable {
         return this.publishKey;
     }
 
+    /**
+     * The publish key from your PubNub account. Required for the PUBLISH and FIRE operations.
+     */
     public void setPublishKey(String publishKey) {
         this.publishKey = publishKey;
     }
@@ -87,6 +90,10 @@ public class PubNubConfiguration implements Cloneable {
         return this.subscribeKey;
     }
 
+    /**
+     * The subscribe key from your PubNub account. Required when the endpoint creates the PubNub client, that is when
+     * the pubnub option is not set.
+     */
     public void setSubscribeKey(String subscribeKey) {
         this.subscribeKey = subscribeKey;
     }
@@ -95,6 +102,9 @@ public class PubNubConfiguration implements Cloneable {
         return this.secretKey;
     }
 
+    /**
+     * The secret key from your PubNub account. When set, the PubNub client signs its requests with it.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -103,6 +113,9 @@ public class PubNubConfiguration implements Cloneable {
         return authKey;
     }
 
+    /**
+     * The auth key that the PubNub client sends with its requests, for the Access Manager (PAM v2).
+     */
     public void setAuthKey(String authKey) {
         this.authKey = authKey;
     }
@@ -111,6 +124,9 @@ public class PubNubConfiguration implements Cloneable {
         return this.secure;
     }
 
+    /**
+     * Whether the PubNub client connects to PubNub over HTTPS. When false, it uses HTTP.
+     */
     public void setSecure(boolean secure) {
         this.secure = secure;
     }
@@ -119,10 +135,18 @@ public class PubNubConfiguration implements Cloneable {
         return this.channel;
     }
 
+    /**
+     * The PubNub channel to publish to or subscribe to.
+     */
     public void setChannel(String channel) {
         this.channel = channel;
     }
 
+    /**
+     * The user ID (UUID) of the PubNub client that the endpoint creates. No user ID is generated when it is not set.
+     * GETSTATE and SETSTATE also use it as the user whose presence state they get or set, unless the CamelPubNubUUID
+     * header is set.
+     */
     public void setUuid(String uuid) {
         this.uuid = uuid;
     }
@@ -131,6 +155,14 @@ public class PubNubConfiguration implements Cloneable {
         return this.uuid;
     }
 
+    /**
+     * The operation to perform. PUBLISH (used when not set) publishes the message body to the channel. FIRE sends the
+     * message body only to the PubNub Functions event handlers of the channel: subscribers do not receive it, and it is
+     * not stored in the history. HERENOW gets the occupancy of the channel with the user IDs and presence state of its
+     * subscribers. GETSTATE gets the presence state of a user on the channel. SETSTATE sets the message body (a JSON
+     * object) as the presence state of a user on the channel. GETHISTORY gets up to the 100 most recent messages stored
+     * for the channel. The CamelPubNubOperation header overrides this option.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -139,6 +171,9 @@ public class PubNubConfiguration implements Cloneable {
         return this.operation;
     }
 
+    /**
+     * Whether to also subscribe to the presence events of the channel.
+     */
     public void setWithPresence(boolean withPresence) {
         this.withPresence = withPresence;
     }

@@ -115,6 +115,10 @@ public class AiPromptComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that every endpoint starts from. The endpoint copies it, and the options of the endpoint URI
+     * replace its values.
+     */
     public void setConfiguration(AiPromptConfiguration configuration) {
         this.configuration = configuration;
     }

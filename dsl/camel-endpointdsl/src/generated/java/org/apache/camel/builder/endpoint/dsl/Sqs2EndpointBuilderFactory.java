@@ -1011,7 +1011,7 @@ public interface Sqs2EndpointBuilderFactory {
          * The RedrivePolicy attribute of the queue, a JSON object with the
          * deadLetterTargetArn of the dead-letter queue and the maxReceiveCount
          * after which Amazon SQS moves a message to it, for example
-         * {deadLetterTargetArn:arn:aws:sqs:us-east-1:123456789012:dlq,maxReceiveCount:5}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.
+         * {&quot;deadLetterTargetArn&quot;:&quot;arn:aws:sqs:us-east-1:123456789012:dlq&quot;,&quot;maxReceiveCount&quot;:&quot;5&quot;}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2600,7 +2600,7 @@ public interface Sqs2EndpointBuilderFactory {
          * The RedrivePolicy attribute of the queue, a JSON object with the
          * deadLetterTargetArn of the dead-letter queue and the maxReceiveCount
          * after which Amazon SQS moves a message to it, for example
-         * {deadLetterTargetArn:arn:aws:sqs:us-east-1:123456789012:dlq,maxReceiveCount:5}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.
+         * {&quot;deadLetterTargetArn&quot;:&quot;arn:aws:sqs:us-east-1:123456789012:dlq&quot;,&quot;maxReceiveCount&quot;:&quot;5&quot;}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3410,7 +3410,7 @@ public interface Sqs2EndpointBuilderFactory {
          * The RedrivePolicy attribute of the queue, a JSON object with the
          * deadLetterTargetArn of the dead-letter queue and the maxReceiveCount
          * after which Amazon SQS moves a message to it, for example
-         * {deadLetterTargetArn:arn:aws:sqs:us-east-1:123456789012:dlq,maxReceiveCount:5}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.
+         * {&quot;deadLetterTargetArn&quot;:&quot;arn:aws:sqs:us-east-1:123456789012:dlq&quot;,&quot;maxReceiveCount&quot;:&quot;5&quot;}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

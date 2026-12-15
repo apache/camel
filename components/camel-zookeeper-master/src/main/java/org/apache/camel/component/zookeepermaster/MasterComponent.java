@@ -48,6 +48,11 @@ public class MasterComponent extends ZookeeperComponentSupport {
         return containerIdFactory;
     }
 
+    /**
+     * A custom factory of the container id: the id of this node in the group, which is stored in the znode of the node.
+     * The default factory uses the runtime.id system property, or a random UUID. The id must be unique among the nodes
+     * of a group: when several znodes of a group have the same container id, only the newest of them counts.
+     */
     public void setContainerIdFactory(ContainerIdFactory containerIdFactory) {
         this.containerIdFactory = containerIdFactory;
     }
@@ -56,6 +61,11 @@ public class MasterComponent extends ZookeeperComponentSupport {
         return zkRoot;
     }
 
+    /**
+     * The ZooKeeper path under which each group has its znode (zkRoot/groupName). Each node of the group creates an
+     * ephemeral sequential znode below it, and the node with the lowest sequence number is the master. Missing parent
+     * znodes are created.
+     */
     public void setZkRoot(String zkRoot) {
         this.zkRoot = zkRoot;
     }

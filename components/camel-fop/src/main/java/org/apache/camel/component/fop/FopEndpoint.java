@@ -88,6 +88,10 @@ public class FopEndpoint extends DefaultEndpoint {
         return outputType;
     }
 
+    /**
+     * The output format to render to. The endpoint URI takes the lower-case name, such as pdf or png, or the MIME type,
+     * such as application/pdf. The CamelFop.Output.Format header overrides it for a single message.
+     */
     public void setOutputType(FopOutputType outputType) {
         this.outputType = outputType;
     }
@@ -96,6 +100,11 @@ public class FopEndpoint extends DefaultEndpoint {
         return userConfigURL;
     }
 
+    /**
+     * The location of an Apache FOP configuration file (such as fop.xconf), for example to set the resolution, the
+     * default page size or the fonts. Use the classpath:, file: or http: prefix; without a prefix the file is loaded
+     * from the classpath. It cannot be combined with fopFactory.
+     */
     public void setUserConfigURL(String userConfigURL) {
         this.userConfigURL = userConfigURL;
     }
@@ -104,6 +113,11 @@ public class FopEndpoint extends DefaultEndpoint {
         return fopFactory;
     }
 
+    /**
+     * A custom org.apache.fop.apps.FopFactory to render with, for example one built in Java code with
+     * FopFactoryBuilder. It cannot be combined with userConfigURL. If neither is set, a FopFactory with the default FOP
+     * settings is created.
+     */
     public void setFopFactory(FopFactory fopFactory) {
         this.fopFactory = fopFactory;
     }

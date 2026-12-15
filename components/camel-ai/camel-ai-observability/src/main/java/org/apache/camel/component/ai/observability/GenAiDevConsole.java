@@ -32,15 +32,24 @@ import org.apache.camel.util.json.JsonObject;
             description = "The model calls, agent runs and tool calls of the Camel AI components")
 public class GenAiDevConsole extends AbstractDevConsole {
 
+    /**
+     * The number of the newest top-level calls to list
+     */
     @Metadata(label = "query", description = "The number of the newest top-level calls to list", defaultValue = "20",
               javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
+    /**
+     * The id of one call (an agent run, a model call or a tool call) to answer with its content
+     */
     @Metadata(label = "query",
               description = "The id of one call (an agent run, a model call or a tool call) to answer with its content",
               javaType = "java.lang.String")
     public static final String ID = "id";
 
+    /**
+     * Whether to add the message content to the listed calls (only recorded at level full)
+     */
     @Metadata(label = "query",
               description = "Whether to add the message content to the listed calls (only recorded at level full)",
               defaultValue = "false", javaType = "java.lang.Boolean")

@@ -20,12 +20,21 @@ import org.apache.camel.spi.Metadata;
 
 public final class SMSHeaders {
 
+    /**
+     * The operation that the producer performs. This header replaces the operation option. If this header is not set,
+     * an exchange property of the same name replaces the operation option.
+     */
     @Metadata(label = "producer",
               description = "The operation that the producer performs. This header replaces the operation option. If this"
                             + " header is not set, an exchange property of the same name replaces the operation option.",
               javaType = "String", enums = "sendSms")
     public static final String OPERATION = SMSProperties.OPERATION;
 
+    /**
+     * The phone numbers of the recipients, which are separated by commas. Short Message Service accepts at most 1000
+     * phone numbers. This header replaces the phoneNumbers option. If this header is not set, an exchange property of
+     * the same name replaces the phoneNumbers option.
+     */
     @Metadata(label = "producer",
               description = "The phone numbers of the recipients, which are separated by commas. Short Message Service accepts"
                             + " at most 1000 phone numbers. This header replaces the phoneNumbers option. If this header is not"
@@ -33,6 +42,10 @@ public final class SMSHeaders {
               javaType = "String")
     public static final String PHONE_NUMBERS = SMSProperties.PHONE_NUMBERS;
 
+    /**
+     * The sign name of the SMS message. The value must be an approved sign name. This header replaces the signName
+     * option. If this header is not set, an exchange property of the same name replaces the signName option.
+     */
     @Metadata(label = "producer",
               description = "The sign name of the SMS message. The value must be an approved sign name. This header replaces"
                             + " the signName option. If this header is not set, an exchange property of the same name replaces"
@@ -40,6 +53,11 @@ public final class SMSHeaders {
               javaType = "String")
     public static final String SIGN_NAME = SMSProperties.SIGN_NAME;
 
+    /**
+     * The template code of the SMS message. The value must be the code of an approved template. This header replaces
+     * the templateCode option. If this header is not set, an exchange property of the same name replaces the
+     * templateCode option.
+     */
     @Metadata(label = "producer",
               description = "The template code of the SMS message. The value must be the code of an approved template. This"
                             + " header replaces the templateCode option. If this header is not set, an exchange property of the"
@@ -47,6 +65,11 @@ public final class SMSHeaders {
               javaType = "String")
     public static final String TEMPLATE_CODE = SMSProperties.TEMPLATE_CODE;
 
+    /**
+     * The template parameters of the SMS message as a JSON string. The JSON string must provide a value for each
+     * variable of the template. This header replaces the templateParam option. If this header is not set, an exchange
+     * property of the same name replaces the templateParam option.
+     */
     @Metadata(label = "producer",
               description = "The template parameters of the SMS message as a JSON string. The JSON string must provide a value"
                             + " for each variable of the template. This header replaces the templateParam option. If this"
@@ -54,12 +77,20 @@ public final class SMSHeaders {
               javaType = "String")
     public static final String TEMPLATE_PARAM = SMSProperties.TEMPLATE_PARAM;
 
+    /**
+     * The external transaction ID of the SMS message. This header replaces the outId option. If this header is not set,
+     * an exchange property of the same name replaces the outId option.
+     */
     @Metadata(label = "producer",
               description = "The external transaction ID of the SMS message. This header replaces the outId option. If this"
                             + " header is not set, an exchange property of the same name replaces the outId option.",
               javaType = "String")
     public static final String OUT_ID = SMSProperties.OUT_ID;
 
+    /**
+     * The request ID that Short Message Service returns in the response to the operation. The producer removes it
+     * before a request, and sets it from a response with the Code OK.
+     */
     @Metadata(label = "producer",
               description = "The request ID that Short Message Service returns in the response to the operation. The producer"
                             + " removes it before a request, and sets it from a response with the Code OK.",

@@ -23,6 +23,11 @@ import org.apache.camel.spi.Metadata;
  */
 public final class ClickUpConstants {
 
+    /**
+     * The signature that ClickUp sends in the X-Signature HTTP header of a webhook request: the HMAC-SHA256 of the
+     * request body with the secret of the webhook, as a hexadecimal String. The consumer checks it against
+     * webhookSecret before the event reaches the route, and fails the request when it is missing or does not match.
+     */
     @Metadata(label = "consumer",
               description = "The signature that ClickUp sends in the X-Signature HTTP header of a webhook request: the"
                             + " HMAC-SHA256 of the request body with the secret of the webhook, as a hexadecimal String."

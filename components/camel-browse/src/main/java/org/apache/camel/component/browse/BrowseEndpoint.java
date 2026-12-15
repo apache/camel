@@ -92,6 +92,11 @@ public class BrowseEndpoint extends DefaultEndpoint implements BrowsableEndpoint
         return browseLimit;
     }
 
+    /**
+     * The maximum number of messages that the endpoint keeps in memory for browsing. When a new message goes over the
+     * limit, the oldest message is removed from the list. The default is the browseLimit of the component, and 0 means
+     * no limit, so every message is kept until CamelContext stops.
+     */
     @Override
     public void setBrowseLimit(int browseLimit) {
         this.browseLimit = browseLimit;
@@ -125,6 +130,10 @@ public class BrowseEndpoint extends DefaultEndpoint implements BrowsableEndpoint
         return name;
     }
 
+    /**
+     * The name of the endpoint, which can be any string. The routes that send to and consume from the same endpoint URI
+     * share its list of messages.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -133,6 +142,11 @@ public class BrowseEndpoint extends DefaultEndpoint implements BrowsableEndpoint
         return filter;
     }
 
+    /**
+     * A predicate that the producer tests on each message: true keeps the message for browsing, false skips it. The
+     * filter only chooses what is browsed: the route that consumes from the endpoint gets every message. If not set,
+     * every message is kept.
+     */
     public void setFilter(Predicate<Exchange> filter) {
         this.filter = filter;
     }

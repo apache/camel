@@ -41,7 +41,7 @@ public interface TypesafeAiComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-typesafe-ai
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TypesafeAiComponentBuilder typesafeAi() {
         return new TypesafeAiComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * Default: /v1/systemone
          * Group: common
          * 
-         * @param apiPath the value to set
-         * @return the dsl builder
+         * &#64;param apiPath the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder apiPath(java.lang.String apiPath) {
             doSetProperty("apiPath", apiPath);
@@ -84,8 +84,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * Default: https://api.typesafe.ai
          * Group: common
          * 
-         * @param baseUrl the value to set
-         * @return the dsl builder
+         * &#64;param baseUrl the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder baseUrl(java.lang.String baseUrl) {
             doSetProperty("baseUrl", baseUrl);
@@ -101,8 +101,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder configuration(org.apache.camel.component.typesafeai.TypeSafeAiConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -122,8 +122,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * Default: 64
          * Group: common
          * 
-         * @param maxConcurrentRequests the value to set
-         * @return the dsl builder
+         * &#64;param maxConcurrentRequests the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder maxConcurrentRequests(int maxConcurrentRequests) {
             doSetProperty("maxConcurrentRequests", maxConcurrentRequests);
@@ -142,8 +142,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * Default: jev-latest
          * Group: common
          * 
-         * @param model the value to set
-         * @return the dsl builder
+         * &#64;param model the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder model(java.lang.String model) {
             doSetProperty("model", model);
@@ -163,8 +163,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param questions the value to set
-         * @return the dsl builder
+         * &#64;param questions the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder questions(java.lang.String questions) {
             doSetProperty("questions", questions);
@@ -182,8 +182,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param questionsResource the value to set
-         * @return the dsl builder
+         * &#64;param questionsResource the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder questionsResource(java.lang.String questionsResource) {
             doSetProperty("questionsResource", questionsResource);
@@ -202,8 +202,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * Default: 30000
          * Group: common
          * 
-         * @param requestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder requestTimeout(long requestTimeout) {
             doSetProperty("requestTimeout", requestTimeout);
@@ -222,8 +222,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param state the value to set
-         * @return the dsl builder
+         * &#64;param state the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder state(java.lang.String state) {
             doSetProperty("state", state);
@@ -247,8 +247,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -264,8 +264,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param resultProperty the value to set
-         * @return the dsl builder
+         * &#64;param resultProperty the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder resultProperty(java.lang.String resultProperty) {
             doSetProperty("resultProperty", resultProperty);
@@ -286,8 +286,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -305,8 +305,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * Default: 0.5
          * Group: advanced
          * 
-         * @param threshold the value to set
-         * @return the dsl builder
+         * &#64;param threshold the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder threshold(double threshold) {
             doSetProperty("threshold", threshold);
@@ -324,8 +324,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param uncertainty the value to set
-         * @return the dsl builder
+         * &#64;param uncertainty the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder uncertainty(double uncertainty) {
             doSetProperty("uncertainty", uncertainty);
@@ -345,8 +345,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * Default: NonMatch
          * Group: advanced
          * 
-         * @param uncertaintyPolicy the value to set
-         * @return the dsl builder
+         * &#64;param uncertaintyPolicy the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder uncertaintyPolicy(org.apache.camel.language.typesafeai.TypeSafeAiLanguage.UncertaintyPolicy uncertaintyPolicy) {
             doSetProperty("uncertaintyPolicy", uncertaintyPolicy);
@@ -361,8 +361,8 @@ public interface TypesafeAiComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default TypesafeAiComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);

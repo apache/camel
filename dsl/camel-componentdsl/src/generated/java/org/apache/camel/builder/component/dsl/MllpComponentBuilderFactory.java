@@ -41,7 +41,7 @@ public interface MllpComponentBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-mllp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MllpComponentBuilder mllp() {
         return new MllpComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface MllpComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param autoAck the value to set
-         * @return the dsl builder
+         * &#64;param autoAck the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder autoAck(boolean autoAck) {
             doSetProperty("autoAck", autoAck);
@@ -87,8 +87,8 @@ public interface MllpComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param charsetName the value to set
-         * @return the dsl builder
+         * &#64;param charsetName the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder charsetName(java.lang.String charsetName) {
             doSetProperty("charsetName", charsetName);
@@ -103,8 +103,8 @@ public interface MllpComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder configuration(org.apache.camel.component.mllp.MllpConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -122,8 +122,8 @@ public interface MllpComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param hl7Headers the value to set
-         * @return the dsl builder
+         * &#64;param hl7Headers the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder hl7Headers(boolean hl7Headers) {
             doSetProperty("hl7Headers", hl7Headers);
@@ -144,8 +144,8 @@ public interface MllpComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param requireEndOfData the value to set
-         * @return the dsl builder
+         * &#64;param requireEndOfData the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder requireEndOfData(boolean requireEndOfData) {
             doSetProperty("requireEndOfData", requireEndOfData);
@@ -165,8 +165,8 @@ public interface MllpComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param stringPayload the value to set
-         * @return the dsl builder
+         * &#64;param stringPayload the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder stringPayload(boolean stringPayload) {
             doSetProperty("stringPayload", stringPayload);
@@ -187,8 +187,8 @@ public interface MllpComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param validatePayload the value to set
-         * @return the dsl builder
+         * &#64;param validatePayload the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder validatePayload(boolean validatePayload) {
             doSetProperty("validatePayload", validatePayload);
@@ -207,8 +207,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 60000
          * Group: consumer
          * 
-         * @param acceptTimeout the value to set
-         * @return the dsl builder
+         * &#64;param acceptTimeout the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder acceptTimeout(int acceptTimeout) {
             doSetProperty("acceptTimeout", acceptTimeout);
@@ -227,8 +227,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 5
          * Group: consumer
          * 
-         * @param backlog the value to set
-         * @return the dsl builder
+         * &#64;param backlog the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder backlog(java.lang.Integer backlog) {
             doSetProperty("backlog", backlog);
@@ -245,8 +245,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param bindRetryInterval the value to set
-         * @return the dsl builder
+         * &#64;param bindRetryInterval the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder bindRetryInterval(int bindRetryInterval) {
             doSetProperty("bindRetryInterval", bindRetryInterval);
@@ -264,8 +264,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 30000
          * Group: consumer
          * 
-         * @param bindTimeout the value to set
-         * @return the dsl builder
+         * &#64;param bindTimeout the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder bindTimeout(int bindTimeout) {
             doSetProperty("bindTimeout", bindTimeout);
@@ -287,8 +287,8 @@ public interface MllpComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -308,8 +308,8 @@ public interface MllpComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param lenientBind the value to set
-         * @return the dsl builder
+         * &#64;param lenientBind the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder lenientBind(boolean lenientBind) {
             doSetProperty("lenientBind", lenientBind);
@@ -327,8 +327,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 5
          * Group: consumer
          * 
-         * @param maxConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param maxConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder maxConcurrentConsumers(int maxConcurrentConsumers) {
             doSetProperty("maxConcurrentConsumers", maxConcurrentConsumers);
@@ -345,8 +345,8 @@ public interface MllpComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param reuseAddress the value to set
-         * @return the dsl builder
+         * &#64;param reuseAddress the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder reuseAddress(java.lang.Boolean reuseAddress) {
             doSetProperty("reuseAddress", reuseAddress);
@@ -367,8 +367,8 @@ public interface MllpComponentBuilderFactory {
          * Default: InOut
          * Group: consumer (advanced)
          * 
-         * @param exchangePattern the value to set
-         * @return the dsl builder
+         * &#64;param exchangePattern the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder exchangePattern(org.apache.camel.ExchangePattern exchangePattern) {
             doSetProperty("exchangePattern", exchangePattern);
@@ -385,8 +385,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 30000
          * Group: producer
          * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectTimeout the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder connectTimeout(int connectTimeout) {
             doSetProperty("connectTimeout", connectTimeout);
@@ -406,8 +406,8 @@ public interface MllpComponentBuilderFactory {
          * Default: RESET
          * Group: producer
          * 
-         * @param idleTimeoutStrategy the value to set
-         * @return the dsl builder
+         * &#64;param idleTimeoutStrategy the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder idleTimeoutStrategy(org.apache.camel.component.mllp.MllpIdleTimeoutStrategy idleTimeoutStrategy) {
             doSetProperty("idleTimeoutStrategy", idleTimeoutStrategy);
@@ -424,8 +424,8 @@ public interface MllpComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param keepAlive the value to set
-         * @return the dsl builder
+         * &#64;param keepAlive the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder keepAlive(java.lang.Boolean keepAlive) {
             doSetProperty("keepAlive", keepAlive);
@@ -449,8 +449,8 @@ public interface MllpComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -468,8 +468,8 @@ public interface MllpComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param tcpNoDelay the value to set
-         * @return the dsl builder
+         * &#64;param tcpNoDelay the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder tcpNoDelay(java.lang.Boolean tcpNoDelay) {
             doSetProperty("tcpNoDelay", tcpNoDelay);
@@ -490,8 +490,8 @@ public interface MllpComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -509,8 +509,8 @@ public interface MllpComponentBuilderFactory {
          * Default: ISO-8859-1
          * Group: advanced
          * 
-         * @param defaultCharset the value to set
-         * @return the dsl builder
+         * &#64;param defaultCharset the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder defaultCharset(java.lang.String defaultCharset) {
             doSetProperty("defaultCharset", defaultCharset);
@@ -528,8 +528,8 @@ public interface MllpComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param logPhi the value to set
-         * @return the dsl builder
+         * &#64;param logPhi the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder logPhi(java.lang.Boolean logPhi) {
             doSetProperty("logPhi", logPhi);
@@ -546,8 +546,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 5120
          * Group: advanced
          * 
-         * @param logPhiMaxBytes the value to set
-         * @return the dsl builder
+         * &#64;param logPhiMaxBytes the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder logPhiMaxBytes(java.lang.Integer logPhiMaxBytes) {
             doSetProperty("logPhiMaxBytes", logPhiMaxBytes);
@@ -564,8 +564,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 1073741824
          * Group: advanced
          * 
-         * @param maxBufferSize the value to set
-         * @return the dsl builder
+         * &#64;param maxBufferSize the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder maxBufferSize(int maxBufferSize) {
             doSetProperty("maxBufferSize", maxBufferSize);
@@ -582,8 +582,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 2048
          * Group: advanced
          * 
-         * @param minBufferSize the value to set
-         * @return the dsl builder
+         * &#64;param minBufferSize the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder minBufferSize(int minBufferSize) {
             doSetProperty("minBufferSize", minBufferSize);
@@ -603,8 +603,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 5000
          * Group: advanced
          * 
-         * @param readTimeout the value to set
-         * @return the dsl builder
+         * &#64;param readTimeout the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder readTimeout(int readTimeout) {
             doSetProperty("readTimeout", readTimeout);
@@ -623,8 +623,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 8192
          * Group: advanced
          * 
-         * @param receiveBufferSize the value to set
-         * @return the dsl builder
+         * &#64;param receiveBufferSize the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder receiveBufferSize(java.lang.Integer receiveBufferSize) {
             doSetProperty("receiveBufferSize", receiveBufferSize);
@@ -643,8 +643,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 15000
          * Group: advanced
          * 
-         * @param receiveTimeout the value to set
-         * @return the dsl builder
+         * &#64;param receiveTimeout the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder receiveTimeout(int receiveTimeout) {
             doSetProperty("receiveTimeout", receiveTimeout);
@@ -663,8 +663,8 @@ public interface MllpComponentBuilderFactory {
          * Default: 8192
          * Group: advanced
          * 
-         * @param sendBufferSize the value to set
-         * @return the dsl builder
+         * &#64;param sendBufferSize the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder sendBufferSize(java.lang.Integer sendBufferSize) {
             doSetProperty("sendBufferSize", sendBufferSize);
@@ -683,8 +683,8 @@ public interface MllpComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param hostnameVerification the value to set
-         * @return the dsl builder
+         * &#64;param hostnameVerification the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder hostnameVerification(boolean hostnameVerification) {
             doSetProperty("hostnameVerification", hostnameVerification);
@@ -703,8 +703,8 @@ public interface MllpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -721,8 +721,8 @@ public interface MllpComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -741,8 +741,8 @@ public interface MllpComponentBuilderFactory {
          * 
          * Group: tcp
          * 
-         * @param idleTimeout the value to set
-         * @return the dsl builder
+         * &#64;param idleTimeout the value to set
+         * &#64;return the dsl builder
          */
         default MllpComponentBuilder idleTimeout(java.lang.Integer idleTimeout) {
             doSetProperty("idleTimeout", idleTimeout);

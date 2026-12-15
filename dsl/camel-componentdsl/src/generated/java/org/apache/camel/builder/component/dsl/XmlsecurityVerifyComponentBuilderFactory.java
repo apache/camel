@@ -40,7 +40,7 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-xmlsecurity
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XmlsecurityVerifyComponentBuilder xmlsecurityVerify() {
         return new XmlsecurityVerifyComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param baseUri the value to set
-         * @return the dsl builder
+         * &#64;param baseUri the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder baseUri(java.lang.String baseUri) {
             doSetProperty("baseUri", baseUri);
@@ -79,8 +79,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param clearHeaders the value to set
-         * @return the dsl builder
+         * &#64;param clearHeaders the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder clearHeaders(java.lang.Boolean clearHeaders) {
             doSetProperty("clearHeaders", clearHeaders);
@@ -101,8 +101,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param cryptoContextProperties the value to set
-         * @return the dsl builder
+         * &#64;param cryptoContextProperties the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder cryptoContextProperties(java.util.Map<java.lang.String, java.lang.Object> cryptoContextProperties) {
             doSetProperty("cryptoContextProperties", cryptoContextProperties);
@@ -120,8 +120,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param disallowDoctypeDecl the value to set
-         * @return the dsl builder
+         * &#64;param disallowDoctypeDecl the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder disallowDoctypeDecl(java.lang.Boolean disallowDoctypeDecl) {
             doSetProperty("disallowDoctypeDecl", disallowDoctypeDecl);
@@ -141,8 +141,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keySelector the value to set
-         * @return the dsl builder
+         * &#64;param keySelector the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder keySelector(javax.xml.crypto.KeySelector keySelector) {
             doSetProperty("keySelector", keySelector);
@@ -166,8 +166,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -185,8 +185,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param omitXmlDeclaration the value to set
-         * @return the dsl builder
+         * &#64;param omitXmlDeclaration the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder omitXmlDeclaration(java.lang.Boolean omitXmlDeclaration) {
             doSetProperty("omitXmlDeclaration", omitXmlDeclaration);
@@ -204,8 +204,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param outputNodeSearch the value to set
-         * @return the dsl builder
+         * &#64;param outputNodeSearch the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder outputNodeSearch(java.lang.Object outputNodeSearch) {
             doSetProperty("outputNodeSearch", outputNodeSearch);
@@ -227,8 +227,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * Default: Default
          * Group: producer
          * 
-         * @param outputNodeSearchType the value to set
-         * @return the dsl builder
+         * &#64;param outputNodeSearchType the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder outputNodeSearchType(java.lang.String outputNodeSearchType) {
             doSetProperty("outputNodeSearchType", outputNodeSearchType);
@@ -244,8 +244,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param outputXmlEncoding the value to set
-         * @return the dsl builder
+         * &#64;param outputXmlEncoding the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder outputXmlEncoding(java.lang.String outputXmlEncoding) {
             doSetProperty("outputXmlEncoding", outputXmlEncoding);
@@ -265,8 +265,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param removeSignatureElements the value to set
-         * @return the dsl builder
+         * &#64;param removeSignatureElements the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder removeSignatureElements(java.lang.Boolean removeSignatureElements) {
             doSetProperty("removeSignatureElements", removeSignatureElements);
@@ -288,8 +288,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param schemaResourceUri the value to set
-         * @return the dsl builder
+         * &#64;param schemaResourceUri the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder schemaResourceUri(java.lang.String schemaResourceUri) {
             doSetProperty("schemaResourceUri", schemaResourceUri);
@@ -311,8 +311,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param secureValidation the value to set
-         * @return the dsl builder
+         * &#64;param secureValidation the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder secureValidation(java.lang.Boolean secureValidation) {
             doSetProperty("secureValidation", secureValidation);
@@ -335,8 +335,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param validationFailedHandler the value to set
-         * @return the dsl builder
+         * &#64;param validationFailedHandler the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder validationFailedHandler(org.apache.camel.component.xmlsecurity.api.ValidationFailedHandler validationFailedHandler) {
             doSetProperty("validationFailedHandler", validationFailedHandler);
@@ -358,8 +358,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param xmlSignature2Message the value to set
-         * @return the dsl builder
+         * &#64;param xmlSignature2Message the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder xmlSignature2Message(org.apache.camel.component.xmlsecurity.api.XmlSignature2Message xmlSignature2Message) {
             doSetProperty("xmlSignature2Message", xmlSignature2Message);
@@ -381,8 +381,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param xmlSignatureChecker the value to set
-         * @return the dsl builder
+         * &#64;param xmlSignatureChecker the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder xmlSignatureChecker(org.apache.camel.component.xmlsecurity.api.XmlSignatureChecker xmlSignatureChecker) {
             doSetProperty("xmlSignatureChecker", xmlSignatureChecker);
@@ -403,8 +403,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param allowSchemaFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowSchemaFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder allowSchemaFromHeader(boolean allowSchemaFromHeader) {
             doSetProperty("allowSchemaFromHeader", allowSchemaFromHeader);
@@ -425,8 +425,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -445,8 +445,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param uriDereferencer the value to set
-         * @return the dsl builder
+         * &#64;param uriDereferencer the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder uriDereferencer(javax.xml.crypto.URIDereferencer uriDereferencer) {
             doSetProperty("uriDereferencer", uriDereferencer);
@@ -463,8 +463,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param verifierConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param verifierConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecurityVerifyComponentBuilder verifierConfiguration(org.apache.camel.component.xmlsecurity.processor.XmlVerifierConfiguration verifierConfiguration) {
             doSetProperty("verifierConfiguration", verifierConfiguration);

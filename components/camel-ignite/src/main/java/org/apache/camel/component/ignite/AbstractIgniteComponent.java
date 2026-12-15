@@ -107,6 +107,10 @@ public abstract class AbstractIgniteComponent extends DefaultComponent {
         return ignite;
     }
 
+    /**
+     * An existing Ignite instance to use, instead of starting a new Ignite node. The component neither starts nor stops
+     * it, and ignores configurationResource and igniteConfiguration.
+     */
     public void setIgnite(Ignite ignite) {
         this.ignite = ignite;
         lifecycleMode = IgniteLifecycleMode.USER_MANAGED;
@@ -116,6 +120,11 @@ public abstract class AbstractIgniteComponent extends DefaultComponent {
         return configurationResource;
     }
 
+    /**
+     * A Spring XML configuration of Ignite to start a new Ignite node with (Ignition.start): a URL, an InputStream, or
+     * a String with the path or URL of the file. It takes precedence over igniteConfiguration, and is ignored when
+     * ignite is set. The component stops the node when it stops.
+     */
     public void setConfigurationResource(Object configurationResource) {
         this.configurationResource = configurationResource;
     }
@@ -124,6 +133,10 @@ public abstract class AbstractIgniteComponent extends DefaultComponent {
         return igniteConfiguration;
     }
 
+    /**
+     * An IgniteConfiguration to start a new Ignite node with (Ignition.start), used when neither ignite nor
+     * configurationResource is set. The component stops the node when it stops.
+     */
     public void setIgniteConfiguration(IgniteConfiguration igniteConfiguration) {
         this.igniteConfiguration = igniteConfiguration;
     }

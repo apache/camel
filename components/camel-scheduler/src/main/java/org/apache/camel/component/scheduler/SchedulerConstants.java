@@ -21,6 +21,9 @@ import org.apache.camel.spi.Metadata;
 
 public final class SchedulerConstants {
 
+    /**
+     * The time when the scheduler fired, in milliseconds since the epoch. Only set when includeMetadata is true.
+     */
     @Metadata(description = "The time when the scheduler fired, in milliseconds since the epoch. Only set when"
                             + " includeMetadata is true.",
               javaType = "long")

@@ -41,7 +41,7 @@ public interface WorkdayComponentBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-workday
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WorkdayComponentBuilder workday() {
         return new WorkdayComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface WorkdayComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default WorkdayComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface WorkdayComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default WorkdayComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

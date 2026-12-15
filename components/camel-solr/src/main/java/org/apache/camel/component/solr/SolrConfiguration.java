@@ -207,6 +207,10 @@ public class SolrConfiguration {
         return host;
     }
 
+    /**
+     * The host name of the Solr server. Set it to default to use the host option of the component, or localhost when
+     * that is not set.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -215,6 +219,10 @@ public class SolrConfiguration {
         return port;
     }
 
+    /**
+     * The base path of the Solr server. A path that starts with /solr/ sets the collection and the request handler
+     * instead: in /solr/products/update, products is the collection and /update the request handler.
+     */
     public void setBasePath(String basePath) {
         this.basePath = basePath;
     }
@@ -223,6 +231,9 @@ public class SolrConfiguration {
         return basePath;
     }
 
+    /**
+     * The port of the Solr server. If not set, the port option of the component is used, or 8983 when that is not set.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -231,6 +242,11 @@ public class SolrConfiguration {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelSolrOperation header replaces this option, and a body that is
+     * a SolrJ request, such as a SolrQuery or an UpdateRequest, replaces both. If none is set, the body and the headers
+     * decide, for example a Map body inserts a document.
+     */
     public void setOperation(SolrOperation operation) {
         this.operation = operation;
     }
@@ -239,6 +255,10 @@ public class SolrConfiguration {
         return autoCommit;
     }
 
+    /**
+     * Whether the producer adds the commit=true parameter to each request, so that Solr commits an insert or a delete
+     * at once.
+     */
     public void setAutoCommit(boolean autoCommit) {
         this.autoCommit = autoCommit;
     }
@@ -247,6 +267,10 @@ public class SolrConfiguration {
         return from;
     }
 
+    /**
+     * The index of the first document that a search returns, which is the start parameter of Solr (0 by default in
+     * Solr). The CamelSolrFrom header replaces this option. Not used for a QueryRequest body.
+     */
     public void setFrom(Integer from) {
         this.from = from;
     }
@@ -255,6 +279,10 @@ public class SolrConfiguration {
         return size;
     }
 
+    /**
+     * The maximum number of documents that a search returns, which is the rows parameter of Solr (10 by default in
+     * Solr). The CamelSolrSize header replaces this option. Not used for a QueryRequest body.
+     */
     public void setSize(Integer size) {
         this.size = size;
     }
@@ -263,6 +291,10 @@ public class SolrConfiguration {
         return collection;
     }
 
+    /**
+     * The name of the collection that the requests go to. The CamelSolrCollection header replaces this option. If not
+     * set, the defaultCollection option of the component is used, or the default collection of the solrClient.
+     */
     public void setCollection(String collection) {
         this.collection = collection;
     }
@@ -271,6 +303,11 @@ public class SolrConfiguration {
         return requestHandler;
     }
 
+    /**
+     * The path of the request handler, for example /update/json. An insert or a delete sends the update request to it
+     * (/update when not set), and a search sends it as the qt parameter. The CamelSolrRequestHandler header replaces
+     * this option.
+     */
     public void setRequestHandler(String requestHandler) {
         this.requestHandler = requestHandler;
     }
@@ -279,6 +316,12 @@ public class SolrConfiguration {
         return solrClient;
     }
 
+    /**
+     * To use a custom org.apache.solr.client.solrj.SolrClient. When set, the host, port, basePath, username, password,
+     * enableSSL, certificatePath, sslContextParameters, connectionTimeout and requestTimeout options do not configure
+     * the client. If not set, Camel creates an HttpJdkSolrClient for the endpoint. Camel does not close a client that
+     * is set.
+     */
     public void setSolrClient(SolrClient solrClient) {
         this.solrClient = solrClient;
     }
@@ -287,6 +330,10 @@ public class SolrConfiguration {
         return deleteByQuery;
     }
 
+    /**
+     * Whether a DELETE takes the body as a query, or a collection of queries, instead of the id of the documents to
+     * delete. The CamelSolrDeleteByQuery header replaces this option.
+     */
     public void setDeleteByQuery(boolean deleteByQuery) {
         this.deleteByQuery = deleteByQuery;
     }
@@ -295,6 +342,11 @@ public class SolrConfiguration {
         return username;
     }
 
+    /**
+     * The user name for HTTP basic authentication with Solr, used together with the password option by the client that
+     * Camel creates. When only one of the two options is set, the endpoint fails at startup. Not used when the
+     * solrClient option is set.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -303,6 +355,11 @@ public class SolrConfiguration {
         return password;
     }
 
+    /**
+     * The password for HTTP basic authentication with Solr, used together with the username option by the client that
+     * Camel creates. When only one of the two options is set, the endpoint fails at startup. Not used when the
+     * solrClient option is set.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -311,6 +368,10 @@ public class SolrConfiguration {
         return enableSSL;
     }
 
+    /**
+     * Whether the client that Camel creates connects to Solr with HTTPS instead of HTTP. It must be enabled to use the
+     * certificatePath or sslContextParameters option, otherwise the endpoint fails at startup.
+     */
     public void setEnableSSL(boolean enableSSL) {
         this.enableSSL = enableSSL;
     }
@@ -319,6 +380,11 @@ public class SolrConfiguration {
         return certificatePath;
     }
 
+    /**
+     * The X.509 certificate of the certificate authority that the client that Camel creates trusts for HTTPS (the
+     * enableSSL option must be enabled). It is loaded from the classpath by default, or with the classpath:, file: or
+     * https: prefix; an http: URL is refused. Not used when the sslContextParameters option is set.
+     */
     public void setCertificatePath(String certificatePath) {
         this.certificatePath = certificatePath;
     }
@@ -327,6 +393,12 @@ public class SolrConfiguration {
         return sslContextParameters;
     }
 
+    /**
+     * The TLS configuration (key store, trust store, protocols, cipher suites, named groups) of the client that Camel
+     * creates, which is used when the enableSSL option is enabled. It takes precedence over the certificatePath option.
+     * If not set, the global SSL context parameters are used when the useGlobalSslContextParameters option of the
+     * component is enabled.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -335,6 +407,10 @@ public class SolrConfiguration {
         return connectionTimeout;
     }
 
+    /**
+     * The time in milliseconds that the client that Camel creates waits to connect to Solr. If not set, the
+     * connectionTimeout option of the component is used.
+     */
     public void setConnectionTimeout(Long connectionTimeout) {
         this.connectionTimeout = connectionTimeout;
     }
@@ -343,6 +419,10 @@ public class SolrConfiguration {
         return async;
     }
 
+    /**
+     * Whether the producer sends the requests asynchronously. This needs a client that extends HttpSolrClient, such as
+     * the HttpJdkSolrClient that Camel creates; with another client the producer sends the requests synchronously.
+     */
     public void setAsync(boolean async) {
         this.async = async;
     }
@@ -351,6 +431,10 @@ public class SolrConfiguration {
         return requestTimeout;
     }
 
+    /**
+     * The time in milliseconds that the client that Camel creates waits for the response to a request. If not set, the
+     * requestTimeout option of the component is used.
+     */
     public void setRequestTimeout(Long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }

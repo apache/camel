@@ -88,6 +88,10 @@ public class QueueComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that each endpoint of the component starts from, as a copy. The options of the endpoint replace
+     * its values.
+     */
     public void setConfiguration(QueueConfiguration configuration) {
         this.configuration = configuration;
     }

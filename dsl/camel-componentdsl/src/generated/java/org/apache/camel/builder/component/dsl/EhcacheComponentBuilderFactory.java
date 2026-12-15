@@ -41,7 +41,7 @@ public interface EhcacheComponentBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-ehcache
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static EhcacheComponentBuilder ehcache() {
         return new EhcacheComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface EhcacheComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param cacheManager the value to set
-         * @return the dsl builder
+         * &#64;param cacheManager the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder cacheManager(org.ehcache.CacheManager cacheManager) {
             doSetProperty("cacheManager", cacheManager);
@@ -82,8 +82,8 @@ public interface EhcacheComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param cacheManagerConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param cacheManagerConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder cacheManagerConfiguration(org.ehcache.config.Configuration cacheManagerConfiguration) {
             doSetProperty("cacheManagerConfiguration", cacheManagerConfiguration);
@@ -104,8 +104,8 @@ public interface EhcacheComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configurationUri the value to set
-         * @return the dsl builder
+         * &#64;param configurationUri the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder configurationUri(java.lang.String configurationUri) {
             doSetProperty("configurationUri", configurationUri);
@@ -125,8 +125,8 @@ public interface EhcacheComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param createCacheIfNotExist the value to set
-         * @return the dsl builder
+         * &#64;param createCacheIfNotExist the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder createCacheIfNotExist(boolean createCacheIfNotExist) {
             doSetProperty("createCacheIfNotExist", createCacheIfNotExist);
@@ -153,8 +153,8 @@ public interface EhcacheComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -174,8 +174,8 @@ public interface EhcacheComponentBuilderFactory {
          * Default: ASYNCHRONOUS
          * Group: consumer
          * 
-         * @param eventFiring the value to set
-         * @return the dsl builder
+         * &#64;param eventFiring the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder eventFiring(org.ehcache.event.EventFiring eventFiring) {
             doSetProperty("eventFiring", eventFiring);
@@ -194,8 +194,8 @@ public interface EhcacheComponentBuilderFactory {
          * Default: ORDERED
          * Group: consumer
          * 
-         * @param eventOrdering the value to set
-         * @return the dsl builder
+         * &#64;param eventOrdering the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder eventOrdering(org.ehcache.event.EventOrdering eventOrdering) {
             doSetProperty("eventOrdering", eventOrdering);
@@ -210,8 +210,8 @@ public interface EhcacheComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param eventTypes the value to set
-         * @return the dsl builder
+         * &#64;param eventTypes the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder eventTypes(java.lang.String eventTypes) {
             doSetProperty("eventTypes", eventTypes);
@@ -226,8 +226,8 @@ public interface EhcacheComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param action the value to set
-         * @return the dsl builder
+         * &#64;param action the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder action(java.lang.String action) {
             doSetProperty("action", action);
@@ -244,8 +244,8 @@ public interface EhcacheComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param key the value to set
-         * @return the dsl builder
+         * &#64;param key the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder key(java.lang.Object key) {
             doSetProperty("key", key);
@@ -269,8 +269,8 @@ public interface EhcacheComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -291,8 +291,8 @@ public interface EhcacheComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -311,8 +311,8 @@ public interface EhcacheComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder configuration(org.ehcache.config.CacheConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -331,8 +331,8 @@ public interface EhcacheComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configurations the value to set
-         * @return the dsl builder
+         * &#64;param configurations the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder configurations(java.util.Map<java.lang.String, org.ehcache.config.CacheConfiguration> configurations) {
             doSetProperty("configurations", configurations);
@@ -351,8 +351,8 @@ public interface EhcacheComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param keyType the value to set
-         * @return the dsl builder
+         * &#64;param keyType the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder keyType(java.lang.String keyType) {
             doSetProperty("keyType", keyType);
@@ -372,8 +372,8 @@ public interface EhcacheComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param valueType the value to set
-         * @return the dsl builder
+         * &#64;param valueType the value to set
+         * &#64;return the dsl builder
          */
         default EhcacheComponentBuilder valueType(java.lang.String valueType) {
             doSetProperty("valueType", valueType);

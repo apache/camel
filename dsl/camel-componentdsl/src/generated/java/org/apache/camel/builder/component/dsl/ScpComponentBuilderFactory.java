@@ -39,7 +39,7 @@ public interface ScpComponentBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-jsch
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ScpComponentBuilder scp() {
         return new ScpComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface ScpComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ScpComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface ScpComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ScpComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -109,8 +109,8 @@ public interface ScpComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param verboseLogging the value to set
-         * @return the dsl builder
+         * &#64;param verboseLogging the value to set
+         * &#64;return the dsl builder
          */
         default ScpComponentBuilder verboseLogging(boolean verboseLogging) {
             doSetProperty("verboseLogging", verboseLogging);
@@ -127,8 +127,8 @@ public interface ScpComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ScpComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -147,8 +147,8 @@ public interface ScpComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ScpComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);

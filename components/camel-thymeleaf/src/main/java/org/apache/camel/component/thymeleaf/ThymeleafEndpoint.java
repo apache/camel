@@ -160,6 +160,13 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return templateMode;
     }
 
+    /**
+     * The Thymeleaf template mode: HTML, XML, TEXT, JAVASCRIPT, CSS, or RAW (outputs the template as it is, without
+     * processing). With the CLASS_LOADER, FILE, URL and WEB_APP resolvers, a resource name (with prefix and suffix)
+     * that ends with a known file extension sets the template mode and this option is ignored: .html, .htm and .xhtml
+     * for HTML; .xml, .rss and .atom for XML; .js and .json for JAVASCRIPT; .css for CSS; .txt for TEXT. An unknown
+     * value falls back to HTML.
+     */
     public void setTemplateMode(String templateMode) {
         this.templateMode = templateMode;
     }
@@ -168,6 +175,17 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return resolver;
     }
 
+    /**
+     * The Thymeleaf template resolver that turns the template name into the template: CLASS_LOADER
+     * (ClassLoaderTemplateResolver) reads a resource from the classpath, FILE (FileTemplateResolver) reads a file,
+     * relative to the working directory or absolute, URL (UrlTemplateResolver) reads the template name as a URL, STRING
+     * (StringTemplateResolver) uses the template name itself as the template text, DEFAULT (DefaultTemplateResolver)
+     * uses the template of the first message for all messages, as the template engine is created on the first message,
+     * and WEB_APP (WebApplicationTemplateResolver) reads a resource of a Jakarta Servlet web application, which needs a
+     * JakartaServletWebApplication set on the endpoint in Java. When the resource URI has a scheme such as classpath:,
+     * file: or ref: and the resolver is not URL, Camel loads the template text itself and passes the text as the
+     * template name, which only STRING and DEFAULT can use.
+     */
     public void setResolver(ThymeleafResolverType resolver) {
         this.resolver = resolver;
     }
@@ -176,6 +194,10 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return prefix;
     }
 
+    /**
+     * The prefix that the template resolver adds to the template name to build the resource name, such as templates/.
+     * Used by the CLASS_LOADER, FILE, URL and WEB_APP resolvers.
+     */
     public void setPrefix(String prefix) {
         this.prefix = prefix;
     }
@@ -184,6 +206,11 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return suffix;
     }
 
+    /**
+     * The suffix that the template resolver adds to the template name to build the resource name, such as .html. It is
+     * not added when the template name already ends with a known file extension (.html, .htm, .xhtml, .xml, .rss,
+     * .atom, .js, .json, .css, .txt). Used by the CLASS_LOADER, FILE, URL and WEB_APP resolvers.
+     */
     public void setSuffix(String suffix) {
         this.suffix = suffix;
     }
@@ -192,6 +219,11 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return encoding;
     }
 
+    /**
+     * The character encoding, such as UTF-8, that the template resolver reads the template resource with. When not set,
+     * the JVM default charset is used. Used by the CLASS_LOADER, FILE, URL and WEB_APP resolvers; a template that Camel
+     * loads itself (resource URI with a scheme) is always read with the JVM default charset.
+     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }
@@ -200,6 +232,10 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return order;
     }
 
+    /**
+     * The order of the template resolver in the resolver chain of the template engine. The endpoint configures only one
+     * template resolver, so the order has no effect.
+     */
     public void setOrder(Integer order) {
         this.order = order;
     }
@@ -208,6 +244,11 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return checkExistence;
     }
 
+    /**
+     * Whether the template resolver checks that the template resource exists before it returns it. A missing template
+     * then fails with a template resolution error instead of an error when the template is read. Thymeleaf defaults to
+     * false. Not passed to the URL resolver, and the STRING and DEFAULT resolvers always find their template.
+     */
     public void setCheckExistence(Boolean checkExistence) {
         this.checkExistence = checkExistence;
     }
@@ -216,6 +257,12 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return cacheTimeToLive;
     }
 
+    /**
+     * How long, in milliseconds, a cached template stays valid in the template cache of the template engine before it
+     * is resolved and parsed again. Only used when the template is cacheable. When not set, a cached template stays
+     * until the template cache (200 entries) evicts it as the least recently used one. Not used by the DEFAULT
+     * resolver.
+     */
     public void setCacheTimeToLive(Long cacheTimeToLive) {
         this.cacheTimeToLive = cacheTimeToLive;
     }
@@ -224,6 +271,11 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return cacheable;
     }
 
+    /**
+     * Whether the template engine caches the resolved and parsed template. When not set, the Thymeleaf default applies:
+     * true for the CLASS_LOADER, FILE, URL and WEB_APP resolvers, false for STRING. Set it to false to read a changed
+     * template again on every message. The DEFAULT resolver always caches.
+     */
     public void setCacheable(Boolean cacheable) {
         this.cacheable = cacheable;
     }
@@ -232,6 +284,13 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the CamelThymeleafResourceUri and CamelThymeleafTemplate headers can replace the template of the
+     * endpoint. CamelThymeleafResourceUri gives another resource URI, which Camel renders with an endpoint of the same
+     * options; CamelThymeleafTemplate is passed to the template engine as the template, read as template text by the
+     * STRING and DEFAULT resolvers and as a template name by the others. Camel removes both headers. Enable it only
+     * when the message senders are trusted, as whoever sets these headers chooses the template that runs.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
