@@ -189,6 +189,16 @@ class HashicorpVaultGcpIamTest {
         HashicorpVaultClient.create(context, this, settings).close();
     }
 
+    @Test
+    void createsTheLoginWithTheGoogleLibrary() throws Exception {
+        HashicorpVaultClientSettings settings = settings();
+        settings.setGcpCredentialsFile(serviceAccountKey().toString());
+
+        assertInstanceOf(GcpIamCredentialsAuthentication.class,
+                HashicorpVaultClient.createAuthentication(settings, loginClient(), resource -> {
+                }));
+    }
+
     private HashicorpVaultClientSettings settings() {
         HashicorpVaultClientSettings settings = new HashicorpVaultClientSettings();
         settings.setHost("localhost");

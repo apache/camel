@@ -28,12 +28,32 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
 
     private MainConfigurationProperties parent;
 
+    @Metadata(description = "Whether to enable tracing with OpenTelemetry, using camel-opentelemetry2. Setting any other"
+                            + " camel.opentelemetry2 option also enables it, unless this option is false. Not used when"
+                            + " camel.opentelemetry is enabled, as only one tracer is installed.")
     private boolean enabled;
-    @Metadata(defaultValue = "camel", required = true)
+
+    @Metadata(defaultValue = "camel", required = true,
+              description = "Not used: camel-opentelemetry2 always names the instrumentation scope camel, and has no such"
+                            + " option to set.")
     private String instrumentationName = "camel";
+
+    @Metadata(description = "Not used: camel-opentelemetry2 always encodes the dashes in the names of the trace context"
+                            + " headers of JMS messages, and has no such option to set.")
     private boolean encoding;
+
+    @Metadata(description = "Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is"
+                            + " matched by its id and type, such as log1-log. A pattern is an exact value, a wildcard such as"
+                            + " direct:* or a regular expression.")
     private String excludePatterns;
+
+    @Metadata(description = "Endpoint URIs and processors to trace, separated by commas; when set, only the matching ones"
+                            + " are traced, and excludePatterns still applies. A processor is matched by its id and type, such"
+                            + " as log1-log. All are traced when not set.")
     private String includePatterns;
+
+    @Metadata(description = "Whether to also create spans for the custom processors (the process steps) of the routes. The"
+                            + " other processors get spans unless disableCoreProcessors is true.")
     private boolean traceProcessors;
     private boolean disableCoreProcessors;
 

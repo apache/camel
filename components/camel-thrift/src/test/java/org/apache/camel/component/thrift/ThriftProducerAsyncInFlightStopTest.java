@@ -18,19 +18,24 @@ package org.apache.camel.component.thrift;
 
 import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.channels.SocketChannel;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Exchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.thrift.TException;
 import org.apache.thrift.async.AsyncMethodCallback;
+import org.apache.thrift.transport.TNonblockingSocket;
+import org.apache.thrift.transport.TNonblockingTransport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -219,6 +224,36 @@ class ThriftProducerAsyncInFlightStopTest extends CamelTestSupport {
         assertEquals(0, producer.getPendingCallbackCount());
     }
 
+    @Test
+    void thePendingCallsAreFailedBeforeTheTransportIsClosed() throws Exception {
+        // closing the transport first lets the selector thread, still running, fail the call in flight with a
+        // transport error (ClosedChannelException): the exchange must already be failed by the producer when it closes
+        ThriftProducer producer = startProducerOnClosedPort();
+        TNonblockingTransport original = (TNonblockingTransport) getField(producer, "asyncTransport");
+        try (ServerSocket server = new ServerSocket(0)) {
+            ClosingTransport transport = new ClosingTransport(server);
+            setField(producer, "asyncTransport", transport);
+            setClient(producer, new SilentClient());
+            Exchange exchange = producer.getEndpoint().createExchange();
+            transport.exchange = exchange;
+            List<Boolean> done = new CopyOnWriteArrayList<>();
+            producer.process(exchange, done::add);
+            assertEquals(1, producer.getPendingCallbackCount());
+
+            producer.stop();
+
+            assertEquals(1, transport.closed.get(), "the transport must be closed once");
+            assertEquals(List.of(false), done, "the exchange must complete once");
+            assertInstanceOf(CamelExchangeException.class, transport.exceptionWhenClosed,
+                    "the exchange must be failed by the producer before the transport is closed");
+            assertStoppedBeforeTheCallCompleted(exchange);
+            assertEquals(0, producer.getPendingCallbackCount());
+        } finally {
+            original.close();
+            producer.stop();
+        }
+    }
+
     private ThriftProducer startProducerOnClosedPort() throws Exception {
         int port;
         try (ServerSocket closed = new ServerSocket(0)) {
@@ -230,9 +265,44 @@ class ThriftProducerAsyncInFlightStopTest extends CamelTestSupport {
     }
 
     private static void setClient(ThriftProducer producer, Object client) throws Exception {
-        Field field = ThriftProducer.class.getDeclaredField("thriftClient");
+        setField(producer, "thriftClient", client);
+    }
+
+    private static void setField(ThriftProducer producer, String name, Object value) throws Exception {
+        Field field = ThriftProducer.class.getDeclaredField(name);
         field.setAccessible(true);
-        field.set(producer, client);
+        field.set(producer, value);
+    }
+
+    private static Object getField(ThriftProducer producer, String name) throws Exception {
+        Field field = ThriftProducer.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(producer);
+    }
+
+    // records the exception of the exchange at the time the transport is closed
+    private static class ClosingTransport extends TNonblockingSocket {
+        final AtomicInteger closed = new AtomicInteger();
+        volatile Exchange exchange;
+        volatile Exception exceptionWhenClosed;
+
+        ClosingTransport(ServerSocket server) throws Exception {
+            super(SocketChannel.open(new InetSocketAddress("localhost", server.getLocalPort())));
+        }
+
+        @Override
+        public void close() {
+            closed.incrementAndGet();
+            exceptionWhenClosed = exchange.getException();
+            super.close();
+        }
+    }
+
+    // accepts the call and never completes it
+    public static class SilentClient {
+        public void ping(AsyncMethodCallback<Void> resultHandler) {
+            // the call stays in flight
+        }
     }
 
     // stops the producer, then fails to start the call as a stopped client manager does

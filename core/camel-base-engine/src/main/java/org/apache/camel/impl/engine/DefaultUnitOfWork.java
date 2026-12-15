@@ -29,6 +29,7 @@ import java.util.function.Predicate;
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Message;
 import org.apache.camel.PooledExchange;
 import org.apache.camel.Processor;
@@ -142,10 +143,17 @@ public class DefaultUnitOfWork implements UnitOfWork {
             // create or use existing breadcrumb
             String breadcrumbId = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID, String.class);
             if (breadcrumbId == null) {
-                // no existing breadcrumb, so create a new one based on the exchange id
-                breadcrumbId = exchange.getExchangeId();
+                // no breadcrumb header: continue the breadcrumb of the exchange this one was copied from (its header
+                // may have been removed, or its message replaced), otherwise create a new one based on the exchange id
+                breadcrumbId = exchange.getProperty(ExchangePropertyKey.BREADCRUMB_ID, String.class);
+                if (breadcrumbId == null) {
+                    breadcrumbId = exchange.getExchangeId();
+                }
                 exchange.getIn().setHeader(Exchange.BREADCRUMB_ID, breadcrumbId);
             }
+            // the exchange keeps the breadcrumb, as the header is lost when the headers are removed or the message is
+            // replaced (such as with the original message, which is copied before the header is added)
+            exchange.setProperty(ExchangePropertyKey.BREADCRUMB_ID, breadcrumbId);
         }
 
         // fire event

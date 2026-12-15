@@ -287,6 +287,10 @@ public class CamelCatalogTest {
         assertEquals("split", catalog.suggestEipNames("split", 0).get(0));
         assertEquals(List.of("circuitBreaker"), catalog.suggestEipNames("circuit breaker", 1));
         assertTrue(catalog.suggestEipNames("no-such-pattern", 0).isEmpty());
+        // chunk is an alias of split, and the title of chunker; text-splitter is an alias of chunker
+        assertEquals(List.of("split", "chunker"), catalog.suggestEipNames("chunk", 2));
+        assertEquals("chunker", catalog.suggestEipNames("text-splitter", 0).get(0));
+        assertEquals("chunker", catalog.suggestEipNames("chunking", 0).get(0));
     }
 
     @Test
@@ -307,6 +311,13 @@ public class CamelCatalogTest {
         assertNotNull(choice);
         assertTrue(choice.getAliases().contains("router"));
         assertTrue(choice.getAliases().contains("dispatch"));
+
+        EipModel chunker = catalog.eipModel("chunker");
+        assertNotNull(chunker);
+        assertEquals("Chunk", chunker.getTitle());
+        assertEquals(List.of("chunking", "text-splitter", "document-splitter"), chunker.getAliases());
+        // the Split EIP keeps its chunk alias
+        assertTrue(catalog.eipModel("split").getAliases().contains("chunk"));
     }
 
     @Test
@@ -323,6 +334,11 @@ public class CamelCatalogTest {
 
         names = catalog.findModelNames("dedup");
         assertTrue(names.contains("idempotentConsumer"), "dedup should find idempotentConsumer");
+
+        names = catalog.findModelNames("text-splitter");
+        assertTrue(names.contains("chunker"), "text-splitter should find chunker");
+        names = catalog.findModelNames("document-splitter");
+        assertTrue(names.contains("chunker"), "document-splitter should find chunker");
 
         names = catalog.findModelNames("sink");
         assertTrue(names.contains("to"), "sink should find to");

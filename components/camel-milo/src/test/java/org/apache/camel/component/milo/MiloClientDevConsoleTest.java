@@ -145,7 +145,7 @@ public class MiloClientDevConsoleTest extends AbstractMiloServerTest {
     }
 
     @Override
-    protected void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         // after the context, so that its client disconnects through the relay
         relay.stop();
     }

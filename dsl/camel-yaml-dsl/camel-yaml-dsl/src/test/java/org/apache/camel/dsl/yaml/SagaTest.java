@@ -83,16 +83,19 @@ class SagaTest extends YamlTestSupport {
     void saga(Resource resource) throws Exception {
         PluginHelper.getRoutesLoader(context).loadRoutes(resource);
 
-        var saga = (SagaDefinition) context.getRouteDefinitions().get(0).getOutputs().get(0);
+        var outputs = context.getRouteDefinitions().get(0).getOutputs();
+        var saga = (SagaDefinition) outputs.get(0);
         assertThat(saga.getPropagation()).isEqualTo("MANDATORY");
         assertThat(saga.getCompletionMode()).isEqualTo("MANUAL");
         assertThat(saga.getCompensation()).isEqualTo("direct:compensation");
         assertThat(saga.getCompletion()).isEqualTo("direct:completion");
 
-        // saga spans the entire route, and the steps keep the order they are written in: the nested steps of the
-        // saga, then the steps after it (CAMEL-17129)
+        // the saga is a block: it only holds its nested steps, and the step after it runs outside the saga
+        // (CAMEL-28262)
+        assertThat(saga.getOutputs()).hasSize(1);
         assertThat(((ToDefinition) saga.getOutputs().get(0)).getEndpointUri()).isEqualTo("direct:something");
-        assertThat(((ToDefinition) saga.getOutputs().get(1)).getEndpointUri()).isEqualTo("mock:result");
+        assertThat(outputs).hasSize(2);
+        assertThat(((ToDefinition) outputs.get(1)).getEndpointUri()).isEqualTo("mock:result");
 
         assertThat(saga.getOptions().size()).isEqualTo(2);
         assertThat(saga.getOptions().get(0).getKey()).isEqualTo("o1");

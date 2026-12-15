@@ -81,17 +81,16 @@ public class Kinesis2Endpoint extends ScheduledPollEndpoint implements EndpointS
             System.setProperty(CBOR_ENABLED.property(), "false");
         }
 
-        // Create the async client only when useKclConsumers=true or asyncClient=true
+        // Create the async client only when useKclConsumers=true or asyncClient=true.
+        // KinesisConnection.getAsyncClient() returns the provided amazonKinesisAsyncClient when it is set, or creates a
+        // new one otherwise, so kinesisAsyncClient always holds the client the endpoint uses.
         if (configuration.isUseKclConsumers() || configuration.isAsyncClient()) {
-            if (ObjectHelper.isEmpty(configuration.getAmazonKinesisAsyncClient())) {
-                kinesisAsyncClient = kinesisConnection.getAsyncClient(this);
-            }
+            kinesisAsyncClient = kinesisConnection.getAsyncClient(this);
         }
-        // Create the sync client only when needed by producer or non-KCL consumer without asyncClient
+        // Create the sync client only when needed by producer or non-KCL consumer without asyncClient.
+        // KinesisConnection.getClient() returns the provided amazonKinesisClient when it is set, or creates a new one.
         if (!configuration.isUseKclConsumers() && !configuration.isAsyncClient()) {
-            if (ObjectHelper.isEmpty(configuration.getAmazonKinesisClient())) {
-                kinesisClient = kinesisConnection.getClient(this);
-            }
+            kinesisClient = kinesisConnection.getClient(this);
         }
 
         if ((configuration.getIteratorType().equals(ShardIteratorType.AFTER_SEQUENCE_NUMBER)

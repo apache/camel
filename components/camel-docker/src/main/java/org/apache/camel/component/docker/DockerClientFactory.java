@@ -20,12 +20,12 @@ import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.command.DockerCmdExecFactory;
 import com.github.dockerjava.core.DefaultDockerClientConfig;
 import com.github.dockerjava.core.DockerClientBuilder;
-import com.github.dockerjava.core.LocalDirectorySSLConfig;
 import com.github.dockerjava.core.SSLConfig;
 import com.github.dockerjava.jaxrs.JerseyDockerCmdExecFactory;
 import com.github.dockerjava.netty.NettyDockerCmdExecFactory;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Message;
+import org.apache.camel.component.docker.ssl.CertPathSslConfig;
 import org.apache.camel.component.docker.ssl.NoImplSslConfig;
 import org.apache.camel.support.ObjectHelper;
 
@@ -57,20 +57,21 @@ public final class DockerClientFactory {
                 String.class, dockerConfiguration.getHost());
 
         Integer maxTotalConnections = DockerHelper.getProperty(DockerConstants.DOCKER_MAX_TOTAL_CONNECTIONS,
-                dockerConfiguration, message, Integer.class,
+                dockerConfiguration, connectionHeaders, Integer.class,
                 dockerConfiguration.getMaxTotalConnections());
         Integer maxPerRouteConnections = DockerHelper.getProperty(DockerConstants.DOCKER_MAX_PER_ROUTE_CONNECTIONS,
-                dockerConfiguration, message, Integer.class,
+                dockerConfiguration, connectionHeaders, Integer.class,
                 dockerConfiguration.getMaxPerRouteConnections());
 
         String username = DockerHelper.getProperty(DockerConstants.DOCKER_USERNAME, dockerConfiguration, connectionHeaders,
                 String.class, dockerConfiguration.getUsername());
         String password = DockerHelper.getProperty(DockerConstants.DOCKER_PASSWORD, dockerConfiguration, connectionHeaders,
                 String.class, dockerConfiguration.getPassword());
-        String email = DockerHelper.getProperty(DockerConstants.DOCKER_EMAIL, dockerConfiguration, message, String.class,
-                dockerConfiguration.getEmail());
+        String email
+                = DockerHelper.getProperty(DockerConstants.DOCKER_EMAIL, dockerConfiguration, connectionHeaders, String.class,
+                        dockerConfiguration.getEmail());
         Integer requestTimeout = DockerHelper.getProperty(DockerConstants.DOCKER_API_REQUEST_TIMEOUT, dockerConfiguration,
-                message, Integer.class,
+                connectionHeaders, Integer.class,
                 dockerConfiguration.getRequestTimeout());
         String serverAddress = DockerHelper.getProperty(DockerConstants.DOCKER_SERVER_ADDRESS, dockerConfiguration,
                 connectionHeaders, String.class, dockerConfiguration.getServerAddress());
@@ -112,10 +113,9 @@ public final class DockerClientFactory {
         }
 
         SSLConfig sslConfig;
-        if (clientProfile.isSecure() != null && clientProfile.isSecure()) {
-            org.apache.camel.util.ObjectHelper.notNull(clientProfile.getCertPath(),
-                    "certPath must be specified in secure mode");
-            sslConfig = new LocalDirectorySSLConfig(clientProfile.getCertPath());
+        if (Boolean.TRUE.equals(clientProfile.isSecure()) || Boolean.TRUE.equals(clientProfile.isTlsVerify())) {
+            // TLS needs ca.pem, cert.pem and key.pem in certPath, and fails when they are not there
+            sslConfig = new CertPathSslConfig(clientProfile.getCertPath());
         } else {
             // docker-java requires an implementation of SslConfig interface
             // to be available for DockerCmdExecFactoryImpl
@@ -141,13 +141,28 @@ public final class DockerClientFactory {
 
             if (cmdExecFactory.equals(JerseyDockerCmdExecFactory.class.getName())) {
                 factory = new JerseyDockerCmdExecFactory();
-                ((JerseyDockerCmdExecFactory) factory)
-                        .withReadTimeout(clientProfile.getRequestTimeout())
-                        .withConnectTimeout(clientProfile.getRequestTimeout());
+                JerseyDockerCmdExecFactory jerseyFactory = (JerseyDockerCmdExecFactory) factory;
+                if (clientProfile.getRequestTimeout() != null) {
+                    jerseyFactory
+                            .withReadTimeout(clientProfile.getRequestTimeout())
+                            .withConnectTimeout(clientProfile.getRequestTimeout());
+                }
+                if (clientProfile.getMaxTotalConnections() != null) {
+                    jerseyFactory.withMaxTotalConnections(clientProfile.getMaxTotalConnections());
+                }
+                if (clientProfile.getMaxPerRouteConnections() != null) {
+                    jerseyFactory.withMaxPerRouteConnections(clientProfile.getMaxPerRouteConnections());
+                }
             } else if (cmdExecFactory.equals(NettyDockerCmdExecFactory.class.getName())) {
                 factory = new NettyDockerCmdExecFactory();
-                ((NettyDockerCmdExecFactory) factory)
-                        .withConnectTimeout(clientProfile.getRequestTimeout());
+                NettyDockerCmdExecFactory nettyFactory = (NettyDockerCmdExecFactory) factory;
+                if (clientProfile.getRequestTimeout() != null) {
+                    nettyFactory
+                            .withConnectTimeout(clientProfile.getRequestTimeout())
+                            .withReadTimeout(clientProfile.getRequestTimeout());
+                }
+                // Note: NettyDockerCmdExecFactory does not support withMaxTotalConnections/withMaxPerRouteConnections;
+                // those options are only available on JerseyDockerCmdExecFactory.
             } else {
                 Class<DockerCmdExecFactory> clazz
                         = camelContext.getClassResolver().resolveMandatoryClass(cmdExecFactory, DockerCmdExecFactory.class);

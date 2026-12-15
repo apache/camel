@@ -5891,7 +5891,8 @@ Options:
   -h, --help  Display this help and exit
 
 plugin commands:
-    add     Add new plugin
+    add     Add a plugin, such as kubernetes or tui, which adds its own commands
+            to this CLI
     delete  Removes a plugin
     get     Get installed plugins
     list    List all available plugins
@@ -5899,7 +5900,7 @@ plugin commands:
             CLI
 
 == camel plugin add --help
-Add new plugin
+Add a plugin, such as kubernetes or tui, which adds its own commands to this CLI
 Usage: camel plugin add [-h] [--command=<command>] [--description=<description>]
                          [--repo=<repo>] [--artifactId=<artifactId>]
                          [--groupId=<groupId>] [--version=<version>]

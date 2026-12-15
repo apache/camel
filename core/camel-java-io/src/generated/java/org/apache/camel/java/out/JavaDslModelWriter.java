@@ -27,6 +27,7 @@ import javax.annotation.processing.Generated;
 
 import org.apache.camel.model.*;
 import org.apache.camel.model.app.*;
+import org.apache.camel.model.chunker.*;
 import org.apache.camel.model.config.*;
 import org.apache.camel.model.dataformat.*;
 import org.apache.camel.model.errorhandler.*;
@@ -88,6 +89,13 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         StringBuilder sb = new StringBuilder();
         beginStep(sb, "choice", def);
         doWriteChoiceDefinition(sb, def);
+        return sb.toString();
+    }
+    public String writeChunkDefinition(ChunkDefinition def) {
+        resetState();
+        StringBuilder sb = new StringBuilder();
+        beginStep(sb, "chunker", def);
+        doWriteChunkDefinition(sb, def);
         return sb.toString();
     }
     public String writeCircuitBreakerDefinition(CircuitBreakerDefinition def) {
@@ -828,6 +836,48 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         StringBuilder sb = new StringBuilder();
         beginStep(sb, "beans", def);
         doWriteBeansDefinition(sb, def);
+        return sb.toString();
+    }
+    public String writeCharacterSplitterDefinition(CharacterSplitterDefinition def) {
+        resetState();
+        StringBuilder sb = new StringBuilder();
+        beginStep(sb, "character", def);
+        doWriteCharacterSplitterDefinition(sb, def);
+        return sb.toString();
+    }
+    public String writeLineSplitterDefinition(LineSplitterDefinition def) {
+        resetState();
+        StringBuilder sb = new StringBuilder();
+        beginStep(sb, "line", def);
+        doWriteLineSplitterDefinition(sb, def);
+        return sb.toString();
+    }
+    public String writeParagraphSplitterDefinition(ParagraphSplitterDefinition def) {
+        resetState();
+        StringBuilder sb = new StringBuilder();
+        beginStep(sb, "paragraph", def);
+        doWriteParagraphSplitterDefinition(sb, def);
+        return sb.toString();
+    }
+    public String writeRecursiveSplitterDefinition(RecursiveSplitterDefinition def) {
+        resetState();
+        StringBuilder sb = new StringBuilder();
+        beginStep(sb, "recursive", def);
+        doWriteRecursiveSplitterDefinition(sb, def);
+        return sb.toString();
+    }
+    public String writeSentenceSplitterDefinition(SentenceSplitterDefinition def) {
+        resetState();
+        StringBuilder sb = new StringBuilder();
+        beginStep(sb, "sentence", def);
+        doWriteSentenceSplitterDefinition(sb, def);
+        return sb.toString();
+    }
+    public String writeWordSplitterDefinition(WordSplitterDefinition def) {
+        resetState();
+        StringBuilder sb = new StringBuilder();
+        beginStep(sb, "word", def);
+        doWriteWordSplitterDefinition(sb, def);
         return sb.toString();
     }
     public String writeBatchResequencerConfig(BatchResequencerConfig def) {
@@ -1853,6 +1903,19 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteChildList(sb, "when", def.getWhenClauses(), this::doWriteWhenDefinitionRef);
         doWriteChildElement(sb, "otherwise", def.getOtherwise(), this::doWriteOtherwiseDefinition);
     }
+    protected void doWriteChunkDefinition(StringBuilder sb, ChunkDefinition def) {
+        doWriteProcessorDefinitionAttributes(sb, def);
+        if (def.getSplitter() != null) {
+            switch (def.getSplitter().getClass().getSimpleName()) {
+                case "RecursiveSplitterDefinition" -> doWriteChildElement(sb, "recursive", (RecursiveSplitterDefinition) def.getSplitter(), this::doWriteRecursiveSplitterDefinition);
+                case "ParagraphSplitterDefinition" -> doWriteChildElement(sb, "paragraph", (ParagraphSplitterDefinition) def.getSplitter(), this::doWriteParagraphSplitterDefinition);
+                case "LineSplitterDefinition" -> doWriteChildElement(sb, "line", (LineSplitterDefinition) def.getSplitter(), this::doWriteLineSplitterDefinition);
+                case "SentenceSplitterDefinition" -> doWriteChildElement(sb, "sentence", (SentenceSplitterDefinition) def.getSplitter(), this::doWriteSentenceSplitterDefinition);
+                case "WordSplitterDefinition" -> doWriteChildElement(sb, "word", (WordSplitterDefinition) def.getSplitter(), this::doWriteWordSplitterDefinition);
+                case "CharacterSplitterDefinition" -> doWriteChildElement(sb, "character", (CharacterSplitterDefinition) def.getSplitter(), this::doWriteCharacterSplitterDefinition);
+            }
+        }
+    }
     protected void doWriteCircuitBreakerDefinition(StringBuilder sb, CircuitBreakerDefinition def) {
         doWriteProcessorDefinitionAttributes(sb, def);
         doWriteAttribute(sb, "configuration", def.getConfiguration(), null);
@@ -2435,6 +2498,7 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteChildList(sb, "interceptFrom", def.getInterceptFroms(), this::doWriteInterceptFromDefinition);
         doWriteChildList(sb, "intercept", def.getIntercepts(), this::doWriteInterceptDefinition);
         doWriteChildElement(sb, "errorHandler", def.getErrorHandler(), this::doWriteErrorHandlerDefinition);
+        doWriteChildElement(sb, "transacted", def.getTransacted(), this::doWriteTransactedDefinition);
     }
     protected void doWriteRouteConfigurationsDefinition(StringBuilder sb, RouteConfigurationsDefinition def) {
         doWriteOptionalIdentifiedDefinitionAttributes(sb, def);
@@ -2860,6 +2924,35 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteAttribute(sb, "secureRandomAlgorithm", def.getSecureRandomAlgorithm(), null);
         doWriteAttribute(sb, "secureRandomProvider", def.getSecureRandomProvider(), null);
         doWriteAttribute(sb, "clientAuthentication", def.getClientAuthentication(), "NONE");
+    }
+    protected void doWriteCharacterSplitterDefinition(StringBuilder sb, CharacterSplitterDefinition def) {
+        doWriteDocumentSplitterDefinitionAttributes(sb, def);
+    }
+    protected void doWriteDocumentSplitterDefinitionAttributes(StringBuilder sb, DocumentSplitterDefinition def) {
+        doWriteAttribute(sb, "modelName", def.getModelName(), null);
+        doWriteAttribute(sb, "tokenCountEstimator", def.getTokenCountEstimator(), null);
+        doWriteAttribute(sb, "parser", def.getParser(), null);
+        doWriteAttribute(sb, "maxSegmentSize", def.getMaxSegmentSize(), null);
+        doWriteAttribute(sb, "maxOverlap", def.getMaxOverlap(), "0");
+        doWriteAttribute(sb, "textSegments", def.getTextSegments(), "false");
+    }
+    protected void doWriteDocumentSplitterDefinition(StringBuilder sb, DocumentSplitterDefinition def) {
+        doWriteDocumentSplitterDefinitionAttributes(sb, def);
+    }
+    protected void doWriteLineSplitterDefinition(StringBuilder sb, LineSplitterDefinition def) {
+        doWriteDocumentSplitterDefinitionAttributes(sb, def);
+    }
+    protected void doWriteParagraphSplitterDefinition(StringBuilder sb, ParagraphSplitterDefinition def) {
+        doWriteDocumentSplitterDefinitionAttributes(sb, def);
+    }
+    protected void doWriteRecursiveSplitterDefinition(StringBuilder sb, RecursiveSplitterDefinition def) {
+        doWriteDocumentSplitterDefinitionAttributes(sb, def);
+    }
+    protected void doWriteSentenceSplitterDefinition(StringBuilder sb, SentenceSplitterDefinition def) {
+        doWriteDocumentSplitterDefinitionAttributes(sb, def);
+    }
+    protected void doWriteWordSplitterDefinition(StringBuilder sb, WordSplitterDefinition def) {
+        doWriteDocumentSplitterDefinitionAttributes(sb, def);
     }
     protected void doWriteBatchResequencerConfig(StringBuilder sb, BatchResequencerConfig def) {
         doWriteAttribute(sb, "batchSize", def.getBatchSize(), "100");
@@ -3461,6 +3554,10 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteAttribute(sb, "allowEmptyDirectory", def.getAllowEmptyDirectory(), null);
         doWriteAttribute(sb, "preservePathElements", def.getPreservePathElements(), null);
         doWriteAttribute(sb, "maxDecompressedSize", def.getMaxDecompressedSize(), "1073741824");
+        doWriteAttribute(sb, "password", def.getPassword(), null);
+        doWriteAttribute(sb, "encryptionMethod", def.getEncryptionMethod(), "AES");
+        doWriteAttribute(sb, "aesKeyStrength", def.getAesKeyStrength(), "256");
+        doWriteAttribute(sb, "allowUnencrypted", def.getAllowUnencrypted(), "false");
     }
     protected void doWriteDeadLetterChannelDefinition(StringBuilder sb, DeadLetterChannelDefinition def) {
         doWriteDefaultErrorHandlerDefinitionAttributes(sb, def);
@@ -4207,6 +4304,11 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
                     beginStep(sb, "choice", v);
                     doWriteChoiceDefinition(sb, (ChoiceDefinition) v);
                     endStep(sb, "choice", v);
+                }
+                case "ChunkDefinition" -> {
+                    beginStep(sb, "chunker", v);
+                    doWriteChunkDefinition(sb, (ChunkDefinition) v);
+                    endStep(sb, "chunker", v);
                 }
                 case "CircuitBreakerDefinition" -> {
                     beginStep(sb, "circuitBreaker", v);
@@ -5414,6 +5516,11 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
                     beginStep(sb, "choice", v);
                     doWriteChoiceDefinition(sb, (ChoiceDefinition) v);
                     endStep(sb, "choice", v);
+                }
+                case "ChunkDefinition" -> {
+                    beginStep(sb, "chunker", v);
+                    doWriteChunkDefinition(sb, (ChunkDefinition) v);
+                    endStep(sb, "chunker", v);
                 }
                 case "CircuitBreakerDefinition" -> {
                     beginStep(sb, "circuitBreaker", v);

@@ -177,12 +177,31 @@ Unmarshal a CBOR payload to POJO and back
       </xs:documentation>
     </xs:annotation>
   </xs:element>
+  <xs:element name="character" type="tns:characterSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text into characters and fits as many characters as possible into a segment
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
   <xs:element name="choice" type="tns:choiceDefinition">
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
 Routes messages to different steps based on a series of conditions (predicates), similar to if-elseif-else in Java. Each
 condition is evaluated in order until one matches.
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="chunker" type="tns:chunkDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Chunks a text or a document (such as a PDF or an Office file) into an ordered list of segments of bounded size, for
+embedding and retrieval-augmented generation (RAG), with the document splitters of LangChain4j
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -824,7 +843,7 @@ URIs; this EIP is for special cases where direct invocation is needed.
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Splits text into chunks by character count, using LangChain4j's character tokenizer for AI text processing
+Deprecated: Splits text into chunks by character count, using LangChain4j's character tokenizer for AI text processing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -833,7 +852,7 @@ Splits text into chunks by character count, using LangChain4j's character tokeni
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Splits text into chunks line by line, using LangChain4j's line tokenizer for AI text processing
+Deprecated: Splits text into chunks line by line, using LangChain4j's line tokenizer for AI text processing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -842,7 +861,8 @@ Splits text into chunks line by line, using LangChain4j's line tokenizer for AI 
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Splits text into chunks by paragraph boundaries, using LangChain4j's paragraph tokenizer for AI text processing
+Deprecated: Splits text into chunks by paragraph boundaries, using LangChain4j's paragraph tokenizer for AI text
+processing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -851,7 +871,8 @@ Splits text into chunks by paragraph boundaries, using LangChain4j's paragraph t
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Splits text into chunks by sentence boundaries, using LangChain4j's sentence tokenizer for AI text processing
+Deprecated: Splits text into chunks by sentence boundaries, using LangChain4j's sentence tokenizer for AI text
+processing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -860,7 +881,7 @@ Splits text into chunks by sentence boundaries, using LangChain4j's sentence tok
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Splits text into chunks by word boundaries, using LangChain4j's word tokenizer for AI text processing
+Deprecated: Splits text into chunks by word boundaries, using LangChain4j's word tokenizer for AI text processing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -870,6 +891,16 @@ Splits text into chunks by word boundaries, using LangChain4j's word tokenizer f
       <xs:documentation xml:lang="en">
 <![CDATA[
 Evaluates a custom language
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="line" type="tns:lineSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text at line breaks and fits as many lines as possible into a segment; a line that is too long is split by
+sentences
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -1097,6 +1128,16 @@ Scans Java packages on the classpath for RouteBuilder classes to auto-discover a
       </xs:documentation>
     </xs:annotation>
   </xs:element>
+  <xs:element name="paragraph" type="tns:paragraphSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text at blank lines and fits as many paragraphs as possible into a segment; a paragraph that is too long is split
+by sentences
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
   <xs:element name="param" type="tns:paramDefinition">
     <xs:annotation>
       <xs:documentation xml:lang="en">
@@ -1295,6 +1336,16 @@ Load balancer that randomly selects a destination endpoint for each message
 <![CDATA[
 Routes a message to a list of dynamically calculated endpoints, determined at runtime from an expression. Each recipient
 receives a copy of the message.
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="recursive" type="tns:recursiveSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text by paragraphs first and fits as many as possible into a segment; a paragraph that is too long is split by
+lines, then sentences, words and characters, as LangChain4j's recommended splitter for generic text does
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -1651,6 +1702,16 @@ Container for security scheme definitions used by REST services
       </xs:documentation>
     </xs:annotation>
   </xs:element>
+  <xs:element name="sentence" type="tns:sentenceSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text into sentences and fits as many sentences as possible into a segment; a sentence that is too long is split
+by words
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
   <xs:element name="setBody" type="tns:setBodyDefinition">
     <xs:annotation>
       <xs:documentation xml:lang="en">
@@ -1985,7 +2046,7 @@ Tokenize text payloads using delimiter patterns
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Tokenizes the message body for AI processing, splitting text into chunks suitable for embedding or LLM input
+Deprecated: Tokenizes the message body for AI processing, splitting text into chunks suitable for embedding or LLM input
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -2164,6 +2225,16 @@ sent asynchronously in a separate thread
       </xs:documentation>
     </xs:annotation>
   </xs:element>
+  <xs:element name="word" type="tns:wordSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text at whitespace and fits as many words as possible into a segment; a word that is too long is split by
+characters
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
   <xs:element name="xmlSecurity" type="tns:xmlSecurityDataFormat">
     <xs:annotation>
       <xs:documentation xml:lang="en">
@@ -2248,6 +2319,7 @@ Compression and decompress streams using java.util.zip.Zip*Stream
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -2285,6 +2357,7 @@ Compression and decompress streams using java.util.zip.Zip*Stream
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -2308,7 +2381,6 @@ Compression and decompress streams using java.util.zip.Zip*Stream
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -2439,8 +2511,8 @@ Predicate, it will be used as the completionPredicate.
             <xs:annotation>
               <xs:documentation xml:lang="en">
 <![CDATA[
-Time in millis that an aggregated exchange should be inactive before its complete (timeout), evaluated as an expression
-allowing dynamic timeout values.
+Time in millis that an aggregated exchange should be inactive before it is complete (timeout), evaluated as an
+expression allowing dynamic timeout values.
 ]]>
               </xs:documentation>
             </xs:annotation>
@@ -2463,6 +2535,7 @@ values.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -2500,6 +2573,7 @@ values.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -2523,7 +2597,6 @@ values.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -2558,7 +2631,7 @@ OptimisticLockingAggregationRepository. Default value: false
 <![CDATA[
 When optimistic locking is enabled, retries happen synchronously in the same thread instead of being scheduled on a
 background thread. This preserves transaction context for repositories that require single-thread transactional
-guarantees. Default value: false
+guarantees. Only takes effect when optimisticLocking is enabled. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -2652,8 +2725,9 @@ completionTimeout.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Time that an aggregated exchange should be inactive before its complete (timeout). Cannot be used together with
-completionInterval.
+Time that an aggregated exchange should be inactive before it is complete (timeout). Cannot be used together with
+completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the
+timeout value.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -2673,7 +2747,8 @@ value: 1000
             <xs:documentation xml:lang="en">
 <![CDATA[
 Enables batch completion mode where aggregation completes based on the total number of exchanges reported by a batch
-consumer. Cannot be used together with discardOnAggregationFailure. Default value: false
+consumer. Cannot be used together with discardOnAggregationFailure. Enable eagerCheckCompletion as well, so the batch
+completion is detected on each incoming exchange. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -2712,7 +2787,7 @@ Default value: false
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Closes a correlation key when its complete. Late arriving exchanges with a closed correlation key will throw a
+Closes a correlation key when it is complete. Late arriving exchanges with a closed correlation key will throw a
 ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded.
 ]]>
             </xs:documentation>
@@ -3121,6 +3196,7 @@ Whether the script should support using Camel property placeholder syntax {{ }}.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -3158,6 +3234,7 @@ Whether the script should support using Camel property placeholder syntax {{ }}.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -3181,7 +3258,6 @@ Whether the script should support using Camel property placeholder syntax {{ }}.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -3243,6 +3319,7 @@ The exception class names (fully qualified) to catch.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -3280,6 +3357,7 @@ The exception class names (fully qualified) to catch.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -3303,7 +3381,6 @@ The exception class names (fully qualified) to catch.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -3408,6 +3485,7 @@ placeholders or simple expressions using only property placeholders are supporte
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -3445,6 +3523,7 @@ placeholders or simple expressions using only property placeholders are supporte
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -3468,7 +3547,6 @@ placeholders or simple expressions using only property placeholders are supporte
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -3500,6 +3578,7 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -3537,6 +3616,7 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -3560,7 +3640,6 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -3581,6 +3660,132 @@ Disables this EIP from the route. Default value: false
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
+  <xs:complexType name="chunkDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:noOutputDefinition">
+        <xs:sequence>
+          <xs:choice minOccurs="0">
+            <xs:element ref="tns:recursive"/>
+            <xs:element ref="tns:paragraph"/>
+            <xs:element ref="tns:line"/>
+            <xs:element ref="tns:sentence"/>
+            <xs:element ref="tns:word"/>
+            <xs:element ref="tns:character"/>
+          </xs:choice>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="recursiveSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType abstract="true" name="documentSplitter">
+    <xs:sequence/>
+    <xs:attribute name="maxSegmentSize" type="xs:string" use="required">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a
+segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="maxOverlap" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last
+sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and
+character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than
+maxSegmentSize. Default value: 0
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="tokenCountEstimator" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the
+tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or
+dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An
+estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="modelName" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="parser" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox
+(PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven
+dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the
+body is read as text.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="textSegments" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the
+segment, instead of a List of String. Default value: false
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="paragraphSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="lineSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="sentenceSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="wordSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="characterSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
   <xs:complexType name="circuitBreakerDefinition">
     <xs:complexContent>
       <xs:extension base="tns:output">
@@ -3594,6 +3799,7 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -3631,6 +3837,7 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -3654,7 +3861,6 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -4114,6 +4320,7 @@ References a custom thread pool to use when offloading a guarded action to anoth
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -4151,6 +4358,7 @@ References a custom thread pool to use when offloading a guarded action to anoth
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -4174,7 +4382,6 @@ References a custom thread pool to use when offloading a guarded action to anoth
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -4614,7 +4821,8 @@ from this variable instead of the current message, however the headers from the 
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -5226,6 +5434,7 @@ The logging level to use for logging transactional rollback. Default is WARN. De
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5263,6 +5472,7 @@ The logging level to use for logging transactional rollback. Default is WARN. De
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -5286,7 +5496,6 @@ The logging level to use for logging transactional rollback. Default is WARN. De
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5318,6 +5527,7 @@ Name of an exchange property to store whether the filter predicate matched or no
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5355,6 +5565,7 @@ Name of an exchange property to store whether the filter predicate matched or no
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -5378,7 +5589,6 @@ Name of an exchange property to store whether the filter predicate matched or no
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5408,7 +5618,8 @@ The endpoint URI to consume from.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -5481,6 +5692,7 @@ Global option value.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5518,6 +5730,7 @@ Global option value.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -5541,7 +5754,6 @@ Global option value.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5573,7 +5785,9 @@ default enabled. Default value: true
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets whether to complete the idempotent consumer eager or when the exchange is done. Default value: false
+Sets whether to complete the idempotent consumer eager or when the exchange is done. If eager, then what happens to the
+exchange after the idempotent consumer block does not affect the state; otherwise a later failure rolls back the state.
+Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -5582,7 +5796,8 @@ Sets whether to complete the idempotent consumer eager or when the exchange is d
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets whether to skip duplicates or not. The default behavior is to skip duplicates. Default value: true
+Sets whether to skip duplicates or not. The default behavior is to skip duplicates. A duplicate message has the exchange
+property CamelDuplicateMessage set to true. Default value: true
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -5638,6 +5853,7 @@ Whether validation is required for this input type. Default value: false
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5675,6 +5891,7 @@ Whether validation is required for this input type. Default value: false
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -5698,7 +5915,6 @@ Whether validation is required for this input type. Default value: false
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5738,6 +5954,7 @@ Intercept incoming messages from the uri or uri pattern. If not configured, then
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5775,6 +5992,7 @@ Intercept incoming messages from the uri or uri pattern. If not configured, then
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -5798,7 +6016,6 @@ Intercept incoming messages from the uri or uri pattern. If not configured, then
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5849,6 +6066,7 @@ After sending to the endpoint then send the message to this uri which allows to 
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5886,6 +6104,7 @@ After sending to the endpoint then send the message to this uri which allows to 
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -5909,7 +6128,6 @@ After sending to the endpoint then send the message to this uri which allows to 
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -5951,6 +6169,7 @@ myname?count=4&type=gold.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5988,6 +6207,7 @@ myname?count=4&type=gold.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -6011,7 +6231,6 @@ myname?count=4&type=gold.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -6279,6 +6498,7 @@ The language to use for evaluating the log message, such as simple or groovy.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -6316,6 +6536,7 @@ The language to use for evaluating the log message, such as simple or groovy.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -6339,7 +6560,6 @@ The language to use for evaluating the log message, such as simple or groovy.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -6452,7 +6672,7 @@ custom logic needed before the looping executes.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to
-easily control what data to use for sending and receiving.
+easily control what data to use for sending and receiving. The headers of the current message are still used.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -6462,7 +6682,8 @@ easily control what data to use for sending and receiving.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -6627,7 +6848,8 @@ To use custom Jackson modules referred from the Camel registry. Multiple modules
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma.
+Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are
+names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -6636,7 +6858,8 @@ Set of features to enable on the Jackson ObjectMapper. Multiple features can be 
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma.
+Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are
+names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -6856,7 +7079,8 @@ The charset to use. Is by default the JVM platform default charset.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the
-fully qualified class name of the error handler.
+fully qualified class name of the error handler. The options ignoreUnidentifiedRecords, ignoreUnexpectedRecords and
+ignoreInvalidRecords may not be in use with a custom error handler.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -7019,7 +7243,8 @@ Default value: false
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma.
+Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are
+names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -7028,7 +7253,8 @@ Set of features to enable on the Jackson ObjectMapper. Multiple features can be 
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma.
+Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are
+names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -7543,8 +7769,8 @@ references if they are provided as absolute URLs but have a base matching the gi
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-If set to true (default is false) the ID of any resources being encoded will not be included in the output. Default
-value: false
+If set to true (default is false) the ID of any resources being encoded will not be included in the output. This applies
+only to root resources, not to contained resources. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -8334,7 +8560,8 @@ value: true
             <xs:documentation xml:lang="en">
 <![CDATA[
 Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set
-by the schemaLocation attribute, Import and Include element.
+by the schemaLocation attribute, Import and Include element. Use false or none to deny all access, a protocol such as
+file to allow only that protocol, or all to allow all protocols.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -8486,7 +8713,8 @@ To use custom Jackson modules referred from the Camel registry. Multiple modules
 <![CDATA[
 Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson
 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart
-features with the same name.
+features with the same name. The features are names of Jackson enums such as SerializationFeature,
+DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -8497,7 +8725,8 @@ features with the same name.
 <![CDATA[
 Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson
 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart
-features with the same name.
+features with the same name. The features are names of Jackson enums such as SerializationFeature,
+DeserializationFeature or MapperFeature.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -8517,7 +8746,8 @@ desired to be used. Default value: false
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-If set then Jackson will use the Timezone when marshalling/unmarshalling.
+If set then Jackson will use the Timezone when marshalling/unmarshalling. Has no effect on the other JSON libraries,
+such as Gson and Fastjson.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -8803,7 +9033,7 @@ The user ID of the key in the PGP keyring used during encryption. Can also be on
             <xs:documentation xml:lang="en">
 <![CDATA[
 User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during
-decryption).
+decryption). If no User ID is set for the signature verification, then any public key of the public keyring can be used.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -8880,7 +9110,7 @@ Adds an integrity check/sign into the encryption file. Default value: true
             <xs:documentation xml:lang="en">
 <![CDATA[
 Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the
-IAIK JCE provider.
+IAIK JCE provider. The Sun JCE provider does not work.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -8920,7 +9150,8 @@ SHA256), 9 (= SHA384), 10 (= SHA512), 11 (= SHA224), 2 (= SHA1). Only relevant f
             <xs:documentation xml:lang="en">
 <![CDATA[
 Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore,
-no_signature_allowed.
+no_signature_allowed. optional verifies the signatures when there are any, required fails without a signature, ignore
+skips the verification, and no_signature_allowed fails when the message is signed.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -9293,7 +9524,9 @@ To overrule and use a specific encoding.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Refers to an element strategy to lookup from the registry.
+Refers to an element strategy to lookup from the registry. Out of the box there are QNameStrategy, TypeNameStrategy and
+ServiceInterfaceStrategy (for stub code generated with cxf-codegen) in the package
+org.apache.camel.dataformat.soap.name.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -9331,7 +9564,8 @@ should be resolved. You can separate multiple schema files by using the ',' char
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to ignore headers that were not unmarshalled. Default value: false
+Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header
+org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -10182,6 +10416,48 @@ gigabyte. Set to -1 to disable setting a maximum decompressed size. Default valu
             </xs:documentation>
           </xs:annotation>
         </xs:attribute>
+        <xs:attribute name="password" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Password used to encrypt the zip file (marshal) or to decrypt it (unmarshal). The CamelZipFilePassword header, when
+present, takes precedence over this option. When neither is set, the zip file is not encrypted, and an encrypted zip
+file cannot be read. An empty password fails.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="encryptionMethod" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+The encryption method used to encrypt the zip file when a password is set (marshal only). ZIP_STANDARD (ZipCrypto) is a
+legacy method with known weaknesses; prefer AES. When decrypting, the method is detected from the zip file. An
+unsupported value fails at startup. Default value: AES
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="aesKeyStrength" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+The AES key strength in bits, used when encrypting with the AES method (marshal only). When decrypting, the key strength
+is detected from the zip file. An unsupported value fails at startup. Default value: 256
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="allowUnencrypted" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry fails, so
+that the password makes sure the content was encrypted with it. Default value: false
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
@@ -10199,6 +10475,7 @@ gigabyte. Set to -1 to disable setting a maximum decompressed size. Default valu
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -10236,6 +10513,7 @@ gigabyte. Set to -1 to disable setting a maximum decompressed size. Default valu
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -10259,7 +10537,6 @@ gigabyte. Set to -1 to disable setting a maximum decompressed size. Default valu
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -10303,7 +10580,7 @@ AggregationStrategy. Default value: false
 <![CDATA[
 Deprecated: If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this
 would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
-meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive
+meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve
 higher performance when the AggregationStrategy is implemented as thread-safe. Default value: false
 ]]>
             </xs:documentation>
@@ -10344,8 +10621,8 @@ replies in the same order as defined by the multicast. Default value: false
             <xs:documentation xml:lang="en">
 <![CDATA[
 If enabled then stops further multicast processing if an exception or failure occurred during processing of an exchange,
-and the caused exception will be thrown. The default behavior is to not stop but continue processing till the end.
-Default value: false
+and the caused exception will be thrown. It also stops when the exception was handled by the error handler, such as by
+onException. The default behavior is to not stop but continue processing till the end. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -10355,7 +10632,8 @@ Default value: false
             <xs:documentation xml:lang="en">
 <![CDATA[
 Total timeout in millis when using parallel processing. If the multicast has not been able to process all replies within
-the given timeframe, then the timeout triggers and the multicast breaks out and continues. Default value: 0
+the given timeframe, then the timeout triggers and the multicast breaks out and continues. Tasks that are still running
+when the timeout is reached may continue to run. Default value: 0
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -10403,6 +10681,7 @@ own individual unit of work. Default value: false
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -10440,6 +10719,7 @@ own individual unit of work. Default value: false
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -10463,7 +10743,6 @@ own individual unit of work. Default value: false
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -10526,8 +10805,9 @@ processing is automatically implied, and you do not have to enable that option a
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Will use the original input message when an Exchange for this on completion. By default this feature is off. Default
-value: false
+Will use the original input message when an Exchange for this on completion. By default this feature is off. The
+original message is the input of the current unit of work, which typically spans one route, or several routes connected
+by internal endpoints such as direct or seda. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -10590,6 +10870,7 @@ onException steps complete. The exception is considered handled as well.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -10627,6 +10908,7 @@ onException steps complete. The exception is considered handled as well.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -10650,7 +10932,6 @@ onException steps complete. The exception is considered handled as well.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -10788,6 +11069,7 @@ The consumer listener to use for pausing and resuming the consumer.
             <xs:documentation xml:lang="en">
 <![CDATA[
 Predicate to evaluate whether the processing can resume. Returns true if consumption can resume, or false otherwise.
+When the predicate is called depends on the component.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -10806,6 +11088,7 @@ Predicate to evaluate whether the processing can resume. Returns true if consump
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -10843,6 +11126,7 @@ Predicate to evaluate whether the processing can resume. Returns true if consump
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -10866,7 +11150,6 @@ Predicate to evaluate whether the processing can resume. Returns true if consump
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -10889,6 +11172,7 @@ Predicate to evaluate whether the processing can resume. Returns true if consump
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -10926,6 +11210,7 @@ Predicate to evaluate whether the processing can resume. Returns true if consump
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -10949,7 +11234,6 @@ Predicate to evaluate whether the processing can resume. Returns true if consump
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -10979,7 +11263,8 @@ Reference to the policy to lookup in the registry.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11042,7 +11327,8 @@ Timeout in millis when polling from the external service. The default value is 2
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11093,7 +11379,7 @@ exception in the aggregate method. Default value: false
 <![CDATA[
 Timeout in millis when polling from the external service. A negative value waits until a message is available (could
 block indefinitely). Zero attempts to receive immediately without waiting. A positive value waits up to the given
-timeout. Default value: -1
+timeout. As the default (-1) can block indefinitely, it is recommended to set a timeout. Default value: -1
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11275,7 +11561,8 @@ Delimiter used if the Expression returned multiple endpoints. Can be turned off 
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets the AggregationStrategy to be used to assemble the replies from the recipients, into a single outgoing message.
+Sets the AggregationStrategy to be used to assemble the replies from the recipients, into a single outgoing message. By
+default Camel uses the last reply as the outgoing message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11306,7 +11593,7 @@ Default value: false
 <![CDATA[
 Deprecated: If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this
 would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
-meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive
+meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve
 higher performance when the AggregationStrategy is implemented as thread-safe. Default value: false
 ]]>
             </xs:documentation>
@@ -11338,7 +11625,7 @@ routing after the recipient list is complete, even if parallel processing is ena
 <![CDATA[
 Sets a total timeout specified in millis, when using parallel processing. If the Recipient List hasn't been able to send
 and process all replies within the given timeframe, then the timeout triggers and the Recipient List breaks out and
-continues. Default value: 0
+continues. Tasks that are still running when the timeout is reached may continue to run. Default value: 0
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11358,7 +11645,8 @@ processing is automatically implied, and you do not have to enable that option a
             <xs:documentation xml:lang="en">
 <![CDATA[
 Stops further processing if an exception or failure occurred during processing of an exchange and the caused exception
-will be thrown. Default value: false
+will be thrown. It also stops when the exception was handled by the error handler, such as by onException. Default
+value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11572,6 +11860,7 @@ Name of the variable to remove.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -11609,6 +11898,7 @@ Name of the variable to remove.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -11632,7 +11922,6 @@ Name of the variable to remove.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -11882,12 +12171,106 @@ Reference to the route configuration in the xml-dsl.
           <xs:element maxOccurs="unbounded" minOccurs="0" ref="tns:interceptSendToEndpoint"/>
           <xs:element maxOccurs="unbounded" minOccurs="0" ref="tns:onException"/>
           <xs:element maxOccurs="unbounded" minOccurs="0" ref="tns:onCompletion"/>
+          <xs:element minOccurs="0" ref="tns:transacted"/>
         </xs:sequence>
         <xs:attribute name="precondition" type="xs:string">
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
 Predicate in simple language to evaluate whether this route configuration should be included or not.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="transactedDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:output">
+        <xs:sequence>
+          <xs:choice maxOccurs="unbounded" minOccurs="0">
+            <xs:element ref="tns:a2aSubTask"/>
+            <xs:element ref="tns:aggregate"/>
+            <xs:element ref="tns:bean"/>
+            <xs:element ref="tns:cache"/>
+            <xs:element ref="tns:doCatch"/>
+            <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
+            <xs:element ref="tns:circuitBreaker"/>
+            <xs:element ref="tns:claimCheck"/>
+            <xs:element ref="tns:convertBodyTo"/>
+            <xs:element ref="tns:convertHeaderTo"/>
+            <xs:element ref="tns:convertVariableTo"/>
+            <xs:element ref="tns:delay"/>
+            <xs:element ref="tns:dynamicRouter"/>
+            <xs:element ref="tns:enrich"/>
+            <xs:element ref="tns:filter"/>
+            <xs:element ref="tns:doFinally"/>
+            <xs:element ref="tns:idempotentConsumer"/>
+            <xs:element ref="tns:intercept"/>
+            <xs:element ref="tns:interceptFrom"/>
+            <xs:element ref="tns:interceptSendToEndpoint"/>
+            <xs:element ref="tns:kamelet"/>
+            <xs:element ref="tns:loadBalance"/>
+            <xs:element ref="tns:log"/>
+            <xs:element ref="tns:loop"/>
+            <xs:element ref="tns:marshal"/>
+            <xs:element ref="tns:multicast"/>
+            <xs:element ref="tns:onCompletion"/>
+            <xs:element ref="tns:onException"/>
+            <xs:element ref="tns:pausable"/>
+            <xs:element ref="tns:pipeline"/>
+            <xs:element ref="tns:policy"/>
+            <xs:element ref="tns:poll"/>
+            <xs:element ref="tns:pollEnrich"/>
+            <xs:element ref="tns:process"/>
+            <xs:element ref="tns:recipientList"/>
+            <xs:element ref="tns:removeHeader"/>
+            <xs:element ref="tns:removeHeaders"/>
+            <xs:element ref="tns:removeProperties"/>
+            <xs:element ref="tns:removeProperty"/>
+            <xs:element ref="tns:removeVariable"/>
+            <xs:element ref="tns:resequence"/>
+            <xs:element ref="tns:resumable"/>
+            <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
+            <xs:element ref="tns:route"/>
+            <xs:element ref="tns:routingSlip"/>
+            <xs:element ref="tns:saga"/>
+            <xs:element ref="tns:sample"/>
+            <xs:element ref="tns:script"/>
+            <xs:element ref="tns:setBody"/>
+            <xs:element ref="tns:setExchangePattern"/>
+            <xs:element ref="tns:setHeader"/>
+            <xs:element ref="tns:setHeaders"/>
+            <xs:element ref="tns:setProperty"/>
+            <xs:element ref="tns:setVariable"/>
+            <xs:element ref="tns:setVariables"/>
+            <xs:element ref="tns:sort"/>
+            <xs:element ref="tns:split"/>
+            <xs:element ref="tns:step"/>
+            <xs:element ref="tns:stop"/>
+            <xs:element ref="tns:switch"/>
+            <xs:element ref="tns:threads"/>
+            <xs:element ref="tns:throttle"/>
+            <xs:element ref="tns:throwException"/>
+            <xs:element ref="tns:to"/>
+            <xs:element ref="tns:toD"/>
+            <xs:element ref="tns:tokenizer"/>
+            <xs:element ref="tns:transformDataType"/>
+            <xs:element ref="tns:transform"/>
+            <xs:element ref="tns:doTry"/>
+            <xs:element ref="tns:unmarshal"/>
+            <xs:element ref="tns:validate"/>
+            <xs:element ref="tns:wireTap"/>
+          </xs:choice>
+        </xs:sequence>
+        <xs:attribute name="ref" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Reference to lookup a transacted policy in the registry.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11932,6 +12315,7 @@ Reference to the routes in the xml-dsl.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -11969,6 +12353,7 @@ Reference to the routes in the xml-dsl.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -11992,7 +12377,6 @@ Reference to the routes in the xml-dsl.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -12089,7 +12473,8 @@ comma.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Configures a route policy for this route.
+Reference to the route policy to use for this route, by its id in the registry. Multiple references can be separated by
+comma.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12119,7 +12504,8 @@ shutting down.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-To configure the ordering of the routes being started.
+To configure the ordering of the routes being started. Routes are started from the lowest number to the highest, and
+stopped in reverse order.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12329,6 +12715,7 @@ Option values will be transformed into input headers of the compensation/complet
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -12366,6 +12753,7 @@ Option values will be transformed into input headers of the compensation/complet
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -12389,7 +12777,6 @@ Option values will be transformed into input headers of the compensation/complet
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -12423,9 +12810,9 @@ one. NEVER fails if a saga is already active. Default value: REQUIRED
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Determine how the saga should be considered complete. When set to AUTO, the saga is completed when the exchange is
-processed successfully, or compensated when it completes exceptionally. When set to MANUAL, the user must complete or
-compensate the saga using the saga:complete or saga:compensate endpoints. Default value: AUTO
+Determine how the saga should be considered complete. When set to AUTO, a saga started by this block is completed when
+the block ends successfully, or compensated when a step of the block fails. When set to MANUAL, the user must complete
+or compensate the saga using the saga:complete or saga:compensate endpoints. Default value: AUTO
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12821,6 +13208,7 @@ Sets a reference to lookup for the comparator to use for sorting.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -12858,6 +13246,7 @@ Sets a reference to lookup for the comparator to use for sorting.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -12881,7 +13270,6 @@ Sets a reference to lookup for the comparator to use for sorting.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -12935,7 +13323,7 @@ AggregationStrategy. Default value: false
 <![CDATA[
 Deprecated: If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this
 would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
-meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive
+meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve
 higher performance when the AggregationStrategy is implemented as thread-safe. Default value: false
 ]]>
             </xs:documentation>
@@ -12966,7 +13354,9 @@ is enabled. Default value: false
             <xs:documentation xml:lang="en">
 <![CDATA[
 When enabled then the splitter splits the original message on-demand, and each split message is processed one by one.
-This reduces memory usage as the splitter does not split all messages first. Default value: false
+This reduces memory usage as the splitter does not split all messages first. In streaming mode the total size (exchange
+property CamelSplitSize) is only known on the last split message, and replies are aggregated in the order they come
+back. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12976,8 +13366,8 @@ This reduces memory usage as the splitter does not split all messages first. Def
             <xs:documentation xml:lang="en">
 <![CDATA[
 If enabled then stops further split processing if an exception or failure occurred during processing of a split message,
-and the caused exception will be thrown. The default behavior is to not stop but continue processing till the end.
-Default value: false
+and the caused exception will be thrown. It also stops when the exception was handled by the error handler, such as by
+onException. The default behavior is to not stop but continue processing till the end. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12987,7 +13377,8 @@ Default value: false
             <xs:documentation xml:lang="en">
 <![CDATA[
 Total timeout in millis when using parallel processing. If the splitter has not been able to process all replies within
-the given timeframe, then the timeout triggers and the splitter breaks out and continues. Default value: 0
+the given timeframe, then the timeout triggers and the splitter breaks out and continues. Tasks that are still running
+when the timeout is reached may continue to run. Default value: 0
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13036,9 +13427,9 @@ of one at a time.
 <![CDATA[
 Sets the error threshold as a fraction (0.0-1.0) of failed items before aborting the split operation. For example, 0.1
 means abort if more than 10% of items fail. When the threshold is exceeded, a org.apache.camel.CamelExchangeException is
-thrown. This option is mutually exclusive with stopOnException . When set, individual item failures are tracked but
-processing continues until the threshold is exceeded. Note: When combined with parallelProcessing , the failure ratio
-may vary between runs because parallel items complete in non-deterministic order. For deterministic abort behavior with
+thrown. This option is mutually exclusive with stopOnException. When set, individual item failures are tracked but
+processing continues until the threshold is exceeded. Note: When combined with parallelProcessing, the failure ratio may
+vary between runs because parallel items complete in non-deterministic order. For deterministic abort behavior with
 parallel processing, prefer maxFailedRecords (absolute count) over errorThreshold (ratio).
 ]]>
             </xs:documentation>
@@ -13049,8 +13440,8 @@ parallel processing, prefer maxFailedRecords (absolute count) over errorThreshol
             <xs:documentation xml:lang="en">
 <![CDATA[
 Sets the maximum number of failed records before aborting the split operation. When the count is exceeded, a
-org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException . Can be
-combined with errorThreshold processing aborts when either threshold is exceeded.
+org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. Can be
+combined with errorThreshold: processing aborts when either threshold is exceeded.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13059,8 +13450,7 @@ combined with errorThreshold processing aborts when either threshold is exceeded
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets a ResumeStrategy for resume-from-last-position support. The watermark key must also be configured via
-watermarkKey(String) .
+Sets a ResumeStrategy for resume-from-last-position support. The watermark key must also be configured via watermarkKey.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13098,6 +13488,7 @@ enables value-based watermarking instead of index-based. The expression is evalu
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -13135,6 +13526,7 @@ enables value-based watermarking instead of index-based. The expression is evalu
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -13158,7 +13550,6 @@ enables value-based watermarking instead of index-based. The expression is evalu
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -13505,7 +13896,7 @@ Sets the handler for tasks which cannot be executed by the thread pool.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when its full).
+Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when it is full).
 This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no configured rejection
 handler. Default value: true
 ]]>
@@ -13660,7 +14051,7 @@ Reference to an existing exception instance to lookup from the registry and thro
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to
-easily control what data to use for sending and receiving.
+easily control what data to use for sending and receiving. The headers of the current message are still used.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13670,7 +14061,8 @@ easily control what data to use for sending and receiving.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13705,7 +14097,7 @@ The uri of the endpoint to send to. The uri can be dynamic computed using the si
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to
-easily control what data to use for sending and receiving.
+easily control what data to use for sending and receiving. The headers of the current message are still used.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13715,7 +14107,8 @@ easily control what data to use for sending and receiving.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -13880,98 +14273,6 @@ The underlying model name used by the tokenizer. Providing this switches to comp
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
-  <xs:complexType name="transactedDefinition">
-    <xs:complexContent>
-      <xs:extension base="tns:output">
-        <xs:sequence>
-          <xs:choice maxOccurs="unbounded" minOccurs="0">
-            <xs:element ref="tns:a2aSubTask"/>
-            <xs:element ref="tns:aggregate"/>
-            <xs:element ref="tns:bean"/>
-            <xs:element ref="tns:cache"/>
-            <xs:element ref="tns:doCatch"/>
-            <xs:element ref="tns:choice"/>
-            <xs:element ref="tns:circuitBreaker"/>
-            <xs:element ref="tns:claimCheck"/>
-            <xs:element ref="tns:convertBodyTo"/>
-            <xs:element ref="tns:convertHeaderTo"/>
-            <xs:element ref="tns:convertVariableTo"/>
-            <xs:element ref="tns:delay"/>
-            <xs:element ref="tns:dynamicRouter"/>
-            <xs:element ref="tns:enrich"/>
-            <xs:element ref="tns:filter"/>
-            <xs:element ref="tns:doFinally"/>
-            <xs:element ref="tns:idempotentConsumer"/>
-            <xs:element ref="tns:intercept"/>
-            <xs:element ref="tns:interceptFrom"/>
-            <xs:element ref="tns:interceptSendToEndpoint"/>
-            <xs:element ref="tns:kamelet"/>
-            <xs:element ref="tns:loadBalance"/>
-            <xs:element ref="tns:log"/>
-            <xs:element ref="tns:loop"/>
-            <xs:element ref="tns:marshal"/>
-            <xs:element ref="tns:multicast"/>
-            <xs:element ref="tns:onCompletion"/>
-            <xs:element ref="tns:onException"/>
-            <xs:element ref="tns:pausable"/>
-            <xs:element ref="tns:pipeline"/>
-            <xs:element ref="tns:policy"/>
-            <xs:element ref="tns:poll"/>
-            <xs:element ref="tns:pollEnrich"/>
-            <xs:element ref="tns:process"/>
-            <xs:element ref="tns:recipientList"/>
-            <xs:element ref="tns:removeHeader"/>
-            <xs:element ref="tns:removeHeaders"/>
-            <xs:element ref="tns:removeProperties"/>
-            <xs:element ref="tns:removeProperty"/>
-            <xs:element ref="tns:removeVariable"/>
-            <xs:element ref="tns:resequence"/>
-            <xs:element ref="tns:resumable"/>
-            <xs:element ref="tns:rollback"/>
-            <xs:element ref="tns:route"/>
-            <xs:element ref="tns:routingSlip"/>
-            <xs:element ref="tns:saga"/>
-            <xs:element ref="tns:sample"/>
-            <xs:element ref="tns:script"/>
-            <xs:element ref="tns:setBody"/>
-            <xs:element ref="tns:setExchangePattern"/>
-            <xs:element ref="tns:setHeader"/>
-            <xs:element ref="tns:setHeaders"/>
-            <xs:element ref="tns:setProperty"/>
-            <xs:element ref="tns:setVariable"/>
-            <xs:element ref="tns:setVariables"/>
-            <xs:element ref="tns:sort"/>
-            <xs:element ref="tns:split"/>
-            <xs:element ref="tns:step"/>
-            <xs:element ref="tns:stop"/>
-            <xs:element ref="tns:switch"/>
-            <xs:element ref="tns:threads"/>
-            <xs:element ref="tns:throttle"/>
-            <xs:element ref="tns:throwException"/>
-            <xs:element ref="tns:to"/>
-            <xs:element ref="tns:toD"/>
-            <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
-            <xs:element ref="tns:transformDataType"/>
-            <xs:element ref="tns:transform"/>
-            <xs:element ref="tns:doTry"/>
-            <xs:element ref="tns:unmarshal"/>
-            <xs:element ref="tns:validate"/>
-            <xs:element ref="tns:wireTap"/>
-          </xs:choice>
-        </xs:sequence>
-        <xs:attribute name="ref" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Reference to lookup a transacted policy in the registry.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
   <xs:complexType name="transformDataTypeDefinition">
     <xs:complexContent>
       <xs:extension base="tns:noOutputDefinition">
@@ -14044,6 +14345,7 @@ into.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -14081,6 +14383,7 @@ into.
             <xs:element ref="tns:resequence"/>
             <xs:element ref="tns:resumable"/>
             <xs:element ref="tns:rollback"/>
+            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:route"/>
             <xs:element ref="tns:routingSlip"/>
             <xs:element ref="tns:saga"/>
@@ -14104,7 +14407,6 @@ into.
             <xs:element ref="tns:to"/>
             <xs:element ref="tns:toD"/>
             <xs:element ref="tns:tokenizer"/>
-            <xs:element ref="tns:transacted"/>
             <xs:element ref="tns:transformDataType"/>
             <xs:element ref="tns:transform"/>
             <xs:element ref="tns:doTry"/>
@@ -14179,7 +14481,7 @@ into.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to
-easily control what data to use for sending and receiving.
+easily control what data to use for sending and receiving. The headers of the current message are still used.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14189,7 +14491,8 @@ easily control what data to use for sending and receiving.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for
-user data and to easily control what data to use for sending and receiving.
+user data and to easily control what data to use for sending and receiving. The received body is stored only in this
+variable, and not on the current message.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14241,7 +14544,8 @@ Indicates whether null is allowed as value of a body to unmarshall. Default valu
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Reference to a custom PredicateExceptionFactory for creating the exception when validation fails.
+Reference to a custom PredicateExceptionFactory for creating the exception when validation fails. By default Camel
+throws PredicateValidationException.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14543,7 +14847,8 @@ reverse-proxy and networking going from HTTP to HTTPS etc. Default value: false
         <xs:documentation xml:lang="en">
 <![CDATA[
 Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid
-according to the api document.
+according to the api document. The document is loaded from the classpath by default; use file: or http: to load it from
+elsewhere.
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -14585,7 +14890,8 @@ id.
         <xs:documentation xml:lang="en">
 <![CDATA[
 Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as
-vendor extension (eg keys starting with x-) such as route ids, class names etc. Default value: false
+vendor extension (eg keys starting with x-) such as route ids, class names etc. Turn it off if the API tooling does not
+support vendor extensions. Default value: false
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -14636,7 +14942,8 @@ messages that do not bind to json / xml etc, as success messages otherwise will 
         <xs:documentation xml:lang="en">
 <![CDATA[
 Whether to enable validation of the client request to check whether Content-Type/Accept headers, required parameters,
-and message body are valid. Default value: false
+and message body are valid. A validation error returns HTTP status 415 (Content-Type), 406 (Accept) or 400 (missing
+required data or an invalid body). Default value: false
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -14646,7 +14953,7 @@ and message body are valid. Default value: false
         <xs:documentation xml:lang="en">
 <![CDATA[
 Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and
-headers match the Rest DSL response definition. Default value: false
+headers match the Rest DSL response definition. A validation error returns HTTP status 500. Default value: false
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -14675,7 +14982,8 @@ value: false
         <xs:documentation xml:lang="en">
 <![CDATA[
 Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline this as a
-single route, however this requires to use direct endpoints, which must be unique per service. Default value: true
+single route, however this requires to use direct endpoints, which must be unique per service. A rest service whose
+route does not start with a direct endpoint is not inlined. Default value: true
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -15425,7 +15733,8 @@ Sets the parameter data type such as string, integer, or boolean. Default value:
       <xs:annotation>
         <xs:documentation xml:lang="en">
 <![CDATA[
-The data format of the parameter such as binary, date, date-time, or password.
+The data format of the parameter such as binary, date, date-time, or password. The format is usually derived from the
+dataType alone.
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -15556,7 +15865,8 @@ Sets the header data type such as string, integer, or boolean. Default value: st
       <xs:annotation>
         <xs:documentation xml:lang="en">
 <![CDATA[
-The data format of the header such as binary, date, date-time, or password.
+The data format of the header such as binary, date, date-time, or password. The format is usually derived from the
+dataType alone.
 ]]>
         </xs:documentation>
       </xs:annotation>
@@ -15860,7 +16170,8 @@ type, then the existing bean is used, otherwise a new bean is created (requires 
             <xs:documentation xml:lang="en">
 <![CDATA[
 Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the
-lifetime of the endpoint. Default value: Singleton
+lifetime of the endpoint. A singleton bean must be thread-safe. Request scope creates or looks up the bean once per
+exchange, and prototype scope on every call (a lookup then depends on the bean registry). Default value: Singleton
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -16152,7 +16463,8 @@ Whether to log namespaces which can assist during troubleshooting. Default value
             <xs:documentation xml:lang="en">
 <![CDATA[
 Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as
-the result type, and the returned set has multiple elements. Default value: false
+the result type, and the returned set has multiple elements. Enable it when the NODESET is processed concurrently, such
+as in a parallel Splitter, or when using Saxon. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -16162,7 +16474,8 @@ the result type, and the returned set has multiple elements. Default value: fals
             <xs:documentation xml:lang="en">
 <![CDATA[
 Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default.
-Default value: true
+Turn it off when the application is compiled ahead of time, such as with camel-quarkus, so the XPath factory of the
+runtime is used. Default value: true
 ]]>
             </xs:documentation>
           </xs:annotation>

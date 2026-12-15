@@ -446,7 +446,7 @@ public class HashicorpVaultKeyLifecycleManager implements KeyLifecycleManager {
             return true;
         }
 
-        if (maxAge != null && metadata.getAgeInDays() > maxAge.toDays()) {
+        if (maxAge != null && metadata.getAge().compareTo(maxAge) > 0) {
             return true;
         }
 

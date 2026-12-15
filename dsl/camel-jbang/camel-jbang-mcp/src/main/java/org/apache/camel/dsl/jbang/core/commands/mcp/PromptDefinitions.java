@@ -82,7 +82,7 @@ public class PromptDefinitions {
                 If validation fails, fix the issues and re-validate.
 
                 ### Step 6: Security review
-                Call `camel_route_harden_context` with the generated route and format="yaml" \
+                Call `camel_security_scan` with the generated route, format="yaml" and `includeContext=true` \
                 to identify security concerns. Address any critical or high-severity findings.
 
                 ### Step 7: Present result
@@ -100,14 +100,14 @@ public class PromptDefinitions {
      */
     @Prompt(name = "camel_migrate_project",
             description = "Guided workflow to migrate a Camel project: "
-                          + "analyze the pom.xml, check compatibility, "
+                          + "analyze the pom.xml, check the Java version, "
                           + "get OpenRewrite recipes, search migration guides, "
                           + "and produce a migration summary.")
     public List<PromptMessage> migrateProject(
             @PromptArg(name = "pomContent",
                        description = "Optional: project's pom.xml content. If omitted, the LLM uses the pom.xml already in its conversation context.",
                        required = false) String pomContent,
-            @PromptArg(name = "targetVersion", description = "Target Camel version to migrate to (e.g., 4.18.0)",
+            @PromptArg(name = "targetVersion", description = "Target Camel version to migrate to (<major>.<minor>.<patch>)",
                        required = false) String targetVersion) {
 
         String versionNote = targetVersion != null && !targetVersion.isBlank()
@@ -127,16 +127,16 @@ public class PromptDefinitions {
 
                         ## Workflow
 
-                        1. **Analyze**: call `camel_migration_analyze` with the pom.xml to detect runtime, \
-                        Camel version, Java version, and component dependencies.
+                        1. **Analyze**: call `camel_dependency_check` with the pom.xml; `projectInfo` reports \
+                        the runtime, Camel version, Java version, and Camel components.
                         2. **Target version**: if not specified, call `camel_version_list` with the detected runtime \
                         (use `lts=true` for LTS releases).
-                        3. **Compatibility** (based on detected runtime):
-                           - **wildfly** or **karaf**: call `camel_migration_wildfly_karaf` with the pom, target runtime, and target version.
-                           - **main**, **spring-boot**, or **quarkus**: call `camel_migration_compatibility` \
-                        with `currentVersion`, `targetVersion`, `runtime`, and `javaVersion`.
-                        4. **Recipes**: call `camel_migration_recipes` with `runtime`, `currentVersion`, `targetVersion`, \
-                        `javaVersion`, and `dryRun=true` to get the OpenRewrite Maven commands. For **quarkus**, also pass \
+                        3. **WildFly and Karaf only**: call `camel_migration_wildfly_karaf` with `sourceRuntime`, \
+                        the target runtime, and the target version. Once the routes are in the new project, continue with step 4 \
+                        using the new project's runtime.
+                        4. **Recipes** (runtime **main**, **spring-boot**, or **quarkus**): call `camel_migration_recipes` with \
+                        `runtime`, `currentVersion`, `targetVersion`, `javaVersion`, and `dryRun=true` to check the \
+                        Java version and get the OpenRewrite Maven commands. For **quarkus**, also pass \
                         `quarkusPlatformVersion`: the Quarkus version `camel_version_list` with `runtime=quarkus` reports \
                         for the target version (otherwise the update goes to the latest Quarkus platform).
                         5. **Breaking changes**: for each detected component, call `camel_migration_guide_search` \
@@ -177,8 +177,9 @@ public class PromptDefinitions {
                 Follow these steps in order:
 
                 ### Step 1: Analyze security
-                Call `camel_route_harden_context` with the route above and format="%s".
-                This returns security-sensitive components, vulnerabilities, and risk levels.
+                Call `camel_security_scan` with the route above, format="%s" and `includeContext=true`.
+                This returns findings with severities, the security-sensitive components with their \
+                `securityConsiderations`, and the CVE advisories of the route's components.
 
                 ### Step 2: Understand route structure
                 Call `camel_route_context` with the route and format="%s".
@@ -188,19 +189,20 @@ public class PromptDefinitions {
                 Using the results from Steps 1 and 2, produce a structured security audit report:
 
                 **Critical Issues** (must fix before production):
-                - List all critical-severity concerns from the security analysis
+                - List all critical-severity findings from the security analysis
                 - For each: describe the issue, the affected component, and the specific fix
 
                 **Warnings** (should fix):
-                - List all high and medium-severity concerns
+                - List all high and medium-severity findings
                 - For each: describe the risk and the recommended mitigation
 
                 **Positive Findings** (already secured):
-                - List all positive security findings (TLS enabled, property placeholders used, etc.)
+                - List what the route already does well, judged from the route itself \
+                (TLS enabled, property placeholders used, etc.)
 
                 **Recommendations**:
                 - Provide actionable, prioritized recommendations based on the specific components used
-                - Reference the relevant security best practices for each component
+                - Reference the `camel://security/best-practices` resource and each component's `securityConsiderations`
                 - Include specific configuration examples where applicable
 
                 **Compliance Notes**:
@@ -333,8 +335,8 @@ public class PromptDefinitions {
                 Call `camel_runtime_endpoints` to review endpoint usage patterns.
 
                 ### Step 3: Route structure analysis
-                Call `camel_runtime_route_analysis` with routeId="%s" to get route structure and anti-pattern hints.
-                Call `camel_runtime_eip_stats` to understand EIP usage and processor performance distribution.
+                Call `camel_runtime_route_structure` with routeId="%s" to see the processors of the route(s) and how \
+                they nest; the processor statistics of `camel_runtime_top` (step 1) show which of them take the time.
 
                 ### Step 4: Infrastructure checks
                 Call `camel_runtime_metrics` for detailed Micrometer metrics (if available).

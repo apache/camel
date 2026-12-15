@@ -146,6 +146,20 @@ public final class AiGuardrailRegistry {
     }
 
     /**
+     * Returns the number of guardrail routes of the given type registered under the tag, stopped or suspended ones
+     * included.
+     */
+    public int count(String tag, AiGuardrailType type) {
+        lock.lock();
+        try {
+            Set<AiGuardrailSpec> set = guardrails.get(tag);
+            return set == null ? 0 : (int) set.stream().filter(spec -> spec.getType() == type).count();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
      * Returns the guardrails of the given type under the given tags, by {@code order} then name, each once. Stopped or
      * suspended guardrails are included: running them is fatal.
      *

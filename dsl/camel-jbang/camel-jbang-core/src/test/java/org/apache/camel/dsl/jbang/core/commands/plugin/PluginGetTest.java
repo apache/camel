@@ -37,6 +37,7 @@ class PluginGetTest extends CamelCommandBaseTestSupport {
     Path customConfigDir;
 
     @BeforeEach
+    @Override
     public void setup() throws Exception {
         super.setup();
 

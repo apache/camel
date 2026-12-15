@@ -55,6 +55,11 @@
 
     <dependencies>
         <!-- camel -->
+        <!-- completions, quick docs and refactorings of routes, for the editors (CAMEL-28276) -->
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-jbang-code-assist</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-jbang-run</artifactId>
@@ -482,6 +487,7 @@
                                     <includes>
                                         <include>rest-dsl.adoc</include>
                                         <include>rest-dsl-binding.adoc</include>
+                                        <include>rest-dsl-configuration.adoc</include>
                                         <include>rest-dsl-validation.adoc</include>
                                         <include>rest-dsl-openapi.adoc</include>
                                     </includes>

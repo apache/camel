@@ -70,6 +70,7 @@ class SmppProducerTest {
         session = mock(SMPPSession.class);
 
         producer = new SmppProducer(endpoint, configuration) {
+            @Override
             SMPPSession createSMPPSession() {
                 return session;
             }

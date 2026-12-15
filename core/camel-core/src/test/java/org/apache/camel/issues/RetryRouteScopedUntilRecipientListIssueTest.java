@@ -77,6 +77,7 @@ public class RetryRouteScopedUntilRecipientListIssueTest extends ContextTestSupp
                 return "fail";
             }
 
+            @Override
             public boolean isSingleton() {
                 return true;
             }
@@ -100,6 +101,7 @@ public class RetryRouteScopedUntilRecipientListIssueTest extends ContextTestSupp
                 return "not-fail";
             }
 
+            @Override
             public boolean isSingleton() {
                 return true;
             }

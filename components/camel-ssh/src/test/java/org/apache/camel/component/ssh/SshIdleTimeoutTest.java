@@ -38,8 +38,8 @@ public class SshIdleTimeoutTest extends SshComponentTestSupport {
     private SshServer delayedSshd;
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         startDelayedServer();
     }
 

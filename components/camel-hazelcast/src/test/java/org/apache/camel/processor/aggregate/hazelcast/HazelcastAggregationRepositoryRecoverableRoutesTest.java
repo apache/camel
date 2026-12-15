@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Test;
 
 public class HazelcastAggregationRepositoryRecoverableRoutesTest extends HazelcastAggregationRepositoryCamelTestSupport {
 
-    private static final String REPO_NAME = "routeTestRepo";
     private static final String MOCK_GOTCHA = "mock:gotcha";
     private static final String MOCK_FAILURE = "mock:failure";
     private static final String DIRECT_ONE = "direct:one";
@@ -45,10 +44,11 @@ public class HazelcastAggregationRepositoryRecoverableRoutesTest extends Hazelca
 
     @Test
     public void checkAggregationFromTwoRoutesWithRecovery() throws Exception {
-        final HazelcastAggregationRepository repoOne = new HazelcastAggregationRepository(REPO_NAME, false, getFirstInstance());
+        final String repoName = nameGenerator.getName();
+        final HazelcastAggregationRepository repoOne = new HazelcastAggregationRepository(repoName, false, getFirstInstance());
 
         final HazelcastAggregationRepository repoTwo
-                = new HazelcastAggregationRepository(REPO_NAME, false, getSecondInstance());
+                = new HazelcastAggregationRepository(repoName, false, getSecondInstance());
 
         final int completionSize = 4;
         final String correlator = "CORRELATOR";

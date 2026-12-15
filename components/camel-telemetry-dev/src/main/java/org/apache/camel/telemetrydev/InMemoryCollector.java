@@ -21,9 +21,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 
-/*
+/**
  * Basic inmemory implementation for an home made spans collector.
+ *
+ * @deprecated use camel-opentelemetry2 instead: <tt>camel run --observe</tt> keeps the spans in memory, and
+ *             <tt>camel cmd span</tt> shows them.
  */
+@Deprecated(since = "4.25")
 public class InMemoryCollector {
 
     private final ReentrantLock lock = new ReentrantLock();

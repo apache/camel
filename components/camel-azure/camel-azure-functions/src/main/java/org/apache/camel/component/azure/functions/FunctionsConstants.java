@@ -128,7 +128,7 @@ public final class FunctionsConstants {
     public static final String RUNTIME = HEADER_PREFIX + "Runtime";
 
     @Metadata(label = "producer",
-              description = "The runtime version of the function app that createFunctionApp creates. Not used yet.",
+              description = "The runtime version of the function app that createFunctionApp creates. Overrides the runtimeVersion option.",
               javaType = "String")
     public static final String RUNTIME_VERSION = HEADER_PREFIX + "RuntimeVersion";
 

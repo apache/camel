@@ -69,7 +69,7 @@ public class OptimisticLockRetryPolicyDefinition {
     }
 
     /**
-     * Sets the maximum number of retries
+     * Sets the maximum number of retries before giving up on acquiring the optimistic lock.
      */
     public OptimisticLockRetryPolicyDefinition maximumRetries(int maximumRetries) {
         return maximumRetries(String.valueOf(maximumRetries));
@@ -89,14 +89,14 @@ public class OptimisticLockRetryPolicyDefinition {
     }
 
     /**
-     * Sets the delay in millis between retries
+     * Sets the delay in milliseconds between retry attempts when the optimistic lock fails.
      */
     public OptimisticLockRetryPolicyDefinition retryDelay(long retryDelay) {
         return retryDelay(Long.toString(retryDelay));
     }
 
     /**
-     * Sets the delay in millis between retries
+     * Sets the delay in milliseconds between retry attempts when the optimistic lock fails.
      */
     public OptimisticLockRetryPolicyDefinition retryDelay(String retryDelay) {
         setRetryDelay(retryDelay);
@@ -112,14 +112,16 @@ public class OptimisticLockRetryPolicyDefinition {
     }
 
     /**
-     * Sets the upper value of retry in millis between retries, when using exponential or random backoff
+     * Sets the upper bound on retry delay in milliseconds to prevent delays from growing unbounded when using
+     * exponential or random backoff.
      */
     public OptimisticLockRetryPolicyDefinition maximumRetryDelay(long maximumRetryDelay) {
         return maximumRetryDelay(Long.toString(maximumRetryDelay));
     }
 
     /**
-     * Sets the upper value of retry in millis between retries, when using exponential or random backoff
+     * Sets the upper bound on retry delay in milliseconds to prevent delays from growing unbounded when using
+     * exponential or random backoff.
      */
     public OptimisticLockRetryPolicyDefinition maximumRetryDelay(String maximumRetryDelay) {
         setMaximumRetryDelay(maximumRetryDelay);
@@ -135,7 +137,8 @@ public class OptimisticLockRetryPolicyDefinition {
     }
 
     /**
-     * Enable exponential backoff
+     * Whether to enable exponential backoff, so each subsequent retry delay is doubled until the maximum retry delay is
+     * reached.
      */
     public OptimisticLockRetryPolicyDefinition exponentialBackOff() {
         return exponentialBackOff(true);
@@ -163,7 +166,8 @@ public class OptimisticLockRetryPolicyDefinition {
     }
 
     /**
-     * Enables random backoff
+     * Whether to enable random backoff, which uses a random delay between 0 and the computed retry delay to avoid
+     * thundering herd problems.
      */
     public OptimisticLockRetryPolicyDefinition randomBackOff(boolean randomBackOff) {
         return randomBackOff(String.valueOf(randomBackOff));

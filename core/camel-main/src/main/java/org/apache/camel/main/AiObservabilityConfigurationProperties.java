@@ -28,13 +28,29 @@ public class AiObservabilityConfigurationProperties implements BootstrapCloseabl
 
     private MainConfigurationProperties parent;
 
-    @Metadata(defaultValue = "true")
+    @Metadata(defaultValue = "true",
+              description = "Enables GenAI observability for Camel AI producers (OpenTelemetry spans and Micrometer metrics"
+                            + " when backends are present).")
     private boolean enabled = true;
-    @Metadata(defaultValue = "basic", enums = "basic,detailed,full")
+
+    @Metadata(defaultValue = "basic", enums = "basic,detailed,full",
+              description = "How much GenAI telemetry is recorded. basic records one span per LLM call with model, token"
+                            + " usage and finish reason. detailed adds the structure of agent runs (an agent span with one"
+                            + " span per LLM call and per tool call), request parameters, cached tokens and the conversation"
+                            + " id. full adds prompts, completions and tool arguments and results, which may hold personal or"
+                            + " confidential data. Content and ids never become metric tags.")
     private String level = "basic";
-    @Metadata(defaultValue = "8192")
+
+    @Metadata(defaultValue = "8192",
+              description = "The maximum length of every text (message, tool argument or result) recorded at level full."
+                            + " Longer texts are cut. A value that is not positive means the default.")
     private int contentMaxLength = 8192;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true",
+              description = "When the AI framework behind a component already traces its model calls and tool calls (Spring"
+                            + " AI with an ObservationRegistry, quarkus-langchain4j, a LangChain4j model with an observation"
+                            + " listener), Camel does not record its own span and metrics for them, so that they are counted"
+                            + " once.")
     private boolean deferToFramework = true;
 
     public AiObservabilityConfigurationProperties(MainConfigurationProperties parent) {

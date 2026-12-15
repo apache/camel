@@ -40,8 +40,9 @@ import org.apache.camel.support.DefaultEndpoint;
              }, headersClass = LangChain4jEmbeddingsHeaders.class)
 @BodyTypes(producerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE, Carrier.LIST },
                                   description = "The text to embed: a String, bytes, a stream, a file or another value"
-                                                + " Camel converts to its text, such as a char[], or a LangChain4j"
-                                                + " TextSegment; or a non-empty List of them to embed in one batch. A body or"
+                                                + " Camel converts to its text, such as a char[], a LangChain4j"
+                                                + " TextSegment, or a Docling Chunk of camel-docling, embedded with its"
+                                                + " metadata; or a non-empty List of them to embed in one batch. A body or"
                                                 + " List element Camel reads only as its toString(), such as a Map or a POJO,"
                                                 + " fails, as does no body: marshal it first"),
            producerOut = @BodyType(value = Carrier.UNCHANGED,

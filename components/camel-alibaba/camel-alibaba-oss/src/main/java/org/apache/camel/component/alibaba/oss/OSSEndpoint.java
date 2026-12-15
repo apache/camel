@@ -22,6 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.aliyun.sdk.service.oss2.OSSClient;
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
+import org.apache.camel.PollingConsumer;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.component.alibaba.common.models.ServiceKeys;
@@ -34,6 +35,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.ScheduledPollEndpoint;
+import org.apache.camel.util.ObjectHelper;
 
 /**
  * Store and retrieve objects in Alibaba Cloud Object Storage Service (OSS).
@@ -53,10 +55,13 @@ import org.apache.camel.support.ScheduledPollEndpoint;
                                                             carriers = {
                                                                     Carrier.TEXT, Carrier.BYTES, Carrier.STREAM,
                                                                     Carrier.FILE }),
-                                  description = "The content to upload for putObject: text, bytes, a stream or a file (a"
-                                                + " file without objectName is stored under its file name). A Map, a List"
-                                                + " or a POJO fails: marshal it first. The other operations do not read"
-                                                + " the body, they take their input from options and headers"),
+                                  description = "The content to upload for putObject: text, bytes, a stream or a file."
+                                                + " Without objectName, putObject stores a java.io.File or a"
+                                                + " GenericFile of the file component under its file name. For that"
+                                                + " GenericFile, the CamelFileName header can add its folders in front"
+                                                + " of that name. A Map, a List or a POJO fails: marshal it first. The"
+                                                + " other operations do not read the body, they take their input from"
+                                                + " options and headers"),
            producerOut = @BodyType(value = Carrier.MAP,
                                    byOption = {
                                            @BodyType.When(option = "operation", value = "getObject", carriers = Carrier.BYTES,
@@ -83,13 +88,14 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
               enums = "listBuckets,listObjects,putObject,getObject,deleteObject,copyObject,headObject")
     private String operation;
 
-    @UriParam(description = "The region ID of Object Storage Service, for example cn-hangzhou. The SDK uses it to sign"
-                            + " requests, and to build the endpoint when the endpoint option is not set.",
+    @UriParam(description = "The region ID of the bucket, for example cn-hangzhou. The SDK uses it to sign requests, and"
+                            + " to build the endpoint when the endpoint option is not set. The Camel endpoint needs it to"
+                            + " create its client, also when the endpoint option is set.",
               displayName = "Service region")
     private String region;
 
     @UriParam(description = "The endpoint of Object Storage Service, for example oss-cn-hangzhou.aliyuncs.com. If not set, the"
-                            + " SDK builds it from the region option.",
+                            + " SDK builds it from the region option. The region option is needed as well.",
               displayName = "Endpoint url")
     private String endpoint;
 
@@ -185,6 +191,16 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         configureConsumer(consumer);
         consumer.setMaxMessagesPerPoll(maxMessagesPerPoll);
         return consumer;
+    }
+
+    @Override
+    public PollingConsumer createPollingConsumer() throws Exception {
+        // a polling consumer, as pollEnrich uses one, starts the consumer when it polls. Camel logs a failure of
+        // that start at DEBUG only, so the region is checked here
+        if (ossClient == null && ObjectHelper.isEmpty(region)) {
+            throw new IllegalArgumentException(OSSUtils.REGION_MANDATORY);
+        }
+        return super.createPollingConsumer();
     }
 
     /**

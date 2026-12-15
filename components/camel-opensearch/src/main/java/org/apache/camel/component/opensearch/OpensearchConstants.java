@@ -31,7 +31,9 @@ public interface OpensearchConstants {
     @Metadata(description = "The name of the index that the operation acts on. It replaces the indexName option.",
               javaType = "String")
     String PARAM_INDEX_NAME = "CamelOpensearchIndexName";
-    @Metadata(description = "The fully qualified name of the class of the document to unmarshal.", javaType = "Class",
+    @Metadata(description = "The fully qualified name of the class of the document to unmarshal. It is used only when the"
+                            + " allowDocumentClassFromHeader option is enabled, otherwise it is ignored.",
+              javaType = "Class",
               defaultValue = "ObjectNode")
     String PARAM_DOCUMENT_CLASS = "CamelOpensearchDocumentClass";
     @Metadata(description = "The number of active shard copies that Index and Update wait for before they write. It replaces"

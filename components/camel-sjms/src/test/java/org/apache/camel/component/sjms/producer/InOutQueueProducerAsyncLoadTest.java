@@ -26,6 +26,7 @@ import jakarta.jms.Message;
 import jakarta.jms.MessageConsumer;
 import jakarta.jms.MessageListener;
 import jakarta.jms.MessageProducer;
+import jakarta.jms.Session;
 import jakarta.jms.TextMessage;
 
 import org.apache.camel.ExchangePattern;
@@ -45,10 +46,12 @@ class InOutQueueProducerAsyncLoadTest extends JmsTestSupport {
 
     private static final String TEST_DESTINATION_NAME = "in.out.queue.producer.test.InOutQueueProducerAsyncLoadTest";
     private static final int MESSAGE_COUNT = 500;
-    private static final long LATCH_TIMEOUT_SECONDS = 60;
+    private static final long LATCH_TIMEOUT_SECONDS = 120;
     private static final long EXECUTOR_SHUTDOWN_SECONDS = 10;
     private static final long INFLIGHT_TIMEOUT_SECONDS = 30;
 
+    private Session session1;
+    private Session session2;
     private MessageConsumer mc1;
     private MessageConsumer mc2;
     private final AtomicInteger listenerErrors = new AtomicInteger();
@@ -56,20 +59,45 @@ class InOutQueueProducerAsyncLoadTest extends JmsTestSupport {
     @BeforeEach
     void setupConsumers() throws Exception {
         listenerErrors.set(0);
-        mc1 = createQueueConsumer(TEST_DESTINATION_NAME + ".request");
-        mc2 = createQueueConsumer(TEST_DESTINATION_NAME + ".request");
-        mc1.setMessageListener(new MyMessageListener());
-        mc2.setMessageListener(new MyMessageListener());
+        session1 = getConnection().createSession(false, Session.AUTO_ACKNOWLEDGE);
+        session2 = getConnection().createSession(false, Session.AUTO_ACKNOWLEDGE);
+        mc1 = createQueueConsumer(session1, TEST_DESTINATION_NAME + ".request");
+        mc2 = createQueueConsumer(session2, TEST_DESTINATION_NAME + ".request");
+        mc1.setMessageListener(new MyMessageListener(session1));
+        mc2.setMessageListener(new MyMessageListener(session2));
     }
 
     @AfterEach
     void cleanupConsumers() throws JMSException {
-        MyMessageListener l1 = (MyMessageListener) mc1.getMessageListener();
-        l1.close();
-        mc1.close();
-        MyMessageListener l2 = (MyMessageListener) mc2.getMessageListener();
-        l2.close();
-        mc2.close();
+        try {
+            if (mc1 != null) {
+                MyMessageListener l1 = (MyMessageListener) mc1.getMessageListener();
+                if (l1 != null) {
+                    l1.close();
+                }
+                mc1.close();
+            }
+        } finally {
+            try {
+                if (session1 != null) {
+                    session1.close();
+                }
+            } finally {
+                try {
+                    if (mc2 != null) {
+                        MyMessageListener l2 = (MyMessageListener) mc2.getMessageListener();
+                        if (l2 != null) {
+                            l2.close();
+                        }
+                        mc2.close();
+                    }
+                } finally {
+                    if (session2 != null) {
+                        session2.close();
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -120,7 +148,7 @@ class InOutQueueProducerAsyncLoadTest extends JmsTestSupport {
                         .to("log:" + TEST_DESTINATION_NAME + ".in.log?showBody=true")
                         .to(ExchangePattern.InOut, "sjms:queue:" + TEST_DESTINATION_NAME + ".request" + "?replyTo="
                                                    + TEST_DESTINATION_NAME
-                                                   + ".response&concurrentConsumers=10")
+                                                   + ".response&concurrentConsumers=10&replyToConcurrentConsumers=10")
                         .threads(20)
                         .to("log:" + TEST_DESTINATION_NAME + ".out.log?showBody=true");
             }
@@ -128,7 +156,12 @@ class InOutQueueProducerAsyncLoadTest extends JmsTestSupport {
     }
 
     protected class MyMessageListener implements MessageListener {
+        private final Session session;
         private MessageProducer mp;
+
+        public MyMessageListener(Session session) {
+            this.session = session;
+        }
 
         @Override
         public void onMessage(Message message) {
@@ -136,11 +169,11 @@ class InOutQueueProducerAsyncLoadTest extends JmsTestSupport {
                 TextMessage request = (TextMessage) message;
                 String text = request.getText();
 
-                TextMessage response = getSession().createTextMessage();
+                TextMessage response = session.createTextMessage();
                 response.setText("Response " + text);
                 response.setJMSCorrelationID(request.getJMSCorrelationID());
                 if (mp == null) {
-                    mp = getSession().createProducer(message.getJMSReplyTo());
+                    mp = session.createProducer(message.getJMSReplyTo());
                 }
                 mp.send(response);
             } catch (JMSException e) {

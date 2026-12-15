@@ -71,7 +71,8 @@ public class OnCompletionDefinition extends OutputDefinition<OnCompletionDefinit
     private String executorService;
     @XmlAttribute(name = "useOriginalMessage")
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
-              description = "Will use the original input message when an Exchange for this on completion. By default this feature is off.")
+              description = "Will use the original input message when an Exchange for this on completion. By default this feature is off."
+                            + " The original message is the input of the current unit of work, which typically spans one route, or several routes connected by internal endpoints such as direct or seda.")
     private String useOriginalMessage;
     @Metadata(description = "To use an expression to only trigger routing this completion steps in specific situations")
     @XmlElement
@@ -187,7 +188,7 @@ public class OnCompletionDefinition extends OutputDefinition<OnCompletionDefinit
     }
 
     /**
-     * Will only synchronize when the {@link org.apache.camel.Exchange} completed successfully (no errors).
+     * Will only synchronize when the Exchange completed successfully (no errors)
      *
      * @return the builder
      */
@@ -206,7 +207,7 @@ public class OnCompletionDefinition extends OutputDefinition<OnCompletionDefinit
     }
 
     /**
-     * Will only synchronize when the {@link org.apache.camel.Exchange} ended with failure (exception or FAULT message).
+     * Will only synchronize when the Exchange ended with failure (exception or FAULT message)
      *
      * @return the builder
      */
@@ -269,26 +270,9 @@ public class OnCompletionDefinition extends OutputDefinition<OnCompletionDefinit
     }
 
     /**
-     * Will use the original input message when an {@link org.apache.camel.Exchange} for this on completion.
-     * <p>
-     * The original input message is defensively copied, and the copied message body is converted to
-     * {@link org.apache.camel.StreamCache} if possible (stream caching is enabled, can be disabled globally or on the
-     * original route), to ensure the body can be read when the original message is being used later. If the body is
-     * converted to {@link org.apache.camel.StreamCache} then the message body on the current
-     * {@link org.apache.camel.Exchange} is replaced with the {@link org.apache.camel.StreamCache} body. If the body is
-     * not converted to {@link org.apache.camel.StreamCache} then the body will not be able to re-read when accessed
-     * later.
-     * <p>
-     * <b>Important:</b> The original input means the input message that is bounded by the current
-     * {@link org.apache.camel.spi.UnitOfWork}. A unit of work typically spans one route, or multiple routes if they are
-     * connected using internal endpoints such as direct or seda. When messages are passed via external endpoints such
-     * as JMS or HTTP then the consumer will create a new unit of work, with the message it received as input as the
-     * original input. Also some EIP patterns such as splitter, multicast, will create a new unit of work boundary for
-     * the messages in their sub-route (eg the split message); however these EIPs have an option named
-     * <code>shareUnitOfWork</code> which allows to combine with the parent unit of work in regard to error handling and
-     * therefore use the parent original message.
-     * <p>
-     * By default this feature is off.
+     * Will use the original input message when an Exchange for this on completion. By default this feature is off. The
+     * original message is the input of the current unit of work, which typically spans one route, or several routes
+     * connected by internal endpoints such as direct or seda.
      *
      * @return the builder
      */
@@ -309,7 +293,7 @@ public class OnCompletionDefinition extends OutputDefinition<OnCompletionDefinit
 
     /**
      * Refers to a custom Thread Pool to be used for parallel processing. Notice if you set this option, then parallel
-     * processing is automatic implied, and you do not have to enable that option as well.
+     * processing is automatically implied, and you do not have to enable that option as well.
      */
     @Override
     public OnCompletionDefinition executorService(String executorService) {

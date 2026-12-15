@@ -23,8 +23,10 @@ import java.util.Locale;
 import java.util.Set;
 
 import org.apache.camel.catalog.CamelCatalog;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Endpoint;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Route;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Endpoint;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Route;
+import org.apache.camel.dsl.jbang.assist.RestContracts;
 
 /**
  * The components a route source uses: the components of its endpoints, read as routes of its DSL by the reader of

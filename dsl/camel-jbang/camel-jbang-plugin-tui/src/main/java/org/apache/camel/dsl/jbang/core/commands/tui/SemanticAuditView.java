@@ -58,6 +58,7 @@ import dev.tamboui.widgets.table.Cell;
 import dev.tamboui.widgets.table.Row;
 import dev.tamboui.widgets.table.Table;
 import dev.tamboui.widgets.table.TableState;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.apache.camel.dsl.jbang.core.common.SemanticAuditFilters;
 import org.apache.camel.dsl.jbang.core.common.SemanticMediaInput;
 import org.apache.camel.dsl.jbang.core.common.SemanticResultFormatter;
@@ -700,21 +701,21 @@ final class SemanticAuditView {
         if (filters.containsKey(field)) {
             values.add(filters.get(field));
         }
-        List<AutocompletePopup.CompletionItem> items = new ArrayList<>();
-        items.add(new AutocompletePopup.CompletionItem(
+        List<CompletionItem> items = new ArrayList<>();
+        items.add(new CompletionItem(
                 "All", "Remove the " + field + " filter.", null, null,
                 false, null, null, false, ""));
         if ("since".equals(field)) {
             for (var preset : List.of(Map.entry("Last 10 minutes", 600L), Map.entry("Last hour", 3600L),
                     Map.entry("Last 24 hours", 86400L))) {
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         preset.getKey(), "Rolling lower bound while viewing the latest page", null, null,
                         false, null, null, false, "last:" + preset.getValue()));
             }
         }
         for (String value : values) {
             if (!value.isBlank() && value.length() <= 256) {
-                items.add(new AutocompletePopup.CompletionItem(
+                items.add(new CompletionItem(
                         value,
                         "Filter by exact " + field + ". Suggestions include values on this page; / accepts any exact value.",
                         null, null, false, null, null));

@@ -359,7 +359,10 @@ public class MailConfiguration implements Cloneable {
     protected void configureJavaMailSender(CamelContext context, JavaMailSender answer) {
         if (answer.getJavaMailProperties() == null || answer.getJavaMailProperties().isEmpty()) {
             if (javaMailProperties != null) {
-                answer.setJavaMailProperties(javaMailProperties);
+                // use a copy so that per-sender adjustments (such as the per-message properties a producer
+                // derives from message headers) stay local to the sender and do not mutate the shared
+                // endpoint properties observed by the default sender and other senders
+                answer.setJavaMailProperties((Properties) javaMailProperties.clone());
             } else {
                 // set default properties if none provided
                 answer.setJavaMailProperties(createJavaMailProperties(context));

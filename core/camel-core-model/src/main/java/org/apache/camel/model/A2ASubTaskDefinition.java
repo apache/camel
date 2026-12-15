@@ -131,7 +131,7 @@ public class A2ASubTaskDefinition extends OutputDefinition<A2ASubTaskDefinition>
     // -------------------------------------------------------------------------
 
     /**
-     * Simple expression template to emit before the nested steps run.
+     * Simple expression template to emit before the nested steps run
      */
     public A2ASubTaskDefinition emitBefore(String emitBefore) {
         setEmitBefore(emitBefore);
@@ -139,7 +139,7 @@ public class A2ASubTaskDefinition extends OutputDefinition<A2ASubTaskDefinition>
     }
 
     /**
-     * Simple expression template to emit after the nested steps complete successfully.
+     * Simple expression template to emit after the nested steps complete successfully
      */
     public A2ASubTaskDefinition emitAfter(String emitAfter) {
         setEmitAfter(emitAfter);
@@ -147,7 +147,7 @@ public class A2ASubTaskDefinition extends OutputDefinition<A2ASubTaskDefinition>
     }
 
     /**
-     * Simple expression template to emit when the nested steps fail.
+     * Simple expression template to emit when the nested steps fail
      */
     public A2ASubTaskDefinition emitOnError(String emitOnError) {
         setEmitOnError(emitOnError);
@@ -155,7 +155,7 @@ public class A2ASubTaskDefinition extends OutputDefinition<A2ASubTaskDefinition>
     }
 
     /**
-     * Whether to fail if the current Exchange does not have an active A2A task context.
+     * Whether to fail if the current Exchange does not have an active A2A task context
      */
     public A2ASubTaskDefinition failIfNoTaskContext(boolean failIfNoTaskContext) {
         setFailIfNoTaskContext(Boolean.toString(failIfNoTaskContext));
@@ -163,7 +163,7 @@ public class A2ASubTaskDefinition extends OutputDefinition<A2ASubTaskDefinition>
     }
 
     /**
-     * Whether to fail if the current Exchange does not have an active A2A task context.
+     * Whether to fail if the current Exchange does not have an active A2A task context
      */
     public A2ASubTaskDefinition failIfNoTaskContext(String failIfNoTaskContext) {
         setFailIfNoTaskContext(failIfNoTaskContext);

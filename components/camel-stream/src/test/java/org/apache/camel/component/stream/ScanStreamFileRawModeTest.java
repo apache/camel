@@ -39,7 +39,7 @@ public class ScanStreamFileRawModeTest extends CamelTestSupport {
     private File file;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         deleteDirectory("target/stream-raw");
         createDirectory("target/stream-raw");
 

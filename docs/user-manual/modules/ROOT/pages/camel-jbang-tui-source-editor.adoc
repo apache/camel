@@ -136,6 +136,9 @@ opens, and again while you type once the last read is a few seconds old. It is a
 route that consumes it is often the next one you write. The check says nothing when the other files cannot tell, such as a route whose input is a property
 placeholder or a route template, or a project with more files than the check reads.
 
+A deprecated component, endpoint option, EIP or EIP option is also reported as a note, with the reason the catalog
+gives, such as `the option forceWrites of file is deprecated`, in YAML, Java and XML routes.
+
 image::jbang/camel-tui-source-problems.png[A misspelled seda option marked while typing]
 
 === Saving
@@ -211,6 +214,10 @@ What can be completed:
   string given to them in Java, their `uri` attribute in XML): the component name before the `:`, the endpoint options
   after `?` or `&` (consumer or producer options, depending on where the endpoint is, and without the ones already
   given), and the value of an option after `=`.
+* *The path of a URI*, in YAML, Java and XML routes -- after `kamelet:` the Kamelets: the sources in a `from`, the
+  sinks and actions in a `to` (the project's own Kamelet files, and the Kamelet catalog the project runs with). For an
+  API component, the API names and then the methods of the API (`box:files/getFileInfo`, `zendesk:getTicket`). The
+  path of other components is their own, so nothing is offered there.
 * *Java routes* -- after a dot in a route chain, the methods that compile there: first the options of the EIP the
   chain is on (after `.split(body())` the `parallelProcessing`, `streaming`... of the split), then the EIPs, and the
   `end()`, `endChoice()` or `endDoTry()` that closes the block you are in. The chain is followed from its `from` through
@@ -397,7 +404,8 @@ same checks, and more that are particular to Kamelets:
 
 *Tab* under the `parameters:` of a `kamelet:` endpoint lists the properties of the Kamelet first, the required ones on
 top, with their type, default and description. Below a divider come the options of the kamelet component itself
-(`routeId`, `timeout`...), which are for special uses only.
+(`routeId`, `timeout`...), which are for special uses only. *Tab* after `kamelet:` in the URI lists the Kamelets
+themselves, and so does *Tab* on the `name` of the `kamelet` EIP.
 
 image::jbang/camel-tui-source-kamelet-completion.png[Tab under the parameters of a kamelet: endpoint lists the properties of the Kamelet first]
 

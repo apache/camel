@@ -38,7 +38,7 @@ public class ValidatorFactoryRegistryTest extends CamelTestSupport {
     private ValidatorFactory otherValidatorFactory;
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         GenericBootstrap bootstrap = Validation.byDefaultProvider();
         bootstrap.providerResolver(new HibernateValidationProviderResolver());
 

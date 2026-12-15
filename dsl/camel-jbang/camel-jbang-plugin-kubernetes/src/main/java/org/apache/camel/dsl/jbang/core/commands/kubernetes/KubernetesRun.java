@@ -46,6 +46,7 @@ import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
 import org.aesh.command.option.OptionList;
 import org.apache.camel.CamelContext;
+import org.apache.camel.dsl.jbang.core.commands.CliExportContext;
 import org.apache.camel.dsl.jbang.core.commands.CommandHelper;
 import org.apache.camel.dsl.jbang.core.commands.MavenResolverMixin;
 import org.apache.camel.dsl.jbang.core.commands.QuarkusPlatformMixin;
@@ -58,10 +59,13 @@ import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.RuntimeCompletionCandidates;
 import org.apache.camel.dsl.jbang.core.common.RuntimeTypeConverter;
 import org.apache.camel.dsl.jbang.run.common.MavenCommand;
+import org.apache.camel.dsl.jbang.run.common.MavenResolver;
 import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.apache.camel.dsl.jbang.run.common.QuarkusHelper.QuarkusPlatformBom;
+import org.apache.camel.dsl.jbang.run.common.QuarkusPlatform;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.common.SourceScheme;
+import org.apache.camel.dsl.jbang.run.export.ExportContext;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.FileWatcherResourceReloadStrategy;
 import org.apache.camel.util.FileUtil;
@@ -323,14 +327,14 @@ public class KubernetesRun extends KubernetesBaseCommand {
         setPropertiesLocation();
 
         String workingDir = getIndexedWorkingDir(projectName);
-        KubernetesExport export = configureExport(workingDir, baseDir);
+        KubernetesExportRequest request = exportRequest(workingDir, baseDir);
         boolean cronEnabled = computedTraits.getCronjob() != null
                 && Boolean.TRUE.equals(computedTraits.getCronjob().getEnabled());
         if (cronEnabled) {
             // disable observability-services as CronJob doesn't use the container probes
-            export.setObserve(false);
+            request.observe = false;
         }
-        int exit = export.export();
+        int exit = export(request);
         if (exit != 0) {
             printer().printErr("Project export failed!");
             return exit;
@@ -408,7 +412,15 @@ public class KubernetesRun extends KubernetesBaseCommand {
         return workingDir;
     }
 
-    private KubernetesExport configureExport(String workingDir, Path baseDir) {
+    /**
+     * Exports the project as camel kubernetes export does.
+     */
+    private int export(KubernetesExportRequest request) throws Exception {
+        ExportContext context = CliExportContext.create(getMain(), getMain().getOut(), false);
+        return KubernetesExport.export(new KubernetesExporter(context), request);
+    }
+
+    private KubernetesExportRequest exportRequest(String workingDir, Path baseDir) {
         detectCluster();
 
         final QuarkusPlatformBom quarkusPlatformBoms;
@@ -424,72 +436,68 @@ public class KubernetesRun extends KubernetesBaseCommand {
                     = new QuarkusPlatformBom(null, null, camelVersion, quarkusPlatform.quarkusExtensionRegistryBaseUri());
         }
 
-        KubernetesExport.ExportConfigurer configurer = new KubernetesExport.ExportConfigurer(
-                runtime,
-                baseDir,
-                quarkusPlatformBoms.quarkusBom().getVersion(),
-                files,
-                name,
-                gav,
-                mavenResolver.repos(),
-                dependencies,
-                excludes,
-                mavenSettings,
-                mavenSettingsSecurity,
-                mavenCentralEnabled,
-                mavenApacheSnapshotEnabled,
-                javaVersion,
-                camelVersion,
-                kameletsVersion,
-                profile,
-                localKameletDir,
-                springBootVersion,
-                camelSpringBootVersion,
+        KubernetesExportRequest request = new KubernetesExportRequest();
+        request.runtime = runtime;
+        request.baseDir = baseDir;
+        request.quarkusPlatform = new QuarkusPlatform(
                 quarkusPlatformBoms.quarkusBom().getGroupId(),
-                quarkusPlatformBoms.quarkusBom().getArtifactId(),
-                quarkusPlatformBoms.quarkusExtensionRegistryBaseUri(),
-                openApi,
-                workingDir,
-                packageName,
-                buildProperties,
-                true,
-                true,
-                false,
-                false,
-                mavenResolver.download(),
-                packageScanJars,
-                (quiet || output != null),
-                true,
-                "info",
-                verbose,
-                skipPlugins,
-                resourceDirs,
-                quarkusPlatformBoms.quarkusCamelBom().getGroupId(),
-                quarkusPlatformBoms.quarkusCamelBom().getArtifactId(),
-                quarkusPlatformBoms.quarkusCamelBom().getVersion());
-        KubernetesExport export = getMain().command(new KubernetesExport(configurer));
+                quarkusPlatformBoms.quarkusBom().getVersion(),
+                quarkusPlatformBoms.quarkusExtensionRegistryBaseUri());
+        request.files = new ArrayList<>(files);
+        request.name = name;
+        request.gav = gav;
+        request.mavenResolver = new MavenResolver(mavenResolver.download(), mavenResolver.repos(), false);
+        request.dependencies = dependencies;
+        request.excludes = excludes;
+        request.mavenSettings = mavenSettings;
+        request.mavenSettingsSecurity = mavenSettingsSecurity;
+        request.mavenCentralEnabled = mavenCentralEnabled;
+        request.mavenApacheSnapshotEnabled = mavenApacheSnapshotEnabled;
+        request.javaVersion = javaVersion;
+        request.camelVersion = camelVersion;
+        request.kameletsVersion = kameletsVersion;
+        request.profile = profile;
+        request.localKameletDir = localKameletDir;
+        request.springBootVersion = springBootVersion;
+        request.camelSpringBootVersion = camelSpringBootVersion;
+        request.openapi = openApi;
+        request.exportDir = workingDir;
+        request.packageName = packageName;
+        request.buildProperties = buildProperties;
+        request.ignoreLoadingError = true;
+        request.mavenWrapper = true;
+        request.camelWrapper = false;
+        request.packageScanJars = packageScanJars;
+        request.quiet = quiet || output != null;
+        request.logging = true;
+        request.loggingLevel = "info";
+        request.verbose = verbose;
+        request.skipPlugins = skipPlugins;
+        request.resourceDirs = resourceDirs;
+        // always include observability-services for kubernetes
+        request.observe = true;
 
-        export.image = image;
-        export.imageRegistry = imageRegistry;
-        export.imageGroup = imageGroup;
-        export.imagePush = imagePush;
-        export.imageBuilder = imageBuilder;
-        export.imagePlatforms = imagePlatforms;
-        export.baseImage = baseImage;
-        export.registryMirror = registryMirror;
-        export.clusterType = clusterType;
-        export.serviceAccount = serviceAccount;
-        export.setApplicationProperties(properties);
-        export.configs = configs;
-        export.resources = resources;
-        export.envVars = envVars;
-        export.volumes = volumes;
-        export.connects = connects;
-        export.annotations = annotations;
-        export.labels = labels;
-        export.traits = traits;
+        request.image = image;
+        request.imageRegistry = imageRegistry;
+        request.imageGroup = imageGroup;
+        request.imagePush = imagePush;
+        request.imageBuilder = imageBuilder;
+        request.imagePlatforms = imagePlatforms;
+        request.baseImage = baseImage;
+        request.registryMirror = registryMirror;
+        request.clusterType = clusterType;
+        request.serviceAccount = serviceAccount;
+        request.applicationProperties = properties;
+        request.configs = configs;
+        request.resources = resources;
+        request.envVars = envVars;
+        request.volumes = volumes;
+        request.connects = connects;
+        request.annotations = annotations;
+        request.labels = labels;
+        request.traits = traits;
 
-        return export;
+        return request;
     }
 
     private void setupDevMode(String projectName, String workingDir, Path baseDir) throws Exception {
@@ -521,8 +529,7 @@ public class KubernetesRun extends KubernetesBaseCommand {
 
                 // Re-export updated project
                 //
-                KubernetesExport export = configureExport(reloadWorkingDir, baseDir);
-                int exit = export.export();
+                int exit = export(exportRequest(reloadWorkingDir, baseDir));
                 if (exit != 0) {
                     printer().printErr("Project (re)export failed for: %s".formatted(reloadWorkingDir));
                     return;

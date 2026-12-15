@@ -16,20 +16,13 @@
  */
 package org.apache.camel.component.box.internal;
 
-import java.io.FileInputStream;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.security.KeyStore;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import javax.net.ssl.KeyManagerFactory;
-import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
 
 import com.box.sdk.BoxAPIConnection;
@@ -65,8 +58,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BoxConnectionHelperSslContextParametersTest {
 
-    private static final String PASSWORD = "changeit";
-
     @TempDir
     static Path dir;
 
@@ -77,28 +68,11 @@ class BoxConnectionHelperSslContextParametersTest {
 
     @BeforeAll
     static void startServer() throws Exception {
-        Path keyStore = dir.resolve("server.p12");
-        trustStore = dir.resolve("trust.p12");
-        Path certificate = dir.resolve("server.crt");
-        keytool("-genkeypair", "-alias", "server", "-keyalg", "EC", "-groupname", "secp256r1",
-                "-dname", "CN=localhost", "-ext", "SAN=dns:localhost,ip:127.0.0.1", "-validity", "2",
-                "-keystore", keyStore.toString(), "-storetype", "PKCS12", "-storepass", PASSWORD);
-        keytool("-exportcert", "-alias", "server", "-file", certificate.toString(),
-                "-keystore", keyStore.toString(), "-storetype", "PKCS12", "-storepass", PASSWORD);
-        keytool("-importcert", "-noprompt", "-alias", "server", "-file", certificate.toString(),
-                "-keystore", trustStore.toString(), "-storetype", "PKCS12", "-storepass", PASSWORD);
-
-        KeyStore ks = KeyStore.getInstance("PKCS12");
-        try (InputStream in = new FileInputStream(keyStore.toFile())) {
-            ks.load(in, PASSWORD.toCharArray());
-        }
-        KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
-        kmf.init(ks, PASSWORD.toCharArray());
-        SSLContext serverContext = SSLContext.getInstance("TLS");
-        serverContext.init(kmf.getKeyManagers(), null, null);
+        BoxTestTlsHelper.TlsFixture tls = BoxTestTlsHelper.createTlsFixture(dir);
+        trustStore = tls.trustStore();
 
         server = HttpsServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.setHttpsConfigurator(new HttpsConfigurator(serverContext));
+        server.setHttpsConfigurator(new HttpsConfigurator(tls.serverContext()));
         server.createContext("/", exchange -> {
             byte[] body = "{\"type\":\"user\",\"id\":\"1\"}".getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
@@ -189,7 +163,7 @@ class BoxConnectionHelperSslContextParametersTest {
         KeyStoreParameters ksp = new KeyStoreParameters();
         ksp.setResource("file:" + trustStoreResource);
         ksp.setType("PKCS12");
-        ksp.setPassword(PASSWORD);
+        ksp.setPassword(BoxTestTlsHelper.PASSWORD);
         TrustManagersParameters tmp = new TrustManagersParameters();
         tmp.setKeyStore(ksp);
         SSLContextParameters parameters = new SSLContextParameters();
@@ -206,15 +180,5 @@ class BoxConnectionHelperSslContextParametersTest {
         connection.setConnectTimeout((int) TimeUnit.SECONDS.toMillis(20));
         connection.setReadTimeout((int) TimeUnit.SECONDS.toMillis(20));
         return connection;
-    }
-
-    private static void keytool(String... args) throws Exception {
-        List<String> command = new ArrayList<>();
-        command.add(Path.of(System.getProperty("java.home"), "bin", "keytool").toString());
-        command.addAll(List.of(args));
-        Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
-        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertTrue(process.waitFor(60, TimeUnit.SECONDS), "keytool did not finish");
-        assertEquals(0, process.exitValue(), output);
     }
 }

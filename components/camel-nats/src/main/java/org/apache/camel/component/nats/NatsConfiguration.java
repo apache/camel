@@ -224,7 +224,9 @@ public class NatsConfiguration implements Cloneable {
     private boolean traceConnection;
     @UriParam(label = "advanced",
               description = "To use a custom HeaderFilterStrategy to filter the headers that are sent to and received"
-                            + " from NATS.")
+                            + " from NATS. The default strategy keeps the Camel headers (names starting with Camel or"
+                            + " camel, in any case) out of NATS in both directions: they are not sent as NATS headers"
+                            + " and are not taken from incoming NATS messages; all other headers are mapped.")
     private HeaderFilterStrategy headerFilterStrategy = new DefaultHeaderFilterStrategy();
 
     public NatsConfiguration copy() {

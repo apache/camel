@@ -32,10 +32,8 @@ public class FetchIssueProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) {
-        String issueKey = exchange.getIn().getHeader(ISSUE_KEY, String.class);
-        if (issueKey == null) {
-            throw new IllegalArgumentException("Missing exchange input header named " + ISSUE_KEY);
-        }
+        String issueKey = JiraIssueKeys.requireIssueKey(exchange,
+                "Missing exchange input header named " + ISSUE_KEY);
         JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
         IssueRestClient issueClient = client.getIssueClient();
         Issue issue = issueClient.getIssue(issueKey).claim();

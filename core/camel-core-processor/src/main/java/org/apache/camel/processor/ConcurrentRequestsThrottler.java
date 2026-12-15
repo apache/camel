@@ -408,6 +408,7 @@ public class ConcurrentRequestsThrottler extends AbstractThrottler {
             super(0, true);
         }
 
+        @Override
         public boolean tryAcquire() {
             try {
                 // honours fairness setting
@@ -419,6 +420,7 @@ public class ConcurrentRequestsThrottler extends AbstractThrottler {
         }
 
         // decrease throttling
+        @Override
         public void reducePermits(int n) {
             super.reducePermits(n);
         }

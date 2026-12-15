@@ -77,6 +77,16 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!-- the Chunk of Docling, which the langchain4j-embeddings:docling-chunks transformer and DoclingChunkConverter
+             map to a TextSegment. Optional: a route with Docling chunks has it with camel-docling, and the others do
+             not get the Docling model classes (and their native-image reflection metadata) -->
+        <dependency>
+            <groupId>ai.docling</groupId>
+            <artifactId>docling-serve-api</artifactId>
+            <version>${docling-java-version}</version>
+            <optional>true</optional>
+        </dependency>
+
         <!-- test dependencies -->
         <dependency>
             <groupId>org.apache.camel</groupId>

@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import org.apache.camel.CamelExecutionException;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -31,6 +32,7 @@ import org.apache.camel.test.junit5.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class StateStoreStreamBodyTest extends CamelTestSupport {
 
@@ -154,20 +156,28 @@ class StateStoreStreamBodyTest extends CamelTestSupport {
     }
 
     @Test
-    void testOtherBodiesAreStoredAsTheyAre() {
+    void testTextAndBytesAreStoredAsTheyAre() {
         byte[] bytes = { 1, 2, 3 };
-        List<String> list = List.of("a", "b");
-        Map<String, Object> map = Map.of("name", "camel");
 
         put("direct:put", bytes, "otherBytes");
-        put("direct:put", list, "otherList");
-        put("direct:put", map, "otherMap");
         put("direct:put", "text", "otherText");
 
         assertThat(get("otherBytes")).isSameAs(bytes);
-        assertThat(get("otherList")).isSameAs(list);
-        assertThat(get("otherMap")).isSameAs(map);
         assertThat(get("otherText")).isEqualTo("text");
+    }
+
+    @Test
+    void testOtherBodiesAreRejected() {
+        // a store keeps only text and bytes, the same in memory as in a store outside the JVM
+        assertThatThrownBy(() -> put("direct:put", List.of("a", "b"), "otherList"))
+                .isInstanceOf(CamelExecutionException.class)
+                .cause().isInstanceOf(IllegalArgumentException.class)
+                .hasMessageStartingWith("The value must be a String or byte[], but was ");
+        assertThatThrownBy(() -> put("direct:put", Map.of("name", "camel"), "otherMap"))
+                .cause().hasMessageStartingWith("The value must be a String or byte[], but was ");
+
+        assertThat(get("otherList")).isNull();
+        assertThat(get("otherMap")).isNull();
     }
 
     private void put(String uri, Object body, String key) {

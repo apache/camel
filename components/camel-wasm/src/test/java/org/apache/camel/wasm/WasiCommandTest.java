@@ -24,6 +24,7 @@ import java.io.PrintStream;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -166,20 +167,42 @@ class WasiCommandTest {
 
     @Test
     void moduleThatCannotBeCompiledFailsWithItsName() {
-        // a vector instruction (v128.const, then drop): valid, but not supported by the Endive compiler
-        byte[] code = new byte[19];
-        code[0] = (byte) 0xfd;
-        code[1] = 0x0c;
-        code[18] = 0x1a;
-        WasmModule simd = Parser.parse(startOnly(code));
+        // a compiler that fails as Endive does for an instruction it cannot compile: the test does not depend on what
+        // the Endive compiler cannot compile yet (Endive 1.3.0 compiles the SIMD instructions that 1.2.0 rejected)
+        List<Boolean> calls = new ArrayList<>();
+        WasiCommand.ModuleCompiler failing = (module, interpretTooLargeFunctions) -> {
+            calls.add(interpretTooLargeFunctions);
+            throw new WasmEngineException("Unhandled opcode: V128_CONST");
+        };
 
-        assertThatThrownBy(() -> new WasiCommand(simd, List.of("simd.wasm"), 0, true))
+        assertThatThrownBy(() -> new WasiCommand(module(HELLO), List.of("simd.wasm"), 0, true, failing))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageStartingWith("The Wasm module simd.wasm cannot be compiled to JVM bytecode (compile=true): ")
-                .hasCauseInstanceOf(WasmEngineException.class)
-                // the reason is not a function too large for a JVM method, so the module was not compiled a second
-                // time with the interpreter as fallback
-                .satisfies(e -> assertThat(WasiCommand.RuntimeCompiler.isFunctionTooLarge(e.getCause())).isFalse());
+                .hasMessage("The Wasm module simd.wasm cannot be compiled to JVM bytecode (compile=true): "
+                            + "Unhandled opcode: V128_CONST")
+                .hasCauseInstanceOf(WasmEngineException.class);
+        // the reason is not a function too large for a JVM method, so the module was not compiled a second time with
+        // the interpreter as fallback
+        assertThat(calls).containsExactly(false);
+    }
+
+    @Test
+    void functionTooLargeForAJvmMethodIsCompiledAgainWithTheInterpreterAsFallback() {
+        List<Boolean> calls = new ArrayList<>();
+        WasiCommand.ModuleCompiler tooLargeFirst = (module, interpretTooLargeFunctions) -> {
+            calls.add(interpretTooLargeFunctions);
+            if (!interpretTooLargeFunctions) {
+                throw new WasmEngineException(
+                        "JVM bytecode too large for WASM method",
+                        new MethodTooLargeException("Machine", "func_0", "()V", 70_000));
+            }
+            return instance -> null;
+        };
+
+        WasiCommand command = new WasiCommand(module(HELLO), List.of("large.wasm"), 0, true, tooLargeFirst);
+
+        assertThat(calls).containsExactly(false, true);
+        assertThat(command.isCompiled()).isTrue();
+        assertThat(command.usesInterpreterFallback()).isTrue();
     }
 
     @Test

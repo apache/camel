@@ -175,8 +175,9 @@ public abstract class NamespaceAwareExpression extends SingleInputTypedExpressio
         }
 
         /**
-         * The XML Namespaces of prefix -> uri mappings in one string, such as {@code p1=uri1,p2=uri2}, separated by
-         * commas or new lines.
+         * The XML Namespaces of prefix to uri mappings in one string, such as p1=uri1,p2=uri2. The mappings are
+         * separated by commas or new lines, and the prefix and the uri by the first =. This allows to configure several
+         * namespaces from one property placeholder.
          *
          * @param namespaceMappings the mappings, such as {@code p1=uri1,p2=uri2}
          */
@@ -186,8 +187,8 @@ public abstract class NamespaceAwareExpression extends SingleInputTypedExpressio
         }
 
         /**
-         * Reference to a {@link Namespaces} bean in the registry to use for the XML Namespaces of prefix -> uri
-         * mappings
+         * Reference to a org.apache.camel.support.builder.Namespaces bean in the registry to use for the XML Namespaces
+         * of prefix to uri mappings.
          *
          * @param namespacesRef the id of the Namespaces bean in the registry
          */

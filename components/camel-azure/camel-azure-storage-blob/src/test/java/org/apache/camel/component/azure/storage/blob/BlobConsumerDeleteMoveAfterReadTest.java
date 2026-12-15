@@ -88,7 +88,7 @@ class BlobConsumerDeleteMoveAfterReadTest extends CamelTestSupport {
     private final List<String> deletes = new CopyOnWriteArrayList<>();
 
     @Override
-    protected void doPreSetup() {
+    protected void setupResources() {
         when(client.getBlobContainerClient(anyString()))
                 .thenAnswer(i -> containerClients.computeIfAbsent(i.getArgument(0), this::containerClient));
         blobs("in").add("todo/a.txt");

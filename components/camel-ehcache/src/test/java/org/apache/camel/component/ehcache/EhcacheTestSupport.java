@@ -48,7 +48,7 @@ public class EhcacheTestSupport extends CamelTestSupport {
     protected CacheManager cacheManager;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         final URL url = this.getClass().getResource(EHCACHE_CONFIG);
         final Configuration xmlConfig = new XmlConfiguration(url);
 
@@ -57,7 +57,7 @@ public class EhcacheTestSupport extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (cacheManager != null) {
             cacheManager.close();
         }

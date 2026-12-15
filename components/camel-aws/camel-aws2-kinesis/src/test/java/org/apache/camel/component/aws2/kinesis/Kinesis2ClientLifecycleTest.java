@@ -175,11 +175,9 @@ class Kinesis2ClientLifecycleTest {
             context.start();
 
             Kinesis2Endpoint endpoint = context.getEndpoint(uri, Kinesis2Endpoint.class);
-            // The endpoint should NOT create its own async client when one is provided
-            assertNull(endpoint.getAsyncClient(),
-                    "endpoint should not create an async client when one is provided via configuration");
-            // The provided client is on the configuration
-            assertEquals(providedAsync, endpoint.getConfiguration().getAmazonKinesisAsyncClient());
+            // The endpoint uses the provided client (KinesisConnection returns it and does not close it)
+            assertEquals(providedAsync, endpoint.getAsyncClient(),
+                    "endpoint should use the provided async client");
         }
 
         @Test
@@ -191,10 +189,9 @@ class Kinesis2ClientLifecycleTest {
             context.start();
 
             Kinesis2Endpoint endpoint = context.getEndpoint(uri, Kinesis2Endpoint.class);
-            // The endpoint should NOT create its own sync client when one is provided
-            assertNull(endpoint.getClient(),
-                    "endpoint should not create a sync client when one is provided via configuration");
-            assertEquals(providedSync, endpoint.getConfiguration().getAmazonKinesisClient());
+            // The endpoint uses the provided client (KinesisConnection returns it and does not close it)
+            assertEquals(providedSync, endpoint.getClient(),
+                    "endpoint should use the provided sync client");
         }
     }
 

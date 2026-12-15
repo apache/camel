@@ -20,6 +20,7 @@ import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.SocketAddress;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashMap;
@@ -93,21 +94,7 @@ public final class BoxConnectionHelper {
         final Tls tls = createTls(camelContext, configuration);
         // authorize application on user's behalf
         try {
-            //prepare proxy parameter
-            final Proxy proxy;
-            final Map<String, Object> httpParams = configuration.getHttpParams();
-            if (httpParams != null && httpParams.get("http.route.default-proxy") != null) {
-                final HttpHost proxyHost = (HttpHost) httpParams.get("http.route.default-proxy");
-                final Boolean socksProxy = (Boolean) httpParams.get("http.route.socks-proxy");
-                SocketAddress proxyAddr = new InetSocketAddress(proxyHost.getHostName(), proxyHost.getPort());
-                if (socksProxy != null && socksProxy) {
-                    proxy = new Proxy(Proxy.Type.SOCKS, proxyAddr);
-                } else {
-                    proxy = new Proxy(Proxy.Type.HTTP, proxyAddr);
-                }
-            } else {
-                proxy = null;
-            }
+            final Proxy proxy = createProxy(configuration);
 
             // generate anti-forgery token to prevent/detect CSRF attack
             final String csrfToken = UUID.randomUUID().toString();
@@ -177,8 +164,8 @@ public final class BoxConnectionHelper {
 
                 final BoxAPIConnection connection
                         = new BoxAPIConnection(configuration.getClientId(), configuration.getClientSecret());
-                // configure TLS before the authorization code is exchanged for the first token
-                configure(connection, tls);
+                // configure TLS and proxy before the authorization code is exchanged for the first token
+                configure(connection, tls, proxy);
                 connection.authenticate(authorizationCode);
                 return connection;
             }
@@ -248,9 +235,87 @@ public final class BoxConnectionHelper {
      * a complete SSLContext, so key managers (a client certificate) are not used for them.
      */
     static void configure(BoxAPIConnection connection, Tls tls) {
+        configure(connection, tls, null);
+    }
+
+    /**
+     * Configures the TLS trust managers and proxy on a Box SDK connection.
+     */
+    static void configure(BoxAPIConnection connection, Tls tls, Proxy proxy) {
+        if (proxy != null) {
+            connection.setProxy(proxy);
+        }
         if (tls != null && tls.trustManager() != null) {
             // a null hostname verifier keeps the default verification
             connection.configureSslCertificatesValidation(tls.trustManager(), null);
+        }
+    }
+
+    /**
+     * Creates a {@link Proxy} from the {@code httpParams} of the configuration, or {@code null} when not set.
+     */
+    static Proxy createProxy(BoxConfiguration configuration) {
+        final Map<String, Object> httpParams = configuration.getHttpParams();
+        if (httpParams == null) {
+            return null;
+        }
+        final Object proxyValue = httpParams.get("http.route.default-proxy");
+        if (proxyValue == null) {
+            return null;
+        }
+        final HttpHost proxyHost;
+        if (proxyValue instanceof HttpHost host) {
+            proxyHost = host;
+        } else if (proxyValue instanceof String hostSpec) {
+            if (hostSpec.isBlank()) {
+                throw new IllegalArgumentException("Invalid 'http.route.default-proxy' value: must not be blank");
+            }
+            try {
+                proxyHost = HttpHost.create(hostSpec.trim());
+            } catch (URISyntaxException e) {
+                throw new IllegalArgumentException(
+                        "Invalid 'http.route.default-proxy' value '" + hostSpec + "': " + e.getMessage(), e);
+            }
+        } else {
+            throw new IllegalArgumentException(
+                    "Invalid 'http.route.default-proxy' value: expected HttpHost or String, but got "
+                                               + proxyValue.getClass().getName());
+        }
+        if (proxyHost.getHostName() == null || proxyHost.getHostName().isBlank()) {
+            throw new IllegalArgumentException("Invalid 'http.route.default-proxy' host: " + proxyValue);
+        }
+        if (proxyHost.getPort() <= 0) {
+            throw new IllegalArgumentException(
+                    "Invalid 'http.route.default-proxy' port for '" + proxyHost + "': port must be specified");
+        }
+
+        final Object socksValue = httpParams.get("http.route.socks-proxy");
+        final boolean socksProxy;
+        if (socksValue == null) {
+            socksProxy = false;
+        } else if (socksValue instanceof Boolean flag) {
+            socksProxy = flag;
+        } else if (socksValue instanceof String flagText) {
+            String trimmed = flagText.trim();
+            if ("true".equalsIgnoreCase(trimmed)) {
+                socksProxy = true;
+            } else if ("false".equalsIgnoreCase(trimmed)) {
+                socksProxy = false;
+            } else {
+                throw new IllegalArgumentException(
+                        "Invalid 'http.route.socks-proxy' value '" + flagText + "': expected true or false");
+            }
+        } else {
+            throw new IllegalArgumentException(
+                    "Invalid 'http.route.socks-proxy' value: expected Boolean or String, but got "
+                                               + socksValue.getClass().getName());
+        }
+
+        SocketAddress proxyAddr = new InetSocketAddress(proxyHost.getHostName(), proxyHost.getPort());
+        if (socksProxy) {
+            return new Proxy(Proxy.Type.SOCKS, proxyAddr);
+        } else {
+            return new Proxy(Proxy.Type.HTTP, proxyAddr);
         }
     }
 
@@ -326,11 +391,12 @@ public final class BoxConnectionHelper {
         }
 
         try {
-            // same as BoxDeveloperEditionAPIConnection.getUserConnection, with TLS configured before the first token
+            // same as BoxDeveloperEditionAPIConnection.getUserConnection, with TLS and proxy configured before the first
+            // token
             final BoxDeveloperEditionAPIConnection connection = new BoxDeveloperEditionAPIConnection(
                     configuration.getUserId(), DeveloperEditionEntityType.USER,
                     configuration.getClientId(), configuration.getClientSecret(), encryptionPref, accessTokenCache);
-            configure(connection, createTls(camelContext, configuration));
+            configure(connection, createTls(camelContext, configuration), createProxy(configuration));
             connection.tryRestoreUsingAccessTokenCache();
             return connection;
         } catch (BoxAPIException e) {
@@ -363,12 +429,12 @@ public final class BoxConnectionHelper {
         }
 
         try {
-            // same as BoxDeveloperEditionAPIConnection.getAppEnterpriseConnection, with TLS configured before the
-            // first token
+            // same as BoxDeveloperEditionAPIConnection.getAppEnterpriseConnection, with TLS and proxy configured before
+            // the first token
             final BoxDeveloperEditionAPIConnection connection = new BoxDeveloperEditionAPIConnection(
                     configuration.getEnterpriseId(), DeveloperEditionEntityType.ENTERPRISE,
                     configuration.getClientId(), configuration.getClientSecret(), encryptionPref, accessTokenCache);
-            configure(connection, createTls(camelContext, configuration));
+            configure(connection, createTls(camelContext, configuration), createProxy(configuration));
             connection.tryRestoreUsingAccessTokenCache();
             return connection;
         } catch (BoxAPIException e) {

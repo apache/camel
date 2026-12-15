@@ -21,7 +21,10 @@ import org.apache.camel.model.TokenizerImplementationDefinition;
 
 /**
  * {@code TokenizerBuilder} defines the contract of tokenizer builder.
+ *
+ * @deprecated use the Chunk EIP: {@code chunk(chunker()...)} of camel-langchain4j-chunker
  */
+@Deprecated(since = "4.25.0")
 public interface TokenizerBuilder<T extends TokenizerImplementationDefinition> {
 
     /**

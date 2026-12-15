@@ -94,7 +94,7 @@ public class MeterRouteTest extends CamelSpringTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         endpoint.reset();
         reset(mockRegistry, mockMeter);
     }

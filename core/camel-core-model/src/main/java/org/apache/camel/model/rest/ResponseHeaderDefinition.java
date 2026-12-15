@@ -64,7 +64,8 @@ public class ResponseHeaderDefinition {
               defaultValue = "string")
     private String dataType;
     @XmlAttribute
-    @Metadata(description = "The data format of the header such as binary, date, date-time, or password.")
+    @Metadata(description = "The data format of the header such as binary, date, date-time, or password."
+                            + " The format is usually derived from the dataType alone.")
     private String dataFormat;
     @XmlElementWrapper(name = "allowableValues")
     @XmlElement(name = "value") // name = value due to camel-spring-xml
@@ -158,9 +159,7 @@ public class ResponseHeaderDefinition {
     }
 
     /**
-     * Name of the parameter.
-     * <p>
-     * This option is mandatory.
+     * Name of the response header.
      */
     public ResponseHeaderDefinition name(String name) {
         setName(name);
@@ -168,7 +167,7 @@ public class ResponseHeaderDefinition {
     }
 
     /**
-     * Description of the parameter.
+     * Description of the response header.
      */
     public ResponseHeaderDefinition description(String name) {
         setDescription(name);
@@ -176,7 +175,7 @@ public class ResponseHeaderDefinition {
     }
 
     /**
-     * Sets the collection format.
+     * Sets the parameter collection format.
      */
     public ResponseHeaderDefinition collectionFormat(CollectionFormat collectionFormat) {
         setCollectionFormat(collectionFormat);
@@ -184,7 +183,7 @@ public class ResponseHeaderDefinition {
     }
 
     /**
-     * The data type of the array data type
+     * Sets the parameter array type. Required if data type is array. Describes the type of items in the array.
      */
     public ResponseHeaderDefinition arrayType(String arrayType) {
         setArrayType(arrayType);
@@ -192,7 +191,7 @@ public class ResponseHeaderDefinition {
     }
 
     /**
-     * The data type of the header such as <code>string</code>, <code>integer</code>, <code>boolean</code>
+     * Sets the header data type such as string, integer, or boolean.
      */
     public ResponseHeaderDefinition dataType(String type) {
         setDataType(type);
@@ -200,9 +199,8 @@ public class ResponseHeaderDefinition {
     }
 
     /**
-     * The data format of the header such as <code>binary</code>, <code>date</code>, <code>date-time</code>,
-     * <code>password</code>. The format is usually derived from the dataType alone. However you can set this option for
-     * more fine grained control of the format in use.
+     * The data format of the header such as binary, date, date-time, or password. The format is usually derived from
+     * the dataType alone.
      */
     public ResponseHeaderDefinition dataFormat(String type) {
         setDataFormat(type);
@@ -234,7 +232,7 @@ public class ResponseHeaderDefinition {
     }
 
     /**
-     * Allowed values of the parameter when its an enum type
+     * List of allowable values for the header (enum).
      */
     public ResponseHeaderDefinition allowableValues(String allowableValues) {
         List<ValueDefinition> list = new ArrayList<>();
@@ -246,7 +244,7 @@ public class ResponseHeaderDefinition {
     }
 
     /**
-     * Sets an example of this header.
+     * An example value of this response header.
      */
     public ResponseHeaderDefinition example(String example) {
         setExample(example);

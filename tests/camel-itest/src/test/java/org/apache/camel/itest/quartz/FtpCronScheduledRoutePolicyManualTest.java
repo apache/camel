@@ -81,7 +81,7 @@ public class FtpCronScheduledRoutePolicyManualTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         ftpServer.stop();
         ftpServer = null;
     }

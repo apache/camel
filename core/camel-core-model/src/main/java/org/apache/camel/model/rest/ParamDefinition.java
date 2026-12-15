@@ -75,7 +75,8 @@ public class ParamDefinition {
               defaultValue = "string")
     private String dataType;
     @XmlAttribute
-    @Metadata(description = "The data format of the parameter such as binary, date, date-time, or password.")
+    @Metadata(description = "The data format of the parameter such as binary, date, date-time, or password."
+                            + " The format is usually derived from the dataType alone.")
     private String dataFormat;
     @XmlElementWrapper(name = "allowableValues")
     @XmlElement(name = "value") // name = value due to camel-spring-xml
@@ -182,9 +183,7 @@ public class ParamDefinition {
     }
 
     /**
-     * Name of the parameter.
-     * <p>
-     * This option is mandatory.
+     * The parameter name.
      */
     public ParamDefinition name(String name) {
         setName(name);
@@ -208,7 +207,7 @@ public class ParamDefinition {
     }
 
     /**
-     * Whether the parameter is required
+     * Sets the parameter required flag.
      */
     public ParamDefinition required(Boolean required) {
         setRequired(required != null ? required.toString() : null);
@@ -216,9 +215,7 @@ public class ParamDefinition {
     }
 
     /**
-     * Whether the parameter is required.
-     * <p>
-     * The value can be a property placeholder, which is resolved when the route starts.
+     * Sets the parameter required flag.
      */
     public ParamDefinition required(String required) {
         setRequired(required);
@@ -226,7 +223,7 @@ public class ParamDefinition {
     }
 
     /**
-     * Sets the collection format.
+     * Sets the parameter collection format.
      */
     public ParamDefinition collectionFormat(CollectionFormat collectionFormat) {
         setCollectionFormat(collectionFormat);
@@ -234,7 +231,7 @@ public class ParamDefinition {
     }
 
     /**
-     * The data type of the array data type
+     * Sets the parameter array type. Required if data type is array. Describes the type of items in the array.
      */
     public ParamDefinition arrayType(String arrayType) {
         setArrayType(arrayType);
@@ -242,7 +239,7 @@ public class ParamDefinition {
     }
 
     /**
-     * The data type of the parameter such as <code>string</code>, <code>integer</code>, <code>boolean</code>
+     * Sets the parameter data type such as string, integer, or boolean.
      */
     public ParamDefinition dataType(String type) {
         setDataType(type);
@@ -250,9 +247,8 @@ public class ParamDefinition {
     }
 
     /**
-     * The data format of the parameter such as <code>binary</code>, <code>date</code>, <code>date-time</code>,
-     * <code>password</code>. The format is usually derived from the dataType alone. However you can set this option for
-     * more fine grained control of the format in use.
+     * The data format of the parameter such as binary, date, date-time, or password. The format is usually derived from
+     * the dataType alone.
      */
     public ParamDefinition dataFormat(String type) {
         setDataFormat(type);
@@ -284,7 +280,7 @@ public class ParamDefinition {
     }
 
     /**
-     * Allowed values of the parameter when its an enum type
+     * List of allowable values for the parameter (enum).
      */
     public ParamDefinition allowableValues(String allowableValues) {
         List<ValueDefinition> list = new ArrayList<>();
@@ -296,7 +292,7 @@ public class ParamDefinition {
     }
 
     /**
-     * The parameter type such as body, form, header, path, query
+     * Sets the parameter type such as body, form, header, path, or query.
      */
     public ParamDefinition type(RestParamType type) {
         setType(type);

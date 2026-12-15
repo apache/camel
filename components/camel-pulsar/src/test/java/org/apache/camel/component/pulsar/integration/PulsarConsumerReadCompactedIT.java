@@ -30,12 +30,10 @@ import org.apache.pulsar.client.admin.LongRunningProcessStatus;
 import org.apache.pulsar.client.admin.PulsarAdmin;
 import org.apache.pulsar.client.admin.PulsarAdminException;
 import org.apache.pulsar.client.admin.Topics;
-import org.apache.pulsar.client.admin.internal.PulsarAdminBuilderImpl;
 import org.apache.pulsar.client.api.Producer;
 import org.apache.pulsar.client.api.PulsarClient;
 import org.apache.pulsar.client.api.PulsarClientException;
 import org.apache.pulsar.client.api.Schema;
-import org.apache.pulsar.client.impl.ClientBuilderImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -104,11 +102,11 @@ public class PulsarConsumerReadCompactedIT extends PulsarITSupport {
     }
 
     private PulsarClient givenPulsarClient() throws PulsarClientException {
-        return new ClientBuilderImpl().serviceUrl(service.getPulsarBrokerUrl()).ioThreads(1).listenerThreads(1).build();
+        return PulsarClient.builder().serviceUrl(service.getPulsarBrokerUrl()).ioThreads(1).listenerThreads(1).build();
     }
 
     private PulsarAdmin givenPulsarAdmin() throws PulsarClientException {
-        return new PulsarAdminBuilderImpl().serviceHttpUrl(service.getPulsarAdminUrl()).build();
+        return PulsarAdmin.builder().serviceHttpUrl(service.getPulsarAdminUrl()).build();
     }
 
     private void triggerCompaction() throws PulsarAdminException, PulsarClientException {

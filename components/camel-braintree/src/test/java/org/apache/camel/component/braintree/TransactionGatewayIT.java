@@ -66,7 +66,7 @@ public class TransactionGatewayIT extends AbstractBraintreeTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (this.gateway != null) {
             for (String token : this.transactionIds) {
                 // TODO: cleanup

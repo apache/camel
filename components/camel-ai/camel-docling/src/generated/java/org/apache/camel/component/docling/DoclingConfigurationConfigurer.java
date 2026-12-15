@@ -50,6 +50,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "batchSize": target.setBatchSize(property(camelContext, int.class, value)); return true;
         case "batchtimeout":
         case "batchTimeout": target.setBatchTimeout(property(camelContext, long.class, value)); return true;
+        case "chartextractionpreset":
+        case "chartExtractionPreset": target.setChartExtractionPreset(property(camelContext, java.lang.String.class, value)); return true;
         case "chunkingincluderawtext":
         case "chunkingIncludeRawText": target.setChunkingIncludeRawText(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "chunkingmaxtokens":
@@ -60,14 +62,20 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "chunkingTokenizer": target.setChunkingTokenizer(property(camelContext, java.lang.String.class, value)); return true;
         case "chunkingusemarkdowntables":
         case "chunkingUseMarkdownTables": target.setChunkingUseMarkdownTables(property(camelContext, java.lang.Boolean.class, value)); return true;
+        case "codeformulapreset":
+        case "codeFormulaPreset": target.setCodeFormulaPreset(property(camelContext, java.lang.String.class, value)); return true;
         case "contentinbody":
         case "contentInBody": target.setContentInBody(property(camelContext, boolean.class, value)); return true;
+        case "dochartextraction":
+        case "doChartExtraction": target.setDoChartExtraction(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "docodeenrichment":
         case "doCodeEnrichment": target.setDoCodeEnrichment(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "doformulaenrichment":
         case "doFormulaEnrichment": target.setDoFormulaEnrichment(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "doocr":
         case "doOcr": target.setDoOcr(property(camelContext, java.lang.Boolean.class, value)); return true;
+        case "dopdfheadinghierarchy":
+        case "doPdfHeadingHierarchy": target.setDoPdfHeadingHierarchy(property(camelContext, boolean.class, value)); return true;
         case "dopictureclassification":
         case "doPictureClassification": target.setDoPictureClassification(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "dopicturedescription":
@@ -82,6 +90,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "documentTimeout": target.setDocumentTimeout(property(camelContext, java.lang.Long.class, value)); return true;
         case "enableocr":
         case "enableOCR": target.setEnableOCR(property(camelContext, boolean.class, value)); return true;
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": target.setFailOnPartialSuccess(property(camelContext, boolean.class, value)); return true;
         case "forceocr":
         case "forceOcr": target.setForceOcr(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "imageexportmode":
@@ -94,12 +104,18 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "includeLayoutInfo": target.setIncludeLayoutInfo(property(camelContext, boolean.class, value)); return true;
         case "includemetadatainheaders":
         case "includeMetadataInHeaders": target.setIncludeMetadataInHeaders(property(camelContext, boolean.class, value)); return true;
+        case "includepageimages":
+        case "includePageImages": target.setIncludePageImages(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "includerawmetadata":
         case "includeRawMetadata": target.setIncludeRawMetadata(property(camelContext, boolean.class, value)); return true;
         case "inputbasedirectory":
         case "inputBaseDirectory": target.setInputBaseDirectory(property(camelContext, java.lang.String.class, value)); return true;
+        case "layoutpreset":
+        case "layoutPreset": target.setLayoutPreset(property(camelContext, java.lang.String.class, value)); return true;
         case "maxfilesize":
         case "maxFileSize": target.setMaxFileSize(property(camelContext, long.class, value)); return true;
+        case "mdcompacttables":
+        case "mdCompactTables": target.setMdCompactTables(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "mdpagebreakplaceholder":
         case "mdPageBreakPlaceholder": target.setMdPageBreakPlaceholder(property(camelContext, java.lang.String.class, value)); return true;
         case "oauthprofile":
@@ -108,13 +124,21 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "ocrEngine": target.setOcrEngine(property(camelContext, java.lang.String.class, value)); return true;
         case "ocrlanguage":
         case "ocrLanguage": target.setOcrLanguage(property(camelContext, java.lang.String.class, value)); return true;
+        case "ocrpreset":
+        case "ocrPreset": target.setOcrPreset(property(camelContext, java.lang.String.class, value)); return true;
         case "operation": target.setOperation(property(camelContext, org.apache.camel.component.docling.DoclingOperations.class, value)); return true;
         case "outputbasedirectory":
         case "outputBaseDirectory": target.setOutputBaseDirectory(property(camelContext, java.lang.String.class, value)); return true;
         case "outputformat":
         case "outputFormat": target.setOutputFormat(property(camelContext, java.lang.String.class, value)); return true;
+        case "pagerange":
+        case "pageRange": target.setPageRange(property(camelContext, java.lang.String.class, value)); return true;
         case "pdfbackend":
         case "pdfBackend": target.setPdfBackend(property(camelContext, java.lang.String.class, value)); return true;
+        case "pictureclassificationpreset":
+        case "pictureClassificationPreset": target.setPictureClassificationPreset(property(camelContext, java.lang.String.class, value)); return true;
+        case "picturedescriptionpreset":
+        case "pictureDescriptionPreset": target.setPictureDescriptionPreset(property(camelContext, java.lang.String.class, value)); return true;
         case "pipeline": target.setPipeline(property(camelContext, java.lang.String.class, value)); return true;
         case "processtimeout":
         case "processTimeout": target.setProcessTimeout(property(camelContext, long.class, value)); return true;
@@ -124,10 +148,14 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "tableCellMatching": target.setTableCellMatching(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "tablemode":
         case "tableMode": target.setTableMode(property(camelContext, java.lang.String.class, value)); return true;
+        case "tablestructurepreset":
+        case "tableStructurePreset": target.setTableStructurePreset(property(camelContext, java.lang.String.class, value)); return true;
         case "useasyncmode":
         case "useAsyncMode": target.setUseAsyncMode(property(camelContext, boolean.class, value)); return true;
         case "usedoclingserve":
         case "useDoclingServe": target.setUseDoclingServe(property(camelContext, boolean.class, value)); return true;
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": target.setVlmPipelinePreset(property(camelContext, java.lang.String.class, value)); return true;
         case "workingdirectory":
         case "workingDirectory": target.setWorkingDirectory(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
@@ -163,6 +191,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "batchSize": return int.class;
         case "batchtimeout":
         case "batchTimeout": return long.class;
+        case "chartextractionpreset":
+        case "chartExtractionPreset": return java.lang.String.class;
         case "chunkingincluderawtext":
         case "chunkingIncludeRawText": return java.lang.Boolean.class;
         case "chunkingmaxtokens":
@@ -173,14 +203,20 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "chunkingTokenizer": return java.lang.String.class;
         case "chunkingusemarkdowntables":
         case "chunkingUseMarkdownTables": return java.lang.Boolean.class;
+        case "codeformulapreset":
+        case "codeFormulaPreset": return java.lang.String.class;
         case "contentinbody":
         case "contentInBody": return boolean.class;
+        case "dochartextraction":
+        case "doChartExtraction": return java.lang.Boolean.class;
         case "docodeenrichment":
         case "doCodeEnrichment": return java.lang.Boolean.class;
         case "doformulaenrichment":
         case "doFormulaEnrichment": return java.lang.Boolean.class;
         case "doocr":
         case "doOcr": return java.lang.Boolean.class;
+        case "dopdfheadinghierarchy":
+        case "doPdfHeadingHierarchy": return boolean.class;
         case "dopictureclassification":
         case "doPictureClassification": return java.lang.Boolean.class;
         case "dopicturedescription":
@@ -195,6 +231,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "documentTimeout": return java.lang.Long.class;
         case "enableocr":
         case "enableOCR": return boolean.class;
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": return boolean.class;
         case "forceocr":
         case "forceOcr": return java.lang.Boolean.class;
         case "imageexportmode":
@@ -207,12 +245,18 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "includeLayoutInfo": return boolean.class;
         case "includemetadatainheaders":
         case "includeMetadataInHeaders": return boolean.class;
+        case "includepageimages":
+        case "includePageImages": return java.lang.Boolean.class;
         case "includerawmetadata":
         case "includeRawMetadata": return boolean.class;
         case "inputbasedirectory":
         case "inputBaseDirectory": return java.lang.String.class;
+        case "layoutpreset":
+        case "layoutPreset": return java.lang.String.class;
         case "maxfilesize":
         case "maxFileSize": return long.class;
+        case "mdcompacttables":
+        case "mdCompactTables": return java.lang.Boolean.class;
         case "mdpagebreakplaceholder":
         case "mdPageBreakPlaceholder": return java.lang.String.class;
         case "oauthprofile":
@@ -221,13 +265,21 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "ocrEngine": return java.lang.String.class;
         case "ocrlanguage":
         case "ocrLanguage": return java.lang.String.class;
+        case "ocrpreset":
+        case "ocrPreset": return java.lang.String.class;
         case "operation": return org.apache.camel.component.docling.DoclingOperations.class;
         case "outputbasedirectory":
         case "outputBaseDirectory": return java.lang.String.class;
         case "outputformat":
         case "outputFormat": return java.lang.String.class;
+        case "pagerange":
+        case "pageRange": return java.lang.String.class;
         case "pdfbackend":
         case "pdfBackend": return java.lang.String.class;
+        case "pictureclassificationpreset":
+        case "pictureClassificationPreset": return java.lang.String.class;
+        case "picturedescriptionpreset":
+        case "pictureDescriptionPreset": return java.lang.String.class;
         case "pipeline": return java.lang.String.class;
         case "processtimeout":
         case "processTimeout": return long.class;
@@ -237,10 +289,14 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "tableCellMatching": return java.lang.Boolean.class;
         case "tablemode":
         case "tableMode": return java.lang.String.class;
+        case "tablestructurepreset":
+        case "tableStructurePreset": return java.lang.String.class;
         case "useasyncmode":
         case "useAsyncMode": return boolean.class;
         case "usedoclingserve":
         case "useDoclingServe": return boolean.class;
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": return java.lang.String.class;
         case "workingdirectory":
         case "workingDirectory": return java.lang.String.class;
         default: return null;
@@ -277,6 +333,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "batchSize": return target.getBatchSize();
         case "batchtimeout":
         case "batchTimeout": return target.getBatchTimeout();
+        case "chartextractionpreset":
+        case "chartExtractionPreset": return target.getChartExtractionPreset();
         case "chunkingincluderawtext":
         case "chunkingIncludeRawText": return target.getChunkingIncludeRawText();
         case "chunkingmaxtokens":
@@ -287,14 +345,20 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "chunkingTokenizer": return target.getChunkingTokenizer();
         case "chunkingusemarkdowntables":
         case "chunkingUseMarkdownTables": return target.getChunkingUseMarkdownTables();
+        case "codeformulapreset":
+        case "codeFormulaPreset": return target.getCodeFormulaPreset();
         case "contentinbody":
         case "contentInBody": return target.isContentInBody();
+        case "dochartextraction":
+        case "doChartExtraction": return target.getDoChartExtraction();
         case "docodeenrichment":
         case "doCodeEnrichment": return target.getDoCodeEnrichment();
         case "doformulaenrichment":
         case "doFormulaEnrichment": return target.getDoFormulaEnrichment();
         case "doocr":
         case "doOcr": return target.getDoOcr();
+        case "dopdfheadinghierarchy":
+        case "doPdfHeadingHierarchy": return target.isDoPdfHeadingHierarchy();
         case "dopictureclassification":
         case "doPictureClassification": return target.getDoPictureClassification();
         case "dopicturedescription":
@@ -309,6 +373,8 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "documentTimeout": return target.getDocumentTimeout();
         case "enableocr":
         case "enableOCR": return target.isEnableOCR();
+        case "failonpartialsuccess":
+        case "failOnPartialSuccess": return target.isFailOnPartialSuccess();
         case "forceocr":
         case "forceOcr": return target.getForceOcr();
         case "imageexportmode":
@@ -321,12 +387,18 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "includeLayoutInfo": return target.isIncludeLayoutInfo();
         case "includemetadatainheaders":
         case "includeMetadataInHeaders": return target.isIncludeMetadataInHeaders();
+        case "includepageimages":
+        case "includePageImages": return target.getIncludePageImages();
         case "includerawmetadata":
         case "includeRawMetadata": return target.isIncludeRawMetadata();
         case "inputbasedirectory":
         case "inputBaseDirectory": return target.getInputBaseDirectory();
+        case "layoutpreset":
+        case "layoutPreset": return target.getLayoutPreset();
         case "maxfilesize":
         case "maxFileSize": return target.getMaxFileSize();
+        case "mdcompacttables":
+        case "mdCompactTables": return target.getMdCompactTables();
         case "mdpagebreakplaceholder":
         case "mdPageBreakPlaceholder": return target.getMdPageBreakPlaceholder();
         case "oauthprofile":
@@ -335,13 +407,21 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "ocrEngine": return target.getOcrEngine();
         case "ocrlanguage":
         case "ocrLanguage": return target.getOcrLanguage();
+        case "ocrpreset":
+        case "ocrPreset": return target.getOcrPreset();
         case "operation": return target.getOperation();
         case "outputbasedirectory":
         case "outputBaseDirectory": return target.getOutputBaseDirectory();
         case "outputformat":
         case "outputFormat": return target.getOutputFormat();
+        case "pagerange":
+        case "pageRange": return target.getPageRange();
         case "pdfbackend":
         case "pdfBackend": return target.getPdfBackend();
+        case "pictureclassificationpreset":
+        case "pictureClassificationPreset": return target.getPictureClassificationPreset();
+        case "picturedescriptionpreset":
+        case "pictureDescriptionPreset": return target.getPictureDescriptionPreset();
         case "pipeline": return target.getPipeline();
         case "processtimeout":
         case "processTimeout": return target.getProcessTimeout();
@@ -351,10 +431,14 @@ public class DoclingConfigurationConfigurer extends org.apache.camel.support.com
         case "tableCellMatching": return target.getTableCellMatching();
         case "tablemode":
         case "tableMode": return target.getTableMode();
+        case "tablestructurepreset":
+        case "tableStructurePreset": return target.getTableStructurePreset();
         case "useasyncmode":
         case "useAsyncMode": return target.isUseAsyncMode();
         case "usedoclingserve":
         case "useDoclingServe": return target.isUseDoclingServe();
+        case "vlmpipelinepreset":
+        case "vlmPipelinePreset": return target.getVlmPipelinePreset();
         case "workingdirectory":
         case "workingDirectory": return target.getWorkingDirectory();
         default: return null;

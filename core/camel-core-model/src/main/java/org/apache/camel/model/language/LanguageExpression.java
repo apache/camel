@@ -77,7 +77,7 @@ public class LanguageExpression extends ExpressionDefinition {
         private String language;
 
         /**
-         * The name of the language to use
+         * The name of the language to use.
          */
         public Builder language(String language) {
             this.language = language;

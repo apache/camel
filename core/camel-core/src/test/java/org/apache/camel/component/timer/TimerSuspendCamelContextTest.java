@@ -32,10 +32,12 @@ public class TimerSuspendCamelContextTest extends ContextTestSupport {
 
         assertMockEndpointsSatisfied();
 
+        // suspend first, then reset the mock, so that exchanges fired by the timer
+        // before the suspension took effect are not counted as received while suspended
+        context.suspend();
+
         mock.reset();
         mock.expectedMessageCount(0);
-
-        context.suspend();
 
         assertMockEndpointsSatisfied();
 

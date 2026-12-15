@@ -60,6 +60,14 @@ public final class SolrResponseConverterLoader implements TypeConverterLoader, C
                 }
                 return answer;
             });
+        addTypeConverter(registry, org.apache.solr.client.solrj.response.HealthCheckResponse.class, java.lang.Object.class, false,
+            (type, exchange, value) -> {
+                Object answer = org.apache.camel.component.solr.converter.SolrResponseConverter.createHealthCheckResponse(value, exchange);
+                if (false && answer == null) {
+                    answer = Void.class;
+                }
+                return answer;
+            });
         addTypeConverter(registry, org.apache.solr.client.solrj.response.QueryResponse.class, java.lang.Object.class, false,
             (type, exchange, value) -> {
                 Object answer = org.apache.camel.component.solr.converter.SolrResponseConverter.createQueryResponse(value, exchange);

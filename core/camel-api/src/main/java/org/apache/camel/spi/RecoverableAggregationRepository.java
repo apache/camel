@@ -117,9 +117,11 @@ public interface RecoverableAggregationRepository extends AggregationRepository 
      * Sets an optional limit of the number of redelivery attempts of recovered {@link Exchange} should be attempted,
      * before it's exhausted.
      * <p>
-     * When this limit is hit, then the {@link Exchange} is moved to the dead letter channel.
+     * When this limit is hit, then the {@link Exchange} is moved to the dead letter channel. The limit only applies
+     * when a dead letter channel is set with {@link #setDeadLetterUri(String)}: without one, the {@link Exchange} is
+     * redelivered until it succeeds.
      * <p>
-     * By default this option is disabled
+     * The default depends on the implementation.
      *
      * @param maximumRedeliveries the maximum redeliveries
      */

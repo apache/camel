@@ -76,37 +76,26 @@ public class DefaultLineBuilderStrategy implements LineBuilderStrategy {
                 int splitIndex = findSplitIndex(word, font, allowedLineWidth);
                 currentLine.appendWord(word.substring(0, splitIndex));
                 lines.add(currentLine.buildLine());
-                wordsList.addFirst(word.substring(splitIndex));
+                if (splitIndex < word.length()) {
+                    wordsList.addFirst(word.substring(splitIndex));
+                }
             }
         }
         return lines;
     }
 
     private int findSplitIndex(String word, PDFont font, float allowedLineWidth) throws IOException {
-        // Using binary search algorithm to find max amount of characters that fit int the line.
-
-        int middle = word.length() >> 1;
-        int end = word.length();
-
-        int currentSplitIndex = 0;
-
-        do {
-            if (isLineFitInLineWidth(word.substring(0, middle), font, allowedLineWidth)) {
-                currentSplitIndex = middle;
-                middle += word.substring(middle, end).length() >> 1;
-            } else {
-                end = middle;
-                middle = currentSplitIndex + (word.substring(currentSplitIndex, middle).length() >> 1);
+        // Return the largest number of leading characters of the word that fit in the line. The width of a prefix grows
+        // with its length, so the scan stops at the first prefix that does not fit. At least one character is always
+        // taken, so the caller keeps making progress even when a single character is wider than the line.
+        int splitIndex = 0;
+        for (int i = 1; i <= word.length(); i++) {
+            if (!isLineFitInLineWidth(word.substring(0, i), font, allowedLineWidth)) {
+                break;
             }
-        } while (currentSplitIndex == -1 || !isSplitIndexFound(word, font, allowedLineWidth, currentSplitIndex));
-
-        return currentSplitIndex;
-    }
-
-    private boolean isSplitIndexFound(String word, PDFont font, float allowedLineWidth, int currentSplitIndex)
-            throws IOException {
-        return isLineFitInLineWidth(word.substring(0, currentSplitIndex), font, allowedLineWidth)
-                && !isLineFitInLineWidth(word.substring(0, currentSplitIndex + 1), font, allowedLineWidth);
+            splitIndex = i;
+        }
+        return Math.max(splitIndex, 1);
     }
 
     private boolean isWordFitInCurrentLine(LineBuilder currentLine, String word, PDFont font, float allowedLineWidth)

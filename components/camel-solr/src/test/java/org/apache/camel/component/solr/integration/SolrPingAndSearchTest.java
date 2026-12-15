@@ -30,8 +30,8 @@ import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrResponse;
 //import org.apache.solr.client.solrj.impl.BaseHttpSolrClient;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.response.HealthCheckResponse;
 import org.apache.solr.client.solrj.response.QueryResponse;
-import org.apache.solr.client.solrj.response.SolrPingResponse;
 import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.junit.jupiter.api.Test;
@@ -58,16 +58,17 @@ class SolrPingAndSearchTest extends SolrTestSupport {
         assertFalse(pingInstance("direct:start-sync", (String) null).isFailed());
 
         // collection as endpoint parameter
-        // convert to SolrPingResponse
-        SolrPingResponse solrPingResponse = pingInstance("direct:start-collection")
-                .getMessage().getMandatoryBody(SolrPingResponse.class);
-        assertEquals(0, solrPingResponse.getStatus());
+        // convert to HealthCheckResponse
+        HealthCheckResponse healthCheckResponse = pingInstance("direct:start-collection")
+                .getMessage().getMandatoryBody(HealthCheckResponse.class);
+        assertEquals(0, healthCheckResponse.getStatus());
+        assertEquals("OK", healthCheckResponse.getNodeStatus());
         // convert to SolrResponse
         SolrResponse solrResponse = pingInstance("direct:start-collection")
                 .getMessage().getMandatoryBody(SolrResponse.class);
         assertEquals("OK", solrResponse.getResponse().get("status"));
         // convert to Map
-        Map<String, Object> responseMap = SolrUtils.parseAsFlatMap(solrPingResponse);
+        Map<String, Object> responseMap = SolrUtils.parseAsFlatMap(healthCheckResponse);
         assertEquals(0, responseMap.get("responseHeader.status"));
         assertEquals("OK", responseMap.get("status"));
 
@@ -77,9 +78,9 @@ class SolrPingAndSearchTest extends SolrTestSupport {
         LOG.info("Solr response = {}", map);
         assertEquals("OK", map.get("status"));
 
-        // invalid collection
-        assertTrue(pingInstance("direct:start", "invalid-collection").isFailed());
-        assertTrue(pingInstance("direct:start-sync", "invalid-collection").isFailed());
+        // the health check is a check of the node, it does not use the collection
+        assertFalse(pingInstance("direct:start", "invalid-collection").isFailed());
+        assertFalse(pingInstance("direct:start-sync", "invalid-collection").isFailed());
 
     }
 

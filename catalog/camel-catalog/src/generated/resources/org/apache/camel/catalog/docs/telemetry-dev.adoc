@@ -1,13 +1,18 @@
-= Telemetry Dev Component
+= Telemetry Dev Component (deprecated)
 :doctitle: Telemetry Dev
 :shortname: telemetry-dev
 :artifactid: camel-telemetry-dev
 :description: Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development
 :since: 4.11
-:supportlevel: Preview
+:supportlevel: Preview-deprecated
+:deprecated: *deprecated*
 :tabs-sync-option:
 
 *Since Camel {since}*
+
+NOTE: This component is deprecated since 4.25, and will be removed in a future release. To see the traces of your
+routes during development, use xref:opentelemetry2.adoc[`camel-opentelemetry2`] instead: `camel run --observe` keeps
+the spans in memory with no collector needed, and `camel cmd span` shows them.
 
 This module is a basic implementation of the common `camel-telemetry` interface. You can use this component as a basic tracing component when you can't use any other production grade telemetry component in order to troubleshoot or test the telemetry of your application.
 
@@ -30,7 +35,7 @@ The configuration properties for the Telemetry component are:
 |`disableCoreProcessors`| false | Disable any inner core processors (any core DSL processor provided in the route, for example `bean`, `log`, ...).
 | `excludePatterns` | | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to exclude from tracing. Spans matching these patterns will be disabled. If nothing is specified, no processors are excluded by default.
 | `includePatterns` | | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to explicitly include in a trace. Spans matching these patterns will be enabled. If nothing is specified, all processors are included by default.
-|`traceHeadersInclusion`| false | Add the generated telemetry `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` Exchange headers.
+|`traceHeadersInclusion`| false | Add the generated telemetry `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` Exchange headers. The ids of the current span are also kept on the exchange, so camel-mdc still has them when the message has lost the headers.
 |=======================================================================
 
 == Tracing format
@@ -77,3 +82,5 @@ Default is a very simple serialization into the default Java object `toString()`
 === MDC logging
 
 You can leverage the `traceHeadersInclusion` to include the generated `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` into the Camel Exchange and together with `camel-mdc` you can make those headers available in the MDC context (via `camel.mdc.customExchangeHeaders=CAMEL_TRACE_ID,CAMEL_SPAN_ID` configuration).
+
+The tracer writes the headers when the span of a route or an endpoint begins, and the message can lose them, for example after `removeHeaders("*")` or in an `onException` that uses `useOriginalMessage()`. The tracer therefore also keeps the ids of the current span on the exchange, and camel-mdc uses them for `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` when the message has no `CAMEL_TRACE_ID` header. The kept ids are not written back into the message. A header that is present takes precedence, so `CAMEL_SPAN_ID` is the id of the span that was current when the headers were last written: after a call to an endpoint, that is the span of the endpoint call. When processors are traced (`traceProcessors=true`), the `log` EIP logs the id of its own span. Logging inside other processors (such as `process` or `bean`) gets the id of the step's own span when the tracer was registered before camel-mdc (as Camel Main does), and the id of the enclosing span otherwise.

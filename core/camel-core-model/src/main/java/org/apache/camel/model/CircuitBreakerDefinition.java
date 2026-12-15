@@ -233,7 +233,7 @@ public class CircuitBreakerDefinition extends OutputDefinition<CircuitBreakerDef
     }
 
     /**
-     * Refers to a configuration to use for configuring the circuit breaker.
+     * Refers to a circuit breaker configuration to use for configuring the circuit breaker EIP.
      */
     public CircuitBreakerDefinition configuration(String ref) {
         configuration = ref;
@@ -241,26 +241,14 @@ public class CircuitBreakerDefinition extends OutputDefinition<CircuitBreakerDef
     }
 
     /**
-     * To turn on or off Camel error handling during circuit breaker.
-     *
-     * If this is enabled then Camel error handler will first trigger if there is an error in the circuit breaker, which
-     * allows to let Camel handle redeliveries. If all attempts is failed, then after the circuit breaker is finished,
-     * then Camel error handler can handle the error as well such as the dead letter channel.
-     *
-     * By default, Camel error handler is turned off.
+     * Whether to inherit Camel error handling during circuit breaker. By default, Camel error handler is turned off.
      */
     public CircuitBreakerDefinition inheritErrorHandler(boolean inheritErrorHandler) {
         return inheritErrorHandler(Boolean.toString(inheritErrorHandler));
     }
 
     /**
-     * To turn on or off Camel error handling during circuit breaker.
-     *
-     * If this is enabled then Camel error handler will first trigger if there is an error in the circuit breaker, which
-     * allows to let Camel handle redeliveries. If all attempts is failed, then after the circuit breaker is finished,
-     * then Camel error handler can handle the error as well such as the dead letter channel.
-     *
-     * By default, Camel error handler is turned off.
+     * Whether to inherit Camel error handling during circuit breaker. By default, Camel error handler is turned off.
      *
      * @param inheritErrorHandler whether to inherit the error handler, can also be a property placeholder that is
      *                            resolved when the route starts

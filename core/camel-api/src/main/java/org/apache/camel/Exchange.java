@@ -68,33 +68,62 @@ public interface Exchange extends VariableAware {
     String AUTHENTICATION = "CamelAuthentication";
     String AUTHENTICATION_FAILURE_POLICY_ID = "CamelAuthenticationFailurePolicyId";
 
+    /**
+     * Number of exchanges that was grouped together.
+     */
     @Metadata(label = "aggregate", description = "Number of exchanges that was grouped together.", javaType = "int",
               important = true)
     String AGGREGATED_SIZE = "CamelAggregatedSize";
+    /**
+     * The time in millis this group will timeout
+     */
     @Metadata(label = "aggregate", description = "The time in millis this group will timeout", javaType = "long")
     String AGGREGATED_TIMEOUT = "CamelAggregatedTimeout";
+    /**
+     * Enum that tell how this group was completed
+     */
     @Metadata(label = "aggregate", description = "Enum that tell how this group was completed",
               enums = "consumer,force,interval,predicate,size,strategy,timeout", javaType = "String")
     String AGGREGATED_COMPLETED_BY = "CamelAggregatedCompletedBy";
+    /**
+     * The correlation key for this aggregation group
+     */
     @Metadata(label = "aggregate", description = "The correlation key for this aggregation group", javaType = "String",
               important = true)
     String AGGREGATED_CORRELATION_KEY = "CamelAggregatedCorrelationKey";
     String AGGREGATED_COLLECTION_GUARD = "CamelAggregatedCollectionGuard";
     String AGGREGATION_STRATEGY = "CamelAggregationStrategy";
+    /**
+     * Input property. Set to true to force completing the current group. This allows to overrule any existing
+     * completion predicates, sizes, timeouts etc, and complete the group.
+     */
     @Metadata(label = "consumer,aggregate",
               description = "Input property. Set to true to force completing the current group. This allows to overrule any existing completion predicates, sizes, timeouts etc, and complete the group.",
               javaType = "boolean")
     String AGGREGATION_COMPLETE_CURRENT_GROUP = "CamelAggregationCompleteCurrentGroup";
+    /**
+     * Input property. Set to true to force completing all the groups (excluding this message). This allows to overrule
+     * any existing completion predicates, sizes, timeouts etc, and complete the group. This message is considered a
+     * signal message only, the message headers/contents will not be processed otherwise. Instead use
+     * CamelAggregationCompleteAllGroupsInclusive if this message should be included in the aggregator.
+     */
     @Metadata(label = "consumer,aggregate",
               description = "Input property. Set to true to force completing all the groups (excluding this message). This allows to overrule any existing completion predicates, sizes, timeouts etc, and complete the group."
                             + " This message is considered a signal message only, the message headers/contents will not be processed otherwise. Instead use CamelAggregationCompleteAllGroupsInclusive if this message should be included in the aggregator.",
               javaType = "boolean")
     String AGGREGATION_COMPLETE_ALL_GROUPS = "CamelAggregationCompleteAllGroups";
+    /**
+     * Input property. Set to true to force completing all the groups (including this message). This allows to overrule
+     * any existing completion predicates, sizes, timeouts etc, and complete the group.
+     */
     @Metadata(label = "consumer,aggregate",
               description = "Input property. Set to true to force completing all the groups (including this message). This allows to overrule any existing completion predicates, sizes, timeouts etc, and complete the group.",
               javaType = "boolean")
     String AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE = "CamelAggregationCompleteAllGroupsInclusive";
     String ASYNC_WAIT = "CamelAsyncWait";
+    /**
+     * The number of Multipart files uploaded with a single request
+     */
     @Metadata(description = "The number of Multipart files uploaded with a single request")
     String ATTACHMENTS_SIZE = "CamelAttachmentsSize";
 
@@ -105,6 +134,13 @@ public interface Exchange extends VariableAware {
     // do not prefix with Camel and use a lower-case starting letter as it's a shared key
     // used across other Apache products such as AMQ, SMX etc.
     String BREADCRUMB_ID = "breadcrumbId";
+    /**
+     * The exchange property that keeps the breadcrumb when breadcrumbs are enabled, as the {@link #BREADCRUMB_ID}
+     * header is lost when the headers are removed or the message is replaced. The header takes precedence.
+     *
+     * @since 4.25
+     */
+    String BREADCRUMB_ID_PROPERTY = "CamelBreadcrumbId";
 
     String CHARSET_NAME = "CamelCharsetName";
     @Deprecated(since = "4.5.0")
@@ -127,12 +163,18 @@ public interface Exchange extends VariableAware {
     String DEBUGGER_SELF_TIME = "CamelDebuggerSelfTime";
     String DESTINATION_OVERRIDE_URL = "CamelDestinationOverrideUrl";
     String DISABLE_HTTP_STREAM_CACHE = "CamelDisableHttpStreamCache";
+    /**
+     * Whether this exchange is a duplicate detected by the Idempotent Consumer EIP
+     */
     @Metadata(label = "idempotentConsumer",
               description = "Whether this exchange is a duplicate detected by the Idempotent Consumer EIP",
               javaType = "boolean")
     String DUPLICATE_MESSAGE = "CamelDuplicateMessage";
     String DOCUMENT_BUILDER_FACTORY = "CamelDocumentBuilderFactory";
 
+    /**
+     * Stores the caught exception due to a processing error of the current Exchange
+     */
     @Metadata(label = "doCatch,doFinally,errorHandler,onException",
               description = "Stores the caught exception due to a processing error of the current Exchange",
               javaType = "java.lang.Exception")
@@ -143,18 +185,30 @@ public interface Exchange extends VariableAware {
     String ERRORHANDLER_CIRCUIT_DETECTED = "CamelErrorHandlerCircuitDetected";
     @Deprecated(since = "4.0.0")
     String FAILURE_HANDLED = "CamelFailureHandled";
+    /**
+     * Endpoint URI where the Exchange failed during processing
+     */
     @Metadata(label = "doCatch,doFinally,errorHandler,onException",
               description = "Endpoint URI where the Exchange failed during processing",
               javaType = "String")
     String FAILURE_ENDPOINT = "CamelFailureEndpoint";
+    /**
+     * Route ID where the Exchange failed during processing
+     */
     @Metadata(label = "doCatch,doFinally,errorHandler,onException",
               description = "Route ID where the Exchange failed during processing",
               javaType = "String")
     String FAILURE_ROUTE_ID = "CamelFailureRouteId";
+    /**
+     * Node ID where the Exchange failed during processing
+     */
     @Metadata(label = "doCatch,doFinally,errorHandler,onException",
               description = "Node ID where the Exchange failed during processing",
               javaType = "String")
     String FAILURE_NODE_ID = "CamelFailureNodeId";
+    /**
+     * Source code location where the Exchange failed during processing
+     */
     @Metadata(label = "doCatch,doFinally,errorHandler,onException",
               description = "Source code location where the Exchange failed during processing",
               javaType = "String")
@@ -204,16 +258,28 @@ public interface Exchange extends VariableAware {
     @Deprecated(since = "4.7.0")
     String HTTP_SERVLET_RESPONSE = "CamelHttpServletResponse";
 
+    /**
+     * The endpoint URI that was intercepted
+     */
     @Metadata(label = "interceptFrom,interceptSendToEndpoint", description = "The endpoint URI that was intercepted",
               javaType = "String")
     String INTERCEPTED_ENDPOINT = "CamelInterceptedEndpoint";
+    /**
+     * The intercepted route's node ID
+     */
     @Metadata(label = "intercept,interceptFrom,interceptSendToEndpoint", description = "The intercepted route's node ID",
               javaType = "String")
     String INTERCEPTED_NODE_ID = "CamelInterceptedNodeId";
+    /**
+     * The route's endpoint URI that was intercepted
+     */
     @Metadata(label = "intercept,interceptFrom,interceptSendToEndpoint",
               description = "The route's endpoint URI that was intercepted",
               javaType = "String")
     String INTERCEPTED_ROUTE_ENDPOINT_URI = "CamelInterceptedParentEndpointUri";
+    /**
+     * The intercepted route's ID
+     */
     @Metadata(label = "intercept,interceptFrom,interceptSendToEndpoint", description = "The intercepted route's ID",
               javaType = "String")
     String INTERCEPTED_ROUTE_ID = "CamelInterceptedRouteId";
@@ -226,8 +292,14 @@ public interface Exchange extends VariableAware {
     String LOG_DEBUG_BODY_STREAMS = "CamelLogDebugStreams";
     String LOG_EIP_NAME = "CamelLogEipName";
     String LOG_EIP_LANGUAGE = "CamelLogEipLanguage";
+    /**
+     * Index of the current iteration (0 based).
+     */
     @Metadata(label = "loop", description = "Index of the current iteration (0 based).", javaType = "int")
     String LOOP_INDEX = "CamelLoopIndex";
+    /**
+     * Total number of loops. This is not available if running the loop in while loop mode.
+     */
     @Metadata(label = "loop",
               description = "Total number of loops. This is not available if running the loop in while loop mode.",
               javaType = "int")
@@ -244,13 +316,22 @@ public interface Exchange extends VariableAware {
     String MESSAGE_TIMESTAMP = "CamelMessageTimestamp";
     String MESSAGE_BODY_SIZE = "CamelMessageBodySize";
     String MESSAGE_HEADERS_SIZE = "CamelMessageHeadersSize";
+    /**
+     * An index counter that increases for each Exchange being multicasted. The counter starts from 0.
+     */
     @Metadata(label = "multicast",
               description = "An index counter that increases for each Exchange being multicasted. The counter starts from 0.",
               javaType = "int")
     String MULTICAST_INDEX = "CamelMulticastIndex";
+    /**
+     * Whether this Exchange is the last.
+     */
     @Metadata(label = "multicast", description = "Whether this Exchange is the last.", javaType = "boolean")
     String MULTICAST_COMPLETE = "CamelMulticastComplete";
 
+    /**
+     * Flag to mark that this exchange is currently being executed as onCompletion
+     */
     @Metadata(label = "onCompletion",
               description = "Flag to mark that this exchange is currently being executed as onCompletion", javaType = "boolean")
     String ON_COMPLETION = "CamelOnCompletion";
@@ -273,6 +354,9 @@ public interface Exchange extends VariableAware {
     String PARENT_UNIT_OF_WORK = "CamelParentUnitOfWork";
     String STREAM_CACHE_UNIT_OF_WORK = "CamelStreamCacheUnitOfWork";
 
+    /**
+     * The endpoint uri of this recipient list
+     */
     @Metadata(label = "recipientList", description = "The endpoint uri of this recipient list", javaType = "String")
     String RECIPIENT_LIST_ENDPOINT = "CamelRecipientListEndpoint";
     String RECEIVED_TIMESTAMP = "CamelReceivedTimestamp";
@@ -291,6 +375,11 @@ public interface Exchange extends VariableAware {
     String SKIP_GZIP_ENCODING = "CamelSkipGzipEncoding";
     String SKIP_OVER = "CamelSkipOver";
     String SKIP_WWW_FORM_URLENCODED = "CamelSkipWwwFormUrlEncoding";
+    /**
+     * The uri of the endpoint the Routing Slip or Dynamic Router sent the message to last. It is not set before the
+     * first endpoint: a Dynamic Router expression that sends to its endpoints once can return them when this property
+     * is null, and null to stop otherwise.
+     */
     @Metadata(label = "routingSlip,dynamicRouter",
               description = "The uri of the endpoint the Routing Slip or Dynamic Router sent the message to last. It is"
                             + " not set before the first endpoint: a Dynamic Router expression that sends to its"
@@ -298,19 +387,31 @@ public interface Exchange extends VariableAware {
               javaType = "String")
     String SLIP_ENDPOINT = "CamelSlipEndpoint";
     String SLIP_PRODUCER = "CamelSlipProducer";
+    /**
+     * A split counter that increases for each Exchange being split. The counter starts from 0.
+     */
     @Metadata(label = "split",
               description = "A split counter that increases for each Exchange being split. The counter starts from 0.",
               javaType = "int",
               important = true)
     String SPLIT_INDEX = "CamelSplitIndex";
+    /**
+     * Whether this Exchange is the last.
+     */
     @Metadata(label = "split", description = "Whether this Exchange is the last.", javaType = "boolean")
     String SPLIT_COMPLETE = "CamelSplitComplete";
+    /**
+     * The total number of Exchanges that was split. This property is not applied for stream based splitting, except for
+     * the very last message because then Camel knows the total size.
+     */
     @Metadata(label = "split",
               description = "The total number of Exchanges that was split. This property is not applied for stream based splitting, except for the very last message because then Camel knows the total size.",
               javaType = "int",
               important = true)
     String SPLIT_SIZE = "CamelSplitSize";
     /**
+     * The result of a Splitter EIP operation with error thresholds, providing structured failure details.
+     *
      * @since 4.22
      */
     @Metadata(label = "split",
@@ -318,14 +419,36 @@ public interface Exchange extends VariableAware {
               javaType = "org.apache.camel.SplitResult")
     String SPLIT_RESULT = "CamelSplitResult";
     /**
+     * The current watermark value from the watermark store, set before split processing begins.
+     *
      * @since 4.22
      */
     @Metadata(label = "split",
               description = "The current watermark value from the watermark store, set before split processing begins.",
               javaType = "String")
     String SPLIT_WATERMARK = "CamelSplitWatermark";
+    /**
+     * The id of the Step EIP
+     */
     @Metadata(label = "step", description = "The id of the Step EIP", javaType = "String")
     String STEP_ID = "CamelStepId";
+
+    /**
+     * The exchange property that keeps the trace id of the telemetry span that is current on the exchange, when the
+     * tracer is configured to include the trace headers. The {@code CAMEL_TRACE_ID} header is lost when the headers are
+     * removed or the message is replaced; this property follows the current span instead, and is removed when no span
+     * is current.
+     *
+     * @since 4.25
+     */
+    String TELEMETRY_TRACE_ID = "CamelTelemetryTraceId";
+    /**
+     * The exchange property that keeps the span id of the telemetry span that is current on the exchange, when the
+     * tracer is configured to include the trace headers. It is set together with {@link #TELEMETRY_TRACE_ID}.
+     *
+     * @since 4.25
+     */
+    String TELEMETRY_SPAN_ID = "CamelTelemetrySpanId";
 
     @Metadata(important = true)
     String TIMER_COUNTER = "CamelTimerCounter";
@@ -334,6 +457,9 @@ public interface Exchange extends VariableAware {
     String TIMER_PERIOD = "CamelTimerPeriod";
     String TIMER_TIME = "CamelTimerTime";
 
+    /**
+     * Endpoint URI where this Exchange is being sent to
+     */
     @Metadata(label = "enrich,multicast,pollEnrich,recipientList,routingSlip,toD,to,wireTap",
               description = "Endpoint URI where this Exchange is being sent to", javaType = "String")
     String TO_ENDPOINT = "CamelToEndpoint";

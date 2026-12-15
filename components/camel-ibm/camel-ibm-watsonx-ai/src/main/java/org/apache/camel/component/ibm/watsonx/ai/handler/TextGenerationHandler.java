@@ -155,18 +155,20 @@ public class TextGenerationHandler extends AbstractWatsonxAiHandler {
             // on an HTTP failure, the SDK passes the CompletionException of the request to onError and fails the stream
             // with its cause, the exception of the SDK: the exchange fails with the latter. Any other error (of the
             // stream consumer, for example) is the one onError got
-            if (errorHolder[0] instanceof Exception error
-                    && !(error instanceof CompletionException && error.getCause() == e)) {
-                throw error;
+            Throwable error = unwrap(errorHolder[0]);
+            if (error instanceof Exception ex
+                    && !(ex instanceof CompletionException && ex.getCause() == e)) {
+                throw ex;
             }
             throw e;
         }
 
         // Check for errors: the exchange fails with the error of the stream itself
-        if (errorHolder[0] instanceof Exception error) {
-            throw error;
-        } else if (errorHolder[0] != null) {
-            throw new RuntimeCamelException("Error during streaming text generation", errorHolder[0]);
+        Throwable error = unwrap(errorHolder[0]);
+        if (error instanceof Exception ex) {
+            throw ex;
+        } else if (error != null) {
+            throw new RuntimeCamelException("Error during streaming text generation", error);
         }
 
         // Build response headers

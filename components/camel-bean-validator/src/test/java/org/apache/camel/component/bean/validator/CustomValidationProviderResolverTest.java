@@ -41,10 +41,10 @@ public class CustomValidationProviderResolverTest extends CamelTestSupport {
     ValidationProviderResolver validationProviderResolver = mock(ValidationProviderResolver.class);
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         List<ValidationProvider<?>> validationProviders = asList(new HibernateValidator());
         given(validationProviderResolver.getValidationProviders()).willReturn(validationProviders);
-        super.doPreSetup();
+        super.setupResources();
     }
 
     @Override

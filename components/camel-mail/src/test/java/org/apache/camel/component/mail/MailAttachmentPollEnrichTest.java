@@ -17,6 +17,7 @@
 package org.apache.camel.component.mail;
 
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import jakarta.activation.DataHandler;
 import jakarta.activation.FileDataSource;
@@ -34,6 +35,7 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -70,6 +72,16 @@ public class MailAttachmentPollEnrichTest extends CamelTestSupport {
         producer.process(exchange);
 
         // END SNIPPET: e1
+
+        // Two races to avoid with POP3:
+        // 1. Snapshot race: a POP3 folder is a point-in-time snapshot taken when it is opened. If the
+        //    pollEnrich opens the folder before the mail arrives, every subsequent poll within the timeout
+        //    sees the same empty snapshot (closeFolder=false keeps the folder open across polls). Wait for
+        //    the message to be in the inbox before triggering the pollEnrich.
+        // 2. Lazy-read race: MimeMultipart body content is read lazily from the open POP3 connection. The
+        //    folder must stay open (closeFolder=false) until the route's processor and mock have read the
+        //    body; otherwise MailConverters.toString(Multipart) catches "Folder is not Open" and returns null.
+        await().atMost(10, TimeUnit.SECONDS).until(() -> james.getInbox().getMessageCount() == 1);
 
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
@@ -108,7 +120,7 @@ public class MailAttachmentPollEnrichTest extends CamelTestSupport {
         return new RouteBuilder() {
             public void configure() {
                 from("direct:start")
-                        .pollEnrich(james.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100", 5000)
+                        .pollEnrich(james.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100&closeFolder=false", 5000)
                         .process(e -> {
                             AttachmentMessage attachmentMessage = e.getIn(AttachmentMessage.class);
                             Map<String, DataHandler> attachments = attachmentMessage.getAttachments();

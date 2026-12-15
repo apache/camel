@@ -58,7 +58,7 @@ public class SignatureStreamBodyTest extends CamelTestSupport {
     private KeyPair keyPair;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         KeyPairGenerator keyGen = KeyPairGenerator.getInstance("RSA");
         keyGen.initialize(2048);
         keyPair = keyGen.generateKeyPair();

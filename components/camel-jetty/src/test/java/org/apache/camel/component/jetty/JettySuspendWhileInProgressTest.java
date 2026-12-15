@@ -33,6 +33,7 @@ import org.slf4j.LoggerFactory;
 import static org.apache.camel.test.junit6.TestSupport.assertIsInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class JettySuspendWhileInProgressTest extends BaseJettyTest {
     private static final Logger LOG = LoggerFactory.getLogger(JettySuspendWhileInProgressTest.class);
@@ -47,6 +48,9 @@ public class JettySuspendWhileInProgressTest extends BaseJettyTest {
         // send a request/reply and have a future handle, so we can shut down while
         // in progress
         Future<String> reply = template.asyncRequestBodyAndHeader(serverUri, null, "name", "Camel", String.class);
+
+        // wait until the first req has been received in Camel route, and then triggers the shutdown
+        assertTrue(latch.await(30, TimeUnit.SECONDS), "The first request should have been received by the route");
 
         // shutdown camel while in progress
         Executors.newSingleThreadExecutor().execute(this::triggerShutdown);
@@ -70,10 +74,6 @@ public class JettySuspendWhileInProgressTest extends BaseJettyTest {
 
     private void triggerShutdown() {
         try {
-            // wait for 2 seconds until the first req has been received in Camel route, and then triggers the shutdown
-            if (!latch.await(2, TimeUnit.SECONDS)) {
-                LOG.warn("Timed out waiting for the latch. Shutting down anyway ...");
-            }
             context.stop();
         } catch (Exception e) {
             LOG.warn("Error reported while shutting down: {}", e.getMessage(), e);

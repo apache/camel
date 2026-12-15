@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public abstract class AbstractTransactionIT extends AbstractSpringJMSITSupport {
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         setCamelContextService(null);
         context = null;
         template = null;

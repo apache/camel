@@ -16,6 +16,7 @@
  */
 package org.apache.camel.processor.keyvalue.jdbc;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
@@ -27,7 +28,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.sql.DataSource;
 
-import org.apache.camel.support.KeyValueRepositoryHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DuplicateKeyException;
@@ -133,7 +133,7 @@ class JdbcKeyValueRepositoryConcurrencyTest {
     void readingAnExpiredEntryDoesNotDeleteTheEntryStoredMeanwhile() throws Exception {
         startNodes(TransactionDefinition.ISOLATION_READ_COMMITTED);
         // an entry that expired long ago
-        nodeB.getJdbcTemplate().update(nodeB.getInsertString(), "job-42", KeyValueRepositoryHelper.serialize("old"), 1L);
+        nodeB.getJdbcTemplate().update(nodeB.getInsertString(), "job-42", "old".getBytes(StandardCharsets.UTF_8), "TEXT", 1L);
         Gate beforeDelete = jdbcA.pause("DELETE", 1);
 
         Future<Object> a = executor.submit(() -> nodeA.get("job-42"));

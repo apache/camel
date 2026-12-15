@@ -92,11 +92,13 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
     private String moduleRefs;
     @XmlAttribute
     @Metadata(description = "Set of features to enable on the Jackson ObjectMapper."
-                            + " Multiple features can be separated by comma.")
+                            + " Multiple features can be separated by comma."
+                            + " The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.")
     private String enableFeatures;
     @XmlAttribute
     @Metadata(description = "Set of features to disable on the Jackson ObjectMapper."
-                            + " Multiple features can be separated by comma.")
+                            + " Multiple features can be separated by comma."
+                            + " The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.")
     private String disableFeatures;
     @XmlAttribute
     @Metadata(javaType = "java.lang.Boolean",
@@ -545,7 +547,7 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
         private String serializablePackages;
 
         /**
-         * Class name to use for marshal and unmarshalling
+         * Class name to use for marshal and unmarshalling.
          */
         public Builder instanceClassName(String instanceClassName) {
             this.instanceClassName = instanceClassName;
@@ -602,7 +604,7 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Class name of the java type to use when unmarshalling
+         * Class name of the java type to use when unmarshalling.
          */
         public Builder unmarshalTypeName(String unmarshalTypeName) {
             this.unmarshalTypeName = unmarshalTypeName;
@@ -619,8 +621,8 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson
-         * you can use JSON views to accomplish this. This option is to refer to the class which has @JsonView
-         * annotations
+         * you can use JSON views to accomplish this. This option is to refer to the class which has &#64;JsonView
+         * annotations.
          */
         public Builder jsonViewTypeName(String jsonViewTypeName) {
             this.jsonViewTypeName = jsonViewTypeName;
@@ -639,7 +641,7 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * If you want to marshal a pojo to JSON, and the pojo has some fields with null values. And you want to skip
-         * these null values, you can set this option to <code>NON_NULL</code>
+         * these null values, you can set this option to NON_NULL.
          */
         public Builder include(String include) {
             this.include = include;
@@ -665,8 +667,7 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Refers to a custom collection type to lookup in the registry to use. This option should rarely be used, but
-         * allows to use different collection types than java.util.Collection based as default.
+         * Refers to a custom collection type to lookup in the registry to use.
          */
         public Builder collectionTypeName(String collectionTypeName) {
             this.collectionTypeName = collectionTypeName;
@@ -712,14 +713,8 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Set of features to enable on the Jackson <code>com.fasterxml.jackson.databind.ObjectMapper</code>.
-         * <p>
-         * The features should be a name that matches an enum from
-         * <code>com.fasterxml.jackson.databind.SerializationFeature</code>,
-         * <code>com.fasterxml.jackson.databind.DeserializationFeature</code>, or
-         * <code>com.fasterxml.jackson.databind.MapperFeature</code>
-         * <p>
-         * Multiple features can be separated by comma
+         * Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The
+         * features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
          */
         public Builder enableFeatures(String enableFeatures) {
             this.enableFeatures = enableFeatures;
@@ -727,14 +722,8 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Set of features to disable on the Jackson <code>com.fasterxml.jackson.databind.ObjectMapper</code>.
-         * <p>
-         * The features should be a name that matches an enum from
-         * <code>com.fasterxml.jackson.databind.SerializationFeature</code>,
-         * <code>com.fasterxml.jackson.databind.DeserializationFeature</code>, or
-         * <code>com.fasterxml.jackson.databind.MapperFeature</code>
-         * <p>
-         * Multiple features can be separated by comma
+         * Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The
+         * features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
          */
         public Builder disableFeatures(String disableFeatures) {
             this.disableFeatures = disableFeatures;
@@ -744,8 +733,6 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
         /**
          * If enabled then Jackson is allowed to attempt to use the CamelJacksonUnmarshalType header during the
          * unmarshalling.
-         * <p>
-         * This should only be enabled when desired to be used.
          */
         public Builder allowUnmarshallType(String allowUnmarshallType) {
             this.allowUnmarshallType = allowUnmarshallType;
@@ -755,8 +742,6 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
         /**
          * If enabled then Jackson is allowed to attempt to use the CamelJacksonUnmarshalType header during the
          * unmarshalling.
-         * <p>
-         * This should only be enabled when desired to be used.
          */
         public Builder allowUnmarshallType(boolean allowUnmarshallType) {
             this.allowUnmarshallType = Boolean.toString(allowUnmarshallType);
@@ -773,7 +758,8 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * If set to true (and useDefaultObjectMapper is true) then Camel will look for a Jackson AvroMapper in the
-         * registry, and use it when there is exactly one.
+         * registry, and use it when there is exactly one. The options of this data format that configure the mapper,
+         * such as include, enableFeatures and disableFeatures, are not applied to that AvroMapper.
          */
         public Builder autoDiscoverObjectMapper(String autoDiscoverObjectMapper) {
             this.autoDiscoverObjectMapper = autoDiscoverObjectMapper;
@@ -782,7 +768,8 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * If set to true (and useDefaultObjectMapper is true) then Camel will look for a Jackson AvroMapper in the
-         * registry, and use it when there is exactly one.
+         * registry, and use it when there is exactly one. The options of this data format that configure the mapper,
+         * such as include, enableFeatures and disableFeatures, are not applied to that AvroMapper.
          */
         public Builder autoDiscoverObjectMapper(boolean autoDiscoverObjectMapper) {
             this.autoDiscoverObjectMapper = Boolean.toString(autoDiscoverObjectMapper);
@@ -798,7 +785,7 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * When not disabled, the SchemaResolver will be looked up into the registry
+         * When not disabled, the SchemaResolver will be looked up into the registry.
          */
         public Builder autoDiscoverSchemaResolver(String autoDiscoverSchemaResolver) {
             this.autoDiscoverSchemaResolver = autoDiscoverSchemaResolver;
@@ -806,7 +793,7 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * When not disabled, the SchemaResolver will be looked up into the registry
+         * When not disabled, the SchemaResolver will be looked up into the registry.
          */
         public Builder autoDiscoverSchemaResolver(boolean autoDiscoverSchemaResolver) {
             this.autoDiscoverSchemaResolver = Boolean.toString(autoDiscoverSchemaResolver);
@@ -814,7 +801,9 @@ public class AvroDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Comma-separated list of additional packages that contain trusted Avro model classes.
+         * Comma-separated list of additional packages that contain trusted Avro model classes. Avro 1.12+ validates
+         * classes resolved from schemas; Camel automatically trusts packages derived from the configured schema or
+         * instance class.
          */
         public Builder serializablePackages(String serializablePackages) {
             this.serializablePackages = serializablePackages;

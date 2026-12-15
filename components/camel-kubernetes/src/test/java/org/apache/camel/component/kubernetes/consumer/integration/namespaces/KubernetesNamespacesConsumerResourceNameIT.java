@@ -44,6 +44,7 @@ public class KubernetesNamespacesConsumerResourceNameIT extends KubernetesConsum
     }
 
     @AfterEach
+    @Override
     public void cleanup() {
         List.of(WATCH_RESOURCE_NAME, "ns1").forEach(ns -> {
             CLIENT.namespaces().withName(ns).delete();

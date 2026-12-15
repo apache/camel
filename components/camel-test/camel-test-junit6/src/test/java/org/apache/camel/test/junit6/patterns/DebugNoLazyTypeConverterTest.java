@@ -28,7 +28,7 @@ public class DebugNoLazyTypeConverterTest extends CamelTestSupport {
     private TestDebugBreakpoint testDebugBreakpoint;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         camelContextConfiguration()
                 .withBreakpoint(createBreakpoint());
     }

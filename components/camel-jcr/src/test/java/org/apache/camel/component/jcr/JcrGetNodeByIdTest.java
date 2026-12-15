@@ -37,7 +37,7 @@ public class JcrGetNodeByIdTest extends JcrRouteTestSupport {
     private MockEndpoint result;
 
     @Override
-    public void doPreSetup() throws RepositoryException {
+    protected void setupResources() throws RepositoryException {
         Session session = openSession();
         Node node = session.getRootNode().addNode("home").addNode("test");
         node.setProperty("content.approved", APPROVED);

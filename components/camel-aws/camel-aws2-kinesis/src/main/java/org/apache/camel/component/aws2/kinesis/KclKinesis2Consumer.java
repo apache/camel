@@ -84,9 +84,7 @@ public class KclKinesis2Consumer extends DefaultConsumer {
         LOG.debug("Starting KCL Consumer");
         DynamoDbAsyncClient dynamoDbAsyncClient = null;
         CloudWatchAsyncClient cloudWatchAsyncClient = null;
-        KinesisAsyncClient kinesisAsyncClient = getEndpoint().getAsyncClient() != null
-                ? getEndpoint().getAsyncClient()
-                : getEndpoint().getConfiguration().getAmazonKinesisAsyncClient();
+        KinesisAsyncClient kinesisAsyncClient = getEndpoint().getAsyncClient();
 
         if (kinesisAsyncClient == null) {
             throw new IllegalArgumentException(

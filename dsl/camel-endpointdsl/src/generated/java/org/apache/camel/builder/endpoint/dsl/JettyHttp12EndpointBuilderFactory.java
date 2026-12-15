@@ -364,8 +364,10 @@ public interface JettyHttp12EndpointBuilderFactory {
         }
         /**
          * Comma-separated list of the HTTP methods that the consumer accepts,
-         * such as GET,POST. A request with another method gets the 405 Method
-         * Not Allowed response.
+         * such as GET,POST. Each method is trimmed and compared ignoring case.
+         * A request with another method gets the 405 Method Not Allowed
+         * response. Use all, or leave the option unset, to accept all methods.
+         * A blank value fails the consumer at startup.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -800,7 +802,7 @@ public interface JettyHttp12EndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -826,7 +828,7 @@ public interface JettyHttp12EndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component

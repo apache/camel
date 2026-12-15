@@ -58,7 +58,7 @@ public class GitTestSupport extends CamelTestSupport {
     public final String remoteUriTest = "https://github.com/oscerd/json-webserver-example.git";
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         deleteDirectory(localRepo);
         deleteDirectory(cloneRepo);
     }

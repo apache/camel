@@ -181,7 +181,7 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
               label = "consumer", enums = "tailable,changeStreams", defaultValue = "tailable")
     private String consumerType;
     @UriParam(description = "The time to wait before the consumer opens a new cursor, after the server closed the previous one or opening it failed. 0 opens the new cursor at once.",
-              label = "advanced", defaultValue = "1000", javaType = "java.time.Duration")
+              label = "consumer,advanced", defaultValue = "1000", javaType = "java.time.Duration")
     private long cursorRegenerationDelay = 1000L;
     @UriParam(description = "The field of the documents whose value increases with each insert, such as a sequence number or a timestamp. The tailable consumer keeps the value of the last document it routed, and opens a new cursor on the documents whose field is greater than that value. It must be a top-level field of the document (dot notation is not supported).",
               label = "consumer")
@@ -190,7 +190,7 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
               label = "consumer,changeStream")
     private String streamFilter;
     @UriParam(description = "Whether the change events of updates contain the full document: default (no), updateLookup (the current version of the document), whenAvailable (the document after the update, when the collection records it) or required (the same, and an error when it is not available). The full document is the message body.",
-              label = "consumer", enums = "default,updateLookup,required,whenAvailable", defaultValue = "default")
+              label = "consumer,changeStream", enums = "default,updateLookup,required,whenAvailable", defaultValue = "default")
     private FullDocument fullDocument = FullDocument.DEFAULT;
     // persistent tail tracking
     @UriParam(description = "Whether the tailable consumer stores the last value of tailTrackIncreasingField in the tail tracking collection, so that after a restart it goes on after the last document it routed instead of from the start of the collection.",
@@ -202,14 +202,14 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     @UriParam(description = "The database of the tail tracking collection. Defaults to the database of the endpoint.",
               label = "consumer")
     private String tailTrackDb;
-    @UriParam(description = "The collection that stores the tail tracking documents. Defaults to camelTailTracking.",
-              label = "consumer")
+    @UriParam(description = "The collection that stores the tail tracking documents.",
+              label = "consumer", defaultValue = MongoDbTailTrackingConfig.DEFAULT_COLLECTION)
     private String tailTrackCollection;
-    @UriParam(description = "The field of the tail tracking document that stores the last tracked value. Defaults to lastTrackingValue.",
-              label = "consumer")
+    @UriParam(description = "The field of the tail tracking document that stores the last tracked value.",
+              label = "consumer", defaultValue = MongoDbTailTrackingConfig.DEFAULT_FIELD)
     private String tailTrackField;
     @UriParam(description = "The type of the result of the findAll and aggregate operations: MongoIterable gives the iterable of the driver (the query runs when the body is iterated), DocumentList (or no value) gives a List of the documents. Document has no effect.",
-              label = "common")
+              label = "producer")
     private MongoDbOutputType outputType;
     //Server Selection Configuration
     @UriParam(description = "How long, in milliseconds, the driver waits to find a suitable server for an operation before it throws an exception.",
@@ -309,10 +309,10 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     private boolean loadBalanced;
     //additional properties
     @UriParam(description = "The state repository where the change streams consumer stores the resume token of the last change it routed (under the key routeId/collection), to resume after it when it starts again.",
-              label = "consumer")
+              label = "consumer,changeStream")
     private StateRepository<String, String> changeStreamTokenRepository;
     @UriParam(description = "A resume token of the change stream, as JSON text, that the change streams consumer resumes after when it starts. When changeStreamTokenRepository holds a token, the consumer resumes after that token instead, so this one is the starting point until a token has been stored.",
-              label = "consumer")
+              label = "consumer,changeStream")
     private String changeStreamToken;
     @UriParam(description = "The whole MongoDB connection string of the endpoint. When set, the endpoint creates"
                             + " its client from it, instead of using the client of the component or the connectionBean.",

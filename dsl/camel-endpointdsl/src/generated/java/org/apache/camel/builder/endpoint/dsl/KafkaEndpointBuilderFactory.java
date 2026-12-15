@@ -854,9 +854,9 @@ public interface KafkaEndpointBuilderFactory {
          * offset: the failed record is consumed again, and so are the records
          * after the last commit. A record that always fails is consumed again
          * and again, so handle such errors with the Camel error handler. In
-         * batching mode, nothing is committed with allowManualCommit, and
-         * without it the failed batch is committed, so it is not consumed
-         * again.
+         * batching mode, nothing is committed with allowManualCommit; without
+         * it the offset of the first record of the failed batch is committed,
+         * so the whole batch is consumed again.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -884,9 +884,9 @@ public interface KafkaEndpointBuilderFactory {
          * offset: the failed record is consumed again, and so are the records
          * after the last commit. A record that always fails is consumed again
          * and again, so handle such errors with the Camel error handler. In
-         * batching mode, nothing is committed with allowManualCommit, and
-         * without it the failed batch is committed, so it is not consumed
-         * again.
+         * batching mode, nothing is committed with allowManualCommit; without
+         * it the offset of the first record of the failed batch is committed,
+         * so the whole batch is consumed again.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2672,7 +2672,7 @@ public interface KafkaEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -2698,7 +2698,7 @@ public interface KafkaEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component

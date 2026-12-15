@@ -215,11 +215,11 @@ final class ArchitectureView {
                     factCapabilities = facts;
                     pick();
                     summaryModified = modified;
-                    loading = false;
                     error = o.flows().isEmpty() ? "No routes found in " + d : null;
                     if (error == null) {
                         showMap(quiet && selected != null ? selected : lastGroup);
                     }
+                    loading = false;
                 });
             } catch (Exception e) {
                 if (!quiet) {

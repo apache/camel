@@ -47,7 +47,7 @@ public class SqlStoredUseMessageBodyForTemplateResourceTest extends CamelTestSup
     private EmbeddedDatabase db;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         db = new EmbeddedDatabaseBuilder()
                 .setName(getClass().getSimpleName())
                 .setType(EmbeddedDatabaseType.HSQL)
@@ -55,7 +55,7 @@ public class SqlStoredUseMessageBodyForTemplateResourceTest extends CamelTestSup
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (db != null) {
             db.shutdown();
         }

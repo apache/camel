@@ -18,6 +18,8 @@ package org.apache.camel.processor.keyvalue.kafka;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Properties;
@@ -35,9 +37,12 @@ import org.apache.kafka.common.serialization.StringSerializer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests of {@link KafkaKeyValueRepository} (expiry, and the records of the topic it cannot apply), without a Kafka
@@ -184,39 +189,68 @@ public class KafkaKeyValueRepositoryTest {
     }
 
     @Test
-    void putWhoseValueCannotBeReadIsSkipped() throws Exception {
+    void putRecordKeepsTheValueAsItIsAfterItsTypeAndExpiry() throws Exception {
+        repository.put("text", "{\"name\":\"Zo\u00eb\"}", null);
+        repository.put("binary", new byte[] { (byte) 0xAC, (byte) 0xED }, null);
+        repository.put("null", null, null);
+
+        // [action: the type of the value][8 bytes expiresAt][the value]: the text is readable by another consumer of
+        // the topic, never Java serialization
+        assertArrayEquals(record(3, "{\"name\":\"Zo\u00eb\"}".getBytes(StandardCharsets.UTF_8)),
+                producer.history().get(0).value());
+        assertArrayEquals(record(4, new byte[] { (byte) 0xAC, (byte) 0xED }), producer.history().get(1).value());
+        assertArrayEquals(record(5, new byte[0]), producer.history().get(2).value());
+    }
+
+    @Test
+    void putRecordsAreReadBackWithTheTypeOfTheirValue() throws Exception {
+        applyPut("text", "hello", 0);
+        applyPut("binary", new byte[] { 'h', 'i' }, 0);
+        applyPut("null", null, 0);
+
+        assertEquals("hello", repository.get("text"));
+        assertArrayEquals(new byte[] { 'h', 'i' }, (byte[]) repository.get("binary"));
+        assertNull(repository.get("null"));
+        assertTrue(repository.contains("null"));
+    }
+
+    @Test
+    void putOfAnotherTypeIsRejectedAndNotSent() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> repository.put("key1", 42, null));
+
+        assertEquals("The value must be a String or byte[], but was Integer", e.getMessage());
+        assertFalse(repository.contains("key1"));
+        assertTrue(producer.history().isEmpty());
+    }
+
+    @Test
+    void putSerializedByAnOlderVersionRemovesTheKey() throws Exception {
         applyPut("key1", "old", 0);
 
-        // a value that is not a serialized object: skipped, the cache keeps the value it has
-        byte[] payload = putPayload("ignored", 0);
-        apply("key1", Arrays.copyOf(payload, 12));
+        // a put of Camel 4.23 or 4.24: action 0, then a Java-serialized value. It is the value of the key now, which
+        // cannot be read: the key is absent, instead of keeping the value it replaced
+        apply("key1", record(0, new byte[] { (byte) 0xAC, (byte) 0xED, 0, 5 }));
+        applyPut("key2", "b", 0);
+
+        assertNull(repository.get("key1"));
+        assertFalse(repository.contains("key1"));
+        assertEquals("b", repository.get("key2"));
+    }
+
+    @Test
+    void truncatedPutIsSkipped() throws Exception {
+        applyPut("key1", "old", 0);
+
+        // shorter than the action and the expiry time
+        apply("key1", Arrays.copyOf(putPayload("ignored", 0), 5));
         applyPut("key2", "b", 0);
 
         assertEquals("old", repository.get("key1"));
         assertEquals("b", repository.get("key2"));
     }
 
-    @Test
-    void ownPutWhoseValueTheDeserializationFilterRejectsKeepsItsValue() throws Exception {
-        repository.setDeserializationFilter("java.lang.String;!*");
-
-        // the poller reads back the put of this repository: the value stays in the cache
-        repository.put("key1", 42, null);
-        apply("key1", producer.history().get(0).value());
-
-        assertEquals(42, repository.get("key1"));
-    }
-
-    @Test
-    void putWhoseValueTheDeserializationFilterRejectsIsSkipped() throws Exception {
-        repository.setDeserializationFilter("java.lang.String;!*");
-
-        // such as a class that the deserialization filter does not allow
-        applyPut("key1", 42, 0);
-        applyPut("key2", "b", 0);
-
-        assertNull(repository.get("key1"));
-        assertEquals("b", repository.get("key2"));
+    private static byte[] record(int action, byte[] value) {
+        return ByteBuffer.allocate(9 + value.length).put((byte) action).putLong(0).put(value).array();
     }
 
     /**

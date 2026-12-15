@@ -39,7 +39,7 @@ public class SshComponentTestSupport extends CamelTestSupport {
     protected final Set<String> authenticatedUsers = ConcurrentHashMap.newKeySet();
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         sshd = SshServer.setUpDefaultServer();
         sshd.setPort(0);
         sshd.setKeyPairProvider(new FileKeyPairProvider(Paths.get(getHostKey())));
@@ -80,7 +80,7 @@ public class SshComponentTestSupport extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws IOException, InterruptedException {
+    protected void cleanupResources() throws IOException, InterruptedException {
         if (sshd != null) {
             sshd.stop(true);
             Thread.sleep(50);

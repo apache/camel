@@ -25,6 +25,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.pqc.PQCComponent;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.bouncycastle.jcajce.spec.MLDSAParameterSpec;
@@ -279,6 +280,149 @@ class KeyRotationSchedulerTest {
             component.stop();
             assertFalse(s.isStarted());
             assertNull(component.getKeyRotationScheduler());
+        }
+    }
+
+    /**
+     * A manager set only on endpoints used to make the component fail to start, as the scheduler only looked at the
+     * component-level manager (CAMEL-27960). It now gets a scheduler of its own, shared by the endpoints that use it.
+     */
+    @Test
+    void testEndpointOnlyManagerGetsItsOwnScheduler() throws Exception {
+        newManager();
+        generateKeyWithUsage("app-key", 100);
+
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.getRegistry().bind("endpointManager", keyManager);
+            PQCComponent component = new PQCComponent();
+            // Keep the manager off the component, so that only the endpoint URIs set it
+            component.setAutowiredEnabled(false);
+            component.setKeyRotationSchedulerEnabled(true);
+            component.setKeyRotationCheckInterval(3_600_000L); // 1h - won't auto-fire during the test
+            component.setKeyRotationMaxUsage(50);
+            context.addComponent("pqc", component);
+            context.start();
+
+            context.getEndpoint("pqc:list?operation=listKeys&keyLifecycleManager=#endpointManager");
+            context.getEndpoint("pqc:meta?operation=getKeyMetadata&keyLifecycleManager=#endpointManager");
+
+            assertNull(component.getKeyRotationScheduler(), "no manager is set on the component");
+            KeyRotationScheduler s = component.getKeyRotationScheduler(keyManager);
+            assertNotNull(s);
+            assertTrue(s.isStarted());
+            assertEquals(1, s.checkAndRotate(), "the endpoint scheduler applies the component rotation policy");
+            assertEquals(KeyMetadata.KeyStatus.DEPRECATED, keyManager.getKeyMetadata("app-key").getStatus());
+
+            context.stop();
+            assertFalse(s.isStarted());
+            assertNull(component.getKeyRotationScheduler(keyManager));
+        }
+    }
+
+    private PQCComponent endpointOnlyComponent(DefaultCamelContext context, boolean schedulerEnabled) {
+        context.getRegistry().bind("endpointManager", keyManager);
+        PQCComponent component = new PQCComponent();
+        // Keep the manager off the component, so that only the endpoint URIs set it
+        component.setAutowiredEnabled(false);
+        component.setKeyRotationSchedulerEnabled(schedulerEnabled);
+        component.setKeyRotationCheckInterval(3_600_000L); // 1h - won't auto-fire during the test
+        context.addComponent("pqc", component);
+        return component;
+    }
+
+    /**
+     * The usual case: the route, and so the endpoint, exists before the component starts. Its scheduler is created then
+     * and must be started by the component start, or the keys of that manager are never rotated.
+     */
+    @Test
+    void testEndpointCreatedBeforeStartGetsAStartedScheduler() throws Exception {
+        newManager();
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            PQCComponent component = endpointOnlyComponent(context, true);
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:list").to("pqc:list?operation=listKeys&keyLifecycleManager=#endpointManager");
+                }
+            });
+            context.start();
+
+            KeyRotationScheduler s = component.getKeyRotationScheduler(keyManager);
+            assertNotNull(s);
+            assertTrue(s.isStarted());
+        }
+    }
+
+    /**
+     * A stop and start of the component alone keeps the cached endpoints, so it must keep and restart their schedulers.
+     */
+    @Test
+    void testComponentRestartRestartsTheEndpointScheduler() throws Exception {
+        newManager();
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            PQCComponent component = endpointOnlyComponent(context, true);
+            context.start();
+            context.getEndpoint("pqc:list?operation=listKeys&keyLifecycleManager=#endpointManager");
+            KeyRotationScheduler s = component.getKeyRotationScheduler(keyManager);
+
+            component.stop();
+            assertFalse(s.isStarted());
+            component.start();
+
+            assertSame(s, component.getKeyRotationScheduler(keyManager));
+            assertTrue(s.isStarted(), "the endpoint still uses the manager, so its scheduler must run again");
+        }
+    }
+
+    /**
+     * Two schedulers on one manager could both rotate the same key and leave two replacement keys ACTIVE.
+     */
+    @Test
+    void testManagerOfTheComponentGetsNoSecondScheduler() throws Exception {
+        newManager();
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            PQCComponent component = endpointOnlyComponent(context, true);
+            component.getConfiguration().setKeyLifecycleManager(keyManager);
+            context.start();
+
+            context.getEndpoint("pqc:list?operation=listKeys&keyLifecycleManager=#endpointManager");
+
+            assertNotNull(component.getKeyRotationScheduler());
+            assertNull(component.getKeyRotationScheduler(keyManager),
+                    "the component-level scheduler already rotates the keys of this manager");
+        }
+    }
+
+    /**
+     * A component with its own manager rotates only the keys of that manager. A second manager on an endpoint may hold
+     * imported keys for verify or export, which must not be replaced.
+     */
+    @Test
+    void testNoEndpointSchedulerWhenTheComponentHasAManager() throws Exception {
+        newManager();
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            PQCComponent component = endpointOnlyComponent(context, true);
+            component.getConfiguration()
+                    .setKeyLifecycleManager(new FileBasedKeyLifecycleManager(tempDir.resolve("component").toString()));
+            context.start();
+
+            context.getEndpoint("pqc:list?operation=listKeys&keyLifecycleManager=#endpointManager");
+
+            assertNull(component.getKeyRotationScheduler(keyManager));
+        }
+    }
+
+    @Test
+    void testNoEndpointSchedulerWhenTheSchedulerIsDisabled() throws Exception {
+        newManager();
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            PQCComponent component = endpointOnlyComponent(context, false);
+            context.start();
+
+            context.getEndpoint("pqc:list?operation=listKeys&keyLifecycleManager=#endpointManager");
+
+            assertNull(component.getKeyRotationScheduler(keyManager),
+                    "keys must not be rotated unless keyRotationSchedulerEnabled is true");
         }
     }
 }

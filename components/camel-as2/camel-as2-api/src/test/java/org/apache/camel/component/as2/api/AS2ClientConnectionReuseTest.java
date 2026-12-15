@@ -44,6 +44,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 /**
  * The client keeps a connection in its pool only when the partner's response allows it: a connection the partner closes
@@ -126,6 +127,19 @@ class AS2ClientConnectionReuseTest {
             assertThrows(IOException.class, () -> clientConnection.send(newRequest(), as2Context()));
         }
         assertEquals(2, connections.get());
+    }
+
+    @Test
+    void subSecondSocketTimeoutIsApplied() throws Exception {
+        // the partner sends 10 of 100 bytes and keeps the connection open:
+        // before CAMEL-27943 a timeout below 1s was truncated to 0 (= no timeout), so the read hung indefinitely;
+        // after the fix, Timeout.ofMilliseconds(500) is set and the read must fail within the assertTimeout window.
+        startPartner("HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n0123456789", false);
+        AS2ClientConnection clientConnection = newClientConnection(Duration.ofMillis(500));
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5),
+                () -> assertThrows(IOException.class, () -> clientConnection.send(newRequest(), as2Context()),
+                        "sub-second socket timeout must cause the stalled send to fail"));
     }
 
     @Test

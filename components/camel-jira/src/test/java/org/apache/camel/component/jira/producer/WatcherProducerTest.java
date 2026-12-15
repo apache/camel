@@ -42,6 +42,7 @@ import org.apache.camel.spi.Registry;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -51,14 +52,17 @@ import static org.apache.camel.component.jira.JiraConstants.ISSUE_WATCHERS_REMOV
 import static org.apache.camel.component.jira.JiraConstants.JIRA;
 import static org.apache.camel.component.jira.JiraConstants.JIRA_REST_CLIENT_FACTORY;
 import static org.apache.camel.component.jira.JiraTestConstants.JIRA_CREDENTIALS;
+import static org.apache.camel.component.jira.JiraTestConstants.JIRA_LINKS_BASE_URL;
 import static org.apache.camel.component.jira.JiraTestConstants.KEY;
 import static org.apache.camel.component.jira.JiraTestConstants.TEST_JIRA_URL;
 import static org.apache.camel.component.jira.Utils.createIssue;
+import static org.apache.camel.component.jira.Utils.createIssueWithLinksBaseUrl;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 public class WatcherProducerTest extends CamelTestSupport {
@@ -210,6 +214,28 @@ public class WatcherProducerTest extends CamelTestSupport {
             assertTrue(this.backendwatchers.contains(user.getName()));
         }
         mockResult.expectedMessageCount(1);
+        mockResult.assertIsSatisfied();
+    }
+
+    @Test
+    public void watchersRequestsUseConfiguredJiraUrl() throws InterruptedException {
+        // the watchers link in the issue that Jira returns uses another base URL than the jiraUrl of the endpoint
+        backendIssue = createIssueWithLinksBaseUrl(11, JIRA_LINKS_BASE_URL);
+        Map<String, Object> headers = new HashMap<>();
+        headers.put(ISSUE_KEY, backendIssue.getKey());
+        headers.put(ISSUE_WATCHERS_ADD, "user6");
+        headers.put(ISSUE_WATCHERS_REMOVE, "user1");
+        mockResult.expectedMessageCount(1);
+
+        template.sendBodyAndHeaders(null, headers);
+
+        URI watchersUri = URI.create(TEST_JIRA_URL + "/rest/api/latest/issue/" + KEY + "-11/watchers");
+        ArgumentCaptor<URI> addUri = ArgumentCaptor.forClass(URI.class);
+        verify(issueRestClient).addWatcher(addUri.capture(), anyString());
+        assertEquals(watchersUri, addUri.getValue());
+        ArgumentCaptor<URI> removeUri = ArgumentCaptor.forClass(URI.class);
+        verify(issueRestClient).removeWatcher(removeUri.capture(), anyString());
+        assertEquals(watchersUri, removeUri.getValue());
         mockResult.assertIsSatisfied();
     }
 }

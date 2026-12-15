@@ -322,7 +322,7 @@ public class TemplatedRouteDefinition implements CamelContextAware, ResourceAwar
     }
 
     /**
-     * Sets the id of the route built from the route template.
+     * The id of the route built from the route template.
      *
      * @param id the id the generated route
      */
@@ -332,7 +332,7 @@ public class TemplatedRouteDefinition implements CamelContextAware, ResourceAwar
     }
 
     /**
-     * Sets the id of the route template to use to build the route.
+     * The id of the route template to use to build the route.
      *
      * @param ref the id of the route template
      */

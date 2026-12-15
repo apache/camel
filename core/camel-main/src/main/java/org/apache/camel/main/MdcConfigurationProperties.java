@@ -18,6 +18,7 @@ package org.apache.camel.main;
 
 import org.apache.camel.spi.BootstrapCloseable;
 import org.apache.camel.spi.Configurer;
+import org.apache.camel.spi.Metadata;
 
 /**
  * Global configuration for MDC
@@ -27,8 +28,18 @@ public class MdcConfigurationProperties implements BootstrapCloseable {
 
     private MainConfigurationProperties parent;
 
+    @Metadata(description = "Whether to enable the MDC service of camel-mdc, which puts the exchange id, message id, route"
+                            + " id, CamelContext name, thread name, correlation id and breadcrumb id in the logging MDC"
+                            + " (Mapped Diagnostic Context) while an exchange is routed. Setting any other camel.mdc option"
+                            + " also enables it, unless this option is false.")
     private boolean enabled;
+
+    @Metadata(description = "The message headers to also put in the MDC, with the header name as key, separated by commas. A"
+                            + " name may contain * as a wildcard, and * alone adds all headers.")
     private String customExchangeHeaders;
+
+    @Metadata(description = "The exchange properties to also put in the MDC, with the property name as key, separated by"
+                            + " commas. A name may contain * as a wildcard, and * alone adds all properties.")
     private String customExchangeProperties;
 
     public MdcConfigurationProperties(MainConfigurationProperties parent) {

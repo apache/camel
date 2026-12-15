@@ -127,6 +127,7 @@ PredicateBuilder.regex,org.apache.camel.Expression,java.util.regex.Pattern
 PredicateBuilder.startsWith,org.apache.camel.Expression,org.apache.camel.Expression
 PredicateBuilder.toPredicate,org.apache.camel.Expression
 ReplayBuilder.xpath,java.lang.String,java.lang.Class,org.apache.camel.support.builder.Namespaces
+RouteBuilder.chunker
 RouteBuilder.dataFormat
 RouteBuilder.errorHandler,java.lang.String
 RouteBuilder.errorHandler,org.apache.camel.ErrorHandlerFactory

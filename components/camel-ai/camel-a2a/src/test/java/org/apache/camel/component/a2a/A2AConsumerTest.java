@@ -1279,45 +1279,32 @@ class A2AConsumerTest {
         assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isNull();
     }
 
-    @Test
-    void returnImmediatelyRejectedForStreaming() throws Exception {
+    @ParameterizedTest
+    @CsvSource({ "HTTP+JSON, endpoint", "HTTP+JSON, request", "JSONRPC, endpoint", "JSONRPC, request" })
+    void streamingIgnoresReturnImmediately(String binding, String source) throws Exception {
         A2AConfiguration config = new A2AConfiguration();
-        config.setName("Stream Agent");
-        config.setVersion("1.0.0");
-        config.setReturnImmediately(true);
+        config.setProtocolBinding(binding);
+        config.setReturnImmediately("endpoint".equals(source));
         enableStreaming(config);
+        A2AEndpoint endpoint = createEndpoint("a2a:stream-agent", "stream-agent", config);
+        A2AConsumer consumer = new A2AConsumer(endpoint, exchange -> exchange.getMessage().setBody("streamed"));
+        consumer.doStart();
+        try (var reader = Executors.newSingleThreadExecutor()) {
+            // returnImmediately has no effect on streaming operations, with both bindings (A2A spec 3.2.2)
+            Exchange exchange = send(consumer, binding, true, """
+                    {"message":{"messageId":"msg-stream","role":"user","parts":[{"text":"Stream this"}]}%s}
+                    """.formatted("request".equals(source) ? ",\"configuration\":{\"returnImmediately\":true}" : ""));
 
-        A2AComponent component = new A2AComponent();
-        component.setCamelContext(context);
-
-        A2AEndpoint endpoint = new A2AEndpoint("a2a:stream-agent", component, config);
-        endpoint.setAgentCardSource("stream-agent");
-        endpoint.setCamelContext(context);
-        endpoint.doStart();
-
-        A2AConsumer consumer = new A2AConsumer(endpoint, exchange -> {
-        });
-
-        Message message = Message.builder()
-                .messageId("msg-stream")
-                .role(Message.Role.ROLE_USER)
-                .parts(List.of(new TextPart("Stream this")))
-                .build();
-
-        SendMessageRequest request = new SendMessageRequest();
-        request.setMessage(message);
-
-        Exchange exchange = new DefaultExchange(context);
-        exchange.getMessage().setBody(OBJECT_MAPPER.writeValueAsString(request));
-
-        consumer.handleMessageStream(exchange);
-
-        Integer httpCode = exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class);
-        assertEquals(400, httpCode);
-
-        byte[] responseBody = exchange.getMessage().getBody(byte[].class);
-        A2AError error = OBJECT_MAPPER.readValue(responseBody, A2AError.class);
-        assertEquals("UnsupportedOperationError", error.getCode());
+            assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class)).isNull();
+            try (InputStream stream = exchange.getMessage().getBody(InputStream.class)) {
+                byte[] bytes = reader.submit(stream::readAllBytes).get(10, TimeUnit.SECONDS);
+                String events = new String(bytes, StandardCharsets.UTF_8);
+                assertThat(events).contains("TASK_STATE_COMPLETED").contains("streamed");
+            }
+        } finally {
+            consumer.doStop();
+            endpoint.doStop();
+        }
     }
 
     @Test

@@ -42,7 +42,7 @@ public class FtpProducerFileWithCharsetIT extends FtpServerTestSupport {
     }
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         byte[] utf = payload.getBytes(StandardCharsets.UTF_8);
         byte[] iso = payload.getBytes(StandardCharsets.ISO_8859_1);
 

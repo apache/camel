@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.function.BinaryOperator;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
@@ -39,7 +40,10 @@ import org.apache.camel.spi.Synchronization;
 import org.apache.camel.util.StopWatch;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
+import org.apache.kafka.common.KafkaException;
 import org.apache.kafka.common.TopicPartition;
+import org.apache.kafka.common.errors.InterruptException;
+import org.apache.kafka.common.errors.WakeupException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -64,18 +68,44 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
         private final ExceptionHandler exceptionHandler;
         private final int size;
         private final Map<TopicPartition, Long> batchOffsets;
+        private final Map<TopicPartition, Long> firstOffsets;
 
         public CommitSynchronization(ExceptionHandler exceptionHandler, int size,
-                                     Map<TopicPartition, Long> batchOffsets) {
+                                     Map<TopicPartition, Long> batchOffsets, Map<TopicPartition, Long> firstOffsets) {
             this.exceptionHandler = exceptionHandler;
             this.size = size;
             this.batchOffsets = batchOffsets;
+            this.firstOffsets = firstOffsets;
         }
 
         private void commitBatchOffsets() {
             for (Map.Entry<TopicPartition, Long> entry : batchOffsets.entrySet()) {
                 commitManager.recordOffset(entry.getKey(), entry.getValue());
                 commitManager.commit(entry.getKey());
+            }
+        }
+
+        /**
+         * Commits the offset of the first record of the failed batch, for each partition, so the consumer polls again
+         * from it after it reconnects. Without a committed offset (a new consumer group, a partition added to the
+         * topic, or committed offsets that expired), the new Kafka consumer would use autoOffsetReset instead, and with
+         * latest (the default) skip the failed batch and the records after it. When an earlier batch of the partition
+         * completed, this offset is already committed, so the commit does not move the committed offset back.
+         */
+        private void commitFirstOffsets() {
+            for (Map.Entry<TopicPartition, Long> entry : firstOffsets.entrySet()) {
+                try {
+                    commitManager.recordOffset(entry.getKey(), entry.getValue() - 1);
+                    commitManager.commit(entry.getKey());
+                } catch (WakeupException | InterruptException e) {
+                    throw e;
+                } catch (KafkaException e) {
+                    // break out anyway: the new Kafka consumer polls again from the last committed offset
+                    exceptionHandler.handleException(
+                            "Error committing the offset of the failed batch on partition " + entry.getKey()
+                                                     + ". The consumer polls again from the last committed offset.",
+                            e);
+                }
             }
         }
 
@@ -91,21 +121,23 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
             if (cause != null) {
                 // Check if breakOnFirstError should be applied
                 if (configuration.isBreakOnFirstError()) {
+                    // Do not commit the failed batch: the consumer reconnects and polls again from the first record
+                    // of the batch, so the batch is consumed again, as a failed record in streaming mode. Committing
+                    // the offsets of the batch here would drop all its records, also those that were not processed.
                     if (LOG.isWarnEnabled()) {
                         LOG.warn("Error during processing {} from batch due to {}", exchange, cause.getMessage());
-                        LOG.warn("Will break on first error in batch processing mode as configured.");
+                        LOG.warn("Will break on first error in batch processing mode as configured. The batch of {}"
+                                 + " records is not committed and is consumed again.",
+                                size);
                     }
-
-                    // Commit the batch where the error occurred (similar to streaming mode behavior)
-                    // This allows the consumer to move forward and potentially retry the problematic batch
-                    LOG.debug("Calling commit on {} exchanges using {} due to breakOnFirstError", size,
-                            commitManager.getClass().getSimpleName());
-                    commitBatchOffsets();
+                    commitFirstOffsets();
                 } else {
-                    // Standard error handling - just log and continue (original behavior)
+                    // log and continue: the batch is not committed, but the consumer goes on with the next records
+                    // (it does not seek back), and the commit of a later batch moves past it, so the batch is skipped
                     exceptionHandler.handleException(
-                            "Error during processing exchange. Will attempt to process the message on next poll.", exchange,
-                            cause);
+                            "Error processing a batch of " + size + " records. The consumer goes on with the next records,"
+                                                     + " so the batch is skipped (breakOnFirstError=true consumes it again)",
+                            exchange, cause);
                 }
             } else {
                 LOG.warn(
@@ -265,7 +297,11 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
         return common;
     }
 
-    private Map<TopicPartition, Long> computeBatchOffsets(List<Exchange> exchanges) {
+    /**
+     * Returns, for each partition of the batch, the offset of its last record (with {@code Math::max}) or of its first
+     * record (with {@code Math::min}).
+     */
+    private static Map<TopicPartition, Long> computeBatchOffsets(List<Exchange> exchanges, BinaryOperator<Long> pick) {
         Map<TopicPartition, Long> offsets = new HashMap<>();
         for (Exchange ex : exchanges) {
             Message msg = ex.getMessage();
@@ -274,7 +310,7 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
             Long offset = (Long) msg.getHeader(KafkaConstants.OFFSET);
             if (topic != null && partition != null && offset != null) {
                 TopicPartition tp = new TopicPartition(topic, partition);
-                offsets.merge(tp, offset, Math::max);
+                offsets.merge(tp, offset, pick);
             }
         }
         return offsets;
@@ -323,9 +359,10 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
     private ProcessingResult autoCommitResultProcessing(
             KafkaConsumer camelKafkaConsumer, Exchange exchange, List<Exchange> exchanges) {
         ExceptionHandler exceptionHandler = camelKafkaConsumer.getExceptionHandler();
-        Map<TopicPartition, Long> batchOffsets = computeBatchOffsets(exchanges);
+        Map<TopicPartition, Long> batchOffsets = computeBatchOffsets(exchanges, Math::max);
+        Map<TopicPartition, Long> firstOffsets = computeBatchOffsets(exchanges, Math::min);
         CommitSynchronization commitSynchronization
-                = new CommitSynchronization(exceptionHandler, exchanges.size(), batchOffsets);
+                = new CommitSynchronization(exceptionHandler, exchanges.size(), batchOffsets, firstOffsets);
         exchange.getExchangeExtension().addOnCompletion(commitSynchronization);
         try {
             processor.process(exchange);

@@ -58,8 +58,8 @@ public class ConsulHealthIT extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
 
         SecureRandom random = new SecureRandom();
 
@@ -75,8 +75,8 @@ public class ConsulHealthIT extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
-        super.doPostTearDown();
+    protected void cleanupResources() throws Exception {
+        super.cleanupResources();
 
         registrations.forEach(r -> client.deregister(r.getId()));
     }

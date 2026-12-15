@@ -180,6 +180,8 @@ When neither is set, the message body is the zip, as bytes, a stream or a file. 
 fails the exchange, and text is sent as its bytes, which AWS rejects as not a zip.
 The `updateFunction` operation takes the code in the same way. The zip file header and the S3 headers cannot be used together,
 and the S3 location needs both the bucket and the key.
+The `CamelAwsLambdaZipFile` header is used only when the endpoint sets `allowZipFileFromHeader=true`; otherwise a message
+with this header fails. To deploy a local zip file without this option, set the file as the message body, as in the example above.
 
 - InvokeFunction: this operation invokes the function with the message body as the payload
 

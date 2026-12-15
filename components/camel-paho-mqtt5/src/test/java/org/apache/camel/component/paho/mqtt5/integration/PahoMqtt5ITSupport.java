@@ -28,8 +28,8 @@ public abstract class PahoMqtt5ITSupport extends CamelTestSupport {
     protected int mqttPort;
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         mqttPort = service.getPort();
     }
 }

@@ -149,7 +149,7 @@ public class MainSSLTest {
         CamelContext context = main.getCamelContext();
         SSLContextParameters sslParams = context.getSSLContextParameters();
         TrustManagersParameters tmp = sslParams.getTrustManagers();
-        Assertions.assertEquals(tmp.getTrustManager(), TrustAllTrustManager.INSTANCE);
+        Assertions.assertEquals(TrustAllTrustManager.INSTANCE, tmp.getTrustManager());
 
         main.stop();
     }
@@ -168,7 +168,7 @@ public class MainSSLTest {
         CamelContext context = main.getCamelContext();
         SSLContextParameters sslParams = context.getSSLContextParameters();
         TrustManagersParameters tmp = sslParams.getTrustManagers();
-        Assertions.assertEquals(tmp.getTrustManager(), TrustAllTrustManager.INSTANCE);
+        Assertions.assertEquals(TrustAllTrustManager.INSTANCE, tmp.getTrustManager());
 
         main.stop();
     }

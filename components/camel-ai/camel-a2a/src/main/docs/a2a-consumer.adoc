@@ -133,7 +133,7 @@ from("a2a:my-agent?name=My Agent&description=A simple agent&version=1.0.0&valida
 
 The consumer serves the card at `/.well-known/agent-card.json` under its `basePath`. URI parameters configure the agent's identity. To customize capabilities, skills, security schemes, supported interfaces, or other card metadata, use a card file or an `agentCard` bean.
 
-When the card declares no interfaces, the consumer advertises its configured `protocolBinding` and A2A protocol version. It uses the legacy top-level `url` if present. Otherwise it derives the interface URL from the discovery URL supplied by the HTTP transport, including the mount path. For example, `netty-http` builds that URL from its configured host and port for requests with a relative request target. A wildcard bind address such as `0.0.0.0` is unsuitable for clients.
+When the card declares no interfaces, the consumer advertises its configured `protocolBinding` and A2A protocol version. It uses the legacy top-level `url` if present. Otherwise it derives the interface URL from the discovery URL supplied by the HTTP transport, including the mount path. When the transport builds that URL from its configured host and port, a wildcard bind address such as `0.0.0.0` is unsuitable for clients.
 
 If the transport URL differs from the client-facing URL, declare the public URL, binding, and protocol version in `supportedInterfaces` in the file or bean card. This applies when a reverse proxy rewrites the host or path or terminates TLS. The A2A consumer does not interpret `Forwarded` or `X-Forwarded-*` headers itself. Declared interfaces are served even when the transport supplies no usable request URL. Without a configured address, such a request returns HTTP 400.
 
@@ -540,12 +540,6 @@ The consumer supports two SSE streaming patterns:
 *HTTP Server Component for Streaming*
 
 Use Vert.x/platform-http, Undertow, or Jetty when clients need complete SSE events as they occur.
-The default `netty-http` binding buffers the response until the stream ends. With
-`restConfiguration().endpointProperty("disableStreamCache", "true")`, Netty HTTP sends JSON-RPC event
-data incrementally, in chunks that can be as small as one byte. An SSE client dispatches an event only
-after its terminating blank line. That line can wait for the next event, heartbeat, or end of stream,
-so an isolated event can be delayed by a heartbeat interval (15 seconds by default).
-The outbound stream also occupies a Netty I/O thread while it waits for data.
 ====
 
 SSE streaming parameters:
@@ -584,12 +578,16 @@ The consumer publishes `SUBMITTED` on acceptance and `WORKING` when processing s
 
 1. Per-request: `configuration.returnImmediately` in the `SendMessageRequest` body
 2. Per-request: `configuration.blocking=false` in the `SendMessageRequest` body (typed inverse of immediate return)
-3. Per-exchange: `CamelA2AReturnImmediately` header
-4. Endpoint config: `returnImmediately` URI parameter
+3. Endpoint config: `returnImmediately` URI parameter
+
+The `CamelA2AReturnImmediately` header is deprecated and not used: the consumer removes the `Camel*` headers of
+the HTTP request before it reads the request.
 
 `SendMessageRequest.configuration` is modeled as `SendMessageConfiguration`. The consumer interprets `returnImmediately`, `blocking`, and `historyLength`; unknown fields are retained for protocol extensions and future A2A options. `configuration.historyLength` limits history in a `SendMessage` reply or the initial `SendStreamingMessage` frame. A later `GetTask` can retrieve the retained history up to `maxTaskHistory`, or request fewer messages with its own `historyLength`.
 
-NOTE: The REST consumer rejects `returnImmediately` for streaming operations (`SendStreamingMessage`) with 400 Bad Request.
+NOTE: `returnImmediately` has no effect on streaming operations (`SendStreamingMessage`), as the A2A specification
+says: with both bindings, the consumer streams the updates of the task, also when the endpoint option or the
+configuration of the request sets `returnImmediately`.
 
 === Calling another agent
 
@@ -840,10 +838,6 @@ REST binding responses use the A2A v1.0 error wrapper with an `error` object. Th
 
 | Push notification config requested but `capabilities.pushNotifications` is omitted or `false`
 | `405`
-| `UnsupportedOperationError`
-
-| `returnImmediately=true` on REST `SendStreamingMessage`
-| `400`
 | `UnsupportedOperationError`
 
 | Invalid parameters (for example negative `historyLength`, invalid `pageSize`, invalid `pageToken`, or rejected webhook URL)

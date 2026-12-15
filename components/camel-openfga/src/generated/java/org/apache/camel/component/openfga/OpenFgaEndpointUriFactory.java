@@ -25,11 +25,12 @@ public class OpenFgaEndpointUriFactory extends org.apache.camel.support.componen
     private static final Set<String> EXPRESSION_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(60);
+        Set<String> props = new HashSet<>(61);
         props.add("apiAudience");
         props.add("apiToken");
         props.add("apiTokenIssuer");
         props.add("apiUrl");
+        props.add("asyncProcessing");
         props.add("authorizationModelId");
         props.add("backoffErrorThreshold");
         props.add("backoffIdleThreshold");

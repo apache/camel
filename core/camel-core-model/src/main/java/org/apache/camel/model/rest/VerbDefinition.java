@@ -157,7 +157,7 @@ public abstract class VerbDefinition extends OptionalIdentifiedDefinition<VerbDe
     }
 
     /**
-     * Enable or disables stream caching for this rest operation.
+     * Whether stream caching is enabled on this rest operation.
      *
      * @param  streamCache whether to use stream caching (true or false), the value can be a property placeholder
      * @return             the builder

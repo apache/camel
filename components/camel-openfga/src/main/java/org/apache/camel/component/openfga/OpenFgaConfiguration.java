@@ -31,6 +31,22 @@ public class OpenFgaConfiguration implements Cloneable {
 
     static final String DEFAULT_API_URL = "http://localhost:8080";
 
+    @UriParam(label = "producer,advanced", defaultValue = "false",
+              description = "Complete OpenFGA operations from SDK futures rather than blocking a routing thread while waiting for the server. The exchange still waits for the result.")
+    private boolean asyncProcessing;
+
+    public boolean isAsyncProcessing() {
+        return asyncProcessing;
+    }
+
+    /**
+     * Chain on the SDK future without blocking a routing thread while OpenFGA answers; the exchange still waits for the
+     * decision.
+     */
+    public void setAsyncProcessing(boolean asyncProcessing) {
+        this.asyncProcessing = asyncProcessing;
+    }
+
     @UriParam(defaultValue = DEFAULT_API_URL,
               description = "The base URL of the OpenFGA HTTP API, without a trailing slash, for example "
                             + "http://openfga:8080. The default is OpenFGA on its standard HTTP port on the local host.")

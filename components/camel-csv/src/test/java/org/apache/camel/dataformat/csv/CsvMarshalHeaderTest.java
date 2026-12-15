@@ -52,7 +52,7 @@ public class CsvMarshalHeaderTest extends CamelTestSupport {
     File outputFile;
 
     @Override
-    protected void doPreSetup() {
+    protected void setupResources() {
         outputFile = new File(folder, "output.csv");
     }
 
