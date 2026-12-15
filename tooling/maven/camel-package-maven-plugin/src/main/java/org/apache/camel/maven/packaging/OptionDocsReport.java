@@ -234,7 +234,8 @@ public final class OptionDocsReport {
     static String normalize(String text) {
         String s = BLOCK_TAG.matcher(text).replaceFirst("");
         s = INLINE_TAG.matcher(s).replaceAll(OptionDocsReport::inlineTagText);
-        s = unescape(s);
+        // on one line, as the sanitizer drops a line that starts with @, such as an escaped &#64;Annotation
+        s = flatten(unescape(s));
         s = JavadocHelper.sanitizeDescription(s, false);
         if (s == null) {
             return "";

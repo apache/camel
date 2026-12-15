@@ -71,6 +71,10 @@ class OptionDocsReportTest {
         report.both("org.foo.FooEndpoint", "password", "Special characters (such as ?, /, @, &) and <b>.",
                 "Special characters (such as ?, /, &#64;, &amp;) and &lt;b&gt;.");
 
+        // an escaped @ at the start of a line is no block tag
+        report.both("org.foo.FooEndpoint", "compensate", "The methods annotated with @CompensateFor run.",
+                "The methods annotated with\n&#64;CompensateFor run.");
+
         assertThat(report.differentCount()).isZero();
     }
 
