@@ -112,6 +112,10 @@ public class OpenAIComponent extends DefaultComponent implements SSLContextParam
         return apiKey;
     }
 
+    /**
+     * The API key that the endpoints of this component use unless they set the apiKey option. When neither is set, the
+     * OPENAI_API_KEY environment variable and then the openai.api.key system property are used.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -120,6 +124,9 @@ public class OpenAIComponent extends DefaultComponent implements SSLContextParam
         return baseUrl;
     }
 
+    /**
+     * The base URL of the API that the endpoints of this component use unless they set the baseUrl option.
+     */
     public void setBaseUrl(String baseUrl) {
         this.baseUrl = baseUrl;
     }
@@ -128,6 +135,10 @@ public class OpenAIComponent extends DefaultComponent implements SSLContextParam
         return model;
     }
 
+    /**
+     * The model that the chat-completion, responses and batch endpoints of this component use unless they set the model
+     * option.
+     */
     public void setModel(String model) {
         this.model = model;
     }
@@ -136,6 +147,9 @@ public class OpenAIComponent extends DefaultComponent implements SSLContextParam
         return embeddingModel;
     }
 
+    /**
+     * The model that the embeddings endpoints of this component use unless they set the embeddingModel option.
+     */
     public void setEmbeddingModel(String embeddingModel) {
         this.embeddingModel = embeddingModel;
     }
@@ -144,6 +158,10 @@ public class OpenAIComponent extends DefaultComponent implements SSLContextParam
         return audioModel;
     }
 
+    /**
+     * The model that the audio-transcription and audio-translation endpoints of this component use unless they set the
+     * audioModel option.
+     */
     public void setAudioModel(String audioModel) {
         this.audioModel = audioModel;
     }
@@ -153,6 +171,9 @@ public class OpenAIComponent extends DefaultComponent implements SSLContextParam
         return useGlobalSslContextParameters;
     }
 
+    /**
+     * Enable usage of global SSL context parameters
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

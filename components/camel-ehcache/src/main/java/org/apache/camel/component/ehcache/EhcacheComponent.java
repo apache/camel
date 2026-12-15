@@ -46,7 +46,11 @@ public class EhcacheComponent extends DefaultComponent {
 
     private final ConcurrentMap<Object, EhcacheManager> managers = new ConcurrentHashMap<>();
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The CacheConfiguration (key and value types, ResourcePools, expiry) used to create a "
+                            + "cache that the CacheManager does not have, when createCacheIfNotExist is true and "
+                            + "configurations has no entry for the cache name. Its key and value types are used when "
+                            + "keyType and valueType are not set.")
     private EhcacheConfiguration configuration = new EhcacheConfiguration();
 
     public EhcacheComponent() {
@@ -125,7 +129,9 @@ public class EhcacheComponent extends DefaultComponent {
     }
 
     /**
-     * Sets the global component configuration
+     * The CacheConfiguration (key and value types, ResourcePools, expiry) used to create a cache that the CacheManager
+     * does not have, when createCacheIfNotExist is true and configurations has no entry for the cache name. Its key and
+     * value types are used when keyType and valueType are not set.
      */
     public void setConfiguration(EhcacheConfiguration configuration) {
         // The component configuration can't be null

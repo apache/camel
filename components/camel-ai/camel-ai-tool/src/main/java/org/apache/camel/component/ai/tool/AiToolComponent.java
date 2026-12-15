@@ -38,7 +38,10 @@ import static org.apache.camel.component.ai.tool.AiTool.SCHEME;
 public class AiToolComponent extends DefaultComponent {
 
     @Metadata(description = "The configuration that every endpoint starts from. The endpoint copies it, and the"
-                            + " options of the endpoint URI replace its values.")
+                            + " options of the endpoint URI replace its values. Setting it merges: the options already set"
+                            + " on the component win over the values of the given configuration, so the result does not"
+                            + " depend on the order they are bound in (such as from camel.component.ai-tool.* properties),"
+                            + " and an option such as authorizationPolicy is never dropped.")
     private AiToolConfiguration configuration;
 
     public AiToolComponent() {
@@ -96,10 +99,10 @@ public class AiToolComponent extends DefaultComponent {
     }
 
     /**
-     * Sets the component configuration. The options already set on the component are kept, and win over the values of
-     * the given configuration: when the configuration and the options are bound together (such as from
-     * {@code camel.component.ai-tool.*} properties) the result does not depend on the order they are bound in, and an
-     * option such as {@code authorizationPolicy} is never dropped.
+     * The configuration that every endpoint starts from. The endpoint copies it, and the options of the endpoint URI
+     * replace its values. Setting it merges: the options already set on the component win over the values of the given
+     * configuration, so the result does not depend on the order they are bound in (such as from
+     * camel.component.ai-tool.* properties), and an option such as authorizationPolicy is never dropped.
      */
     public void setConfiguration(AiToolConfiguration configuration) {
         if (configuration != null && this.configuration != null && configuration != this.configuration) {

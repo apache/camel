@@ -30,7 +30,7 @@ import org.apache.camel.support.HealthCheckComponent;
 @Component("ibm-cos")
 public class IBMCOSComponent extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The component configuration")
     private IBMCOSConfiguration configuration = new IBMCOSConfiguration();
 
     public IBMCOSComponent() {

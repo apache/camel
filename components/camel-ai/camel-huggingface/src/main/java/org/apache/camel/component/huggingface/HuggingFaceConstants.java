@@ -21,12 +21,21 @@ import org.apache.camel.spi.Metadata;
 
 public interface HuggingFaceConstants {
 
+    /**
+     * The result of the task, which the producer sets. It is the raw JSON for text-classification, sentence-embeddings
+     * and zero-shot-classification with autoSelect=false, the PNG bytes for text-to-image, the DJL Audio for
+     * text-to-speech, and else the same text as the body.
+     */
     @Metadata(description = "The result of the task, which the producer sets. It is the raw JSON for text-classification,"
                             + " sentence-embeddings and zero-shot-classification with autoSelect=false, the PNG bytes for"
                             + " text-to-image, the DJL Audio for text-to-speech, and else the same text as the body.",
               javaType = "String")
     String OUTPUT = "CamelHuggingFaceOutput";
 
+    /**
+     * For the chat task, clears the stored conversation history of the current memory id before the request is built.
+     * The memory id is read from the header named by the memoryIdHeader option.
+     */
     @Metadata(label = "producer",
               description = "For the chat task, clears the stored conversation history of the current memory id before"
                             + " the request is built. The memory id is read from the header named by the"
@@ -34,6 +43,11 @@ public interface HuggingFaceConstants {
               javaType = "Boolean")
     String CLEAR_HISTORY = "CamelChatClearHistory";
 
+    /**
+     * For the chat task, the memory id of the conversation: each memory id has its own chat history. Read from the
+     * header that the memoryIdHeader option names, which is this one by default; a message without it uses the memory
+     * id default.
+     */
     @Metadata(label = "producer",
               description = "For the chat task, the memory id of the conversation: each memory id has its own chat"
                             + " history. Read from the header that the memoryIdHeader option names, which is this one by"
@@ -41,6 +55,10 @@ public interface HuggingFaceConstants {
               javaType = "String")
     String MEMORY_ID = "CamelChatMemoryId";
 
+    /**
+     * The content type of the result. The text-to-image task sets it to image/png, and the text-to-speech task removes
+     * it, as its body is a DJL Audio and not encoded audio bytes.
+     */
     @Metadata(label = "producer",
               description = "The content type of the result. The text-to-image task sets it to image/png, and the"
                             + " text-to-speech task removes it, as its body is a DJL Audio and not encoded audio bytes.",

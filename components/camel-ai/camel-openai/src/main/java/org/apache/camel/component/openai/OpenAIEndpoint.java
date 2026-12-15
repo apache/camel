@@ -1135,6 +1135,10 @@ public class OpenAIEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation to perform. All operations are producers, used in a to(), except webhook, which receives the events
+     * that OpenAI posts to a webhook and is used in a from().
+     */
     public void setOperation(OpenAIOperations operation) {
         this.operation = operation;
     }

@@ -322,6 +322,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return format;
     }
 
+    /**
+     * The format of the message body: xml for the notification as XML text, as defined by the notifications.xsd schema
+     * of camel-jmx, or raw for the javax.management.Notification object.
+     */
     public void setFormat(String aFormat) {
         format = aFormat;
     }
@@ -338,6 +342,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return user;
     }
 
+    /**
+     * The user name to authenticate with on a remote MBean server. The consumer passes user and password to the JMX
+     * connector as its credentials. Not used for the platform MBean server.
+     */
     public void setUser(String aUser) {
         user = aUser;
     }
@@ -346,6 +354,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return password;
     }
 
+    /**
+     * The password to authenticate with on a remote MBean server. The consumer passes user and password to the JMX
+     * connector as its credentials. Not used for the platform MBean server.
+     */
     public void setPassword(String aPassword) {
         password = aPassword;
     }
@@ -354,6 +366,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return objectDomain;
     }
 
+    /**
+     * The domain of the ObjectName of the MBean to listen to, for example java.lang. With monitorType, the consumer
+     * also registers its monitor MBean in this domain.
+     */
     public void setObjectDomain(String aObjectDomain) {
         objectDomain = aObjectDomain;
     }
@@ -362,6 +378,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return objectName;
     }
 
+    /**
+     * The value of the name key of the ObjectName of the MBean to listen to: the consumer uses the ObjectName
+     * objectDomain:name=objectName. Set either this option or the objectProperties option, not both.
+     */
     public void setObjectName(String aObjectName) {
         if (getObjectProperties() != null) {
             throw new IllegalArgumentException("Cannot set both objectName and objectProperties");
@@ -373,6 +393,11 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return serverURL;
     }
 
+    /**
+     * The MBean server to connect to: platform for the platform MBean server of the JVM that runs Camel, or the JMX
+     * service URL of a remote MBean server, for example service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi. The
+     * monitorType option works only with platform.
+     */
     protected void setServerURL(String aServerURL) {
         serverURL = aServerURL;
     }
@@ -381,6 +406,12 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return notificationFilter;
     }
 
+    /**
+     * A javax.management.NotificationFilter that selects the notifications to receive. It replaces the filter that the
+     * consumer builds from observedAttribute and stringToCompare, and with monitorType it selects among the
+     * notifications of the monitor. A remote MBean server receives the filter serialized and applies it itself, so its
+     * class must be on the class path of that server.
+     */
     public void setNotificationFilter(NotificationFilter aFilterRef) {
         notificationFilter = aFilterRef;
     }
@@ -389,6 +420,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return handback;
     }
 
+    /**
+     * An object that the MBean server hands back with each notification, which the consumer puts in the jmx.handback
+     * header. With monitorType this option is not used, and the header holds the monitor MBean instead.
+     */
     public void setHandback(Object aHandback) {
         handback = aHandback;
     }
@@ -398,14 +433,8 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
     }
 
     /**
-     * Setter for the ObjectProperties is either called by reflection when processing the URI or manually by the
-     * component.
-     * <p/>
-     * If the URI contained a value with a reference like "objectProperties=#myHashtable" then the Hashtable will be set
-     * in place.
-     * <p/>
-     * If there are extra properties that begin with "key." then the component will create a Hashtable with these values
-     * after removing the "key." prefix.
+     * The key properties of the ObjectName of the MBean to listen to, for example key.type=Threading for the ObjectName
+     * java.lang:type=Threading. Set either this option or the objectName option, not both.
      */
     public void setObjectProperties(Map<String, String> objectProperties) {
         if (getObjectName() != null) {
@@ -430,6 +459,11 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return observedAttribute;
     }
 
+    /**
+     * The name of the MBean attribute to observe. With monitorType it is required, and the monitor observes this
+     * attribute. Without monitorType and without notificationFilter, the consumer receives only the
+     * AttributeChangeNotifications of this attribute, selected further by stringToCompare.
+     */
     public void setObservedAttribute(String aObservedAttribute) {
         observedAttribute = aObservedAttribute;
     }
@@ -438,6 +472,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return granularityPeriod;
     }
 
+    /**
+     * The period at which the monitor reads the value of the observed attribute (the granularity period of the JMX
+     * monitor). Only used with monitorType.
+     */
     public void setGranularityPeriod(long aGranularityPeriod) {
         granularityPeriod = aGranularityPeriod;
     }
@@ -446,6 +484,12 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return monitorType;
     }
 
+    /**
+     * The type of the JMX monitor to create: counter (CounterMonitor), gauge (GaugeMonitor) or string (StringMonitor).
+     * If set, the consumer registers a monitor MBean on the platform MBean server that observes the observedAttribute
+     * of the MBean, and receives the notifications of the monitor instead of those of the MBean. Only supported when
+     * serverURL is platform.
+     */
     public void setMonitorType(String aMonitorType) {
         monitorType = aMonitorType;
     }
@@ -454,6 +498,11 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return initThreshold;
     }
 
+    /**
+     * The initial threshold of the counter monitor, which sends a notification when the counter reaches or exceeds the
+     * threshold. The value is converted to the type of the observed attribute, which must be an integer type. If not
+     * set, the threshold is 0. Only used when monitorType is counter.
+     */
     public void setInitThreshold(int aInitThreshold) {
         initThreshold = aInitThreshold;
     }
@@ -462,6 +511,11 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return offset;
     }
 
+    /**
+     * The value that the counter monitor adds to the threshold each time the counter reaches it, so that it sends a
+     * notification each time the counter grows by this value. If not set (0), the threshold does not change. Only used
+     * when monitorType is counter.
+     */
     public void setOffset(int aOffset) {
         offset = aOffset;
     }
@@ -470,6 +524,11 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return modulus;
     }
 
+    /**
+     * The value at which the observed counter wraps around to zero. The counter monitor sets the threshold back to
+     * initThreshold when it exceeds this value, and in difference mode adds it to a negative difference. If not set
+     * (0), the counter is taken not to wrap around. Only used when monitorType is counter.
+     */
     public void setModulus(int aModulus) {
         modulus = aModulus;
     }
@@ -478,6 +537,11 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return differenceMode;
     }
 
+    /**
+     * Whether the counter or gauge monitor compares the difference between two successive observations of the attribute
+     * with the thresholds, instead of the value of the attribute itself. Only used when monitorType is counter or
+     * gauge.
+     */
     public void setDifferenceMode(boolean aDifferenceMode) {
         differenceMode = aDifferenceMode;
     }
@@ -486,6 +550,11 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return notifyHigh;
     }
 
+    /**
+     * Whether the gauge monitor sends a notification when the observed value rises to or above thresholdHigh. After
+     * that it sends the next high notification only once the value has fallen to or below thresholdLow. When
+     * monitorType is gauge, notifyHigh, notifyLow or both must be true.
+     */
     public void setNotifyHigh(boolean aNotifyHigh) {
         notifyHigh = aNotifyHigh;
     }
@@ -494,6 +563,11 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return notifyLow;
     }
 
+    /**
+     * Whether the gauge monitor sends a notification when the observed value falls to or below thresholdLow. After that
+     * it sends the next low notification only once the value has risen to or above thresholdHigh. When monitorType is
+     * gauge, notifyHigh, notifyLow or both must be true.
+     */
     public void setNotifyLow(boolean aNotifyLow) {
         notifyLow = aNotifyLow;
     }
@@ -502,6 +576,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return thresholdHigh;
     }
 
+    /**
+     * The high threshold of the gauge monitor, converted to the type of the observed attribute. It must not be lower
+     * than thresholdLow. Required when monitorType is gauge.
+     */
     public void setThresholdHigh(Double aThresholdHigh) {
         thresholdHigh = aThresholdHigh;
     }
@@ -510,6 +588,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return thresholdLow;
     }
 
+    /**
+     * The low threshold of the gauge monitor, converted to the type of the observed attribute. It must not be higher
+     * than thresholdHigh. Required when monitorType is gauge.
+     */
     public void setThresholdLow(Double aThresholdLow) {
         thresholdLow = aThresholdLow;
     }
@@ -518,6 +600,12 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return notifyDiffer;
     }
 
+    /**
+     * Whether to receive a notification when the value of the observed attribute differs from stringToCompare. With
+     * monitorType string, the string monitor sends one each time the value starts to differ. Without monitorType, the
+     * consumer then receives the attribute changes whose new value differs from stringToCompare, instead of those whose
+     * new value matches it.
+     */
     public void setNotifyDiffer(boolean aNotifyDiffer) {
         notifyDiffer = aNotifyDiffer;
     }
@@ -526,6 +614,11 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return notifyMatch;
     }
 
+    /**
+     * Whether the string monitor sends a notification each time the value of the observed attribute starts to match
+     * stringToCompare. When monitorType is string, notifyMatch, notifyDiffer or both must be true. Without monitorType
+     * this option is not used: the consumer receives the matching attribute changes unless notifyDiffer is true.
+     */
     public void setNotifyMatch(boolean aNotifyMatch) {
         notifyMatch = aNotifyMatch;
     }
@@ -534,6 +627,12 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return stringToCompare;
     }
 
+    /**
+     * The text that the value of the observed attribute is compared with. Required when monitorType is string. Without
+     * monitorType, the consumer compares it with the new value of each AttributeChangeNotification of the
+     * observedAttribute (the text null matches a null value), and receives every change of the attribute when this
+     * option is not set.
+     */
     public void setStringToCompare(String aStringToCompare) {
         stringToCompare = aStringToCompare;
     }
@@ -542,6 +641,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return this.testConnectionOnStartup;
     }
 
+    /**
+     * Whether the consumer fails to start when it cannot connect to a remote MBean server. If false, the consumer logs
+     * a warning and tries to connect again every reconnectDelay seconds until it succeeds.
+     */
     public void setTestConnectionOnStartup(boolean testConnectionOnStartup) {
         this.testConnectionOnStartup = testConnectionOnStartup;
     }
@@ -550,6 +653,11 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return this.reconnectOnConnectionFailure;
     }
 
+    /**
+     * Whether the consumer connects again to a remote MBean server when the connection is closed or fails, or
+     * notifications are lost. It tries every reconnectDelay seconds until it succeeds. When the JMX connector opens a
+     * new connection by itself, the consumer registers its listener again on that connection.
+     */
     public void setReconnectOnConnectionFailure(boolean reconnectOnConnectionFailure) {
         this.reconnectOnConnectionFailure = reconnectOnConnectionFailure;
     }
@@ -558,6 +666,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return this.reconnectDelay;
     }
 
+    /**
+     * The number of seconds to wait before the next attempt to connect to a remote MBean server: at startup when
+     * testConnectionOnStartup is false, and after a lost connection when reconnectOnConnectionFailure is true.
+     */
     public void setReconnectDelay(int reconnectDelay) {
         this.reconnectDelay = reconnectDelay;
     }
@@ -566,6 +678,10 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
         return executorService;
     }
 
+    /**
+     * A shared thread pool that routes the notifications of the consumers that use it. If not set, each consumer
+     * creates its own single-threaded pool, which routes its notifications one at a time in the order they arrive.
+     */
     public void setExecutorService(ExecutorService executorService) {
         this.executorService = executorService;
     }

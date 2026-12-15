@@ -34,6 +34,7 @@
     <description>Camel LLM component (OpenAI-compatible API) for chat completion, embeddings, audio, and images</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <failsafe.rerunFailingTestsCount>3</failsafe.rerunFailingTestsCount>
     </properties>
 

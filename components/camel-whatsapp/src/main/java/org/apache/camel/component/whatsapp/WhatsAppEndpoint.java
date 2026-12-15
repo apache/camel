@@ -188,6 +188,10 @@ public class WhatsAppEndpoint extends DefaultEndpoint implements WebhookCapableE
         return whatsappService;
     }
 
+    /**
+     * A custom WhatsAppService that sends the messages instead of the built-in WhatsApp Cloud API client. When set,
+     * httpClient, baseUri and apiVersion are not used, and authorizationToken is not passed to it.
+     */
     public void setWhatsappService(WhatsAppService whatsappService) {
         this.whatsappService = whatsappService;
     }
@@ -196,6 +200,11 @@ public class WhatsAppEndpoint extends DefaultEndpoint implements WebhookCapableE
         return httpClient;
     }
 
+    /**
+     * A custom java.net.http.HttpClient to call the WhatsApp Cloud API. If not set, the client of the component is
+     * used, otherwise an HttpClient that prefers HTTP/2 and has a connect timeout of 10 seconds is created when the
+     * endpoint starts. Not used when whatsappService is set.
+     */
     public void setHttpClient(HttpClient httpClient) {
         this.httpClient = httpClient;
     }

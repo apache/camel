@@ -50,6 +50,10 @@ public class IBMSecretsManagerConfiguration implements Cloneable {
         return serviceUrl;
     }
 
+    /**
+     * The URL of the IBM Cloud Secrets Manager instance, such as
+     * https://{instance-id}.{region}.secrets-manager.appdomain.cloud. Creating the endpoint fails without it.
+     */
     public void setServiceUrl(String serviceUrl) {
         this.serviceUrl = serviceUrl;
     }
@@ -58,6 +62,10 @@ public class IBMSecretsManagerConfiguration implements Cloneable {
         return token;
     }
 
+    /**
+     * The IBM Cloud API key to authenticate with. The IamAuthenticator of the IBM Cloud SDK exchanges it for an IAM
+     * access token. Creating the endpoint fails without it.
+     */
     public void setToken(String token) {
         this.token = token;
     }
@@ -66,6 +74,13 @@ public class IBMSecretsManagerConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation to perform, createArbitrarySecret by default. createArbitrarySecret and createKVSecret create a
+     * secret with the name of the CamelIbmSecretsManagerSecretName header; getSecret, updateSecret (which creates a new
+     * version of an arbitrary or kv secret), deleteSecret and listSecretVersions act on the secret of the
+     * CamelIbmSecretsManagerSecretId header; listSecrets lists the secrets of the instance. The
+     * CamelIbmSecretsManagerProducerOperation header overrides it.
+     */
     public void setOperation(IBMSecretsManagerOperation operation) {
         this.operation = operation;
     }

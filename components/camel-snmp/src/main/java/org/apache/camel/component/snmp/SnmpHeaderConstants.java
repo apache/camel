@@ -23,12 +23,20 @@ import org.apache.camel.spi.Metadata;
  */
 public final class SnmpHeaderConstants {
 
+    /**
+     * The security name of a received trap: the community for an SNMPv1 or SNMPv2c trap, the user for an SNMPv3 trap.
+     * Set by the trap consumer.
+     */
     @Metadata(label = "consumer",
               description = "The security name of a received trap: the community for an SNMPv1 or SNMPv2c trap, the user"
                             + " for an SNMPv3 trap. Set by the trap consumer.",
               javaType = "org.snmp4j.smi.OctetString")
     public static final String SECURITY_NAME = "securityName";
 
+    /**
+     * The transport address, such as the IP address and port, of the sender of a received trap. Set by the trap
+     * consumer.
+     */
     @Metadata(label = "consumer",
               description = "The transport address, such as the IP address and port, of the sender of a received trap. Set"
                             + " by the trap consumer.",

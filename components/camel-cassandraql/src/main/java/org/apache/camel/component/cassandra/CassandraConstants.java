@@ -23,6 +23,11 @@ import org.apache.camel.spi.Metadata;
  */
 public final class CassandraConstants {
 
+    /**
+     * The CQL statement that the producer executes instead of the cql option: a String, or a
+     * com.datastax.oss.driver.api.core.cql.SimpleStatement. An empty String uses the cql option. With
+     * prepareStatements, the statement is prepared for each message.
+     */
     @Metadata(label = "producer",
               description = "The CQL statement that the producer executes instead of the cql option: a String, or a"
                             + " com.datastax.oss.driver.api.core.cql.SimpleStatement. An empty String uses the cql option."
@@ -30,6 +35,10 @@ public final class CassandraConstants {
               javaType = "Object")
     public static final String CQL_QUERY = "CamelCqlQuery";
 
+    /**
+     * Not a message header: the name of the org.apache.camel.resume.ResumeAction bean that the consumer looks up in the
+     * registry when it starts with a resume strategy whose adapter takes a resume action.
+     */
     @Metadata(label = "consumer",
               description = "Not a message header: the name of the org.apache.camel.resume.ResumeAction bean that the"
                             + " consumer looks up in the registry when it starts with a resume strategy whose adapter takes"

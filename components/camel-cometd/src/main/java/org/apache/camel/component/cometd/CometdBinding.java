@@ -50,9 +50,15 @@ import static org.cometd.bayeux.Message.DATA_FIELD;
 public class CometdBinding {
 
     public static final String HEADERS_FIELD = "CamelHeaders";
+    /**
+     * The id of the CometD session of the client that published the message, set by the consumer.
+     */
     @Metadata(description = "The id of the CometD session of the client that published the message, set by the consumer.",
               javaType = "String")
     public static final String COMETD_CLIENT_ID_HEADER_NAME = "CometdClientId";
+    /**
+     * The subscription field of the received Bayeux message, set by the consumer when the message has this field.
+     */
     @Metadata(description = "The subscription field of the received Bayeux message, set by the consumer when the message has"
                             + " this field.",
               javaType = "String")

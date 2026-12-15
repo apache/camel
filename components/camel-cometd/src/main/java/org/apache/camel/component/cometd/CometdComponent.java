@@ -297,18 +297,34 @@ public class CometdComponent extends DefaultComponent implements SSLContextParam
         return sslKeystore;
     }
 
+    /**
+     * The password of the keystore that sslKeystore points to, for the cometds server. Not used when SSL context
+     * parameters are configured.
+     */
     public void setSslKeyPassword(String sslKeyPassword) {
         this.sslKeyPassword = sslKeyPassword;
     }
 
+    /**
+     * The password of the private key in the keystore that sslKeystore points to, for the cometds server. Not used when
+     * SSL context parameters are configured.
+     */
     public void setSslPassword(String sslPassword) {
         this.sslPassword = sslPassword;
     }
 
+    /**
+     * The path of the keystore file with the certificate and private key of the cometds server. Not used when SSL
+     * context parameters are configured.
+     */
     public void setSslKeystore(String sslKeystore) {
         this.sslKeystore = sslKeystore;
     }
 
+    /**
+     * The CometD SecurityPolicy that decides whether a client may handshake, create a channel, subscribe to a channel
+     * or publish to it. It is set on each CometD server that the component starts.
+     */
     public void setSecurityPolicy(SecurityPolicy securityPolicy) {
         this.securityPolicy = securityPolicy;
     }
@@ -321,6 +337,10 @@ public class CometdComponent extends DefaultComponent implements SSLContextParam
         return extensions;
     }
 
+    /**
+     * The list of BayeuxServer.Extension that can modify or drop the incoming and outgoing Bayeux messages. They are
+     * added to each CometD server that the component starts.
+     */
     public void setExtensions(List<BayeuxServer.Extension> extensions) {
         this.extensions = extensions;
     }
@@ -343,6 +363,10 @@ public class CometdComponent extends DefaultComponent implements SSLContextParam
         return sslContextParameters;
     }
 
+    /**
+     * The SSL configuration of the cometds server, such as the keystore with its certificate. When set, sslKeystore,
+     * sslPassword and sslKeyPassword are not used.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -352,6 +376,10 @@ public class CometdComponent extends DefaultComponent implements SSLContextParam
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether the cometds server uses the global SSL context parameters of the CamelContext when sslContextParameters
+     * is not set.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

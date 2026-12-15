@@ -187,7 +187,9 @@ public class GrpcConfiguration {
                             + " fails the call with the RESOURCE_EXHAUSTED status.")
     private int maxMessageSize = GrpcUtil.DEFAULT_MAX_MESSAGE_SIZE;
 
-    @UriParam(label = "consumer", defaultValue = "" + Integer.MAX_VALUE)
+    @UriParam(label = "consumer", defaultValue = "" + Integer.MAX_VALUE,
+              description = "The maximum number of concurrent calls permitted for each incoming server connection. "
+                            + "Defaults to no limit.")
     private int maxConcurrentCallsPerConnection = Integer.MAX_VALUE;
 
     @UriParam(label = "consumer", defaultValue = "false",
@@ -296,6 +298,11 @@ public class GrpcConfiguration {
         return service;
     }
 
+    /**
+     * The fully qualified name of the gRPC service: the Java package of the classes generated from the .proto file, a
+     * dot, and the service name, for example org.apache.camel.component.grpc.PingPong. The component loads the
+     * generated class of the service (PingPongGrpc in the example) by this name.
+     */
     public void setService(String service) {
         this.service = service;
     }
@@ -304,6 +311,10 @@ public class GrpcConfiguration {
         return method;
     }
 
+    /**
+     * The name of the method that the producer calls, as in the .proto file or as the Java method name. The producer
+     * converts it to the lowerCamelCase name of the stub method, so SendPing and send_ping both call sendPing.
+     */
     public void setMethod(String method) {
         this.method = method;
     }
@@ -312,6 +323,10 @@ public class GrpcConfiguration {
         return host;
     }
 
+    /**
+     * The host name or IP address. For the consumer, the address that the gRPC server binds to, such as localhost or
+     * 0.0.0.0. For the producer, the host of the remote gRPC server.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -320,6 +335,10 @@ public class GrpcConfiguration {
         return port;
     }
 
+    /**
+     * The port. For the consumer, the port that the gRPC server listens on, where 0 lets the operating system choose a
+     * free port. For the producer, the port of the remote gRPC server.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -328,6 +347,10 @@ public class GrpcConfiguration {
         return negotiationType;
     }
 
+    /**
+     * The transport security of the HTTP/2 connection: PLAINTEXT for no encryption, or TLS. With TLS the consumer
+     * requires keyCertChainResource and keyResource, and a certificate from each client.
+     */
     public void setNegotiationType(NegotiationType negotiationType) {
         this.negotiationType = negotiationType;
     }
@@ -336,6 +359,12 @@ public class GrpcConfiguration {
         return authenticationType;
     }
 
+    /**
+     * The authentication of the calls, in addition to the transport security. GOOGLE makes the producer send the OAuth2
+     * access tokens of the Google service account in serviceAccountResource, and requires negotiationType TLS. GOOGLE
+     * is supported only on the producer: a consumer with GOOGLE fails to start. JWT makes the producer send a JSON Web
+     * Token signed with jwtSecret, and the consumer accept only calls with a valid token.
+     */
     public void setAuthenticationType(GrpcAuthType authenticationType) {
         this.authenticationType = authenticationType;
     }
@@ -344,6 +373,9 @@ public class GrpcConfiguration {
         return jwtAlgorithm;
     }
 
+    /**
+     * The HMAC algorithm that signs the JSON Web Token on the producer and verifies it on the consumer.
+     */
     public void setJwtAlgorithm(JwtAlgorithm jwtAlgorithm) {
         this.jwtAlgorithm = jwtAlgorithm;
     }
@@ -352,6 +384,10 @@ public class GrpcConfiguration {
         return jwtSecret;
     }
 
+    /**
+     * The secret key of the HMAC algorithm that signs the JSON Web Token on the producer and verifies it on the
+     * consumer. Required when authenticationType is JWT.
+     */
     public void setJwtSecret(String jwtSecret) {
         this.jwtSecret = jwtSecret;
     }
@@ -360,6 +396,10 @@ public class GrpcConfiguration {
         return jwtIssuer;
     }
 
+    /**
+     * The issuer (iss claim) of the JSON Web Token. The producer puts it in the token, and the consumer accepts only
+     * tokens with the same issuer.
+     */
     public void setJwtIssuer(String jwtIssuer) {
         this.jwtIssuer = jwtIssuer;
     }
@@ -368,6 +408,10 @@ public class GrpcConfiguration {
         return jwtSubject;
     }
 
+    /**
+     * The subject (sub claim) of the JSON Web Token. The producer puts it in the token, and the consumer accepts only
+     * tokens with the same subject.
+     */
     public void setJwtSubject(String jwtSubject) {
         this.jwtSubject = jwtSubject;
     }
@@ -376,6 +420,12 @@ public class GrpcConfiguration {
         return jwtTokenLifetime;
     }
 
+    /**
+     * How long a JSON Web Token that the producer sends is valid, in milliseconds: the token has the iat (issued at)
+     * claim and an exp (expires at) claim this much later. The producer creates a new token when less than a tenth of
+     * the lifetime, at most one minute, is left. A value of 0 sends a token without iat and exp claims, which is valid
+     * until jwtSecret changes. Used when authenticationType is JWT.
+     */
     public void setJwtTokenLifetime(long jwtTokenLifetime) {
         this.jwtTokenLifetime = jwtTokenLifetime;
     }
@@ -384,6 +434,12 @@ public class GrpcConfiguration {
         return jwtMaxTokenAge;
     }
 
+    /**
+     * The maximum age of a JSON Web Token that the consumer accepts, in milliseconds, from its iat (issued at) claim.
+     * When set, the consumer rejects tokens that are older, or that have no iat claim. The consumer always rejects a
+     * token whose exp (expires at) claim has passed. The default 0 does not check the age, so tokens without an exp
+     * claim are valid until jwtSecret changes. Used when authenticationType is JWT.
+     */
     public void setJwtMaxTokenAge(long jwtMaxTokenAge) {
         this.jwtMaxTokenAge = jwtMaxTokenAge;
     }
@@ -392,6 +448,11 @@ public class GrpcConfiguration {
         return serviceAccountResource;
     }
 
+    /**
+     * The location of the Google Cloud service account key file in JSON format, for example
+     * classpath:service-account.json. Required when authenticationType is GOOGLE: the producer sends the OAuth2 access
+     * tokens of this account.
+     */
     public void setServiceAccountResource(String serviceAccountResource) {
         this.serviceAccountResource = serviceAccountResource;
     }
@@ -400,6 +461,10 @@ public class GrpcConfiguration {
         return keyCertChainResource;
     }
 
+    /**
+     * The location of the X.509 certificate chain in PEM format. For the consumer, the certificate of the server,
+     * required with TLS. For the producer, the certificate of the client for mutual TLS, set together with keyResource.
+     */
     public void setKeyCertChainResource(String keyCertChainResource) {
         this.keyCertChainResource = keyCertChainResource;
     }
@@ -408,6 +473,11 @@ public class GrpcConfiguration {
         return keyResource;
     }
 
+    /**
+     * The location of the PKCS#8 private key in PEM format of keyCertChainResource. For the consumer, the key of the
+     * server, required with TLS. For the producer, the key of the client for mutual TLS, set together with
+     * keyCertChainResource.
+     */
     public void setKeyResource(String keyResource) {
         this.keyResource = keyResource;
     }
@@ -416,6 +486,9 @@ public class GrpcConfiguration {
         return keyPassword;
     }
 
+    /**
+     * The password of the private key in keyResource, if the key is encrypted.
+     */
     public void setKeyPassword(String keyPassword) {
         this.keyPassword = keyPassword;
     }
@@ -424,6 +497,12 @@ public class GrpcConfiguration {
         return trustCertCollectionResource;
     }
 
+    /**
+     * The location of the trusted certificates in PEM format that verify the certificate of the other side: of the
+     * server for the producer, of the clients for the consumer. For the consumer, these are the CA certificates whose
+     * client certificates the consumer accepts, required with TLS. If not set, the producer verifies the server with
+     * the default trust store of the JVM.
+     */
     public void setTrustCertCollectionResource(String trustCertCollectionResource) {
         this.trustCertCollectionResource = trustCertCollectionResource;
     }
@@ -432,6 +511,13 @@ public class GrpcConfiguration {
         return consumerStrategy;
     }
 
+    /**
+     * How the consumer handles client streaming and bidirectional streaming calls; unary and server streaming calls
+     * always give one exchange per call. AGGREGATION routes all request messages as one List when the client completes
+     * the stream, and sends the reply of the route. PROPAGATION routes each request message in its own exchange and
+     * sends its reply, unless routeControlledStreamObserver is true. DELEGATION routes each request message and sends
+     * nothing: it requires routeControlledStreamObserver.
+     */
     public void setConsumerStrategy(GrpcConsumerStrategy consumerStrategy) {
         this.consumerStrategy = consumerStrategy;
     }
@@ -440,6 +526,11 @@ public class GrpcConfiguration {
         return forwardOnCompleted;
     }
 
+    /**
+     * Whether to route an exchange without a body, with the CamelGrpcEventType header set to onCompleted, when a stream
+     * completes. The consumer does it for client and bidirectional streaming calls with the PROPAGATION or DELEGATION
+     * strategy, and the producer to the streamRepliesTo endpoint.
+     */
     public void setForwardOnCompleted(boolean forwardOnCompleted) {
         this.forwardOnCompleted = forwardOnCompleted;
     }
@@ -448,6 +539,11 @@ public class GrpcConfiguration {
         return forwardOnError;
     }
 
+    /**
+     * Whether to route an exchange with the Throwable as body, and the CamelGrpcEventType header set to onError, when a
+     * stream fails. The consumer does it for client and bidirectional streaming calls with the PROPAGATION or
+     * DELEGATION strategy, and the producer to the streamRepliesTo endpoint.
+     */
     public void setForwardOnError(boolean forwardOnError) {
         this.forwardOnError = forwardOnError;
     }
@@ -456,6 +552,11 @@ public class GrpcConfiguration {
         return producerStrategy;
     }
 
+    /**
+     * How the producer calls the method. SIMPLE makes one call per exchange. STREAMING sends the body of each exchange
+     * as a message on one shared call, which needs a method with a stream request, and sends the responses to the
+     * streamRepliesTo endpoint.
+     */
     public void setProducerStrategy(GrpcProducerStrategy producerStrategy) {
         this.producerStrategy = producerStrategy;
     }
@@ -464,6 +565,11 @@ public class GrpcConfiguration {
         return streamRepliesTo;
     }
 
+    /**
+     * The URI of the endpoint that receives the responses of the server, one exchange per response message, with the
+     * CamelGrpcEventType header. Required with the STREAMING strategy. With the SIMPLE strategy the responses go to
+     * this endpoint instead of the body, unless synchronous is true.
+     */
     public void setStreamRepliesTo(String streamRepliesTo) {
         this.streamRepliesTo = streamRepliesTo;
     }
@@ -472,6 +578,9 @@ public class GrpcConfiguration {
         return userAgent;
     }
 
+    /**
+     * The user agent that the producer sends to the server. gRPC Java adds its own user agent after this value.
+     */
     public void setUserAgent(String userAgent) {
         this.userAgent = userAgent;
     }
@@ -480,6 +589,9 @@ public class GrpcConfiguration {
         return flowControlWindow;
     }
 
+    /**
+     * The HTTP/2 flow control window size in bytes of the producer. The consumer uses initialFlowControlWindow instead.
+     */
     public void setFlowControlWindow(int flowControlWindow) {
         this.flowControlWindow = flowControlWindow;
     }
@@ -488,6 +600,10 @@ public class GrpcConfiguration {
         return maxMessageSize;
     }
 
+    /**
+     * The maximum size in bytes of a message that the consumer or the producer receives. A larger message fails the
+     * call with the RESOURCE_EXHAUSTED status.
+     */
     public void setMaxMessageSize(int maxMessageSize) {
         this.maxMessageSize = maxMessageSize;
     }
@@ -496,6 +612,11 @@ public class GrpcConfiguration {
         return routeControlledStreamObserver;
     }
 
+    /**
+     * Whether the route sends the responses instead of the consumer. The consumer sets the response StreamObserver of
+     * the call as the grpcResponseObserver exchange property, and the route replies with a producer with
+     * toRouteControlledStreamObserver=true. Not compatible with the AGGREGATION strategy.
+     */
     public void setRouteControlledStreamObserver(boolean routeControlledStreamObserver) {
         this.routeControlledStreamObserver = routeControlledStreamObserver;
     }
@@ -504,6 +625,11 @@ public class GrpcConfiguration {
         return muteException;
     }
 
+    /**
+     * Whether the consumer leaves out the exception message from the status description that it sends to the client
+     * when the exchange fails. The description is then Exchange processing failed, and the status is INTERNAL in both
+     * cases.
+     */
     public void setMuteException(boolean muteException) {
         this.muteException = muteException;
     }
@@ -535,6 +661,9 @@ public class GrpcConfiguration {
         return autoDiscoverServerInterceptors;
     }
 
+    /**
+     * Whether the consumer intercepts the incoming calls with all the io.grpc.ServerInterceptor beans of the registry.
+     */
     public void setAutoDiscoverServerInterceptors(boolean autoDiscoverServerInterceptors) {
         this.autoDiscoverServerInterceptors = autoDiscoverServerInterceptors;
     }
@@ -555,6 +684,9 @@ public class GrpcConfiguration {
         return autoDiscoverClientInterceptors;
     }
 
+    /**
+     * Whether the producer intercepts the outgoing calls with all the io.grpc.ClientInterceptor beans of the registry.
+     */
     public void setAutoDiscoverClientInterceptors(boolean autoDiscoverClientInterceptors) {
         this.autoDiscoverClientInterceptors = autoDiscoverClientInterceptors;
     }
@@ -563,6 +695,11 @@ public class GrpcConfiguration {
         return synchronous;
     }
 
+    /**
+     * Whether to process synchronously. The producer then calls the method with a blocking stub and waits for the
+     * response, which methods with a stream request do not support. The consumer then routes unary and server streaming
+     * calls synchronously.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
@@ -571,6 +708,11 @@ public class GrpcConfiguration {
         return inheritExchangePropertiesForReplies;
     }
 
+    /**
+     * Whether the exchanges that the producer sends to the streamRepliesTo endpoint get a copy of the exchange
+     * properties of the exchange that made the call. For example, the replies then keep the grpcResponseObserver
+     * property for toRouteControlledStreamObserver.
+     */
     public void setInheritExchangePropertiesForReplies(boolean inheritExchangePropertiesForReplies) {
         this.inheritExchangePropertiesForReplies = inheritExchangePropertiesForReplies;
     }
@@ -579,6 +721,11 @@ public class GrpcConfiguration {
         return toRouteControlledStreamObserver;
     }
 
+    /**
+     * Whether the producer replies to the client of a consumer with routeControlledStreamObserver=true, instead of
+     * calling a server. It sends the body to the StreamObserver in the grpcResponseObserver exchange property, as the
+     * event in the CamelGrpcEventType header. The other options of the producer are not used.
+     */
     public void setToRouteControlledStreamObserver(boolean toRouteControlledStreamObserver) {
         this.toRouteControlledStreamObserver = toRouteControlledStreamObserver;
     }
@@ -587,6 +734,10 @@ public class GrpcConfiguration {
         return initialFlowControlWindow;
     }
 
+    /**
+     * The initial HTTP/2 flow control window size in bytes of the consumer. The consumer then adjusts the window to the
+     * bandwidth-delay product of the connection.
+     */
     public void setInitialFlowControlWindow(int initialFlowControlWindow) {
         this.initialFlowControlWindow = initialFlowControlWindow;
     }
@@ -595,6 +746,10 @@ public class GrpcConfiguration {
         return keepAliveTime;
     }
 
+    /**
+     * The time in milliseconds without received data after which the consumer sends a keepalive ping to the client. A
+     * value of 1000 days or more disables keepalive.
+     */
     public void setKeepAliveTime(long keepAliveTime) {
         this.keepAliveTime = keepAliveTime;
     }
@@ -603,6 +758,10 @@ public class GrpcConfiguration {
         return keepAliveTimeout;
     }
 
+    /**
+     * The time in milliseconds that the consumer waits for the reply to a keepalive ping before it closes the
+     * connection.
+     */
     public void setKeepAliveTimeout(long keepAliveTimeout) {
         this.keepAliveTimeout = keepAliveTimeout;
     }
@@ -611,6 +770,10 @@ public class GrpcConfiguration {
         return maxConnectionAge;
     }
 
+    /**
+     * The maximum time in milliseconds that a connection exists before the consumer closes it gracefully, with a random
+     * jitter of +/-10%. A value of 1000 days or more, such as the default, means no limit.
+     */
     public void setMaxConnectionAge(long maxConnectionAge) {
         this.maxConnectionAge = maxConnectionAge;
     }
@@ -619,6 +782,10 @@ public class GrpcConfiguration {
         return maxConnectionIdle;
     }
 
+    /**
+     * The time in milliseconds without outstanding calls after which the consumer closes a connection gracefully. A
+     * value of 1000 days or more, such as the default, means no limit.
+     */
     public void setMaxConnectionIdle(long maxConnectionIdle) {
         this.maxConnectionIdle = maxConnectionIdle;
     }
@@ -627,6 +794,11 @@ public class GrpcConfiguration {
         return maxConnectionAgeGrace;
     }
 
+    /**
+     * The time in milliseconds that the calls in progress have to complete once maxConnectionAge is reached, before the
+     * consumer cancels them and closes the connection. A value of 1000 days or more, such as the default, means no
+     * limit.
+     */
     public void setMaxConnectionAgeGrace(long maxConnectionAgeGrace) {
         this.maxConnectionAgeGrace = maxConnectionAgeGrace;
     }
@@ -635,6 +807,9 @@ public class GrpcConfiguration {
         return maxInboundMetadataSize;
     }
 
+    /**
+     * The maximum size in bytes of the metadata (the headers) of a call that the consumer receives.
+     */
     public void setMaxInboundMetadataSize(int maxInboundMetadataSize) {
         this.maxInboundMetadataSize = maxInboundMetadataSize;
     }
@@ -643,6 +818,11 @@ public class GrpcConfiguration {
         return maxRstFramesPerWindow;
     }
 
+    /**
+     * The maximum number of RST_STREAM frames that the consumer accepts from a connection per maxRstPeriodSeconds,
+     * before it closes the connection. Set it together with maxRstPeriodSeconds: the consumer fails to start if only
+     * one of them is greater than 0. 0 means no limit.
+     */
     public void setMaxRstFramesPerWindow(int maxRstFramesPerWindow) {
         this.maxRstFramesPerWindow = maxRstFramesPerWindow;
     }
@@ -651,6 +831,10 @@ public class GrpcConfiguration {
         return maxRstPeriodSeconds;
     }
 
+    /**
+     * The period in seconds of maxRstFramesPerWindow. Set it together with maxRstFramesPerWindow: the consumer fails to
+     * start if only one of them is greater than 0. 0 means no limit.
+     */
     public void setMaxRstPeriodSeconds(int maxRstPeriodSeconds) {
         this.maxRstPeriodSeconds = maxRstPeriodSeconds;
     }
@@ -659,6 +843,10 @@ public class GrpcConfiguration {
         return permitKeepAliveTime;
     }
 
+    /**
+     * The shortest time in milliseconds between keepalive pings that the consumer permits a client. The consumer closes
+     * the connection of a client that sends pings more often.
+     */
     public void setPermitKeepAliveTime(long permitKeepAliveTime) {
         this.permitKeepAliveTime = permitKeepAliveTime;
     }
@@ -667,6 +855,10 @@ public class GrpcConfiguration {
         return permitKeepAliveWithoutCalls;
     }
 
+    /**
+     * Whether the consumer permits clients to send keepalive pings (HTTP/2 PING frames) on a connection without
+     * outstanding calls.
+     */
     public void setPermitKeepAliveWithoutCalls(boolean permitKeepAliveWithoutCalls) {
         this.permitKeepAliveWithoutCalls = permitKeepAliveWithoutCalls;
     }

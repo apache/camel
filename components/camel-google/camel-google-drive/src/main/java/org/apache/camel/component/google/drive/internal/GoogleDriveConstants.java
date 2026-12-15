@@ -24,12 +24,21 @@ import org.apache.camel.spi.Metadata;
 public final class GoogleDriveConstants {
 
     // prefix for parameters when passed as exchange header properties
+    /**
+     * The prefix of the headers that carry the parameters of the API method and of its request: the header
+     * CamelGoogleDrive.fileId holds the fileId parameter, and CamelGoogleDrive.alt set to media gives the content of a
+     * file with drive-files/get and drive-revisions/get.
+     */
     @Metadata(description = "The prefix of the headers that carry the parameters of the API method and of its request:"
                             + " the header CamelGoogleDrive.fileId holds the fileId parameter, and CamelGoogleDrive.alt"
                             + " set to media gives the content of a file with drive-files/get and drive-revisions/get.",
               javaType = "Object")
     public static final String PROPERTY_PREFIX = "CamelGoogleDrive.";
 
+    /**
+     * The metadata of the file to upload, which is the content parameter of drive-files/create. Converting the body of
+     * a file consumer to com.google.api.services.drive.model.File sets it, with the name of the file.
+     */
     @Metadata(label = "producer",
               description = "The metadata of the file to upload, which is the content parameter of drive-files/create."
                             + " Converting the body of a file consumer to"
@@ -37,6 +46,11 @@ public final class GoogleDriveConstants {
               javaType = "com.google.api.services.drive.model.File")
     public static final String CONTENT = PROPERTY_PREFIX + "content";
 
+    /**
+     * The content of the file to upload, which is the mediaContent parameter of drive-files/create and
+     * drive-files/update. Converting the body of a file consumer to com.google.api.services.drive.model.File sets it,
+     * with the content of the file.
+     */
     @Metadata(label = "producer",
               description = "The content of the file to upload, which is the mediaContent parameter of drive-files/create"
                             + " and drive-files/update. Converting the body of a file consumer to"

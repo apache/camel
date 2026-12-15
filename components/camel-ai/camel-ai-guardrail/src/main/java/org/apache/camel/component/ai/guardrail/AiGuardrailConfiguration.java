@@ -80,6 +80,9 @@ public class AiGuardrailConfiguration implements Cloneable {
         return type;
     }
 
+    /**
+     * What the guardrail checks: input (the user text, before the model) or output (the answer of the model).
+     */
     public void setType(AiGuardrailType type) {
         this.type = type;
     }
@@ -88,6 +91,10 @@ public class AiGuardrailConfiguration implements Cloneable {
         return tags;
     }
 
+    /**
+     * Comma-separated tags. CamelRouteInputGuardrail and CamelRouteOutputGuardrail of camel-langchain4j-core, and the
+     * guardrailTags option of langchain4j-agent, run the guardrails of their tags.
+     */
     public void setTags(String tags) {
         this.tags = tags;
     }
@@ -96,6 +103,9 @@ public class AiGuardrailConfiguration implements Cloneable {
         return order;
     }
 
+    /**
+     * The guardrails of a tag run by ascending order, then by name.
+     */
     public void setOrder(int order) {
         this.order = order;
         setOptions.add("order");
@@ -105,6 +115,11 @@ public class AiGuardrailConfiguration implements Cloneable {
         return implicitSuccess;
     }
 
+    /**
+     * When true, a route that ends without the CamelAiGuardrailOutcome header passes the text, unless the route failed
+     * (an exception it handled, a recovered redelivery, an unsuccessful circuit breaker). By default the outcome is
+     * required and a route without one rejects the text (fatal).
+     */
     public void setImplicitSuccess(boolean implicitSuccess) {
         this.implicitSuccess = implicitSuccess;
         setOptions.add("implicitSuccess");
@@ -114,6 +129,10 @@ public class AiGuardrailConfiguration implements Cloneable {
         return timeout;
     }
 
+    /**
+     * How long a call waits for the route, time in the queue included, in milliseconds or as a duration such as 30s. A
+     * timeout rejects the text (fatal).
+     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
         setOptions.add("timeout");
@@ -123,6 +142,9 @@ public class AiGuardrailConfiguration implements Cloneable {
         return concurrency;
     }
 
+    /**
+     * Number of calls the route runs in parallel.
+     */
     public void setConcurrency(int concurrency) {
         this.concurrency = concurrency;
         setOptions.add("concurrency");
@@ -132,6 +154,9 @@ public class AiGuardrailConfiguration implements Cloneable {
         return queueCapacity;
     }
 
+    /**
+     * Number of calls that may wait for a free thread. Beyond it a call is rejected (fatal).
+     */
     public void setQueueCapacity(int queueCapacity) {
         this.queueCapacity = queueCapacity;
         setOptions.add("queueCapacity");
