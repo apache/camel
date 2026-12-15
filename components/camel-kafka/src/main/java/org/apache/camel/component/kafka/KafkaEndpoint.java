@@ -134,6 +134,12 @@ public class KafkaEndpoint extends DefaultEndpoint implements MultipleConsumersS
         return this.kafkaClientFactory;
     }
 
+    /**
+     * The factory that creates the Kafka clients (org.apache.kafka.clients.consumer.KafkaConsumer and
+     * org.apache.kafka.clients.producer.KafkaProducer) from the properties of the endpoint, and gives their bootstrap
+     * servers, for example to create clients that extend the Kafka clients. The default DefaultKafkaClientFactory
+     * creates the Kafka clients and uses the brokers option.
+     */
     public void setKafkaClientFactory(KafkaClientFactory kafkaClientFactory) {
         this.kafkaClientFactory = kafkaClientFactory;
     }
@@ -142,6 +148,15 @@ public class KafkaEndpoint extends DefaultEndpoint implements MultipleConsumersS
         return kafkaManualCommitFactory;
     }
 
+    /**
+     * The factory that creates the KafkaManualCommit of each exchange when allowManualCommit is enabled, which also
+     * selects how the offsets are committed. With DefaultKafkaManualCommitFactory, commit() commits synchronously
+     * (commitSync). With DefaultKafkaManualAsyncCommitFactory, commit() records the offset and the consumer thread
+     * commits it asynchronously (commitAsync) before its next poll, so commit() can be called from another thread. With
+     * these two, breakOnFirstError also commits the records before the failed record (not in batching mode). When not
+     * set, commit() commits synchronously. When not set, or with a custom factory (which creates custom
+     * KafkaManualCommit instances), Camel commits no offsets of its own, also not for breakOnFirstError.
+     */
     public void setKafkaManualCommitFactory(KafkaManualCommitFactory kafkaManualCommitFactory) {
         this.kafkaManualCommitFactory = kafkaManualCommitFactory;
     }

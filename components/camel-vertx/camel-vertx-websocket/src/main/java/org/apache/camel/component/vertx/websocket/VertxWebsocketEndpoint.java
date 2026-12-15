@@ -183,6 +183,10 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
         return headerFilterStrategy;
     }
 
+    /**
+     * To use a custom HeaderFilterStrategy to filter the query and path parameters of the WebSocket handshake request,
+     * which the server consumer sets as headers of each exchange. The producer does not use it.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
@@ -193,7 +197,13 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
     }
 
     /**
-     * Whether the consumer routes each message synchronously.
+     * Whether the consumer routes each message synchronously. When true, the route runs on a thread of the Vert.x
+     * worker pool, which waits until the route is complete, so the size of the worker pool limits how many messages are
+     * routed at the same time. When false, the route starts on a worker thread with the asynchronous routing engine,
+     * and the worker thread is free as soon as the route continues on another thread (such as an asynchronous
+     * producer), so the worker pool no longer limits the messages in flight. Keep it false for a route that calls an
+     * asynchronous producer using the same Vert.x (such as vertx-http): with true, such messages can occupy every
+     * worker thread while their producers need a worker thread to complete, and then no message completes.
      */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
