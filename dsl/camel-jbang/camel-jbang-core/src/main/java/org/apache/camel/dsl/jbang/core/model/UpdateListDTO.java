@@ -26,15 +26,26 @@ public class UpdateListDTO {
     private String runtime;
     private String runtimeVersion;
     private String description;
+    private String recipesVersion;
 
     public UpdateListDTO() {
     }
 
     public UpdateListDTO(String version, String runtime, String runtimeVersion, String description) {
+        this(version, runtime, runtimeVersion, description, null);
+    }
+
+    /**
+     * @param recipesVersion the release of the Camel upgrade recipes that updates to the version, such as 4.24.0 for
+     *                       the LTS release 4.18.6, or null
+     */
+    public UpdateListDTO(String version, String runtime, String runtimeVersion, String description,
+                         String recipesVersion) {
         this.version = version;
         this.runtime = runtime;
         this.runtimeVersion = runtimeVersion;
         this.description = description;
+        this.recipesVersion = recipesVersion;
     }
 
     public String getVersion() {
@@ -69,6 +80,14 @@ public class UpdateListDTO {
         this.description = description;
     }
 
+    public String getRecipesVersion() {
+        return recipesVersion;
+    }
+
+    public void setRecipesVersion(String recipesVersion) {
+        this.recipesVersion = recipesVersion;
+    }
+
     public Map<String, Object> toMap() {
         JsonObject jo = new JsonObject();
         jo.put("camelVersion", version);
@@ -78,6 +97,9 @@ public class UpdateListDTO {
         }
         if (description != null) {
             jo.put("description", description);
+        }
+        if (recipesVersion != null) {
+            jo.put("recipesVersion", recipesVersion);
         }
         return jo;
     }
