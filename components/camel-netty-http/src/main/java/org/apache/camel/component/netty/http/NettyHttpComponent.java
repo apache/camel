@@ -67,13 +67,19 @@ public class NettyHttpComponent extends NettyComponent
     // factories which is created by this component and therefore manage their lifecycles
     private final Map<String, HttpServerConsumerChannelFactory> multiplexChannelHandlers = new ConcurrentHashMap<>();
     private final Map<String, HttpServerBootstrapFactory> bootstrapFactories = new ConcurrentHashMap<>();
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "To use a custom org.apache.camel.component.netty.http.NettyHttpBinding for binding "
+                            + "to/from Netty and Camel Message API.")
     private NettyHttpBinding nettyHttpBinding;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter headers.")
     private HeaderFilterStrategy headerFilterStrategy;
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "Refers to a org.apache.camel.component.netty.http.NettyHttpSecurityConfiguration for "
+                            + "configuring secure web resources.")
     private NettyHttpSecurityConfiguration securityConfiguration;
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Enable usage of global SSL context parameters.")
     private boolean useGlobalSslContextParameters;
 
     public NettyHttpComponent() {
@@ -301,6 +307,10 @@ public class NettyHttpComponent extends NettyComponent
         return (NettyHttpConfiguration) super.getConfiguration();
     }
 
+    /**
+     * The configuration with the default settings of the endpoints that this component creates; each endpoint gets a
+     * copy of it.
+     */
     @Metadata(description = "The configuration with the default settings of the endpoints that this component creates; each"
                             + " endpoint gets a copy of it.")
     public void setConfiguration(NettyHttpConfiguration configuration) {

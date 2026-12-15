@@ -145,6 +145,28 @@
       "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - choice:\n            precondition: true\n            when:\n              - expression:\n                  simple:\n                    expression: \"{{?foo}}\"\n                steps:\n                  - to:\n                      uri: direct:foo\n              - expression:\n                  simple:\n                    expression: \"{{?bar}}\"\n                steps:\n                  - to:\n                      uri: direct:bar\n            otherwise:\n              steps:\n                - to:\n                    uri: direct:other\n"
     }
   ],
+  "chunker": [
+    {
+      "source": "chunker-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 32\n              maxOverlap: 14\n        - split:\n            simple: \"${body}\"\n            steps:\n              - to:\n                  uri: mock:segment\n"
+    },
+    {
+      "source": "chunker-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:index\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 1000\n              maxOverlap: 200\n        - split:\n            simple: \"${body}\"\n            steps:\n              - setVariable:\n                  name: text\n                  simple: \"${body}\"\n              - to:\n                  uri: openai:embeddings\n                  parameters:\n                    embeddingModel: nomic-embed-text\n              - to:\n                  uri: direct:store\n"
+    },
+    {
+      "source": "chunker-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:index\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 1000\n              maxOverlap: 200\n        - filter:\n            simple: \"${body.size()} > 0\"\n            steps:\n              - to:\n                  uri: openai:embeddings\n                  parameters:\n                    embeddingModel: nomic-embed-text\n"
+    },
+    {
+      "source": "chunker-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 1000\n              maxOverlap: 200\n              parser: apache-pdfbox\n        - split:\n            simple: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:embed\n"
+    },
+    {
+      "source": "chunker-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 500\n              maxOverlap: 50\n              tokenCountEstimator: open-ai\n              modelName: text-embedding-3-small\n"
+    }
+  ],
   "circuitBreaker": [
     {
       "source": "circuitBreaker-eip.adoc",

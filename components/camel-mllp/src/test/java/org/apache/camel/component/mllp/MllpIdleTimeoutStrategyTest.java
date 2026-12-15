@@ -90,7 +90,7 @@ public class MllpIdleTimeoutStrategyTest extends CamelTestSupport {
     }
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         MllpComponent mllpComponent = createCamelContext().getComponent("mllp", MllpComponent.class);
 
         defaultStrategyEndpoint = Mockito.spy(

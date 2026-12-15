@@ -923,10 +923,34 @@ public abstract class RouteBuilder extends BuilderSupport implements RoutesBuild
      * }
      * </pre>
      *
-     * @return an entry point to the builder of all supported tokenizers.
+     * @return     an entry point to the builder of all supported tokenizers.
+     * @deprecated use {@link #chunker()} with {@link org.apache.camel.model.ProcessorDefinition#chunk} (the Chunk EIP
+     *             of camel-langchain4j-chunker)
      */
+    @Deprecated(since = "4.25.0")
     public TokenizerBuilderFactory tokenizer() {
         return new TokenizerBuilderFactory();
+    }
+
+    /**
+     * The document splitters of the Chunk EIP, which chunks a text or a document into a List of segments of bounded
+     * size, for embedding them in a vector database:
+     *
+     * <pre>
+     * {@code
+     * from("file:inbox")
+     *         .chunk(chunker().recursive().maxSegmentSize(1000).maxOverlap(200).parser("apache-pdfbox").end())
+     *         .split(body())
+     *         .to("direct:embed");
+     * }
+     * </pre>
+     *
+     * It only builds the model: the processor is in camel-langchain4j-chunker.
+     *
+     * @return an entry point to the builder of the document splitters
+     */
+    public ChunkerBuilderFactory chunker() {
+        return new ChunkerBuilderFactory();
     }
 
     // Implementation methods

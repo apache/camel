@@ -158,6 +158,10 @@ public class SftpEndpoint extends RemoteFileEndpoint<SftpRemoteFile> {
         return proxy;
     }
 
+    /**
+     * A JSch proxy (com.jcraft.jsch.Proxy, such as ProxyHTTP, ProxySOCKS4 or ProxySOCKS5) through which Camel connects
+     * to the SFTP server.
+     */
     public void setProxy(Proxy proxy) {
         this.proxy = proxy;
     }

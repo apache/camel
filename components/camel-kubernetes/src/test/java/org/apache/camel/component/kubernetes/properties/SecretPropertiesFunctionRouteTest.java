@@ -85,7 +85,7 @@ public class SecretPropertiesFunctionRouteTest extends KubernetesTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (client != null && sec != null) {
             try {
                 client.resource(sec).delete();

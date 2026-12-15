@@ -34,7 +34,7 @@ public class QuartzPropertiesTest extends BaseQuartzTest {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         quartz.stop();
     }
 

@@ -50,8 +50,9 @@ header constants). An option counts as described when one of its annotations has
    the `pom.xml` of the module. The build then fails on an option described only in Javadoc and on an option field with
    Javadoc, so the module stays done. It also writes the description of each option into the Javadoc of its setter
    and of each header into the Javadoc of its constant, and adds the Javadoc when it is missing. It replaces only the
-   description part and keeps tags such as `@deprecated`. Do not edit that Javadoc by hand: change the annotation and
-   build again.
+   description part and keeps tags such as `@deprecated`. The getter of an option with a setter has no Javadoc of its
+   own: the build removes it, except for tags such as `@deprecated` (an option without a setter keeps the Javadoc of
+   its getter). Do not edit that Javadoc by hand: change the annotation and build again.
 
 ### Other rules
 
@@ -65,6 +66,10 @@ header constants). An option counts as described when one of its annotations has
 - Some modules share their options with other modules, such as `camel-ftp-common`, `camel-kafka-common` or
   `camel-jms` (which `camel-amqp` and others extend). A text change there changes the JSON of those modules as well:
   regenerate them too.
+- A shared module without components of its own, such as `camel-ftp-common`, has no row in the tables. The report of
+  the components that use it lists its options, so fix them together with those components. Turn on the strict mode in
+  the shared module too: its own build writes the Javadoc of its classes, as the build of a component does not write
+  the sources of another module. `camel-kafka-common` and `camel-ftp-common` are done.
 
 ## Regenerating the files
 
@@ -92,7 +97,7 @@ two: check the module itself.
 | camel-ai-guardrail | `components/camel-ai/camel-ai-guardrail` | 0 | 1 | |
 | camel-ai-tool | `components/camel-ai/camel-ai-tool` | 0 | 1 | |
 | camel-alibaba-fc | `components/camel-alibaba/camel-alibaba-fc` | 0 | 1 | |
-| camel-amqp | `components/camel-amqp` | 0 | 1 | |
+| camel-amqp | `components/camel-amqp` | 0 | 1 | yes |
 | camel-apicurio-registry | `components/camel-apicurio-registry` | 0 | 1 | |
 | camel-arangodb | `components/camel-arangodb` | 0 | 1 | |
 | camel-as2-component | `components/camel-as2/camel-as2-component` | 13 | 1 | |
@@ -122,17 +127,17 @@ two: check the module itself.
 | camel-cxf-rest | `components/camel-cxf/camel-cxf-rest` | 3 | 0 | |
 | camel-cxf-soap | `components/camel-cxf/camel-cxf-soap` | 5 | 0 | |
 | camel-cyberark-vault | `components/camel-cyberark-vault` | 2 | 0 | |
-| camel-dapr | `components/camel-dapr` | 0 | 39 | |
+| camel-dapr | `components/camel-dapr` | 0 | 39 | yes |
 | camel-dns | `components/camel-dns` | 2 | 1 | |
-| camel-docker | `components/camel-docker` | 8 | 25 | |
+| camel-docker | `components/camel-docker` | 8 | 25 | yes |
 | camel-docling | `components/camel-ai/camel-docling` | 0 | 2 | |
-| camel-dynamic-router | `components/camel-dynamic-router` | 0 | 39 | |
+| camel-dynamic-router | `components/camel-dynamic-router` | 0 | 39 | yes |
 | camel-ehcache | `components/camel-ehcache` | 1 | 0 | |
 | camel-elasticsearch | `components/camel-elasticsearch` | 0 | 2 | |
 | camel-elasticsearch-rest-client | `components/camel-elasticsearch-rest-client` | 1 | 0 | |
-| camel-file | `components/camel-file` | 0 | 22 | |
+| camel-file | `components/camel-file` | 0 | 22 | yes |
 | camel-flink | `components/camel-flink` | 0 | 3 | |
-| camel-ftp | `components/camel-ftp` | 1 | 8 | |
+| camel-ftp | `components/camel-ftp` | 1 | 8 | yes |
 | camel-google-bigquery | `components/camel-google/camel-google-bigquery` | 2 | 0 | |
 | camel-google-calendar | `components/camel-google/camel-google-calendar` | 1 | 0 | |
 | camel-google-drive | `components/camel-google/camel-google-drive` | 1 | 0 | |
@@ -145,7 +150,7 @@ two: check the module itself.
 | camel-google-vertexai | `components/camel-google/camel-google-vertexai` | 1 | 1 | |
 | camel-google-vision | `components/camel-google/camel-google-vision` | 1 | 0 | |
 | camel-grpc | `components/camel-grpc` | 1 | 0 | |
-| camel-hashicorp-vault | `components/camel-hashicorp-vault` | 21 | 0 | |
+| camel-hashicorp-vault | `components/camel-hashicorp-vault` | 21 | 0 | yes |
 | camel-hazelcast | `components/camel-hazelcast` | 2 | 0 | |
 | camel-hibernate | `components/camel-hibernate` | 2 | 0 | |
 | camel-hivemq | `components/camel-hivemq` | 2 | 0 | |
@@ -156,10 +161,10 @@ two: check the module itself.
 | camel-iggy | `components/camel-iggy` | 1 | 3 | |
 | camel-influxdb2 | `components/camel-influxdb2` | 0 | 1 | |
 | camel-jdbc | `components/camel-jdbc` | 0 | 5 | |
-| camel-jms | `components/camel-jms` | 1 | 29 | |
+| camel-jms | `components/camel-jms` | 1 | 29 | yes |
 | camel-jmx | `components/camel-jmx` | 0 | 1 | |
 | camel-jpa | `components/camel-jpa` | 3 | 0 | |
-| camel-jsch | `components/camel-jsch` | 0 | 2 | |
+| camel-jsch | `components/camel-jsch` | 0 | 2 | yes |
 | camel-jslt | `components/camel-jslt` | 1 | 1 | |
 | camel-jsonata | `components/camel-jsonata` | 0 | 1 | |
 | camel-jt400 | `components/camel-jt400` | 0 | 1 | |
@@ -177,7 +182,7 @@ two: check the module itself.
 | camel-mail | `components/camel-mail` | 7 | 1 | |
 | camel-milo | `components/camel-milo` | 9 | 2 | |
 | camel-mina | `components/camel-mina` | 4 | 0 | |
-| camel-mina-sftp | `components/camel-mina-sftp` | 0 | 4 | |
+| camel-mina-sftp | `components/camel-mina-sftp` | 0 | 4 | yes |
 | camel-mllp | `components/camel-mllp` | 5 | 0 | yes |
 | camel-mock | `components/camel-mock` | 0 | 11 | |
 | camel-mongodb | `components/camel-mongodb` | 9 | 2 | |
@@ -185,10 +190,10 @@ two: check the module itself.
 | camel-nats | `components/camel-nats` | 2 | 0 | |
 | camel-neo4j | `components/camel-ai/camel-neo4j` | 1 | 1 | |
 | camel-netty | `components/camel-netty` | 0 | 14 | |
-| camel-netty-http | `components/camel-netty-http` | 18 | 0 | |
+| camel-netty-http | `components/camel-netty-http` | 18 | 0 | yes |
 | camel-opa | `components/camel-opa` | 1 | 0 | |
 | camel-openai | `components/camel-ai/camel-openai` | 1 | 0 | |
-| camel-openfga | `components/camel-openfga` | 17 | 1 | |
+| camel-openfga | `components/camel-openfga` | 17 | 1 | yes |
 | camel-opensearch | `components/camel-opensearch` | 0 | 2 | |
 | camel-paho | `components/camel-paho` | 0 | 2 | |
 | camel-paho-mqtt5 | `components/camel-paho-mqtt5` | 0 | 2 | |
@@ -203,7 +208,7 @@ two: check the module itself.
 | camel-servicenow-component | `components/camel-servicenow/camel-servicenow-component` | 1 | 0 | |
 | camel-sjms | `components/camel-sjms` | 0 | 3 | |
 | camel-slack | `components/camel-slack` | 1 | 1 | |
-| camel-smb | `components/camel-smb` | 0 | 1 | |
+| camel-smb | `components/camel-smb` | 0 | 1 | yes |
 | camel-smpp | `components/camel-smpp` | 5 | 1 | |
 | camel-snmp | `components/camel-snmp` | 1 | 0 | |
 | camel-spiffe | `components/camel-spiffe` | 5 | 0 | |

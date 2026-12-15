@@ -42,7 +42,7 @@ public abstract class JcrRouteTestSupport extends CamelTestSupport {
     private static final Repository repository = new TransientRepository(CONFIG_FILE, REPO_PATH);
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         deleteDirectory(REPO_PATH);
     }
 

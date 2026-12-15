@@ -46,7 +46,7 @@ public class NettySharedHttpServerTest extends BaseNettyTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         nettySharedHttpServer.stop();
     }
 

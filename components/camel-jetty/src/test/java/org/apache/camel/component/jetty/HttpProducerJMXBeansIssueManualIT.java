@@ -34,7 +34,7 @@ public final class HttpProducerJMXBeansIssueManualIT extends BaseJettyTest {
 
     @Override
     @BeforeEach
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         // to enable the JMX connector
         this.testConfigurationBuilder.withEnableJMX();
         System.setProperty("org.apache.camel.jmx.createRmiConnector", "True");

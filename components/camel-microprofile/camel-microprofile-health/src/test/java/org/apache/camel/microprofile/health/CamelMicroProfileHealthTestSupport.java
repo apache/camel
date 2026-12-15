@@ -49,7 +49,7 @@ public class CamelMicroProfileHealthTestSupport extends CamelTestSupport {
 
     @SuppressWarnings("unchecked")
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         // Hack to clean up all registered checks
         Stream.of(HealthType.LIVENESS, HealthType.READINESS)
                 .forEach(type -> {

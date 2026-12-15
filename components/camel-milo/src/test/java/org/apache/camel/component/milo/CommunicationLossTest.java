@@ -184,7 +184,7 @@ public class CommunicationLossTest extends AbstractMiloServerTest {
     }
 
     @Override
-    protected void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         // after the context, so that its clients disconnect through the relays
         relay.stop();
         lateRelay.stop();

@@ -68,8 +68,8 @@ public class MongoDbFindOperationIT extends CamelTestSupport {
     private static MongoCollection<Document> testCollection;
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
 
         closeMongoClient();
         mongo = MongoClients.create(service.getReplicaSetUrl());

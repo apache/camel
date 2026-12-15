@@ -29,7 +29,7 @@ import static org.apache.camel.component.http.HttpMethods.GET;
 
 public class HttpsGetTest extends BaseHttpsTest {
 
-    private HttpServer localServer;
+    protected HttpServer localServer;
 
     @BindToRegistry("x509HostnameVerifier")
     private NoopHostnameVerifier hostnameVerifier = new NoopHostnameVerifier();
@@ -38,7 +38,8 @@ public class HttpsGetTest extends BaseHttpsTest {
     private SSLContextParameters sslContextParameters = new SSLContextParameters();
 
     @Override
-    public void doPreSetup() throws Exception {
+    public void setupResources() throws Exception {
+        super.setupResources();
         localServer = ServerBootstrap.bootstrap()
                 .setCanonicalHostName("localhost").setHttpProcessor(getBasicHttpProcessor())
                 .setConnectionReuseStrategy(getConnectionReuseStrategy()).setResponseFactory(getHttpResponseFactory())

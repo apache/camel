@@ -46,12 +46,12 @@ class NettyHttpBasicAuthConstraintContextPathSlashTest extends BaseNettyTestSupp
     AvailablePortFinder.Port catchAllPort = AvailablePortFinder.find();
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         System.setProperty("java.security.auth.login.config", "src/test/resources/myjaas.config");
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         System.clearProperty("java.security.auth.login.config");
     }
 

@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class FileDisruptorShutdownCompleteAllTasksTest extends CamelTestSupport {
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         deleteDirectory("target/disruptor");
     }
 

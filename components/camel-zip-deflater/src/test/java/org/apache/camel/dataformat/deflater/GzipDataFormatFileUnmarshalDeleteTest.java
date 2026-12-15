@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 public class GzipDataFormatFileUnmarshalDeleteTest extends CamelTestSupport {
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         deleteDirectory("target/data/gzip");
     }
 

@@ -659,12 +659,12 @@ class CatalogDocsTest {
         JsonObject camel = catalogDoc(Map.of("name", "split", "kind", "eip", "optionsFilter", "Camel"));
         assertTrue(exchangePropertyNames(camel).containsAll(List.of("CamelSplitIndex", "CamelSplitComplete",
                 "CamelSplitSize")), camel.toJson());
-        JsonObject bySize = catalogDoc(Map.of("name", "split", "kind", "eip", "optionsFilter", "size"));
-        assertEquals(List.of("CamelSplitSize"), exchangePropertyNames(bySize));
-        assertEquals(0, bySize.getInteger("matchedOptions"));
+        JsonObject byCounter = catalogDoc(Map.of("name", "split", "kind", "eip", "optionsFilter", "counter"));
+        assertEquals(List.of("CamelSplitIndex"), exchangePropertyNames(byCounter));
+        assertEquals(0, byCounter.getInteger("matchedOptions"));
         // the filter matched something, so no closest options and no other place to look
-        assertNull(bySize.get("closestOptions"), bySize.toJson());
-        assertNull(bySize.get("elsewhere"), bySize.toJson());
+        assertNull(byCounter.get("closestOptions"), byCounter.toJson());
+        assertNull(byCounter.get("elsewhere"), byCounter.toJson());
         // an option the filter matches leaves out the exchange properties it does not match
         JsonObject streaming = catalogDoc(Map.of("name", "split", "kind", "eip", "optionsFilter", "streaming"));
         assertNotNull(option(streaming, "streaming"));

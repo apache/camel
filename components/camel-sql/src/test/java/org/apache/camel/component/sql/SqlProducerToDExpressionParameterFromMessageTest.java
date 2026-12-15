@@ -45,7 +45,7 @@ public class SqlProducerToDExpressionParameterFromMessageTest extends CamelTestS
     EmbeddedDatabase db;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         db = new EmbeddedDatabaseBuilder()
                 .setName(getClass().getSimpleName())
                 .setType(EmbeddedDatabaseType.H2)
@@ -53,7 +53,7 @@ public class SqlProducerToDExpressionParameterFromMessageTest extends CamelTestS
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (db != null) {
             db.shutdown();
         }

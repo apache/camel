@@ -67,7 +67,7 @@ class ZooKeeperProducerTest extends CamelTestSupport {
     private ZooKeeper client;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         File dir = dataDir.toFile();
         server = new ZooKeeperServer(dir, dir, 2000);
         factory = new NIOServerCnxnFactory();
@@ -87,7 +87,7 @@ class ZooKeeperProducerTest extends CamelTestSupport {
     }
 
     @Override
-    protected void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (client != null) {
             client.close();
         }

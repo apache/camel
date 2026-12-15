@@ -49,7 +49,7 @@ public class JcrGetNodeByIdHeaderInjectionTest extends JcrRouteTestSupport {
     private String identifier;
 
     @Override
-    public void doPreSetup() throws RepositoryException {
+    protected void setupResources() throws RepositoryException {
         Session session = openSession();
         Node node = session.getRootNode().addNode("injectionRoot").addNode("test");
         node.setProperty("my.contents.property", CONTENT);

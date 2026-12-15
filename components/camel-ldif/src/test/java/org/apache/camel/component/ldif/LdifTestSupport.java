@@ -28,8 +28,8 @@ public class LdifTestSupport extends CamelTestSupport {
     protected int port;
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         port = service.getPort();
     }
 }
