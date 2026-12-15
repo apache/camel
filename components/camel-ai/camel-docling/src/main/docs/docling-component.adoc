@@ -195,7 +195,7 @@ from("direct:paths")
 The component behavior depends on the `contentInBody` configuration option:
 
 - When `contentInBody=true` (default: false): The converted content is placed in the exchange body and the output file is automatically deleted
-- When `contentInBody=false`: The file path to the generated output file is returned in the exchange body
+- When `contentInBody=false`: The file path to the generated output file is returned in the exchange body. When the `CamelDoclingOutputFilePath` header is set, the file is in that directory. Otherwise it is moved next to the input file. For temp inputs (String, byte[] or InputStream body), the output ends up in the temp directory and is deleted with the exchange — use `contentInBody=true` or set the `CamelDoclingOutputFilePath` header instead
 
 == Examples
 
