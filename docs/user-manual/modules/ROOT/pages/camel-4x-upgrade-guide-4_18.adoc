@@ -13,18 +13,6 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading from 4.18.6 to 4.18.7
 
-=== Camel CLI - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
-
-`camel update run` (Camel Main and Spring Boot) no longer runs the upgrade recipes with `rewrite-maven-plugin` 6.0.4 by
-default: the recipes 4.22.0 and later fail with it (`Could not load class org.openrewrite.rpc.RpcRecipe`).
-`--openRewriteVersion` has no default value any more. When it is not set, the command uses the
-`rewrite-maven-plugin.version` of the `versions.properties` of the `camel-upgrade-recipes` jar it runs (the Spring Boot
-recipes use the `camel-upgrade-recipes` of the same version), which the recipes declare from 4.25.0, and for the older
-recipes releases a version known to run them: 6.0.4 before 4.18.0, 6.46.1 from 4.18.0. Set `--openRewriteVersion` to
-run the recipes with another version.
-
-`camel update run` now exits with the exit code of Maven: it exited with 0 when the update failed.
-
 === Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and
