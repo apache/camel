@@ -85,9 +85,6 @@ public class DynamicRouterConfiguration {
                             + " as one with an unknown component scheme, instead of failing the exchange.")
     private boolean ignoreInvalidEndpoints;
 
-    /**
-     * An optional comma-separated allow-list of component schemes that a subscription destination may resolve to.
-     */
     @UriParam(label = "advanced,security",
               description = "Sets an optional comma-separated allow-list of component schemes that a subscription"
                             + " destination may resolve to (e.g. http,https). When set, a subscription whose"

@@ -14,21 +14,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.alibaba.oss.constants;
+package org.apache.camel.dsl.jbang.verify;
 
-import org.junit.jupiter.api.Test;
+import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
+/**
+ * The routes of an application, checked together. One of them reads the messages of the bounds; the others take them
+ * from it, through {@code direct}.
+ *
+ * @param routes the routes
+ */
+public record VerifyIntegration(List<VerifyRoute> routes) {
 
-class OSSOperationsTest {
-    @Test
-    void testOperations() {
-        assertThat(OSSOperations.LIST_BUCKETS).isEqualTo("listBuckets");
-        assertThat(OSSOperations.LIST_OBJECTS).isEqualTo("listObjects");
-        assertThat(OSSOperations.PUT_OBJECT).isEqualTo("putObject");
-        assertThat(OSSOperations.GET_OBJECT).isEqualTo("getObject");
-        assertThat(OSSOperations.DELETE_OBJECT).isEqualTo("deleteObject");
-        assertThat(OSSOperations.COPY_OBJECT).isEqualTo("copyObject");
-        assertThat(OSSOperations.HEAD_OBJECT).isEqualTo("headObject");
+    public VerifyIntegration {
+        routes = List.copyOf(routes);
+        if (routes.isEmpty()) {
+            throw new IllegalArgumentException("An integration has at least one route");
+        }
+    }
+
+    public static VerifyIntegration of(VerifyRoute... routes) {
+        return new VerifyIntegration(List.of(routes));
     }
 }

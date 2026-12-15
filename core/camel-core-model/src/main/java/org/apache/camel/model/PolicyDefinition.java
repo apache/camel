@@ -149,7 +149,7 @@ public class PolicyDefinition extends OutputDefinition<PolicyDefinition> {
     }
 
     /**
-     * Sets a reference to use for lookup the policy in the registry.
+     * Reference to the policy to lookup in the registry.
      *
      * @param  ref the reference
      * @return     the builder

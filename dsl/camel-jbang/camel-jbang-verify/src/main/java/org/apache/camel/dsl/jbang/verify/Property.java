@@ -29,7 +29,13 @@ public enum Property {
     /**
      * A side effect that is not idempotent happens at most once per message.
      */
-    NO_DUPLICATE_EFFECT("NoDuplicateEffect");
+    NO_DUPLICATE_EFFECT("NoDuplicateEffect"),
+
+    /**
+     * Every aggregation group that can form is completed, or stays in a repository that survives a restart. Checked
+     * when a route aggregates.
+     */
+    GROUP_COMPLETES("GroupCompletes");
 
     private final String title;
 

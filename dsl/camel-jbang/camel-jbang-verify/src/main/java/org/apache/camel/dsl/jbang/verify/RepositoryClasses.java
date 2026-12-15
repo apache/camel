@@ -30,8 +30,8 @@ import java.util.Optional;
  * and "depends on its configuration" when its answer reads the configuration (a cache with a disk tier or not, the
  * {@code KeyValueRepository} it wraps). A class that is not in the list, or whose answer depends on its configuration,
  * gives a repository that may be either ({@link Repository#either(String, String)}): {@link Verifier} checks both
- * answers, for the idempotent consumer and for the {@code idempotentRepository} of the file consumer, and each verdict
- * is the worse of the two. The aggregator model is to come, and must do the same for its repository.
+ * answers, for the idempotent consumer, the {@code idempotentRepository} of the file consumer and the
+ * {@code aggregationRepository} of the aggregator, and each verdict is the worse of the two.
  */
 public final class RepositoryClasses {
 

@@ -165,7 +165,10 @@ public final class LauncherHelper {
         return cmds;
     }
 
-    private static String getJavaCommand() {
+    /**
+     * The java command of the Java the CLI runs with, else {@code java} from the PATH.
+     */
+    public static String getJavaCommand() {
         String javaHome = System.getProperty("java.home");
         if (javaHome != null) {
             StringBuilder javaBin = new StringBuilder(javaHome);

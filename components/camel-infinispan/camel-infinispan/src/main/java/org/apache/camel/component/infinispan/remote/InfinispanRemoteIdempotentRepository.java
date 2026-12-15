@@ -63,6 +63,7 @@ public class InfinispanRemoteIdempotentRepository extends InfinispanIdempotentRe
         if (this.configuration == null) {
             this.configuration = new InfinispanRemoteConfiguration();
         }
+        this.configuration.setEmbeddingStoreEnabled(false);
 
         this.manager = new InfinispanRemoteManager(getCamelContext(), configuration);
         this.cache = Suppliers.memorize(() -> getCacheWithFlags(manager, cacheName, Flag.FORCE_RETURN_VALUE));

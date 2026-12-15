@@ -160,6 +160,70 @@ class SearchTest {
     }
 
     @Test
+    void theReductionOfTheOrdersKeepsTheVerdicts() {
+        AggregatorModel interval = new AggregatorModel("constant(true)", API).option("completionInterval", "5s");
+        VerifyIntegration aggregator = VerifyIntegration.of(VerifyRoute.of(new FileConsumerModel("in"), interval));
+        Bounds two = Bounds.of(new VerifyMessage("f1", "A"), new VerifyMessage("f2", "B"));
+        List<Object[]> checks = List.of(
+                new Object[] { aggregator, two, Map.of() },
+                new Object[] { aggregator, two, Map.of(interval, interval.repository(Repository.persistent("g"))) },
+                new Object[] {
+                        aggregator, two.withStops(1).withCrashes(0),
+                        Map.of(interval, interval.option("completeAllOnStop", "true")) },
+                new Object[] { E4AcceptanceTest.E4, E4AcceptanceTest.BOUNDS.withCrashes(1), Map.of() },
+                new Object[] { VerifyIntegration.of(E1AcceptanceTest.E1), E1AcceptanceTest.BOUNDS, Map.of() },
+                // the routes of RoutesTest, whose steps the reduction takes alone the most
+                new Object[] {
+                        route(new FileConsumerModel("in"), new SplitModel("body()", API)),
+                        Bounds.of(new VerifyMessage("f1", "A").withParts(2)).withFailedCalls(1), Map.of() },
+                new Object[] {
+                        route(new FileConsumerModel("in"), LocalStep.setHeader("seen"),
+                                FilterModel.headerAbsent("seen", API)),
+                        two, Map.of() },
+                new Object[] { route(new FileConsumerModel("in"), FilterModel.on("${body} > 10", API)), two, Map.of() },
+                new Object[] { route(new ExternalConsumerModel("stream:in"), API), two, Map.of() },
+                new Object[] {
+                        route(new ExternalConsumerModel("mina:tcp://0.0.0.0:9876?sync=true").inOut(),
+                                new RemoteSend("http:a"), new RemoteSend("http:b")),
+                        two, Map.of() },
+                new Object[] {
+                        VerifyIntegration.of(
+                                VerifyRoute.of(new FileConsumerModel("in"), new DirectCallModel("x"), LocalStep.log()),
+                                VerifyRoute.of(new DirectConsumerModel("x"), API)),
+                        two.withStops(1), Map.of() },
+                // a lost group in a route whose end stands for the effects
+                new Object[] {
+                        route(new FileConsumerModel("in"), new AggregatorModel(
+                                "constant(true)", FilterModel.on("${body} > 10", LocalStep.bean("bean:audit")))
+                                .option("completionSize", "2")),
+                        two.withStops(1), Map.of() },
+                // a block of local steps that the thread of the aggregator runs after the file is moved
+                new Object[] {
+                        route(new FileConsumerModel("in"), new SplitModel(
+                                "body()", new AggregatorModel("constant(true)", LocalStep.bean("bean:db"))
+                                        .option("completionSize", "2"))),
+                        Bounds.of(new VerifyMessage("f1", "A").withParts(2)).withStops(1), Map.of() });
+        for (Object[] check : checks) {
+            VerifyIntegration routes = (VerifyIntegration) check[0];
+            Bounds bounds = (Bounds) check[1];
+            @SuppressWarnings("unchecked")
+            Program program = new Program(routes, bounds, (Map<Step, Step>) check[2]);
+            Search.Explored reduced = new Search(program, bounds).run();
+            Search.Explored full = new Search(program, bounds, false).run();
+
+            assertThat(reduced.limitReached()).isFalse();
+            assertThat(full.limitReached()).isFalse();
+            // the states are not compared: a search stops once every property has a run, which may come sooner in the
+            // full search
+            assertThat(reduced.runs().keySet()).isEqualTo(full.runs().keySet());
+        }
+    }
+
+    private static VerifyIntegration route(ConsumerModel input, Step... steps) {
+        return VerifyIntegration.of(VerifyRoute.of(input, steps));
+    }
+
+    @Test
     void printsTheBounds() {
         assertThat(THREE.withStops(1).withFailedCalls(2).text())
                 .isEqualTo("3 files (2 with the same body), at most 1 crash, at most 1 graceful stop, at most 2 failed calls");

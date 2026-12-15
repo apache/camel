@@ -217,7 +217,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the back off multiplier
+     * Sets the multiplier applied to the previous redelivery delay to compute the next delay when using exponential
+     * backoff.
      *
      * @param  backOffMultiplier the back off multiplier
      * @return                   the builder
@@ -227,7 +228,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the back off multiplier (supports property placeholders)
+     * Sets the multiplier applied to the previous redelivery delay to compute the next delay when using exponential
+     * backoff.
      *
      * @param  backOffMultiplier the back off multiplier
      * @return                   the builder
@@ -249,7 +251,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the collision avoidance factor
+     * Sets the collision avoidance factor, which adds a random percentage of the delay to avoid thundering herd
+     * problems when multiple redeliveries happen simultaneously.
      *
      * @param  collisionAvoidanceFactor the factor
      * @return                          the builder
@@ -259,7 +262,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the collision avoidance factor (supports property placeholders)
+     * Sets the collision avoidance factor, which adds a random percentage of the delay to avoid thundering herd
+     * problems when multiple redeliveries happen simultaneously.
      *
      * @param  collisionAvoidanceFactor the factor
      * @return                          the builder
@@ -270,7 +274,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the initial redelivery delay
+     * Sets the initial delay in milliseconds before the first redelivery attempt.
      *
      * @param  delay delay in millis
      * @return       the builder
@@ -280,7 +284,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the initial redelivery delay (supports property placeholders)
+     * Sets the initial delay in milliseconds before the first redelivery attempt.
      *
      * @param  delay delay in millis
      * @return       the builder
@@ -291,7 +295,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the logging level to use when retries have been exhausted
+     * Sets the logging level to use when all retries have been exhausted and the message is moved to the dead letter
+     * channel or failed.
      *
      * @param  retriesExhaustedLogLevel the logging level
      * @return                          the builder
@@ -301,7 +306,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the logging level to use when retries have been exhausted
+     * Sets the logging level to use when all retries have been exhausted and the message is moved to the dead letter
+     * channel or failed.
      *
      * @param  retriesExhaustedLogLevel the logging level
      * @return                          the builder
@@ -312,7 +318,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the logging level to use for logging retry attempts
+     * Sets the logging level to use when a redelivery attempt is made.
      *
      * @param  retryAttemptedLogLevel the logging level
      * @return                        the builder
@@ -322,7 +328,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the logging level to use for logging retry attempts
+     * Sets the logging level to use when a redelivery attempt is made.
      *
      * @param  retryAttemptedLogLevel the logging level
      * @return                        the builder
@@ -333,7 +339,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the interval to use for logging retry attempts
+     * Sets how often to log redelivery attempts. For example, a value of 3 logs every 3rd redelivery attempt.
      *
      * @param  retryAttemptedLogInterval the retry logging interval
      * @return                           the builder
@@ -344,7 +350,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether stack traces should be logged. Can be used to include or reduce verbose logging.
+     * Whether stack traces should be logged. Can be used to include or reduce verbose logging.
      *
      * @param  logStackTrace whether stack traces should be logged or not
      * @return               the builder
@@ -354,8 +360,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether stack traces should be logged (supports property placeholders) Can be used to include or reduce
-     * verbose.
+     * Whether stack traces should be logged. Can be used to include or reduce verbose logging.
      *
      * @param  logStackTrace whether stack traces should be logged or not
      * @return               the builder
@@ -366,8 +371,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether stack traces should be logged when an retry attempt failed. Can be used to include or reduce
-     * verbose.
+     * Whether stack traces should be logged when a retry attempt failed. Can be used to include or reduce verbose
+     * logging.
      *
      * @param  logRetryStackTrace whether stack traces should be logged or not
      * @return                    the builder
@@ -377,8 +382,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether stack traces should be logged when an retry attempt failed (supports property placeholders). Can be
-     * used to include or reduce verbose.
+     * Whether stack traces should be logged when a retry attempt failed. Can be used to include or reduce verbose
+     * logging.
      *
      * @param  logRetryStackTrace whether stack traces should be logged or not
      * @return                    the builder
@@ -389,7 +394,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether retry attempts should be logged or not. Can be used to include or reduce verbose logging.
+     * Whether retry attempts should be logged or not. Can be used to include or reduce verbose logging.
      *
      * @param  logRetryAttempted whether retry attempts should be logged or not
      * @return                   the builder
@@ -399,8 +404,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether retry attempts should be logged or not (supports property placeholders). Can be used to include or
-     * reduce verbose.
+     * Whether retry attempts should be logged or not. Can be used to include or reduce verbose logging.
      *
      * @param  logRetryAttempted whether retry attempts should be logged or not
      * @return                   the builder
@@ -411,7 +415,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether handled exceptions should be logged or not. Can be used to include or reduce verbose logging.
+     * Whether handled exceptions should be logged or not. Can be used to include or reduce verbose logging.
      *
      * @param  logHandled whether handled exceptions should be logged or not
      * @return            the builder
@@ -421,8 +425,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether handled exceptions should be logged or not (supports property placeholders). Can be used to include
-     * or reduce verbose.
+     * Whether handled exceptions should be logged or not. Can be used to include or reduce verbose logging.
      *
      * @param  logHandled whether handled exceptions should be logged or not
      * @return            the builder
@@ -433,9 +436,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether new exceptions should be logged or not. Can be used to include or reduce verbose logging.
-     * <p>
-     * A new exception is an exception that was thrown while handling a previous exception.
+     * Whether new exceptions should be logged or not. A new exception is an exception that was thrown while handling a
+     * previous exception.
      *
      * @param  logNewException whether new exceptions should be logged or not
      * @return                 the builder
@@ -445,10 +447,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether new exceptions should be logged or not (supports property placeholders). Can be used to include or
-     * reduce verbose.
-     * <p>
-     * A new exception is an exception that was thrown while handling a previous exception.
+     * Whether new exceptions should be logged or not. A new exception is an exception that was thrown while handling a
+     * previous exception.
      *
      * @param  logNewException whether new exceptions should be logged or not
      * @return                 the builder
@@ -459,7 +459,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether continued exceptions should be logged or not. Can be used to include or reduce verbose logging.
+     * Whether continued exceptions should be logged or not. Can be used to include or reduce verbose logging.
      *
      * @param  logContinued whether continued exceptions should be logged or not
      * @return              the builder
@@ -469,8 +469,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether continued exceptions should be logged or not (supports property placeholders). Can be used to
-     * include or reduce verbose.
+     * Whether continued exceptions should be logged or not. Can be used to include or reduce verbose logging.
      *
      * @param  logContinued whether continued exceptions should be logged or not
      * @return              the builder
@@ -481,7 +480,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether exhausted exceptions should be logged or not. Can be used to include or reduce verbose logging.
+     * Whether exhausted exceptions should be logged or not. Can be used to include or reduce verbose logging.
      *
      * @param  logExhausted whether exhausted exceptions should be logged or not
      * @return              the builder
@@ -491,8 +490,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether exhausted exceptions should be logged or not (supports property placeholders). Can be used to
-     * include or reduce verbose.
+     * Whether exhausted exceptions should be logged or not. Can be used to include or reduce verbose logging.
      *
      * @param  logExhausted whether exhausted exceptions should be logged or not
      * @return              the builder
@@ -503,8 +501,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether exhausted exceptions should be logged including message history or not (supports property
-     * placeholders). Can be used to include or reduce verbose logging.
+     * Whether exhausted exceptions should be logged including message history. Can be used to include or reduce verbose
+     * logging.
      *
      * @param  logExhaustedMessageHistory whether exhausted exceptions should be logged with message history
      * @return                            the builder
@@ -515,8 +513,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether exhausted exceptions should be logged including message history or not (supports property
-     * placeholders). Can be used to include or reduce verbose logging.
+     * Whether exhausted exceptions should be logged including message history. Can be used to include or reduce verbose
+     * logging.
      *
      * @param  logExhaustedMessageHistory whether exhausted exceptions should be logged with message history
      * @return                            the builder
@@ -527,9 +525,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether exhausted message body should be logged including message history or not (supports property
-     * placeholders). Can be used to include or reduce verbose logging. Requires <code>logExhaustedMessageHistory</code>
-     * to be enabled.
+     * Whether exhausted message body should be logged including message history. Requires logExhaustedMessageHistory to
+     * be enabled.
      *
      * @param  logExhaustedMessageBody whether exhausted message body should be logged with message history
      * @return                         the builder
@@ -540,9 +537,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets whether exhausted message body should be logged including message history or not (supports property
-     * placeholders). Can be used to include or reduce verbose logging. Requires <code>logExhaustedMessageHistory</code>
-     * to be enabled.
+     * Whether exhausted message body should be logged including message history. Requires logExhaustedMessageHistory to
+     * be enabled.
      *
      * @param  logExhaustedMessageBody whether exhausted message body should be logged with message history
      * @return                         the builder
@@ -553,12 +549,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the maximum redeliveries
-     * <ul>
-     * <li>x = redeliver at most x times</li>
-     * <li>0 = no redeliveries</li>
-     * <li>-1 = redeliver forever</li>
-     * </ul>
+     * Sets the maximum number of redeliveries. Use 0 for no redeliveries, or -1 to redeliver forever.
      *
      * @param  maximumRedeliveries the value
      * @return                     the builder
@@ -568,12 +559,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the maximum redeliveries (supports property placeholders)
-     * <ul>
-     * <li>x = redeliver at most x times</li>
-     * <li>0 = no redeliveries</li>
-     * <li>-1 = redeliver forever</li>
-     * </ul>
+     * Sets the maximum number of redeliveries. Use 0 for no redeliveries, or -1 to redeliver forever.
      *
      * @param  maximumRedeliveries the value
      * @return                     the builder
@@ -584,7 +570,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Turn on collision avoidance.
+     * Enables collision avoidance, which adds a random factor to redelivery delays to prevent multiple simultaneous
+     * redeliveries from colliding.
      *
      * @return the builder
      */
@@ -594,7 +581,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Turn on exponential back off
+     * Enables exponential backoff, so each subsequent redelivery delay is multiplied by the backOffMultiplier.
      *
      * @return the builder
      */
@@ -604,7 +591,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the maximum delay between redelivery
+     * Sets the upper bound on redelivery delay in milliseconds when using exponential backoff, to prevent delays from
+     * growing unbounded.
      *
      * @param  maximumRedeliveryDelay the delay in millis
      * @return                        the builder
@@ -614,7 +602,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the maximum delay between redelivery (supports property placeholders)
+     * Sets the upper bound on redelivery delay in milliseconds when using exponential backoff, to prevent delays from
+     * growing unbounded.
      *
      * @param  maximumRedeliveryDelay the delay in millis
      * @return                        the builder
@@ -625,7 +614,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the delay pattern with delay intervals.
+     * Sets the delay pattern for redeliveries using a pattern such as '0:1000;5:5000;10:30000' where each entry maps a
+     * redelivery count to a delay in milliseconds (e.g. redeliveries 0-4 use 1s delay, 5-9 use 5s, 10+ use 30s).
      *
      * @param  delayPattern the delay pattern
      * @return              the builder
@@ -636,8 +626,8 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
     }
 
     /**
-     * Sets the reference of the instance of {@link org.apache.camel.spi.ExchangeFormatter} to generate the log message
-     * from exchange.
+     * Sets the reference of the instance of org.apache.camel.spi.ExchangeFormatter to generate the log message from
+     * exchange.
      *
      * @param  exchangeFormatterRef name of the instance of {@link org.apache.camel.spi.ExchangeFormatter}
      * @return                      the builder

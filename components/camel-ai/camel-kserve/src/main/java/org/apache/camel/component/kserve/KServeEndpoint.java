@@ -82,10 +82,6 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " ModelReadyResponse with the ready flag"))
 public class KServeEndpoint extends DefaultEndpoint {
 
-    /**
-     * The KServe API spec: <a href=
-     * "https://github.com/kserve/open-inference-protocol/blob/main/specification/protocol/inference_grpc.md">open-inference-protocol/specification/protocol/inference_grpc.md</a>
-     */
     @UriPath(enums = "infer,model/ready,model/metadata,server/ready,server/live,server/metadata",
              description = "The Open Inference Protocol v2 gRPC API of the GRPCInferenceService to call: infer"
                            + " (ModelInfer, run inference with a model), model/ready (ModelReady, whether a model is"

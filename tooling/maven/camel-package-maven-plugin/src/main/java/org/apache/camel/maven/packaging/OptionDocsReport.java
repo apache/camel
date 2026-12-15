@@ -19,7 +19,9 @@ package org.apache.camel.maven.packaging;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -40,6 +42,10 @@ import org.apache.maven.plugin.logging.Log;
  * <p>
  * With {@code camel.option.docs.report=true} the report also lists the options that have both a description in the
  * annotation and Javadoc whose text is different, so that the more accurate text can be kept in the annotation.
+ * <p>
+ * A field annotated with {@code @UriParam} or {@code @UriPath} has no Javadoc: the Javadoc of the setter is generated
+ * from the annotation, so the Javadoc of the field would be a second copy of the description that can drift. The report
+ * lists such fields, and strict mode fails on them.
  */
 public final class OptionDocsReport {
 
@@ -56,6 +62,7 @@ public final class OptionDocsReport {
 
     private final Map<String, String> javadocOnly = new TreeMap<>();
     private final Map<String, String[]> different = new TreeMap<>();
+    private final Set<String> fieldJavadoc = new TreeSet<>();
 
     /**
      * The description of the option comes from Javadoc, as its annotation has no description.
@@ -86,8 +93,22 @@ public final class OptionDocsReport {
         }
     }
 
+    /**
+     * A field annotated with {@code @UriParam} or {@code @UriPath} has Javadoc.
+     *
+     * @param className the name of the class that declares the field
+     * @param field     the name of the field
+     */
+    public void fieldJavadoc(String className, String field) {
+        fieldJavadoc.add(className + "#" + field);
+    }
+
     public boolean isEmpty() {
-        return javadocOnly.isEmpty() && different.isEmpty();
+        return javadocOnly.isEmpty() && different.isEmpty() && fieldJavadoc.isEmpty();
+    }
+
+    public int fieldJavadocCount() {
+        return fieldJavadoc.size();
     }
 
     public int javadocOnlyCount() {
@@ -112,22 +133,44 @@ public final class OptionDocsReport {
             different.forEach((option, texts) -> log.warn("Option description differs between annotation and Javadoc: "
                                                           + option + "\n    annotation: " + normalize(texts[0])
                                                           + "\n    javadoc:    " + normalize(texts[1])));
+            fieldJavadoc.forEach(field -> log.warn("Option field has Javadoc, a second copy of the description of its"
+                                                   + " annotation: " + field));
         }
-        if (javadocOnly.isEmpty()) {
+        if (javadocOnly.isEmpty() && fieldJavadoc.isEmpty()) {
             return;
         }
         if (strict) {
             List<String> lines = new ArrayList<>();
-            javadocOnly.forEach((option, source) -> lines.add("    " + option + " (" + source + ")"));
+            if (!javadocOnly.isEmpty()) {
+                lines.add(takeTheirDescription(javadocOnly.size()) + " from Javadoc instead of the description of"
+                          + " the annotation:");
+                javadocOnly.forEach((option, source) -> lines.add("    " + option + " (" + source + ")"));
+            }
+            if (!fieldJavadoc.isEmpty()) {
+                lines.add(haveJavadoc(fieldJavadoc.size()) + ", which the description of the annotation replaces:");
+                fieldJavadoc.forEach(field -> lines.add("    " + field));
+            }
             throw new MojoFailureException(
-                    takeTheirDescription(javadocOnly.size()) + " from Javadoc instead of the description of "
-                                           + "the annotation (" + STRICT_PROPERTY + "=true, CAMEL-28308):\n"
+                    "Option descriptions must come from the annotation (" + STRICT_PROPERTY + "=true, CAMEL-28308):\n"
                                            + String.join("\n", lines));
         }
         if (!report) {
-            log.info(takeTheirDescription(javadocOnly.size()) + " from Javadoc instead of the annotation"
-                     + " (CAMEL-28308). Build with -D" + REPORT_PROPERTY + "=true to list them.");
+            List<String> counts = new ArrayList<>();
+            if (!javadocOnly.isEmpty()) {
+                counts.add(takeTheirDescription(javadocOnly.size()) + " from Javadoc instead of the annotation");
+            }
+            if (!fieldJavadoc.isEmpty()) {
+                counts.add(haveJavadoc(fieldJavadoc.size()));
+            }
+            log.info(String.join(", and ", counts) + " (CAMEL-28308). Build with -D" + REPORT_PROPERTY
+                     + "=true to list them.");
         }
+    }
+
+    private static String haveJavadoc(int count) {
+        return count == 1
+                ? "1 field with @UriParam or @UriPath has Javadoc"
+                : count + " fields with @UriParam or @UriPath have Javadoc";
     }
 
     private static String takeTheirDescription(int count) {

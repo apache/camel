@@ -37,6 +37,11 @@
         <camel-prepare-component>false</camel-prepare-component>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-util</artifactId>
+        </dependency>
+
         <!-- testing -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

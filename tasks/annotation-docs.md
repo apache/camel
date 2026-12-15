@@ -2,18 +2,20 @@
 
 [CAMEL-28308](https://issues.apache.org/jira/browse/CAMEL-28308) makes the `description` of the annotation the only
 source of the description of each option and header. The descriptions in camel-catalog are what the docs, the Camel
-CLI, the MCP server, IDE tooling and AI agents read. Today the build takes the description from the annotation and,
-when it has none, from the Javadoc of the field, setter or constant. Options that are documented in both places drift
-apart. So the text moves into the annotation. When all modules are done, a build step generates the Javadoc of the
-public methods from the annotation, so Java users keep their Javadoc in the IDE, and it can no longer drift.
+CLI, the MCP server, IDE tooling and AI agents read. The build takes the description from the annotation and, when it
+has none, from the Javadoc of the field, setter or constant. Options that are documented in both places drift apart.
+So the text moves into the annotation, and the build writes the Javadoc of the setters and header constants from it,
+so Java users keep their Javadoc in the IDE and it can no longer drift.
 
-This file tracks which modules are done. Anyone, person or agent, can take a module that is not done yet. The ticket is
-shared, so leave it unassigned.
+The core modules are done: `camel-api`, `camel-support`, `camel-core-model` and `camel-main` build in strict mode (see
+below). What is left are the components in the table below. This file tracks which of them are done. Anyone, person or
+agent, can take a module that is not done yet. The ticket is shared, so leave it unassigned.
 
 ## Taking a module
 
 1. Pick a module from a table below that has nothing in the "Done" column. Pick at random rather than from the top of
-   the table, so that people don't start on the same one.
+   the table, so that people don't start on the same one. Many modules have only one or two options to change, which
+   makes them a good first contribution.
 2. Check the
    [open pull requests for CAMEL-28308](https://github.com/apache/camel/pulls?q=is%3Apr+is%3Aopen+CAMEL-28308), so that
    you don't take a module that is already in progress.
@@ -21,22 +23,38 @@ shared, so leave it unassigned.
    CAMEL-28308 in the title. In the same pull request, write `yes` in the "Done" column of each module it covers. If the
    table conflicts with another pull request, keep both changes.
 
+The `components/camel-mllp` part of [#31877](https://github.com/apache/camel/pull/31877) is a small example of a
+module done this way.
+
 ## What to change
 
 The options to change are those of `@UriParam`, `@UriPath` and `@Metadata` (endpoint options, component options and the
 header constants). An option counts as described when one of its annotations has a `description`, for example a
 `@UriParam` together with a `@Metadata(description = "...")`.
 
-- **Javadoc only**: the annotation has no `description`, so the build reads the Javadoc of the field, of its setter (or
-  getter) or of the header constant. Copy that text into the `description` of the annotation. Keep the text as it is
-  unless it is wrong. Regenerating then gives the same description in the component JSON.
-- **Both**: the annotation has a `description` and the field, setter or constant also has Javadoc. Make sure the
-  annotation has the more accurate and complete of the two texts. When they say different things, check the code to
-  find which one is right.
-- Leave the Javadoc as it is, in both cases. The build step at the end of this task replaces the description part of
-  the Javadoc with the text of the annotation, so editing or removing it now only makes the diff bigger and takes the
-  Javadoc away from Java users in the meantime.
-- A field such as `configuration` whose type is an `@UriParams` class is not an option: its fields are. Leave it alone.
+1. List what to change with the report of the build. In the folder of the module, run
+   `mvn install -DskipTests -Dcamel.option.docs.report=true`. The build lists each option whose description is only in
+   Javadoc, each option whose annotation and Javadoc have different texts, and each option field that has Javadoc.
+2. Change the annotations:
+   - **Javadoc only**: the annotation has no `description`, so the build reads the Javadoc of the field, of its setter
+     (or getter) or of the header constant. Copy that text into the `description` of the annotation. Keep the text as
+     it is unless it is wrong. Regenerating then gives the same description in the component JSON.
+   - **Different texts**: the annotation has a `description` and the field, setter or constant has Javadoc that says
+     something else. Make sure the annotation has the more accurate and complete of the two texts. When they say
+     different things, check the code to find which one is right.
+   - **Field with Javadoc**: a field annotated with `@UriParam` or `@UriPath` has no Javadoc, as the generated Javadoc
+     goes on its setter. Remove the Javadoc of the field once the annotation has its text. This includes a field such
+     as `configuration` whose type is an `@UriParams` class. Such a field is not an option itself (its fields are), so
+     leave it alone otherwise.
+3. Turn on the strict mode: add `<camel.option.docs.strict>true</camel.option.docs.strict>` to the `<properties>` of
+   the `pom.xml` of the module. The build then fails on an option described only in Javadoc and on an option field with
+   Javadoc, so the module stays done. It also writes the description of each option into the Javadoc of its setter
+   and of each header into the Javadoc of its constant, and adds the Javadoc when it is missing. It replaces only the
+   description part and keeps tags such as `@deprecated`. Do not edit that Javadoc by hand: change the annotation and
+   build again.
+
+### Other rules
+
 - Change only description texts: no option names, default values, labels or types. If you find such a problem, report
   it in the pull request description.
 - The Javadoc of the endpoint class (the class annotated with `@UriEndpoint`) is the description of the component
@@ -44,19 +62,23 @@ header constants). An option counts as described when one of its annotations has
 - The options of the API components that the build generates from the Javadoc of the library (box, braintree, dhis2,
   fhir, the Google calendar, drive, mail and sheets components, olingo2, olingo4, twilio, zendesk, as2) are not part of
   this task. Their hand-written options are, which is why `camel-as2-component` is in the table below.
+- Some modules share their options with other modules, such as `camel-ftp-common`, `camel-kafka-common` or
+  `camel-jms` (which `camel-amqp` and others extend). A text change there changes the JSON of those modules as well:
+  regenerate them too.
 
 ## Regenerating the files
 
 Build the project once from the root folder with `mvn clean install -Dquickly`. Then run `mvn install -DskipTests` in
 these folders, in this order. Do not pass `-Dquickly` here, because it skips the formatter and the DSL generation.
 
-1. the module
+1. the module, and the modules that share its options
 2. `catalog/camel-catalog`
 3. `dsl/camel-endpointdsl`
 4. `dsl/camel-componentdsl`, if a component option changed
 
-Commit all generated files in the same commit: the component JSON and its copy in the catalog, and the Endpoint DSL and
-Component DSL classes. A description that you only moved gives no diff in these files.
+Commit all changed files in the same commit: the annotations, the `pom.xml`, the Javadoc the build wrote, the component
+JSON and its copy in the catalog, and the Endpoint DSL and Component DSL classes. A description that you only moved
+gives no diff in the JSON files. Build the module once more: it must not change anything.
 
 ## Components
 
@@ -156,7 +178,7 @@ two: check the module itself.
 | camel-milo | `components/camel-milo` | 9 | 2 | |
 | camel-mina | `components/camel-mina` | 4 | 0 | |
 | camel-mina-sftp | `components/camel-mina-sftp` | 0 | 4 | |
-| camel-mllp | `components/camel-mllp` | 5 | 0 | |
+| camel-mllp | `components/camel-mllp` | 5 | 0 | yes |
 | camel-mock | `components/camel-mock` | 0 | 11 | |
 | camel-mongodb | `components/camel-mongodb` | 9 | 2 | |
 | camel-mustache | `components/camel-mustache` | 3 | 1 | |
@@ -209,33 +231,31 @@ two: check the module itself.
 
 | Area | Where | Javadoc only | Both | Done |
 |---|---|---|---|---|
-| Common endpoint options | `core/camel-support` | 0 | 47 | |
-| EIPs | `core/camel-core-model` | 9 | 249 | |
-| Data formats | `core/camel-core-model` (`model/dataformat`) | 1 | 316 | |
-| Languages | `core/camel-core-model` (`model/language`) | 0 | 46 | |
-| Other model classes (rest, error handlers, configuration) | `core/camel-core-model` | 0 | 80 | |
-| Camel Main options | `core/camel-main` | 435 | 6 | blocked: needs the tooling first (see below) |
+| Common endpoint options | `core/camel-support` | 0 | 47 | yes |
+| EIPs | `core/camel-core-model` | 9 | 249 | yes |
+| Data formats | `core/camel-core-model` (`model/dataformat`) | 1 | 316 | yes |
+| Languages | `core/camel-core-model` (`model/language`) | 0 | 46 | yes |
+| Other model classes (rest, error handlers, configuration) | `core/camel-core-model` | 0 | 80 | yes |
+| Camel Main options | `core/camel-main` | 433 | 1 | yes |
+| Camel Main options in camel-api (rest and vault configurations) | `core/camel-api` | 128 | 0 | yes |
 
-- In `camel-core-model` the options are described with `@Metadata(description)`, and the Javadoc of the "Both" column
-  is on the fluent builder methods of the Java DSL and of the data format builders. Put the text in
-  `@Metadata(description)` in the same way, and leave the builder Javadoc: the build step generates it later.
-- Camel Main needs the tooling first: `PrepareCamelMainMojo` reads only the Javadoc of the setters. Take this row only
-  after it reads `@Metadata(description)` on the fields of the `*ConfigurationProperties` classes.
+These modules build with `camel.option.docs.strict=true`. A text change in them changes many generated files:
+
+- `camel-support`: its options (`DefaultEndpoint`, `ScheduledPollEndpoint`, `ResourceEndpoint`, ...) are inherited by
+  the components. Regenerate the components that have the option, the catalog and the DSLs.
+- `camel-core-model`: the builder Javadoc of the Java DSL and of the data formats and languages (such as
+  `JsonDataFormat.Builder`) is generated from `@Metadata(description)`. Regenerate the catalog, the XML DSL schemas
+  (`core/camel-xml-io`, and `components/camel-spring-parent/camel-spring-xml` with `mvn clean install`), the YAML DSL
+  (`dsl/camel-yaml-dsl`, after the catalog, and then the catalog again), and the components of the data formats and
+  languages whose text changed.
+- `camel-main`: the options are the fields of the `*ConfigurationProperties` classes, and the Javadoc of the setter and
+  of the `withXxx` method is generated. The rest and vault configurations of `camel-api` (`RestConfiguration`,
+  `*VaultConfiguration`) are Camel Main options too: their Javadoc is written by the build of `camel-api`.
 
 ## When all rows are done
 
-1. The build tooling (`EndpointSchemaGeneratorMojo`, `SchemaGeneratorMojo`, `PackageDataFormatMojo`, `UpdateReadmeMojo`,
-   `PrepareCamelMainMojo`) stops reading Javadoc for option descriptions and fails on an option without one.
-2. A new goal of camel-package-maven-plugin writes the description of each option from the annotation (as in the
-   catalog JSON) into the Javadoc of its public methods: the setters of components and configuration classes, the
-   header constants, the fluent builder methods of the model and the data format builders, and the setters and
-   `withXxx` methods of Camel Main. It replaces only the description part and keeps tags such as `@deprecated`,
-   `@param` and `@return`. Like the other generated files, its changes are committed, so that the build fails when an
-   annotation changed and the Javadoc was not regenerated.
-3. Harmonize the components that document an option in the Javadoc of its private `@UriParam` or `@UriPath` field.
-   The generated Javadoc goes on the setter, so the Javadoc of the field is a second copy that can drift. Remove it,
-   once the annotation has the text. Then make the report flag such a field, and the strict mode fail on it. On
-   2026-12-14 these were 29 fields in 10 modules: camel-vertx-mqtt (8), camel-dynamic-router (5), camel-hivemq (3),
-   camel-spring-ws (3), camel-google-calendar (2), camel-google-mail (2), camel-google-sheets (2), camel-milo (2),
-   camel-google-drive (1) and camel-kserve (1).
-4. Resolve CAMEL-28308 and remove this file.
+1. The strict mode becomes the default of camel-package-maven-plugin, and the `camel.option.docs.strict` property
+   leaves the `pom.xml` files. The build tooling (`EndpointSchemaGeneratorMojo`, `SchemaGeneratorMojo`,
+   `PackageDataFormatMojo`, `UpdateReadmeMojo`, `PrepareCamelMainMojo`) stops reading Javadoc for option descriptions
+   and fails on an option without one.
+2. Resolve CAMEL-28308 and remove this file.

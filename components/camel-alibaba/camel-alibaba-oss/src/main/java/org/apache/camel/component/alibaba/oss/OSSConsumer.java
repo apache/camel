@@ -194,7 +194,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
                 @Override
                 public void onFailure(Exchange exchange) {
                     try {
-                        processFailure(exchange);
+                        processFailure(exchange, bucketName, key);
                     } finally {
                         inProgress.remove(key);
                     }
@@ -282,7 +282,6 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
                 }
 
                 Exchange exchange = createExchange(true);
-                exchange.setPattern(endpoint.getExchangePattern());
                 OSSUtils.mapOssObject(exchange, bucketName, key, result, body);
                 return exchange;
             } else {
@@ -307,7 +306,6 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
         InputStream stream = result.body();
         try {
             Exchange exchange = createExchange(true);
-            exchange.setPattern(endpoint.getExchangePattern());
             OSSUtils.mapOssObject(exchange, bucketName, key, result, stream);
             exchange.getExchangeExtension().addOnCompletion(new SynchronizationAdapter() {
                 @Override
@@ -362,27 +360,21 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
      */
     private void processComplete(Exchange exchange, String bucketName, String objectKey) {
         if (endpoint.isDeleteAfterRead()) {
-            if (ObjectHelper.isNotEmpty(bucketName) && ObjectHelper.isNotEmpty(objectKey)) {
-                try {
-                    ossClient.deleteObject(DeleteObjectRequest.newBuilder()
-                            .bucket(bucketName)
-                            .key(objectKey)
-                            .build());
-                } catch (Exception e) {
-                    getExceptionHandler().handleException("Error deleting object " + objectKey + " from bucket "
-                                                          + bucketName + ". A later poll may consume the object again.",
-                            exchange, e);
-                }
+            try {
+                ossClient.deleteObject(DeleteObjectRequest.newBuilder()
+                        .bucket(bucketName)
+                        .key(objectKey)
+                        .build());
+            } catch (Exception e) {
+                getExceptionHandler().handleException("Error deleting object " + objectKey + " from bucket "
+                                                      + bucketName + ". A later poll may consume the object again.",
+                        exchange, e);
             }
         }
     }
 
-    private void processFailure(Exchange exchange) {
-        Exception exception = exchange.getException();
-        if (exception != null) {
-            LOG.warn("Exchange failed, so rolling back message status: {}", exchange, exception);
-        } else {
-            LOG.warn("Exchange failed, so rolling back message status: {}", exchange);
-        }
+    private void processFailure(Exchange exchange, String bucketName, String objectKey) {
+        LOG.warn("Exchange {} failed. Object {} stays in bucket {}, and a later poll consumes it again.",
+                exchange.getExchangeId(), objectKey, bucketName, exchange.getException());
     }
 }

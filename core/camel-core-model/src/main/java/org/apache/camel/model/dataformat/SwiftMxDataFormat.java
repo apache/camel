@@ -188,7 +188,7 @@ public class SwiftMxDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The flag indicating that messages must be marshalled in a JSON format.
+         * Whether to marshal messages in JSON format.
          *
          * @param writeInJson {@code true} if messages must be marshalled in a JSON format, {@code false} otherwise.
          */
@@ -198,7 +198,7 @@ public class SwiftMxDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The flag indicating that messages must be marshalled in a JSON format.
+         * Whether to marshal messages in JSON format.
          *
          * @param writeInJson {@code true} if messages must be marshalled in a JSON format, {@code false} otherwise.
          */

@@ -100,6 +100,10 @@ public final class RemoteSend extends Step {
         return "the call to " + label + " with " + m.body() + " fails";
     }
 
+    String label() {
+        return label;
+    }
+
     String gets() {
         return label + " gets its body";
     }

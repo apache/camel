@@ -26,9 +26,16 @@ import org.jspecify.annotations.Nullable;
  */
 public class KubernetesConfigMapVaultConfiguration extends VaultConfiguration {
 
-    @Metadata
+    @Metadata(description = "Whether to reload the CamelContext when a Kubernetes config map is updated: one listed in"
+                            + " configmaps, or one that a configmap or configmap-binary property placeholder looked up through"
+                            + " the Kubernetes API server. Camel watches the config maps of the namespace of its Kubernetes"
+                            + " client.")
     private boolean refreshEnabled;
-    @Metadata
+
+    @Metadata(description = "The Kubernetes config maps to watch, separated by comma: a config map matches when its name"
+                            + " contains the value, or matches it as a wildcard or regular expression pattern. These config"
+                            + " maps trigger the reload in addition to the ones that configmap and configmap-binary property"
+                            + " placeholders look up through the Kubernetes API server.")
     private @Nullable String configmaps;
 
     public boolean isRefreshEnabled() {

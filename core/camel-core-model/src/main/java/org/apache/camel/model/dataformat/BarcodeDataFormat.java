@@ -123,7 +123,7 @@ public class BarcodeDataFormat extends DataFormatDefinition {
         private String height;
 
         /**
-         * Width of the barcode
+         * Width of the barcode.
          */
         public Builder width(String width) {
             this.width = width;
@@ -131,7 +131,7 @@ public class BarcodeDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Width of the barcode
+         * Width of the barcode.
          */
         public Builder width(int width) {
             this.width = Integer.toString(width);
@@ -139,7 +139,7 @@ public class BarcodeDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Height of the barcode
+         * Height of the barcode.
          */
         public Builder height(String height) {
             this.height = height;
@@ -147,7 +147,7 @@ public class BarcodeDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Height of the barcode
+         * Height of the barcode.
          */
         public Builder height(int height) {
             this.height = Integer.toString(height);
@@ -155,7 +155,7 @@ public class BarcodeDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Image type of the barcode such as png
+         * Image type of the barcode such as png.
          */
         public Builder imageType(String imageType) {
             this.imageType = imageType;

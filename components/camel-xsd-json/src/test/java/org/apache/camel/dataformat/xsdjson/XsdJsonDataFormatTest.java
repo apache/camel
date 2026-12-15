@@ -314,7 +314,45 @@ class XsdJsonDataFormatTest extends XsdJsonTestSupport {
     @Test
     void notJson() throws Exception {
         XsdJsonDataFormat df = dataFormat(SCHEMA, d -> d.setElement("order"));
-        assertThatThrownBy(() -> toXml(df, "<order/>")).hasMessageContaining("The message body is not JSON");
+        assertThatThrownBy(() -> toXml(df, "<order/>"))
+                .hasMessage("The message body is not JSON (the unexpected character (<) at position 0): <order/>");
+    }
+
+    @Test
+    void notJsonShowsTheBody() throws Exception {
+        XsdJsonDataFormat df = dataFormat(SCHEMA, d -> d.setElement("order"));
+        // JSON array text that was split at the commas
+        String body = "{\"orderId\": \"[\"ORD-1001\"\"}";
+        assertThatThrownBy(() -> toXml(df, body))
+                .hasMessage("The message body is not JSON (the unexpected character (O) at position 15): " + body);
+    }
+
+    @Test
+    void notJsonCutsALongBody() throws Exception {
+        XsdJsonDataFormat df = dataFormat(SCHEMA, d -> d.setElement("order"));
+        String body = "{\"orderId\": oops, \"note\": \"" + "x".repeat(500) + "\"}";
+        assertThatThrownBy(() -> toXml(df, body))
+                .hasMessageStartingWith("The message body is not JSON (the unexpected character (o) at position 12): "
+                                        + body.substring(0, 200) + "... [Body clipped after 200 chars, total length is "
+                                        + body.length() + "]")
+                .hasMessageNotContaining(body.substring(0, 201));
+    }
+
+    @Test
+    void notJsonUsesTheSmallerMaxChars() throws Exception {
+        context.getGlobalOptions().put(Exchange.LOG_DEBUG_BODY_MAX_CHARS, "10");
+        XsdJsonDataFormat df = dataFormat(SCHEMA, d -> d.setElement("order"));
+        assertThatThrownBy(() -> toXml(df, "{\"orderId\": oops}"))
+                .hasMessageEndingWith(": {\"orderId\"... [Body clipped after 10 chars, total length is 17]");
+    }
+
+    @Test
+    void notJsonMasksTheBody() throws Exception {
+        context.setLogMask(true);
+        XsdJsonDataFormat df = dataFormat(SCHEMA, d -> d.setElement("order"));
+        assertThatThrownBy(() -> toXml(df, "{\"password\": \"secret\", \"orderId\": oops}"))
+                .hasMessageContaining("\"password\": \"xxxxx\"")
+                .hasMessageNotContaining("secret");
     }
 
     private static Map<String, Object> order() throws Exception {

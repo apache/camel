@@ -25,7 +25,7 @@ import java.util.List;
 sealed interface Event {
 
     /**
-     * A file consumer reads a file.
+     * The input reads a message: a file consumer reads a file.
      */
     record Read(VerifyMessage m) implements Event {
     }
@@ -43,9 +43,9 @@ sealed interface Event {
     }
 
     /**
-     * The idempotent consumer at {@code pc} stores a key.
+     * The idempotent consumer with the id {@code step} stores a key.
      */
-    record KeyStored(String key, VerifyMessage m, boolean eager, int pc) implements Event {
+    record KeyStored(String key, VerifyMessage m, boolean eager, int step) implements Event {
     }
 
     /**
@@ -55,10 +55,10 @@ sealed interface Event {
     }
 
     /**
-     * The idempotent consumer at {@code pc} finds the key stored already, by {@code storer}, and skips the message or
-     * not.
+     * The idempotent consumer with the id {@code step} finds the key stored already, by {@code storer}, and skips the
+     * message or not.
      */
-    record Duplicate(String key, VerifyMessage m, String storer, boolean skipped, int pc) implements Event {
+    record Duplicate(String key, VerifyMessage m, String storer, boolean skipped, int step) implements Event {
     }
 
     /**
@@ -68,7 +68,7 @@ sealed interface Event {
     }
 
     /**
-     * A remote call happens.
+     * A remote call happens, with a message or with the messages of a completed group.
      */
     record Done(RemoteSend step, VerifyMessage m) implements Event {
     }
@@ -92,13 +92,63 @@ sealed interface Event {
     }
 
     /**
+     * A split starts with the first of the records of a message.
+     */
+    record Split(VerifyMessage m, int parts) implements Event {
+    }
+
+    /**
+     * A filter lets the message through, or skips its block.
+     */
+    record Filtered(VerifyMessage m, FilterModel filter, boolean passes) implements Event {
+    }
+
+    /**
+     * An aggregator puts the message in its group.
+     */
+    record Aggregated(VerifyMessage m, AggregatorModel aggregator) implements Event {
+    }
+
+    /**
+     * An aggregator completes its group (by size, predicate, interval, timeout or the stop), which goes through its
+     * block as a new exchange.
+     */
+    record GroupCompleted(VerifyMessage group, AggregatorModel aggregator, String by) implements Event {
+    }
+
+    /**
+     * An aggregator drops its group on its completion timeout, on purpose.
+     */
+    record GroupDiscarded(VerifyMessage group, AggregatorModel aggregator) implements Event {
+    }
+
+    /**
+     * The thread of an aggregator takes the exchange of a completed group and runs its block.
+     */
+    record GroupTaken(VerifyMessage group, AggregatorModel aggregator) implements Event {
+    }
+
+    /**
+     * The recover task of an aggregator sends again a group that it completed and has not confirmed.
+     */
+    record GroupRecovered(VerifyMessage group, AggregatorModel aggregator) implements Event {
+    }
+
+    /**
+     * An exchange of an input that replies fails, and its client gets the failure.
+     */
+    record FailedBack(VerifyMessage m) implements Event {
+    }
+
+    /**
      * The JVM goes down: a crash, a graceful stop whose timeout runs out, or one that drained.
      *
      * @param kind     how it goes down
-     * @param inFlight the exchange in flight, which is lost, or null
+     * @param inFlight the exchanges in flight, which are lost
      * @param cleared  the repositories in memory that lost their keys
+     * @param groups   the aggregation groups in memory that are gone, with their messages
      */
-    record Down(Kind kind, InFlight inFlight, List<String> cleared) implements Event {
+    record Down(Kind kind, List<InFlight> inFlight, List<String> cleared, List<Gone> groups) implements Event {
         enum Kind {
             CRASH,
             TIMEOUT,
@@ -107,16 +157,32 @@ sealed interface Event {
     }
 
     /**
-     * The exchange in flight when the JVM goes down: its message, the remote call it is at (or null), and whether an
-     * idempotent consumer with {@code eager=false} has yet to store its key.
+     * What is gone when the JVM goes down: an aggregation group, with its messages.
      */
-    record InFlight(VerifyMessage m, RemoteSend next, boolean keyPending) {
+    record Gone(String where, List<VerifyMessage> ms) {
     }
 
     /**
-     * A graceful stop starts: the consumers read no new file.
+     * An exchange in flight when the JVM goes down: what it carries, the remote call it is at (or null), whether an
+     * idempotent consumer with {@code eager=false} has yet to store its key, and what becomes of what it carries, as a
+     * sentence (its file stays in the inbox, for example).
      */
-    record Stop() implements Event {
+    record InFlight(VerifyMessage m, RemoteSend next, boolean keyPending, String fate) {
+    }
+
+    /**
+     * A graceful stop starts: the consumers that do not defer their stop read nothing new.
+     *
+     * @param noun         what the input reads, such as "file"
+     * @param notCompleted the aggregators whose group the stop does not complete, as their stop options are off
+     */
+    record Stop(String noun, List<AggregatorModel> notCompleted) implements Event {
+    }
+
+    /**
+     * The graceful stop has waited for the exchanges in flight.
+     */
+    record WaitEnded() implements Event {
     }
 
     /**

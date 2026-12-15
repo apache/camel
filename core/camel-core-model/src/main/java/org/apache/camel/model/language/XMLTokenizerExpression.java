@@ -100,13 +100,9 @@ public class XMLTokenizerExpression extends NamespaceAwareExpression {
         private String group;
 
         /**
-         * The extraction mode. The available extraction modes are:
-         * <ul>
-         * <li>i - injecting the contextual namespace bindings into the extracted token (default)</li>
-         * <li>w - wrapping the extracted token in its ancestor context</li>
-         * <li>u - unwrapping the extracted token to its child content</li>
-         * <li>t - extracting the text content of the specified element</li>
-         * </ul>
+         * The extraction mode. The available extraction modes are: i - injecting the contextual namespace bindings into
+         * the extracted token (default), w - wrapping the extracted token in its ancestor context, u - unwrapping the
+         * extracted token to its child content, t - extracting the text content of the specified element.
          */
         public Builder mode(String mode) {
             this.mode = mode;
@@ -122,7 +118,7 @@ public class XMLTokenizerExpression extends NamespaceAwareExpression {
         }
 
         /**
-         * To group N parts together
+         * To group N parts together.
          */
         public Builder group(String group) {
             this.group = group;
@@ -130,7 +126,7 @@ public class XMLTokenizerExpression extends NamespaceAwareExpression {
         }
 
         /**
-         * To group N parts together
+         * To group N parts together.
          */
         public Builder group(int group) {
             this.group = Integer.toString(group);

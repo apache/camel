@@ -162,7 +162,7 @@ public class TransactedDefinition extends OutputDefinition<TransactedDefinition>
     }
 
     /**
-     * Sets a reference to use for lookup the policy in the registry.
+     * Reference to lookup a transacted policy in the registry.
      *
      * @param  ref the reference
      * @return     the builder

@@ -23,6 +23,8 @@ import org.apache.camel.oaipmh.model.OAIPMHResponse;
 
 public class ConsumerResponseHandler extends AbstractHandler implements ResponseHandler {
 
+    private int messageCount;
+
     public ConsumerResponseHandler(OAIPMHConsumer consumer) {
         super(consumer);
     }
@@ -30,11 +32,20 @@ public class ConsumerResponseHandler extends AbstractHandler implements Response
     @Override
     public void process(OAIPMHResponse anyResponse) {
         send(anyResponse);
+        messageCount++;
     }
 
     @Override
     public List<String> flush() {
         throw new UnsupportedOperationException();
+    }
+
+    public int getMessageCount() {
+        return messageCount;
+    }
+
+    public void resetMessageCount() {
+        this.messageCount = 0;
     }
 
 }

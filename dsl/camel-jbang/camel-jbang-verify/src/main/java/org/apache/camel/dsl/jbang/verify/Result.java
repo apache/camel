@@ -64,17 +64,28 @@ public final class Result {
     private final List<String> limitations;
     private final List<String> either;
     private final List<Answer> answers;
+    private final List<Property> properties;
     private final int stateLimit;
 
     Result(Program program, List<String> limitations, Search.Explored explored, int stateLimit) {
-        this(limitations, List.of(), List.of(new Answer(Set.of(), explored, new Story(program))), stateLimit);
+        this(limitations, List.of(), List.of(new Answer(Set.of(), explored, new Story(program))), program.properties(),
+             stateLimit);
     }
 
-    private Result(List<String> limitations, List<String> either, List<Answer> answers, int stateLimit) {
+    private Result(List<String> limitations, List<String> either, List<Answer> answers, List<Property> properties,
+                   int stateLimit) {
         this.limitations = List.copyOf(limitations);
         this.either = List.copyOf(either);
         this.answers = List.copyOf(answers);
+        this.properties = List.copyOf(properties);
         this.stateLimit = stateLimit;
+    }
+
+    /**
+     * The properties checked: NoLoss and NoDuplicateEffect always, and GroupCompletes when a route aggregates.
+     */
+    public List<Property> properties() {
+        return properties;
     }
 
     /**
@@ -91,7 +102,7 @@ public final class Result {
             Answer one = results.get(i).answers.get(0);
             all.add(new Answer(Set.copyOf(inMemory.get(i)), one.explored(), one.story()));
         }
-        return new Result(List.of(), either, all, results.get(0).stateLimit);
+        return new Result(List.of(), either, all, results.get(0).properties, results.get(0).stateLimit);
     }
 
     /**
@@ -194,7 +205,7 @@ public final class Result {
             String label = either.size() > 1
                     ? kinds(answer.inMemory())
                     : answer.inMemory().isEmpty() ? "persistent repository" : "memory repository";
-            each.put(label, new Result(limitations, List.of(), List.of(answer), stateLimit));
+            each.put(label, new Result(limitations, List.of(), List.of(answer), properties, stateLimit));
         }
         return each;
     }

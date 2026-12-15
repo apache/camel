@@ -20,6 +20,7 @@ import org.apache.camel.component.wordpress.api.auth.WordpressBasicAuthenticatio
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 public class WordpressAPIConfigurationTest {
@@ -57,8 +58,9 @@ public class WordpressAPIConfigurationTest {
     public void testNotEqualsForOtherTypesAndNull() {
         final WordpressAPIConfiguration configuration = new WordpressAPIConfiguration("http://localhost/wp-json", "2");
 
-        assertNotEquals(configuration, "http://localhost/wp-json");
-        assertNotEquals(null, configuration);
+        // call equals() on the configuration itself: assertNotEquals(unexpected, actual) calls unexpected.equals(actual)
+        assertFalse(configuration.equals("http://localhost/wp-json")); // NOSONAR
+        assertFalse(configuration.equals(null)); // NOSONAR
     }
 
 }

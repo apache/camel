@@ -23,7 +23,8 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
 /**
  * A step of a route after its consumer: an EIP or a producer.
  */
-public abstract sealed class Step extends Model permits LocalStep, RemoteSend, IdempotentConsumerModel {
+public abstract sealed class Step extends Model
+        permits LocalStep, RemoteSend, DirectCallModel, SplitModel, FilterModel, IdempotentConsumerModel, AggregatorModel {
 
     /**
      * In and out: what the step does with exchange {@code x}, which is at this step. Each outcome is a branch of
@@ -36,6 +37,14 @@ public abstract sealed class Step extends Model permits LocalStep, RemoteSend, I
      */
     List<Step> block() {
         return List.of();
+    }
+
+    /**
+     * Whether this step has a block, which ends with an instruction of its own in the program (an idempotent consumer,
+     * a split, a filter, an aggregator), even when the block is empty.
+     */
+    boolean hasBlock() {
+        return false;
     }
 
     /**

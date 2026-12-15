@@ -4,7 +4,7 @@
 
 MCP server for AI coding assistants
 
-NOTE: This command is provided by the `mcp` plugin. Install it with `camel plugin add mcp`.
+NOTE: This command is provided by the `mcp` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add mcp` adds it ahead of time.
 
 
 == Usage
@@ -24,7 +24,7 @@ camel mcp [options]
 | `--http` | Enable HTTP transport (Streamable HTTP and SSE). Default uses STDIO transport. | false | boolean
 | `--log-level` | Log level (ERROR, WARN, INFO, DEBUG, TRACE) | WARN | String
 | `--port` | HTTP server port (only used with --http) | 8080 | int
-| `--version` | Camel MCP server version to use (default: current Camel version) |  | String
+| `--version` | Camel MCP server version to use (default: current Camel version). It is downloaded from Maven the first time. |  | String
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 

@@ -113,7 +113,8 @@ public class CacheDefinition extends OutputExpressionNode {
     // -------------------------------------------------------------------------
 
     /**
-     * Sets the reference name of the {@link KeyValueRepository} to use as the cache backing store.
+     * Sets the reference name of the KeyValueRepository to use as the cache backing store. If not set, a
+     * MemoryKeyValueRepository is auto-created.
      *
      * @param  ref the reference name of the KeyValueRepository in the registry
      * @return     builder
@@ -135,7 +136,8 @@ public class CacheDefinition extends OutputExpressionNode {
     }
 
     /**
-     * Sets the time-to-live for cached entries as a duration string (e.g. "10m", "1h") or milliseconds.
+     * Sets the time-to-live for cached entries. Supports duration syntax (e.g. 10m, 1h) or milliseconds. Default: -1
+     * (no expiration).
      *
      * @param  ttl the time-to-live duration
      * @return     builder
@@ -146,7 +148,8 @@ public class CacheDefinition extends OutputExpressionNode {
     }
 
     /**
-     * Sets the time-to-live for cached entries in milliseconds.
+     * Sets the time-to-live for cached entries. Supports duration syntax (e.g. 10m, 1h) or milliseconds. Default: -1
+     * (no expiration).
      *
      * @param  ttlMillis the time-to-live in milliseconds
      * @return           builder

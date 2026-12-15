@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.mcp;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -53,28 +54,22 @@ public class MigrationWildflyKarafTools {
                         + "you MUST use the archetype command returned by this tool to create a new project. "
                         + "Do NOT manually rewrite the pom.xml — always generate a new project with the archetype first, "
                         + "then migrate routes and source files into it. "
-                        + "POM content is automatically sanitized to mask sensitive data (passwords, tokens, API keys) "
-                        + "unless sanitizePom is set to false.")
+                        + "camel_dependency_check reports the source runtime from the pom.xml.")
     public WildflyKarafMigrationResult camel_migration_wildfly_karaf(
-            @ToolArg(description = "The pom.xml file content of the WildFly/Karaf project. "
-                                   + "IMPORTANT: Avoid including sensitive data such as passwords, tokens, or API keys. "
-                                   + "Sensitive content is automatically detected and masked.") String pomContent,
+            @ToolArg(description = "Runtime the project runs on: wildfly (also a plain WAR) or karaf") String sourceRuntime,
             @ToolArg(description = "Target runtime: spring-boot or quarkus (default: quarkus)",
                      required = false) String targetRuntime,
-            @ToolArg(description = "Target Camel version (<major>.<minor>.<patch>)") String targetVersion,
-            @ToolArg(description = "If true (default), automatically sanitize POM content by masking credentials",
-                     required = false) Boolean sanitizePom) {
+            @ToolArg(description = "Target Camel version (<major>.<minor>.<patch>)") String targetVersion) {
 
-        if (pomContent == null || pomContent.isBlank()) {
-            throw new ToolCallException("pomContent is required", null);
+        if (sourceRuntime == null || sourceRuntime.isBlank()) {
+            throw new ToolCallException("sourceRuntime is required", null);
+        }
+        String source = sourceRuntime.toLowerCase(Locale.ROOT).trim();
+        if (!"wildfly".equals(source) && !"karaf".equals(source)) {
+            throw new ToolCallException("sourceRuntime must be wildfly or karaf, not " + sourceRuntime, null);
         }
 
         try {
-            PomSanitizer.ProcessedPom processed = PomSanitizer.process(pomContent, sanitizePom);
-
-            MigrationData.PomAnalysis pom = MigrationData.parsePomContent(processed.content());
-
-            String sourceRuntime = pom.isWildfly() ? "wildfly" : pom.isKaraf() ? "karaf" : "unknown";
             String resolvedTarget = targetRuntime != null && !targetRuntime.isBlank()
                     ? targetRuntime.toLowerCase().trim() : "quarkus";
 
@@ -82,7 +77,7 @@ public class MigrationWildflyKarafTools {
             String archetypeCommand = buildArchetypeCommand(resolvedTarget, targetVersion);
 
             // Collect migration steps
-            List<String> migrationSteps = buildMigrationSteps(sourceRuntime, resolvedTarget);
+            List<String> migrationSteps = buildMigrationSteps(source, resolvedTarget);
 
             // Collect relevant migration guides (always include 2→3 and 3→4 for legacy projects)
             List<MigrationData.MigrationGuide> guides = new ArrayList<>();
@@ -96,14 +91,14 @@ public class MigrationWildflyKarafTools {
                     .collect(Collectors.toList());
 
             // Warnings specific to the source runtime
-            List<String> warnings = new ArrayList<>(processed.warnings());
-            if ("karaf".equals(sourceRuntime)) {
+            List<String> warnings = new ArrayList<>();
+            if ("karaf".equals(source)) {
                 warnings.add("Blueprint XML is not supported in Camel 3.x+. "
                              + "Routes must be converted to YAML DSL, XML DSL, or Java DSL.");
                 warnings.add("OSGi-specific features (bundle classloading, service registry) "
                              + "have no equivalent in Spring Boot or Quarkus.");
             }
-            if ("wildfly".equals(sourceRuntime)) {
+            if ("wildfly".equals(source)) {
                 warnings.add("WildFly Camel subsystem is discontinued. "
                              + "Migrate to Camel Spring Boot or Camel Quarkus.");
             }
@@ -112,13 +107,12 @@ public class MigrationWildflyKarafTools {
                               + "then call camel_migration_recipes for OpenRewrite upgrade commands.";
 
             return new WildflyKarafMigrationResult(
-                    sourceRuntime, pom.camelVersion(), resolvedTarget, targetVersion,
-                    pom.dependencies(), archetypeCommand, migrationSteps,
+                    source, resolvedTarget, targetVersion, archetypeCommand, migrationSteps,
                     guideUrls, warnings, nextStep);
         } catch (ToolCallException e) {
             throw e;
         } catch (Exception e) {
-            throw new ToolCallException("Failed to analyze WildFly/Karaf project: " + e.getMessage(), e);
+            throw new ToolCallException("Failed to build the WildFly/Karaf migration guidance: " + e.getMessage(), e);
         }
     }
 
@@ -179,10 +173,8 @@ public class MigrationWildflyKarafTools {
 
     public record WildflyKarafMigrationResult(
             String sourceRuntime,
-            String sourceCamelVersion,
             String targetRuntime,
             String targetCamelVersion,
-            List<String> detectedDependencies,
             String archetypeCommand,
             List<String> migrationSteps,
             List<String> migrationGuideUrls,

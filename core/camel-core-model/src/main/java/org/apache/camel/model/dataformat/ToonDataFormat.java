@@ -140,7 +140,7 @@ public class ToonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Delimiter used for tabular array rows and inline primitive arrays. One of COMMA, TAB, or PIPE.
+         * Delimiter used for tabular array rows and inline primitive arrays.
          */
         public Builder delimiter(String delimiter) {
             this.delimiter = delimiter;
@@ -148,7 +148,9 @@ public class ToonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Whether to enable strict validation when unmarshalling TOON.
+         * Whether to enable strict validation when unmarshalling TOON. When false, the decoder applies the non-strict
+         * recoveries of the TOON specification, such as accepting an array whose length differs from the declared
+         * length; other malformed TOON still fails.
          */
         public Builder strict(String strict) {
             this.strict = strict;
@@ -156,7 +158,9 @@ public class ToonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Whether to enable strict validation when unmarshalling TOON.
+         * Whether to enable strict validation when unmarshalling TOON. When false, the decoder applies the non-strict
+         * recoveries of the TOON specification, such as accepting an array whose length differs from the declared
+         * length; other malformed TOON still fails.
          */
         public Builder strict(boolean strict) {
             this.strict = Boolean.toString(strict);

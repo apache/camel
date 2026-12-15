@@ -483,7 +483,7 @@ public class DefaultErrorHandlerDefinition extends BaseErrorHandlerDefinition {
     }
 
     /**
-     * Sets a reference to a thread pool to be used for redelivery.
+     * Sets a reference to a thread pool to be used for asynchronous redelivery.
      *
      * @param  ref reference to a scheduled thread pool
      * @return     the builder.
@@ -574,7 +574,8 @@ public class DefaultErrorHandlerDefinition extends BaseErrorHandlerDefinition {
     }
 
     /**
-     * Sets a reference for the processor to use <b>before</b> a redelivery attempt.
+     * Sets a reference to a processor that is invoked before each redelivery attempt. Can be used to change the
+     * exchange before it is redelivered.
      *
      * @param  onRedeliveryRef the processor's reference
      * @return                 the builder
@@ -604,41 +605,8 @@ public class DefaultErrorHandlerDefinition extends BaseErrorHandlerDefinition {
     }
 
     /**
-     * Will use the original input {@link org.apache.camel.Message} (original body and headers) when an
-     * {@link org.apache.camel.Exchange} is moved to the dead letter queue.
-     * <p>
-     * <b>Notice:</b> this only applies when all redeliveries attempt have failed and the
-     * {@link org.apache.camel.Exchange} is doomed for failure. <br>
-     * Instead of using the current inprogress {@link org.apache.camel.Exchange} IN message we use the original IN
-     * message instead. This allows you to store the original input in the dead letter queue instead of the inprogress
-     * snapshot of the IN message. For instance if you route transform the IN body during routing and then failed. With
-     * the original exchange store in the dead letter queue it might be easier to manually re submit the
-     * {@link org.apache.camel.Exchange} again as the IN message is the same as when Camel received it. So you should be
-     * able to send the {@link org.apache.camel.Exchange} to the same input.
-     * <p>
-     * The difference between useOriginalMessage and useOriginalBody is that the former includes both the original body
-     * and headers, where as the latter only includes the original body. You can use the latter to enrich the message
-     * with custom headers and include the original message body. The former won't let you do this, as it's using the
-     * original message body and headers as they are. You cannot enable both useOriginalMessage and useOriginalBody.
-     * <p>
-     * The original input message is defensively copied, and the copied message body is converted to
-     * {@link org.apache.camel.StreamCache} if possible (stream caching is enabled, can be disabled globally or on the
-     * original route), to ensure the body can be read when the original message is being used later. If the body is
-     * converted to {@link org.apache.camel.StreamCache} then the message body on the current
-     * {@link org.apache.camel.Exchange} is replaced with the {@link org.apache.camel.StreamCache} body. If the body is
-     * not converted to {@link org.apache.camel.StreamCache} then the body will not be able to re-read when accessed
-     * later.
-     * <p>
-     * <b>Important:</b> The original input means the input message that are bounded by the current
-     * {@link org.apache.camel.spi.UnitOfWork}. A unit of work typically spans one route, or multiple routes if they are
-     * connected using internal endpoints such as direct or seda. When messages are passed via external endpoints such
-     * as JMS or HTTP then the consumer will create a new unit of work, with the message it received as input as the
-     * original input. Also some EIP patterns such as splitter, multicast, will create a new unit of work boundary for
-     * the messages in their sub-route (eg the split message); however these EIPs have an option named
-     * <code>shareUnitOfWork</code> which allows to combine with the parent unit of work in regard to error handling and
-     * therefore use the parent original message.
-     * <p>
-     * By default this feature is off.
+     * If enabled, uses the original input message (body and headers) when the exchange is moved to the dead letter
+     * queue after all redelivery attempts have been exhausted. Cannot be used together with useOriginalBody.
      *
      * @return the builder
      * @see    #useOriginalBody()
@@ -649,38 +617,9 @@ public class DefaultErrorHandlerDefinition extends BaseErrorHandlerDefinition {
     }
 
     /**
-     * Will use the original input {@link org.apache.camel.Message} body (original body only) when an
-     * {@link org.apache.camel.Exchange} is moved to the dead letter queue.
-     * <p>
-     * <b>Notice:</b> this only applies when all redeliveries attempt have failed and the
-     * {@link org.apache.camel.Exchange} is doomed for failure. <br>
-     * Instead of using the current inprogress {@link org.apache.camel.Exchange} IN message we use the original IN
-     * message instead. This allows you to store the original input in the dead letter queue instead of the inprogress
-     * snapshot of the IN message. For instance if you route transform the IN body during routing and then failed. With
-     * the original exchange store in the dead letter queue it might be easier to manually re submit the
-     * {@link org.apache.camel.Exchange} again as the IN message is the same as when Camel received it. So you should be
-     * able to send the {@link org.apache.camel.Exchange} to the same input.
-     * <p>
-     * The difference between useOriginalMessage and useOriginalBody is that the former includes both the original body
-     * and headers, where as the latter only includes the original body. You can use the latter to enrich the message
-     * with custom headers and include the original message body. The former won't let you do this, as it's using the
-     * original message body and headers as they are. You cannot enable both useOriginalMessage and useOriginalBody.
-     * <p>
-     * The original input message is defensively copied, and the copied message body is converted to
-     * {@link org.apache.camel.StreamCache} if possible, to ensure the body can be read when the original message is
-     * being used later. If the body is not converted to {@link org.apache.camel.StreamCache} then the body will not be
-     * able to re-read when accessed later.
-     * <p>
-     * <b>Important:</b> The original input means the input message that are bounded by the current
-     * {@link org.apache.camel.spi.UnitOfWork}. A unit of work typically spans one route, or multiple routes if they are
-     * connected using internal endpoints such as direct or seda. When messages are passed via external endpoints such
-     * as JMS or HTTP then the consumer will create a new unit of work, with the message it received as input as the
-     * original input. Also some EIP patterns such as splitter, multicast, will create a new unit of work boundary for
-     * the messages in their sub-route (eg the split message); however these EIPs have an option named
-     * <code>shareUnitOfWork</code> which allows to combine with the parent unit of work in regard to error handling and
-     * therefore use the parent original message.
-     * <p>
-     * By default this feature is off.
+     * If enabled, uses the original input message body (but not headers) when the exchange is moved to the dead letter
+     * queue after all redelivery attempts have been exhausted. This allows enriching the message with custom headers
+     * while keeping the original body. Cannot be used together with useOriginalMessage.
      *
      * @return the builder
      * @see    #useOriginalMessage()
@@ -704,7 +643,8 @@ public class DefaultErrorHandlerDefinition extends BaseErrorHandlerDefinition {
     }
 
     /**
-     * Sets a reference for the processor to use before handled by the failure processor.
+     * Sets a reference to a processor to prepare the exchange before handled by the failure processor or dead letter
+     * channel. This allows for example to enrich the message before sending to a dead letter queue.
      *
      * @param  onPrepareFailureRef the processor's reference
      * @return                     the builder
@@ -730,7 +670,8 @@ public class DefaultErrorHandlerDefinition extends BaseErrorHandlerDefinition {
     }
 
     /**
-     * Sets a reference for the processor to use just after an exception was thrown.
+     * Sets a reference to a processor that is invoked just after an exception occurred. Can be used to perform custom
+     * logging. Any exception thrown from this processor is ignored.
      *
      * @param  onExceptionOccurredRef the processor's reference
      * @return                        the builder
@@ -742,7 +683,7 @@ public class DefaultErrorHandlerDefinition extends BaseErrorHandlerDefinition {
     }
 
     /**
-     * Sets a reference to a {@link RedeliveryPolicy} to be used for redelivery settings.
+     * Sets a reference to a redelivery policy to lookup in the registry to be used.
      *
      * @param  redeliveryPolicyRef the redelivrey policy reference
      * @return                     the builder

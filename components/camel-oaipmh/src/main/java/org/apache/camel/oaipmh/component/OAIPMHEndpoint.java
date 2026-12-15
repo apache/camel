@@ -17,14 +17,23 @@
 package org.apache.camel.oaipmh.component;
 
 import java.net.URI;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.oaipmh.component.model.OAIPMHConstants;
+import org.apache.camel.oaipmh.component.model.OAIPMHVerb;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -35,7 +44,6 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.ScheduledPollEndpoint;
 import org.apache.camel.util.URISupport;
-import org.joda.time.format.ISODateTimeFormat;
 
 /**
  * Harvest records and metadata from a repository with the OAI-PMH protocol.
@@ -47,12 +55,19 @@ import org.joda.time.format.ISODateTimeFormat;
                                                  + " page, following the resumption tokens until the last page"),
            producerIn = @BodyType(value = Carrier.ANY,
                                   description = "The body is not read: the request comes from the options, which the"
-                                                + " CamelOaimph headers override"),
+                                                + " CamelOaiPmh headers override"),
            producerOut = @BodyType(value = Carrier.LIST, javaType = "java.util.List",
                                    description = "A List of Strings, the XML response of each page of the request until"
                                                  + " the last; with onlyFirst only the first page, and the token for the next"
-                                                 + " page in the CamelOaimphResumptionToken header"))
+                                                 + " page in the CamelOaiPmhResumptionToken header"))
 public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
+
+    // OAI-PMH date formats: YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ
+    private static final Pattern OAI_PMH_DATE_PATTERN
+            = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$");
+    // Use uuuu instead of yyyy for strict resolver compatibility
+    private static final DateTimeFormatter OAI_PMH_DATETIME_FORMATTER
+            = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss'Z'").withResolverStyle(ResolverStyle.STRICT);
 
     private transient URI url;
 
@@ -62,11 +77,13 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
     private String baseUrl;
 
     @UriParam(description = "The lower bound (from argument) for datestamp-based selective harvesting, as a UTC date"
-                            + " and time without milliseconds, such as 2020-01-31T00:00:00Z.")
+                            + " (YYYY-MM-DD) or date-time without milliseconds (YYYY-MM-DDThh:mm:ssZ), such as"
+                            + " 2020-01-31 or 2020-01-31T00:00:00Z. Timezone offsets are not accepted.")
     private String from;
 
     @UriParam(description = "The upper bound (until argument) for datestamp-based selective harvesting, as a UTC date"
-                            + " and time without milliseconds, such as 2020-12-31T23:59:59Z.")
+                            + " (YYYY-MM-DD) or date-time without milliseconds (YYYY-MM-DDThh:mm:ssZ), such as"
+                            + " 2020-12-31 or 2020-12-31T23:59:59Z. Timezone offsets are not accepted.")
     private String until;
 
     @UriParam(description = "The setSpec of the set to harvest, for set-based selective harvesting. Not sent with the"
@@ -75,7 +92,8 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
 
     @UriParam(description = "The OAI-PMH verb (request type): ListRecords, ListIdentifiers, GetRecord, Identify,"
                             + " ListMetadataFormats or ListSets.",
-              defaultValue = "ListRecords")
+              defaultValue = "ListRecords",
+              enums = "ListRecords,ListIdentifiers,GetRecord,Identify,ListMetadataFormats,ListSets")
     private String verb = "ListRecords";
 
     @UriParam(description = "The metadataPrefix argument: the metadata format of the returned records, such as oai_dc."
@@ -90,13 +108,13 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
     @UriParam(label = "security", description = "Ignore SSL certificate warnings", security = "insecure:ssl")
     private boolean ignoreSSLWarnings;
 
-    @UriParam(description = "The unique identifier of the item to request, for the GetRecord verb. Not sent with the"
-                            + " Identify, ListMetadataFormats and ListSets verbs.")
+    @UriParam(description = "The unique identifier of the item to request. Used by GetRecord (required) and"
+                            + " ListMetadataFormats (optional). Not sent with Identify, ListRecords, ListIdentifiers or ListSets.")
     private String identifier;
 
     @UriParam(label = "producer",
               description = "Whether to make only one request and return its response, with the resumption token for"
-                            + " the next page in the CamelOaimphResumptionToken header when more data is available."
+                            + " the next page in the CamelOaiPmhResumptionToken header when more data is available."
                             + " Otherwise the producer follows the resumption tokens and returns the responses of all"
                             + " the pages.")
     private boolean onlyFirst;
@@ -122,7 +140,7 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
 
     @Override
     public String getServiceProtocol() {
-        return "oai-phm";
+        return "oai-pmh";
     }
 
     @Override
@@ -184,12 +202,51 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
     }
 
     private void validateParameters() {
-        // From parameter in ISO 8601 format
-        if (from != null) {
-            ISODateTimeFormat.dateTimeNoMillis().parseDateTime(from);
+        // From and until parameters in OAI-PMH format: YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ
+        if (!isValidOaiPmhDate(from)) {
+            throw new IllegalArgumentException(
+                    "Invalid 'from' date format: " + from
+                                               + ". Must be YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ");
         }
-        if (until != null) {
-            ISODateTimeFormat.dateTimeNoMillis().parseDateTime(until);
+        if (!isValidOaiPmhDate(until)) {
+            throw new IllegalArgumentException(
+                    "Invalid 'until' date format: " + until
+                                               + ". Must be YYYY-MM-DD or YYYY-MM-DDThh:mm:ssZ");
+        }
+        // Validate verb against the OAIPMHVerb enum
+        try {
+            OAIPMHVerb.valueOf(verb);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Invalid 'verb' option: " + verb
+                                               + ". Must be one of: "
+                                               + Arrays.stream(OAIPMHVerb.values()).map(Enum::name)
+                                                       .collect(Collectors.joining(", ")));
+        }
+    }
+
+    /**
+     * Validates a date string for OAI-PMH compliance.
+     *
+     * @param  date the date string to validate
+     * @return      true if the date is valid, false otherwise
+     */
+    public static boolean isValidOaiPmhDate(String date) {
+        if (date == null) {
+            return true;
+        }
+        if (!OAI_PMH_DATE_PATTERN.matcher(date).matches()) {
+            return false;
+        }
+        try {
+            if (date.length() == 10) {
+                LocalDate.parse(date);
+            } else {
+                LocalDateTime.parse(date, OAI_PMH_DATETIME_FORMATTER);
+            }
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
         }
     }
 

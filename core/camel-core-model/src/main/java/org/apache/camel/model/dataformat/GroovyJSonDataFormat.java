@@ -87,9 +87,7 @@ public class GroovyJSonDataFormat extends DataFormatDefinition {
         private String prettyPrint;
 
         /**
-         * To pretty printing output nicely formatted.
-         * <p>
-         * Is by default true.
+         * Whether to pretty print output nicely formatted.
          */
         public Builder prettyPrint(String prettyPrint) {
             this.prettyPrint = prettyPrint;
@@ -97,9 +95,7 @@ public class GroovyJSonDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To pretty printing output nicely formatted.
-         * <p>
-         * Is by default true.
+         * Whether to pretty print output nicely formatted.
          */
         public Builder prettyPrint(boolean prettyPrint) {
             this.prettyPrint = Boolean.toString(prettyPrint);

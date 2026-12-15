@@ -16,10 +16,14 @@
  */
 package org.apache.camel.dsl.jbang.verify;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import org.apache.camel.util.TimeUtils;
 
 /**
  * The options of an endpoint or EIP as the route gives them: by name, as text, in the order they were given. An option
@@ -43,6 +47,13 @@ record Options(Map<String, String> values) {
         return values.containsKey(name);
     }
 
+    /**
+     * Whether the option is given with a value other than false, as for an option that turns a mode on.
+     */
+    boolean on(String name) {
+        return isSet(name) && !"false".equalsIgnoreCase(values.get(name));
+    }
+
     String get(String name, String defaultValue) {
         return values.getOrDefault(name, defaultValue);
     }
@@ -50,6 +61,73 @@ record Options(Map<String, String> values) {
     boolean bool(String name, boolean defaultValue) {
         String value = values.get(name);
         return value == null ? defaultValue : Boolean.parseBoolean(value);
+    }
+
+    /**
+     * The rules for the options among {@code flags} whose value is not true or false, such as a property placeholder,
+     * which {@link #bool} would read as false.
+     */
+    List<String> unreadFlags(List<String> flags) {
+        List<String> rules = new ArrayList<>();
+        for (String name : flags) {
+            String value = values.get(name);
+            if (value != null && !"true".equalsIgnoreCase(value.trim()) && !"false".equalsIgnoreCase(value.trim())) {
+                rules.add(name + "=" + value + ": not true or false, such as a property placeholder the model does not"
+                          + " resolve");
+            }
+        }
+        return rules;
+    }
+
+    /**
+     * The option as a number, or null when its value is not one, such as a property placeholder.
+     */
+    Integer number(String name, int defaultValue) {
+        String value = values.get(name);
+        if (value == null) {
+            return defaultValue;
+        }
+        try {
+            return Integer.valueOf(value.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
+     * The option as a duration in milliseconds, read as Camel reads it ({@code 5000}, {@code 5s}, {@code 1m30s}), or
+     * null when its value is not one, such as a property placeholder.
+     */
+    Long duration(String name, long defaultValue) {
+        String value = values.get(name);
+        if (value == null) {
+            return defaultValue;
+        }
+        try {
+            return TimeUtils.toMilliSeconds(value.trim());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /**
+     * A limitation rule for each of the options, numbers or durations, whose value the model cannot read.
+     */
+    List<String> unread(List<String> numbers, List<String> durations) {
+        List<String> rules = new ArrayList<>();
+        for (String name : numbers) {
+            if (number(name, 0) == null) {
+                rules.add(name + "=" + values.get(name) + ": not a number the model can read, such as a property"
+                          + " placeholder it does not resolve");
+            }
+        }
+        for (String name : durations) {
+            if (duration(name, 0) == null) {
+                rules.add(name + "=" + values.get(name) + ": not a duration the model can read, such as a property"
+                          + " placeholder it does not resolve");
+            }
+        }
+        return rules;
     }
 
     /**
