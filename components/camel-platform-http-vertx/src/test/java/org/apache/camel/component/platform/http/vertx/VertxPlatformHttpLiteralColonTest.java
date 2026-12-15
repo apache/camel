@@ -63,6 +63,7 @@ public class VertxPlatformHttpLiteralColonTest {
                 from("platform-http:/vx/:bar").setBody(simple("vx ${header.bar}"));
                 from("platform-http:/mixed/:id:archive").setBody(simple("archive ${header.id}"));
                 from("platform-http:/typed/:n::integer").setBody(simple("typed ${header.n}"));
+                from("platform-http:/camel-typed/{n}::integer").setBody(simple("camel-typed ${header.n}"));
             }
         });
         context.start();
@@ -118,22 +119,34 @@ public class VertxPlatformHttpLiteralColonTest {
         assertResponse("GET", "/mixed/a1archive", 404, null);
         assertResponse("GET", "/typed/4", 200, "typed 4");
         assertResponse("GET", "/typed/x", 404, null);
+        assertResponse("GET", "/camel-typed/4", 200, "camel-typed 4");
+        assertResponse("GET", "/camel-typed/x", 404, null);
     }
 
     @Test
     void typedParameterWithLiteralColonFails() {
+        assertStartFails("/typed/:n::integer:double", ":n::integer");
+        assertStartFails("/typed/{n}::integer:double", "{n}::integer");
+    }
+
+    @Test
+    void parameterNameUsedTwiceWithLiteralColonFails() {
+        assertStartFails("/twice/{id}/{id}:cancel", "id cannot be used more than once");
+    }
+
+    private void assertStartFails(String path, String messagePart) {
         Exception e = assertThrows(Exception.class, () -> context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("platform-http:/typed/:n::integer:double").setBody(constant("double"));
+                from("platform-http:" + path).setBody(constant("failed"));
             }
-        }));
+        }), path);
         Throwable cause = e;
         while (cause.getCause() != null) {
             cause = cause.getCause();
         }
-        assertInstanceOf(IllegalArgumentException.class, cause);
-        assertTrue(cause.getMessage().contains(":n::integer"), cause.getMessage());
+        assertInstanceOf(IllegalArgumentException.class, cause, path);
+        assertTrue(cause.getMessage().contains(messagePart), cause.getMessage());
     }
 
     @Test

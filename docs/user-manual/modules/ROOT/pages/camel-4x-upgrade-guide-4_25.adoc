@@ -2779,8 +2779,9 @@ literal character, as in the custom methods of Google style APIs (`/message:send
 Vert.x read it as the start of another path parameter: `/foo:bar` also matched `/fooXYZ` and set a `bar` header,
 and of `/message:send` and `/message:stream` the first route took the requests of both. Now such a path only matches
 the colon itself, and its text after the colon no longer becomes a header. A percent-encoded colon (`%3A`) in the
-request is not a literal colon, so `/message%3Asend` no longer matches `/message:send`. This also applies to the
-paths of a contract-first Rest DSL. A colon that starts a segment, such as `/foo/:bar`, is a path parameter as before.
+request is not a literal colon, so `/message%3Asend` no longer matches `/message:send`. A colon that starts a
+segment, such as `/foo/:bar`, is a path parameter as before.
+To keep a parameter inside a segment, use the Camel syntax: `/foo\{bar}` matches `/fooXYZ` and sets the `bar` header.
 A typed parameter of Vert.x, such as `/foo/:id::integer`, works as before, but cannot be used in a path that also has
 a literal colon: such a route fails to start.
 

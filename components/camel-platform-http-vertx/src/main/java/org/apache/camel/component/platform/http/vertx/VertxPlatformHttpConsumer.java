@@ -87,9 +87,9 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
 
     private static final Logger LOGGER = LoggerFactory.getLogger(VertxPlatformHttpConsumer.class);
     private static final Pattern PATH_PARAMETER_PATTERN = Pattern.compile("\\{([^/}]+)\\}");
-    // a Camel {name}, or a Vert.x :name (with an optional ::type) at the start of a segment
+    // a Camel {name}, or a Vert.x :name at the start of a segment, either with an optional Vert.x ::type
     private static final Pattern ROUTE_PARAMETER_PATTERN
-            = Pattern.compile("\\{([^/}]+)\\}|(?<=/):([A-Za-z0-9_]+)(?:::([A-Za-z0-9_]+))?");
+            = Pattern.compile("(?:\\{([^/}]+)\\}|(?<=/):([A-Za-z0-9_]+))(?:::([A-Za-z0-9_]+))?");
     private static final String PRE_AUTHENTICATED_EXCHANGE = VertxPlatformHttpConsumer.class.getName()
                                                              + ".preAuthenticatedExchange";
     private static final String AUTHORIZATION = "Authorization";
@@ -360,14 +360,19 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
         Matcher m = ROUTE_PARAMETER_PATTERN.matcher(p);
         int last = 0;
         while (m.find()) {
+            String name = m.group(1) != null ? m.group(1) : m.group(2);
             if (m.group(3) != null) {
                 throw new IllegalArgumentException(
-                        "A typed path parameter (:" + m.group(2) + "::" + m.group(3)
-                                                   + ") cannot be used in a path with a literal colon: " + path);
+                        "A typed path parameter (" + m.group() + ") cannot be used in a path with a literal colon: "
+                                                   + path);
+            }
+            if (names.contains(name)) {
+                throw new IllegalArgumentException(
+                        "The path parameter " + name + " cannot be used more than once in the path: " + path);
             }
             appendQuoted(sb, p.substring(last, m.start()));
             sb.append("(?<p").append(names.size()).append(">[^/]+)");
-            names.add(m.group(1) != null ? m.group(1) : m.group(2));
+            names.add(name);
             last = m.end();
         }
         appendQuoted(sb, p.substring(last));
