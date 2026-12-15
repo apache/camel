@@ -111,8 +111,6 @@ public class DelayDefinition extends ExpressionNode implements ExecutorServiceAw
 
     /**
      * Whether or not the caller should run the task when it was rejected by the thread pool.
-     * <p>
-     * Is by default <code>true</code>
      *
      * @param  callerRunsWhenRejected whether or not the caller should run
      * @return                        the builder
@@ -124,8 +122,6 @@ public class DelayDefinition extends ExpressionNode implements ExecutorServiceAw
 
     /**
      * Whether or not the caller should run the task when it was rejected by the thread pool.
-     * <p>
-     * Is by default <code>true</code>
      *
      * @param  callerRunsWhenRejected whether or not the caller should run
      * @return                        the builder
@@ -136,7 +132,7 @@ public class DelayDefinition extends ExpressionNode implements ExecutorServiceAw
     }
 
     /**
-     * Enables asynchronous delay which means the thread will <b>not</b> block while delaying.
+     * Enables asynchronous delay which means the thread will not block while delaying.
      */
     public DelayDefinition asyncDelayed() {
         setAsyncDelayed(Boolean.toString(true));
@@ -144,7 +140,7 @@ public class DelayDefinition extends ExpressionNode implements ExecutorServiceAw
     }
 
     /**
-     * Enables asynchronous delay which means the thread will <b>not</b> block while delaying.
+     * Enables asynchronous delay which means the thread will not block while delaying.
      */
     public DelayDefinition asyncDelayed(String asyncDelayed) {
         setAsyncDelayed(asyncDelayed);
@@ -169,7 +165,7 @@ public class DelayDefinition extends ExpressionNode implements ExecutorServiceAw
     }
 
     /**
-     * Refers to a custom Thread Pool if asyncDelay has been enabled.
+     * To use a custom thread pool if asyncDelay has been enabled.
      */
     @Override
     public DelayDefinition executorService(String executorService) {

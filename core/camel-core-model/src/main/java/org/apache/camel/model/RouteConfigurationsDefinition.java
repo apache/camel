@@ -75,10 +75,12 @@ public class RouteConfigurationsDefinition extends OptionalIdentifiedDefinition<
         this.routeConfigurations = routeConfigurations;
     }
 
+    @Override
     public CamelContext getCamelContext() {
         return camelContext;
     }
 
+    @Override
     public void setCamelContext(CamelContext camelContext) {
         this.camelContext = camelContext;
     }

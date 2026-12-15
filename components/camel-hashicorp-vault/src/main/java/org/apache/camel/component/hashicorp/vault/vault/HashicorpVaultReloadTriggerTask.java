@@ -182,7 +182,11 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
             // Get set of secrets to check
             Set<String> secretsToCheck = new HashSet<>();
             if (secrets != null) {
-                Collections.addAll(secretsToCheck, secrets.split(","));
+                for (String entry : secrets.split(",")) {
+                    if (!entry.isBlank()) {
+                        secretsToCheck.add(entry.trim());
+                    }
+                }
             }
             if (propertiesFunction != null) {
                 secretsToCheck.addAll(propertiesFunction.getSecrets());
@@ -281,7 +285,11 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
     protected boolean matchSecret(String name) {
         Set<String> set = new HashSet<>();
         if (secrets != null) {
-            Collections.addAll(set, secrets.split(","));
+            for (String entry : secrets.split(",")) {
+                if (!entry.isBlank()) {
+                    set.add(entry.trim());
+                }
+            }
         }
         if (propertiesFunction != null) {
             set.addAll(propertiesFunction.getSecrets());

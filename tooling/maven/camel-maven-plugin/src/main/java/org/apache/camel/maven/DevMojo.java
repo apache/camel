@@ -17,22 +17,14 @@
 package org.apache.camel.maven;
 
 import java.io.File;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 import javax.inject.Inject;
 
-import org.apache.camel.util.CastUtils;
 import org.apache.maven.artifact.Artifact;
-import org.apache.maven.artifact.DefaultArtifact;
-import org.apache.maven.artifact.handler.DefaultArtifactHandler;
-import org.apache.maven.artifact.resolver.ArtifactResolutionRequest;
-import org.apache.maven.artifact.resolver.ArtifactResolutionResult;
-import org.apache.maven.artifact.resolver.filter.ScopeArtifactFilter;
-import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.MojoExecution;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -41,6 +33,8 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.eclipse.aether.RepositorySystem;
+import org.eclipse.aether.artifact.DefaultArtifact;
+import org.eclipse.aether.resolution.DependencyResolutionException;
 
 @Mojo(name = "dev", defaultPhase = LifecyclePhase.PREPARE_PACKAGE,
       requiresDependencyResolution = ResolutionScope.COMPILE_PLUS_RUNTIME)
@@ -48,9 +42,6 @@ public class DevMojo extends RunMojo {
 
     @Parameter(defaultValue = "${mojoExecution}", readonly = true)
     private MojoExecution mojo;
-
-    @Parameter(defaultValue = "${session}", readonly = true)
-    private MavenSession session;
 
     /**
      * To watch the directory for file changes which triggers a live reload of the Camel routes on-the-fly.
@@ -94,74 +85,48 @@ public class DevMojo extends RunMojo {
     @Override
     protected List<Artifact> getClasspath() throws MojoExecutionException, MojoFailureException {
         List<Artifact> classpath = super.getClasspath();
-        if (classpath.stream().anyMatch(artifact -> "org.apache.camel".equals(artifact.getGroupId())
-                && "camel-debug".equals(artifact.getArtifactId()))) {
-            getLog().debug("The component camel-debug has been detected in the classpath so no need to add it");
-            return classpath;
-        }
-        getLog().info("The component camel-debug is not available in the classpath, it will be added automatically");
         Optional<String> camelCoreVersion = classpath.stream()
                 .filter(artifact -> "org.apache.camel".equals(artifact.getGroupId())
                         && Objects.nonNull(artifact.getArtifactId()) && artifact.getArtifactId().startsWith("camel-core"))
                 .map(Artifact::getBaseVersion)
                 .filter(Objects::nonNull)
                 .findAny();
-        if (camelCoreVersion.isEmpty()) {
+        String version = camelCoreVersion.orElseGet(() -> {
             getLog().info("The version of Camel could not be detected, the version of the plugin will be used instead");
-            if ("camel:debug".equals(goal())) {
-                addCamelDependency(classpath, "camel-debug", mojo.getVersion());
-            }
-            addCamelDependency(classpath, "camel-dsl-modeline", mojo.getVersion());
-            return classpath;
-        }
+            return mojo.getVersion();
+        });
         if ("camel:debug".equals(goal())) {
-            addCamelDependency(classpath, "camel-debug", mojo.getVersion());
+            if (classpath.stream().anyMatch(artifact -> "org.apache.camel".equals(artifact.getGroupId())
+                    && "camel-debug".equals(artifact.getArtifactId()))) {
+                getLog().debug("The component camel-debug has been detected in the classpath so no need to add it");
+            } else {
+                getLog().info(
+                        "The component camel-debug is not available in the classpath, it will be added automatically");
+                addCamelDependency(classpath, "camel-debug", version);
+            }
         }
-        addCamelDependency(classpath, "camel-dsl-modeline", mojo.getVersion());
+        addCamelDependency(classpath, "camel-dsl-modeline", version);
         return classpath;
     }
 
     /**
-     * Automatically retrieve the given version of camel-debug and add it to the classpath if it can be found.
+     * Resolves the given version of an org.apache.camel artifact with its runtime dependencies and adds them to the
+     * classpath. Logs a warning and adds nothing if it cannot be resolved.
      *
-     * @param classpath the classpath to which camel-debug and its dependencies are added.
-     * @param version   the version of camel-debug to retrieve.
+     * @param classpath  the classpath to which the artifact and its dependencies are added
+     * @param artifactId the artifactId of the Camel artifact, such as camel-debug or camel-dsl-modeline
+     * @param version    the version to retrieve
      */
     private void addCamelDependency(List<Artifact> classpath, String artifactId, String version) {
-        getLog().debug(String.format("Trying to retrieve the version %s of %s", artifactId, version));
-        ArtifactResolutionRequest request = new ArtifactResolutionRequest();
-        request.setResolveRoot(true);
-        request.setResolveTransitively(true);
-        request.setLocalRepository(session.getLocalRepository());
-        request.setRemoteRepositories(session.getCurrentProject().getRemoteArtifactRepositories());
-        request.setOffline(session.isOffline());
-        request.setForceUpdate(session.getRequest().isUpdateSnapshots());
-        request.setServers(session.getRequest().getServers());
-        request.setMirrors(session.getRequest().getMirrors());
-        request.setProxies(session.getRequest().getProxies());
-        request.setManagedVersionMap(Collections.emptyMap());
-        request.setArtifact(
-                new DefaultArtifact(
-                        "org.apache.camel", artifactId, version, Artifact.SCOPE_RUNTIME, "jar", null,
-                        new DefaultArtifactHandler("jar")));
-        request.setResolutionFilter(new ScopeArtifactFilter(Artifact.SCOPE_RUNTIME));
-        ArtifactResolutionResult result = artifactResolver.resolve(request);
-        if (result.isSuccess()) {
+        getLog().debug(String.format("Trying to retrieve the version %s of %s", version, artifactId));
+        try {
+            Set<Artifact> artifacts = resolveRuntimeDependencies(
+                    collectRequestFor(new DefaultArtifact("org.apache.camel", artifactId, "jar", version)));
             getLog().info(String.format("Adding the version %s of %s", version, artifactId));
-            classpath.addAll(CastUtils.cast(result.getArtifacts()));
-            return;
-        }
-
-        if (result.hasMissingArtifacts()) {
-            getLog().warn(
-                    String.format(
-                            "Could not find the artifacts: %s",
-                            result.getMissingArtifacts().stream().map(Objects::toString).collect(Collectors.joining(", "))));
-        }
-        if (result.hasExceptions()) {
-            result.getExceptions().forEach(
-                    ex -> getLog()
-                            .warn(String.format("An error occurred while retrieving %s:%s", artifactId, ex.getMessage())));
+            classpath.addAll(artifacts);
+        } catch (DependencyResolutionException ex) {
+            getLog().warn(String.format("Could not retrieve the version %s of %s, continuing without it", version,
+                    artifactId), ex);
         }
     }
 

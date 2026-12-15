@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.file.remote;
 
+import java.net.UnknownHostException;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
@@ -53,7 +54,7 @@ import org.slf4j.LoggerFactory;
 @UriEndpoint(firstVersion = "1.1.0", scheme = "ftp", extendsScheme = "file", title = "FTP",
              syntax = "ftp:host:port/directoryName", alternativeSyntax = "ftp:username:password@host:port/directoryName",
              category = { Category.FILE }, headersClass = FtpConstants.class)
-@Metadata(excludeProperties = "appendChars,readLockIdempotentReleaseAsync,readLockIdempotentReleaseAsyncPoolSize,"
+@Metadata(excludeProperties = "appendChars,readLockMarkerFile,readLockIdempotentReleaseAsync,readLockIdempotentReleaseAsyncPoolSize,"
                               + "readLockIdempotentReleaseDelay,readLockIdempotentReleaseExecutorService,"
                               + "readLockDeleteOrphanLockFiles,readLockRemoveOnCommit,readLockRemoveOnRollback,"
                               + "directoryMustExist,extendedAttributes,probeContentType,startingDirectoryMustExist,"
@@ -80,6 +81,11 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
 
     protected int soTimeout;
     protected int dataTimeout;
+    // the active mode settings, which FtpOperations applies after each connect
+    private int activeMinPort;
+    private int activeMaxPort;
+    private String activeExternalIPAddress;
+    private String reportActiveExternalIPAddress;
 
     @UriParam
     protected FtpConfiguration configuration;
@@ -91,7 +97,8 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
     @UriParam(label = "advanced", prefix = "ftpClientConfig.", multiValue = true,
               description = "Properties to set on the FTPClientConfig, by the names of its setters, such as"
                             + " ftpClientConfig.serverLanguageCode=fr or ftpClientConfig.serverTimeZoneId=Europe/Paris."
-                            + " Without ftpClientConfig, Camel creates an FTPClientConfig for the UNIX system type.")
+                            + " When no ftpClientConfig bean is set, Camel creates an FTPClientConfig with an empty system"
+                            + " type, so the client still detects the system type of the server with the SYST command.")
     protected Map<String, Object> ftpClientConfigParameters;
     @UriParam(label = "advanced", prefix = "ftpClient.", multiValue = true,
               description = "Properties to set on the FTPClient, by the names of its setters, such as"
@@ -101,7 +108,11 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
     protected Map<String, Object> ftpClientParameters;
     @UriParam(label = "advanced",
               description = "A custom FTPClient (Apache Commons Net) to use instead of the client that Camel creates; for"
-                            + " ftps an FTPSClient. Every consumer and producer of the endpoint uses this same instance.")
+                            + " ftps an FTPSClient. Every consumer and producer of the endpoint uses this same instance."
+                            + " Connecting resets the active mode settings of the client (its active port range and external"
+                            + " addresses), so set them with the option activePortRange and the parameters"
+                            + " ftpClient.activeExternalIPAddress and ftpClient.reportActiveExternalIPAddress, not on the"
+                            + " client.")
     protected FTPClient ftpClient;
     @UriParam(label = "common", defaultValue = "DEBUG",
               description = "The logging level for the progress of uploads and downloads: their start and end, and"
@@ -208,17 +219,7 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         }
         dataTimeout = getConfiguration().getTimeout();
 
-        if (getConfiguration().getActivePortRange() != null) {
-            // parse it as min-max
-            String[] parts = getConfiguration().getActivePortRange().split("-");
-            if (parts.length != 2) {
-                throw new IllegalArgumentException("The option activePortRange should have syntax: min-max");
-            }
-            int min = getCamelContext().getTypeConverter().mandatoryConvertTo(int.class, parts[0]);
-            int max = getCamelContext().getTypeConverter().mandatoryConvertTo(int.class, parts[1]);
-            LOG.debug("Using active port range: {}-{}", min, max);
-            client.setActivePortRange(min, max);
-        }
+        initActiveModeSettings();
 
         // then lookup ftp client parameters and set those
         if (ftpClientParameters != null) {
@@ -241,7 +242,8 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
             // client config is optional, so create a new one if we have
             // parameter for it
             if (ftpClientConfig == null) {
-                ftpClientConfig = new FTPClientConfig();
+                // an empty system type, so the client still detects it with the SYST command
+                ftpClientConfig = new FTPClientConfig("");
             }
             Map<String, Object> localConfigParameters = new HashMap<>(ftpClientConfigParameters);
             setProperties(ftpClientConfig, localConfigParameters);
@@ -261,6 +263,58 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         FtpOperations operations = new FtpOperations(client, getFtpClientConfig());
         operations.setEndpoint(this);
         return operations;
+    }
+
+    /**
+     * Reads the active mode settings that FtpOperations applies after each connect: connecting resets them in the
+     * FTPClient (Apache Commons Net), so setting them on the client before connecting has no effect.
+     */
+    protected void initActiveModeSettings() throws Exception {
+        String range = getConfiguration().getActivePortRange();
+        if (range != null) {
+            // parse it as min-max
+            String[] parts = range.split("-");
+            if (parts.length != 2) {
+                throw new IllegalArgumentException("The option activePortRange should have syntax: min-max");
+            }
+            activeMinPort = getCamelContext().getTypeConverter().mandatoryConvertTo(int.class, parts[0].trim());
+            activeMaxPort = getCamelContext().getTypeConverter().mandatoryConvertTo(int.class, parts[1].trim());
+            // the FTP client silently ignores a range that is not valid, and uses any port
+            if (activeMinPort < 1 || activeMinPort > activeMaxPort || activeMaxPort > 65535) {
+                throw new IllegalArgumentException(
+                        "The option activePortRange must be min-max with 1 <= min <= max <= 65535, was: " + range);
+            }
+            LOG.debug("Using active port range: {}-{}", activeMinPort, activeMaxPort);
+        }
+        if (ftpClientParameters != null) {
+            // the parameters are bound ignoring case, so look them up the same way
+            activeExternalIPAddress = clientParameter("activeExternalIPAddress");
+            reportActiveExternalIPAddress = clientParameter("reportActiveExternalIPAddress");
+        }
+    }
+
+    private String clientParameter(String name) {
+        for (Map.Entry<String, Object> entry : ftpClientParameters.entrySet()) {
+            if (name.equalsIgnoreCase(entry.getKey())) {
+                return getCamelContext().getTypeConverter().convertTo(String.class, entry.getValue());
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Applies the active mode settings to the client, after it connected.
+     */
+    void applyActiveModeSettings(FTPClient client) throws UnknownHostException {
+        if (activeMaxPort > 0) {
+            client.setActivePortRange(activeMinPort, activeMaxPort);
+        }
+        if (activeExternalIPAddress != null) {
+            client.setActiveExternalIPAddress(activeExternalIPAddress);
+        }
+        if (reportActiveExternalIPAddress != null) {
+            client.setReportActiveExternalIPAddress(reportActiveExternalIPAddress);
+        }
     }
 
     /**

@@ -23,6 +23,8 @@ import java.util.List;
 import dev.tamboui.buffer.Buffer;
 import dev.tamboui.layout.Rect;
 import dev.tamboui.terminal.Frame;
+import org.apache.camel.dsl.jbang.assist.RouteOutline;
+import org.apache.camel.dsl.jbang.assist.YamlRouteNodeScanner;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -58,12 +60,12 @@ class RouteTreePanelTest {
 
     @Test
     void theRouteOfTheCursorWithTheStepUnderIt() {
-        List<YamlRouteNodeScanner.NodeEntry> entries = YamlRouteNodeScanner.scanLines(SOURCE, "orders.camel.yaml");
+        List<RouteOutline.NodeEntry> entries = YamlRouteNodeScanner.scanLines(SOURCE, "orders.camel.yaml");
 
         RouteTreePanel.RouteTree tree = RouteTreePanel.treeAt(entries, 11);
 
         assertThat(tree.routeId()).isEqualTo("checkout");
-        assertThat(tree.nodes()).extracting(YamlRouteNodeScanner.NodeEntry::type).contains("unmarshal", "choice", "log");
+        assertThat(tree.nodes()).extracting(RouteOutline.NodeEntry::type).contains("unmarshal", "choice", "log");
         assertThat(tree.nodes().get(tree.current()).type()).isEqualTo("log");
 
         assertThat(RouteTreePanel.treeAt(entries, 20).routeId()).isEqualTo("other");

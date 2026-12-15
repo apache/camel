@@ -69,8 +69,8 @@ public abstract class AvroConsumerTestSupport extends AvroTestSupport {
     TestNameExtension testNameExtension = new TestNameExtension();
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         avroPortMessageInRoute = avroPortMessageInRouteHolder.getPort();
         avroPortForWrongMessages = avroPortForWrongMessagesHolder.getPort();
         System.setProperty("avroPortMessageInRoute", String.valueOf(avroPortMessageInRoute));
@@ -80,7 +80,7 @@ public abstract class AvroConsumerTestSupport extends AvroTestSupport {
     protected abstract void initializeTranceiver() throws IOException;
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (transceiver != null) {
             transceiver.close();
         }

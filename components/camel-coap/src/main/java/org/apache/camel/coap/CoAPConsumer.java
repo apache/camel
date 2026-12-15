@@ -16,7 +16,9 @@
  */
 package org.apache.camel.coap;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 import org.apache.camel.Processor;
 import org.apache.camel.support.DefaultConsumer;
@@ -27,6 +29,9 @@ import org.eclipse.californium.core.server.resources.Resource;
  */
 public class CoAPConsumer extends DefaultConsumer {
     private final CoAPEndpoint endpoint;
+    // the resources that route the requests to this consumer, and the root of the server they belong to
+    private final List<CamelCoapResource> resources = new ArrayList<>();
+    private Resource root;
 
     public CoAPConsumer(final CoAPEndpoint endpoint, final Processor processor) {
         super(endpoint, processor);
@@ -40,22 +45,42 @@ public class CoAPConsumer extends DefaultConsumer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-
-        Iterator<String> pathSegmentIterator = endpoint.getPathSegmentsFromURI().iterator();
         Resource cr = endpoint.getCoapServer().getRoot();
+        if (cr == root && !resources.isEmpty()) {
+            // started again after a stop (by a route policy or JMX): route the requests to this consumer again
+            for (CamelCoapResource resource : resources) {
+                resource.addConsumer(this);
+            }
+            return;
+        }
+        resources.clear();
+        root = cr;
+        Iterator<String> pathSegmentIterator = endpoint.getPathSegmentsFromURI().iterator();
         while (pathSegmentIterator.hasNext()) {
             String pathSegment = pathSegmentIterator.next();
             Resource child = cr.getChild(pathSegment);
             if (child == null) {
                 child = new CamelCoapResource(pathSegment, this);
                 ((CamelCoapResource) child).setObservable(endpoint.isObservable());
+                resources.add((CamelCoapResource) child);
                 cr.add(child);
                 cr = child;
             } else if (!pathSegmentIterator.hasNext()) {
                 ((CamelCoapResource) child).addConsumer(this);
+                resources.add((CamelCoapResource) child);
             } else {
                 cr = child;
             }
         }
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        // a stopped consumer no longer gets the requests: the server answers 4.04 (Not Found) for its path, unless
+        // another consumer took it
+        for (CamelCoapResource resource : resources) {
+            resource.removeConsumer(this);
+        }
+        super.doStop();
     }
 }

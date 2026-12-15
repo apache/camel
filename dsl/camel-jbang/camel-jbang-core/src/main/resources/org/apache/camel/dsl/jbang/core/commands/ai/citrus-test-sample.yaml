@@ -1,0 +1,61 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# yaml-language-server: $schema=https://citrusframework.org/schema/json/testcase/citrus-testcase.json
+name: greetings-test
+description: Starts the integration, calls its HTTP API, and checks the answer and the log
+variables:
+  - name: user
+    value: Ada
+actions:
+  # start the integration from the project directory: the paths are relative to this file in test/
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "greetings"
+            file: "../greetings.camel.yaml"
+            systemProperties:
+              file: "../application.properties"
+  - camel:
+      cli:
+        verify:
+          integration: "greetings"
+          logMessage: "(greetings) started"
+  - http:
+      client: "http://localhost:8080"
+      sendRequest:
+        POST:
+          path: "/greetings"
+          contentType: "application/json"
+          body:
+            data: '{"name": "${user}"}'
+  - http:
+      client: "http://localhost:8080"
+      receiveResponse:
+        response:
+          status: "200"
+        validate:
+          - jsonPath:
+              - expression: "$.greeting"
+                value: "Hello ${user}"
+  # a request body from a file: body: {resource: {file: "../order.json"}}
+  - camel:
+      cli:
+        verify:
+          integration: "greetings"
+          logMessage: "Greeted ${user}"

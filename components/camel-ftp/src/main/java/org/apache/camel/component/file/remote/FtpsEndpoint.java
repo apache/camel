@@ -51,7 +51,7 @@ import org.slf4j.LoggerFactory;
 @UriEndpoint(firstVersion = "2.2.0", scheme = "ftps", extendsScheme = "file", title = "FTPS",
              syntax = "ftps:host:port/directoryName", alternativeSyntax = "ftps:username:password@host:port/directoryName",
              category = { Category.FILE }, headersClass = FtpConstants.class)
-@Metadata(excludeProperties = "appendChars,readLockIdempotentReleaseAsync,readLockIdempotentReleaseAsyncPoolSize,"
+@Metadata(excludeProperties = "appendChars,readLockMarkerFile,readLockIdempotentReleaseAsync,readLockIdempotentReleaseAsyncPoolSize,"
                               + "readLockIdempotentReleaseDelay,readLockIdempotentReleaseExecutorService,"
                               + "readLockDeleteOrphanLockFiles,readLockRemoveOnCommit,readLockRemoveOnRollback,"
                               + "directoryMustExist,extendedAttributes,probeContentType,startingDirectoryMustExist,"
@@ -162,7 +162,6 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
 
                 KeyManagerFactory keyMgrFactory = KeyManagerFactory.getInstance(algorithm);
                 keyMgrFactory.init(keyStore, toChars(keyPassword));
-                client.setNeedClientAuth(true);
                 client.setKeyManager(keyMgrFactory.getKeyManagers()[0]);
             }
 
@@ -254,6 +253,8 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
         }
         dataTimeout = getConfiguration().getTimeout();
 
+        initActiveModeSettings();
+
         if (ftpClientParameters != null) {
             Map<String, Object> localParameters = new HashMap<>(ftpClientParameters);
             // setting soTimeout has to be done later on FTPClient (after it has
@@ -274,7 +275,8 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
             // client config is optional so create a new one if we have
             // parameter for it
             if (ftpClientConfig == null) {
-                ftpClientConfig = new FTPClientConfig();
+                // an empty system type, so the client still detects it with the SYST command
+                ftpClientConfig = new FTPClientConfig("");
             }
             Map<String, Object> localConfigParameters = new HashMap<>(ftpClientConfigParameters);
             setProperties(ftpClientConfig, localConfigParameters);

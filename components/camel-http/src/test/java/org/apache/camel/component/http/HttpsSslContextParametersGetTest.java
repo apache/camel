@@ -17,33 +17,9 @@
 package org.apache.camel.component.http;
 
 import org.apache.camel.Exchange;
-import org.apache.camel.component.http.handler.BasicValidationHandler;
-import org.apache.hc.core5.http.impl.bootstrap.HttpServer;
-import org.apache.hc.core5.http.impl.bootstrap.ServerBootstrap;
 import org.junit.jupiter.api.Test;
 
-import static org.apache.camel.component.http.HttpMethods.GET;
-
 public class HttpsSslContextParametersGetTest extends HttpsGetTest {
-
-    private HttpServer localServer;
-
-    @Override
-    public final void doPreSetup() throws Exception {
-        localServer = ServerBootstrap.bootstrap()
-                .setCanonicalHostName("localhost").setHttpProcessor(getBasicHttpProcessor())
-                .setConnectionReuseStrategy(getConnectionReuseStrategy()).setResponseFactory(getHttpResponseFactory())
-                .setSslContext(getSSLContext())
-                .register("/mail/", new BasicValidationHandler(GET.name(), null, null, getExpectedContent())).create();
-        localServer.start();
-    }
-
-    @Override
-    public void cleanupResources() {
-        if (localServer != null) {
-            localServer.stop();
-        }
-    }
 
     @Override
     @Test

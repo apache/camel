@@ -50,11 +50,13 @@ public class ToDefinition extends SendDefinition<ToDefinition> {
 
     @XmlAttribute
     @Metadata(description = "To use a variable as the source for the message body to send."
-                            + " This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.")
+                            + " This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+                            + " The headers of the current message are still used.")
     private String variableSend;
     @XmlAttribute
     @Metadata(description = "To use a variable to store the received message body (only body, not headers)."
-                            + " This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.")
+                            + " This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+                            + " The received body is stored only in this variable, and not on the current message.")
     private String variableReceive;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "org.apache.camel.ExchangePattern", enums = "InOnly,InOut",

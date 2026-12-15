@@ -83,7 +83,7 @@ public class CustomDataFormat extends DataFormatDefinition {
         private String ref;
 
         /**
-         * Reference to the custom {@link org.apache.camel.spi.DataFormat} to lookup from the Camel registry.
+         * Reference to the custom DataFormat to lookup from the Camel registry.
          */
         public Builder ref(String ref) {
             this.ref = ref;

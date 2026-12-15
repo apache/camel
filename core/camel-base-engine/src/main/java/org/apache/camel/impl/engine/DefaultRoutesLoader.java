@@ -39,6 +39,7 @@ import org.apache.camel.spi.ModelineFactory;
 import org.apache.camel.spi.Resource;
 import org.apache.camel.spi.RoutesBuilderLoader;
 import org.apache.camel.spi.RoutesLoader;
+import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.ResolverHelper;
 import org.apache.camel.support.service.ServiceHelper;
@@ -159,7 +160,8 @@ public class DefaultRoutesLoader extends ServiceSupport implements RoutesLoader,
                     extLoader.preParseRoutes(files);
                 } catch (Exception e) {
                     if (isIgnoreLoadingError()) {
-                        LOG.warn("Loading resources error: {} due to: {}. This exception is ignored.", files, e.getMessage());
+                        // loading the same resources reports the error again, so it is logged once (as a WARN) there
+                        LOG.debug("Pre-parsing resources error: {}. This exception is ignored.", files, e);
                     } else {
                         throw e;
                     }
@@ -170,8 +172,8 @@ public class DefaultRoutesLoader extends ServiceSupport implements RoutesLoader,
                         loader.preParseRoute(resource);
                     } catch (Exception e) {
                         if (isIgnoreLoadingError()) {
-                            LOG.warn("Loading resources error: {} due to: {}. This exception is ignored.", resource,
-                                    e.getMessage());
+                            // loading the same resource reports the error again, so it is logged once (as a WARN) there
+                            LOG.debug("Pre-parsing resource error: {}. This exception is ignored.", resource, e);
                         } else {
                             throw e;
                         }
@@ -193,7 +195,8 @@ public class DefaultRoutesLoader extends ServiceSupport implements RoutesLoader,
                     }
                 } catch (Exception e) {
                     if (isIgnoreLoadingError()) {
-                        LOG.warn("Loading resources error: {} due to: {}. This exception is ignored.", files, e.getMessage());
+                        LOG.warn("Loading resources error: {} due to: {}. This exception is ignored.", files,
+                                ExceptionHelper.messageWithRootCause(e));
                     } else {
                         throw e;
                     }
@@ -208,7 +211,7 @@ public class DefaultRoutesLoader extends ServiceSupport implements RoutesLoader,
                     } catch (Exception e) {
                         if (isIgnoreLoadingError()) {
                             LOG.warn("Loading resources error: {} due to: {}. This exception is ignored.", resource,
-                                    e.getMessage());
+                                    ExceptionHelper.messageWithRootCause(e));
                         } else {
                             throw e;
                         }

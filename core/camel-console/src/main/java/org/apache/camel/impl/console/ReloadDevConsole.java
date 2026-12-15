@@ -89,8 +89,12 @@ public class ReloadDevConsole extends AbstractDevConsole {
                     try {
                         f.get(30, TimeUnit.SECONDS);
                         failed |= r.getFailedCounter() > before;
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        failed = true;
                     } catch (Exception e) {
-                        // ignore
+                        // the reload threw or did not complete in time, so it did not succeed
+                        failed = true;
                     }
                 }
             } else {
@@ -139,8 +143,12 @@ public class ReloadDevConsole extends AbstractDevConsole {
                     try {
                         f.get(30, TimeUnit.SECONDS);
                         failed |= r.getFailedCounter() > before;
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        failed = true;
                     } catch (Exception e) {
-                        // ignore
+                        // the reload threw or did not complete in time, so it did not succeed
+                        failed = true;
                     }
                 }
             } else {

@@ -31,6 +31,7 @@ import org.apache.camel.StartupListener;
 import org.apache.camel.Suspendable;
 import org.apache.camel.api.management.ManagedAttribute;
 import org.apache.camel.api.management.ManagedResource;
+import org.apache.camel.spi.CamelLogger;
 import org.apache.camel.support.DefaultConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -104,7 +105,13 @@ public class TimerConsumer extends DefaultConsumer implements StartupListener, S
 
     @ManagedAttribute(description = "The consumer logs a start/complete log line when it polls. This option allows you to configure the logging level for that.")
     public String getRunLoggingLevel() {
-        return getEndpoint().getRunLoggingLevel().name();
+        return runLoggingLevel().name();
+    }
+
+    // only Java code can set a null level, which keeps the TRACE default
+    private LoggingLevel runLoggingLevel() {
+        LoggingLevel level = getEndpoint().getRunLoggingLevel();
+        return level != null ? level : LoggingLevel.TRACE;
     }
 
     @Override
@@ -120,17 +127,9 @@ public class TimerConsumer extends DefaultConsumer implements StartupListener, S
                     }
 
                     // log starting
-                    LoggingLevel runLoggingLevel = getEndpoint().getRunLoggingLevel();
-                    if (LoggingLevel.ERROR == runLoggingLevel) {
-                        LOG.error("Timer task started on:   {}", getEndpoint());
-                    } else if (LoggingLevel.WARN == runLoggingLevel) {
-                        LOG.warn("Timer task started on:   {}", getEndpoint());
-                    } else if (LoggingLevel.INFO == runLoggingLevel) {
-                        LOG.info("Timer task started on:   {}", getEndpoint());
-                    } else if (LoggingLevel.DEBUG == runLoggingLevel) {
-                        LOG.debug("Timer task started on:   {}", getEndpoint());
-                    } else {
-                        LOG.trace("Timer task started on:   {}", getEndpoint());
+                    LoggingLevel runLoggingLevel = runLoggingLevel();
+                    if (CamelLogger.shouldLog(LOG, runLoggingLevel)) {
+                        CamelLogger.log(LOG, runLoggingLevel, "Timer task started on:   " + getEndpoint());
                     }
 
                     try {
@@ -165,16 +164,8 @@ public class TimerConsumer extends DefaultConsumer implements StartupListener, S
                     }
 
                     // log completed
-                    if (LoggingLevel.ERROR == runLoggingLevel) {
-                        LOG.error("Timer task completed on: {}", getEndpoint());
-                    } else if (LoggingLevel.WARN == runLoggingLevel) {
-                        LOG.warn("Timer task completed on: {}", getEndpoint());
-                    } else if (LoggingLevel.INFO == runLoggingLevel) {
-                        LOG.info("Timer task completed on: {}", getEndpoint());
-                    } else if (LoggingLevel.DEBUG == runLoggingLevel) {
-                        LOG.debug("Timer task completed on: {}", getEndpoint());
-                    } else {
-                        LOG.trace("Timer task completed on: {}", getEndpoint());
+                    if (CamelLogger.shouldLog(LOG, runLoggingLevel)) {
+                        CamelLogger.log(LOG, runLoggingLevel, "Timer task completed on: " + getEndpoint());
                     }
                 }
 
@@ -288,7 +279,8 @@ public class TimerConsumer extends DefaultConsumer implements StartupListener, S
     }
 
     protected void configureTask(TimerTask task, Timer timer) {
-        if (endpoint.isFixedRate()) {
+        // a period of 0 or less fires once also with fixedRate, as java.util.Timer rejects it for a fixed rate
+        if (endpoint.isFixedRate() && endpoint.getPeriod() > 0) {
             if (endpoint.getTime() != null) {
                 timer.scheduleAtFixedRate(task, endpoint.getTime(), endpoint.getPeriod());
             } else {

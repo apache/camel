@@ -53,7 +53,7 @@ class JteTemplateFromHeaderCompiledOnceTest extends CamelTestSupport {
             """;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         FileUtil.removeDir(Path.of(WORK_DIR).toFile());
     }
 

@@ -25,8 +25,8 @@ public class SshComponentKnownHostEdDSATest extends SshComponentTestSupport {
     private String knownHosts;
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         knownHosts = writeKnownHosts("known_hosts_eddsa", "[localhost]:" + port + " " + serverPublicKey());
     }
 

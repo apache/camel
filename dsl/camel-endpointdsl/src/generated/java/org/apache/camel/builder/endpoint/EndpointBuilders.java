@@ -268,6 +268,7 @@ public interface EndpointBuilders
             org.apache.camel.builder.endpoint.dsl.MasterEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.MetricsEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.MicrometerEndpointBuilderFactory,
+            org.apache.camel.builder.endpoint.dsl.MicrosoftTeamsEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.MiloBrowseEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.MiloClientEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.MiloServerEndpointBuilderFactory,
@@ -433,7 +434,6 @@ public interface EndpointBuilders
             org.apache.camel.builder.endpoint.dsl.XmppEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.XsltEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.XsltSaxonEndpointBuilderFactory,
-            org.apache.camel.builder.endpoint.dsl.ZeebeEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.ZendeskEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.ZooKeeperEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.ZooKeeperMasterEndpointBuilderFactory {

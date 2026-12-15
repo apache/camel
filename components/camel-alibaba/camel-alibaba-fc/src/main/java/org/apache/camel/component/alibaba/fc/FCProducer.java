@@ -36,6 +36,10 @@ public class FCProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
+        // the request ID, status code and function error of an earlier call must not stay, also when this one fails
+        exchange.getMessage().removeHeader(FCHeaders.REQUEST_ID);
+        exchange.getMessage().removeHeader(FCHeaders.STATUS_CODE);
+        exchange.getMessage().removeHeader(FCHeaders.FUNCTION_ERROR);
         FCEndpoint endpoint = getEndpoint();
         ClientConfigurations configuration = FCUtils.createClientConfigurations(endpoint, exchange);
 
@@ -73,11 +77,8 @@ public class FCProducer extends DefaultProducer {
         if (response.getHeaders() != null && ObjectHelper.isNotEmpty(response.getHeaders().get("x-fc-request-id"))) {
             exchange.getMessage().setHeader(FCHeaders.REQUEST_ID, response.getHeaders().get("x-fc-request-id"));
         }
-        // a response without an error type removes the header of an earlier call
         if (response.getHeaders() != null && ObjectHelper.isNotEmpty(response.getHeaders().get("x-fc-error-type"))) {
             exchange.getMessage().setHeader(FCHeaders.FUNCTION_ERROR, response.getHeaders().get("x-fc-error-type"));
-        } else {
-            exchange.getMessage().removeHeader(FCHeaders.FUNCTION_ERROR);
         }
     }
 
@@ -97,6 +98,9 @@ public class FCProducer extends DefaultProducer {
         exchange.getMessage().setBody(FCUtils.toGetFunctionMap(response.getBody()));
         if (response.getStatusCode() != null) {
             exchange.getMessage().setHeader(FCHeaders.STATUS_CODE, response.getStatusCode());
+        }
+        if (response.getHeaders() != null && ObjectHelper.isNotEmpty(response.getHeaders().get("x-fc-request-id"))) {
+            exchange.getMessage().setHeader(FCHeaders.REQUEST_ID, response.getHeaders().get("x-fc-request-id"));
         }
     }
 

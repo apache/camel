@@ -43,7 +43,7 @@ public class FopComponentTest extends CamelTestSupport {
     protected ProducerTemplate template;
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         deleteDirectory("target/data");
     }
 

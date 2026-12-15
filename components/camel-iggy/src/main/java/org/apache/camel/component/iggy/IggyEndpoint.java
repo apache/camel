@@ -86,6 +86,20 @@ public class IggyEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
     }
 
     @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+
+        if (configuration.getSslContextParameters() != null) {
+            throw new IllegalArgumentException(
+                    "The sslContextParameters option, or the global SSLContextParameters with useGlobalSslContextParameters=true,"
+                                               + " cannot be applied: the Iggy Java client has no option for these TLS settings."
+                                               + " Remove the option, and use tlsEnabled and tlsCertificatePath. Without"
+                                               + " tlsCertificatePath the server certificate is checked with the default trust store"
+                                               + " of the JVM, which the javax.net.ssl.* system properties configure.");
+        }
+    }
+
+    @Override
     public Producer createProducer() throws Exception {
         return new IggyProducer(this);
     }

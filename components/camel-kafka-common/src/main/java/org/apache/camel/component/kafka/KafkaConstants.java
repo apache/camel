@@ -21,14 +21,27 @@ import org.apache.camel.spi.Metadata;
 
 public final class KafkaConstants {
 
+    /**
+     * The partition (0-based) to send the record to. The partitionKey option takes precedence. If neither is set, the
+     * partitioner chooses the partition.
+     */
     @Metadata(label = "producer",
               description = "The partition (0-based) to send the record to. The partitionKey option takes precedence. If"
                             + " neither is set, the partitioner chooses the partition.",
               javaType = "Integer")
     public static final String PARTITION_KEY = "CamelKafkaPartitionKey";
+    /**
+     * The partition where the message was stored
+     */
     @Metadata(label = "consumer", description = "The partition where the message was stored", javaType = "Integer",
               important = true)
     public static final String PARTITION = "CamelKafkaPartition";
+    /**
+     * Producer: the key of the record, converted for the keySerializer. The key option takes precedence, except for an
+     * element of an Iterable body that is an Exchange or a Message with this header. The default partitioner sends the
+     * records with the same key to the same partition (unless partitionerIgnoreKeys is true). Consumer: the key of the
+     * record. The header is not set when the record has no key.
+     */
     @Metadata(description = "Producer: the key of the record, converted for the keySerializer. The key option takes"
                             + " precedence, except for an element of an Iterable body that is an Exchange or a Message with"
                             + " this header. The default partitioner sends the records with the same key to the same"
@@ -36,41 +49,76 @@ public final class KafkaConstants {
                             + " is not set when the record has no key.",
               javaType = "Object", required = true, important = true)
     public static final String KEY = "CamelKafkaKey";
+    /**
+     * The topic from where the message originated
+     */
     @Metadata(label = "consumer", description = "The topic from where the message originated", javaType = "String",
               important = true)
     public static final String TOPIC = "CamelKafkaTopic";
+    /**
+     * The topic to send the record to, instead of the topic of the endpoint. The producer removes the header from the
+     * message.
+     */
     @Metadata(label = "producer",
               description = "The topic to send the record to, instead of the topic of the endpoint. The producer removes the"
                             + " header from the message.",
               javaType = "String")
     public static final String OVERRIDE_TOPIC = "CamelKafkaOverrideTopic";
+    /**
+     * The offset of the message
+     */
     @Metadata(label = "consumer", description = "The offset of the message", javaType = "Long", important = true)
     public static final String OFFSET = "CamelKafkaOffset";
+    /**
+     * The headers of the record, as the Kafka Headers object. The headers are also mapped one by one to message
+     * headers, through the headerFilterStrategy and the headerDeserializer.
+     */
     @Metadata(label = "consumer",
               description = "The headers of the record, as the Kafka Headers object. The headers are also mapped one by one"
                             + " to message headers, through the headerFilterStrategy and the headerDeserializer.",
               javaType = "org.apache.kafka.common.header.Headers")
     public static final String HEADERS = "CamelKafkaHeaders";
+    /**
+     * Whether the record is the last record of its partition in the current poll. Only set when autoCommitEnable is
+     * false or offsetRepository is set, and not in batching mode.
+     */
     @Metadata(label = "consumer",
               description = "Whether the record is the last record of its partition in the current poll. Only set when"
                             + " autoCommitEnable is false or offsetRepository is set, and not in batching mode.",
               javaType = "Boolean")
     public static final String LAST_RECORD_BEFORE_COMMIT = "CamelKafkaLastRecordBeforeCommit";
+    /**
+     * Whether the record is the last record of the current poll. Only set when autoCommitEnable is false,
+     * offsetRepository is set or allowManualCommit is true, and not in batching mode.
+     */
     @Metadata(label = "consumer",
               description = "Whether the record is the last record of the current poll. Only set when autoCommitEnable is"
                             + " false, offsetRepository is set or allowManualCommit is true, and not in batching mode.",
               javaType = "Boolean")
     public static final String LAST_POLL_RECORD = "CamelKafkaLastPollRecord";
+    /**
+     * The timestamp of the record, in milliseconds since the epoch: the create time or the log append time, as
+     * configured on the topic.
+     */
     @Metadata(label = "consumer",
               description = "The timestamp of the record, in milliseconds since the epoch: the create time or the log"
                             + " append time, as configured on the topic.",
               javaType = "Long")
     public static final String TIMESTAMP = "CamelKafkaTimestamp";
+    /**
+     * The timestamp of the record, in milliseconds since the epoch, the same value as the CamelKafkaTimestamp header.
+     * Message.getMessageTimestamp() returns it.
+     */
     @Metadata(label = "consumer",
               description = "The timestamp of the record, in milliseconds since the epoch, the same value as the"
                             + " CamelKafkaTimestamp header. Message.getMessageTimestamp() returns it.",
               javaType = "Long")
     public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
+    /**
+     * The timestamp of the record, in milliseconds since the epoch. If not set, the Kafka producer uses the current
+     * time. On a topic with the LogAppendTime timestamp type, the broker replaces it with its own time. The producer
+     * removes the header from the message.
+     */
     @Metadata(label = "producer",
               description = "The timestamp of the record, in milliseconds since the epoch. If not set, the Kafka producer uses"
                             + " the current time. On a topic with the LogAppendTime timestamp type, the broker replaces it"
@@ -86,11 +134,19 @@ public final class KafkaConstants {
     public static final String KAFKA_DEFAULT_SERIALIZER = "org.apache.kafka.common.serialization.StringSerializer";
     public static final String KAFKA_DEFAULT_DESERIALIZER = "org.apache.kafka.common.serialization.StringDeserializer";
     public static final String PARTITIONER_RANGE_ASSIGNOR = "org.apache.kafka.clients.consumer.RangeAssignor";
+    /**
+     * The RecordMetadata (topic, partition, offset and timestamp) that Kafka returned for the sent records. Only set
+     * when the recordMetadata option is true.
+     */
     @Metadata(label = "producer",
               description = "The RecordMetadata (topic, partition, offset and timestamp) that Kafka returned for the sent"
                             + " records. Only set when the recordMetadata option is true.",
               javaType = "List<RecordMetadata>")
     public static final String KAFKA_RECORD_META = "CamelKafkaRecordMeta";
+    /**
+     * The KafkaManualCommit whose commit() method commits the offset of the record (in batching mode, the batch
+     * exchange has the one of the last record). Only set when allowManualCommit is true.
+     */
     @Metadata(label = "consumer",
               description = "The KafkaManualCommit whose commit() method commits the offset of the record (in batching mode,"
                             + " the batch exchange has the one of the last record). Only set when allowManualCommit is true.",

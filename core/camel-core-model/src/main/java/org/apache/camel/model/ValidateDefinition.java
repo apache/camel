@@ -51,7 +51,8 @@ public class ValidateDefinition extends ExpressionNode {
 
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "org.apache.camel.spi.PredicateExceptionFactory",
-              description = "Reference to a custom PredicateExceptionFactory for creating the exception when validation fails.")
+              description = "Reference to a custom PredicateExceptionFactory for creating the exception when validation fails."
+                            + " By default Camel throws PredicateValidationException.")
     private String predicateExceptionFactory;
 
     public ValidateDefinition() {
@@ -127,10 +128,8 @@ public class ValidateDefinition extends ExpressionNode {
     }
 
     /**
-     * The bean id of the custom PredicateExceptionFactory to use for creating the exception when the validation fails.
-     *
-     * By default, Camel will throw PredicateValidationException. By using a custom factory you can control which
-     * exception to throw instead.
+     * Reference to a custom PredicateExceptionFactory for creating the exception when validation fails. By default
+     * Camel throws PredicateValidationException.
      */
     public ValidateDefinition predicateExceptionFactory(String ref) {
         this.predicateExceptionFactory = ref;

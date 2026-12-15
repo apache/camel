@@ -84,11 +84,12 @@ public final class CommonCreationStrategyImpl {
         if (endpointConfiguration.getKeySharedPolicy() != null) {
             if ("AUTO_SPLIT".equalsIgnoreCase(endpointConfiguration.getKeySharedPolicy())) {
                 builder.keySharedPolicy(KeySharedPolicy.autoSplitHashRange());
-            } else if ("STICKY".equalsIgnoreCase(endpointConfiguration.getKeySharedPolicy())) {
-                builder.keySharedPolicy(KeySharedPolicy.stickyHashRange());
             } else {
+                // STICKY needs the hash ranges of each consumer, which Camel cannot set, so the Pulsar client would
+                // reject it with "Ranges for KeyShared policy must not be empty"
                 throw new IllegalArgumentException(
-                        "Unsupported KeySharedPolicy: " + endpointConfiguration.getKeySharedPolicy());
+                        "Unsupported keySharedPolicy: " + endpointConfiguration.getKeySharedPolicy()
+                                                   + ". Only AUTO_SPLIT is supported.");
             }
         }
         if (endpointConfiguration.isTopicsPattern()) {

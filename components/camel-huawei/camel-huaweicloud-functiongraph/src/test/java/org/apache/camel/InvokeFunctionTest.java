@@ -36,6 +36,7 @@ public class InvokeFunctionTest extends CamelTestSupport {
     @BindToRegistry("functionGraphClient")
     FunctionGraphMockClient mockClient = new FunctionGraphMockClient(null);
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override

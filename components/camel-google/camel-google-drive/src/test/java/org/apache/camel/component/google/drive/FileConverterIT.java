@@ -46,7 +46,7 @@ public class FileConverterIT extends AbstractGoogleDriveTestSupport {
 
     @Override
     @BeforeEach
-    public void doPreSetup() {
+    protected void setupResources() {
         deleteDirectory("target/convertertest");
     }
 

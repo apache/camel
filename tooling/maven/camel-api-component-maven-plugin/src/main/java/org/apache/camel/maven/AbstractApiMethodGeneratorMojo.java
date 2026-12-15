@@ -18,6 +18,7 @@ package org.apache.camel.maven;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -75,6 +76,15 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
      */
     @Parameter
     protected String[] nullableOptions;
+
+    /**
+     * Names of options that are required for every method of the API that has them, because the API itself requires
+     * them, typically options set with a setter of the API (which Camel otherwise reports as optional). It takes
+     * precedence over nullableOptions, setters and overloads of a method that lack the option. This is used for
+     * documentation and tooling only: Camel does not validate that they are set.
+     */
+    @Parameter
+    protected String[] requiredOptions;
 
     /**
      * Descriptions of the methods and parameters, which win over the Javadoc of the source.
@@ -146,6 +156,7 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
         // parse signatures
         final List<ApiMethodParser.ApiMethodModel> models = parser.parse();
         applyParameterDescriptions(models);
+        checkRequiredOptions(models);
 
         // generate enumeration from model
         mergeTemplate(getApiMethodContext(models), getApiMethodFile(), "/api-method-enum.vm");
@@ -394,19 +405,13 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
      * without the annotation
      */
     @SuppressWarnings("unused")
-    public static String getApiMethodsForParam(List<ApiMethodParser.ApiMethodModel> models, ApiMethodArg argument) {
-        StringBuilder sb = new StringBuilder();
+    public String getApiMethodsForParam(List<ApiMethodParser.ApiMethodModel> models, ApiMethodArg argument) {
+        StringJoiner sj = new StringJoiner(", ", "{", "}");
 
         // avoid duplicate methods as we only want them listed once
         Set<String> names = new HashSet<>();
 
         String key = argument.getName();
-        // if the given argument does not belong to any method with the same argument name,
-        // then it mean it should belong to all methods; this is typically extra options that has been declared in the
-        // pom.xml file
-        boolean noneMatch = models.stream()
-                .noneMatch(m -> m.getArgumentsAndProperties().stream().noneMatch(a -> a.getName().equals(key)));
-
         models.forEach(p -> {
             ApiMethodArg match
                     = p.getArgumentsAndProperties().stream().filter(a -> a.getName().equals(key)).findFirst().orElse(null);
@@ -416,28 +421,83 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
                 if (desc == null) {
                     desc = argument.getDescription();
                 }
+                StringBuilder sb = new StringBuilder();
                 sb.append("@ApiMethod(methodName = \"").append(p.getName()).append("\"");
                 if (ObjectHelper.isNotEmpty(desc)) {
                     sb.append(", description=\"").append(desc).append("\"");
                 }
-                sb.append(")");
-                sb.append(", ");
-            } else if (noneMatch) {
-                // favour desc from argument
-                String desc = argument.getDescription();
-                sb.append("@ApiMethod(methodName = \"").append(p.getName()).append("\"");
-                if (ObjectHelper.isNotEmpty(desc)) {
-                    sb.append(", description=\"").append(desc).append("\"");
+                if (isOptionalParameter(models, p.getName(), key)) {
+                    sb.append(", optional = true");
                 }
                 sb.append(")");
-                sb.append(", ");
+                sj.add(sb);
             }
         });
-        String answer = sb.toString();
-        if (answer.endsWith(", ")) {
-            answer = answer.substring(0, answer.length() - 2);
+        return sj.toString();
+    }
+
+    /**
+     * Warns about required options that match no option of the API, or that are nullable options too (required wins),
+     * as both are likely mistakes in the configuration of the plugin.
+     */
+    private void checkRequiredOptions(List<ApiMethodParser.ApiMethodModel> models) {
+        if (requiredOptions == null) {
+            return;
         }
-        return "{" + answer + "}";
+        for (String option : requiredOptions) {
+            // the same case-insensitive match as matchesOption
+            boolean found = models.stream()
+                    .flatMap(m -> m.getArgumentsAndProperties().stream())
+                    .anyMatch(a -> option.equalsIgnoreCase(a.getName()))
+                    || extraOptions != null
+                            && Arrays.stream(extraOptions).anyMatch(o -> option.equalsIgnoreCase(o.getName()));
+            if (!found) {
+                getLog().warn("Required option " + option + " matches no option of the API " + apiName);
+            }
+            if (matchesOption(nullableOptions, option)) {
+                getLog().warn("Option " + option + " of the API " + apiName
+                              + " is both a required and a nullable option, it is documented as required");
+            }
+        }
+    }
+
+    /**
+     * Whether the parameter with the given name is optional for the given method: when it is a nullable option, or set
+     * with a setter (a property) in at least one overload of the method, or missing from at least one overload of the
+     * method, unless it is a required option.
+     */
+    boolean isOptionalParameter(List<ApiMethodParser.ApiMethodModel> models, String methodName, String name) {
+        if (matchesOption(requiredOptions, name)) {
+            return false;
+        }
+        if (matchesOption(nullableOptions, name)) {
+            return true;
+        }
+        for (ApiMethodParser.ApiMethodModel model : models) {
+            if (model.getName().equals(methodName)) {
+                ApiMethodArg match = model.getArgumentsAndProperties().stream()
+                        .filter(a -> a.getName().equals(name)).findFirst().orElse(null);
+                if (match == null || match.isSetter()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasParameter(ApiMethodParser.ApiMethodModel model, String name) {
+        return model.getArgumentsAndProperties().stream().anyMatch(a -> a.getName().equals(name));
+    }
+
+    private static boolean matchesOption(String[] options, String name) {
+        if (options != null) {
+            for (String option : options) {
+                if (name.equalsIgnoreCase(option)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /*
@@ -547,21 +607,38 @@ public abstract class AbstractApiMethodGeneratorMojo extends AbstractApiMethodBa
         return apiDescription;
     }
 
-    /*
-     * This is used when configuring the plugin instead of directly, which is why it reports as unused
-     * without the annotation
+    /**
+     * Whether the parameter is optional regardless of the methods: when it is a nullable option or set with a setter,
+     * unless it is a required option. Used for the extra options that no method declares.
      */
-    @SuppressWarnings("unused")
     public boolean isOptionalParameter(ApiMethodArg argument) {
         String name = argument.getName();
-        if (nullableOptions != null) {
-            for (String nu : nullableOptions) {
-                if (name.equalsIgnoreCase(nu)) {
-                    return true;
-                }
-            }
+        if (matchesOption(requiredOptions, name)) {
+            return false;
         }
-        return argument.isSetter();
+        return matchesOption(nullableOptions, name) || argument.isSetter();
+    }
+
+    /**
+     * Whether the parameter is optional for every method that has it, which is the value of
+     * {@code @ApiParam(optional)}. The value per method is {@code @ApiMethod(optional)}, see
+     * {@link #getApiMethodsForParam(List, ApiMethodArg)}. An extra option that no method declares falls back to
+     * {@link #isOptionalParameter(ApiMethodArg)}.
+     * <p/>
+     * This is used by the velocity template instead of directly, which is why it reports as unused without the
+     * annotation.
+     */
+    @SuppressWarnings("unused")
+    public boolean isOptionalParameter(List<ApiMethodParser.ApiMethodModel> models, ApiMethodArg argument) {
+        String name = argument.getName();
+        if (models.stream().noneMatch(m -> hasParameter(m, name))) {
+            // an extra option that no method declares
+            return isOptionalParameter(argument);
+        }
+        // optional for every method that has the parameter
+        return models.stream()
+                .filter(m -> hasParameter(m, name))
+                .allMatch(m -> isOptionalParameter(models, m.getName(), name));
     }
 
     public String argOrSetter(ApiMethodArg argument) {

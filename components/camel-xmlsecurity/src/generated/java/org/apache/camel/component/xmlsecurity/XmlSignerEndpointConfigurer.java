@@ -26,6 +26,8 @@ public class XmlSignerEndpointConfigurer extends PropertyConfigurerSupport imple
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "addkeyinforeference":
         case "addKeyInfoReference": target.getConfiguration().setAddKeyInfoReference(property(camelContext, java.lang.Boolean.class, value)); return true;
+        case "allowschemafromheader":
+        case "allowSchemaFromHeader": target.getConfiguration().setAllowSchemaFromHeader(property(camelContext, boolean.class, value)); return true;
         case "baseuri":
         case "baseUri": target.getConfiguration().setBaseUri(property(camelContext, java.lang.String.class, value)); return true;
         case "canonicalizationmethod":
@@ -86,6 +88,8 @@ public class XmlSignerEndpointConfigurer extends PropertyConfigurerSupport imple
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "addkeyinforeference":
         case "addKeyInfoReference": return java.lang.Boolean.class;
+        case "allowschemafromheader":
+        case "allowSchemaFromHeader": return boolean.class;
         case "baseuri":
         case "baseUri": return java.lang.String.class;
         case "canonicalizationmethod":
@@ -147,6 +151,8 @@ public class XmlSignerEndpointConfigurer extends PropertyConfigurerSupport imple
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "addkeyinforeference":
         case "addKeyInfoReference": return target.getConfiguration().getAddKeyInfoReference();
+        case "allowschemafromheader":
+        case "allowSchemaFromHeader": return target.getConfiguration().isAllowSchemaFromHeader();
         case "baseuri":
         case "baseUri": return target.getConfiguration().getBaseUri();
         case "canonicalizationmethod":

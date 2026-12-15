@@ -175,6 +175,21 @@ class LangChain4jIngestMediaTest extends CamelTestSupport {
     }
 
     @Test
+    void listOfSegmentsIsNotMedia() {
+        // a document already split is text: in media mode a List body fails like any other POJO
+        for (String route : new String[] { "direct:media", "direct:capped" }) {
+            assertThatThrownBy(() -> template.requestBodyAndHeader(route, List.of(TextSegment.from("some text")),
+                    Exchange.FILE_NAME, "segments.png"))
+                    .isInstanceOf(CamelExecutionException.class)
+                    .hasStackTraceContaining("InvalidPayloadException");
+        }
+        assertThat(store.search(EmbeddingSearchRequest.builder()
+                .queryEmbedding(model.embed("some text").content())
+                .maxResults(10)
+                .build()).matches()).isEmpty();
+    }
+
+    @Test
     void tooSmallMediaIsFiltered() {
         IngestResult result = template.requestBodyAndHeader("direct:min", wav(50),
                 Exchange.FILE_NAME, "tiny.wav", IngestResult.class);

@@ -886,6 +886,33 @@ String json = service.dumpStatisticsAsJson();
 If JMX is enabled in the CamelContext, the MBean is registered in the `type=services` tree
 with `name=MicrometerEventNotifier`.
 
+==== Exchange event tags
+
+The meters of the `MicrometerExchangeEventNotifier` have these tags:
+
+[width="100%",options="header"]
+|=======================================================================
+|Tag |Description
+|camelContext |The name of the CamelContext
+|kind |Always `CamelExchangeEvent`
+|eventType |The event, such as `ExchangeSentEvent` (a message sent to an endpoint), `ExchangeCompletedEvent` or `ExchangeFailedEvent`
+|routeId |The id of the route the exchange came from
+|endpointName |The endpoint
+|failed |Whether the exchange failed (`true` or `false`)
+|errorType |Why the exchange failed: the HTTP status code (such as `503`) when the error has an HTTP response, otherwise
+the fully qualified class name of the exception (such as `java.net.SocketTimeoutException`). The value is `none`
+when the exchange did not fail. This follows the OpenTelemetry `error.type` convention.
+The HTTP status code is also found when the HTTP error is the cause of another exception. The Camel wrapper exceptions `RuntimeCamelException` and `CamelExecutionException` are skipped, so a timeout wrapped in a `RuntimeCamelException` gives `java.net.SocketTimeoutException`.
+|=======================================================================
+
+With the `errorType` tag, an alert can tell a timeout from an HTTP error. For example, in Prometheus:
+
+[source,text]
+----
+camel_exchange_event_notifier_seconds_count{eventType="ExchangeSentEvent",errorType="503"}
+camel_exchange_event_notifier_seconds_count{eventType="ExchangeSentEvent",errorType="java.net.SocketTimeoutException"}
+----
+
 The following options are supported on the factory:
 
 [width="100%",options="header"]

@@ -23,19 +23,19 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class MessageEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The text of the message, up to 1600 characters")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The text of the message, up to 1600 characters", optional = true)})
     private String body;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The sender: a Twilio phone number in E.164 format, an alphanumeric sender ID, a short code or a channel address; use messagingServiceSid instead to let a Messaging Service pick the sender")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The sender: a Twilio phone number in E.164 format, an alphanumeric sender ID, a short code or a channel address; use messagingServiceSid instead to let a Messaging Service pick the sender", optional = true)})
     private com.twilio.type.PhoneNumber from;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The URLs of the media files to send with the message (MMS)")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The URLs of the media files to send with the message (MMS)", optional = true)})
     private java.util.List<java.net.URI> mediaUrl;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the Messaging Service that sends the message; Twilio picks the sender from the sender pool of the service")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the Messaging Service that sends the message; Twilio picks the sender from the sender pool of the service", optional = true)})
     private String messagingServiceSid;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "updater", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "updater", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true)})
     private String pathAccountSid;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the message"), @ApiMethod(methodName = "fetcher", description="The SID of the message"), @ApiMethod(methodName = "updater", description="The SID of the message")})

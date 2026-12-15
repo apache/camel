@@ -25,7 +25,10 @@ import org.apache.camel.model.tokenizer.LangChain4jWordTokenizerDefinition;
 
 /**
  * {@code TokenizerBuilderFactory} is a factory class of builder of all supported tokenizers.
+ *
+ * @deprecated use the Chunk EIP: {@code chunk(chunker()...)} of camel-langchain4j-chunker
  */
+@Deprecated(since = "4.25.0")
 public class TokenizerBuilderFactory {
 
     /**

@@ -43,6 +43,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -65,6 +66,7 @@ public class DaprWorkflowTest extends CamelTestSupport {
         String mockResult = "newInstanceId";
 
         when(endpoint.getWorkflowClient()).thenReturn(client);
+        when(endpoint.getCamelContext()).thenReturn(context);
         when(client.scheduleNewWorkflow(any(Class.class), any(NewWorkflowOptions.class))).thenReturn(mockResult);
 
         DaprConfiguration configuration = new DaprConfiguration();
@@ -88,6 +90,8 @@ public class DaprWorkflowTest extends CamelTestSupport {
 
     @Test
     void testScheduleNewConfig() {
+        when(endpoint.getCamelContext()).thenReturn(context);
+
         DaprConfiguration configuration = new DaprConfiguration();
         configuration.setOperation(DaprOperation.workflow);
         configuration.setWorkflowOperation(WorkflowOperation.scheduleNew);
@@ -652,6 +656,52 @@ public class DaprWorkflowTest extends CamelTestSupport {
         verify(client).waitForWorkflowCompletion("myInstance", headerTimeout, false);
     }
 
+    @Test
+    void testScheduleNewConfigWorkflowClassFromHeader() {
+        // The workflow class name may also be supplied as a message header, which takes precedence
+        // over the endpoint option. A header value that does not resolve to a Workflow subtype must
+        // be rejected during configuration validation, like the endpoint option.
+        when(endpoint.getCamelContext()).thenReturn(context);
+
+        DaprConfiguration configuration = new DaprConfiguration();
+        configuration.setOperation(DaprOperation.workflow);
+        configuration.setWorkflowOperation(WorkflowOperation.scheduleNew);
+        DaprConfigurationOptionsProxy configurationOptionsProxy = new DaprConfigurationOptionsProxy(configuration);
+
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader(DaprConstants.WORKFLOW_CLASS,
+                "org.apache.camel.component.dapr.operations.DaprWorkflowTest$NotWorkflow");
+
+        final DaprWorkflowHandler operation = new DaprWorkflowHandler(configurationOptionsProxy, endpoint);
+        IllegalArgumentException e
+                = assertThrows(IllegalArgumentException.class, () -> operation.validateConfiguration(exchange));
+        assertTrue(e.getMessage().contains("does not extend Workflow"));
+    }
+
+    @Test
+    void testResolveWorkflowClassDoesNotInitializeClass() {
+        // Turning a configured class name into a Class reference must not eagerly initialize the
+        // class: its static initializer must not run as a side effect of resolution. The candidate
+        // below is not a Workflow, so it is rejected by the type check, and its static initializer
+        // must still not have run.
+        WorkflowClassInitializationProbe.initialized = false;
+
+        when(endpoint.getCamelContext()).thenReturn(context);
+
+        DaprConfiguration configuration = new DaprConfiguration();
+        configuration.setOperation(DaprOperation.workflow);
+        configuration.setWorkflowOperation(WorkflowOperation.scheduleNew);
+        configuration.setWorkflowClass(
+                "org.apache.camel.component.dapr.operations.DaprWorkflowTest$InitRecordingWorkflowCandidate");
+        DaprConfigurationOptionsProxy configurationOptionsProxy = new DaprConfigurationOptionsProxy(configuration);
+
+        final Exchange exchange = new DefaultExchange(context);
+        final DaprWorkflowHandler operation = new DaprWorkflowHandler(configurationOptionsProxy, endpoint);
+
+        assertThrows(IllegalArgumentException.class, () -> operation.validateConfiguration(exchange));
+        assertFalse(WorkflowClassInitializationProbe.initialized);
+    }
+
     public static class NotWorkflow {
         public void foo() {
             System.out.println("hello");
@@ -663,6 +713,19 @@ public class DaprWorkflowTest extends CamelTestSupport {
         public WorkflowStub create() {
             return ctx -> {
             };
+        }
+    }
+
+    // Records whether InitRecordingWorkflowCandidate has had its static initializer run. Kept in a
+    // separate type so the test can read the flag without initializing the candidate class itself.
+    static final class WorkflowClassInitializationProbe {
+        static boolean initialized;
+    }
+
+    // Not a Workflow. Resolving its name must load the class without running this static initializer.
+    public static class InitRecordingWorkflowCandidate {
+        static {
+            WorkflowClassInitializationProbe.initialized = true;
         }
     }
 }

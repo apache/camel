@@ -29,6 +29,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
+
 /**
  * About an integration (CAMEL-26700): what it does at a glance and without an AI, from the analysis of its sources
  * ({@link ProjectOverview}). Its purpose in the words of its author, what comes in, its routes (a route called with

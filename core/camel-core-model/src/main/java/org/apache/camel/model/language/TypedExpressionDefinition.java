@@ -84,7 +84,7 @@ public abstract class TypedExpressionDefinition extends ExpressionDefinition {
         private Class<?> resultType;
 
         /**
-         * Sets the class of the result type (type from output)
+         * The class of the result type (type from output).
          */
         public T resultTypeName(String resultTypeName) {
             this.resultTypeName = resultTypeName;

@@ -31,10 +31,10 @@
 
     <route>
         <from uri="direct:start"/>
-        <setHeader name="CamelOaimphVerb">
+        <setHeader name="CamelOaiPmhVerb">
             <constant>GetRecord</constant>
         </setHeader>
-        <setHeader name="CamelOaimphIdentifier">
+        <setHeader name="CamelOaiPmhIdentifier">
             <constant>oai:dspace.ucuenca.edu.ec:123456789/32374</constant>
         </setHeader>
         <toD uri="oaipmh:localhost:${header.port}/oai/request"/>

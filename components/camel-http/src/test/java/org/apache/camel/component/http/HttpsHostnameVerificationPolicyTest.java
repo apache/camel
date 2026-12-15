@@ -48,7 +48,8 @@ public class HttpsHostnameVerificationPolicyTest extends BaseHttpsTest {
     private SSLContextParameters ssl = new SSLContextParameters();
 
     @Override
-    public void doPreSetup() throws Exception {
+    public void setupResources() throws Exception {
+        super.setupResources();
         localServer = ServerBootstrap.bootstrap()
                 .setCanonicalHostName("localhost")
                 .setHttpProcessor(getBasicHttpProcessor())

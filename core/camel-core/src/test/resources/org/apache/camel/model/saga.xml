@@ -20,10 +20,11 @@
 <routes id="camel" xmlns="http://camel.apache.org/schema/spring">
     <route>
         <from uri="direct:start"/>
-        <saga compensation="mock:uri"/>
-        <setBody>
-            <simple>${in.body} extra data!</simple>
-        </setBody>
-        <to uri="mock:end"/>
+        <saga compensation="mock:uri">
+            <setBody>
+                <simple>${in.body} extra data!</simple>
+            </setBody>
+            <to uri="mock:end"/>
+        </saga>
     </route>
 </routes>

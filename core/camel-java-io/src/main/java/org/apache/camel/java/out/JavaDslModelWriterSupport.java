@@ -73,6 +73,7 @@ import org.apache.camel.model.ThrowExceptionDefinition;
 import org.apache.camel.model.ToDefinition;
 import org.apache.camel.model.ToDynamicDefinition;
 import org.apache.camel.model.ValueDefinition;
+import org.apache.camel.model.chunker.DocumentSplitterDefinition;
 import org.apache.camel.model.config.BatchResequencerConfig;
 import org.apache.camel.model.config.StreamResequencerConfig;
 import org.apache.camel.model.errorhandler.DeadLetterChannelDefinition;
@@ -189,7 +190,7 @@ public abstract class JavaDslModelWriterSupport {
             "eager", "enableCORS", "enableNoContentResponse",
             "failIfNoTaskContext",
             "inheritErrorHandler", "intermittent",
-            "parallelProcessing", "precondition",
+            "parallelProcessing",
             "removeOnFailure", "skipBindingOnErrorCode", "skipDuplicate",
             "validate");
 
@@ -224,6 +225,8 @@ public abstract class JavaDslModelWriterSupport {
     private boolean generatedIds;
     private boolean sourceLocation;
     private boolean currentNodeCustomId;
+    /** The number of route configurations written into a local variable, to give each its own name. */
+    private int routeConfigurationLocals;
 
     protected int indentLevel = 1;
     protected final Set<String> handledAttributes = new HashSet<>();
@@ -405,6 +408,25 @@ public abstract class JavaDslModelWriterSupport {
 
     public String writeRouteConfiguration(RouteConfigurationDefinition def) {
         resetState();
+        // onException(), onCompletion(), the intercepts and transacted() return the definition, not the route
+        // configuration, so they cannot be chained: the route configuration is kept in a local variable, and each is
+        // a statement of its own. They are written first, as writing them clears the handled attributes.
+        List<String> statements = new ArrayList<>();
+        List<ProcessorDefinition<?>> children = new ArrayList<>();
+        children.addAll(def.getOnExceptions());
+        children.addAll(def.getOnCompletions());
+        children.addAll(def.getInterceptSendTos());
+        children.addAll(def.getInterceptFroms());
+        children.addAll(def.getIntercepts());
+        if (def.getTransacted() != null) {
+            children.add(def.getTransacted());
+        }
+        for (ProcessorDefinition<?> child : children) {
+            statements.add(writeRouteConfigurationChild(child));
+        }
+
+        handledAttributes.clear();
+        optionOwner = def;
         StringBuilder sb = new StringBuilder();
         sb.append("routeConfiguration(");
         if (def.getId() != null) {
@@ -413,6 +435,7 @@ public abstract class JavaDslModelWriterSupport {
         sb.append(")");
         handledAttributes.add("id");
         handledAttributes.add("customId");
+        handledAttributes.addAll(ROUTE_CONFIGURATION_CHILDREN);
 
         // error handler — rendered as chained .errorHandler(deadLetterChannel("uri")...)
         if (def.getErrorHandler() != null) {
@@ -420,8 +443,67 @@ public abstract class JavaDslModelWriterSupport {
             handledAttributes.add("errorHandler");
         }
 
+        int chainStart = sb.length();
         doWriteRouteConfigurationDefinition(sb, def);
-        sb.append(";");
+        if (statements.isEmpty()) {
+            sb.append(";");
+            return sb.toString();
+        }
+
+        String local = "configuration" + ++routeConfigurationLocals;
+        String chain = sb.substring(chainStart);
+        StringBuilder answer = new StringBuilder();
+        answer.append("var ").append(local).append(" = ").append(reindent(sb.substring(0, chainStart))).append(";");
+        for (String statement : statements) {
+            answer.append(NL).append(local).append(statement).append(";");
+        }
+        if (!chain.isEmpty()) {
+            answer.append(NL).append(local).append(reindent(chain.substring(chain.indexOf('.'))));
+            answer.append(";");
+        }
+        return answer.toString();
+    }
+
+    /** The definitions of a route configuration that are written as statements of their own. */
+    private static final Set<String> ROUTE_CONFIGURATION_CHILDREN = Set.of(
+            "onException", "onCompletion", "interceptSendToEndpoint", "interceptFrom", "intercept", "transacted");
+
+    /**
+     * {@code .onException(...)...}: a definition of a route configuration, to follow the local variable of the route
+     * configuration. It is written as a step of a route (a new line, the margin, then the dot of the call), without the
+     * end() of a block, as the statement ends there.
+     */
+    private String writeRouteConfigurationChild(ProcessorDefinition<?> definition) {
+        StringBuilder step = new StringBuilder();
+        doWriteProcessorDefinitionRef(step, definition);
+        String text = step.substring(NL.length());
+        String margin = text.substring(0, text.indexOf('.'));
+        String end = NL + margin + ".end()";
+        if (text.endsWith(end)) {
+            text = text.substring(0, text.length() - end.length());
+        }
+        return reindent(text.substring(margin.length()));
+    }
+
+    /**
+     * Re-indents the lines after the first, so the least indented one starts with 4 spaces, keeping their relative
+     * indentation; blank lines are emptied.
+     */
+    private static String reindent(String text) {
+        String[] lines = text.split(NL, -1);
+        int margin = Integer.MAX_VALUE;
+        for (int i = 1; i < lines.length; i++) {
+            if (!lines[i].isBlank()) {
+                margin = Math.min(margin, lines[i].length() - lines[i].stripLeading().length());
+            }
+        }
+        StringBuilder sb = new StringBuilder(lines[0]);
+        for (int i = 1; i < lines.length; i++) {
+            sb.append(NL);
+            if (!lines[i].isBlank()) {
+                sb.append("    ").append(lines[i].substring(margin));
+            }
+        }
         return sb.toString();
     }
 
@@ -1009,6 +1091,8 @@ public abstract class JavaDslModelWriterSupport {
                 writeBatchResequencerConfig(sb, brc);
             } else if (value instanceof LangChain4jTokenizerDefinition ltd) {
                 writeTokenizerBuilder(sb, key, ltd);
+            } else if (value instanceof DocumentSplitterDefinition dsd) {
+                writeChunkerBuilder(sb, dsd);
             } else if (value instanceof DataFormatDefinition df) {
                 writeDataFormatBuilder(sb, key, df, writer);
             } else if (value instanceof LoadBalancerDefinition lb) {
@@ -1338,6 +1422,48 @@ public abstract class JavaDslModelWriterSupport {
         handledAttributes.add("maxOverlap");
         handledAttributes.add("tokenizerType");
         handledAttributes.add("modelName");
+    }
+
+    /**
+     * {@code <chunker id="x"><recursive maxSegmentSize="10"/></chunker>}: the step was written as {@code .chunker()}
+     * followed by its own options ({@code .id("x")}); it becomes {@code .chunk(chunker().recursive()...end())},
+     * followed by the same options, which apply to the chunk step as it is the last output.
+     */
+    private void writeChunkerBuilder(StringBuilder sb, DocumentSplitterDefinition def) {
+        String step = ".chunker()";
+        int start = sb.indexOf(step, Math.max(stepStart, 0));
+        String options = "";
+        if (start >= 0) {
+            options = sb.substring(start + step.length());
+            sb.setLength(start);
+        }
+        sb.append(".chunk(chunker().").append(def.splitterName()).append("()");
+        writeChunkerOption(sb, "maxSegmentSize", def.getMaxSegmentSize(), true);
+        writeChunkerOption(sb, "maxOverlap", def.getMaxOverlap(), true);
+        writeChunkerOption(sb, "tokenCountEstimator", def.getTokenCountEstimator(), false);
+        writeChunkerOption(sb, "modelName", def.getModelName(), false);
+        writeChunkerOption(sb, "parser", def.getParser(), false);
+        if ("true".equals(def.getTextSegments())) {
+            sb.append(NL).append(indent()).append("        .textSegments()");
+        } else if ("false".equals(def.getTextSegments())) {
+            sb.append(NL).append(indent()).append("        .textSegments(false)");
+        } else {
+            // a placeholder: the String variant
+            writeChunkerOption(sb, "textSegments", def.getTextSegments(), false);
+        }
+        sb.append(NL).append(indent()).append("        .end())");
+        sb.append(options);
+    }
+
+    private void writeChunkerOption(StringBuilder sb, String name, String value, boolean number) {
+        if (value == null) {
+            return;
+        }
+        // a decimal number as an int (no leading zero, which Java reads as octal), anything else (a placeholder,
+        // 010) with the String variant
+        boolean literal = number && value.matches("-?(0|[1-9]\\d{0,8})");
+        sb.append(NL).append(indent()).append("        .").append(name).append("(")
+                .append(literal ? value : quote(value)).append(")");
     }
 
     protected void writeLoadBalancerType(StringBuilder sb, LoadBalancerDefinition lb) {

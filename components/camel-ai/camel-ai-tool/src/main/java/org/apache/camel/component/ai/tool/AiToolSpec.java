@@ -45,6 +45,7 @@ public final class AiToolSpec {
     private final AiToolAnnotations annotations;
     private final DefaultConsumer consumer;
     private final boolean searchable;
+    private final AiToolSchemaValidator schemaValidator;
 
     /**
      * Creates a spec that stays directly visible to the model. Equivalent to {@code searchable=false}.
@@ -59,7 +60,7 @@ public final class AiToolSpec {
                       AiToolAnnotations annotations,
                       DefaultConsumer consumer) {
         this(name, description, parameterDefs, parametersJsonSchema, outputParameterDefs, outputJsonSchema, annotations,
-             consumer, false);
+             consumer, false, null);
     }
 
     public AiToolSpec(
@@ -72,6 +73,21 @@ public final class AiToolSpec {
                       AiToolAnnotations annotations,
                       DefaultConsumer consumer,
                       boolean searchable) {
+        this(name, description, parameterDefs, parametersJsonSchema, outputParameterDefs, outputJsonSchema, annotations,
+             consumer, searchable, null);
+    }
+
+    AiToolSpec(
+               String name,
+               String description,
+               Map<String, AiToolParameterHelper.ParameterDef> parameterDefs,
+               String parametersJsonSchema,
+               Map<String, AiToolParameterHelper.ParameterDef> outputParameterDefs,
+               String outputJsonSchema,
+               AiToolAnnotations annotations,
+               DefaultConsumer consumer,
+               boolean searchable,
+               AiToolSchemaValidator schemaValidator) {
         this.name = name;
         this.description = description;
         this.parameterDefs = parameterDefs != null ? Collections.unmodifiableMap(parameterDefs) : Map.of();
@@ -94,6 +110,7 @@ public final class AiToolSpec {
         this.annotations = annotations;
         this.consumer = consumer;
         this.searchable = searchable;
+        this.schemaValidator = schemaValidator;
     }
 
     public String getName() {
@@ -171,6 +188,10 @@ public final class AiToolSpec {
      */
     public boolean isSearchable() {
         return searchable;
+    }
+
+    AiToolSchemaValidator getSchemaValidator() {
+        return schemaValidator;
     }
 
     // Consumer is included so that two endpoints with the same tool name but different configurations

@@ -80,6 +80,13 @@
       <artifactId>camel-ai-observability-api</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- for the guardrailTags option -->
+    <dependency>
+      <groupId>org.apache.camel</groupId>
+      <artifactId>camel-ai-guardrail</artifactId>
+      <version>${project.version}</version>
+      <optional>true</optional>
+    </dependency>
     <dependency>
       <groupId>tools.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>

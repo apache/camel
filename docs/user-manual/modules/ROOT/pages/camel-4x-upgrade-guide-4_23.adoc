@@ -582,7 +582,7 @@ OpenAI `embeddings`, `moderation`, and `responses` producers emit GenAI spans wi
 the API returns usage.
 
 LangChain4j components also expose request model names on new exchange headers
-(`CamelLangChain4j*RequestModel`). The response model header (`CamelLangChain4j*ResponseModel`) is set when
+(`+CamelLangChain4j*RequestModel+`). The response model header (`+CamelLangChain4j*ResponseModel+`) is set when
 the underlying client exposes it (for example langchain4j-chat); the agent and embeddings producers omit it when
 unavailable. See
 xref:next@components:others:ai-observability.adoc[AI Observability] for metric names and span attributes.
@@ -620,7 +620,9 @@ MCP server bridge) already handle it.
 
 ==== CloudEvents 1.0 specification validation enabled by default
 
-The `camel-alibaba-eventbridge` producer now enables `validateEventSpec` by default (`validateEventSpec=true`) for Map payloads. This validates CloudEvents 1.0 specification constraints, requiring `specversion="1.0"`, valid RFC 3339 / ISO-8601 timestamps for `time`, and non-blank event identifiers (`id`).
+The `camel-alibaba-eventbridge` producer now enables `validateEventSpec` by default (`validateEventSpec=true`) for Map
+payloads. The option checks the keys `specversion` and `id` of a Map body. The value of `specversion` must be `1.0`, and
+the value of `id` must not be blank. The producer checks the `time` key whatever the value of `validateEventSpec`.
 
 Existing routes that produce Map bodies with non-standard specification versions or empty `id` fields should either update their payload maps to conform to CloudEvents 1.0 or explicitly disable specification validation:
 
@@ -720,7 +722,7 @@ If you use `camel-avro-rpc`, Camel automatically trusts `org.apache.avro`, which
 Avro IPC handshake classes. You only need `serializablePackages` or the JVM property for
 packages not inferred from the configured protocol.
 
-Do not use `*`, as it disables Avro's class-loading protection.
+Do not use `+*+`, as it disables Avro's class-loading protection.
 
 === camel-aws2-ddb
 
@@ -794,7 +796,7 @@ published event. Remove any use of that header; there is no CloudEvents equivale
 
 === camel-azure-eventhubs
 
-The producer now leaves the Camel-internal headers (`Camel*`) out of the `EventData` application properties by
+The producer now leaves the Camel-internal headers (`+Camel*+`) out of the `EventData` application properties by
 default. The upgrade guides for 4.14.9, 4.18.4 and 4.22.0 already announced this, but the filter was not installed, so
 those releases still copied every header. Configure a custom `headerFilterStrategy` on the component to change which
 headers are sent.
@@ -1243,7 +1245,7 @@ is now an `IllegalArgumentException` naming the bean instead of a `NullPointerEx
 ==== Bean whose class has builder() method is created via builder
 
 A bean declaration (`bean` under `beans` in YAML and XML, `templateBean` of a route template, `camel.beans.` in
-Camel Main, and a `#class:` value in property binding) whose class has no public no-arg constructor but a public
+Camel Main, and a `+#class:+` value in property binding) whose class has no public no-arg constructor but a public
 static `builder()` or `newBuilder()` method is now created via that builder: the properties are set on the builder
 and the bean is created with the builder's `build()` method (or its single public no-arg method that returns the
 type). This makes a class built by Lombok, Immutables, LangChain4j, the AWS SDK v2 or protobuf declarable with only
@@ -1397,7 +1399,7 @@ spool file of the exchange that completes a group is kept until the aggregated e
 ==== Variable Receive
 
 When an EIP with `variableReceive` stores a message into a variable that already holds a message, the header variables
-of the previous message (`header:myVar.*`) are now removed first. Previously a header that the new message did not have
+of the previous message (`+header:myVar.*+`) are now removed first. Previously a header that the new message did not have
 kept its old value, so the body and the header variables of the variable could come from different messages.
 This applies to exchange, global, route and group variables.
 
@@ -1840,10 +1842,10 @@ Normalization is now always order-independent. As part of the fix, the encoding 
 query string is also less aggressive: characters that are legal unescaped in a URI query per RFC 3986
 (`:`, `/`, `,`, `'`, etc. - for example a MIME type such as `produces=application/json`, or a `host:port`
 value) are no longer percent-encoded, as long as no key or value in the query needs a percent escape.
-A value with `=` or `#` (for example `secretKey=abc/def==`) needs one, and then the whole query is
+A value with `=` or `+#+` (for example `secretKey=abc/def==`) needs one, and then the whole query is
 form-encoded as in earlier releases, the same way as an endpoint URI that is already percent-encoded, so
 normalizing a normalized URI gives the same URI. Such a URI is then normalized as a whole like a percent-encoded
-URI, so a `#` in the path becomes `%23`, and in a user info with more than one `@` (an email address as the user)
+URI, so a `+#+` in the path becomes `%23`, and in a user info with more than one `@` (an email address as the user)
 every `@` but the last becomes `%40`, for example `sftp://me%40example.com@host/in?password=pa%3Dss`.
 
 Code that asserts a literal, fully-normalized endpoint URI string containing one of those characters in a
@@ -1915,7 +1917,7 @@ Under json or xml binding, a response without a Content-Type header again takes 
 verb, as before Camel 4.18.4 and 4.22.0. Those releases used `application/json` (or `application/xml`) whenever the
 binding mode allowed it and marshalled the body, so a verb producing `text/plain` answered with a json-quoted body and
 a binary body failed. When `produces` lists several media types, the first json (or xml) type is used, otherwise the
-first one. Wildcards such as `*/*` are skipped, falling back to `application/json` or `application/xml`.
+first one. Wildcards such as `+*/*+` are skipped, falling back to `application/json` or `application/xml`.
 
 ==== Rest DSL - consumes and produces from the binding mode of the rest configuration
 
@@ -2418,7 +2420,7 @@ With `camel.main.profile = prod` the default policy for that category is `fail`,
 so an endpoint or component that sets `allowControlHeaders=true` will not start
 unless you relax `camel.security.insecureDevPolicy`.
 
-When the flag is `false` (the default), any remaining `CamelExecCommand*`,
+When the flag is `false` (the default), any remaining `+CamelExecCommand*+`,
 `CamelExecExitValues`, or `CamelExecUseStderrOnEmptyStdout` headers are ignored
 and a WARN is logged once per exec endpoint. Those headers never overrode the
 URI without the flag; they were just silent before.
@@ -2980,7 +2982,7 @@ The shared catalog tools answer for the Camel version in use, or the `camelVersi
 
 ==== Terminal UI (TUI) and AI panel
 
-The F8 AI panel now sends only a core subset of its `tui_*` tools to local providers (Ollama, or any
+The F8 AI panel now sends only a core subset of its `+tui_*+` tools to local providers (Ollama, or any
 provider on `localhost`); the drawing, animation and automation tools are left out to keep the
 prompt small for local models. Hosted providers are unaffected. Use `/tools full` in the panel, or
 set `camel.tui.ai.tools=full`, to restore the previous behaviour. Requests to Ollama now also set
@@ -3042,7 +3044,7 @@ sent was routed.
 
 When no explicit pattern is configured, the JVM-wide `jdk.serialFilter` is honoured if set,
 otherwise the shared Camel default allow-list is applied (it permits standard Java and Apache Camel
-types and denies `java.net.**`). Routes that exchange their own classes over the cluster must widen
+types and denies `+java.net.**+`). Routes that exchange their own classes over the cluster must widen
 it through the new `deserializationFilter` endpoint option, for example:
 
 [source,java]
@@ -3050,7 +3052,7 @@ it through the new `deserializationFilter` endpoint option, for example:
 from("jgroups:clusterName?deserializationFilter=com.example.model.**;java.**;!*")
 ----
 
-Setting `deserializationFilter=*` accepts any type and so restores the previous behavior. A refused
+Setting `+deserializationFilter=*+` accepts any type and so restores the previous behavior. A refused
 message is not routed; it is reported to the consumer's `ExceptionHandler`, which logs it at WARN
 level by default.
 
@@ -3322,7 +3324,7 @@ must close its analyzer itself when it is no longer needed.
 `MimeMultipartDataFormat` now uses `MailHeaderFilterStrategy` instead of a plain
 `DefaultHeaderFilterStrategy` when `headersInline` unmarshal copies the remaining MIME headers onto
 the Camel message. That strategy filters the `mail.smtp.` and `mail.smtps.` prefixes on the inbound
-path in addition to `Camel*`/`camel*`, so the data format now filters the same namespace the mail
+path in addition to `+Camel*+`/`+camel*+`, so the data format now filters the same namespace the mail
 consumer has filtered since 4.14.9/4.18.4/4.22.0.
 
 Routes that relied on `+mail.smtp.*+` or `+mail.smtps.*+` headers arriving on the exchange from an
@@ -3358,12 +3360,12 @@ Some configuration options of camel-main were not applied, and are now:
 
 * The backlog tracer now traces the routes of the Rest DSL by default (`camel.trace.traceRests=true`), as documented.
   Previously camel-main turned this off. Set `camel.trace.traceRests=false` to not trace them.
-* Wildcard component options (such as `camel.component.seda*.queueSize=123`) are now also applied to components that
+* Wildcard component options (such as `+camel.component.seda*.queueSize=123+`) are now also applied to components that
   are created after startup, such as when a route uses the component the first time. Previously they were only
   applied to the components that existed at startup.
 * Options of `metrics`, `otel` and `lra` configured using the Java API (such as
   `main.configure().metrics().withEnabled(true).withEnableMessageHistory(true)`) are now applied. When no
-  `camel.metrics.*` (or `camel.opentelemetry.*` or `camel.lra.*`) properties are configured, the service is only enabled
+  `+camel.metrics.*+` (or `+camel.opentelemetry.*+` or `+camel.lra.*+`) properties are configured, the service is only enabled
   when `withEnabled(true)` is set (previously configuring the service using the Java API always enabled it).
 * The documented `camel.main.cloudPropertiesLocation` option is now used (previously only
   `camel.main.cloud-properties-location` worked), and override properties are no longer lost when cloud properties
@@ -3395,23 +3397,23 @@ The option `camel.main.durationMaxAction` is now case-insensitive (`STOP` is the
 A global variable configured with a dot in its name, such as `camel.variable.global.foo.bar=1`, is now stored with the
 name `foo.bar`. Previously the first dot was replaced by a colon (`foo:bar`), as it is for route and group variables.
 
-The `camel.main.routesReloadPattern` option now also matches a pattern with a directory (such as `sub/*.yaml`) against
+The `camel.main.routesReloadPattern` option now also matches a pattern with a directory (such as `+sub/*.yaml+`) against
 the path of the file relative to the reload directory. Previously only the name of the file was matched, so such a
 pattern never matched.
 
 ==== properties that are not auto-configured are logged
 
-When `camel.main.autoConfigurationFailFast=false`, camel-main now logs a WARN for each `camel.*` property that could
+When `camel.main.autoConfigurationFailFast=false`, camel-main now logs a WARN for each `+camel.*+` property that could
 not be applied (such as a typo in the name of an option), for example
 `Property not auto-configured: camel.rest.contxtPath=/api`. These warnings were never logged before. The values of
 sensitive options (such as passwords) are masked. With fail-fast (the default) an unknown property fails the startup
 as before.
 
-When `camel.opentelemetry.*` properties are configured but OpenTelemetry is disabled (`camel.opentelemetry.enabled=false`),
-the `camel.opentelemetry2.*` or `camel.telemetryDev.*` properties are now used. Previously they were ignored whenever
-any `camel.opentelemetry.*` property was configured.
+When `+camel.opentelemetry.*+` properties are configured but OpenTelemetry is disabled (`camel.opentelemetry.enabled=false`),
+the `+camel.opentelemetry2.*+` or `+camel.telemetryDev.*+` properties are now used. Previously they were ignored whenever
+any `+camel.opentelemetry.*+` property was configured.
 
-==== `CAMEL_COMPONENT_*`, `CAMEL_DATAFORMAT_*`, `CAMEL_LANGUAGE_*` environment variables now take effect
+==== `+CAMEL_COMPONENT_*+`, `+CAMEL_DATAFORMAT_*+`, `+CAMEL_LANGUAGE_*+` environment variables now take effect
 
 Two bugs in `camel-main`'s environment-variable processing were fixed and are now active.
 
@@ -3419,19 +3421,19 @@ Two bugs in `camel-main`'s environment-variable processing were fixed and are no
 
 `filterEnvVariables` uppercases the variable names before comparing them against the supplied prefixes, so the prefixes
 themselves must be uppercase. Before this fix the code passed lowercase prefixes (`camel.component.`, etc.), causing
-every match to fail silently. This has been corrected: `CAMEL_COMPONENT_*`, `CAMEL_DATAFORMAT_*` and `CAMEL_LANGUAGE_*`
+every match to fail silently. This has been corrected: `+CAMEL_COMPONENT_*+`, `+CAMEL_DATAFORMAT_*+` and `+CAMEL_LANGUAGE_*+`
 variables are now actually read.
 
 If your deployments intentionally set such variables but relied on them being ignored (for example to pass secrets that
 should not reach the component), remove the variables or set
-`camel.main.autoConfigurationEnvironmentVariablesEnabled=false` to opt out (note: this also disables `CAMEL_MAIN_*`
+`camel.main.autoConfigurationEnvironmentVariablesEnabled=false` to opt out (note: this also disables `+CAMEL_MAIN_*+`
 and all other ENV-based configuration in `BaseMainSupport`).
 
 Variables that refer to a name not present on the classpath (for example `CAMEL_COMPONENT_KAFKA_BROKERS` in an
 application that does not include camel-kafka) will fail the startup with an `IllegalArgumentException`. Variables with
 an empty value (for example `CAMEL_COMPONENT_SEDA_QUEUE_SIZE=` from an unset compose variable) will fail with
 _value is empty_. There is no per-variable opt-out: rename the variable, remove it, or set
-`camel.main.autoConfigurationEnvironmentVariablesEnabled=false` (note: this also disables `CAMEL_MAIN_*` and all other
+`camel.main.autoConfigurationEnvironmentVariablesEnabled=false` (note: this also disables `+CAMEL_MAIN_*+` and all other
 ENV-based configuration in `BaseMainSupport`).
 
 Secrets passed as component environment variables (for example `CAMEL_COMPONENT_AWS2_S3_SECRET_KEY`) will be seen by
@@ -3439,10 +3441,10 @@ the `prod`-profile security check as plain-text secrets and will fail the startu
 `camel.component.aws2-s3.secret-key={{env:CAMEL_COMPONENT_AWS2_S3_SECRET_KEY}}` placeholder form does not help —
 `filterEnvVariables` still picks up the original variable and binds its value directly. To pass a secret without
 triggering the security check, either rename the environment variable to a name that does not match the
-`CAMEL_COMPONENT_*` pattern and reference it with a placeholder (for example
+`+CAMEL_COMPONENT_*+` pattern and reference it with a placeholder (for example
 `camel.component.aws2-s3.secret-key={{env:MY_AWS_SECRET_KEY}}`), configure the value through a vault, or disable
 auto-configuration from environment variables with `camel.main.autoConfigurationEnvironmentVariablesEnabled=false`
-(which also turns off the `CAMEL_MAIN_*` variables).
+(which also turns off the `+CAMEL_MAIN_*+` variables).
 
 **Bug 2 — ambiguous name resolution**
 
@@ -3493,13 +3495,13 @@ should be reviewed.
 `InflightRepository.InflightExchange` and `AsyncProcessorAwaitManager.AwaitThread` gained a `getNodeSource()` method
 for the same value. Both are `default` methods returning `null`, so existing implementations continue to compile.
 
-A CamelContext name (or management name) with `, = : " * ?` or a line feed made the CamelContext fail to start with
+A CamelContext name (or management name) with `+, = : " * ?+` or a line feed made the CamelContext fail to start with
 JMX. These characters are now replaced with `_` in the management name, the `context` key of the object names (the
 `CamelId` attribute keeps the name). A CamelContext whose management name is already the `context` key of another
 CamelContext now gets the next free management name, or fails to start with a fixed management name pattern; before,
 both started and the second one had no MBeans for its routes, processors and services. A fixed management name
-pattern is a pattern without `#counter#` set on the `ManagementNameStrategy` (such as the `managementNamePattern` of
-`<camelContext>` in Spring XML); the `jmxManagementNamePattern` option of camel-main and Spring Boot (default `#name#`)
+pattern is a pattern without `+#counter#+` set on the `ManagementNameStrategy` (such as the `managementNamePattern` of
+`<camelContext>` in Spring XML); the `jmxManagementNamePattern` option of camel-main and Spring Boot (default `+#name#+`)
 is the pattern of the management agent, and with it the next free management name is used.
 
 The `Redeliveries` statistic now also counts a redelivery attempt that succeeds, and it is only counted where the
@@ -3670,7 +3672,7 @@ written as `?`.
 
 The roles of a `SecurityConstraintMapping` inclusion are a comma-separated list of role names, and an authenticated
 user is now accepted only when one of their roles is equal to one of those names. The comparison is case-sensitive,
-whitespace around each name and blank entries are ignored, and a value of `*` still accepts any role. A roles value
+whitespace around each name and blank entries are ignored, and a value of `+*+` still accepts any role. A roles value
 that uses another separator, such as `admin;guest` or `admin guest`, must be changed to `admin,guest`.
 
 ==== NettyConverter toByteArray returns readable bytes copy
@@ -3697,7 +3699,7 @@ logged a warning.
 
 When no explicit pattern is passed, the JVM-wide `jdk.serialFilter` is honoured if set, otherwise
 the shared Camel default allow-list is applied (it permits standard Java and Apache Camel types,
-denies `java.net.**`, and enforces JEP-290 graph-shape limits). Routes that deserialize classes
+denies `+java.net.**+`, and enforces JEP-290 graph-shape limits). Routes that deserialize classes
 outside that allow-list must pass an explicit filter pattern to the two-argument
 `ObjectDecoder(ClassResolver, String)` / `DatagramPacketObjectDecoder(ClassResolver, String)`
 constructor (or configure `jdk.serialFilter`) to permit them.
@@ -3819,10 +3821,10 @@ The `camel-openai` component now registers the `llm` URI scheme alongside the ex
 
 * New routes should prefer `llm:chat-completion` (and other `llm:` operations) for discoverability.
 * Existing routes using `openai:chat-completion` continue to work unchanged.
-* Component configuration properties accept both prefixes: `camel.component.llm.*` and
-  `camel.component.openai.*` create independent component instances when both are set.
+* Component configuration properties accept both prefixes: `+camel.component.llm.*+` and
+  `+camel.component.openai.*+` create independent component instances when both are set.
 
-Java packages, exchange headers (`CamelOpenAI*`), and the Maven artifact id are unchanged.
+Java packages, exchange headers (`+CamelOpenAI*+`), and the Maven artifact id are unchanged.
 
 See xref:components::openai-component.adoc[LLM Component] for details.
 
@@ -3973,7 +3975,7 @@ The CORS handler used to send `Access-Control-Allow-Credentials: true` on every 
 carrying an `Origin` header — including responses to origins it had just decided not to allow, because
 the header was set outside the origin check. Combined with an unset `camel.server.cors.origins`, which
 makes the handler echo back whatever origin the caller sent, that produced the credentialed
-any-origin configuration the fetch specification forbids expressing as `*`.
+any-origin configuration the fetch specification forbids expressing as `+*+`.
 
 Two changes:
 
@@ -4009,7 +4011,7 @@ disconnecting; routes that need to distinguish the two can inspect the exception
 
 `HttpEndpointModel` identity now includes the registered consumer reference, so multiple consumers can
 share the same path with different HTTP methods without overwriting each other in
-`PlatformHttpComponent#getHttpEndpoints()`.
+`+PlatformHttpComponent#getHttpEndpoints()+`.
 
 * `getHttpEndpoints()` and `getHttpManagementEndpoints()` may list multiple entries for the same URI
   (one per consumer). Ordering follows registration order (`LinkedHashSet`) instead of URI sort order
@@ -4019,7 +4021,7 @@ share the same path with different HTTP methods without overwriting each other i
 * `removeHttpEndpoint(String)` still removes all registrations for a URI (for example bulk cleanup).
   Prefer `removeHttpEndpoint(Consumer)` or `removeHttpEndpoint(String, Consumer)` when only one
   registration should be removed.
-* `HttpEndpointModel#compareTo` remains available and is consistent with the consumer-aware
+* `+HttpEndpointModel#compareTo+` remains available and is consistent with the consumer-aware
   `equals`/`hashCode` implementation.
 
 Stopping one `platform-http` route on a shared path no longer unregisters sibling consumers on that path.
@@ -4200,7 +4202,7 @@ exception in the route (for example with `onException(...).handled(true)`) to ac
 
 ==== Long-Running-Action header gated in SagaProcessor
 
-The saga id normally travels in the exchange's internal state, which survives `removeHeaders("*")`.
+The saga id normally travels in the exchange's internal state, which survives `+removeHeaders("*")+`.
 `SagaProcessor` also read it from the `Long-Running-Action` message header when that state was absent, so
 that a coordinator started elsewhere could be joined — the LRA protocol carries the id that way.
 
@@ -4373,7 +4375,7 @@ jetty://http://0.0.0.0:8080/api?enableCORS=true
     &filterInit.allowCredentials=true
 ----
 
-Setting `filterInit.allowCredentials=true` while leaving `filterInit.allowedOrigins` unset or `*` is
+Setting `filterInit.allowCredentials=true` while leaving `filterInit.allowedOrigins` unset or `+*+` is
 logged as a warning at startup, because that combination lets any origin make credentialed requests.
 
 The same change was made to camel-platform-http-vertx.
@@ -4408,7 +4410,7 @@ Both bindings now share this check through `DefaultHttpBinding` in `camel-http-c
 also carried an older copy of it for uploads that arrive as request attributes, which matched each
 extension as a substring of the whitelist, so for example a whitelist of `txt` accepted an upload named
 `evil.x`, and it replaced the configured `fileNameExtWhitelist` with its lower-cased value. It now uses
-the shared check: each comma-separated entry is compared exactly and case-insensitively, `*` still
+the shared check: each comma-separated entry is compared exactly and case-insensitively, `+*+` still
 accepts every file, and the configured value is left unchanged. An upload whose extension only matched
 as part of a longer entry is now rejected.
 
@@ -4479,17 +4481,17 @@ To restore the previous behaviour and allow external entity resolution, set the 
 === camel-smpp - received exchanges now come from the consumer
 
 Exchanges for received `deliver_sm` and `data_sm` messages are now created through
-`Consumer#createExchange(boolean)` instead of on the endpoint, so that the configured `ExchangeFactory` sees them.
+`+Consumer#createExchange(boolean)+` instead of on the endpoint, so that the configured `ExchangeFactory` sees them.
 Alert notifications already worked this way. Two consequences:
 
-* `Exchange#getFromRouteId()` is now set on received messages, where it was previously `null`, and exchange pooling
+* `+Exchange#getFromRouteId()+` is now set on received messages, where it was previously `null`, and exchange pooling
   applies to them.
 * In transceiver mode - an `smpp` producer with `messageReceiverRouteId` - the consumer belongs to the receiver
-  route rather than to the SMPP endpoint, so `Exchange#getFromEndpoint()` now reports that route's endpoint (for
+  route rather than to the SMPP endpoint, so `+Exchange#getFromEndpoint()+` now reports that route's endpoint (for
   example `direct://messageReceiver`) instead of the SMPP endpoint. This matches what alert notifications already
   did. The exchange pattern is unchanged: the SMPP endpoint's pattern is still applied explicitly.
 
-`SmppEndpoint#createOnAcceptDeliverSmExchange` and `SmppEndpoint#createOnAcceptDataSm` are deprecated. They are no
+`+SmppEndpoint#createOnAcceptDeliverSmExchange+` and `+SmppEndpoint#createOnAcceptDataSm+` are deprecated. They are no
 longer used by the component; build such an exchange through the consumer instead.
 
 ==== 8-bit messages are split by their length in bytes
@@ -4882,7 +4884,7 @@ and the producer read commands, which deserialize the values stored in Redis.
 
 When no explicit pattern is configured, the JVM-wide `jdk.serialFilter` is honoured if set,
 otherwise the shared Camel default allow-list is applied (it permits standard Java and Apache Camel
-types, denies `java.net.**`, and enforces JEP-290 graph-shape limits). Routes that exchange classes
+types, denies `+java.net.**+`, and enforces JEP-290 graph-shape limits). Routes that exchange classes
 outside that allow-list must widen it through the new `deserializationFilter` endpoint option, for
 example:
 

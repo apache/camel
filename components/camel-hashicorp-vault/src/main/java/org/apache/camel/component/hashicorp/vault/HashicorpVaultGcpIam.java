@@ -34,16 +34,16 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The gcp-iam login, in a class of its own: it needs the Google Cloud IAM Credentials library, an optional dependency,
- * which is then loaded only for this login.
+ * which is then loaded only for this login. {@link HashicorpVaultClient} creates it by name.
  */
-final class HashicorpVaultGcpIam {
+final class HashicorpVaultGcpIam implements HashicorpVaultLogin {
 
     // the scope of the IAM Credentials API, for credentials that have no scope of their own
     static final String CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform";
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private HashicorpVaultGcpIam() {
+    HashicorpVaultGcpIam() {
     }
 
     /**
@@ -52,7 +52,8 @@ final class HashicorpVaultGcpIam {
      *
      * @throws IllegalArgumentException when the credentials cannot be read, or the service account is not known
      */
-    static ClientAuthentication authentication(HashicorpVaultClientSettings settings, VaultClient loginClient) {
+    @Override
+    public ClientAuthentication authentication(HashicorpVaultClientSettings settings, VaultClient loginClient) {
         return new GcpIamCredentialsAuthentication(options(settings, credentials(settings)), loginClient);
     }
 

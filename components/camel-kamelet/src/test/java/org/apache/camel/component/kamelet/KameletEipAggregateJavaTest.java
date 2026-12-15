@@ -43,6 +43,7 @@ public class KameletEipAggregateJavaTest extends CamelTestSupport {
     //
     // **********************************************
 
+    @Override
     protected RoutesBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override

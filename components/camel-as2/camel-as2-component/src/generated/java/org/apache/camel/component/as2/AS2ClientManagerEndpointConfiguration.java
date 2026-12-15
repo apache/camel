@@ -23,7 +23,7 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class AS2ClientManagerEndpointConfiguration extends AS2Configuration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The access token for bearer authentication, used when userName and password are not both set")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The access token for bearer authentication, used when userName and password are not both set", optional = true)})
     private String accessToken;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "send", description="The AS2 name of the sender, sent in the AS2-From header: 1 to 128 printable US-ASCII characters, in double quotes when it has spaces")})
@@ -35,61 +35,61 @@ public final class AS2ClientManagerEndpointConfiguration extends AS2Configuratio
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "send", description="The AS2 name of the recipient, sent in the AS2-To header: 1 to 128 printable US-ASCII characters, in double quotes when it has spaces")})
     private String as2To;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The file name put in the Content-Disposition header of the EDI message, or null to send no Content-Disposition header")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The file name put in the Content-Disposition header of the EDI message, or null to send no Content-Disposition header", optional = true)})
     private String attachedFileName;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The algorithm that compresses the EDI message; required when as2MessageStructure compresses it, and not used otherwise")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The algorithm that compresses the EDI message; required when as2MessageStructure compresses it, and not used otherwise", optional = true)})
     private org.apache.camel.component.as2.api.AS2CompressionAlgorithm compressionAlgorithm;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The value of the Disposition-Notification-To header, usually an RFC 2822 address, which requests a receipt (MDN), or null if no receipt is requested")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The value of the Disposition-Notification-To header, usually an RFC 2822 address, which requests a receipt (MDN), or null if no receipt is requested", optional = true)})
     private String dispositionNotificationTo;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "send", description="The EDI message to send: a String, an InputStream or a byte array. The producer converts another body, such as a file, to bytes")})
     private Object ediMessage;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The charset of the EDI message, added to its content type and used to encode a String message, or null to encode it as US-ASCII")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The charset of the EDI message, added to its content type and used to encode a String message, or null to encode it as US-ASCII", optional = true)})
     private String ediMessageCharset;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "send", description="The content type of the EDI message, such as application/edifact, application/edi-x12, application/edi-consent or application/xml")})
     private String ediMessageContentType;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The Content-Transfer-Encoding of the EDI message: 7bit, 8bit, binary, base64 or quoted-printable, or null to not encode it")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The Content-Transfer-Encoding of the EDI message: 7bit, 8bit, binary, base64 or quoted-printable, or null to not encode it", optional = true)})
     private String ediMessageTransferEncoding;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The algorithm that encrypts the EDI message; required when as2MessageStructure encrypts it, and not used otherwise")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The algorithm that encrypts the EDI message; required when as2MessageStructure encrypts it, and not used otherwise", optional = true)})
     private org.apache.camel.component.as2.api.AS2EncryptionAlgorithm encryptingAlgorithm;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The certificate chain of the recipient, whose first certificate encrypts the EDI message; required when as2MessageStructure encrypts it, and not used otherwise")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The certificate chain of the recipient, whose first certificate encrypts the EDI message; required when as2MessageStructure encrypts it, and not used otherwise", optional = true)})
     private java.security.cert.Certificate[] encryptingCertificateChain;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "send", description="The value of the From header of the message: the RFC 2822 address of the sender")})
     private String from;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The password for basic authentication")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The password for basic authentication", optional = true)})
     private String password;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The URL that the partner is asked to send the receipt (MDN) to asynchronously, in the Receipt-Delivery-Option header, or null for a receipt in the response. A receipt is requested only when dispositionNotificationTo is set")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The URL that the partner is asked to send the receipt (MDN) to asynchronously, in the Receipt-Delivery-Option header, or null for a receipt in the response. A receipt is requested only when dispositionNotificationTo is set", optional = true)})
     private String receiptDeliveryOption;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "send", description="The request URI (path) on the partner that the message is posted to. The endpoint uses / when it is not set")})
     private String requestUri;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The MIC algorithms, in order of preference and separated by commas (for example sha256,sha1), that the partner is asked to use for a signed receipt, or null to request an unsigned receipt. Used only when dispositionNotificationTo is set")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The MIC algorithms, in order of preference and separated by commas (for example sha256,sha1), that the partner is asked to use for a signed receipt, or null to request an unsigned receipt. Used only when dispositionNotificationTo is set", optional = true)})
     private String signedReceiptMicAlgorithms;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The algorithm that signs the EDI message; required when as2MessageStructure signs it, and not used otherwise")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The algorithm that signs the EDI message; required when as2MessageStructure signs it, and not used otherwise", optional = true)})
     private org.apache.camel.component.as2.api.AS2SignatureAlgorithm signingAlgorithm;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The certificate chain of the signer, whose first certificate belongs to signingPrivateKey; required when as2MessageStructure signs the EDI message, and not used otherwise")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The certificate chain of the signer, whose first certificate belongs to signingPrivateKey; required when as2MessageStructure signs the EDI message, and not used otherwise", optional = true)})
     private java.security.cert.Certificate[] signingCertificateChain;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The private key that signs the EDI message; required when as2MessageStructure signs it, and not used otherwise")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The private key that signs the EDI message; required when as2MessageStructure signs it, and not used otherwise", optional = true)})
     private java.security.PrivateKey signingPrivateKey;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "send", description="The value of the Subject header of the message")})
     private String subject;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The user name for basic authentication, used when the password is also set")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "send", description="The user name for basic authentication, used when the password is also set", optional = true)})
     private String userName;
 
     public String getAccessToken() {

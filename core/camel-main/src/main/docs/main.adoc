@@ -34,11 +34,11 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.autoStartup` | Whether Camel starts the routes automatically when it starts. When false, no route is started (CamelContext itself is always started), and you start the routes yourself, for example with CamelContext.getRouteController().startRoute(String). The default is true. | true | boolean
 | `camel.main.autoStartupExcludePattern` | Comma-separated patterns of the routes that are not started automatically when Camel starts. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for example kafka*,jms* excludes the routes that consume from Kafka or JMS. |  | String
 | `camel.main.autowiredEnabled` | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. Default is true. | true | boolean
-| `camel.main.basePackageScan` | Package name to use as base (offset) for classpath scanning of RouteBuilder , org.apache.camel.TypeConverter , CamelConfiguration classes, and also classes annotated with org.apache.camel.Converter , or org.apache.camel.BindToRegistry . If you are using Spring Boot then it is instead recommended to use Spring Boots component scanning and annotate your route builder classes with Component. In other words only use this for Camel Main in standalone mode. |  | String
+| `camel.main.basePackageScan` | Package name to use as base (offset) for classpath scanning of RouteBuilder, org.apache.camel.TypeConverter, CamelConfiguration classes, and also classes annotated with org.apache.camel.Converter, or org.apache.camel.BindToRegistry. If you are using Spring Boot then it is instead recommended to use Spring Boots component scanning and annotate your route builder classes with Component. In other words only use this for Camel Main in standalone mode. |  | String
 | `camel.main.basePackageScanEnabled` | Whether base package scan is enabled. | true | boolean
 | `camel.main.beanIntrospectionExtendedStatistics` | Whether to log, at INFO level when Camel stops, how many times bean introspection (Java reflection) was used; otherwise it is logged at DEBUG level. The default is false. | false | boolean
 | `camel.main.beanIntrospectionLoggingLevel` | Sets the logging level used by bean introspection, logging activity of its usage. The default is TRACE. |  | LoggingLevel
-| `camel.main.beanPostProcessorEnabled` | Can be used to turn off bean post processing. Be careful to turn this off, as this means that beans that use Camel annotations such as org.apache.camel.EndpointInject , org.apache.camel.ProducerTemplate , org.apache.camel.Produce , org.apache.camel.Consume etc will not be injected and in use. Turning this off should only be done if you are sure you do not use any of these Camel features. Not all runtimes allow turning this off. The default value is true (enabled). | true | boolean
+| `camel.main.beanPostProcessorEnabled` | Can be used to turn off bean post processing. Be careful to turn this off, as this means that beans that use Camel annotations such as org.apache.camel.EndpointInject, org.apache.camel.ProducerTemplate, org.apache.camel.Produce, org.apache.camel.Consume etc will not be injected and in use. Turning this off should only be done if you are sure you do not use any of these Camel features. Not all runtimes allow turning this off. The default value is true (enabled). | true | boolean
 | `camel.main.camelEventsTimestampEnabled` | Whether to include timestamps for all emitted Camel Events. Enabling this allows to know fine-grained at what time each event was emitted, which can be used for reporting to report exactly the time of the events. This is by default false to avoid the overhead of including this information. | false | boolean
 | `camel.main.caseInsensitiveHeaders` | Whether to use case sensitive or insensitive headers. Important: When using case sensitive (this is set to false). Then the map is case sensitive which means headers such as content-type and Content-Type are two different keys which can be a problem for some protocols such as HTTP based, which rely on case insensitive headers. However case sensitive implementations can yield faster performance. Therefore use case sensitive implementation with care. Default is true. | true | boolean
 | `camel.main.cloudPropertiesLocation` | Comma-separated directories with configuration mounted from a cloud platform, such as Kubernetes ConfigMaps and Secrets. Camel walks each directory (including sub directories) and loads every .properties file, and every other file as one property named after the file, with the file content as the value. These properties take precedence over the application properties. |  | String
@@ -102,7 +102,7 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.profile` | The Camel profile to run with: dev, test or prod. The dev profile turns on developer features by default, such as the developer console, tracing on standby, message history and extra runtime statistics, which add a little overhead. In Camel Main the prod profile sets the security policy (camel.security.policy) to fail, and Camel Main also loads classpath:application-\{profile}.properties when it exists. When not set, no profile is active. |  | String
 | `camel.main.routeFilterExcludePattern` | Comma-separated patterns of the routes to exclude; a matching route is not added, for example jms:* excludes the routes that consume from JMS. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression. It takes precedence over routeFilterIncludePattern. |  | String
 | `camel.main.routeFilterIncludePattern` | Comma-separated patterns of the routes to include; a route that matches none of them is not added. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for example foo* includes the routes whose id starts with foo. routeFilterExcludePattern takes precedence. |  | String
-| `camel.main.routesBuilderClasses` | Sets classes names that implement RoutesBuilder . |  | String
+| `camel.main.routesBuilderClasses` | Sets classes names that implement RoutesBuilder. |  | String
 | `camel.main.routesBuilders` | Sets the RoutesBuilder instances. |  | List
 | `camel.main.routesCollectorEnabled` | Whether the routes collector is enabled or not. When enabled Camel will auto-discover routes (RouteBuilder instances from the registry and also load additional routes from the file system). The routes collector is default enabled. | true | boolean
 | `camel.main.routesCollectorIgnoreLoadingError` | Whether the routes collector should ignore any errors during loading and compiling routes. This is only intended for development or tooling. | false | boolean
@@ -147,14 +147,14 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.tracing` | Sets whether tracing is enabled or not. Default is false. | false | boolean
 | `camel.main.tracingLoggingFormat` | To use a custom tracing logging format. The default format (arrow, routeId, label) is: %-4.4s [%-12.12s] [%-33.33s] | %-4.4s [%-12.12s] [%-33.33s] | String
 | `camel.main.tracingPattern` | Tracing pattern to match which node EIPs to trace. For example to match all To EIP nodes, use to*. The pattern matches by node and route id's Multiple patterns can be separated by comma. |  | String
-| `camel.main.tracingStandby` | Whether to set tracing on standby. If on standby then the tracer is installed and made available. Then the tracer can be enabled later at runtime via JMX or via Tracer#setEnabled(boolean) . | false | boolean
+| `camel.main.tracingStandby` | Whether to set tracing on standby. If on standby then the tracer is installed and made available. Then the tracer can be enabled later at runtime via JMX or via Tracer#setEnabled(boolean). | false | boolean
 | `camel.main.tracingTemplates` | Whether tracing should trace inner details from route templates (or kamelets). Turning this on increases the verbosity of tracing by including events from internal routes in the templates or kamelets. Default is false. | false | boolean
 | `camel.main.typeConverterStatisticsEnabled` | Sets whether type converter statistics is enabled. By default the type converter utilization statistics is disabled. Notice: If enabled then there is a slight performance impact under very heavy load. | false | boolean
 | `camel.main.useBreadcrumb` | Whether to set the breadcrumbId header on each incoming message that does not have one, to the exchange id, so the message can be tracked across routes and systems. The default is false. | false | boolean
 | `camel.main.useDataType` | Whether to enable using data type on Camel messages. Data type are automatic turned on if one or more routes has been explicit configured with input and output types. Otherwise data type is default off. | false | boolean
 | `camel.main.useMdcLogging` | To turn on MDC logging (deprecated, use camel-mdc component instead) | false | boolean
 | `camel.main.uuidGenerator` | The UUID generator Camel uses for the ids of exchanges, messages and other objects: default (32 characters), short (16 characters), classic (32 characters or longer, as in Camel 2.x), simple (an incrementing counter, unique only within the CamelContext), or off (no ids for exchanges, only for performance profiling). | default | String
-| `camel.main.virtualThreadsEnabled` | Whether to enable virtual threads when creating thread pools. When enabled, Camel will use virtual threads instead of platform threads for its thread pools. This can also be enabled via the JVM system property camel.threads.virtual.enabled=true . This option must be read early during bootstrap, so it is set as a system property before thread pools are created. | false | boolean
+| `camel.main.virtualThreadsEnabled` | Whether to enable virtual threads when creating thread pools. When enabled, Camel will use virtual threads instead of platform threads for its thread pools. This can also be enabled via the JVM system property camel.threads.virtual.enabled=true. This option must be read early during bootstrap, so it is set as a system property before thread pools are created. | false | boolean
 | `camel.main.yamlDslCompactNotationWarn` | Whether to log a WARN when YAML DSL routes use compact (shorthand) notation instead of the canonical (explicit/normalized) form. The canonical style is recommended as it is more tooling and AI friendly. Use Camel CLI to normalize existing routes: camel validate normalize &lt;file&gt; | true | boolean
 |===
 
@@ -235,11 +235,11 @@ The camel.server supports 61 options, which are listed below.
 | `camel.server.mcpRequiredScopes` | Comma-separated OAuth scopes required to access the MCP HTTP endpoint. Requires camel.server.mcp-oauth-profile to be configured. |  | String
 | `camel.server.mcpResourceTimeout` | Per-read MCP resource execution timeout in milliseconds. A read exceeding the timeout returns an error to the MCP client; the underlying route keeps running until it completes on its own. | 20000 | long
 | `camel.server.mcpResourceUri` | Canonical public HTTPS resource identifier for the MCP endpoint, used by RFC 9728 metadata. Requires camel.server.mcp-oauth-profile to be configured. It is never inferred from HTTP request headers. |  | String
-| `camel.server.mcpServerDescription` | MCP server description advertised to clients in serverInfo.description . |  | String
-| `camel.server.mcpServerIcons` | JSON array of MCP server icons advertised to clients in serverInfo.icons . Each entry must include a src URL and may include mimeType , sizes and theme . |  | String
+| `camel.server.mcpServerDescription` | MCP server description advertised to clients in serverInfo.description. |  | String
+| `camel.server.mcpServerIcons` | JSON array of MCP server icons advertised to clients in serverInfo.icons. Each entry must include a src URL and may include mimeType, sizes and theme. |  | String
 | `camel.server.mcpServerName` | MCP server name advertised to clients. Defaults to the CamelContext name. |  | String
-| `camel.server.mcpServerTitle` | MCP server display title advertised to clients in serverInfo.title . |  | String
-| `camel.server.mcpServerWebsiteUrl` | MCP server website URL advertised to clients in serverInfo.websiteUrl . |  | String
+| `camel.server.mcpServerTitle` | MCP server display title advertised to clients in serverInfo.title. |  | String
+| `camel.server.mcpServerWebsiteUrl` | MCP server website URL advertised to clients in serverInfo.websiteUrl. |  | String
 | `camel.server.mcpSessionIdleTtl` | Idle TTL in milliseconds for MCP sessions on the Vert.x streamable transport. Sessions with no activity for longer than this interval are evicted. 0 disables idle eviction. | 300000 | long
 | `camel.server.mcpSessionKeepAliveInterval` | Keep-alive ping interval in milliseconds for MCP sessions on the Vert.x streamable transport. Dead sessions are evicted after consecutive ping failures. 0 disables keep-alive pings. | 30000 | long
 | `camel.server.mcpStateless` | Whether the Vert.x streamable transport serves the clients that open with an initialize handshake without a session, as the MCP streamable HTTP transport allows. When true, such a client gets no Mcp-Session-Id: each request is served on its own, so a restart of the application, or a request reaching another instance, does not end its session, and several instances need no session affinity. Such a client then receives no notifications from the server, such as a changed list of tools, and a GET or DELETE on the MCP endpoint is answered with HTTP 405. The session keep-alive and idle TTL options do not apply. Clients of protocol version 2026-07-28 never get a session. | false | boolean
@@ -359,7 +359,7 @@ The camel.security supports 6 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.security.allowedProperties` | Comma-separated list of property keys to exclude from security policy checks. Use full property paths to allow specific properties regardless of the configured policy. |  | String
+| `camel.security.allowedProperties` | Comma-separated list of property keys to exclude from security policy checks. Use full property paths (e.g., camel.component.aws2-s3.trustAllCertificates) to allow specific properties regardless of the configured policy. |  | String
 | `camel.security.insecureDevPolicy` | The policy (allow, warn or fail) for options of features meant only for development, such as devConsoleEnabled and uploadEnabled. When not set, the global policy applies, except in the dev profile, where they are allowed. |  | String
 | `camel.security.insecureSerializationPolicy` | The policy (allow, warn or fail) for options that turn on Java object deserialization, such as allowJavaSerializedObject=true. When not set, the global policy applies. |  | String
 | `camel.security.insecureSslPolicy` | The policy (allow, warn or fail) for options that turn off certificate validation or hostname verification, such as trustAllCertificates=true. When not set, the global policy applies. |  | String
@@ -545,10 +545,10 @@ The camel.vault.kubernetes supports 4 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.vault.kubernetes.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes secret listed in secrets is updated. Camel watches the secrets of the namespace of its Kubernetes client. | false | boolean
-| `camel.vault.kubernetes.secrets` | The Kubernetes secrets to watch, separated by comma: a secret matches when its name contains the value, or matches it as a wildcard or regular expression pattern. Only these secrets trigger the reload. |  | String
-| `camel.vault.kubernetescm.configmaps` | The Kubernetes config maps to watch, separated by comma: a config map matches when its name contains the value, or matches it as a wildcard or regular expression pattern. Only these config maps trigger the reload. |  | String
-| `camel.vault.kubernetescm.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes config map listed in configmaps is updated. Camel watches the config maps of the namespace of its Kubernetes client. | false | boolean
+| `camel.vault.kubernetes.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes secret is updated: one listed in secrets, or one that a secret or secret-binary property placeholder looked up through the Kubernetes API server. Camel watches the secrets of the namespace of its Kubernetes client. | false | boolean
+| `camel.vault.kubernetes.secrets` | The Kubernetes secrets to watch, separated by comma: a secret matches when its name contains the value, or matches it as a wildcard or regular expression pattern. These secrets trigger the reload in addition to the ones that secret and secret-binary property placeholders look up through the Kubernetes API server. |  | String
+| `camel.vault.kubernetescm.configmaps` | The Kubernetes config maps to watch, separated by comma: a config map matches when its name contains the value, or matches it as a wildcard or regular expression pattern. These config maps trigger the reload in addition to the ones that configmap and configmap-binary property placeholders look up through the Kubernetes API server. |  | String
+| `camel.vault.kubernetescm.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes config map is updated: one listed in configmaps, or one that a configmap or configmap-binary property placeholder looked up through the Kubernetes API server. Camel watches the config maps of the namespace of its Kubernetes client. | false | boolean
 |===
 
 
@@ -558,8 +558,8 @@ The camel.vault.kubernetescm supports 2 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.vault.kubernetescm.configmaps` | The Kubernetes config maps to watch, separated by comma: a config map matches when its name contains the value, or matches it as a wildcard or regular expression pattern. Only these config maps trigger the reload. |  | String
-| `camel.vault.kubernetescm.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes config map listed in configmaps is updated. Camel watches the config maps of the namespace of its Kubernetes client. | false | boolean
+| `camel.vault.kubernetescm.configmaps` | The Kubernetes config maps to watch, separated by comma: a config map matches when its name contains the value, or matches it as a wildcard or regular expression pattern. These config maps trigger the reload in addition to the ones that configmap and configmap-binary property placeholders look up through the Kubernetes API server. |  | String
+| `camel.vault.kubernetescm.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes config map is updated: one listed in configmaps, or one that a configmap or configmap-binary property placeholder looked up through the Kubernetes API server. Camel watches the config maps of the namespace of its Kubernetes client. | false | boolean
 |===
 
 
@@ -633,6 +633,23 @@ The camel.vault.cyberark supports 9 options, which are listed below.
 | `camel.vault.cyberark.url` | The CyberArk Conjur instance URL |  | String
 | `camel.vault.cyberark.username` | The Conjur login (user or host ID) to authenticate as, with apiKey or password. |  | String
 | `camel.vault.cyberark.verifySsl` | Whether to verify SSL certificates | true | boolean
+|===
+
+
+=== Camel SQL database Vault configurations
+The camel.vault.sql supports 8 options, which are listed below.
+
+[width="100%",cols="2,5,^1,2",options="header"]
+|===
+| Name | Description | Default | Type
+| `camel.vault.sql.dataSource` | The name of the DataSource bean in the registry to read the secrets with. When it is not set, the url, username, password and driverClassName are used to connect to the database. |  | String
+| `camel.vault.sql.driverClassName` | The class name of the JDBC driver, used when no dataSource is set and the driver is not found from the url |  | String
+| `camel.vault.sql.keyColumn` | The column of the table with the name (key) of the secret |  | String
+| `camel.vault.sql.password` | The password of the user, used when no dataSource is set |  | String
+| `camel.vault.sql.table` | The table that holds the secrets, optionally with its schema (schema.table) |  | String
+| `camel.vault.sql.url` | The JDBC url of the database, used when no dataSource is set. Do not put credentials in the url (it is not masked): set them with username and password. |  | String
+| `camel.vault.sql.username` | The user to connect to the database with, used when no dataSource is set |  | String
+| `camel.vault.sql.valueColumn` | The column of the table with the value of the secret |  | String
 |===
 
 
@@ -976,7 +993,7 @@ The camel.cluster.infinispan supports 16 options, which are listed below.
 | `camel.cluster.infinispan.enabled` | Whether to enable this cluster service. | true | boolean
 | `camel.cluster.infinispan.hosts` | The Hot Rod servers to connect to, as host or host:port separated by semicolons, for example server1:11222;server2:11222. The port defaults to 11222. Not used when cacheContainer or cacheContainerConfiguration is set. |  | String
 | `camel.cluster.infinispan.id` | The id of this cluster member, stored as the value of the leader key of the cache while this member is the leader. Must be unique among the cluster members. |  | String
-| `camel.cluster.infinispan.lifespan` | The lifespan of the leader key and of the membership entry of this member in the cache; they are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when its key expires. In the unit of lifespanTimeUnit, and at least 2. | 30 | long
+| `camel.cluster.infinispan.lifespan` | The lifespan of the leader key and of the membership entry of this member in the cache; they are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when its key expires. In the unit of lifespanTimeUnit, must be greater than 0. | 30 | long
 | `camel.cluster.infinispan.lifespanTimeUnit` | The time unit of lifespan. | SECONDS | TimeUnit
 | `camel.cluster.infinispan.password` | The password to authenticate with the Infinispan server. Only used when secure is true. |  | String
 | `camel.cluster.infinispan.saslMechanism` | The SASL mechanism of the authentication, for example SCRAM-SHA-512. If not set, the Hot Rod client uses SCRAM-SHA-256. Only used when secure is true. |  | String

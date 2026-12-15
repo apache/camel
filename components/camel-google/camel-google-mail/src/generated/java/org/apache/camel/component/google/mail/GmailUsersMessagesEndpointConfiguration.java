@@ -32,49 +32,49 @@ public final class GmailUsersMessagesEndpointConfiguration extends GoogleMailCon
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "gmailImport", description="The message to import, with the email as a base64url-encoded RFC 2822 string in its raw field"), @ApiMethod(methodName = "insert", description="The message to insert, with the email as a base64url-encoded RFC 2822 string in its raw field"), @ApiMethod(methodName = "send", description="The message to send, with the email as a base64url-encoded RFC 2822 string in its raw field")})
     private com.google.api.services.gmail.model.Message content;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "gmailImport", description="Mark the email as permanently deleted (not TRASH) and only visible in Google Vault to a Vault administrator"), @ApiMethod(methodName = "insert", description="Mark the email as permanently deleted (not TRASH) and only visible in Google Vault to a Vault administrator")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "gmailImport", description="Mark the email as permanently deleted (not TRASH) and only visible in Google Vault to a Vault administrator", optional = true), @ApiMethod(methodName = "insert", description="Mark the email as permanently deleted (not TRASH) and only visible in Google Vault to a Vault administrator", optional = true)})
     private java.lang.Boolean deleted;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="The format to return the message in: minimal, full, raw or metadata, default full")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="The format to return the message in: minimal, full, raw or metadata, default full", optional = true)})
     private java.lang.String format;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The ID of the message to delete"), @ApiMethod(methodName = "get", description="The ID of the message to retrieve, as returned by messages/list, messages/insert or messages/gmailImport"), @ApiMethod(methodName = "modify", description="The ID of the message to modify"), @ApiMethod(methodName = "trash", description="The ID of the message to Trash"), @ApiMethod(methodName = "untrash", description="The ID of the message to remove from Trash")})
     private String id;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Include messages from SPAM and TRASH in the results")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Include messages from SPAM and TRASH in the results", optional = true)})
     private java.lang.Boolean includeSpamTrash;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "gmailImport", description="Source for Gmail's internal date of the message: receivedTime or dateHeader, default dateHeader"), @ApiMethod(methodName = "insert", description="Source for Gmail's internal date of the message: receivedTime or dateHeader, default receivedTime")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "gmailImport", description="Source for Gmail's internal date of the message: receivedTime or dateHeader, default dateHeader", optional = true), @ApiMethod(methodName = "insert", description="Source for Gmail's internal date of the message: receivedTime or dateHeader, default receivedTime", optional = true)})
     private java.lang.String internalDateSource;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return messages with labels that match all of the specified label IDs")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return messages with labels that match all of the specified label IDs", optional = true)})
     private java.util.List labelIds;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of messages to return, default 100, at most 500")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of messages to return, default 100, at most 500", optional = true)})
     private java.lang.Long maxResults;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "gmailImport", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content"), @ApiMethod(methodName = "insert", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content"), @ApiMethod(methodName = "send", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "gmailImport", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content", optional = true), @ApiMethod(methodName = "insert", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content", optional = true), @ApiMethod(methodName = "send", description="The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content", optional = true)})
     private com.google.api.client.http.AbstractInputStreamContent mediaContent;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="When given and format is METADATA, only include headers specified")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="When given and format is METADATA, only include headers specified", optional = true)})
     private java.util.List metadataHeaders;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "modify", description="The IDs of the labels to add to and to remove from the message")})
     private com.google.api.services.gmail.model.ModifyMessageRequest modifyMessageRequest;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "gmailImport", description="Ignore the Gmail spam classifier decision and never mark this email as SPAM in the mailbox")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "gmailImport", description="Ignore the Gmail spam classifier decision and never mark this email as SPAM in the mailbox", optional = true)})
     private java.lang.Boolean neverMarkSpam;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token to retrieve a specific page of results in the list")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token to retrieve a specific page of results in the list", optional = true)})
     private java.lang.String pageToken;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "gmailImport", description="Process calendar invites in the email and add any extracted meetings to the Google Calendar for this user")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "gmailImport", description="Process calendar invites in the email and add any extracted meetings to the Google Calendar for this user", optional = true)})
     private java.lang.Boolean processForCalendar;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return messages matching the specified query")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return messages matching the specified query", optional = true)})
     private java.lang.String q;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "batchDelete", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "batchModify", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "delete", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "get", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "gmailImport", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "gmailImport", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "insert", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "insert", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "list", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "modify", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "send", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "send", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "trash", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "untrash", description="The user's email address, or the special value me for the authenticated user")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "batchDelete", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "batchModify", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "delete", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "get", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "gmailImport", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "insert", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "list", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "modify", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "send", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "trash", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "untrash", description="The user's email address, or the special value me for the authenticated user")})
     private String userId;
 
     public com.google.api.services.gmail.model.BatchDeleteMessagesRequest getBatchDeleteMessagesRequest() {

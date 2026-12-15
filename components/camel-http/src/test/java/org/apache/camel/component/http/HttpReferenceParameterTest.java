@@ -50,8 +50,8 @@ public class HttpReferenceParameterTest extends CamelTestSupport {
     private HttpContext testHttpContext;
 
     @Override
-    public final void doPreSetup() throws Exception {
-        super.doPreSetup();
+    public final void setupResources() throws Exception {
+        super.setupResources();
 
         this.testBinding = new TestHttpBinding();
         this.testConfigurer = new TestClientConfigurer();

@@ -272,8 +272,12 @@ See link:aiTool.adoc[design/aiTool.adoc] for the full design.
 | Stable
 
 | `camel-langchain4j-tokenizer`
-| Model-specific text splitting
-| Stable
+| Model-specific text splitting (the Tokenizer EIP)
+| Deprecated since 4.25, replaced by `camel-langchain4j-chunker`
+
+| `camel-langchain4j-chunker`
+| Chunk a text or a document (PDF, Office) into segments for RAG (the Chunk EIP)
+| Preview
 
 | `camel-langchain4j-agent`
 | Full AI Service (chat + tools + memory + RAG + MCP + guardrails)
@@ -332,8 +336,9 @@ the Quarkus LangChain4j extension rather than doing everything themselves — Ca
 
 This does not mean abandoning the standalone Camel experience. The building-block
 components (`camel-langchain4j-chat`, `camel-langchain4j-embeddings`,
-`camel-langchain4j-web-search`, `camel-langchain4j-tokenizer`) work fine as-is and
-serve users who want simple, focused integrations.
+`camel-langchain4j-web-search`, and `camel-langchain4j-chunker`, which replaces the
+deprecated `camel-langchain4j-tokenizer`) work fine as-is and serve users who want
+simple, focused integrations.
 
 The question is specifically about the **agent / AI Service** layer and the complex
 configuration it requires. This is where the Quarkus LangChain4j ecosystem offers the

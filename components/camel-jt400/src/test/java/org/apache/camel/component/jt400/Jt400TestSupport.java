@@ -35,12 +35,12 @@ public abstract class Jt400TestSupport extends CamelTestSupport {
 
     @Override
     @BeforeEach
-    public void doPreSetup() {
+    protected void setupResources() {
         connectionPool = new MockAS400ConnectionPool();
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (connectionPool != null) {
             connectionPool.close();
         }

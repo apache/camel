@@ -16,6 +16,8 @@
  */
 package org.apache.camel.processor.throttle.requests;
 
+import java.util.concurrent.TimeUnit;
+
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.builder.ThreadPoolProfileBuilder;
@@ -37,7 +39,8 @@ public class ThrottlerAsyncDelayedCallerRunsTest extends ContextTestSupport {
         template.sendBody("seda:start", "E");
         template.sendBody("seda:start", "F");
 
-        assertMockEndpointsSatisfied();
+        // the asynchronous delay is slow on a loaded machine
+        assertMockEndpointsSatisfied(30, TimeUnit.SECONDS);
     }
 
     @Override

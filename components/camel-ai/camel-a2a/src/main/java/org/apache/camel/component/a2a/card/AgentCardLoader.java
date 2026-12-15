@@ -25,6 +25,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.function.BiConsumer;
+
+import javax.net.ssl.SSLSession;
 
 import org.apache.camel.component.a2a.A2AConstants;
 import org.apache.camel.component.a2a.model.AgentCard;
@@ -66,6 +69,12 @@ public class AgentCardLoader {
      * @throws Exception if loading or parsing fails
      */
     public AgentCard load(String source) throws Exception {
+        return load(source, (uri, session) -> {
+        });
+    }
+
+    /** Loads the card and reports the TLS session of a successful HTTPS download. */
+    public AgentCard load(String source, BiConsumer<URI, SSLSession> onTlsSession) throws Exception {
         if (source == null || source.isBlank()) {
             return AgentCard.builder().build();
         }
@@ -75,7 +84,7 @@ public class AgentCardLoader {
         } else if (source.startsWith(FILE_PREFIX)) {
             return loadFromFile(source.substring(FILE_PREFIX.length()));
         } else if (source.startsWith(HTTP_PREFIX) || source.startsWith(HTTPS_PREFIX)) {
-            return loadFromUrl(source);
+            return loadFromUrl(source, onTlsSession);
         } else {
             return AgentCard.builder().build();
         }
@@ -113,7 +122,7 @@ public class AgentCardLoader {
         }
     }
 
-    private AgentCard loadFromUrl(String url) throws Exception {
+    private AgentCard loadFromUrl(String url, BiConsumer<URI, SSLSession> onTlsSession) throws Exception {
         String expandedUrl = expandWellKnownUrl(url);
         HttpClient client = httpClient != null
                 ? httpClient
@@ -144,6 +153,7 @@ public class AgentCardLoader {
 
             byte[] cardJson = BoundedInputStreamReader.readAtMost(
                     body, MAX_AGENT_CARD_BYTES, "Agent card response");
+            response.sslSession().ifPresent(session -> onTlsSession.accept(response.uri(), session));
             return MAPPER.readValue(cardJson, AgentCard.class);
         }
     }

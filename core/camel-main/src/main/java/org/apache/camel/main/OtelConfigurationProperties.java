@@ -28,11 +28,26 @@ public class OtelConfigurationProperties implements BootstrapCloseable {
 
     private MainConfigurationProperties parent;
 
+    @Metadata(description = "Whether to enable tracing with OpenTelemetry, using the deprecated camel-opentelemetry. Setting"
+                            + " any other camel.opentelemetry option also enables it, unless this option is false.")
     private boolean enabled;
-    @Metadata(defaultValue = "camel", required = true)
+
+    @Metadata(defaultValue = "camel", required = true,
+              description = "The name of the instrumentation scope of the OpenTelemetry tracer, used when no"
+                            + " io.opentelemetry.api.trace.Tracer is in the registry.")
     private String instrumentationName = "camel";
+
+    @Metadata(description = "Whether to encode the dashes in the names of the trace context headers when they are sent with"
+                            + " messaging components such as JMS, whose property names cannot contain dashes.")
     private boolean encoding;
+
+    @Metadata(description = "Endpoint URIs to leave out of tracing, separated by commas; with traceProcessors also the ids"
+                            + " of the processors. A pattern is an exact value, a wildcard such as direct:* or a regular"
+                            + " expression.")
     private String excludePatterns;
+
+    @Metadata(description = "Whether to create a span for each processor (step) of the routes, in addition to the spans of"
+                            + " the endpoints. Use excludePatterns to leave processors out by id.")
     private boolean traceProcessors;
 
     public OtelConfigurationProperties(MainConfigurationProperties parent) {

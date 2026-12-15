@@ -67,7 +67,7 @@ public class QuickfixjConvertersTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         Thread.currentThread().setContextClassLoader(contextClassLoader);
     }
 

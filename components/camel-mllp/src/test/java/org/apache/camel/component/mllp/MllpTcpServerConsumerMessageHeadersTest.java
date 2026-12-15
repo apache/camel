@@ -54,7 +54,7 @@ public class MllpTcpServerConsumerMessageHeadersTest extends CamelTestSupport {
     }
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         mllpClient.setMllpHost("localhost");
         mllpClient.setMllpPort(mllpClientPort.getPort());
     }

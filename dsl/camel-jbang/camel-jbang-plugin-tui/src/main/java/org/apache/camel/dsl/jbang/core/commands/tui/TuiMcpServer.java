@@ -543,7 +543,13 @@ class TuiMcpServer {
                 // some TUI tools still answer a failure as "Error: ..." text; only record the answer when the call
                 // succeeded, so failed calls do not use the retry budget
                 if (!text.startsWith("Error:")) {
-                    repeatedCalls.recordSuccessfulAnswer(tool, args);
+                    // the same answer as an earlier call with other arguments counts as that call
+                    JsonObject same = repeatedCalls.sameAnswerOf(tool, args, text);
+                    if (same != null) {
+                        text = same.toJson();
+                    } else {
+                        repeatedCalls.recordSuccessfulAnswer(tool, args);
+                    }
                 }
             }
         } catch (TuiToolRegistry.UnknownToolException e) {

@@ -28,33 +28,61 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
 
     private MainConfigurationProperties parent;
 
-    @Metadata
+    @Metadata(description = "Whether to enable the backlog tracer, which keeps the last traced messages of the steps of the"
+                            + " routes in memory for tooling to read.")
     private boolean enabled;
-    @Metadata
+
+    @Metadata(description = "Whether to install the tracer in standby mode: it is installed but not enabled, and can be"
+                            + " enabled later from Java, JMX or tooling.")
     private boolean standby;
-    @Metadata(label = "advanced", defaultValue = "100")
+
+    @Metadata(label = "advanced", defaultValue = "100",
+              description = "How many of the last traced messages the tracer keeps, from 1 to 1000; older messages are"
+                            + " dropped.")
     private int backlogSize = 100;
-    @Metadata(label = "advanced", defaultValue = "true")
+
+    @Metadata(label = "advanced", defaultValue = "true",
+              description = "Whether all traced messages should be removed when the tracer is dumping. By default, the"
+                            + " messages are removed, which means that dumping will not contain previous dumped messages.")
     private boolean removeOnDump = true;
-    @Metadata(label = "advanced", defaultValue = "32768")
+
+    @Metadata(label = "advanced", defaultValue = "32768",
+              description = "The maximum number of characters of the message body in a traced message; a longer body is"
+                            + " clipped. 0 means no limit, and a negative value leaves the body out.")
     private int bodyMaxChars = 32 * 1024;
-    @Metadata
+
+    @Metadata(description = "Whether to include the message body of stream based messages. If enabled then beware the stream"
+                            + " may not be re-readable later. See more about Stream Caching.")
     private boolean bodyIncludeStreams;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true",
+              description = "Whether to include the message body of file based messages. The overhead is that the file"
+                            + " content has to be read from the file.")
     private boolean bodyIncludeFiles = true;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true", description = "Whether to include the exchange properties in the traced message")
     private boolean includeExchangeProperties = true;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true", description = "Whether to include the exchange variables in the traced message")
     private boolean includeExchangeVariables = true;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true",
+              description = "Whether to include the exception in the traced message, if the exchange failed.")
     private boolean includeException = true;
-    @Metadata(label = "advanced", defaultValue = "true")
+
+    @Metadata(label = "advanced", defaultValue = "true", description = "Whether to trace the routes created from the Rest DSL.")
     private boolean traceRests = true;
-    @Metadata(label = "advanced")
+
+    @Metadata(label = "advanced", description = "Whether to trace the routes created from route templates or Kamelets.")
     private boolean traceTemplates;
-    @Metadata
+
+    @Metadata(description = "Traces only the routes and nodes whose id matches one of the patterns, separated by commas. A"
+                            + " pattern is an exact id, a wildcard such as foo* or a regular expression.")
     private String tracePattern;
-    @Metadata
+
+    @Metadata(description = "A predicate that an exchange must match to be traced, in the simple language, or in another"
+                            + " language with its name as prefix, such as jq:.foo. An exchange for which the predicate fails"
+                            + " with an error is not traced.")
     private String traceFilter;
 
     public TracerConfigurationProperties(MainConfigurationProperties parent) {

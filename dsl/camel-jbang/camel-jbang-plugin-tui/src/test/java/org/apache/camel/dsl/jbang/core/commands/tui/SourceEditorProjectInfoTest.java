@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
+import org.apache.camel.dsl.jbang.assist.DocEntry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -80,9 +81,9 @@ class SourceEditorProjectInfoTest {
                 new MonitorContext(new AtomicReference<>(List.of()), new AtomicReference<>(List.of())));
         assist.setRootDir(dir);
 
-        List<SourceViewer.DocEntry> docs = assist.placeholderDocs(
+        List<DocEntry> docs = assist.placeholderDocs(
                 "from(\"timer:orders?period={{orders.period}}&delay={{orders.delay:100}}&x={{env:HOME}}\")");
-        assertThat(docs).extracting(SourceViewer.DocEntry::text).containsExactly(
+        assertThat(docs).extracting(DocEntry::text).containsExactly(
                 "{{orders.period}} = 500  (application.properties)",
                 "{{orders.delay}} is not set in the project's properties: the default 100 is used",
                 "{{env:HOME}} is read from the environment when the route starts");
@@ -100,41 +101,8 @@ class SourceEditorProjectInfoTest {
         assist.setRootDir(dir);
 
         assertThat(assist.placeholderDocs("from(\"timer:foo?period={{timer.period}}\")"))
-                .extracting(SourceViewer.DocEntry::text)
+                .extracting(DocEntry::text)
                 .containsExactly("{{timer.period}} = 1s  (src/main/resources/application.properties)");
-    }
-
-    @Test
-    void theBeansARouteRefersToAreFound() throws Exception {
-        Files.writeString(dir.resolve("OrderService.java"), """
-                package com.acme;
-
-                import org.apache.camel.BindToRegistry;
-
-                @BindToRegistry("orders")
-                public class OrderService {
-                    public String ship(String body) {
-                        return body;
-                    }
-                }
-                """);
-        Files.writeString(dir.resolve("beans.camel.yaml"), """
-                - beans:
-                    - name: audit
-                      type: "#class:com.acme.Audit"
-                """);
-        ProjectBeans beans = ProjectBeans.scan(List.of(dir.resolve("OrderService.java"), dir.resolve("beans.camel.yaml")));
-
-        assertThat(beans.refOn("    .to(\"bean:orders?method=ship\")").line()).isEqualTo(4);
-        assertThat(beans.refOn("    .bean(OrderService.class, \"ship\")").type()).isEqualTo("com.acme.OrderService");
-        assertThat(beans.refOn("    .bean(\"orders\")").label()).isEqualTo("orders");
-        assertThat(beans.refOn("            ref: audit").filePath()).endsWith("beans.camel.yaml");
-        assertThat(beans.refOn("            ref: audit").type()).isEqualTo("com.acme.Audit");
-        assertThat(beans.refOn("  <bean ref=\"orders\"/>").label()).isEqualTo("orders");
-        assertThat(beans.refOn("    .to(\"log:info\")")).isNull();
-        assertThat(beans.refOn("    .to(\"bean:unknown\")")).isNull();
-        assertThat(ProjectBeans.describe(beans.refOn("    .to(\"bean:orders\")")))
-                .isEqualTo("orders (com.acme.OrderService) is declared in OrderService.java:5 — Enter goes there");
     }
 
     @Test

@@ -50,7 +50,7 @@ public class MinaFiltersTest extends BaseMinaTest {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         TestFilter.called = 0;
     }
 

@@ -126,7 +126,7 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
     @UriParam(description = "The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When set,"
                             + " its accessKey and secretKey replace the accessKey and secretKey options.",
               displayName = "Service Configuration",
-              security = "secret")
+              security = "secret", label = "security")
     @Metadata(required = false)
     private ServiceKeys serviceKeys;
 
@@ -134,16 +134,22 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
                             + " option is set.",
               displayName = "API access key (AK)", security = "secret",
               label = "security")
-    @Metadata(required = true)
+    @Metadata(required = false)
     private String accessKey;
 
     @UriParam(description = "The secret access key (SK) of the Huawei Cloud credentials. It is not used when the serviceKeys"
                             + " option is set.",
               displayName = "API secret key (SK)", security = "secret",
               label = "security")
-    @Metadata(required = true)
+    @Metadata(required = false)
     private String secretKey;
 
+    @UriParam(description = "An existing FunctionGraphClient for the producer to use, usually a reference to a bean in the"
+                            + " registry. When it is set, the producer does not create a client, so the endpoint, proxy and"
+                            + " ignoreSslVerification options do not configure one. The region and projectId options are"
+                            + " still needed for the URN of the function, and accessKey and secretKey, or serviceKeys, must"
+                            + " still be set.",
+              displayName = "FunctionGraph client", label = "advanced")
     private FunctionGraphClient functionGraphClient;
 
     public FunctionGraphEndpoint() {

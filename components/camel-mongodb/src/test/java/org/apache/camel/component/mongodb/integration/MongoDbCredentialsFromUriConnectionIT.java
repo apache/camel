@@ -42,6 +42,7 @@ public class MongoDbCredentialsFromUriConnectionIT extends MongoDbOperationsIT {
     }
 
     @BeforeEach
+    @Override
     void checkDocuments() {
         Assumptions.assumeTrue(0 == testCollection.countDocuments(), "The collection should have no documents");
     }

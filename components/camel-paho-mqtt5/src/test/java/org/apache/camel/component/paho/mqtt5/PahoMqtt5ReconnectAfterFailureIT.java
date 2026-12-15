@@ -63,8 +63,8 @@ public class PahoMqtt5ReconnectAfterFailureIT extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
 
         // Broker will be started later, after camel context is started,
         // to ensure first consumer connection fails
@@ -87,7 +87,7 @@ public class PahoMqtt5ReconnectAfterFailureIT extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         service.shutdown();
     }
 

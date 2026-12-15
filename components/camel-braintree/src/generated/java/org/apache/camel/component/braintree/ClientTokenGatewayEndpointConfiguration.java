@@ -23,7 +23,7 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class ClientTokenGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "generate", description="The request with the options of the client token, such as the customer ID, the merchant account ID and the version; when not set, a client token without options is generated")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "generate", description="The request with the options of the client token, such as the customer ID, the merchant account ID and the version; when not set, a client token without options is generated", optional = true)})
     private com.braintreegateway.ClientTokenRequest request;
 
     public com.braintreegateway.ClientTokenRequest getRequest() {

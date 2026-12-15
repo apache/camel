@@ -47,7 +47,7 @@
         <camel.surefire.forkTimeout>1200</camel.surefire.forkTimeout>
 
         <!-- Dependency versions -->
-        <camel-kamelets-version>4.23.0</camel-kamelets-version>
+        <camel-kamelets-version>4.24.0</camel-kamelets-version>
         <maven-version>3.9.16</maven-version>
         <plexus-interpolation-version>1.30.0</plexus-interpolation-version>
         <plexus-utils-version>4.1.0</plexus-utils-version>
@@ -121,8 +121,14 @@
         </dependency>
 
         <!-- Pre-installed plugins -->
-        <!-- the edit and generate plugins are not pre-installed: they install on first use
+        <!-- the generate plugin is not pre-installed: it installs on first use
              (generate and its OpenAPI generator are about 24 MB, a fifth of the download) -->
+        <!-- edit: small since it completes with camel-jbang-code-assist instead of the Camel Language Server -->
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-jbang-plugin-edit</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-jbang-plugin-test</artifactId>

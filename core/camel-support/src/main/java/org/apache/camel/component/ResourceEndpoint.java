@@ -45,7 +45,7 @@ public abstract class ResourceEndpoint extends ProcessorEndpoint implements Mana
 
     @UriPath(description = "Path to the resource."
                            + " You can prefix with: classpath, file, http, ref, or bean."
-                           + " classpath, file and http loads the resource using these protocols (classpath is default)."
+                           + " classpath, file and http load the resource using these protocols (classpath is default)."
                            + " ref will lookup the resource in the registry."
                            + " bean will call a method on a bean to be used as the resource."
                            + " For bean you can specify the method name after dot, eg bean:myBean.myMethod.")
@@ -131,9 +131,6 @@ public abstract class ResourceEndpoint extends ProcessorEndpoint implements Mana
         return buffer == null;
     }
 
-    /**
-     * Whether the context map is limited to only include the message body and headers
-     */
     public boolean isAllowContextMapAll() {
         return allowContextMapAll;
     }
@@ -163,7 +160,7 @@ public abstract class ResourceEndpoint extends ProcessorEndpoint implements Mana
     }
 
     /**
-     * Sets whether to use resource content cache or not.
+     * Sets whether to use resource content cache or not
      */
     @Override
     public void setContentCache(boolean contentCache) {
@@ -175,11 +172,10 @@ public abstract class ResourceEndpoint extends ProcessorEndpoint implements Mana
     }
 
     /**
-     * Path to the resource.
-     * <p>
-     * You can prefix with: classpath, file, http, ref, or bean. classpath, file and http load the resource using these
-     * protocols (classpath is default). ref will lookup the resource in the registry. bean will call a method on a bean
-     * to be used as the resource. For bean you can specify the method name after dot, eg bean:myBean.myMethod
+     * Path to the resource. You can prefix with: classpath, file, http, ref, or bean. classpath, file and http load the
+     * resource using these protocols (classpath is default). ref will lookup the resource in the registry. bean will
+     * call a method on a bean to be used as the resource. For bean you can specify the method name after dot, eg
+     * bean:myBean.myMethod.
      *
      * @param resourceUri the resource path
      */

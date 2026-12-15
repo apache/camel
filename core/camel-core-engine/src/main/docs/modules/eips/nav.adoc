@@ -10,6 +10,7 @@
 ** xref:change-data-capture.adoc[Change Data Capture]
 ** xref:channel-adapter.adoc[Channel Adapter]
 ** xref:choice-eip.adoc[Choice]
+** xref:chunker-eip.adoc[Chunk]
 ** xref:circuitBreaker-eip.adoc[Circuit Breaker]
 ** xref:claimCheck-eip.adoc[Claim Check]
 ** xref:competing-consumers.adoc[Competing Consumers]

@@ -27,7 +27,7 @@ public class AvroHttpSpringProducerTest extends AvroHttpProducerTest {
     private AbstractApplicationContext applicationContext;
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
 
         IOHelper.close(applicationContext);
     }

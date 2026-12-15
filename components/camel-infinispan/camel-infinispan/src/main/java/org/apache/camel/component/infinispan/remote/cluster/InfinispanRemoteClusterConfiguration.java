@@ -31,6 +31,7 @@ public class InfinispanRemoteClusterConfiguration
 
     public InfinispanRemoteClusterConfiguration() {
         super(new InfinispanRemoteConfiguration());
+        getConfiguration().setEmbeddingStoreEnabled(false);
     }
 
     // ***********************************************

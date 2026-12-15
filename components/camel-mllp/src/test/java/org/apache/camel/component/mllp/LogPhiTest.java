@@ -53,7 +53,7 @@ public class LogPhiTest extends CamelTestSupport {
     private Endpoint startDefaultPhi;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         mllpServer.setListenHost("localhost");
         mllpServer.setListenPort(0);
         mllpServer.setDelayDuringAcknowledgement(SERVER_ACKNOWLEDGEMENT_DELAY);

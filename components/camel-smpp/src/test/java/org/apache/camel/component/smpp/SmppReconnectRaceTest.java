@@ -39,7 +39,6 @@ import org.apache.camel.Producer;
 import org.apache.camel.Service;
 import org.apache.camel.support.task.Task;
 import org.apache.camel.support.task.TaskManagerRegistry;
-import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.jsmpp.PDUStringException;
 import org.jsmpp.SMPPConstant;
@@ -73,11 +72,13 @@ import org.jsmpp.session.ServerMessageReceiverListener;
 import org.jsmpp.session.Session;
 import org.jsmpp.session.SubmitMultiResult;
 import org.jsmpp.session.SubmitSmResult;
+import org.jsmpp.session.connection.ServerConnection;
+import org.jsmpp.session.connection.socket.ServerSocketConnection;
+import org.jsmpp.session.connection.socket.ServerSocketConnectionFactory;
 import org.jsmpp.util.MessageId;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -89,9 +90,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  */
 class SmppReconnectRaceTest extends CamelTestSupport {
 
-    @RegisterExtension
-    static AvailablePortFinder.Port port = AvailablePortFinder.find();
-
     private final List<SMPPServerSession> serverSessions = new CopyOnWriteArrayList<>();
     private final AtomicInteger binds = new AtomicInteger();
     private final AtomicInteger submitted = new AtomicInteger();
@@ -99,10 +97,21 @@ class SmppReconnectRaceTest extends CamelTestSupport {
     // the SMSC rejects the binds after this many
     private volatile int acceptedBinds = Integer.MAX_VALUE;
     private SMPPServerSessionListener smsc;
+    // the port that the SMSC of the current test is bound to
+    private volatile int smscPort;
 
     @BeforeEach
     void startSmsc() throws IOException {
-        smsc = new SMPPServerSessionListener(port.getPort());
+        // port 0: the OS picks a free port and binds it at once, whereas a port found beforehand can be taken by another
+        // process before the SMSC binds it
+        smsc = new SMPPServerSessionListener(0, new ServerSocketConnectionFactory() {
+            @Override
+            public ServerConnection listen(int port) throws IOException {
+                ServerSocket serverSocket = new ServerSocket(port);
+                smscPort = serverSocket.getLocalPort();
+                return new ServerSocketConnection(serverSocket);
+            }
+        });
         Thread acceptor = new Thread(this::acceptBinds, "smsc-acceptor");
         acceptor.setDaemon(true);
         acceptor.start();
@@ -132,8 +141,8 @@ class SmppReconnectRaceTest extends CamelTestSupport {
         }
     }
 
-    private static String uri(String extra) {
-        return "smpp://smppclient@localhost:" + port.getPort()
+    private String uri(String extra) {
+        return "smpp://smppclient@localhost:" + smscPort
                + "?password=password&initialReconnectDelay=100&reconnectDelay=100" + extra;
     }
 
@@ -403,7 +412,7 @@ class SmppReconnectRaceTest extends CamelTestSupport {
         CountDownLatch releaseSlowConnect = new CountDownLatch(1);
         AtomicInteger proxyConnects = new AtomicInteger();
         try (ServerSocket proxy = new ServerSocket(0)) {
-            Thread proxyThread = new Thread(() -> runProxy(proxy, proxyConnects, releaseSlowConnect), "test-proxy");
+            Thread proxyThread = new Thread(() -> runProxy(proxy, proxyConnects, releaseSlowConnect, smscPort), "test-proxy");
             proxyThread.setDaemon(true);
             proxyThread.start();
 
@@ -540,12 +549,12 @@ class SmppReconnectRaceTest extends CamelTestSupport {
     }
 
     /** A minimal HTTP CONNECT proxy to the SMSC; it answers the second CONNECT only when released, with a 502. */
-    private static void runProxy(ServerSocket proxy, AtomicInteger connects, CountDownLatch releaseSlow) {
+    private static void runProxy(ServerSocket proxy, AtomicInteger connects, CountDownLatch releaseSlow, int smscPort) {
         try {
             while (true) {
                 Socket client = proxy.accept();
                 int n = connects.incrementAndGet();
-                Thread handler = new Thread(() -> proxyConnection(client, n, releaseSlow), "test-proxy-" + n);
+                Thread handler = new Thread(() -> proxyConnection(client, n, releaseSlow, smscPort), "test-proxy-" + n);
                 handler.setDaemon(true);
                 handler.start();
             }
@@ -554,7 +563,7 @@ class SmppReconnectRaceTest extends CamelTestSupport {
         }
     }
 
-    private static void proxyConnection(Socket client, int n, CountDownLatch releaseSlow) {
+    private static void proxyConnection(Socket client, int n, CountDownLatch releaseSlow, int smscPort) {
         try {
             BufferedReader reader
                     = new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.US_ASCII));
@@ -570,7 +579,7 @@ class SmppReconnectRaceTest extends CamelTestSupport {
                 client.close();
                 return;
             }
-            Socket smscSide = new Socket("localhost", port.getPort());
+            Socket smscSide = new Socket("localhost", smscPort);
             toClient.write("HTTP/1.0 200 Connection established\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
             pipe(client.getInputStream(), smscSide.getOutputStream(), client, smscSide);
             pipe(smscSide.getInputStream(), toClient, client, smscSide);

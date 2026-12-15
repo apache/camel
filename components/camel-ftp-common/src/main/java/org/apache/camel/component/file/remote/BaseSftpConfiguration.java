@@ -31,8 +31,11 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
 
     public static final int DEFAULT_SFTP_PORT = 22;
 
-    @UriParam(label = "security", security = "secret",
-              description = "Sets the known_hosts file, so that the SFTP endpoint can do host key verification.")
+    @UriParam(label = "security",
+              description = "Sets the known_hosts file, so that the SFTP endpoint can do host key verification. When"
+                            + " several of knownHostsFile, knownHostsUri and knownHosts are set, only one is used: the sftp"
+                            + " component uses knownHostsFile, otherwise knownHosts, otherwise knownHostsUri; the mina-sftp"
+                            + " component uses knownHosts, otherwise knownHostsUri, otherwise knownHostsFile.")
     private String knownHostsFile;
     @UriParam(label = "security", defaultValue = "true",
               description = "If knownHostsFile has not been explicitly configured, then use the host file from"
@@ -43,12 +46,14 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
                             + " that the file will be created by the current user of the running Java process, which may"
                             + " not have file permission).")
     private boolean autoCreateKnownHostsFile;
-    @UriParam(label = "security", security = "secret",
-              description = "Sets the known_hosts file (loaded from classpath by default), so that the SFTP endpoint can do host key verification.")
+    @UriParam(label = "security",
+              description = "Sets the known_hosts file (loaded from classpath by default), so that the SFTP endpoint can do"
+                            + " host key verification. See knownHostsFile for when several known hosts options are set.")
     @Metadata(supportFileReference = true)
     private String knownHostsUri;
     @UriParam(label = "security", security = "secret",
-              description = "Sets the known_hosts from the byte array, so that the SFTP endpoint can do host key verification.")
+              description = "Sets the known_hosts from the byte array, so that the SFTP endpoint can do host key"
+                            + " verification. See knownHostsFile for when several known hosts options are set.")
     private byte[] knownHosts;
     @UriParam(defaultValue = "no", enums = "no,yes", label = "security", security = "insecure:ssl",
               description = "Sets whether to use strict host key checking. "
@@ -104,7 +109,8 @@ public abstract class BaseSftpConfiguration extends RemoteFileConfiguration {
     @UriParam(label = "advanced",
               description = "Whether to compress the data with zlib, if the server supports it. 0 (the default) turns"
                             + " compression off. For sftp, the value is the compression level, from 1 (fastest) to 9"
-                            + " (best compression). The mina-sftp component ignores the level: any value greater than 0"
+                            + " (best compression), and another value fails when the endpoint is created. The mina-sftp"
+                            + " component ignores the level: any value greater than 0"
                             + " enables compression.")
     private int compression;
     @UriParam(label = "security",

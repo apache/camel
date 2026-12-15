@@ -35,13 +35,34 @@ public class ChangeStreamCommitManagerTest {
         return endpoint;
     }
 
+    /**
+     * The stored token is where the consumer stopped: after a restart it resumes from it, not from the fixed token.
+     */
     @Test
-    public void shouldReadExplicitResumeTokenBeforeRepositoryToken() {
+    public void shouldReadRepositoryTokenBeforeExplicitResumeToken() {
         MemoryStateRepository repository = new MemoryStateRepository();
         repository.setState("mongodb:myDb/camelTest", "{\"_data\":\"repo-token\"}");
 
         MongoDbEndpoint endpoint = createEndpoint();
         endpoint.setChangeStreamTokenRepository(repository);
+        endpoint.setChangeStreamToken("{\"_data\":\"explicit-token\"}");
+
+        MongoDbChangeStreamsConsumer consumer = new MongoDbChangeStreamsConsumer(endpoint, e -> {
+        });
+        ChangeStreamCommitManager manager = new ChangeStreamCommitManager(consumer, endpoint);
+
+        BsonDocument token = manager.readResumeToken();
+        assertNotNull(token);
+        assertEquals("repo-token", token.getString("_data").getValue());
+    }
+
+    /**
+     * Until a token has been stored, the fixed token is the starting point.
+     */
+    @Test
+    public void shouldReadExplicitResumeTokenWhenTheRepositoryHasNone() {
+        MongoDbEndpoint endpoint = createEndpoint();
+        endpoint.setChangeStreamTokenRepository(new MemoryStateRepository());
         endpoint.setChangeStreamToken("{\"_data\":\"explicit-token\"}");
 
         MongoDbChangeStreamsConsumer consumer = new MongoDbChangeStreamsConsumer(endpoint, e -> {

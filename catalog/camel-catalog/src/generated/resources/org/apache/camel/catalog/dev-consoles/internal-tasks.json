@@ -58,7 +58,7 @@
             },
             "error": {
               "type": "string",
-              "description": "The message of the exception the task failed with, empty when none"
+              "description": "The message of the exception the task failed with (only present when the task failed)"
             }
           },
           "required": [

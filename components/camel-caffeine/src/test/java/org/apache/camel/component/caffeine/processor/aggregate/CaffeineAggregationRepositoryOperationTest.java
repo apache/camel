@@ -34,15 +34,15 @@ public class CaffeineAggregationRepositoryOperationTest extends CamelTestSupport
     private CaffeineAggregationRepository aggregationRepository;
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
 
         aggregationRepository = new CaffeineAggregationRepository();
         aggregationRepository.start();
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         aggregationRepository.stop();
     }
 

@@ -82,7 +82,7 @@ public class WhatsAppWebhookTest extends WhatsAppTestSupport {
                      + "&hub.challenge=" + challenge;
 
         MockEndpoint mock = getMockEndpoint("mock:endpoint");
-        mock.expectedMinimumMessageCount(1);
+        mock.expectedMessageCount(0);
 
         Assertions
                 .assertThatThrownBy(() -> template().sendBodyAndHeader("netty-http:" + url, null, Exchange.HTTP_METHOD, "GET"))
@@ -135,6 +135,7 @@ public class WhatsAppWebhookTest extends WhatsAppTestSupport {
         return "sha256=" + HexFormat.of().formatHex(mac.doFinal(payload));
     }
 
+    @Override
     protected WhatsAppApiConfig getWhatsAppApiConfig() {
         return WhatsAppApiConfig.mock(port.getPort());
     }

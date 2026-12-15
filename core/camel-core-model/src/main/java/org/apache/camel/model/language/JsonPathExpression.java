@@ -179,7 +179,7 @@ public class JsonPathExpression extends SingleInputTypedExpressionDefinition {
         }
 
         /**
-         * Whether to allow in inlined Simple exceptions in the JSONPath expression
+         * Whether to allow in inlined Simple exceptions in the JSONPath expression.
          */
         public Builder allowSimple(String allowSimple) {
             this.allowSimple = allowSimple;
@@ -187,7 +187,7 @@ public class JsonPathExpression extends SingleInputTypedExpressionDefinition {
         }
 
         /**
-         * Whether to allow in inlined Simple exceptions in the JSONPath expression
+         * Whether to allow in inlined Simple exceptions in the JSONPath expression.
          */
         public Builder allowSimple(boolean allowSimple) {
             this.allowSimple = Boolean.toString(allowSimple);

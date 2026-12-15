@@ -115,7 +115,8 @@ public class SshConfiguration implements Cloneable {
     @UriParam(label = "security",
               description = "A comma-separated list of the key exchange algorithms that the client proposes, in order of"
                             + " preference, for example mlkem768x25519-sha256,curve25519-sha256. It replaces the default list"
-                            + " of Apache MINA SSHD, which already proposes the post-quantum hybrid algorithms. Names that are"
+                            + " of Apache MINA SSHD, which already proposes the post-quantum hybrid algorithms, and which Camel"
+                            + " reorders to propose mlkem768x25519-sha256 ahead of sntrup761x25519-sha512. Names that are"
                             + " not known are skipped with a warning.")
     private String kex;
     @UriParam(label = "security",

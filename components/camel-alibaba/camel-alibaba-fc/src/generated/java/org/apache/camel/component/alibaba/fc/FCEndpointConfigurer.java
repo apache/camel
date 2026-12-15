@@ -34,6 +34,8 @@ public class FCEndpointConfigurer extends PropertyConfigurerSupport implements G
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
         case "qualifier": target.setQualifier(property(camelContext, java.lang.String.class, value)); return true;
+        case "readtimeout":
+        case "readTimeout": target.setReadTimeout(property(camelContext, java.lang.Integer.class, value)); return true;
         case "region": target.setRegion(property(camelContext, java.lang.String.class, value)); return true;
         case "secretkey":
         case "secretKey": target.setSecretKey(property(camelContext, java.lang.String.class, value)); return true;
@@ -63,6 +65,8 @@ public class FCEndpointConfigurer extends PropertyConfigurerSupport implements G
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
         case "qualifier": return java.lang.String.class;
+        case "readtimeout":
+        case "readTimeout": return java.lang.Integer.class;
         case "region": return java.lang.String.class;
         case "secretkey":
         case "secretKey": return java.lang.String.class;
@@ -88,6 +92,8 @@ public class FCEndpointConfigurer extends PropertyConfigurerSupport implements G
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
         case "qualifier": return target.getQualifier();
+        case "readtimeout":
+        case "readTimeout": return target.getReadTimeout();
         case "region": return target.getRegion();
         case "secretkey":
         case "secretKey": return target.getSecretKey();

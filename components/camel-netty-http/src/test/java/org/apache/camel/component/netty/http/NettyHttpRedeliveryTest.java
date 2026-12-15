@@ -52,8 +52,10 @@ public class NettyHttpRedeliveryTest extends BaseNettyTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() {
+                // 1500 redeliveries 20 ms apart: the producer keeps retrying for at least 30 seconds, long enough for
+                // the test to start the server after the 5th failure
                 onException(Exception.class)
-                        .maximumRedeliveries(50).redeliveryDelay(100).onExceptionOccurred(
+                        .maximumRedeliveries(1500).redeliveryDelay(20).onExceptionOccurred(
                                 new Processor() {
                                     @Override
                                     public void process(Exchange exchange) {
@@ -64,7 +66,7 @@ public class NettyHttpRedeliveryTest extends BaseNettyTestSupport {
                                     }
                                 });
 
-                from("timer:foo?repeatCount=1").routeId("foo")
+                from("timer:foo?repeatCount=1&delay=0").routeId("foo")
                         .to("netty-http:http://0.0.0.0:{{port}}/bar?keepAlive=false&disconnect=true&connectTimeout=100ms")
                         .to("mock:result");
 

@@ -193,6 +193,11 @@ class CoAPObserveRestartTest extends CoAPTestSupport {
                                     || consumer.get().isStopping() && thread.getState() == Thread.State.WAITING);
                             observedAfterShutdown.set(shutdown.get());
                             CoapObserveRelation relation = super.observe(handler);
+                            // the server has registered the new observation (the observer of the route, and this one)
+                            // before the stop, blocked until this returns, cancels it: otherwise the cancel can reach
+                            // the server first (they are sent by different threads), find nothing to cancel, and the
+                            // observation that is registered afterwards is never cancelled
+                            await().atMost(10, TimeUnit.SECONDS).until(() -> observerCount() == 2);
                             raced.set(relation);
                             return relation;
                         }

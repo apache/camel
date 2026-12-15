@@ -109,7 +109,8 @@ public class XmlParseTest extends XmlTestSupport {
         assertFrom(route, "direct:start");
         SagaDefinition node = assertNthProcessorInstanceOf(SagaDefinition.class, route, 0);
         assertNotNull(node.getCompensation());
-        assertChildTo(route, "mock:end", 2);
+        // saga is a block: the steps it runs are nested in it
+        assertChildTo(node, "mock:end", 1);
     }
 
     @Test

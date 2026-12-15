@@ -104,6 +104,13 @@
             <artifactId>assertj-core</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- the Chunk of Docling, an optional dependency of camel-langchain4j-embeddings -->
+        <dependency>
+            <groupId>ai.docling</groupId>
+            <artifactId>docling-serve-api</artifactId>
+            <version>${docling-java-version}</version>
+            <scope>test</scope>
+        </dependency>
 
         <!-- test infra -->
         <dependency>

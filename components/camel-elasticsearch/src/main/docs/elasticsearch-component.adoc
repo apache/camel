@@ -44,8 +44,8 @@ include::partial$component-endpoint-headers.adoc[]
 == Message Operations
 
 The following Elasticsearch operations are currently supported.
-Set an endpoint URI option or exchange header with a key of "operation"
-and a value set to one of the following. Some operations also require
+Set the `operation` endpoint URI option or the `CamelElasticsearchOperation` header
+to one of the following. Some operations also require
 other parameters or the message body to be set.
 
 A request of the Elasticsearch client in the message body, such as an `IndexRequest`, a `GetRequest` or a `SearchRequest`,
@@ -58,46 +58,46 @@ not changed by the headers or options.
 
 |Index |*Map*, *String*, *byte[]*, *Reader*, *InputStream*, a file (`java.io.File`, `Path` or the file of the file component), *IndexRequest* or *IndexRequest.Builder* content to index |Adds content to an index and returns the content's indexId in the body.
 A file is read as the JSON of the document, and a null body fails.
-You can set the name of the target index by setting the message header with the key "indexName".
-You can set the indexId by setting the message header with
-the key "indexId".
+You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
+You can set the indexId by setting the message header
+`CamelElasticsearchIndexId`.
 
 |GetById |*String*, *GetRequest* or *GetRequest.Builder* index id of content to retrieve |Retrieves the document corresponding to the given index id and returns a `GetResponse` object in the body.
-You can set the name of the target index by setting the message header with the key "indexName".
-You can set the type of document by setting the message header with
-the key "documentClass".
+You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
+You can set the type of document with the `documentClass` option, or with the `CamelElasticsearchDocumentClass` header
+when the `allowDocumentClassFromHeader` option is enabled (see Document type below).
 
 |Delete |*String*, *DeleteRequest* or *DeleteRequest.Builder* index id of content to delete |Deletes the specified indexName and returns a Result object in the body.
-You can set the name of the target index by setting the message header with the key "indexName".
+You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
 
 |DeleteIndex |*String* name of the index, *DeleteIndexRequest* or *DeleteIndexRequest.Builder* |Deletes the index named by the indexName header or option, or else the one named by a `String` body, and returns a `Boolean` in the body that is true when the deletion is acknowledged.
-You can set the name of the target index by setting the message header with the key "indexName".
+You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
 
 |Bulk |*Iterable*, *BulkRequest* or *BulkRequest.Builder* of any type that is already accepted (DeleteOperation.Builder for delete operation, UpdateOperation.Builder for update operation, CreateOperation.Builder for create operation, byte[], InputStream, String, Reader, Map or any document type for index operation) | Adds/Updates/Deletes content from/to an index and returns a List<BulkResponseItem> object in the body
-You can set the name of the target index by setting the message header with the key "indexName".
+You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
 
 |Search |*Map*, *String*, *SearchRequest* or *SearchRequest.Builder* |Search the content with the search request as a JSON `String` or a `Map`: its query, size, from, sort, aggregations, _source and the rest are used.
 A JSON object with a single member other than query, such as `{"match": {...}}`, is the query alone.
-You can set the name of the target index by setting the message header with the key "indexName".
-You can set the number of hits to return by setting the message header with the key "size".
-You can set the starting document offset by setting the message header with the key "from".
+You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
+You can set the number of hits to return by setting the message header `CamelElasticsearchSize`.
+You can set the starting document offset by setting the message header `CamelElasticsearchFrom`.
 The size and from headers or options, when set, override those of the body.
 
 |MultiSearch |*MsearchRequest* or *MsearchRequest.Builder* |Multiple search in one
 
 |MultiGet |*Iterable<String>*, *MgetRequest* or *MgetRequest.Builder* the id of the document to retrieve |Multiple get in one
 
-You can set the name of the target index by setting the message header with the key "indexName".
+You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
 
 |Exists |None |Check whether the index exists or not and returns a Boolean flag in the body.
 
-You must set the name of the target index by setting the message header with the key "indexName".
+You must set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
 
 |Update |*byte[]*, *InputStream*, *String*, *Reader*, *Map*, a file, *UpdateRequest*, *UpdateRequest.Builder* or any document type content to update |Updates content to an index and returns the content's indexId in the body.
 A file is read as JSON, and a null body fails.
-You can set the name of the target index by setting the message header with the key "indexName".
-You can set the indexId by setting the message header with
-the key "indexId". Be aware of the fact that unlike the component _camel-elasticsearch-rest_, by default, the expected content of
+You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
+You can set the indexId by setting the message header
+`CamelElasticsearchIndexId`. Be aware of the fact that unlike the component _camel-elasticsearch-rest_, by default, the expected content of
 an update request must be the same as what the https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-update.html[Update API expects], consequently
 if you want to update one part of an existing document, you need to embed the content to update into a "doc" object. To change the default behavior, it is possible
 to configure it globally at the component level thanks to the option _enableDocumentOnlyMode_ or by request by setting the header `CamelElasticsearchEnableDocumentOnlyMode` to true.
@@ -157,7 +157,11 @@ the target of a redirect. Setting `apiKey` together with `user` and `password` f
 
 For all the search operations, it is possible to indicate the type of document to retrieve to get the result already unmarshalled with the expected type.
 
-The document type can be set using the header "documentClass" or via the uri parameter of the same name.
+The document type is set with the `documentClass` option of the endpoint. The default is the Jackson `ObjectNode`.
+
+The `CamelElasticsearchDocumentClass` header, set to a `Class` or to the fully qualified name of a class, replaces the
+`documentClass` option only when the `allowDocumentClassFromHeader` option is enabled; otherwise the header is ignored.
+Enable it only when the routes control the value of the header.
 
 === Using Camel Elasticsearch with Spring Boot
 

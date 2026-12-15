@@ -4,7 +4,7 @@
     "name": "telemetry-dev",
     "title": "Telemetry Dev",
     "description": "Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development",
-    "deprecated": false,
+    "deprecated": true,
     "firstVersion": "4.11.0",
     "label": "monitoring,microservice",
     "supportLevel": "Preview",

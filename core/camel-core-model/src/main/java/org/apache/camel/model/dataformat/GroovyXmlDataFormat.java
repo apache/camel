@@ -78,8 +78,8 @@ public class GroovyXmlDataFormat extends DataFormatDefinition {
         private String attributeMapping;
 
         /**
-         * To turn on or off attribute mapping. When enabled then keys that start with _ or @ character will be mapped
-         * to an XML attribute, and vice versa. This rule is what Jackson and other XML or JSon libraries uses.
+         * Whether to enable attribute mapping. When enabled, keys that start with _ or &#64; character will be mapped
+         * to an XML attribute, and vice versa.
          */
         public Builder attributeMapping(String attributeMapping) {
             this.attributeMapping = attributeMapping;
@@ -87,8 +87,8 @@ public class GroovyXmlDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To turn on or off attribute mapping. When enabled then keys that start with _ or @ character will be mapped
-         * to an XML attribute, and vice versa. This rule is what Jackson and other XML or JSon libraries uses.
+         * Whether to enable attribute mapping. When enabled, keys that start with _ or &#64; character will be mapped
+         * to an XML attribute, and vice versa.
          */
         public Builder attributeMapping(boolean attributeMapping) {
             this.attributeMapping = Boolean.toString(attributeMapping);

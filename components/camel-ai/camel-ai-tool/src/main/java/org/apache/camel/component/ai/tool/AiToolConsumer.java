@@ -204,9 +204,12 @@ public class AiToolConsumer extends DefaultConsumer implements Suspendable {
         }
 
         AiToolAnnotations annotations = AiToolAnnotations.fromConfiguration(configuration);
+        AiToolSchemaValidator schemaValidator = Boolean.FALSE.equals(configuration.getSchemaValidationEnabled())
+                ? null
+                : AiToolSchemaValidator.create(jsonSchema, outputJsonSchema);
         registeredSpec = new AiToolSpec(
                 toolName, desc, parameterDefs, jsonSchema, outputParameterDefs, outputJsonSchema, annotations, this,
-                configuration.isSearchable());
+                configuration.isSearchable(), schemaValidator);
 
         String tags = configuration.getTags();
         String[] parsedTags = (tags != null && !tags.isBlank())

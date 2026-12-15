@@ -70,7 +70,7 @@ public class CxfPayloadProducerNamespaceOnEnvelopeTest extends CamelSpringTestSu
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         IOHelper.close(applicationContext);
     }
 

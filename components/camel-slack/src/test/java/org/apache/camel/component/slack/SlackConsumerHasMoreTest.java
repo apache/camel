@@ -68,7 +68,7 @@ class SlackConsumerHasMoreTest extends CamelTestSupport {
     private volatile boolean suspendedWhilePaging;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/api/conversations.list", this::conversationsList);
         server.createContext("/api/conversations.history", this::conversationsHistory);

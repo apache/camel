@@ -58,6 +58,8 @@ public class CamelRouteInputGuardrail implements InputGuardrail {
             case AiGuardrailResult.Rewrite rewrite -> successWith(rewrite.text());
             case AiGuardrailResult.Failure failure -> failure(failure.message());
             case AiGuardrailResult.Fatal fatal -> fatal(CamelRouteGuardrailSupport.fatalMessage(fatal));
+            // the executor never returns it for input: defence, fail closed
+            case AiGuardrailResult.Retry retry -> fatal(retry.message());
         };
     }
 

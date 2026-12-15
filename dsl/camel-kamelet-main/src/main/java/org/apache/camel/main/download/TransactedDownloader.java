@@ -36,6 +36,8 @@ import org.slf4j.LoggerFactory;
  */
 public class TransactedDownloader {
 
+    public static final String EXPORT_MODE = "TransactedDownloaderExport";
+
     private static final Logger LOG = LoggerFactory.getLogger(TransactedDownloader.class);
 
     private static final String[] TRANSACTED_POLICIES = new String[] {
@@ -72,6 +74,10 @@ public class TransactedDownloader {
                                          + " spring-jdbc on the classpath, as the sql component has, or a transaction"
                                          + " manager bean, or export to Spring Boot or Quarkus, for transactions.",
                                         route.getRouteId());
+                            } else if (isExport(route.getCamelContext())) {
+                                // CAMEL-28093: during export, a route may refer to a standard PROPAGATION_* policy
+                                // bean that the exported runtime creates at startup
+                                bindExportPropagationPolicy(route.getCamelContext(), transacted);
                             }
                         }
                     }
@@ -98,6 +104,42 @@ public class TransactedDownloader {
             }
         }
         return true;
+    }
+
+    /**
+     * While exporting only, binds a pass-through policy under {@code transacted.getRef()} when it is one of the
+     * standard {@code PROPAGATION_*} names and has no bean in the registry yet (CAMEL-28093).
+     */
+    static boolean bindExportPropagationPolicy(CamelContext context, TransactedDefinition transacted) {
+        if (transacted.getPolicy() != null) {
+            return false;
+        }
+        String ref = transacted.getRef();
+        if (!isPropagationPolicy(ref)) {
+            return false;
+        }
+        Registry registry = context.getRegistry();
+        if (registry.lookupByName(ref) == null) {
+            registry.bind(ref, new PassThroughTransactedPolicy());
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean isPropagationPolicy(String ref) {
+        if (ref == null) {
+            return false;
+        }
+        for (String name : TRANSACTED_POLICIES) {
+            if (name.equals(ref)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean isExport(CamelContext context) {
+        return "true".equalsIgnoreCase(context.getGlobalOption(EXPORT_MODE));
     }
 
     /**

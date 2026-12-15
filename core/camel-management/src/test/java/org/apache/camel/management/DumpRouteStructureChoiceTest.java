@@ -150,6 +150,7 @@ public class DumpRouteStructureChoiceTest extends ManagementTestSupport {
         assertEquals("to[mock:end]", lines.get(9).code());
     }
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override

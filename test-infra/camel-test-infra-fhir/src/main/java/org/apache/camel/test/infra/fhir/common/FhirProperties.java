@@ -25,6 +25,12 @@ public final class FhirProperties {
 
     public static final int DEFAULT_SERVICE_PORT = 8080;
 
+    /**
+     * The host port of the container in fixed port mode (camel infra run), so that it does not clash with the other
+     * services that listen on 8080
+     */
+    public static final int DEFAULT_HOST_PORT = 8087;
+
     private FhirProperties() {
 
     }

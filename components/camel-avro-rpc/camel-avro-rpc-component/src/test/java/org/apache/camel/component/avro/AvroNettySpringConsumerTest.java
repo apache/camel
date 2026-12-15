@@ -35,7 +35,7 @@ public class AvroNettySpringConsumerTest extends AvroNettyConsumerTest {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
 
         IOHelper.close(applicationContext);
     }

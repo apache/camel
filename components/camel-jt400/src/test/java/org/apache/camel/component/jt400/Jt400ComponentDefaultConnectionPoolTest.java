@@ -37,7 +37,7 @@ public class Jt400ComponentDefaultConnectionPoolTest extends Jt400TestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (component != null) {
             component.stop();
         }

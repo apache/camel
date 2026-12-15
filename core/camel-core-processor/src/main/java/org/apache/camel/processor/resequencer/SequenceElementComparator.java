@@ -49,4 +49,16 @@ public interface SequenceElementComparator<E> extends Comparator<E> {
      */
     boolean isValid(E o1);
 
+    /**
+     * Checks that <code>o1</code> can be used in this comparator, and says why when it cannot.
+     *
+     * @param  o1                       a sequence element
+     * @throws IllegalArgumentException if <code>o1</code> cannot be used in this comparator
+     */
+    default void checkValid(E o1) {
+        if (!isValid(o1)) {
+            throw new IllegalArgumentException("Element cannot be used in comparator: " + this);
+        }
+    }
+
 }

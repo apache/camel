@@ -100,7 +100,7 @@ public class DatasonnetExpression extends SingleInputTypedExpressionDefinition {
         private String outputMediaType;
 
         /**
-         * The String representation of the message's body MediaType
+         * The media type of the message body, such as application/json.
          */
         public Builder bodyMediaType(String bodyMediaType) {
             this.bodyMediaType = bodyMediaType;
@@ -108,7 +108,7 @@ public class DatasonnetExpression extends SingleInputTypedExpressionDefinition {
         }
 
         /**
-         * The String representation of the MediaType to output
+         * The media type to use for the output result.
          */
         public Builder outputMediaType(String outputMediaType) {
             this.outputMediaType = outputMediaType;

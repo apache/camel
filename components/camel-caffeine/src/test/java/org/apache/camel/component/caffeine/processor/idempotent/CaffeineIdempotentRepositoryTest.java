@@ -37,8 +37,8 @@ public class CaffeineIdempotentRepositoryTest extends CamelTestSupport {
     private String key02;
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
 
         repo = new CaffeineIdempotentRepository("test");
 

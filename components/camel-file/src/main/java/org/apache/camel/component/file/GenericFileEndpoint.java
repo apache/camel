@@ -408,8 +408,7 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
               description = "The interval in millis between the attempts to acquire the read lock, for the read locks "
                             + "that retry (changed, fileLock and rename, and also idempotent-changed and idempotent-rename "
                             + "of the file component). For example, set a higher interval with readLock=changed to cater "
-                            + "for slow writes. The ftp, ftps, sftp, mina-sftp and azure-files components use 5000 by "
-                            + "default. readLockTimeout must be higher than readLockCheckInterval; as a rule of thumb, make "
+                            + "for slow writes. readLockTimeout must be higher than readLockCheckInterval; as a rule of thumb, make "
                             + "the timeout at least 2 or 3 times the interval, so the read lock has enough time to be "
                             + "acquired before the timeout.")
     protected long readLockCheckInterval = 1000;
@@ -417,8 +416,7 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
               description = "The timeout in millis to acquire the read lock. When the lock is not granted within the "
                             + "timeout, the file is skipped and tried again on the next poll. 0 or lower waits forever. "
                             + "Used by the changed, fileLock and rename read locks (and also idempotent-changed and "
-                            + "idempotent-rename of the file component). The ftp, ftps, sftp, mina-sftp and azure-files "
-                            + "components use 20000 by default. readLockTimeout must be higher than readLockCheckInterval; "
+                            + "idempotent-rename of the file component). readLockTimeout must be higher than readLockCheckInterval; "
                             + "as a rule of thumb, make the timeout at least 2 or 3 times the interval, so the read lock "
                             + "has enough time to be acquired before the timeout.")
     protected long readLockTimeout = 10000;
@@ -430,7 +428,8 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     @UriParam(label = "consumer,lock", defaultValue = "true",
               description = "Whether to delete, when the consumer starts, the marker files (.camelLock) left in the "
                             + "directory, for example after the JVM crashed. Used by the markerFile, changed and fileLock "
-                            + "read locks. If false, a file with an orphaned marker file is not picked up; such a marker "
+                            + "read locks; the fileLock read lock only does this when readLockMarkerFile is true. If false, "
+                            + "a file with an orphaned marker file is not picked up; such a marker "
                             + "file may also belong to another node that reads the same shared directory.")
     protected boolean readLockDeleteOrphanLockFiles = true;
     @UriParam(label = "consumer,lock", defaultValue = "DEBUG",

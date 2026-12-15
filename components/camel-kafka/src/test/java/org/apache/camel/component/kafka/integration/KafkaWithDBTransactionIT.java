@@ -22,6 +22,8 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.ProducerTemplate;
@@ -42,6 +44,7 @@ import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class KafkaWithDBTransactionIT extends BaseKafkaTestSupport {
@@ -294,15 +297,13 @@ public class KafkaWithDBTransactionIT extends BaseKafkaTestSupport {
 
     private ConsumerRecords<String, String> getMessagesFromTopic(KafkaConsumer<String, String> consumerConn, String topic) {
         consumerConn.subscribe(Arrays.asList(topic));
-        ConsumerRecords<String, String> records = null;
-        for (int i = 0; i < 5; i++) {
-            records = consumerConn.poll(Duration.ofMillis(100));
-            if (records.count() > 0) {
-                break;
-            }
-        }
+        AtomicReference<ConsumerRecords<String, String>> records = new AtomicReference<>();
+        await().atMost(30, TimeUnit.SECONDS).until(() -> {
+            records.set(consumerConn.poll(Duration.ofMillis(100)));
+            return records.get().count() > 0;
+        });
         consumerConn.unsubscribe();
-        return records;
+        return records.get();
     }
 
     private static KafkaConsumer<String, String> createStringKafkaConsumer(final String groupId) {

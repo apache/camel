@@ -185,9 +185,9 @@ public class AiToolIntegrationTest extends CamelTestSupport {
 
         AiToolResult result = AiToolExecutor.execute(spec, arguments, exchange);
 
-        assertThat(result).isInstanceOf(AiToolResult.ExecutionError.class);
-        AiToolResult.ExecutionError error = (AiToolResult.ExecutionError) result;
-        assertThat(error.message()).contains("Unknown operation");
+        assertThat(result).isInstanceOf(AiToolResult.ArgumentError.class);
+        AiToolResult.ArgumentError error = (AiToolResult.ArgumentError) result;
+        assertThat(error.message()).contains("$.operation").contains("enumeration");
         assertThat(error.cause()).isInstanceOf(IllegalArgumentException.class);
     }
 

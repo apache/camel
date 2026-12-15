@@ -35,7 +35,7 @@ public interface SolrComponentBuilderFactory {
      * Solr (camel-solr)
      * Index, search and delete documents in Apache Solr.
      * 
-     * Category: search,monitoring
+     * Category: search
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-solr
      * 
@@ -125,12 +125,14 @@ public interface SolrComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The port of the Solr server, for the endpoints that set no port. If
          * not set, these endpoints use 8983.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
+         * Default: 8983
          * Group: producer
          * 
          * @param port the value to set

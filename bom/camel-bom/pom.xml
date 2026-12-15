@@ -1384,6 +1384,11 @@
       </dependency>
       <dependency>
         <groupId>org.apache.camel</groupId>
+        <artifactId>camel-jbang-code-assist</artifactId>
+        <version>4.25.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.camel</groupId>
         <artifactId>camel-jbang-console</artifactId>
         <version>4.25.0-SNAPSHOT</version>
       </dependency>
@@ -1415,6 +1420,11 @@
       <dependency>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-jbang-run</artifactId>
+        <version>4.25.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.camel</groupId>
+        <artifactId>camel-jbang-verify</artifactId>
         <version>4.25.0-SNAPSHOT</version>
       </dependency>
       <dependency>
@@ -1639,6 +1649,11 @@
       </dependency>
       <dependency>
         <groupId>org.apache.camel</groupId>
+        <artifactId>camel-langchain4j-chunker</artifactId>
+        <version>4.25.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.camel</groupId>
         <artifactId>camel-langchain4j-core</artifactId>
         <version>4.25.0-SNAPSHOT</version>
       </dependency>
@@ -1795,6 +1810,11 @@
       <dependency>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-microprofile-health</artifactId>
+        <version>4.25.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.camel</groupId>
+        <artifactId>camel-microsoft-teams</artifactId>
         <version>4.25.0-SNAPSHOT</version>
       </dependency>
       <dependency>

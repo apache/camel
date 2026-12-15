@@ -24,6 +24,11 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Stack;
 
+/**
+ * @deprecated use camel-opentelemetry2 instead: <tt>camel run --observe</tt> keeps the spans in memory, and
+ *             <tt>camel cmd span</tt> shows them.
+ */
+@Deprecated(since = "4.25")
 public class DevTrace implements Iterable<DevSpanAdapter> {
 
     private String traceId;

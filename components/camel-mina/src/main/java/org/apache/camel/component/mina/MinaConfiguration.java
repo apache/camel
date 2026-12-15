@@ -35,7 +35,7 @@ import org.apache.mina.filter.codec.ProtocolCodecFactory;
 @UriParams
 public class MinaConfiguration implements Cloneable {
 
-    @UriPath
+    @UriPath(enums = "tcp,udp,vm")
     @Metadata(required = true, description = "The transport protocol: tcp, udp or vm (a pipe within the same JVM).")
     private String protocol;
     @UriPath

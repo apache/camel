@@ -1221,8 +1221,15 @@ public class ResilienceProcessor extends BaseProcessorSupport
                 return exchange;
             }
 
+            // resilience4j's own rejection and timeout exceptions are not application exceptions to record or ignore
+            // (in asynchronous mode with a timeout, a TimeoutException thrown by the route cannot be told apart from
+            // the time limiter's own)
+            boolean resilienceException = throwable instanceof CallNotPermittedException
+                    || throwable instanceof BulkheadFullException
+                    || (timeLimiter != null && throwable instanceof TimeoutException);
+
             // check again if we should ignore or not record the throw exception as a failure
-            if (ignorePredicate != null && ignorePredicate.test(throwable)) {
+            if (!resilienceException && ignorePredicate != null && ignorePredicate.test(throwable)) {
                 if (LOG.isTraceEnabled()) {
                     LOG.trace("Processing exchange: {} recover task using circuit breaker ({}):{} ignored exception: {}",
                             exchange.getExchangeId(), state, id, throwable);
@@ -1235,7 +1242,7 @@ public class ResilienceProcessor extends BaseProcessorSupport
                 exchange.setException(null);
                 return exchange;
             }
-            if (recordPredicate != null && !recordPredicate.test(throwable)) {
+            if (!resilienceException && recordPredicate != null && !recordPredicate.test(throwable)) {
                 if (LOG.isTraceEnabled()) {
                     LOG.trace("Processing exchange: {} recover task using circuit breaker ({}):{} success exception: {}",
                             exchange.getExchangeId(), state, id, throwable);

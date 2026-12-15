@@ -46,8 +46,8 @@ public class WeatherConsumer extends ScheduledPollConsumer {
 
     @Override
     protected void doStart() throws Exception {
-        super.doStart();
         this.query = this.getEndpoint().getWeatherQuery().getQuery();
+        super.doStart();
     }
 
     @Override

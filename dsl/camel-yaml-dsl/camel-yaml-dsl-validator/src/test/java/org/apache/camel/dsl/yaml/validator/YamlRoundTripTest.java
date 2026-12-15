@@ -111,7 +111,7 @@ class YamlRoundTripTest {
         String xml;
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             yaml = new LwModelToYAMLDumper().dumpModelAsYaml(context, route);
-            // prepared as the routes loader prepares the route read back (transacted and saga take the route,
+            // prepared as the routes loader prepares the route read back (transacted takes the route,
             // an interceptFrom that does not match the route is removed)
             RoutesDefinition routes = new RoutesDefinition();
             routes.setCamelContext(context);

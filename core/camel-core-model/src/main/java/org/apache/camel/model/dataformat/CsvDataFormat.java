@@ -500,7 +500,7 @@ public class CsvDataFormat extends DataFormatDefinition {
 
         /**
          * Sets the implementation of the CsvMarshallerFactory interface which is able to customize
-         * marshalling/unmarshalling behavior by extending CsvMarshaller or creating it from scratch.
+         * marshalling/unmarshalling behavior.
          *
          * @param marshallerFactoryRef the <code>CsvMarshallerFactory</code> reference.
          */
@@ -542,9 +542,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets the delimiter to use.
-         * <p>
-         * The default value is , (comma)
+         * The delimiter to use. The default value is , (comma).
          */
         public Builder delimiter(String delimiter) {
             this.delimiter = delimiter;
@@ -552,7 +550,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Use for disabling using escape character
+         * Whether to disable the escape character.
          */
         public Builder escapeDisabled(String escapeDisabled) {
             this.escapeDisabled = escapeDisabled;
@@ -560,7 +558,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Use for disabling using escape character
+         * Whether to disable the escape character.
          */
         public Builder escapeDisabled(boolean escapeDisabled) {
             this.escapeDisabled = Boolean.toString(escapeDisabled);
@@ -568,7 +566,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets the escape character to use
+         * Sets the escape character to use.
          */
         public Builder escape(String escape) {
             this.escape = escape;
@@ -646,7 +644,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to ignore surrounding spaces
+         * Whether to ignore surrounding spaces.
          */
         public Builder ignoreSurroundingSpaces(String ignoreSurroundingSpaces) {
             this.ignoreSurroundingSpaces = ignoreSurroundingSpaces;
@@ -654,7 +652,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to ignore surrounding spaces
+         * Whether to ignore surrounding spaces.
          */
         public Builder ignoreSurroundingSpaces(boolean ignoreSurroundingSpaces) {
             this.ignoreSurroundingSpaces = Boolean.toString(ignoreSurroundingSpaces);
@@ -662,7 +660,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Used to disable null strings
+         * Whether to disable null string handling.
          */
         public Builder nullStringDisabled(String nullStringDisabled) {
             this.nullStringDisabled = nullStringDisabled;
@@ -670,7 +668,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Used to disable null strings
+         * Whether to disable null string handling.
          */
         public Builder nullStringDisabled(boolean nullStringDisabled) {
             this.nullStringDisabled = Boolean.toString(nullStringDisabled);
@@ -678,7 +676,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets the null string
+         * Sets the null string.
          */
         public Builder nullString(String nullString) {
             this.nullString = nullString;
@@ -686,7 +684,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Used to disable quotes
+         * Whether to disable quoting.
          */
         public Builder quoteDisabled(String quoteDisabled) {
             this.quoteDisabled = quoteDisabled;
@@ -694,7 +692,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Used to disable quotes
+         * Whether to disable quoting.
          */
         public Builder quoteDisabled(boolean quoteDisabled) {
             this.quoteDisabled = Boolean.toString(quoteDisabled);
@@ -702,7 +700,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets the quote which by default is "
+         * The quote character to use. The default is double-quote character.
          */
         public Builder quote(String quote) {
             this.quote = quote;
@@ -710,7 +708,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Used for disabling record separator
+         * Whether to disable the record separator.
          */
         public Builder recordSeparatorDisabled(String recordSeparatorDisabled) {
             this.recordSeparatorDisabled = recordSeparatorDisabled;
@@ -718,7 +716,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets the record separator (aka new line) which by default is new line characters (CRLF)
+         * The record separator (aka new line) which by default is new line characters (CRLF).
          */
         public Builder recordSeparator(String recordSeparator) {
             this.recordSeparator = recordSeparator;
@@ -726,7 +724,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to skip the header record in the output
+         * Whether to skip the header record in the output.
          */
         public Builder skipHeaderRecord(String skipHeaderRecord) {
             this.skipHeaderRecord = skipHeaderRecord;
@@ -734,7 +732,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to skip the header record in the output
+         * Whether to skip the header record in the output.
          */
         public Builder skipHeaderRecord(boolean skipHeaderRecord) {
             this.skipHeaderRecord = Boolean.toString(skipHeaderRecord);
@@ -742,7 +740,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets the quote mode
+         * Sets the quote mode.
          */
         public Builder quoteMode(String quoteMode) {
             this.quoteMode = quoteMode;
@@ -768,7 +766,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether the unmarshalling should produce maps (HashMap)for the lines values instead of lists. It requires to
+         * Whether the unmarshalling should produce maps (HashMap) for the lines values instead of lists. It requires to
          * have header (either defined or collected).
          */
         public Builder useMaps(String useMaps) {
@@ -777,7 +775,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether the unmarshalling should produce maps (HashMap)for the lines values instead of lists. It requires to
+         * Whether the unmarshalling should produce maps (HashMap) for the lines values instead of lists. It requires to
          * have header (either defined or collected).
          */
         public Builder useMaps(boolean useMaps) {
@@ -804,7 +802,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Refers to a custom <code>CsvRecordConverter</code> to lookup from the registry to use.
+         * Refers to a custom CsvRecordConverter to lookup from the registry to use.
          */
         public Builder recordConverterRef(String recordConverterRef) {
             this.recordConverterRef = recordConverterRef;
@@ -812,7 +810,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets whether or not to trim leading and trailing blanks.
+         * Whether to trim leading and trailing blanks.
          */
         public Builder trim(String trim) {
             this.trim = trim;
@@ -820,7 +818,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets whether or not to trim leading and trailing blanks.
+         * Whether to trim leading and trailing blanks.
          */
         public Builder trim(boolean trim) {
             this.trim = Boolean.toString(trim);
@@ -828,7 +826,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets whether or not to ignore case when accessing header names.
+         * Whether to ignore case when accessing header names.
          */
         public Builder ignoreHeaderCase(String ignoreHeaderCase) {
             this.ignoreHeaderCase = ignoreHeaderCase;
@@ -836,7 +834,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets whether or not to ignore case when accessing header names.
+         * Whether to ignore case when accessing header names.
          */
         public Builder ignoreHeaderCase(boolean ignoreHeaderCase) {
             this.ignoreHeaderCase = Boolean.toString(ignoreHeaderCase);
@@ -844,7 +842,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets whether or not to add a trailing delimiter.
+         * Whether to add a trailing delimiter.
          */
         public Builder trailingDelimiter(String trailingDelimiter) {
             this.trailingDelimiter = trailingDelimiter;
@@ -852,7 +850,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Sets whether or not to add a trailing delimiter.
+         * Whether to add a trailing delimiter.
          */
         public Builder trailingDelimiter(boolean trailingDelimiter) {
             this.trailingDelimiter = Boolean.toString(trailingDelimiter);
@@ -860,7 +858,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether the unmarshalling should capture the header record and store it in the message header
+         * Whether the unmarshalling should capture the header record and store it in the message header.
          */
         public Builder captureHeaderRecord(String captureHeaderRecord) {
             this.captureHeaderRecord = captureHeaderRecord;
@@ -868,7 +866,7 @@ public class CsvDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether the unmarshalling should capture the header record and store it in the message header
+         * Whether the unmarshalling should capture the header record and store it in the message header.
          */
         public Builder captureHeaderRecord(boolean captureHeaderRecord) {
             this.captureHeaderRecord = Boolean.toString(captureHeaderRecord);

@@ -167,6 +167,10 @@ public class MarkerFileExclusiveReadLockStrategy implements GenericFileExclusive
         this.markerFile = markerFile;
     }
 
+    protected boolean isMarkerFile() {
+        return markerFile;
+    }
+
     @Override
     public void setDeleteOrphanLockFiles(boolean deleteOrphanLockFiles) {
         this.deleteOrphanLockFiles = deleteOrphanLockFiles;

@@ -258,17 +258,12 @@ public abstract class AbstractApiEndpoint<E extends ApiName, T>
         return candidates;
     }
 
-    /**
-     * Returns name of parameter passed in the exchange In Body.
-     *
-     * @return inBody property.
-     */
     public final String getInBody() {
         return inBody;
     }
 
     /**
-     * Sets the name of a parameter to be passed in the exchange In Body.
+     * Sets the name of a parameter to be passed in the exchange In Body
      *
      * @param  inBody                   parameter name
      * @throws IllegalArgumentException for invalid parameter name.

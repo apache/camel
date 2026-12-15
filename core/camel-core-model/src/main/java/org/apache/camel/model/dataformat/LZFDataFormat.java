@@ -76,7 +76,7 @@ public class LZFDataFormat extends DataFormatDefinition {
         private String usingParallelCompression;
 
         /**
-         * Enable encoding (compress) using multiple processing cores.
+         * Whether to enable encoding (compress) using multiple processing cores.
          */
         public Builder usingParallelCompression(String usingParallelCompression) {
             this.usingParallelCompression = usingParallelCompression;
@@ -84,7 +84,7 @@ public class LZFDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Enable encoding (compress) using multiple processing cores.
+         * Whether to enable encoding (compress) using multiple processing cores.
          */
         public Builder usingParallelCompression(boolean usingParallelCompression) {
             this.usingParallelCompression = Boolean.toString(usingParallelCompression);

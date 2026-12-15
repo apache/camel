@@ -41,7 +41,7 @@ import org.apache.camel.spi.UriParams;
 public final class $configName extends ${componentName}Configuration {
 #foreach( $parameter in $parameters.entrySet() )
     @UriParam
-    @ApiParam(optional = $helper.isOptionalParameter($parameter.Value), apiMethods = $helper.getApiMethodsForParam($models, $parameter.Value))
+    @ApiParam(optional = $helper.isOptionalParameter($models, $parameter.Value), apiMethods = $helper.getApiMethodsForParam($models, $parameter.Value))
 #if ($helper.isDeprecatedParameter($parameter.Value))
     @Deprecated
 #end

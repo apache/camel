@@ -181,7 +181,7 @@ public abstract class TcpClientProducerEndOfDataAndValidationTestSupport extends
     }
 
     @Override
-    public void doPostTearDown() throws InterruptedException {
+    protected void cleanupResources() throws InterruptedException {
         MockEndpoint.assertIsSatisfied(context, 5, TimeUnit.SECONDS);
     }
 

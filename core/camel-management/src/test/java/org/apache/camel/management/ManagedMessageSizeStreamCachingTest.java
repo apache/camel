@@ -46,7 +46,7 @@ public class ManagedMessageSizeStreamCachingTest extends ManagementTestSupport {
         getMockEndpoint("mock:result").expectedMessageCount(1);
 
         String body = "Hello Stream Cached World";
-        template.sendBody("seda:start", new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)));
+        template.sendBody("direct:start", new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)));
 
         assertMockEndpointsSatisfied();
 
@@ -61,7 +61,7 @@ public class ManagedMessageSizeStreamCachingTest extends ManagementTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                from("seda:start").routeId("route1")
+                from("direct:start").routeId("route1")
                         .to("mock:result");
             }
         };

@@ -177,8 +177,8 @@ public class ChoiceDefinition extends NoOutputDefinition<ChoiceDefinition> {
     // -------------------------------------------------------------------------
 
     /**
-     * Indicates that this Choice EIP is in precondition mode, its branches (when/otherwise) are then evaluated during
-     * startup to keep at runtime only the branch that matched.
+     * If enabled then the choice is evaluated at route initialization time (precondition). Only when predicates with
+     * property placeholders or simple expressions using only property placeholders are supported.
      *
      * @return the builder
      */
@@ -187,8 +187,8 @@ public class ChoiceDefinition extends NoOutputDefinition<ChoiceDefinition> {
     }
 
     /**
-     * Indicates whether this Choice EIP is in precondition mode or not. If so its branches (when/otherwise) are
-     * evaluated during startup to keep at runtime only the branch that matched.
+     * If enabled then the choice is evaluated at route initialization time (precondition). Only when predicates with
+     * property placeholders or simple expressions using only property placeholders are supported.
      *
      * @param  precondition the flag indicating if it is in precondition mode or not.
      * @return              the builder
@@ -222,7 +222,7 @@ public class ChoiceDefinition extends NoOutputDefinition<ChoiceDefinition> {
     }
 
     /**
-     * Sets the otherwise node
+     * The otherwise clause to execute when none of the when predicates matched.
      *
      * @return the builder
      */
@@ -296,6 +296,7 @@ public class ChoiceDefinition extends NoOutputDefinition<ChoiceDefinition> {
         return null;
     }
 
+    @Override
     public OtherwiseDefinition findMatchingOtherwise(String id) {
         if (otherwise != null) {
             for (ProcessorDefinition<?> out : otherwise.getOutputs()) {

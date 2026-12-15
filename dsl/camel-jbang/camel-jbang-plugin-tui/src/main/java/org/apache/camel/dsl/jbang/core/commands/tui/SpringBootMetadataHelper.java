@@ -16,109 +16,24 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
-import org.apache.camel.tooling.model.BaseOptionModel;
-import org.apache.camel.tooling.model.MainModel;
-import org.apache.camel.util.json.JsonArray;
+import org.apache.camel.dsl.jbang.assist.SpringBootMetadata;
 import org.apache.camel.util.json.JsonObject;
 
 /**
- * Helper for fetching and formatting Spring Boot configuration metadata from a running integration via the CLI
- * connector IPC mechanism.
+ * Fetches the Spring Boot configuration metadata of a running integration via the CLI connector IPC mechanism. The
+ * metadata is read and formatted by {@link SpringBootMetadataResolver}.
  */
 final class SpringBootMetadataHelper {
 
     private SpringBootMetadataHelper() {
     }
 
+    /** The Spring Boot configuration metadata of a running integration, asked over the CLI connector. */
     static Map<String, JsonObject> fetchMetadata(MonitorContext ctx, String pid) {
         JsonObject root = new JsonObject();
         root.put("action", "spring-boot-configuration");
-
-        JsonObject response = ctx.executeAction(pid, root, 5000);
-        if (response == null) {
-            return Map.of();
-        }
-
-        Object propsObj = response.get("properties");
-        if (!(propsObj instanceof JsonArray arr)) {
-            return Map.of();
-        }
-
-        Map<String, JsonObject> result = new HashMap<>();
-        for (int i = 0; i < arr.size(); i++) {
-            Object item = arr.get(i);
-            if (item instanceof JsonObject prop) {
-                String name = prop.getString("name");
-                if (name != null && !name.isEmpty()) {
-                    result.put(name, prop);
-                }
-            }
-        }
-        return result;
-    }
-
-    static String formatDoc(JsonObject prop) {
-        StringBuilder sb = new StringBuilder();
-        String description = prop.getString("description");
-        if (description != null && !description.isEmpty()) {
-            sb.append(EipDocSupport.truncateText(description, 80));
-        }
-
-        List<String> meta = new ArrayList<>();
-        String type = prop.getString("type");
-        if (type != null) {
-            int lastDot = type.lastIndexOf('.');
-            if (lastDot >= 0) {
-                type = type.substring(lastDot + 1);
-            }
-            meta.add(type);
-        }
-        Object defaultValue = prop.get("defaultValue");
-        if (defaultValue != null) {
-            meta.add("default: " + defaultValue);
-        }
-        if (!meta.isEmpty()) {
-            if (!sb.isEmpty()) {
-                sb.append(" ");
-            }
-            sb.append("(").append(String.join(", ", meta)).append(")");
-        }
-
-        if (Boolean.TRUE.equals(prop.get("deprecated"))) {
-            sb.append(" [deprecated]");
-        }
-
-        return !sb.isEmpty() ? sb.toString() : null;
-    }
-
-    static BaseOptionModel toOptionModel(JsonObject prop) {
-        MainModel.MainOptionModel model = new MainModel.MainOptionModel();
-        model.setName(prop.getString("name"));
-        model.setDescription(prop.getString("description"));
-
-        String type = prop.getString("type");
-        if (type != null) {
-            int lastDot = type.lastIndexOf('.');
-            if (lastDot >= 0) {
-                type = type.substring(lastDot + 1);
-            }
-            model.setType(type);
-        }
-
-        Object defaultValue = prop.get("defaultValue");
-        if (defaultValue != null) {
-            model.setDefaultValue(defaultValue.toString());
-        }
-
-        if (Boolean.TRUE.equals(prop.get("deprecated"))) {
-            model.setDeprecated(true);
-        }
-
-        return model;
+        return SpringBootMetadata.parseProperties(ctx.executeAction(pid, root, 5000));
     }
 }

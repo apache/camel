@@ -71,7 +71,8 @@ public class RestConfigurationDefinition {
               label = "consumer,advanced", javaType = "java.lang.Boolean")
     private String useXForwardHeaders;
     @XmlAttribute
-    @Metadata(description = "Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid according to the api document.",
+    @Metadata(description = "Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid according to the api document."
+                            + " The document is loaded from the classpath by default; use file: or http: to load it from elsewhere.",
               label = "producer,advanced")
     private String producerApiDoc;
     @XmlAttribute
@@ -87,7 +88,8 @@ public class RestConfigurationDefinition {
               label = "consumer,advanced")
     private String apiContextRouteId;
     @XmlAttribute
-    @Metadata(description = "Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as vendor extension (eg keys starting with x-) such as route ids, class names etc.",
+    @Metadata(description = "Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as vendor extension (eg keys starting with x-) such as route ids, class names etc."
+                            + " Turn it off if the API tooling does not support vendor extensions.",
               label = "consumer,advanced", javaType = "java.lang.Boolean", defaultValue = "false")
     private String apiVendorExtension;
     @XmlAttribute
@@ -107,11 +109,13 @@ public class RestConfigurationDefinition {
               label = "advanced", javaType = "java.lang.Boolean", defaultValue = "true")
     private String skipBindingOnErrorCode;
     @XmlAttribute
-    @Metadata(description = "Whether to enable validation of the client request to check whether Content-Type/Accept headers, required parameters, and message body are valid.",
+    @Metadata(description = "Whether to enable validation of the client request to check whether Content-Type/Accept headers, required parameters, and message body are valid."
+                            + " A validation error returns HTTP status 415 (Content-Type), 406 (Accept) or 400 (missing required data or an invalid body).",
               label = "consumer,advanced", javaType = "java.lang.Boolean", defaultValue = "false")
     private String clientRequestValidation;
     @XmlAttribute
-    @Metadata(description = "Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and headers match the Rest DSL response definition.",
+    @Metadata(description = "Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and headers match the Rest DSL response definition."
+                            + " A validation error returns HTTP status 500.",
               label = "consumer,advanced", javaType = "java.lang.Boolean", defaultValue = "false")
     private String clientResponseValidation;
     @XmlAttribute
@@ -123,7 +127,8 @@ public class RestConfigurationDefinition {
               label = "consumer,advanced", javaType = "java.lang.Boolean", defaultValue = "false")
     private String enableNoContentResponse;
     @XmlAttribute
-    @Metadata(description = "Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline this as a single route, however this requires to use direct endpoints, which must be unique per service.",
+    @Metadata(description = "Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline this as a single route, however this requires to use direct endpoints, which must be unique per service."
+                            + " A rest service whose route does not start with a direct endpoint is not inlined.",
               label = "consumer", javaType = "java.lang.Boolean", defaultValue = "true")
     private String inlineRoutes;
     @XmlAttribute
@@ -415,7 +420,8 @@ public class RestConfigurationDefinition {
     // -------------------------------------------------------------------------
 
     /**
-     * To use a specific Camel rest component (consumer)
+     * The Camel Rest component to use for the REST transport (consumer), such as platform-http, netty-http, jetty,
+     * servlet, undertow.
      */
     public RestConfigurationDefinition component(String componentId) {
         setComponent(componentId);
@@ -423,7 +429,7 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To use a specific Camel rest API component
+     * The name of the Camel component to use as the REST API (such as OpenApi).
      */
     public RestConfigurationDefinition apiComponent(String componentId) {
         setApiComponent(componentId);
@@ -431,7 +437,7 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To use a specific Camel rest component (producer)
+     * Sets the name of the Camel component to use as the REST producer.
      */
     public RestConfigurationDefinition producerComponent(String componentId) {
         setProducerComponent(componentId);
@@ -439,7 +445,7 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To use a specific scheme such as http/https
+     * The scheme to use for exposing the REST service. Usually http or https is supported.
      */
     public RestConfigurationDefinition scheme(String scheme) {
         setScheme(scheme);
@@ -447,7 +453,7 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To define the host to use, such as 0.0.0.0 or localhost
+     * The hostname to use for exposing the REST service.
      */
     public RestConfigurationDefinition host(String host) {
         setHost(host);
@@ -455,8 +461,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To define a specific host to use for API documentation instead of using a generated API hostname that is relative
-     * to the REST service host.
+     * To use a specific hostname for the API documentation (such as swagger or openapi). This can be used to override
+     * the generated host with this configured hostname.
      */
     public RestConfigurationDefinition apiHost(String host) {
         setApiHost(host);
@@ -472,7 +478,7 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To specify the port number to use for the REST service
+     * The port number to use for exposing the REST service.
      */
     public RestConfigurationDefinition port(String port) {
         setPort(port);
@@ -481,10 +487,8 @@ public class RestConfigurationDefinition {
 
     /**
      * Sets the location of the api document the REST producer will use to validate the REST uri and query parameters
-     * are valid according to the api document.
-     * <p>
-     * The location of the api document is loaded from classpath by default, but you can use <code>file:</code> or
-     * <code>http:</code> to refer to resources to load from file or http url.
+     * are valid according to the api document. The document is loaded from the classpath by default; use file: or http:
+     * to load it from elsewhere.
      */
     public RestConfigurationDefinition producerApiDoc(String apiDoc) {
         setProducerApiDoc(apiDoc);
@@ -492,12 +496,10 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * The path, such as <code>/api-doc</code>, where the REST DSL serves the API documentation of the REST services, as
-     * an OpenAPI document.
-     * <p>
-     * The API documentation is only served when this option is set. This requires <code>camel-openapi-java</code> on
-     * the classpath. The document is JSON by default, or YAML when the request path ends with <code>.yaml</code>. The
-     * path is relative to contextPath, when that option is set.
+     * The path, such as /api-doc, where the REST DSL serves the API documentation of the REST services, as an OpenAPI
+     * document. The API documentation is only served when this option is set. This requires camel-openapi-java on the
+     * classpath. The document is JSON by default, or YAML when the request path ends with .yaml. The path is relative
+     * to contextPath, when that option is set.
      */
     public RestConfigurationDefinition apiContextPath(String contextPath) {
         setApiContextPath(contextPath);
@@ -505,9 +507,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * Sets the route id to use for the route that services the REST API.
-     * <p>
-     * The route will by default use an auto assigned route id.
+     * Sets the route id to use for the route that services the REST API. The route will by default use an auto assigned
+     * route id.
      */
     public RestConfigurationDefinition apiContextRouteId(String apiContextRouteId) {
         setApiContextRouteId(apiContextRouteId);
@@ -516,8 +517,8 @@ public class RestConfigurationDefinition {
 
     /**
      * Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information
-     * as vendor extension (eg keys starting with x-) such as route ids, class names etc. Some API tooling may not
-     * support vendor extensions and this option can then be turned off.
+     * as vendor extension (eg keys starting with x-) such as route ids, class names etc. Turn it off if the API tooling
+     * does not support vendor extensions.
      */
     public RestConfigurationDefinition apiVendorExtension(boolean vendorExtension) {
         setApiVendorExtension(vendorExtension ? "true" : "false");
@@ -526,8 +527,8 @@ public class RestConfigurationDefinition {
 
     /**
      * Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information
-     * as vendor extension (eg keys starting with x-) such as route ids, class names etc. Some API tooling may not
-     * support vendor extensions and this option can then be turned off.
+     * as vendor extension (eg keys starting with x-) such as route ids, class names etc. Turn it off if the API tooling
+     * does not support vendor extensions.
      */
     public RestConfigurationDefinition apiVendorExtension(String vendorExtension) {
         setApiVendorExtension(vendorExtension);
@@ -535,10 +536,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * Sets a leading context-path the REST services will be using.
-     * <p>
-     * This can be used when using components such as <code>camel-servlet</code> where the deployed web application is
-     * deployed using a context-path.
+     * Sets a leading context-path the REST services will be using. This can be used when using components such as
+     * camel-servlet where the deployed web application is deployed using a context-path.
      */
     public RestConfigurationDefinition contextPath(String contextPath) {
         setContextPath(contextPath);
@@ -546,7 +545,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To specify the hostname resolver
+     * If no hostname has been explicit configured, then this resolver is used to compute the hostname the REST service
+     * will be using.
      */
     public RestConfigurationDefinition hostNameResolver(RestHostNameResolver hostNameResolver) {
         setHostNameResolver(hostNameResolver);
@@ -554,7 +554,9 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To specify the binding mode
+     * Sets the binding mode for automatic marshalling and unmarshalling of request and response bodies. off (default)
+     * disables binding. auto detects JSON or XML from the Content-Type header. json binds using a JSON data format
+     * only. xml binds using an XML data format only. json_xml supports both JSON and XML.
      */
     public RestConfigurationDefinition bindingMode(RestBindingMode bindingMode) {
         setBindingMode(bindingMode);
@@ -562,7 +564,9 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To specify the binding mode
+     * Sets the binding mode for automatic marshalling and unmarshalling of request and response bodies. off (default)
+     * disables binding. auto detects JSON or XML from the Content-Type header. json binds using a JSON data format
+     * only. xml binds using an XML data format only. json_xml supports both JSON and XML.
      */
     public RestConfigurationDefinition bindingMode(String bindingMode) {
         setBindingMode(RestBindingMode.valueOf(bindingMode.toLowerCase()));
@@ -579,7 +583,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To specify whether to skip binding output if there is a custom HTTP error code
+     * Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error
+     * messages that do not bind to json / xml etc, as success messages otherwise will do.
      */
     public RestConfigurationDefinition skipBindingOnErrorCode(boolean skipBindingOnErrorCode) {
         setSkipBindingOnErrorCode(skipBindingOnErrorCode ? "true" : "false");
@@ -587,7 +592,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To specify whether to skip binding output if there is a custom HTTP error code
+     * Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error
+     * messages that do not bind to json / xml etc, as success messages otherwise will do.
      */
     public RestConfigurationDefinition skipBindingOnErrorCode(String skipBindingOnErrorCode) {
         setSkipBindingOnErrorCode(skipBindingOnErrorCode);
@@ -595,12 +601,9 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * Whether to enable validation of the client request to check:
-     *
-     * 1) Content-Type header matches what the Rest DSL consumes; returns HTTP Status 415 if validation error. 2) Accept
-     * header matches what the Rest DSL produces; returns HTTP Status 406 if validation error. 3) Missing required data
-     * (query parameters, HTTP headers, body); returns HTTP Status 400 if validation error. 4) Parsing error of the
-     * message body (JSon, XML or Auto binding mode must be enabled); returns HTTP Status 400 if validation error.
+     * Whether to enable validation of the client request to check whether Content-Type/Accept headers, required
+     * parameters, and message body are valid. A validation error returns HTTP status 415 (Content-Type), 406 (Accept)
+     * or 400 (missing required data or an invalid body).
      */
     public RestConfigurationDefinition clientRequestValidation(boolean clientRequestValidation) {
         setClientRequestValidation(clientRequestValidation ? "true" : "false");
@@ -608,12 +611,9 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * Whether to enable validation of the client request to check:
-     *
-     * 1) Content-Type header matches what the Rest DSL consumes; returns HTTP Status 415 if validation error. 2) Accept
-     * header matches what the Rest DSL produces; returns HTTP Status 406 if validation error. 3) Missing required data
-     * (query parameters, HTTP headers, body); returns HTTP Status 400 if validation error. 4) Parsing error of the
-     * message body (JSon, XML or Auto binding mode must be enabled); returns HTTP Status 400 if validation error.
+     * Whether to enable validation of the client request to check whether Content-Type/Accept headers, required
+     * parameters, and message body are valid. A validation error returns HTTP status 415 (Content-Type), 406 (Accept)
+     * or 400 (missing required data or an invalid body).
      */
     public RestConfigurationDefinition clientRequestValidation(String clientRequestValidation) {
         setClientRequestValidation(clientRequestValidation);
@@ -621,11 +621,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * Whether to check what Camel is returning as response to the client:
-     *
-     * 1) Status-code and Content-Type matches Rest DSL response messages. 2) Check whether expected headers is included
-     * according to the Rest DSL repose message headers. 3) If the response body is JSon then check whether its valid
-     * JSon. Returns 500 if validation error detected.
+     * Whether to validate what Camel is returning as response to the client, such as checking status-code,
+     * Content-Type, and headers match the Rest DSL response definition. A validation error returns HTTP status 500.
      */
     public RestConfigurationDefinition clientResponseValidation(boolean clientResponseValidation) {
         setClientResponseValidation(clientResponseValidation ? "true" : "false");
@@ -633,11 +630,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * Whether to check what Camel is returning as response to the client:
-     *
-     * 1) Status-code and Content-Type matches Rest DSL response messages. 2) Check whether expected headers is included
-     * according to the Rest DSL repose message headers. 3) If the response body is JSon then check whether its valid
-     * JSon. Returns 500 if validation error detected.
+     * Whether to validate what Camel is returning as response to the client, such as checking status-code,
+     * Content-Type, and headers match the Rest DSL response definition. A validation error returns HTTP status 500.
      */
     public RestConfigurationDefinition clientResponseValidation(String clientResponseValidation) {
         setClientResponseValidation(clientResponseValidation);
@@ -645,8 +639,7 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To specify whether to enable CORS, which means Camel will automatically include CORS in the HTTP headers in the
-     * response.
+     * Whether to enable CORS headers in the HTTP response.
      */
     public RestConfigurationDefinition enableCORS(boolean enableCORS) {
         setEnableCORS(enableCORS ? "true" : "false");
@@ -654,8 +647,7 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To specify whether to enable CORS, which means Camel will automatically include CORS in the HTTP headers in the
-     * response.
+     * Whether to enable CORS headers in the HTTP response.
      */
     public RestConfigurationDefinition enableCORS(String enableCORS) {
         setEnableCORS(enableCORS);
@@ -663,8 +655,7 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To Specify whether to return HTTP 204 with an empty body when a response contains an empty JSON object or XML
-     * root object.
+     * Whether to return HTTP 204 with an empty body when a response contains an empty JSON object or XML root object.
      */
     public RestConfigurationDefinition enableNoContentResponse(boolean enableNoContentResponse) {
         setEnableNoContentResponse(enableNoContentResponse ? "true" : "false");
@@ -672,8 +663,7 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To specify whether to return HTTP 204 with an empty body when a response contains an empty JSON object or XML
-     * root object.
+     * Whether to return HTTP 204 with an empty body when a response contains an empty JSON object or XML root object.
      */
     public RestConfigurationDefinition enableNoContentResponse(String enableNoContentResponse) {
         setEnableNoContentResponse(enableNoContentResponse);
@@ -681,14 +671,9 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * Inline routes in rest-dsl which are linked using direct endpoints.
-     *
-     * Each service in Rest DSL is an individual route, meaning that you would have at least two routes per service
-     * (rest-dsl, and the route linked from rest-dsl). By inlining (default) allows Camel to optimize and inline this as
-     * a single route, however this requires to use direct endpoints, which must be unique per service. If a route is
-     * not using direct endpoint then the rest-dsl is not inlined, and will become an individual route.
-     *
-     * This option is default <code>true</code>.
+     * Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline
+     * this as a single route, however this requires to use direct endpoints, which must be unique per service. A rest
+     * service whose route does not start with a direct endpoint is not inlined.
      */
     public RestConfigurationDefinition inlineRoutes(String inlineRoutes) {
         setInlineRoutes(inlineRoutes);
@@ -696,14 +681,9 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * Inline routes in rest-dsl which are linked using direct endpoints.
-     *
-     * Each service in Rest DSL is an individual route, meaning that you would have at least two routes per service
-     * (rest-dsl, and the route linked from rest-dsl). By inlining (default) allows Camel to optimize and inline this as
-     * a single route, however this requires to use direct endpoints, which must be unique per service. If a route is
-     * not using direct endpoint then the rest-dsl is not inlined, and will become an individual route.
-     *
-     * This option is default <code>true</code>.
+     * Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline
+     * this as a single route, however this requires to use direct endpoints, which must be unique per service. A rest
+     * service whose route does not start with a direct endpoint is not inlined.
      */
     public RestConfigurationDefinition inlineRoutes(boolean inlineRoutes) {
         setInlineRoutes(inlineRoutes ? "true" : "false");
@@ -711,10 +691,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To use a specific json data format
-     * <p>
-     * <b>Important:</b> This option is only for setting a custom name of the data format, not to refer to an existing
-     * data format instance.
+     * Name of specific json data format to use. By default jackson will be used. Important: This option is only for
+     * setting a custom name of the data format, not to refer to an existing data format instance.
      *
      * @param name name of the data format to {@link org.apache.camel.CamelContext#resolveDataFormat(java.lang.String)
      *             resolve}
@@ -725,10 +703,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * To use a specific XML data format
-     * <p>
-     * <b>Important:</b> This option is only for setting a custom name of the data format, not to refer to an existing
-     * data format instance.
+     * Name of specific XML data format to use. By default jaxb will be used. Important: This option is only for setting
+     * a custom name of the data format, not to refer to an existing data format instance.
      *
      * @param name name of the data format to {@link org.apache.camel.CamelContext#resolveDataFormat(java.lang.String)
      *             resolve}
@@ -831,11 +807,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * Whether to use X-Forward headers to set host etc. for OpenApi.
-     *
-     * This may be needed in special cases involving reverse-proxy and networking going from HTTP to HTTPS etc. Then the
-     * proxy can send X-Forward headers (X-Forwarded-Proto) that influences the host names in the OpenAPI schema that
-     * camel-openapi-java generates from Rest DSL routes.
+     * Whether to use X-Forward headers to set host etc. for OpenApi. This may be needed in special cases involving
+     * reverse-proxy and networking going from HTTP to HTTPS etc.
      */
     public RestConfigurationDefinition useXForwardHeaders(boolean useXForwardHeaders) {
         setUseXForwardHeaders(useXForwardHeaders ? "true" : "false");
@@ -843,11 +816,8 @@ public class RestConfigurationDefinition {
     }
 
     /**
-     * Whether to use X-Forward headers to set host etc. for OpenApi.
-     *
-     * This may be needed in special cases involving reverse-proxy and networking going from HTTP to HTTPS etc. Then the
-     * proxy can send X-Forward headers (X-Forwarded-Proto) that influences the host names in the OpenAPI schema that
-     * camel-openapi-java generates from Rest DSL routes.
+     * Whether to use X-Forward headers to set host etc. for OpenApi. This may be needed in special cases involving
+     * reverse-proxy and networking going from HTTP to HTTPS etc.
      */
     public RestConfigurationDefinition useXForwardHeaders(String useXForwardHeaders) {
         setUseXForwardHeaders(useXForwardHeaders);

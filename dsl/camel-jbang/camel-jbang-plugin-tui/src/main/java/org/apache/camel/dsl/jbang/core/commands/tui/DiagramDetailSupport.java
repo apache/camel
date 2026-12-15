@@ -36,6 +36,7 @@ import dev.tamboui.widgets.block.Borders;
 import dev.tamboui.widgets.paragraph.Paragraph;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine;
+import org.apache.camel.dsl.jbang.assist.CatalogCache;
 import org.apache.camel.dsl.jbang.core.commands.tui.diagram.DiagramColors;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonArray;
@@ -101,7 +102,7 @@ final class DiagramDetailSupport {
      * Returns the catalog for the Camel version of the given integration, or null when unavailable.
      */
     CamelCatalog getCatalog(IntegrationInfo info) {
-        return catalogCache.get(info);
+        return catalogCache.get(info != null ? info.camelVersion : null);
     }
 
     void ensureProcessorDetailLoaded(String routeId) {

@@ -38,8 +38,8 @@ public class SshComponentKnownHostTest extends SshComponentTestSupport {
     private String knownHostsOtherKey;
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         String serverKey = serverPublicKey();
         String serverEntry = "[localhost]:" + port + " " + serverKey;
         knownHostsValid = writeKnownHosts("known_hosts_valid", serverEntry);

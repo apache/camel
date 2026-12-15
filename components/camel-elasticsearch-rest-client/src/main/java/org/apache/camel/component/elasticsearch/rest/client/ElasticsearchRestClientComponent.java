@@ -68,8 +68,11 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
     private boolean useGlobalSslContextParameters;
     @Metadata(label = "advanced",
               description = "Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the"
-                            + " cluster from its Nodes Info API at start and then at the snifferInterval, and updates the"
-                            + " nodes that the client sends requests to. Not used when the restClient option is set.")
+                            + " cluster from its Nodes Info API at start and then at the snifferInterval, reads the nodes"
+                            + " again when a request fails, and once more sniffAfterFailureDelay milliseconds later, and"
+                            + " updates the nodes that the client sends requests to. The nodes it finds get the scheme of"
+                            + " the hosts of hostAddressesList, which must then all use http or all use https. Not used"
+                            + " when the restClient option is set.")
     private boolean enableSniffer;
     @Metadata(label = "advanced", defaultValue = "" + ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY,
               description = "The interval in milliseconds between two reads of the nodes of the cluster, when"
@@ -77,9 +80,7 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
     private int snifferInterval = ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY;
     @Metadata(label = "advanced", defaultValue = "" + ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY,
               description = "The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed"
-                            + " request, when enableSniffer is set. Must be greater than 0. It has no effect at the moment, as"
-                            + " the client is created without the listener that reports failed requests to the Sniffer."
-                            + " The Sniffer then reads the nodes only at the snifferInterval.")
+                            + " request, when enableSniffer is set. Must be greater than 0.")
     private int sniffAfterFailureDelay = ElasticSearchRestClientConstant.SNIFFER_INTERVAL_AND_FAILURE_DELAY;
 
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
@@ -88,6 +89,7 @@ public class ElasticsearchRestClientComponent extends DefaultComponent implement
         }
 
         ElasticsearchRestClientEndpoint endpoint = new ElasticsearchRestClientEndpoint(uri, this);
+        endpoint.setClusterName(remaining);
         endpoint.setRestClient(restClient);
         endpoint.setHostAddressesList(hostAddressesList);
         endpoint.setConnectionTimeout(connectionTimeout);

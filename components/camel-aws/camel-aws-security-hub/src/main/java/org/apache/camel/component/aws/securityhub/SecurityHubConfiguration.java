@@ -47,7 +47,7 @@ public class SecurityHubConfiguration implements Cloneable, AwsCommonConfigurati
     private String sessionToken;
     @UriParam(description = "The operation that the producer performs. The CamelAwsSecurityHubOperation header replaces this"
                             + " option.")
-    @Metadata(required = true, defaultValue = "batchImportFindings")
+    @Metadata(defaultValue = "batchImportFindings")
     private SecurityHubOperations operation = SecurityHubOperations.batchImportFindings;
     @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS",
               description = "The protocol that the HTTP client of Security Hub uses to connect to the proxy. It is used only"

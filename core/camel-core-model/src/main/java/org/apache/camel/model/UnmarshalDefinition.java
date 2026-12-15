@@ -154,10 +154,12 @@ public class UnmarshalDefinition extends NoOutputDefinition<UnmarshalDefinition>
               description = "The data format to use for unmarshalling the message body from a specific format such as JSON, XML, CSV, Avro, Protobuf, etc. back into a Java object.")
     private DataFormatDefinition dataFormatType;
     @XmlAttribute
-    @Metadata(description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.")
+    @Metadata(description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+                            + " The headers of the current message are still used.")
     private String variableSend;
     @XmlAttribute
-    @Metadata(description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.")
+    @Metadata(description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+                            + " The received body is stored only in this variable, and not on the current message.")
     private String variableReceive;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean", defaultValue = "false",
@@ -253,10 +255,8 @@ public class UnmarshalDefinition extends NoOutputDefinition<UnmarshalDefinition>
 
     /**
      * To use a variable to store the received message body (only body, not headers). This makes it handy to use
-     * variables for user data and to easily control what data to use for sending and receiving.
-     *
-     * Important: When using receive variable then the received body is stored only in this variable and not on the
-     * current message.
+     * variables for user data and to easily control what data to use for sending and receiving. The received body is
+     * stored only in this variable, and not on the current message.
      */
     public UnmarshalDefinition variableReceive(String variableReceive) {
         setVariableReceive(variableReceive);
@@ -265,11 +265,8 @@ public class UnmarshalDefinition extends NoOutputDefinition<UnmarshalDefinition>
 
     /**
      * To use a variable as the source for the message body to send. This makes it handy to use variables for user data
-     * and to easily control what data to use for sending and receiving.
-     *
-     * Important: When using send variable then the message body is taken from this variable instead of the current
-     * message, however the headers from the message will still be used as well. In other words, the variable is used
-     * instead of the message body, but everything else is as usual.
+     * and to easily control what data to use for sending and receiving. The headers of the current message are still
+     * used.
      */
     public UnmarshalDefinition variableSend(String variableSend) {
         setVariableSend(variableSend);
@@ -277,7 +274,7 @@ public class UnmarshalDefinition extends NoOutputDefinition<UnmarshalDefinition>
     }
 
     /**
-     * Indicates whether {@code null} is allowed as value of a body to unmarshall.
+     * Indicates whether null is allowed as value of a body to unmarshall.
      *
      * @param  allowNullBody {@code true} if {@code null} is allowed as value of a body to unmarshall, {@code false}
      *                       otherwise

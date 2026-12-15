@@ -68,7 +68,8 @@ public class NettyProducerAsyncEndpointTest extends BaseNettyTest {
                         .to("mock:result");
 
                 from("netty:tcp://localhost:{{port}}?textline=true&sync=true")
-                        .delay(1000)
+                        // a short delay; the producer continues routing on the netty I/O thread that reads the reply
+                        .delay(100)
                         .validate(body().isInstanceOf(String.class))
                         .transform(body().regexReplaceAll("Hello", "Bye"));
             }

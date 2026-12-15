@@ -32,6 +32,7 @@ import com.aliyun.teaopenapi.models.Config;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.alibaba.common.OpenApiClientSupport;
 import org.apache.camel.component.alibaba.common.models.ServiceKeys;
+import org.apache.camel.component.alibaba.sls.constants.AlibabaSlsOperations;
 import org.apache.camel.component.alibaba.sls.constants.AlibabaSlsProperties;
 import org.apache.camel.component.alibaba.sls.models.ClientConfigurations;
 import org.apache.camel.util.ObjectHelper;
@@ -79,17 +80,23 @@ public final class AlibabaSlsUtils {
         configuration.setLogStoreName(
                 OpenApiClientSupport.resolveString(exchange, AlibabaSlsProperties.LOG_STORE_NAME, endpoint.getLogStoreName()));
         configuration.setQuery(OpenApiClientSupport.resolveString(exchange, AlibabaSlsProperties.QUERY, endpoint.getQuery()));
-        configuration.setFrom(OpenApiClientSupport.resolveInteger(exchange, AlibabaSlsProperties.FROM, endpoint.getFrom()));
-        configuration.setTo(OpenApiClientSupport.resolveInteger(exchange, AlibabaSlsProperties.TO, endpoint.getTo()));
-        configuration.setLine(resolveLong(exchange, AlibabaSlsProperties.LINE, endpoint.getLine()));
-        configuration.setOffset(resolveLong(exchange, AlibabaSlsProperties.OFFSET, endpoint.getOffset()));
+        // only getLogs uses these numbers, so another operation does not fail on their values
+        if (AlibabaSlsOperations.GET_LOGS.equals(configuration.getOperation())) {
+            configuration.setFrom(resolveNumber(exchange, AlibabaSlsProperties.FROM, Integer.class, endpoint.getFrom()));
+            configuration.setTo(resolveNumber(exchange, AlibabaSlsProperties.TO, Integer.class, endpoint.getTo()));
+            configuration.setLine(resolveNumber(exchange, AlibabaSlsProperties.LINE, Long.class, endpoint.getLine()));
+            configuration.setOffset(resolveNumber(exchange, AlibabaSlsProperties.OFFSET, Long.class, endpoint.getOffset()));
+        }
         configuration.setTopic(OpenApiClientSupport.resolveString(exchange, AlibabaSlsProperties.TOPIC, endpoint.getTopic()));
         configuration.setReverse(resolveBoolean(exchange, AlibabaSlsProperties.REVERSE, endpoint.getReverse()));
         configuration.setLogstoreNamePrefix(
                 OpenApiClientSupport.resolveString(exchange, AlibabaSlsProperties.LOGSTORE_NAME, null));
         configuration.setMode(OpenApiClientSupport.resolveString(exchange, AlibabaSlsProperties.MODE, null));
-        configuration.setListOffset(OpenApiClientSupport.resolveInteger(exchange, AlibabaSlsProperties.LIST_OFFSET, null));
-        configuration.setSize(OpenApiClientSupport.resolveInteger(exchange, AlibabaSlsProperties.SIZE, null));
+        // only listLogStores uses these numbers, so another operation does not fail on their values
+        if (AlibabaSlsOperations.LIST_LOG_STORES.equals(configuration.getOperation())) {
+            configuration.setListOffset(resolveNumber(exchange, AlibabaSlsProperties.LIST_OFFSET, Integer.class, null));
+            configuration.setSize(resolveNumber(exchange, AlibabaSlsProperties.SIZE, Integer.class, null));
+        }
         configuration.setTelemetryType(
                 OpenApiClientSupport.resolveString(exchange, AlibabaSlsProperties.TELEMETRY_TYPE, null));
         return configuration;
@@ -191,15 +198,30 @@ public final class AlibabaSlsUtils {
         return requestId;
     }
 
-    private static Long resolveLong(Exchange exchange, String name, Long endpointValue) {
-        Long value = exchange.getIn().getHeader(name, Long.class);
+    /**
+     * The number of the header, of the exchange property of the same name, or of the option, in that order. An empty or
+     * blank text counts as not set. A value that does not convert fails with a message that names the header or the
+     * exchange property. KMSUtils does the same for the numberOfBytes header.
+     */
+    private static <T extends Number> T resolveNumber(Exchange exchange, String name, Class<T> type, T endpointValue) {
+        T value = toNumber(exchange, exchange.getIn().getHeader(name), name, type, "header");
         if (value == null) {
-            value = exchange.getProperty(name, Long.class);
+            value = toNumber(exchange, exchange.getProperty(name), name, type, "exchange property");
         }
-        if (value == null) {
-            value = endpointValue;
+        return value != null ? value : endpointValue;
+    }
+
+    private static <T extends Number> T toNumber(Exchange exchange, Object value, String name, Class<T> type, String where) {
+        if (ObjectHelper.isEmpty(value)) {
+            return null;
         }
-        return value;
+        T number = exchange.getContext().getTypeConverter().tryConvertTo(type, exchange, value);
+        if (number == null) {
+            throw new IllegalArgumentException(
+                    "The " + name + " " + where + " must be a number of type " + type.getSimpleName() + ", but it is "
+                                               + value);
+        }
+        return number;
     }
 
     private static Boolean resolveBoolean(Exchange exchange, String name, Boolean endpointValue) {

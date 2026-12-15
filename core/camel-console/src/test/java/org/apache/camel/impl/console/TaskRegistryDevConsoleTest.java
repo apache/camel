@@ -19,6 +19,10 @@ package org.apache.camel.impl.console;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.console.DevConsole;
 import org.apache.camel.support.PluginHelper;
+import org.apache.camel.support.task.Task;
+import org.apache.camel.support.task.TaskManagerRegistry;
+import org.apache.camel.support.task.Tasks;
+import org.apache.camel.support.task.budget.Budgets;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Assertions;
@@ -48,5 +52,29 @@ public class TaskRegistryDevConsoleTest extends ContextTestSupport {
 
         JsonArray tasks = out.getCollection("tasks");
         Assertions.assertNotNull(tasks);
+    }
+
+    @Test
+    public void testInternalTasksConsoleJsonOmitsErrorWhenTaskHasNotFailed() {
+        Task task = Tasks.foregroundTask().withName("myTask")
+                .withBudget(Budgets.iterationBudget().withMaxIterations(1).build()).build();
+        TaskManagerRegistry registry = PluginHelper.getTaskManagerRegistry(context.getCamelContextExtension());
+        registry.addTask(task);
+        try {
+            DevConsole con = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("internal-tasks");
+            JsonObject out = (JsonObject) con.call(DevConsole.MediaType.JSON);
+
+            JsonObject entry = null;
+            for (Object o : out.getCollection("tasks")) {
+                if ("myTask".equals(((JsonObject) o).getString("name"))) {
+                    entry = (JsonObject) o;
+                }
+            }
+            Assertions.assertNotNull(entry, out.toJson());
+            // like the other consoles, a field with nothing to say is left out, instead of being an empty string
+            Assertions.assertFalse(entry.containsKey("error"), entry.toJson());
+        } finally {
+            registry.removeTask(task);
+        }
     }
 }

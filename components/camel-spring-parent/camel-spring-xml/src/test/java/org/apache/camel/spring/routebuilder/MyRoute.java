@@ -35,6 +35,7 @@ public class MyRoute extends RouteBuilder {
         from("direct:a").to("mock:a");
     }
 
+    @Override
     public CamelContext getCamelContext() {
         return ctx;
     }

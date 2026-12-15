@@ -20,6 +20,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -42,6 +43,7 @@ import com.aliyun.sdk.service.oss2.models.PutObjectRequest;
 import com.aliyun.sdk.service.oss2.models.PutObjectResult;
 import com.aliyun.sdk.service.oss2.transport.BinaryData;
 import org.apache.camel.Exchange;
+import org.apache.camel.TypeConverter;
 import org.apache.camel.WrappedFile;
 import org.apache.camel.component.alibaba.common.OpenApiClientSupport;
 import org.apache.camel.component.alibaba.oss.constants.OSSHeaders;
@@ -49,6 +51,7 @@ import org.apache.camel.component.alibaba.oss.constants.OSSOperations;
 import org.apache.camel.component.alibaba.oss.constants.OSSProperties;
 import org.apache.camel.component.alibaba.oss.models.ClientConfigurations;
 import org.apache.camel.support.DefaultProducer;
+import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,7 +65,8 @@ public class OSSProducer extends DefaultProducer {
     private static final long MAX_KEYS_PER_LIST_OBJECTS = 999L;
 
     private final OSSEndpoint endpoint;
-    private OSSClient ossClient;
+    // whether the endpoint counts this producer, so that doStop releases the client only after doStart retained it
+    private volatile boolean clientRetained;
 
     public OSSProducer(OSSEndpoint endpoint) {
         super(endpoint);
@@ -70,34 +74,51 @@ public class OSSProducer extends DefaultProducer {
     }
 
     @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        endpoint.retainClient();
+        clientRetained = true;
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        try {
+            if (clientRetained) {
+                clientRetained = false;
+                endpoint.releaseClient();
+            }
+        } finally {
+            super.doStop();
+        }
+    }
+
+    @Override
     public void process(Exchange exchange) throws Exception {
         ClientConfigurations clientConfigurations = OSSUtils.createClientConfigurations(endpoint, exchange);
 
-        if (ossClient == null) {
-            this.ossClient = endpoint.initClient();
-        }
+        OSSClient ossClient = endpoint.initClient();
 
         switch (clientConfigurations.operation()) {
             case OSSOperations.LIST_BUCKETS:
-                listBuckets(exchange);
+                listBuckets(ossClient, exchange);
                 break;
             case OSSOperations.LIST_OBJECTS:
-                listObjects(exchange, clientConfigurations);
+                listObjects(ossClient, exchange, clientConfigurations);
                 break;
             case OSSOperations.PUT_OBJECT:
-                putObject(exchange, clientConfigurations);
+                putObject(ossClient, exchange, clientConfigurations);
                 break;
             case OSSOperations.GET_OBJECT:
-                getObject(exchange, clientConfigurations);
+                getObject(ossClient, exchange, clientConfigurations);
                 break;
             case OSSOperations.DELETE_OBJECT:
-                deleteObject(exchange, clientConfigurations);
+                deleteObject(ossClient, exchange, clientConfigurations);
                 break;
             case OSSOperations.COPY_OBJECT:
-                copyObject(exchange, clientConfigurations);
+                copyObject(ossClient, exchange, clientConfigurations);
                 break;
             case OSSOperations.HEAD_OBJECT:
-                headObject(exchange, clientConfigurations);
+                headObject(ossClient, exchange, clientConfigurations);
                 break;
             default:
                 throw new UnsupportedOperationException(
@@ -105,13 +126,15 @@ public class OSSProducer extends DefaultProducer {
         }
     }
 
-    private void putObject(Exchange exchange, ClientConfigurations clientConfigurations) throws Exception {
+    private void putObject(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) throws Exception {
         Object body = exchange.getMessage().getBody();
 
         if (ObjectHelper.isEmpty(clientConfigurations.bucketName())) {
             throw new IllegalArgumentException("Bucket name is mandatory to put objects into bucket");
         }
 
+        // a GenericFile of the file component names its file in the CamelFileName header
+        boolean genericFile = body instanceof WrappedFile;
         if (body instanceof WrappedFile<?> wf) {
             body = wf.getFile();
         }
@@ -122,41 +145,130 @@ public class OSSProducer extends DefaultProducer {
 
         PutObjectRequest.Builder requestBuilder = PutObjectRequest.newBuilder()
                 .bucket(clientConfigurations.bucketName());
+        setObjectMetadata(requestBuilder, exchange);
 
         if (body instanceof File file) {
-            String objectName = ObjectHelper.isEmpty(clientConfigurations.objectName())
-                    ? file.getName()
-                    : clientConfigurations.objectName();
+            String objectName = clientConfigurations.objectName();
+            if (ObjectHelper.isEmpty(objectName) && genericFile) {
+                objectName = objectNameOf(exchange.getMessage().getHeader(OSSHeaders.FILE_NAME), file.getName(),
+                        File.separatorChar);
+            }
+            if (ObjectHelper.isEmpty(objectName)) {
+                objectName = file.getName();
+            }
             requestBuilder.key(objectName);
             PutObjectResult result = ossClient.putObjectFromFile(requestBuilder.build(), file);
             exchange.getMessage()
                     .setBody(toPutObjectMap(result, clientConfigurations.bucketName(), objectName));
-        } else if (body instanceof String stringBody) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromString(stringBody));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
-        } else if (body instanceof InputStream inputStream) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromStream(inputStream));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
-        } else if (body instanceof byte[] bytes) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromBytes(bytes));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
         } else {
-            InputStream is = exchange.getMessage().getMandatoryBody(InputStream.class);
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromStream(is));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
+            InputStream is = null;
+            boolean closeStream = false;
+            try {
+                BinaryData data;
+                if (body instanceof String stringBody) {
+                    data = BinaryData.fromString(stringBody);
+                } else if (body instanceof InputStream inputStream) {
+                    data = BinaryData.fromStream(inputStream);
+                } else if (body instanceof byte[] bytes) {
+                    data = BinaryData.fromBytes(bytes);
+                } else {
+                    is = exchange.getMessage().getMandatoryBody(InputStream.class);
+                    // the stream that is the body of a file belongs to the consumer of the file, which closes it
+                    closeStream = !(exchange.getMessage().getBody() instanceof WrappedFile<?> wf && wf.getBody() == is);
+                    data = BinaryData.fromStream(is);
+                }
+                PutObjectResult result = ossClient.putObject(requestBuilder.key(clientConfigurations.objectName())
+                        .body(data)
+                        .build());
+                exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
+                        clientConfigurations.objectName()));
+            } finally {
+                if (closeStream) {
+                    IOHelper.close(is);
+                }
+            }
         }
+    }
+
+    /**
+     * Sets on the request what the headers of the message say about the object: the content type, the content encoding,
+     * the content disposition, the cache control and the user metadata. A header that is not set, or that is empty,
+     * sets nothing.
+     */
+    private static void setObjectMetadata(PutObjectRequest.Builder requestBuilder, Exchange exchange) {
+        String contentType = exchange.getMessage().getHeader(OSSHeaders.CONTENT_TYPE, String.class);
+        if (ObjectHelper.isNotEmpty(contentType)) {
+            requestBuilder.contentType(contentType);
+        }
+        String contentEncoding = exchange.getMessage().getHeader(OSSHeaders.CONTENT_ENCODING, String.class);
+        if (ObjectHelper.isNotEmpty(contentEncoding)) {
+            requestBuilder.contentEncoding(contentEncoding);
+        }
+        String contentDisposition = exchange.getMessage().getHeader(OSSHeaders.CONTENT_DISPOSITION, String.class);
+        if (ObjectHelper.isNotEmpty(contentDisposition)) {
+            requestBuilder.contentDisposition(contentDisposition);
+        }
+        String cacheControl = exchange.getMessage().getHeader(OSSHeaders.CACHE_CONTROL, String.class);
+        if (ObjectHelper.isNotEmpty(cacheControl)) {
+            requestBuilder.cacheControl(cacheControl);
+        }
+        Map<String, String> metadata = userMetadataOf(exchange);
+        if (!metadata.isEmpty()) {
+            requestBuilder.metadata(metadata);
+        }
+    }
+
+    /**
+     * Returns the user metadata of the CamelAlibabaOssMetadata header, with each name and each value as a text. Returns
+     * an empty Map when the header is not set or empty. Fails when the header has another value that is no Map, or an
+     * entry without a name or without a value.
+     */
+    private static Map<String, String> userMetadataOf(Exchange exchange) {
+        Object header = exchange.getMessage().getHeader(OSSHeaders.METADATA);
+        if (ObjectHelper.isEmpty(header)) {
+            return Map.of();
+        }
+        if (!(header instanceof Map<?, ?> map)) {
+            throw new IllegalArgumentException(
+                    "The " + OSSHeaders.METADATA + " header must be a Map, but it is a "
+                                               + header.getClass().getTypeName());
+        }
+        TypeConverter typeConverter = exchange.getContext().getTypeConverter();
+        Map<String, String> metadata = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            String name = typeConverter.convertTo(String.class, exchange, entry.getKey());
+            if (ObjectHelper.isEmpty(name)) {
+                throw new IllegalArgumentException("The " + OSSHeaders.METADATA + " header has an entry without a name");
+            }
+            String value = typeConverter.convertTo(String.class, exchange, entry.getValue());
+            if (value == null) {
+                throw new IllegalArgumentException(
+                        "The " + OSSHeaders.METADATA + " header has no value for the name " + name);
+            }
+            metadata.put(name, value);
+        }
+        return metadata;
+    }
+
+    /**
+     * Returns the object name of a file from the CamelFileName header of its GenericFile. Returns null when the header
+     * does not name that file. To name the file, the header must be a text with a relative path. The last part of the
+     * path must be the name of the file. No part may be empty, "." or "..". The object name is that path, with a
+     * forward slash in place of each separator of the file system. On Linux and macOS, the file component can turn a
+     * backslash of a name into a separator in this header. Such a header does not name its file.
+     */
+    static String objectNameOf(Object fileName, String name, char separator) {
+        if (!(fileName instanceof String text) || text.isBlank() || new File(text).isAbsolute()) {
+            return null;
+        }
+        String path = text.replace(separator, '/');
+        String[] parts = path.split("/", -1);
+        for (String part : parts) {
+            if (part.isEmpty() || ".".equals(part) || "..".equals(part)) {
+                return null;
+            }
+        }
+        return name.equals(parts[parts.length - 1]) ? path : null;
     }
 
     private Map<String, Object> toPutObjectMap(PutObjectResult result, String bucketName, String objectName) {
@@ -170,7 +282,7 @@ public class OSSProducer extends DefaultProducer {
         return map;
     }
 
-    private void getObject(Exchange exchange, ClientConfigurations clientConfigurations) throws Exception {
+    private void getObject(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) throws Exception {
         if (ObjectHelper.isEmpty(clientConfigurations.bucketName())
                 || ObjectHelper.isEmpty(clientConfigurations.objectName())) {
             throw new IllegalArgumentException("Bucket and object names are mandatory to get objects");
@@ -187,7 +299,7 @@ public class OSSProducer extends DefaultProducer {
         OSSUtils.mapOssObject(exchange, clientConfigurations.bucketName(), clientConfigurations.objectName(), result);
     }
 
-    private void listBuckets(Exchange exchange) {
+    private void listBuckets(OSSClient ossClient, Exchange exchange) {
         ListBucketsRequest request = ListBucketsRequest.newBuilder().maxKeys(MAX_KEYS_PER_LIST_BUCKETS).build();
         List<Map<String, Object>> buckets = new ArrayList<>();
         ListBucketsResult response;
@@ -211,7 +323,7 @@ public class OSSProducer extends DefaultProducer {
         exchange.getMessage().setBody(buckets);
     }
 
-    private void listObjects(Exchange exchange, ClientConfigurations clientConfigurations) {
+    private void listObjects(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) {
         // the header of an earlier listObjects must not stay, also when this one fails
         exchange.getMessage().removeHeader(OSSHeaders.NEXT_CONTINUATION_TOKEN);
         if (ObjectHelper.isEmpty(clientConfigurations.bucketName())) {
@@ -273,7 +385,7 @@ public class OSSProducer extends DefaultProducer {
         }
     }
 
-    private void deleteObject(Exchange exchange, ClientConfigurations clientConfigurations) {
+    private void deleteObject(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) {
         if (ObjectHelper.isEmpty(clientConfigurations.bucketName())
                 || ObjectHelper.isEmpty(clientConfigurations.objectName())) {
             throw new IllegalArgumentException("Bucket and object names are mandatory to delete objects");
@@ -292,7 +404,7 @@ public class OSSProducer extends DefaultProducer {
         exchange.getMessage().setBody(map);
     }
 
-    private void copyObject(Exchange exchange, ClientConfigurations clientConfigurations) {
+    private void copyObject(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) {
         if (ObjectHelper.isEmpty(clientConfigurations.sourceBucketName())
                 || ObjectHelper.isEmpty(clientConfigurations.sourceObjectName())
                 || ObjectHelper.isEmpty(clientConfigurations.bucketName())
@@ -316,7 +428,7 @@ public class OSSProducer extends DefaultProducer {
         exchange.getMessage().setBody(map);
     }
 
-    private void headObject(Exchange exchange, ClientConfigurations clientConfigurations) {
+    private void headObject(OSSClient ossClient, Exchange exchange, ClientConfigurations clientConfigurations) {
         if (ObjectHelper.isEmpty(clientConfigurations.bucketName())
                 || ObjectHelper.isEmpty(clientConfigurations.objectName())) {
             throw new IllegalArgumentException("Bucket and object names are mandatory to head objects");
@@ -331,6 +443,9 @@ public class OSSProducer extends DefaultProducer {
         map.put("eTag", result.eTag());
         map.put("contentLength", result.contentLength());
         map.put("contentType", result.contentType());
+        map.put("contentEncoding", result.contentEncoding());
+        map.put("contentDisposition", result.contentDisposition());
+        map.put("cacheControl", result.cacheControl());
         map.put("contentMd5", result.contentMd5());
         map.put("lastModified", result.lastModified());
         map.put("storageClass", result.storageClass());

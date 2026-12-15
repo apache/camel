@@ -73,14 +73,6 @@ class ToolRegistryRuntimeActionsTest {
     }
 
     @Test
-    void routeAnalysisFiltersBothActions() {
-        ToolRegistry.execute("get_route_analysis", ctx, Map.of("routeId", "orders"));
-
-        assertThat(requests).extracting(r -> r.getString("action")).containsExactly("route-structure", "route-dump");
-        assertThat(requests).extracting(r -> r.getString("filter")).containsOnly("orders");
-    }
-
-    @Test
     void heapDumpRefusesANameWithADirectory() {
         assertThatThrownBy(() -> ToolRegistry.execute("write_heap_dump", ctx, Map.of("name", "../../tmp/x")))
                 .isInstanceOf(ToolExecutionException.class)

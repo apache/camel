@@ -56,9 +56,6 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         // Using the configuration which set by the component as a default one
         // Since the configuration's properties will be set by the URI
         // we need to copy or create a new MinaConfiguration here
-        // Using the configuration which set by the component as a default one
-        // Since the configuration's properties will be set by the URI
-        // we need to copy or create a new MinaConfiguration here
         MinaConfiguration config;
         if (configuration != null) {
             config = configuration.copy();
@@ -72,8 +69,14 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         config.setProtocol(u.getScheme());
         config.setFilters(resolveAndRemoveReferenceListParameter(parameters, "filters", IoFilter.class));
 
-        Endpoint endpoint = createEndpoint(uri, config);
+        // an exchangePattern in the uri takes precedence over the one that sync implies
+        boolean exchangePatternInUri = parameters.keySet().stream().anyMatch("exchangePattern"::equalsIgnoreCase);
+        MinaEndpoint endpoint = createEndpoint(uri, config);
         setProperties(endpoint, parameters);
+        if (!exchangePatternInUri) {
+            // the uri options can set sync, so set the exchange pattern after them
+            setExchangePatternFromSync(endpoint);
+        }
 
         if (config.getSslContextParameters() == null) {
             config.setSslContextParameters(retrieveGlobalSslContextParameters());
@@ -86,7 +89,7 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         return createEndpoint(config.getUriString(), config);
     }
 
-    private Endpoint createEndpoint(String uri, MinaConfiguration config) throws Exception {
+    private MinaEndpoint createEndpoint(String uri, MinaConfiguration config) throws Exception {
         ObjectHelper.notNull(getCamelContext(), "camelContext");
         String protocol = config.getProtocol();
         // if mistyped uri then protocol can be null
@@ -103,13 +106,14 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         }
 
         // set sync or async mode after endpoint is created
-        if (config.isSync()) {
-            endpoint.setExchangePattern(ExchangePattern.InOut);
-        } else {
-            endpoint.setExchangePattern(ExchangePattern.InOnly);
-        }
+        setExchangePatternFromSync(endpoint);
 
         return endpoint;
+    }
+
+    private static void setExchangePatternFromSync(MinaEndpoint endpoint) {
+        endpoint.setExchangePattern(
+                endpoint.getConfiguration().isSync() ? ExchangePattern.InOut : ExchangePattern.InOnly);
     }
 
     // Properties

@@ -18,6 +18,10 @@ package org.apache.camel.component.a2a;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -28,11 +32,19 @@ import org.apache.camel.component.a2a.model.Task;
 import org.apache.camel.component.a2a.model.TaskState;
 import org.apache.camel.component.a2a.model.TaskStatus;
 import org.apache.camel.component.a2a.model.TextPart;
+import org.apache.camel.component.a2a.protocol.SseCodec;
+import org.apache.camel.component.a2a.state.A2ATaskStore;
+import org.apache.camel.component.a2a.state.GuardedTaskStore;
+import org.apache.camel.component.a2a.state.InMemoryTaskStore;
+import org.apache.camel.component.a2a.streaming.QueueStreamEmitter;
+import org.apache.camel.component.a2a.streaming.StreamSubscriber;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -108,9 +120,9 @@ class A2AProgressTest {
     }
 
     @Test
-    void findStoreReturnsNullWhenNoEndpoint() {
+    void findEndpointReturnsNullWhenNoEndpoint() {
         Exchange exchange = new DefaultExchange(context);
-        assertThat(A2AProgress.findStore(exchange, "t1")).isNull();
+        assertThat(A2AProgress.findEndpoint(exchange, "t1")).isNull();
     }
 
     @Test
@@ -151,11 +163,39 @@ class A2AProgressTest {
         return endpoint;
     }
 
+    @Test
+    void lateProgressUsesTheSameLockAfterEndpointStop() throws Exception {
+        A2AEndpoint endpoint = createEndpointWithTask("late");
+        A2ATaskStore store = endpoint.getTaskStore();
+        var lock = GuardedTaskStore.lockFor(store);
+
+        Exchange exchange = createExchangeWithEndpoint(endpoint, "late");
+        endpoint.doStop();
+        Message message = Message.builder().parts(List.of(new TextPart("late reply"))).build();
+        A2AProgress.emitMessage(exchange, message);
+
+        assertThat(store.get("late").history()).containsExactly(message);
+        assertThat(GuardedTaskStore.lockFor(store)).isSameAs(lock);
+    }
+
     private Exchange createExchangeWithEndpoint(A2AEndpoint endpoint, String taskId) {
         Exchange exchange = new DefaultExchange(context);
         exchange.getExchangeExtension().setFromEndpoint(endpoint);
         exchange.getMessage().setHeader(A2AConstants.TASK_ID, taskId);
         return exchange;
+    }
+
+    @Test
+    void disablingHistoryStillDeliversEmittedMessages() throws Exception {
+        A2AEndpoint endpoint = createEndpointWithTask("no-history");
+        endpoint.getConfiguration().setMaxTaskHistory(0);
+        A2ATaskStore store = endpoint.getTaskStore();
+        List<Message> received = new CopyOnWriteArrayList<>();
+        store.addSubscriber("no-history", (id, event) -> received.add(event.getMessage()));
+        Message message = Message.builder().parts(List.of(new TextPart("progress"))).build();
+        A2AProgress.emitMessage(createExchangeWithEndpoint(endpoint, "no-history"), message);
+        assertThat(store.get("no-history").history()).isEmpty();
+        assertThat(received).containsExactly(message);
     }
 
     @Test
@@ -197,6 +237,127 @@ class A2AProgressTest {
 
         assertThat(received).hasSize(1);
         assertThat(received.get(0).getStatusUpdate().status().state()).isEqualTo(TaskState.INPUT_REQUIRED);
+    }
+
+    @Test
+    void progressSubscribersRunOutsideTheStoreLock() throws Exception {
+        A2AEndpoint endpoint = createEndpointWithTask("progress");
+        A2ATaskStore store = endpoint.getTaskStore();
+        var lock = GuardedTaskStore.lockFor(store);
+        List<Boolean> lockHeld = new CopyOnWriteArrayList<>();
+        store.addSubscriber("progress", (id, event) -> lockHeld.add(lock.isHeldByCurrentThread()));
+        Exchange exchange = createExchangeWithEndpoint(endpoint, "progress");
+        A2AProgress.emitArtifact(exchange, Artifact.builder().name("file").build(), false, true);
+        A2AProgress.emitMessage(exchange, Message.builder().parts(List.of(new TextPart("progress"))).build());
+        assertThat(lockHeld).containsExactly(false, false);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void concurrentProgressArrivesInStoredOrderBeforeCompletion(boolean registryStore) throws Exception {
+        if (registryStore) {
+            context.getRegistry().bind("tasks", new InMemoryTaskStore());
+        }
+        A2AEndpoint endpoint = createEndpointWithTask("ordered");
+        A2ATaskStore store = endpoint.getTaskStore();
+        var firstStream = new LinkedBlockingQueue<String>();
+        var secondStream = new LinkedBlockingQueue<String>();
+        store.addSubscriber("ordered", streamSubscriber(firstStream));
+        CountDownLatch inFirstCallback = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        store.addSubscriber("ordered", (id, event) -> {
+            if (event.getMessage() != null && "first".equals(event.getMessage().messageId())) {
+                inFirstCallback.countDown();
+                try {
+                    assertThat(release.await(10, TimeUnit.SECONDS)).isTrue();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new AssertionError(e);
+                }
+            }
+        });
+        store.addSubscriber("ordered", streamSubscriber(secondStream));
+        List<String> delivered = new CopyOnWriteArrayList<>();
+        store.addGlobalSubscriber((id, event) -> delivered.add(event.getMessage() != null
+                ? event.getMessage().messageId() : id + ":" + event.getStatusUpdate().status().state().name()));
+        Message first = Message.builder().messageId("first").role(Message.Role.ROLE_AGENT).parts(List.of(new TextPart("first")))
+                .build();
+        Message second = Message.builder().messageId("second").role(Message.Role.ROLE_AGENT)
+                .parts(List.of(new TextPart("second"))).build();
+        try (var executor = Executors.newSingleThreadExecutor()) {
+            var emission
+                    = executor.submit(() -> A2AProgress.emitMessage(createExchangeWithEndpoint(endpoint, "ordered"), first));
+            try {
+                assertThat(inFirstCallback.await(10, TimeUnit.SECONDS)).isTrue();
+                A2AProgress.emitMessage(createExchangeWithEndpoint(endpoint, "ordered"), second);
+                store.updateStatusAndNotify("ordered", new TaskStatus(TaskState.COMPLETED));
+                store.put("independent", Task.builder().id("independent").status(new TaskStatus(TaskState.WORKING)).build());
+                store.updateStatusAndNotify("independent", new TaskStatus(TaskState.COMPLETED));
+                assertThat(delivered).containsExactly("independent:COMPLETED");
+                assertThat(store.get("ordered").history()).containsExactly(first, second);
+                assertThat(store.get("ordered").status().state()).isEqualTo(TaskState.COMPLETED);
+            } finally {
+                release.countDown();
+            }
+            emission.get(10, TimeUnit.SECONDS);
+        }
+        assertThat(delivered).containsExactly("independent:COMPLETED", "first", "second", "ordered:COMPLETED");
+        assertThat(firstStream).hasSize(4);
+        assertThat(secondStream).containsExactlyElementsOf(firstStream);
+        assertThat(SseCodec.decode(firstStream.remove()).getMessage().messageId()).isEqualTo("first");
+        assertThat(SseCodec.decode(firstStream.remove()).getMessage().messageId()).isEqualTo("second");
+        assertThat(SseCodec.decode(firstStream.remove()).getStatusUpdate().status()).isEqualTo(store.get("ordered").status());
+    }
+
+    private static StreamSubscriber streamSubscriber(LinkedBlockingQueue<String> frames) {
+        return new StreamSubscriber(new QueueStreamEmitter("ordered", "ctx-1", frames));
+    }
+
+    @Test
+    void callerHoldingThePublicStoreLockDeliversProgressInline() throws Exception {
+        A2AEndpoint endpoint = createEndpointWithTask("external-lock");
+        A2ATaskStore store = endpoint.getTaskStore();
+        List<Thread> callbacks = new CopyOnWriteArrayList<>();
+        store.addSubscriber("external-lock", (id, event) -> callbacks.add(Thread.currentThread()));
+        var lock = GuardedTaskStore.lockFor(store);
+        lock.lock();
+        try {
+            A2AProgress.emitMessage(createExchangeWithEndpoint(endpoint, "external-lock"), Message.builder().build());
+            assertThat(callbacks).containsExactly(Thread.currentThread());
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void aSubscriberCanEmitAnotherMessageEvenIfAnotherSubscriberThrows(boolean registryStore) throws Exception {
+        if (registryStore) {
+            context.getRegistry().bind("tasks", new InMemoryTaskStore());
+        }
+        String id = "progress";
+        A2AEndpoint endpoint = createEndpointWithTask(id);
+        A2ATaskStore store = endpoint.getTaskStore();
+        Exchange exchange = createExchangeWithEndpoint(endpoint, id);
+        Message first = Message.builder().messageId("first").role(Message.Role.ROLE_AGENT).parts(List.of(new TextPart("first")))
+                .build();
+        Message second = Message.builder().messageId("second").role(Message.Role.ROLE_AGENT)
+                .parts(List.of(new TextPart("second"))).build();
+        store.addSubscriber(id, (taskId, event) -> {
+            throw new IllegalStateException("subscriber failed");
+        });
+        List<Message> received = new CopyOnWriteArrayList<>();
+        store.addSubscriber(id, (taskId, event) -> {
+            received.add(event.getMessage());
+            if (first.equals(event.getMessage())) {
+                A2AProgress.emitMessage(exchange, second);
+            }
+        });
+
+        A2AProgress.emitMessage(exchange, first);
+
+        assertThat(received).containsExactly(first, second);
+        assertThat(store.get(id).history()).containsExactly(first, second);
     }
 
     @Test

@@ -76,7 +76,7 @@ public class PQCEndpointConfigurer extends PropertyConfigurerSupport implements 
 
     @Override
     public String[] getAutowiredNames() {
-        return new String[]{"classicalKeyAgreement", "classicalKeyPair", "classicalSigner", "keyGenerator", "keyLifecycleManager", "keyPair", "keyStore", "signer"};
+        return new String[]{"classicalKeyAgreement", "keyGenerator", "keyLifecycleManager", "keyPair", "keyStore", "signer"};
     }
 
     @Override
