@@ -4161,7 +4161,9 @@ public interface KafkaEndpointBuilderFactory {
         }
         /**
          * Deprecated: this option has no effect. Use bufferMemorySize or
-         * maxBlockMs instead.
+         * maxBlockMs instead. Deprecation note: This option has no effect since
+         * the old Scala Kafka producer was removed (CAMEL-9467). Use
+         * bufferMemorySize or maxBlockMs instead.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -4178,7 +4180,9 @@ public interface KafkaEndpointBuilderFactory {
         }
         /**
          * Deprecated: this option has no effect. Use bufferMemorySize or
-         * maxBlockMs instead.
+         * maxBlockMs instead. Deprecation note: This option has no effect since
+         * the old Scala Kafka producer was removed (CAMEL-9467). Use
+         * bufferMemorySize or maxBlockMs instead.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.

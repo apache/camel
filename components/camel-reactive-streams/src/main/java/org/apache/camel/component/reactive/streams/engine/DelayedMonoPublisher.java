@@ -28,11 +28,16 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.reactivestreams.Publisher;
 import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Publish a single item as soon as it's available.
  */
 public class DelayedMonoPublisher<T> implements Publisher<T> {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DelayedMonoPublisher.class);
+
     private final ExecutorService workerPool;
 
     private final List<MonoSubscription> subscriptions = new CopyOnWriteArrayList<>();
@@ -184,11 +189,16 @@ public class DelayedMonoPublisher<T> implements Publisher<T> {
                 lock.unlock();
             }
 
-            if (data != null) {
-                subscriber.onNext(data);
-                subscriber.onComplete();
-            } else {
-                subscriber.onError(exception);
+            try {
+                if (data != null) {
+                    subscriber.onNext(data);
+                    subscriber.onComplete();
+                } else {
+                    subscriber.onError(exception);
+                }
+            } catch (RuntimeException e) {
+                // a failing subscriber must not prevent the other subscribers from receiving their result
+                LOG.warn("Subscriber {} threw an exception while being notified: {}", subscriber, e.getMessage(), e);
             }
         }
 

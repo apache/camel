@@ -1786,7 +1786,9 @@ public interface KafkaComponentBuilderFactory {
         
         /**
          * Deprecated: this option has no effect. Use bufferMemorySize or
-         * maxBlockMs instead.
+         * maxBlockMs instead. Deprecation note: This option has no effect since
+         * the old Scala Kafka producer was removed (CAMEL-9467). Use
+         * bufferMemorySize or maxBlockMs instead.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
