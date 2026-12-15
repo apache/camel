@@ -2165,10 +2165,6 @@ public class DoclingProducer extends DefaultProducer {
                                       + " header to specify an output directory.");
             }
 
-            // Remove the temp-input marker so a later call on the same exchange with a File body
-            // does not see a stale value.
-            exchange.removeProperty(TEMP_INPUT_PROPERTY);
-
             List<String> command = buildDoclingCommand(inputPath, outputFormat, exchange,
                     tempOutputDir != null ? tempOutputDir.toString() : "");
 
