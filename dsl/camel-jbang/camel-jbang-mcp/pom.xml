@@ -79,6 +79,12 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-jackson</artifactId>
         </dependency>
+        <!-- The Maven downloader uses Apache HttpClient, which needs the commons-logging API: the Quarkus BOM excludes
+             commons-logging, and this is its replacement -->
+        <dependency>
+            <groupId>org.jboss.logging</groupId>
+            <artifactId>commons-logging-jboss-logging</artifactId>
+        </dependency>
 
         <!-- Camel CLI Core for catalog and utilities -->
         <dependency>
