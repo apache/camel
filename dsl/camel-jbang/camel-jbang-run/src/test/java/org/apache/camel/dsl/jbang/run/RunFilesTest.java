@@ -62,6 +62,10 @@ class RunFilesTest {
         // a pattern without a folder matches the file name, in any folder, as before
         assertThat(RunFiles.skipFile("sub/skip.camel.yaml", List.of("skip.camel.yaml"), "")).isTrue();
         assertThat(RunFiles.skipFile("a.camel.yaml", List.of("*.xml"), "")).isFalse();
+        // with the file: prefix, which Windows does not allow in a path (CAMEL-28394)
+        assertThat(RunFiles.skipFile("file:sub/skip.camel.yaml", List.of("sub/**"), "")).isTrue();
+        assertThat(RunFiles.skipFile("file:a.camel.yaml", List.of("*.xml"), "")).isFalse();
+        assertThat(RunFiles.skipFile("file:src", List.of(), "")).isTrue();
     }
 
     @ParameterizedTest
