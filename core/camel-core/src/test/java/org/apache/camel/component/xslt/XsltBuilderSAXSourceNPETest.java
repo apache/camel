@@ -26,6 +26,7 @@ import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 import org.xml.sax.helpers.DefaultHandler;
 
+import org.apache.camel.CamelExecutionException;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -33,6 +34,7 @@ import org.apache.camel.spi.Registry;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -124,14 +126,23 @@ public class XsltBuilderSAXSourceNPETest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:fileEntityProof");
         mock.expectedMessageCount(0);
 
-        try {
-            SAXSource saxSource = new SAXSource(
-                    new InputSource(new ByteArrayInputStream(XML_WITH_FILE_ENTITY.getBytes(StandardCharsets.UTF_8))));
-            template.sendBody("direct:fileEntityProof", saxSource);
-        } catch (Exception e) {
-            // Expected: ACCESS_EXTERNAL_DTD="" blocks the file: fetch when the resolver returns null.
-            // CamelExecutionException wraps the SAXException.
+        CamelExecutionException ex = assertThrows(CamelExecutionException.class,
+                () -> {
+                    SAXSource saxSource = new SAXSource(
+                            new InputSource(new ByteArrayInputStream(XML_WITH_FILE_ENTITY.getBytes(StandardCharsets.UTF_8))));
+                    template.sendBody("direct:fileEntityProof", saxSource);
+                },
+                "Expected CamelExecutionException when ACCESS_EXTERNAL_DTD blocks the file: fetch");
+        // The JDK parser refuses the file: URL with an error mentioning accessExternalDTD
+        Throwable cause = ex;
+        while (cause != null) {
+            if (cause.getMessage() != null && cause.getMessage().contains("accessExternalDTD")) {
+                break;
+            }
+            cause = cause.getCause();
         }
+        assertTrue(cause != null,
+                "Exception chain must reference accessExternalDTD restriction, was: " + ex.getMessage());
 
         MockEndpoint.assertIsSatisfied(context);
     }

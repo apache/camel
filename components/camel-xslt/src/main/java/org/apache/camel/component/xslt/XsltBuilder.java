@@ -520,8 +520,10 @@ public class XsltBuilder implements Processor {
             }
             // Fail-closed: prevent direct URL fetches for entities the resolver returns null for.
             // ACCESS_EXTERNAL_DTD="" still lets the EntityResolver receive resolveEntity() calls;
-            // only direct URL fetches are blocked. Do NOT use external-general-entities=false here
-            // as a fallback: that prevents the EntityResolver from being called at all.
+            // only direct URL fetches are blocked. As a last-resort fallback for parsers that do not
+            // support ACCESS_EXTERNAL_DTD (unreachable with newDefaultInstance()), external-general-entities
+            // and external-parameter-entities are disabled — this prevents the EntityResolver from being
+            // called but ensures no external fetch occurs.
             // newDefaultInstance() guarantees this property is supported, so the catch is
             // practically unreachable but still fails closed.
             try {
