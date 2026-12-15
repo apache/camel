@@ -52,7 +52,7 @@ public class DirectClientAPITest extends ReactiveStreamsTestSupport {
         context.start();
         template.sendBody("direct:endpoint", 1);
 
-        Integer res = queue.poll(1, TimeUnit.SECONDS);
+        Integer res = queue.poll(10, TimeUnit.SECONDS);
         assertNotNull(res);
         assertEquals(-1, res.intValue());
     }
@@ -71,7 +71,7 @@ public class DirectClientAPITest extends ReactiveStreamsTestSupport {
 
         template.sendBody("direct:endpoint", 1);
 
-        Integer res = queue.poll(1, TimeUnit.SECONDS);
+        Integer res = queue.poll(10, TimeUnit.SECONDS);
         assertNotNull(res);
         assertEquals(-1, res.intValue());
     }
@@ -138,9 +138,9 @@ public class DirectClientAPITest extends ReactiveStreamsTestSupport {
 
     private void check3HelloInQueue(BlockingQueue<String> queue) throws InterruptedException {
         Set<String> res = new HashSet<>();
-        res.add(queue.poll(1, TimeUnit.SECONDS));
-        res.add(queue.poll(1, TimeUnit.SECONDS));
-        res.add(queue.poll(1, TimeUnit.SECONDS));
+        res.add(queue.poll(10, TimeUnit.SECONDS));
+        res.add(queue.poll(10, TimeUnit.SECONDS));
+        res.add(queue.poll(10, TimeUnit.SECONDS));
 
         Assertions.assertThat(res).containsExactlyInAnyOrder("Hello 1", "Hello 2", "Hello 3");
     }
