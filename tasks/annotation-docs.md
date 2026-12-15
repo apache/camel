@@ -174,12 +174,12 @@ two: check the module itself.
 | camel-keycloak | `components/camel-keycloak` | 1 | 3 | |
 | camel-knative-component | `components/camel-knative/camel-knative-component` | 1 | 0 | |
 | camel-kserve | `components/camel-ai/camel-kserve` | 0 | 1 | |
-| camel-langchain4j-agent | `components/camel-ai/camel-langchain4j-agent` | 7 | 2 | |
-| camel-langchain4j-embeddingstore | `components/camel-ai/camel-langchain4j-embeddingstore` | 0 | 11 | |
-| camel-langchain4j-ingest | `components/camel-ai/camel-langchain4j-ingest` | 0 | 7 | |
+| camel-langchain4j-agent | `components/camel-ai/camel-langchain4j-agent` | 7 | 2 | yes |
+| camel-langchain4j-embeddingstore | `components/camel-ai/camel-langchain4j-embeddingstore` | 0 | 11 | yes |
+| camel-langchain4j-ingest | `components/camel-ai/camel-langchain4j-ingest` | 0 | 7 | yes |
 | camel-langchain4j-web-search | `components/camel-ai/camel-langchain4j-web-search` | 1 | 0 | |
 | camel-ldap | `components/camel-ldap` | 1 | 0 | |
-| camel-mail | `components/camel-mail` | 7 | 1 | |
+| camel-mail | `components/camel-mail` | 7 | 1 | yes |
 | camel-milo | `components/camel-milo` | 9 | 2 | |
 | camel-mina | `components/camel-mina` | 4 | 0 | |
 | camel-mina-sftp | `components/camel-mina-sftp` | 0 | 4 | yes |
@@ -214,7 +214,7 @@ two: check the module itself.
 | camel-spiffe | `components/camel-spiffe` | 5 | 0 | |
 | camel-splunk-hec | `components/camel-splunk-hec` | 1 | 0 | |
 | camel-spring-ai-chat | `components/camel-spring-parent/camel-spring-ai/camel-spring-ai-chat` | 0 | 6 | |
-| camel-spring-ws | `components/camel-spring-parent/camel-spring-ws` | 6 | 0 | |
+| camel-spring-ws | `components/camel-spring-parent/camel-spring-ws` | 6 | 0 | yes |
 | camel-sql | `components/camel-sql` | 0 | 12 | |
 | camel-tahu | `components/camel-tahu` | 3 | 2 | |
 | camel-telegram | `components/camel-telegram` | 1 | 0 | |
@@ -223,9 +223,9 @@ two: check the module itself.
 | camel-typesafe-ai | `components/camel-ai/camel-typesafe-ai` | 0 | 1 | |
 | camel-undertow | `components/camel-undertow` | 4 | 0 | |
 | camel-velocity | `components/camel-velocity` | 1 | 1 | |
-| camel-vertx-mqtt | `components/camel-vertx/camel-vertx-mqtt` | 9 | 0 | |
+| camel-vertx-mqtt | `components/camel-vertx/camel-vertx-mqtt` | 9 | 0 | yes |
 | camel-vertx-websocket | `components/camel-vertx/camel-vertx-websocket` | 2 | 2 | |
-| camel-wasm | `components/camel-wasm` | 7 | 0 | |
+| camel-wasm | `components/camel-wasm` | 7 | 0 | yes |
 | camel-weather | `components/camel-weather` | 0 | 1 | |
 | camel-weaviate | `components/camel-ai/camel-weaviate` | 0 | 6 | |
 | camel-web3j | `components/camel-web3j` | 1 | 0 | |

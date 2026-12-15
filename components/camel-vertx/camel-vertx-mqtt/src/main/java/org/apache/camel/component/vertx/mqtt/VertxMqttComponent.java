@@ -50,7 +50,9 @@ public class VertxMqttComponent extends DefaultComponent implements SSLContextPa
     /**
      * Whether to use the global SSL context parameters of the Camel context for an endpoint that sets none.
      */
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Whether to use the global SSL context parameters of the Camel context for an endpoint "
+                            + "that sets none.")
     private boolean useGlobalSslContextParameters;
 
     private boolean managedVertx;
@@ -105,6 +107,10 @@ public class VertxMqttComponent extends DefaultComponent implements SSLContextPa
         return configuration;
     }
 
+    /**
+     * The configuration that every endpoint of the component starts from. An endpoint works on its own copy, so its
+     * options do not change the component.
+     */
     public void setConfiguration(final VertxMqttConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -113,6 +119,10 @@ public class VertxMqttComponent extends DefaultComponent implements SSLContextPa
         return vertx;
     }
 
+    /**
+     * The Vert.x instance that the connections run on. If not set, the single Vert.x instance in the registry is used,
+     * or else the component creates a Vert.x instance of its own and closes it when the component stops.
+     */
     public void setVertx(final Vertx vertx) {
         this.vertx = vertx;
     }
@@ -121,6 +131,10 @@ public class VertxMqttComponent extends DefaultComponent implements SSLContextPa
         return vertxOptions;
     }
 
+    /**
+     * The options of the Vert.x instance that the component creates when the vertx option is not set and the registry
+     * does not hold exactly one Vert.x instance.
+     */
     public void setVertxOptions(final VertxOptions vertxOptions) {
         this.vertxOptions = vertxOptions;
     }
@@ -130,6 +144,9 @@ public class VertxMqttComponent extends DefaultComponent implements SSLContextPa
         return useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSL context parameters of the Camel context for an endpoint that sets none.
+     */
     @Override
     public void setUseGlobalSslContextParameters(final boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
