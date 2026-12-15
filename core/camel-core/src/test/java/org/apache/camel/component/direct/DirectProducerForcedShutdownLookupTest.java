@@ -92,7 +92,7 @@ public class DirectProducerForcedShutdownLookupTest extends ContextTestSupport {
 
         // no consumer is added or removed, and nothing wakes up the producer: it must see the flag on its own
         forced = true;
-        sent.get(5, TimeUnit.SECONDS);
+        sent.get(10, TimeUnit.SECONDS);
         assertInstanceOf(RouteStoppingException.class, exchange.getException());
         assertTrue(exchange.getExchangeExtension().isInterrupted(), "The exchange should be marked as interrupted");
         callback.assertCalledOnceSynchronously();

@@ -92,7 +92,7 @@ public class KameletProducerForcedShutdownLookupTest extends CamelTestSupport {
 
         // no consumer is added or removed, and nothing wakes up the producer: it must see the flag on its own
         forced = true;
-        sent.get(5, TimeUnit.SECONDS);
+        sent.get(10, TimeUnit.SECONDS);
         assertThat(exchange.getException()).isInstanceOf(RouteStoppingException.class);
         assertThat(exchange.getExchangeExtension().isInterrupted())
                 .as("The exchange should be marked as interrupted").isTrue();

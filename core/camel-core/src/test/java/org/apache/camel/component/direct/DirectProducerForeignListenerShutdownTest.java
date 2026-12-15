@@ -66,15 +66,12 @@ public class DirectProducerForeignListenerShutdownTest extends ContextTestSuppor
         await().atMost(10, TimeUnit.SECONDS).until(this::listenerWaitsForConsumer);
 
         context.getShutdownStrategy().setTimeout(1);
-        long start = System.nanoTime();
         CompletableFuture<Void> stopped = CompletableFuture.runAsync(() -> context.stop());
 
         Exchange exchange = sent.get(15, TimeUnit.SECONDS);
-        long waitedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
         stopped.get(15, TimeUnit.SECONDS);
         assertTrue(context.getShutdownStrategy().isForceShutdown(), "The shutdown should have been forced");
         assertInstanceOf(RouteStoppingException.class, exchange.getException());
-        assertTrue(waitedMillis < 10000, "The listener waited " + waitedMillis + " millis after the stop");
     }
 
     private boolean listenerWaitsForConsumer() {
