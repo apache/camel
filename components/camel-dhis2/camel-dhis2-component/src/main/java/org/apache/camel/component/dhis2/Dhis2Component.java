@@ -60,6 +60,9 @@ public class Dhis2Component extends AbstractApiComponent<Dhis2ApiName, Dhis2Conf
         return new Dhis2Endpoint(uri, this, apiName, methodName, endpointConfiguration);
     }
 
+    /**
+     * The shared configuration, whose options are the defaults of every endpoint of this component.
+     */
     @Override
     public void setConfiguration(Dhis2Configuration configuration) {
         super.setConfiguration(configuration);

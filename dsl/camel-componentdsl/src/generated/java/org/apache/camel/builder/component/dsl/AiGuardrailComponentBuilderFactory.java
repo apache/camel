@@ -41,7 +41,7 @@ public interface AiGuardrailComponentBuilderFactory {
      * Since: 4.25
      * Maven coordinates: org.apache.camel:camel-ai-guardrail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AiGuardrailComponentBuilder aiGuardrail() {
         return new AiGuardrailComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface AiGuardrailComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AiGuardrailComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -83,14 +83,20 @@ public interface AiGuardrailComponentBuilderFactory {
         /**
          * The configuration that every endpoint starts from. The endpoint
          * copies it, and the options of the endpoint URI replace its values.
+         * Setting it merges: the options already set on the component, and a
+         * configuration set before, win over the values of the given
+         * configuration, so the result does not depend on the order they are
+         * bound in (such as from camel.component.ai-guardrail.* properties).
+         * The given configuration is copied, so a shared bean is never
+         * modified.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration&lt;/code&gt; type.
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AiGuardrailComponentBuilder configuration(org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -110,8 +116,8 @@ public interface AiGuardrailComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param implicitSuccess the value to set
-         * @return the dsl builder
+         * &#64;param implicitSuccess the value to set
+         * &#64;return the dsl builder
          */
         default AiGuardrailComponentBuilder implicitSuccess(boolean implicitSuccess) {
             doSetProperty("implicitSuccess", implicitSuccess);
@@ -125,8 +131,8 @@ public interface AiGuardrailComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param order the value to set
-         * @return the dsl builder
+         * &#64;param order the value to set
+         * &#64;return the dsl builder
          */
         default AiGuardrailComponentBuilder order(int order) {
             doSetProperty("order", order);
@@ -143,8 +149,8 @@ public interface AiGuardrailComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param tags the value to set
-         * @return the dsl builder
+         * &#64;param tags the value to set
+         * &#64;return the dsl builder
          */
         default AiGuardrailComponentBuilder tags(java.lang.String tags) {
             doSetProperty("tags", tags);
@@ -162,8 +168,8 @@ public interface AiGuardrailComponentBuilderFactory {
          * Default: 30000
          * Group: consumer
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default AiGuardrailComponentBuilder timeout(long timeout) {
             doSetProperty("timeout", timeout);
@@ -179,8 +185,8 @@ public interface AiGuardrailComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param type the value to set
-         * @return the dsl builder
+         * &#64;param type the value to set
+         * &#64;return the dsl builder
          */
         default AiGuardrailComponentBuilder type(org.apache.camel.component.ai.guardrail.AiGuardrailType type) {
             doSetProperty("type", type);
@@ -201,8 +207,8 @@ public interface AiGuardrailComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AiGuardrailComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -218,8 +224,8 @@ public interface AiGuardrailComponentBuilderFactory {
          * Default: 4
          * Group: advanced
          * 
-         * @param concurrency the value to set
-         * @return the dsl builder
+         * &#64;param concurrency the value to set
+         * &#64;return the dsl builder
          */
         default AiGuardrailComponentBuilder concurrency(int concurrency) {
             doSetProperty("concurrency", concurrency);
@@ -236,8 +242,8 @@ public interface AiGuardrailComponentBuilderFactory {
          * Default: 64
          * Group: advanced
          * 
-         * @param queueCapacity the value to set
-         * @return the dsl builder
+         * &#64;param queueCapacity the value to set
+         * &#64;return the dsl builder
          */
         default AiGuardrailComponentBuilder queueCapacity(int queueCapacity) {
             doSetProperty("queueCapacity", queueCapacity);

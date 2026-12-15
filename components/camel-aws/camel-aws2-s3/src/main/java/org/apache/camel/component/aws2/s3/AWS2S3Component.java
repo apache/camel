@@ -27,7 +27,7 @@ import org.apache.camel.util.ObjectHelper;
 
 @Component("aws2-s3")
 public class AWS2S3Component extends HealthCheckComponent {
-    @Metadata
+    @Metadata(description = "The component configuration")
     private AWS2S3Configuration configuration = new AWS2S3Configuration();
 
     public AWS2S3Component() {

@@ -75,6 +75,9 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return apiName;
     }
 
+    /**
+     * The Gmail API resource to call: attachments, drafts, history, labels, messages, threads or users.
+     */
     public void setApiName(GoogleMailApiName apiName) {
         this.apiName = apiName;
     }
@@ -83,6 +86,9 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return methodName;
     }
 
+    /**
+     * The method to call on the resource selected by apiName, such as send, get or list for messages.
+     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -92,6 +98,9 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return clientId;
     }
 
+    /**
+     * The OAuth 2.0 client ID of the application.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -101,6 +110,9 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return clientSecret;
     }
 
+    /**
+     * The OAuth 2.0 client secret of the application.
+     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -110,6 +122,10 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return accessToken;
     }
 
+    /**
+     * The OAuth 2.0 access token. An access token typically expires after an hour, so set refreshToken for long-running
+     * use.
+     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -119,6 +135,10 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return refreshToken;
     }
 
+    /**
+     * The OAuth 2.0 refresh token. With it, the component obtains a new access token whenever the current one expires,
+     * which a long-running application needs.
+     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -127,6 +147,10 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return applicationName;
     }
 
+    /**
+     * The name of the application, sent to Google in the User-Agent header of each request, for example
+     * camel-google-mail/1.0.
+     */
     public void setApplicationName(String applicationName) {
         this.applicationName = applicationName;
     }
@@ -136,6 +160,10 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return serviceAccountKey;
     }
 
+    /**
+     * The key of a service account, in JSON format, to authenticate as that service account. A key encoded in Base64 is
+     * accepted with the prefix base64:.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -145,6 +173,10 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return delegate;
     }
 
+    /**
+     * The email address of the user to impersonate with domain-wide delegation of the service account
+     * (serviceAccountKey).
+     */
     public void setDelegate(String delegate) {
         this.delegate = delegate;
     }
@@ -162,6 +194,11 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         }
     }
 
+    /**
+     * The OAuth 2.0 scopes, separated by comma, that set the access the application has to the mailbox, such as
+     * https://www.googleapis.com/auth/gmail.readonly. See
+     * https://developers.google.com/identity/protocols/oauth2/scopes for the scopes of the Gmail API.
+     */
     public void setScopes(String scopes) {
         this.scopes = scopes;
     }

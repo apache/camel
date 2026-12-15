@@ -132,6 +132,11 @@ public class ODataEndpoint extends DefaultEndpoint implements EndpointServiceLoc
         return httpUri;
     }
 
+    /**
+     * The URL of the OData entity set or resource, such as http://localhost:8080/odata/Products. For READ_ENTRY, UPDATE
+     * and DELETE the key of the CamelODataKey header is appended to it in parentheses. Its scheme (http or https)
+     * selects the Camel HTTP component that sends the requests.
+     */
     public void setHttpUri(URI httpUri) {
         this.httpUri = httpUri;
     }
@@ -170,6 +175,9 @@ public class ODataEndpoint extends DefaultEndpoint implements EndpointServiceLoc
         return useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSL context parameters of the CamelContext when sslContextParameters is not set.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

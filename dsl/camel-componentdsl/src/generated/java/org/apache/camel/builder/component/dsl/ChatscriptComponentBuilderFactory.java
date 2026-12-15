@@ -41,7 +41,7 @@ public interface ChatscriptComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-chatscript
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ChatscriptComponentBuilder chatscript() {
         return new ChatscriptComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface ChatscriptComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ChatscriptComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface ChatscriptComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ChatscriptComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

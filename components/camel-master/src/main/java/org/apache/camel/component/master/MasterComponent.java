@@ -103,6 +103,10 @@ public class MasterComponent extends DefaultComponent {
         return service;
     }
 
+    /**
+     * The CamelClusterService that elects the leader of each namespace. When not set, it is looked up among the
+     * services of the CamelContext with the serviceSelector, and the component fails to start when none is found.
+     */
     public void setService(CamelClusterService service) {
         this.service = service;
     }
@@ -111,6 +115,11 @@ public class MasterComponent extends DefaultComponent {
         return serviceSelector;
     }
 
+    /**
+     * The selector that picks the CamelClusterService among the services of the CamelContext, when the service option
+     * is not set. The default selector only picks a cluster service when exactly one is present: with more than one it
+     * logs a WARN and picks none. Other selectors, such as by order, type or attribute, are in ClusterServiceSelectors.
+     */
     public void setServiceSelector(CamelClusterService.Selector serviceSelector) {
         this.serviceSelector = serviceSelector;
     }
@@ -119,6 +128,11 @@ public class MasterComponent extends DefaultComponent {
         return backOffDelay;
     }
 
+    /**
+     * The delay in millis between two attempts to start the consumer of the delegate endpoint after this node takes the
+     * leadership of the namespace. The first attempt is made 1 second after the leadership is taken. Must be greater
+     * than 0. The default is 5000.
+     */
     public void setBackOffDelay(long backOffDelay) {
         this.backOffDelay = backOffDelay;
     }
@@ -127,6 +141,12 @@ public class MasterComponent extends DefaultComponent {
         return backOffMaxAttempts;
     }
 
+    /**
+     * The number of attempts (the first one included) to start the consumer of the delegate endpoint after this node
+     * takes the leadership of the namespace. When they are all used up, the node keeps the leadership but consumes
+     * nothing until the leadership changes again. Use 0 or a negative number to retry for as long as the node is the
+     * leader. The default is 10.
+     */
     public void setBackOffMaxAttempts(int backOffMaxAttempts) {
         this.backOffMaxAttempts = backOffMaxAttempts;
     }

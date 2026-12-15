@@ -58,6 +58,10 @@ public class LuceneComponent extends DefaultComponent {
         return config;
     }
 
+    /**
+     * A shared configuration that each endpoint starts from. The endpoint sets all its options from its URI (an option
+     * missing in the URI gets its default), so the values set here are not used.
+     */
     public void setConfig(LuceneConfiguration config) {
         this.config = config;
     }

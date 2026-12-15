@@ -368,6 +368,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return level;
     }
 
+    /**
+     * The logging level of the log messages. OFF logs nothing.
+     */
     public void setLevel(String level) {
         this.level = level;
     }
@@ -376,6 +379,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return marker;
     }
 
+    /**
+     * The name of an SLF4J marker to add to each log message.
+     */
     public void setMarker(String marker) {
         this.marker = marker;
     }
@@ -384,6 +390,11 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return groupSize;
     }
 
+    /**
+     * Turns on throughput logging: instead of each exchange, the endpoint logs statistics (the number of exchanges and
+     * the messages per second) after every groupSize exchanges. It takes precedence over groupInterval, and the
+     * formatting options are not used.
+     */
     public void setGroupSize(Integer groupSize) {
         this.groupSize = groupSize;
     }
@@ -392,6 +403,11 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return groupInterval;
     }
 
+    /**
+     * Turns on throughput logging: instead of each exchange, the endpoint logs statistics (the number of new and total
+     * exchanges and the messages per second) every interval, in milliseconds, from a background thread. It is not used
+     * when groupSize is set.
+     */
     public void setGroupInterval(Long groupInterval) {
         this.groupInterval = groupInterval;
     }
@@ -400,6 +416,10 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return groupActiveOnly;
     }
 
+    /**
+     * Whether the groupInterval throughput logging skips an interval in which no new exchanges arrived. If false, it
+     * logs the statistics every interval.
+     */
     public void setGroupActiveOnly(boolean groupActiveOnly) {
         this.groupActiveOnly = groupActiveOnly;
     }
@@ -408,6 +428,10 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return groupDelay;
     }
 
+    /**
+     * The delay, in milliseconds, before the groupInterval throughput logging logs its first statistics. If not set,
+     * 1000 is used.
+     */
     public void setGroupDelay(Long groupDelay) {
         this.groupDelay = groupDelay;
     }
@@ -424,6 +448,11 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return loggerName;
     }
 
+    /**
+     * The name of the SLF4J logger, also called the logging category. It is not used when an org.slf4j.Logger is given,
+     * by the logger URI parameter or as the only Logger bean in the registry, or when sourceLocationLoggerName resolves
+     * a name.
+     */
     public void setLoggerName(String loggerName) {
         this.loggerName = loggerName;
     }
@@ -432,6 +461,11 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return logMask;
     }
 
+    /**
+     * Whether to mask sensitive values, such as passwords and passphrases, in the log message. If not set, the logMask
+     * setting of the route, or of the CamelContext, is used. A org.apache.camel.spi.MaskingFormatter bean named
+     * CamelCustomLogMask in the registry replaces the default masking.
+     */
     public void setLogMask(Boolean logMask) {
         this.logMask = logMask;
     }
@@ -440,6 +474,11 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return exchangeFormatter;
     }
 
+    /**
+     * A custom org.apache.camel.spi.ExchangeFormatter that turns the exchange into the log message. When set, the
+     * formatting options of the endpoint are not used. If not set, the exchangeFormatter of the component, or a bean
+     * named logFormatter in the registry, is used.
+     */
     public void setExchangeFormatter(ExchangeFormatter exchangeFormatter) {
         this.exchangeFormatter = exchangeFormatter;
     }
@@ -448,6 +487,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showRouteId;
     }
 
+    /**
+     * Show route ID.
+     */
     public void setShowRouteId(boolean showRouteId) {
         this.showRouteId = showRouteId;
     }
@@ -456,6 +498,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showRouteGroup;
     }
 
+    /**
+     * Show the group of the route, if the route has one.
+     */
     public void setShowRouteGroup(boolean showRouteGroup) {
         this.showRouteGroup = showRouteGroup;
     }
@@ -464,6 +509,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showExchangeId;
     }
 
+    /**
+     * Show the unique exchange ID.
+     */
     public void setShowExchangeId(boolean showExchangeId) {
         this.showExchangeId = showExchangeId;
     }
@@ -472,6 +520,10 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showExchangePattern;
     }
 
+    /**
+     * Show the exchange pattern (InOnly or InOut). When none of the formatting options is set, the endpoint uses the
+     * default output of the component, which shows the exchange pattern anyway.
+     */
     public void setShowExchangePattern(boolean showExchangePattern) {
         this.showExchangePattern = showExchangePattern;
     }
@@ -480,6 +532,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showProperties;
     }
 
+    /**
+     * Show the exchange properties (only custom). Use showAllProperties to show both internal and custom properties.
+     */
     public void setShowProperties(boolean showProperties) {
         this.showProperties = showProperties;
     }
@@ -488,6 +543,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showAllProperties;
     }
 
+    /**
+     * Show all of the exchange properties (both internal and custom).
+     */
     public void setShowAllProperties(boolean showAllProperties) {
         this.showAllProperties = showAllProperties;
     }
@@ -496,6 +554,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showVariables;
     }
 
+    /**
+     * Show the variables of the exchange, if it has any.
+     */
     public void setShowVariables(boolean showVariables) {
         this.showVariables = showVariables;
     }
@@ -504,6 +565,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showHeaders;
     }
 
+    /**
+     * Show the message headers.
+     */
     public void setShowHeaders(boolean showHeaders) {
         this.showHeaders = showHeaders;
     }
@@ -512,6 +576,10 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return skipBodyLineSeparator;
     }
 
+    /**
+     * Whether to remove the line separators of the operating system from the body, so the body is logged on one line.
+     * If false, the body is logged as is.
+     */
     public void setSkipBodyLineSeparator(boolean skipBodyLineSeparator) {
         this.skipBodyLineSeparator = skipBodyLineSeparator;
     }
@@ -520,6 +588,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showBody;
     }
 
+    /**
+     * Show the message body.
+     */
     public void setShowBody(boolean showBody) {
         this.showBody = showBody;
     }
@@ -528,6 +599,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showBodyType;
     }
 
+    /**
+     * Show the body Java type.
+     */
     public void setShowBodyType(boolean showBodyType) {
         this.showBodyType = showBodyType;
     }
@@ -536,6 +610,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showException;
     }
 
+    /**
+     * If the exchange has an exception, show the type and message of the exception (not the stack trace).
+     */
     public void setShowException(boolean showException) {
         this.showException = showException;
     }
@@ -544,6 +621,11 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showCaughtException;
     }
 
+    /**
+     * Show the type and message of the exception of the exchange or, if it has none, of the caught exception (not the
+     * stack trace). Camel stores a caught exception in the CamelExceptionCaught exchange property, for example when
+     * doCatch catches it or onException handles it.
+     */
     public void setShowCaughtException(boolean showCaughtException) {
         this.showCaughtException = showCaughtException;
     }
@@ -552,6 +634,10 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showStackTrace;
     }
 
+    /**
+     * Show the stack trace of the exception that showException, showCaughtException or showAll shows. It has no effect
+     * without one of them.
+     */
     public void setShowStackTrace(boolean showStackTrace) {
         this.showStackTrace = showStackTrace;
     }
@@ -560,6 +646,11 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showAll;
     }
 
+    /**
+     * Show all parts of the exchange: the ID, the route group and route ID, the exchange pattern, all properties, the
+     * variables, the headers, the body type and body, the exception or caught exception, and its stack trace. It does
+     * not change multiline, maxChars, or the stream, file and Future options.
+     */
     public void setShowAll(boolean showAll) {
         this.showAll = showAll;
     }
@@ -568,6 +659,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return multiline;
     }
 
+    /**
+     * Whether to log each part of the exchange on its own line.
+     */
     public void setMultiline(boolean multiline) {
         this.multiline = multiline;
     }
@@ -576,6 +670,10 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showFuture;
     }
 
+    /**
+     * Whether to wait for a java.util.concurrent.Future body to complete and log its result. If false, the toString()
+     * of the Future is logged.
+     */
     public void setShowFuture(boolean showFuture) {
         this.showFuture = showFuture;
     }
@@ -584,6 +682,10 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showCachedStreams;
     }
 
+    /**
+     * Whether to log a body that is an org.apache.camel.StreamCache. The stream cache is reset after it is read, so the
+     * body can be read again later. If false, a placeholder is logged instead, unless showStreams is true.
+     */
     public void setShowCachedStreams(boolean showCachedStreams) {
         this.showCachedStreams = showCachedStreams;
     }
@@ -592,6 +694,11 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showStreams;
     }
 
+    /**
+     * Whether to log a body that is a stream, such as a java.io.InputStream or a java.io.Reader, or a stream cache. If
+     * false, a placeholder is logged instead. Beware that logging reads the stream, so later steps may not be able to
+     * read the body; use stream caching to avoid this.
+     */
     public void setShowStreams(boolean showStreams) {
         this.showStreams = showStreams;
     }
@@ -600,6 +707,10 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return showFiles;
     }
 
+    /**
+     * Whether to log the content of a body that is a file, such as a java.io.File, a java.nio.file.Path or a file of
+     * the file or ftp components. If false, a placeholder with the file name is logged instead.
+     */
     public void setShowFiles(boolean showFiles) {
         this.showFiles = showFiles;
     }
@@ -608,6 +719,11 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return maxChars;
     }
 
+    /**
+     * The maximum number of characters to log. A longer body is cut at this length, and so is a longer log message, or
+     * each line of it with multiline. The global option CamelLogDebugBodyMaxChars, when set, replaces this limit for
+     * the body.
+     */
     public void setMaxChars(int maxChars) {
         this.maxChars = maxChars;
     }
@@ -616,6 +732,10 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return style;
     }
 
+    /**
+     * The layout of the parts of the log message. Default separates them with a comma, as Label: value. Tab separates
+     * them with a tab, as Label: value. Fixed puts each value after a tab and the label padded to 20 characters.
+     */
     public void setStyle(DefaultExchangeFormatter.OutputStyle style) {
         this.style = style;
     }
@@ -624,6 +744,10 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return plain;
     }
 
+    /**
+     * Whether to log only the body, without the Exchange[...] wrapper and the other parts. The stream, file and
+     * maxChars options still apply to the body.
+     */
     public void setPlain(boolean plain) {
         this.plain = plain;
     }
@@ -632,6 +756,11 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         return sourceLocationLoggerName;
     }
 
+    /**
+     * Whether to use the source location of the log endpoint in the route, the file or class name and the line number,
+     * as the logger name instead of loggerName. If the source location is not known, for example because source
+     * location is not enabled, loggerName is used.
+     */
     public void setSourceLocationLoggerName(boolean sourceLocationLoggerName) {
         this.sourceLocationLoggerName = sourceLocationLoggerName;
     }

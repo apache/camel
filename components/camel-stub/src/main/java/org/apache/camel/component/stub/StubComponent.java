@@ -100,6 +100,10 @@ public class StubComponent extends SedaComponent {
         return shadow;
     }
 
+    /**
+     * Whether to also register each stub endpoint in the endpoint registry under its URI without the stub: prefix, so
+     * that looking up kafka:cheese returns the endpoint of stub:kafka:cheese.
+     */
     public void setShadow(boolean shadow) {
         this.shadow = shadow;
     }
@@ -108,6 +112,11 @@ public class StubComponent extends SedaComponent {
         return shadowPattern;
     }
 
+    /**
+     * The pattern that selects which stub endpoints shadow is applied to. It is matched against the whole endpoint URI
+     * including the stub: prefix, as an exact URI, a wildcard with a trailing * (such as stub:kafka*), or a regular
+     * expression. If not set, shadow applies to all stub endpoints.
+     */
     public void setShadowPattern(String shadowPattern) {
         this.shadowPattern = shadowPattern;
     }

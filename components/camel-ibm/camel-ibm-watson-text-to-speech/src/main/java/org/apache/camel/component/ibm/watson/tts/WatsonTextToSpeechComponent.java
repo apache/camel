@@ -48,6 +48,10 @@ public class WatsonTextToSpeechComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints. Each endpoint starts from a copy of it, and its endpoint options
+     * override the values.
+     */
     public void setConfiguration(WatsonTextToSpeechConfiguration configuration) {
         this.configuration = configuration;
     }

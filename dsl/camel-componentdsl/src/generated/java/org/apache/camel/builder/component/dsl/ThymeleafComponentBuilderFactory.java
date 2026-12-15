@@ -39,7 +39,7 @@ public interface ThymeleafComponentBuilderFactory {
      * Since: 4.1
      * Maven coordinates: org.apache.camel:camel-thymeleaf
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ThymeleafComponentBuilder thymeleaf() {
         return new ThymeleafComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface ThymeleafComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowContextMapAll the value to set
-         * @return the dsl builder
+         * &#64;param allowContextMapAll the value to set
+         * &#64;return the dsl builder
          */
         default ThymeleafComponentBuilder allowContextMapAll(boolean allowContextMapAll) {
             doSetProperty("allowContextMapAll", allowContextMapAll);
@@ -93,8 +93,8 @@ public interface ThymeleafComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default ThymeleafComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -118,8 +118,8 @@ public interface ThymeleafComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ThymeleafComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -140,8 +140,8 @@ public interface ThymeleafComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ThymeleafComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

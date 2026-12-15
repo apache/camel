@@ -41,7 +41,7 @@ public interface FileWatchComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-file-watch
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FileWatchComponentBuilder fileWatch() {
         return new FileWatchComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface FileWatchComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default FileWatchComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -92,8 +92,8 @@ public interface FileWatchComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param useFileHashing the value to set
-         * @return the dsl builder
+         * &#64;param useFileHashing the value to set
+         * &#64;return the dsl builder
          */
         default FileWatchComponentBuilder useFileHashing(boolean useFileHashing) {
             doSetProperty("useFileHashing", useFileHashing);
@@ -114,8 +114,8 @@ public interface FileWatchComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default FileWatchComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -134,8 +134,8 @@ public interface FileWatchComponentBuilderFactory {
          * Default: 1
          * Group: advanced
          * 
-         * @param concurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param concurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default FileWatchComponentBuilder concurrentConsumers(int concurrentConsumers) {
             doSetProperty("concurrentConsumers", concurrentConsumers);
@@ -158,8 +158,8 @@ public interface FileWatchComponentBuilderFactory {
          * Default: #murmur3FFileHasher
          * Group: advanced
          * 
-         * @param fileHasher the value to set
-         * @return the dsl builder
+         * &#64;param fileHasher the value to set
+         * &#64;return the dsl builder
          */
         default FileWatchComponentBuilder fileHasher(io.methvin.watcher.hashing.FileHasher fileHasher) {
             doSetProperty("fileHasher", fileHasher);
@@ -184,8 +184,8 @@ public interface FileWatchComponentBuilderFactory {
          * Default: 1
          * Group: advanced
          * 
-         * @param pollThreads the value to set
-         * @return the dsl builder
+         * &#64;param pollThreads the value to set
+         * &#64;return the dsl builder
          */
         default FileWatchComponentBuilder pollThreads(int pollThreads) {
             doSetProperty("pollThreads", pollThreads);
@@ -204,8 +204,8 @@ public interface FileWatchComponentBuilderFactory {
          * Default: 2147483647
          * Group: advanced
          * 
-         * @param queueSize the value to set
-         * @return the dsl builder
+         * &#64;param queueSize the value to set
+         * &#64;return the dsl builder
          */
         default FileWatchComponentBuilder queueSize(int queueSize) {
             doSetProperty("queueSize", queueSize);

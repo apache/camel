@@ -52,28 +52,45 @@ import org.apache.camel.util.json.JsonRecordSupport;
             readOnly = false)
 public class CamelJfrDevConsole extends AbstractDevConsole {
 
+    /**
+     * What to do: status shows the active recordings and which events are on, enable and disable turn events on or off
+     * in the running recordings, jfc generates a .jfc settings file, and snapshot takes duration statistics, failures
+     * and redeliveries from the recorded data
+     */
     @Metadata(label = "query",
               description = "What to do: status shows the active recordings and which events are on, enable and disable turn events on or off in the running recordings, jfc generates a .jfc settings file, and snapshot takes duration statistics, failures and redeliveries from the recorded data",
               javaType = "java.lang.String",
               defaultValue = "status", enums = "status,enable,disable,jfc,snapshot")
     public static final String COMMAND = "command";
 
+    /**
+     * The runtime event that the enable and disable commands change, or all for every event
+     */
     @Metadata(label = "query",
               description = "The runtime event that the enable and disable commands change, or all for every event",
               javaType = "java.lang.String", defaultValue = "all",
               enums = "all,route,processor,exchange,send,failed,redelivery")
     public static final String EVENT = "event";
 
+    /**
+     * The events to turn off in the .jfc settings that the jfc command generates, comma separated
+     */
     @Metadata(label = "query",
               description = "The events to turn off in the .jfc settings that the jfc command generates, comma separated",
               javaType = "java.lang.String")
     public static final String DISABLE = "disable";
 
+    /**
+     * Only count the events of this route in a snapshot (the endpoint statistics are not filtered)
+     */
     @Metadata(label = "query",
               description = "Only count the events of this route in a snapshot (the endpoint statistics are not filtered)",
               javaType = "java.lang.String")
     public static final String ROUTE_ID = "routeId";
 
+    /**
+     * The maximum number of failures, and of redeliveries, to return in a snapshot, the newest first
+     */
     @Metadata(label = "query",
               description = "The maximum number of failures, and of redeliveries, to return in a snapshot, the newest first",
               javaType = "int", defaultValue = "50")

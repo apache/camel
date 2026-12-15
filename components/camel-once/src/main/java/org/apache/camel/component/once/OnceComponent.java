@@ -93,6 +93,11 @@ public class OnceComponent extends DefaultComponent {
         return delay;
     }
 
+    /**
+     * The default number of milliseconds that an endpoint of this component waits, after its route has started, before
+     * the consumer sends the message. The delay option of the endpoint replaces it. Use 0 or a negative value to send
+     * the message at once.
+     */
     public void setDelay(long delay) {
         this.delay = delay;
     }
@@ -101,6 +106,11 @@ public class OnceComponent extends DefaultComponent {
         return languages;
     }
 
+    /**
+     * Whether a value of the body, headers, variables or exchangeProperties option that starts with language:NAME: is
+     * evaluated as an expression of the Camel language NAME, for example language:simple:${camelId}. If false, or if
+     * NAME is not a known language, the consumer uses the value as plain text, including the language:NAME: prefix.
+     */
     public void setLanguages(boolean languages) {
         this.languages = languages;
     }

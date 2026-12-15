@@ -25,7 +25,7 @@ public final class ZipFileConstants {
 
     /**
      * The password used to encrypt (marshal) or decrypt (unmarshal) the zip file of this exchange. It takes precedence
-     * over the password option of the data format, and is removed from the message once read.
+     * over the password option, and is removed from the message once read.
      */
     @Metadata(description = "The password used to encrypt (marshal) or decrypt (unmarshal) the zip file of this exchange."
                             + " It takes precedence over the password option, and is removed from the message once read.",

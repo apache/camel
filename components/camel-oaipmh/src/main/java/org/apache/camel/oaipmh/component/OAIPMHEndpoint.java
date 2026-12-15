@@ -262,6 +262,9 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return ignoreSSLWarnings;
     }
 
+    /**
+     * Ignore SSL certificate warnings
+     */
     public void setIgnoreSSLWarnings(boolean ignoreSSLWarnings) {
         this.ignoreSSLWarnings = ignoreSSLWarnings;
     }
@@ -270,6 +273,9 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return ssl;
     }
 
+    /**
+     * Causes the defined url to make an https request
+     */
     public void setSsl(boolean ssl) {
         this.ssl = ssl;
     }
@@ -278,6 +284,11 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return from;
     }
 
+    /**
+     * The lower bound (from argument) for datestamp-based selective harvesting, as a UTC date (YYYY-MM-DD) or date-time
+     * without milliseconds (YYYY-MM-DDThh:mm:ssZ), such as 2020-01-31 or 2020-01-31T00:00:00Z. Timezone offsets are not
+     * accepted.
+     */
     public void setFrom(String from) {
         this.from = from;
     }
@@ -286,6 +297,11 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return until;
     }
 
+    /**
+     * The upper bound (until argument) for datestamp-based selective harvesting, as a UTC date (YYYY-MM-DD) or
+     * date-time without milliseconds (YYYY-MM-DDThh:mm:ssZ), such as 2020-12-31 or 2020-12-31T23:59:59Z. Timezone
+     * offsets are not accepted.
+     */
     public void setUntil(String until) {
         this.until = until;
     }
@@ -294,6 +310,10 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return set;
     }
 
+    /**
+     * The setSpec of the set to harvest, for set-based selective harvesting. Not sent with the Identify,
+     * ListMetadataFormats and ListSets verbs.
+     */
     public void setSet(String set) {
         this.set = set;
     }
@@ -302,6 +322,10 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return verb;
     }
 
+    /**
+     * The OAI-PMH verb (request type): ListRecords, ListIdentifiers, GetRecord, Identify, ListMetadataFormats or
+     * ListSets.
+     */
     public void setVerb(String verb) {
         this.verb = verb;
     }
@@ -310,6 +334,11 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return metadataPrefix;
     }
 
+    /**
+     * The metadataPrefix argument: the metadata format of the returned records, such as oai_dc. Used by the
+     * ListRecords, ListIdentifiers and GetRecord verbs; not sent with the Identify, ListMetadataFormats and ListSets
+     * verbs.
+     */
     public void setMetadataPrefix(String metadataPrefix) {
         this.metadataPrefix = metadataPrefix;
     }
@@ -322,6 +351,10 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return identifier;
     }
 
+    /**
+     * The unique identifier of the item to request. Used by GetRecord (required) and ListMetadataFormats (optional).
+     * Not sent with Identify, ListRecords, ListIdentifiers or ListSets.
+     */
     public void setIdentifier(String identifier) {
         this.identifier = identifier;
     }
@@ -330,6 +363,11 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return onlyFirst;
     }
 
+    /**
+     * Whether to make only one request and return its response, with the resumption token for the next page in the
+     * CamelOaiPmhResumptionToken header when more data is available. Otherwise the producer follows the resumption
+     * tokens and returns the responses of all the pages.
+     */
     public void setOnlyFirst(boolean onlyFist) {
         this.onlyFirst = onlyFist;
     }
@@ -338,6 +376,10 @@ public class OAIPMHEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return httpHeaders;
     }
 
+    /**
+     * Custom HTTP headers to send with each request to the OAI-PMH repository, for example for Authorization or
+     * Accept-Language.
+     */
     public void setHttpHeaders(Map<String, String> httpHeaders) {
         this.httpHeaders = httpHeaders;
     }

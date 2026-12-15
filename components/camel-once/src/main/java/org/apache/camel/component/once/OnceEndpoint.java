@@ -116,6 +116,10 @@ public class OnceEndpoint extends DefaultEndpoint {
         return name;
     }
 
+    /**
+     * A name of your choice for the endpoint. The consumer also uses it in the name of the thread that sends the
+     * message.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -124,6 +128,10 @@ public class OnceEndpoint extends DefaultEndpoint {
         return delay;
     }
 
+    /**
+     * The number of milliseconds that the consumer waits, after the route has started, before it sends the message. Use
+     * 0 or a negative value to send the message at once. If not set, the delay option of the component applies.
+     */
     public void setDelay(long delay) {
         this.delay = delay;
     }
@@ -132,6 +140,13 @@ public class OnceEndpoint extends DefaultEndpoint {
         return body;
     }
 
+    /**
+     * The body of the message. The text true or false (in any case) becomes a Boolean, and a whole number becomes an
+     * Integer, or a Long if it is too large for an Integer. A value with a resource prefix such as file:, classpath: or
+     * http: is replaced by the text of that resource, and a value that starts with language:NAME: is evaluated as an
+     * expression, as described for the languages option of the component. The consumer sets the body last, so an
+     * expression can use the headers, exchange properties and variables. If not set, the body is null.
+     */
     public void setBody(String body) {
         this.body = body;
     }
@@ -140,6 +155,11 @@ public class OnceEndpoint extends DefaultEndpoint {
         return headers;
     }
 
+    /**
+     * The headers of the message, as key=value pairs, for example header.foo=abc. Each value is converted, loaded from
+     * a resource or evaluated as an expression in the same way as the body option. A value that results in null sets no
+     * header.
+     */
     public void setHeaders(Map<String, String> headers) {
         this.headers = headers;
     }
@@ -148,6 +168,11 @@ public class OnceEndpoint extends DefaultEndpoint {
         return variables;
     }
 
+    /**
+     * The exchange variables, as key=value pairs, for example variable.foo=abc. Each value is converted, loaded from a
+     * resource or evaluated as an expression in the same way as the body option. The consumer sets the variables first,
+     * so an expression in the other options can use them.
+     */
     public void setVariables(Map<String, String> variables) {
         this.variables = variables;
     }
@@ -156,6 +181,11 @@ public class OnceEndpoint extends DefaultEndpoint {
         return exchangeProperties;
     }
 
+    /**
+     * The exchange properties, as key=value pairs, for example exchangeProperty.foo=abc. Each value is converted,
+     * loaded from a resource or evaluated as an expression in the same way as the body option. The consumer sets them
+     * after the variables and before the headers and the body.
+     */
     public void setExchangeProperties(Map<String, String> exchangeProperties) {
         this.exchangeProperties = exchangeProperties;
     }

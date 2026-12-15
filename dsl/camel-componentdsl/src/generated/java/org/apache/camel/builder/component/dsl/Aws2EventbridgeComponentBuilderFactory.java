@@ -41,7 +41,7 @@ public interface Aws2EventbridgeComponentBuilderFactory {
      * Since: 3.6
      * Maven coordinates: org.apache.camel:camel-aws2-eventbridge
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2EventbridgeComponentBuilder aws2Eventbridge() {
         return new Aws2EventbridgeComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder configuration(org.apache.camel.component.aws2.eventbridge.EventbridgeConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -82,8 +82,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param eventPatternFile the value to set
-         * @return the dsl builder
+         * &#64;param eventPatternFile the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder eventPatternFile(java.lang.String eventPatternFile) {
             doSetProperty("eventPatternFile", eventPatternFile);
@@ -101,8 +101,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: putRule
          * Group: common
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder operation(org.apache.camel.component.aws2.eventbridge.EventbridgeOperations operation) {
             doSetProperty("operation", operation);
@@ -121,8 +121,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -144,8 +144,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -162,8 +162,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -180,8 +180,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -200,8 +200,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param autoCreateQueue the value to set
-         * @return the dsl builder
+         * &#64;param autoCreateQueue the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder autoCreateQueue(boolean autoCreateQueue) {
             doSetProperty("autoCreateQueue", autoCreateQueue);
@@ -228,8 +228,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -249,8 +249,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param deleteQueueOnShutdown the value to set
-         * @return the dsl builder
+         * &#64;param deleteQueueOnShutdown the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder deleteQueueOnShutdown(boolean deleteQueueOnShutdown) {
             doSetProperty("deleteQueueOnShutdown", deleteQueueOnShutdown);
@@ -268,8 +268,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: 10
          * Group: consumer
          * 
-         * @param maxMessagesPerPoll the value to set
-         * @return the dsl builder
+         * &#64;param maxMessagesPerPoll the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder maxMessagesPerPoll(int maxMessagesPerPoll) {
             doSetProperty("maxMessagesPerPoll", maxMessagesPerPoll);
@@ -288,8 +288,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param queueUrl the value to set
-         * @return the dsl builder
+         * &#64;param queueUrl the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder queueUrl(java.lang.String queueUrl) {
             doSetProperty("queueUrl", queueUrl);
@@ -307,8 +307,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param ruleName the value to set
-         * @return the dsl builder
+         * &#64;param ruleName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder ruleName(java.lang.String ruleName) {
             doSetProperty("ruleName", ruleName);
@@ -328,8 +328,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: 30
          * Group: consumer
          * 
-         * @param visibilityTimeout the value to set
-         * @return the dsl builder
+         * &#64;param visibilityTimeout the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder visibilityTimeout(int visibilityTimeout) {
             doSetProperty("visibilityTimeout", visibilityTimeout);
@@ -348,8 +348,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: 20
          * Group: consumer
          * 
-         * @param waitTimeSeconds the value to set
-         * @return the dsl builder
+         * &#64;param waitTimeSeconds the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder waitTimeSeconds(int waitTimeSeconds) {
             doSetProperty("waitTimeSeconds", waitTimeSeconds);
@@ -373,8 +373,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -395,8 +395,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -417,8 +417,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param eventbridgeClient the value to set
-         * @return the dsl builder
+         * &#64;param eventbridgeClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder eventbridgeClient(software.amazon.awssdk.services.eventbridge.EventBridgeClient eventbridgeClient) {
             doSetProperty("eventbridgeClient", eventbridgeClient);
@@ -435,8 +435,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -455,8 +455,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -472,8 +472,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -489,8 +489,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -509,8 +509,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -528,8 +528,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -546,8 +546,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -565,8 +565,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -583,8 +583,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -603,8 +603,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -624,8 +624,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -644,8 +644,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -664,8 +664,8 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2EventbridgeComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

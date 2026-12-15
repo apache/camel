@@ -242,6 +242,9 @@ public class ServiceNowConfiguration implements Cloneable {
         return apiUrl;
     }
 
+    /**
+     * The base URL of the ServiceNow REST API. If not set, https://{instanceName}.service-now.com/api is used.
+     */
     public void setApiUrl(String apiUrl) {
         this.apiUrl = apiUrl;
     }
@@ -254,10 +257,18 @@ public class ServiceNowConfiguration implements Cloneable {
         return apiVersion;
     }
 
+    /**
+     * The version of the REST API, for example v1, which the producer adds to the request path. If not set, the path
+     * has no version and ServiceNow uses the latest one. The CamelServiceNowApiVersion header replaces this option.
+     */
     public void setApiVersion(String apiVersion) {
         this.apiVersion = apiVersion;
     }
 
+    /**
+     * The user name of the ServiceNow account. The producer sends it with basic authentication, or in the OAuth
+     * password grant when oauthClientId and oauthClientSecret are set.
+     */
     public void setUserName(String userName) {
         this.userName = userName;
     }
@@ -266,6 +277,9 @@ public class ServiceNowConfiguration implements Cloneable {
         return password;
     }
 
+    /**
+     * The password of the ServiceNow account, used with userName.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -274,6 +288,11 @@ public class ServiceNowConfiguration implements Cloneable {
         return oauthClientId;
     }
 
+    /**
+     * The client ID of the OAuth application in ServiceNow. When it and oauthClientSecret are set, the producer gets an
+     * access token from oauthTokenUrl with the password grant of userName and password, and sends the token instead of
+     * basic authentication.
+     */
     public void setOauthClientId(String oauthClientId) {
         this.oauthClientId = oauthClientId;
     }
@@ -282,6 +301,9 @@ public class ServiceNowConfiguration implements Cloneable {
         return oauthClientSecret;
     }
 
+    /**
+     * The client secret of the OAuth application in ServiceNow, used with oauthClientId.
+     */
     public void setOauthClientSecret(String oauthClientSecret) {
         this.oauthClientSecret = oauthClientSecret;
     }
@@ -294,6 +316,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return oauthTokenUrl != null;
     }
 
+    /**
+     * The URL of the OAuth token endpoint of ServiceNow. If not set,
+     * https://{instanceName}.service-now.com/oauth_token.do is used.
+     */
     public void setOauthTokenUrl(String oauthTokenUrl) {
         this.oauthTokenUrl = oauthTokenUrl;
     }
@@ -314,6 +340,11 @@ public class ServiceNowConfiguration implements Cloneable {
         return resource;
     }
 
+    /**
+     * The REST API that the producer calls when the CamelServiceNowResource header is not set: table, aggregate,
+     * import, attachment, scorecards, misc, service_catalog, service_catalog_items, service_catalog_cart or
+     * service_catalog_categories. The FUJI release supports only table, aggregate and import.
+     */
     public void setResource(String resource) {
         this.resource = resource;
     }
@@ -322,6 +353,11 @@ public class ServiceNowConfiguration implements Cloneable {
         return table;
     }
 
+    /**
+     * The name of the table, for example incident, for the table, aggregate and import resources. The
+     * CamelServiceNowTable header replaces this option. The table name also selects the class of the models,
+     * requestModels and responseModels options.
+     */
     public void setTable(String table) {
         this.table = table;
     }
@@ -330,6 +366,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return excludeReferenceLink;
     }
 
+    /**
+     * Whether ServiceNow leaves out the Table API links of reference fields in the response
+     * (sysparm_exclude_reference_link). The CamelServiceNowExcludeReferenceLink header replaces this option.
+     */
     public void setExcludeReferenceLink(Boolean excludeReferenceLink) {
         this.excludeReferenceLink = excludeReferenceLink;
     }
@@ -338,6 +378,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return suppressAutoSysField;
     }
 
+    /**
+     * Whether ServiceNow does not generate the system fields, such as sys_updated_on, when a record is created or
+     * changed (sysparm_suppress_auto_sys_field). The CamelServiceNowSuppressAutoSysField header replaces this option.
+     */
     public void setSuppressAutoSysField(Boolean suppressAutoSysField) {
         this.suppressAutoSysField = suppressAutoSysField;
     }
@@ -346,6 +390,11 @@ public class ServiceNowConfiguration implements Cloneable {
         return suppressPaginationHeader;
     }
 
+    /**
+     * Whether ServiceNow leaves out the Link header of the response (sysparm_suppress_pagination_header), from which
+     * the producer sets the CamelServiceNowOffsetNext, CamelServiceNowOffsetPrev, CamelServiceNowOffsetFirst and
+     * CamelServiceNowOffsetLast headers. The CamelServiceNowSuppressPaginationHeader header replaces this option.
+     */
     public void setSuppressPaginationHeader(Boolean suppressPaginationHeader) {
         this.suppressPaginationHeader = suppressPaginationHeader;
     }
@@ -354,6 +403,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return includeScores;
     }
 
+    /**
+     * Whether a scorecards request returns all scores of a scorecard instead of only the most recent one
+     * (sysparm_include_scores). The CamelServiceNowIncludeScores header replaces this option.
+     */
     public void setIncludeScores(Boolean includeScores) {
         this.includeScores = includeScores;
     }
@@ -362,6 +415,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return includeAggregates;
     }
 
+    /**
+     * Whether a scorecards request returns all available aggregates of an indicator, also when an aggregate is already
+     * applied (sysparm_include_aggregates). The CamelServiceNowIncludeAggregates header replaces this option.
+     */
     public void setIncludeAggregates(Boolean includeAggregates) {
         this.includeAggregates = includeAggregates;
     }
@@ -370,6 +427,11 @@ public class ServiceNowConfiguration implements Cloneable {
         return includeAvailableBreakdowns;
     }
 
+    /**
+     * Whether a scorecards request returns all available breakdowns of an indicator
+     * (sysparm_include_available_breakdowns). The CamelServiceNowIncludeAvailableBreakdowns header replaces this
+     * option.
+     */
     public void setIncludeAvailableBreakdowns(Boolean includeAvailableBreakdowns) {
         this.includeAvailableBreakdowns = includeAvailableBreakdowns;
     }
@@ -378,6 +440,11 @@ public class ServiceNowConfiguration implements Cloneable {
         return includeAvailableAggregates;
     }
 
+    /**
+     * Whether a scorecards request returns all available aggregates of an indicator when no aggregate is applied
+     * (sysparm_include_available_aggregates). The CamelServiceNowIncludeAvailableAggregates header replaces this
+     * option.
+     */
     public void setIncludeAvailableAggregates(Boolean includeAvailableAggregates) {
         this.includeAvailableAggregates = includeAvailableAggregates;
     }
@@ -386,6 +453,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return includeScoreNotes;
     }
 
+    /**
+     * Whether a scorecards request returns the notes of each score, with their text, author and time
+     * (sysparm_include_score_notes). The CamelServiceNowIncludeScoreNotes header replaces this option.
+     */
     public void setIncludeScoreNotes(Boolean includeScoreNotes) {
         this.includeScoreNotes = includeScoreNotes;
     }
@@ -394,6 +465,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return favorites;
     }
 
+    /**
+     * Whether a scorecards request returns only the scorecards that are favorites of the user (sysparm_favorites). The
+     * CamelServiceNowFavorites header replaces this option.
+     */
     public void setFavorites(Boolean favorites) {
         this.favorites = favorites;
     }
@@ -402,6 +477,11 @@ public class ServiceNowConfiguration implements Cloneable {
         return retrieveTargetRecordOnImport;
     }
 
+    /**
+     * Whether the create action of the import resource returns the record that the import inserted into the target
+     * table, which the producer reads with a second request, instead of the import set result. The
+     * CamelServiceNowRetrieveTargetRecord header replaces this option.
+     */
     public void setRetrieveTargetRecordOnImport(Boolean retrieveTargetRecordOnImport) {
         this.retrieveTargetRecordOnImport = retrieveTargetRecordOnImport;
     }
@@ -410,6 +490,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return key;
     }
 
+    /**
+     * Whether a scorecards request returns only the scorecards of key indicators (sysparm_key). The CamelServiceNowKey
+     * header replaces this option.
+     */
     public void setKey(Boolean key) {
         this.key = key;
     }
@@ -418,6 +502,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return target;
     }
 
+    /**
+     * Whether a scorecards request returns only the scorecards that have a target (sysparm_target). The
+     * CamelServiceNowTarget header replaces this option.
+     */
     public void setTarget(Boolean target) {
         this.target = target;
     }
@@ -426,6 +514,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return display;
     }
 
+    /**
+     * Which scorecards a scorecards request returns by the Display field of their indicator: true for only those with
+     * Display selected, all for any (sysparm_display). The CamelServiceNowDisplay header replaces this option.
+     */
     public void setDisplay(String display) {
         this.display = display;
     }
@@ -434,6 +526,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return perPage;
     }
 
+    /**
+     * The maximum number of scorecards that a scorecards request returns per page, at most 100 (sysparm_per_page). The
+     * CamelServiceNowPerPage header replaces this option.
+     */
     public void setPerPage(Integer perPage) {
         this.perPage = perPage;
     }
@@ -442,6 +538,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return sortBy;
     }
 
+    /**
+     * The value that a scorecards request sorts the scorecards by (sysparm_sortby). If not set, ServiceNow sorts by
+     * value. The CamelServiceNowSortBy header replaces this option.
+     */
     public void setSortBy(String sortBy) {
         this.sortBy = sortBy;
     }
@@ -450,6 +550,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return sortDir;
     }
 
+    /**
+     * The sort direction of a scorecards request, asc or desc (sysparm_sortdir). If not set, ServiceNow sorts in
+     * descending order. The CamelServiceNowSortDir header replaces this option.
+     */
     public void setSortDir(String sortDir) {
         this.sortDir = sortDir;
     }
@@ -458,6 +562,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return displayValue;
     }
 
+    /**
+     * Whether ServiceNow returns the display values (true), the actual values (false) or both (all) of the fields
+     * (sysparm_display_value). The CamelServiceNowDisplayValue header replaces this option.
+     */
     public void setDisplayValue(String displayValue) {
         this.displayValue = displayValue;
     }
@@ -466,6 +574,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return inputDisplayValue;
     }
 
+    /**
+     * Whether ServiceNow treats the field values of a create or change as display values instead of actual values
+     * (sysparm_input_display_value). The CamelServiceNowInputDisplayValue header replaces this option.
+     */
     public void setInputDisplayValue(Boolean inputDisplayValue) {
         this.inputDisplayValue = inputDisplayValue;
     }
@@ -474,6 +586,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return requestModels;
     }
 
+    /**
+     * To use a custom Jackson tools.jackson.databind.ObjectMapper, which must be a JsonMapper, to convert the request
+     * and the response. When it is set, the dateFormat, timeFormat and dateTimeFormat options are not used.
+     */
     public void setMapper(ObjectMapper mapper) {
         this.mapper = mapper;
     }
@@ -511,6 +627,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return mapper != null;
     }
 
+    /**
+     * The ServiceNow release whose REST APIs the producer calls. FUJI supports the table, aggregate and import
+     * resources, and HELSINKI all resources. GENEVA is not supported.
+     */
     public void setRelease(ServiceNowRelease release) {
         this.release = release;
     }
@@ -523,6 +643,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return topLevelOnly;
     }
 
+    /**
+     * Whether the categories of a catalog (the categories subject of the service_catalog resource) are only those whose
+     * parent is the catalog (sysparm_top_level_only). The CamelServiceNowTopLevelOnly header replaces this option.
+     */
     public void setTopLevelOnly(Boolean topLevelOnly) {
         this.topLevelOnly = topLevelOnly;
     }
@@ -531,6 +655,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return sslContextParameters;
     }
 
+    /**
+     * The TLS configuration of the connection to the REST API. If not set and useGlobalSslContextParameters is enabled
+     * on the component, the global SSL context parameters are used.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -539,6 +667,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return httpClientPolicy;
     }
 
+    /**
+     * To use a custom Apache CXF org.apache.cxf.transports.http.configuration.HTTPClientPolicy for the HTTP connection,
+     * for example for timeouts. When it is set, the proxyHost and proxyPort options are not used.
+     */
     public void setHttpClientPolicy(HTTPClientPolicy httpClientPolicy) {
         this.httpClientPolicy = httpClientPolicy;
     }
@@ -547,6 +679,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return proxyAuthorizationPolicy;
     }
 
+    /**
+     * To use a custom Apache CXF org.apache.cxf.configuration.security.ProxyAuthorizationPolicy for the authentication
+     * to the proxy. When it is set, the proxyUserName and proxyPassword options are not used.
+     */
     public void setProxyAuthorizationPolicy(ProxyAuthorizationPolicy proxyAuthorizationPolicy) {
         this.proxyAuthorizationPolicy = proxyAuthorizationPolicy;
     }
@@ -555,6 +691,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return proxyHost;
     }
 
+    /**
+     * The host name of the HTTP proxy. The proxy is used only when proxyPort is also set and httpClientPolicy is not
+     * set.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -563,6 +703,9 @@ public class ServiceNowConfiguration implements Cloneable {
         return proxyPort;
     }
 
+    /**
+     * The port of the HTTP proxy, used with proxyHost.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -571,6 +714,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return proxyUserName;
     }
 
+    /**
+     * The user name for basic authentication to the proxy. It is used only when proxyPassword is also set and
+     * proxyAuthorizationPolicy is not set.
+     */
     public void setProxyUserName(String proxyUserName) {
         this.proxyUserName = proxyUserName;
     }
@@ -579,6 +726,9 @@ public class ServiceNowConfiguration implements Cloneable {
         return proxyPassword;
     }
 
+    /**
+     * The password for basic authentication to the proxy, used with proxyUserName.
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
@@ -587,6 +737,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return dateFormat;
     }
 
+    /**
+     * The java.time.format.DateTimeFormatter pattern of the LocalDate fields of the models in the JSON. It is not used
+     * when the mapper option is set.
+     */
     public void setDateFormat(String dateFormat) {
         this.dateFormat = dateFormat;
     }
@@ -595,6 +749,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return timeFormat;
     }
 
+    /**
+     * The java.time.format.DateTimeFormatter pattern of the LocalTime fields of the models in the JSON. It is not used
+     * when the mapper option is set.
+     */
     public void setTimeFormat(String timeFormat) {
         this.timeFormat = timeFormat;
     }
@@ -603,6 +761,10 @@ public class ServiceNowConfiguration implements Cloneable {
         return dateTimeFormat;
     }
 
+    /**
+     * The java.time.format.DateTimeFormatter pattern of the LocalDateTime fields of the models in the JSON. It is not
+     * used when the mapper option is set.
+     */
     public void setDateTimeFormat(String dateTimeFormat) {
         this.dateTimeFormat = dateTimeFormat;
     }
@@ -611,6 +773,10 @@ public class ServiceNowConfiguration implements Cloneable {
     //
     // *************************************************
 
+    /**
+     * The model class per table name, used for both the request and the response. A table with no class uses a Map. The
+     * CamelServiceNowModel header replaces this option.
+     */
     public void setModels(Map<String, Class<?>> models) {
         setRequestModels(models);
         setResponseModels(models);
@@ -629,6 +795,11 @@ public class ServiceNowConfiguration implements Cloneable {
     // Request model
     // *************************************************
 
+    /**
+     * The class of the request body per table name. The producer fails when the body is not an instance of it, and a
+     * table with no class uses a Map. The CamelServiceNowRequestModel and CamelServiceNowModel headers replace this
+     * option.
+     */
     public void setRequestModels(Map<String, Class<?>> models) {
         if (this.requestModels == null) {
             this.requestModels = new HashMap<>();
@@ -668,6 +839,10 @@ public class ServiceNowConfiguration implements Cloneable {
     // Response model
     // *************************************************
 
+    /**
+     * The class per table name that the producer converts the result to. A table with no class uses a Map. The
+     * CamelServiceNowResponseModel and CamelServiceNowModel headers replace this option.
+     */
     public void setResponseModels(Map<String, Class<?>> models) {
         if (this.responseModels == null) {
             this.responseModels = new HashMap<>();

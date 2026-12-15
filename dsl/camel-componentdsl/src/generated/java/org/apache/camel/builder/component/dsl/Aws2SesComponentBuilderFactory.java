@@ -39,7 +39,7 @@ public interface Aws2SesComponentBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-ses
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2SesComponentBuilder aws2Ses() {
         return new Aws2SesComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param bcc the value to set
-         * @return the dsl builder
+         * &#64;param bcc the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder bcc(java.lang.String bcc) {
             doSetProperty("bcc", bcc);
@@ -76,8 +76,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param cc the value to set
-         * @return the dsl builder
+         * &#64;param cc the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder cc(java.lang.String cc) {
             doSetProperty("cc", cc);
@@ -94,8 +94,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder configuration(org.apache.camel.component.aws2.ses.Ses2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -112,8 +112,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configurationSet the value to set
-         * @return the dsl builder
+         * &#64;param configurationSet the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder configurationSet(java.lang.String configurationSet) {
             doSetProperty("configurationSet", configurationSet);
@@ -137,8 +137,8 @@ public interface Aws2SesComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -156,8 +156,8 @@ public interface Aws2SesComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -174,8 +174,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -191,8 +191,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replyToAddresses the value to set
-         * @return the dsl builder
+         * &#64;param replyToAddresses the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder replyToAddresses(java.lang.String replyToAddresses) {
             doSetProperty("replyToAddresses", replyToAddresses);
@@ -209,8 +209,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param returnPath the value to set
-         * @return the dsl builder
+         * &#64;param returnPath the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder returnPath(java.lang.String returnPath) {
             doSetProperty("returnPath", returnPath);
@@ -226,8 +226,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param subject the value to set
-         * @return the dsl builder
+         * &#64;param subject the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder subject(java.lang.String subject) {
             doSetProperty("subject", subject);
@@ -246,8 +246,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param to the value to set
-         * @return the dsl builder
+         * &#64;param to the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder to(java.lang.String to) {
             doSetProperty("to", to);
@@ -263,8 +263,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -283,8 +283,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param amazonSESClient the value to set
-         * @return the dsl builder
+         * &#64;param amazonSESClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder amazonSESClient(software.amazon.awssdk.services.ses.SesClient amazonSESClient) {
             doSetProperty("amazonSESClient", amazonSESClient);
@@ -305,8 +305,8 @@ public interface Aws2SesComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -323,8 +323,8 @@ public interface Aws2SesComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -343,8 +343,8 @@ public interface Aws2SesComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -360,8 +360,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -376,8 +376,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -396,8 +396,8 @@ public interface Aws2SesComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -414,8 +414,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -432,8 +432,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -450,8 +450,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -468,8 +468,8 @@ public interface Aws2SesComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -488,8 +488,8 @@ public interface Aws2SesComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -509,8 +509,8 @@ public interface Aws2SesComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -529,8 +529,8 @@ public interface Aws2SesComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -549,8 +549,8 @@ public interface Aws2SesComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SesComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

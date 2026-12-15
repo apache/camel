@@ -100,6 +100,9 @@ public class AiToolEndpoint extends DefaultEndpoint {
         return configuration;
     }
 
+    /**
+     * Tool configuration including tags, description, and parameter definitions.
+     */
     public void setConfiguration(AiToolConfiguration configuration) {
         this.configuration = configuration;
     }

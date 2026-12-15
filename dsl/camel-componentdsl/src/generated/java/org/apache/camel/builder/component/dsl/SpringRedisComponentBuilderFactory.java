@@ -41,7 +41,7 @@ public interface SpringRedisComponentBuilderFactory {
      * Since: 2.11
      * Maven coordinates: org.apache.camel:camel-spring-redis
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringRedisComponentBuilder springRedis() {
         return new SpringRedisComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface SpringRedisComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param redisTemplate the value to set
-         * @return the dsl builder
+         * &#64;param redisTemplate the value to set
+         * &#64;return the dsl builder
          */
         default SpringRedisComponentBuilder redisTemplate(org.springframework.data.redis.core.RedisTemplate<java.lang.Object, java.lang.Object> redisTemplate) {
             doSetProperty("redisTemplate", redisTemplate);
@@ -91,8 +91,8 @@ public interface SpringRedisComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default SpringRedisComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -116,8 +116,8 @@ public interface SpringRedisComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SpringRedisComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -138,8 +138,8 @@ public interface SpringRedisComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SpringRedisComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

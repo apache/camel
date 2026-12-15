@@ -70,6 +70,13 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
         return operation;
     }
 
+    /**
+     * The detection to run on the image, which selects the Feature.Type of the request: labelDetection, textDetection,
+     * documentTextDetection, faceDetection, landmarkDetection, logoDetection, safeSearchDetection,
+     * imagePropertiesDetection, webDetection, objectLocalization or cropHintsDetection. The name is case-sensitive, and
+     * an unknown name fails the exchange, not the start of the route. The CamelGoogleCloudVisionOperation header
+     * overrides it, and with pojoRequest=true it is ignored.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -79,6 +86,12 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
         return serviceAccountKey;
     }
 
+    /**
+     * The service account key file (JSON) used to create the ImageAnnotatorClient. It is loaded as a resource with the
+     * classpath:, file:, http: or https: prefix. A value without a prefix is looked up on the classpath first, then in
+     * the file system. When not set, the Application Default Credentials are used, for example from the
+     * GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used when the client option is set.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -87,6 +100,11 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
         return maxResults;
     }
 
+    /**
+     * The maximum number of results of the Feature, such as the number of labels of labelDetection. When not set (or
+     * 0), the service uses its own default. It does not apply to textDetection, documentTextDetection and
+     * cropHintsDetection, and is not used with pojoRequest=true.
+     */
     public void setMaxResults(Integer maxResults) {
         this.maxResults = maxResults;
     }
@@ -95,6 +113,11 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
         return client;
     }
 
+    /**
+     * The ImageAnnotatorClient to use for the calls. When not set, a single ImageAnnotatorClient in the registry is
+     * used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and
+     * closes it when it stops. A client that is set or autowired is not closed by the endpoint.
+     */
     public void setClient(ImageAnnotatorClient client) {
         this.client = client;
     }
@@ -103,6 +126,11 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
         return pojoRequest;
     }
 
+    /**
+     * Whether the message body is an AnnotateImageRequest of the Google Cloud SDK, which is sent as it is. The request
+     * then carries the image and its features, so the operation and maxResults options and the operation header are not
+     * used, and the body of the reply is the whole AnnotateImageResponse.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }

@@ -90,6 +90,12 @@ public class XJEndpoint extends XsltSaxonEndpoint {
         return transformDirection;
     }
 
+    /**
+     * The direction of the transformation. JSON2XML parses the JSON body into XML elements named object, with the JSON
+     * key in the xj:name attribute and the JSON type in the xj:type attribute, and returns the XML that the stylesheet
+     * writes. XML2JSON reads an XML body and writes the output of the stylesheet as JSON, using the xj:name and xj:type
+     * attributes as hints; output=DOM is not supported in this direction.
+     */
     public void setTransformDirection(TransformDirection transformDirection) {
         this.transformDirection = transformDirection;
     }

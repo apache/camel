@@ -76,6 +76,9 @@ public class GoogleBigQuerySQLComponent extends DefaultComponent {
         return projectId;
     }
 
+    /**
+     * The ID of a Google Cloud project. Not used: an endpoint takes the project ID from its URI.
+     */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
     }
@@ -84,6 +87,10 @@ public class GoogleBigQuerySQLComponent extends DefaultComponent {
         return connectionFactory;
     }
 
+    /**
+     * The org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client
+     * for the endpoints that do not set their own connectionFactory.
+     */
     public void setConnectionFactory(GoogleBigQueryConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
     }

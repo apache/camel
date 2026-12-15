@@ -55,6 +55,9 @@ public class PubNubComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration that the endpoints of this component start from.
+     */
     public void setConfiguration(PubNubConfiguration configuration) {
         this.configuration = configuration;
     }

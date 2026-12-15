@@ -29,6 +29,7 @@
     <name>Camel :: Splunk HEC</name>
     <artifactId>camel-splunk-hec</artifactId>
     <description>Camel :: Splunk HEC component</description>
+
     <packaging>jar</packaging>
 
     <dependencies>

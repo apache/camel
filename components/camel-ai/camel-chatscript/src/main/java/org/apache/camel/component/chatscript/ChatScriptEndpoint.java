@@ -98,6 +98,10 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
         return resetChat;
     }
 
+    /**
+     * Whether to reset the conversation of the user of the message with the ChatScript :reset command before every
+     * message, so each message starts a new conversation with the bot.
+     */
     public void setResetChat(boolean resetChat) {
         this.resetChat = resetChat;
     }
@@ -106,6 +110,10 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
         return chatUserName;
     }
 
+    /**
+     * The user name of the conversation for a message that has no username of its own. When neither is set, the message
+     * is sent with an empty user name.
+     */
     public void setChatUserName(String chatusername) {
         this.chatUserName = chatusername;
     }
@@ -124,6 +132,9 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
         return host;
     }
 
+    /**
+     * The hostname or IP address of the ChatScript server.
+     */
     public void setHost(String hostName) {
         this.host = hostName;
     }
@@ -132,6 +143,10 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
         return port;
     }
 
+    /**
+     * The TCP port of the ChatScript server. The component opens a new connection for every message and waits up to 30
+     * seconds to connect and 30 seconds for the reply.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -140,6 +155,10 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
         return botName;
     }
 
+    /**
+     * The name of the bot to talk to. It is sent as the bot name of every message, in place of the botname of the
+     * message body.
+     */
     public void setBotName(String botname) {
         this.botName = botname;
     }

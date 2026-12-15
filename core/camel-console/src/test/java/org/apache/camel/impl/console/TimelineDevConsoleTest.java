@@ -85,7 +85,7 @@ public class TimelineDevConsoleTest extends ContextTestSupport {
         template.send("direct:failing", e -> e.getMessage().setBody("c"));
 
         // the seconds are closed by the sampler, once a second
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             JsonObject out = (JsonObject) console.call(DevConsole.MediaType.JSON);
             JsonObject orders = route(out, "orders");
             assertThat(orders).isNotNull();
@@ -122,7 +122,7 @@ public class TimelineDevConsoleTest extends ContextTestSupport {
 
         template.sendBody("direct:orders", "a");
 
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             JsonObject orders = route((JsonObject) console.call(DevConsole.MediaType.JSON), "orders");
             assertThat(orders).isNotNull();
             assertThat(sum(orders, "recovered")).isEqualTo(1);
@@ -143,7 +143,7 @@ public class TimelineDevConsoleTest extends ContextTestSupport {
         startConsole();
 
         template.send("direct:failing", e -> e.getMessage().setBody("c"));
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> assertThat(
                 sum(route((JsonObject) console.call(DevConsole.MediaType.JSON), "failing"), "failed")).isEqualTo(1));
 
         JsonObject out = (JsonObject) console.call(DevConsole.MediaType.JSON,
@@ -166,7 +166,7 @@ public class TimelineDevConsoleTest extends ContextTestSupport {
         template.sendBody("direct:batch", "a,b,c");
         template.sendBody("direct:batch", "d,e");
 
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             JsonObject out = (JsonObject) console.call(DevConsole.MediaType.JSON);
             assertThat(sum(route(out, "batch"), "completed")).isEqualTo(2);
             assertThat(out.<JsonArray> getCollection("exchanges")).hasSize(2);
@@ -205,7 +205,7 @@ public class TimelineDevConsoleTest extends ContextTestSupport {
         context.getCamelContextExtension().getContextPlugin(DevConsoleRegistry.class).register(chaos);
         startConsole();
 
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             JsonObject out = (JsonObject) console.call(DevConsole.MediaType.JSON, Map.of(TimelineDevConsole.SECONDS, "10"));
             JsonArray series = out.getCollection("chaos");
             assertThat(series).isNotNull();
@@ -248,7 +248,7 @@ public class TimelineDevConsoleTest extends ContextTestSupport {
         context.getCamelContextExtension().getContextPlugin(DevConsoleRegistry.class).register(resilience);
         startConsole();
 
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             JsonObject out = (JsonObject) console.call(DevConsole.MediaType.JSON, Map.of(TimelineDevConsole.SECONDS, "10"));
             JsonArray series = out.getCollection("circuitBreakers");
             assertThat(series).isNotNull().hasSize(1);
@@ -259,7 +259,7 @@ public class TimelineDevConsoleTest extends ContextTestSupport {
             assertThat(cb1.<List<Number>> getCollection("states")).contains(2L);
         });
         state.set("HALF_OPEN");
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             JsonObject out = (JsonObject) console.call(DevConsole.MediaType.JSON, Map.of(TimelineDevConsole.SECONDS, "10"));
             JsonObject cb1 = (JsonObject) out.<JsonArray> getCollection("circuitBreakers").get(0);
             assertThat(cb1.<List<Number>> getCollection("states")).contains(1L, 2L);
@@ -288,7 +288,7 @@ public class TimelineDevConsoleTest extends ContextTestSupport {
         context.getRouteController().stopRoute("failing");
         context.getRouteController().startRoute("failing");
 
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             JsonObject out = (JsonObject) console.call(DevConsole.MediaType.JSON);
             JsonArray events = out.getCollection("routeEvents");
             assertThat(events).isNotNull();

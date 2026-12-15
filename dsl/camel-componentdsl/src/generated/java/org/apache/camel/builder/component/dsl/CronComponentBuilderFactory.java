@@ -41,7 +41,7 @@ public interface CronComponentBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-cron
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CronComponentBuilder cron() {
         return new CronComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface CronComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default CronComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -94,8 +94,8 @@ public interface CronComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CronComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -114,8 +114,8 @@ public interface CronComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param cronService the value to set
-         * @return the dsl builder
+         * &#64;param cronService the value to set
+         * &#64;return the dsl builder
          */
         default CronComponentBuilder cronService(java.lang.String cronService) {
             doSetProperty("cronService", cronService);

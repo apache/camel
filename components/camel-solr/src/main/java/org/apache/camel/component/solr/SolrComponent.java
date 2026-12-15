@@ -120,6 +120,11 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
         return solrClient;
     }
 
+    /**
+     * To use a custom org.apache.solr.client.solrj.SolrClient for all the endpoints, instead of a client that Camel
+     * creates for each endpoint. The solrClient option of an endpoint replaces it. Camel does not close a client that
+     * is set or autowired.
+     */
     public void setSolrClient(SolrClient solrClient) {
         this.solrClient = solrClient;
     }
@@ -128,6 +133,10 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
         return host;
     }
 
+    /**
+     * The host name of the Solr server, for the endpoints that set their host to default. If not set, these endpoints
+     * use localhost.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -136,6 +145,9 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
         return port;
     }
 
+    /**
+     * The port of the Solr server, for the endpoints that set no port. If not set, these endpoints use 8983.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -144,6 +156,9 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
         return defaultCollection;
     }
 
+    /**
+     * The name of the collection, for the endpoints that set no collection.
+     */
     public void setDefaultCollection(String defaultCollection) {
         this.defaultCollection = defaultCollection;
     }
@@ -152,6 +167,10 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
         return requestTimeout;
     }
 
+    /**
+     * The time in milliseconds that the clients that Camel creates wait for the response to a request. The
+     * requestTimeout option of an endpoint replaces it.
+     */
     public void setRequestTimeout(long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -160,6 +179,10 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
         return connectionTimeout;
     }
 
+    /**
+     * The time in milliseconds that the clients that Camel creates wait to connect to Solr. The connectionTimeout
+     * option of an endpoint replaces it.
+     */
     public void setConnectionTimeout(long connectionTimeout) {
         this.connectionTimeout = connectionTimeout;
     }
@@ -168,6 +191,10 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
         return username;
     }
 
+    /**
+     * The user name for HTTP basic authentication with Solr, for all the endpoints. The username option of an endpoint
+     * replaces it.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -176,6 +203,10 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
         return password;
     }
 
+    /**
+     * The password for HTTP basic authentication with Solr, for all the endpoints. The password option of an endpoint
+     * replaces it.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -184,6 +215,10 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
         return enableSSL;
     }
 
+    /**
+     * Whether the clients that Camel creates connect to Solr with HTTPS instead of HTTP. The enableSSL option of an
+     * endpoint replaces it.
+     */
     public void setEnableSSL(boolean enableSSL) {
         this.enableSSL = enableSSL;
     }
@@ -192,6 +227,11 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
         return sslContextParameters;
     }
 
+    /**
+     * The TLS configuration (key store, trust store, protocols, cipher suites, named groups) of the clients that Camel
+     * creates, for all the endpoints. It is used when the enableSSL option is enabled. The sslContextParameters option
+     * of an endpoint replaces it.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -201,6 +241,10 @@ public class SolrComponent extends DefaultComponent implements SSLContextParamet
         return useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether the endpoints use the global SSL context parameters of the CamelContext when neither the component nor
+     * the endpoint sets the sslContextParameters option.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

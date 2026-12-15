@@ -258,6 +258,11 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAlibabaEventBridgeOperation header replaces this option for a
+     * request that the producer sends. If that header is not set, an exchange property of the same name replaces this
+     * option.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -266,6 +271,10 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return region;
     }
 
+    /**
+     * The region ID of EventBridge, for example cn-hangzhou. The producer sends it in the HTTP header
+     * x-eventbridge-regionId of each request. Not used when the eventBridgeClient option is set or autowired.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -274,6 +283,11 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return endpoint;
     }
 
+    /**
+     * The endpoint of EventBridge, which is a host name without http:// or https://. The region option does not
+     * determine the endpoint, so this option is required. Not used when the eventBridgeClient option is set or
+     * autowired.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -282,6 +296,10 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return tls;
     }
 
+    /**
+     * Whether the producer sends its requests to EventBridge over HTTPS. If false, it sends them over HTTP. Not used
+     * when the eventBridgeClient option is set or autowired.
+     */
     public void setTls(boolean tls) {
         this.tls = tls;
     }
@@ -290,6 +308,11 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return accessKey;
     }
 
+    /**
+     * The AccessKey ID of the AccessKey pair for the requests that the producer sends to EventBridge. If not set, the
+     * accessKey of the serviceKeys option is used, and one of the two is required. Not used when the eventBridgeClient
+     * option is set or autowired.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -298,6 +321,11 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return secretKey;
     }
 
+    /**
+     * The AccessKey secret of the AccessKey pair for the requests that the producer sends to EventBridge. If not set,
+     * the secretKey of the serviceKeys option is used, and one of the two is required. Not used when the
+     * eventBridgeClient option is set or autowired.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -306,6 +334,11 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey is the
+     * AccessKey ID and its secretKey is the AccessKey secret. Each of the two is used when the option of the same name
+     * is not set. Not used when the eventBridgeClient option is set or autowired.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -314,6 +347,12 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return eventBusName;
     }
 
+    /**
+     * The name of the event bus for a JSON text or Map body. The CamelAlibabaEventBridgeEventBusName header replaces
+     * this option for a request that the producer sends. If that header is not set, an exchange property of the same
+     * name replaces this option. The key eventBusName of a Map body replaces the three. One of the three is required
+     * for a JSON text body, or a Map body without that key.
+     */
     public void setEventBusName(String eventBusName) {
         this.eventBusName = eventBusName;
     }
@@ -322,6 +361,12 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return eventSource;
     }
 
+    /**
+     * The event source for a JSON text or Map body. The value must be a URI. The CamelAlibabaEventBridgeEventSource
+     * header replaces this option for a request that the producer sends. If that header is not set, an exchange
+     * property of the same name replaces this option. The key eventSource or source of a Map body replaces the three.
+     * One of the three is required for a JSON text body, or a Map body without that key.
+     */
     public void setEventSource(String eventSource) {
         this.eventSource = eventSource;
     }
@@ -330,6 +375,12 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return eventType;
     }
 
+    /**
+     * The event type for a JSON text or Map body. The CamelAlibabaEventBridgeEventType header replaces this option for
+     * a request that the producer sends. If that header is not set, an exchange property of the same name replaces this
+     * option. The key eventType or type of a Map body replaces the three. One of the three is required for a JSON text
+     * body, or a Map body without that key.
+     */
     public void setEventType(String eventType) {
         this.eventType = eventType;
     }
@@ -338,6 +389,12 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return eventSubject;
     }
 
+    /**
+     * The event subject for a JSON text or Map body. The CamelAlibabaEventBridgeEventSubject header replaces this
+     * option for a request that the producer sends. If that header is not set, an exchange property of the same name
+     * replaces this option. The key eventSubject or subject of a Map body replaces the three. If neither the three nor
+     * that key is set, the producer adds no event subject to the event.
+     */
     public void setEventSubject(String eventSubject) {
         this.eventSubject = eventSubject;
     }
@@ -346,6 +403,13 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return validateEventSource;
     }
 
+    /**
+     * Whether to check that the event bus exists and has a rule that matches the event source. The producer calls
+     * listEventBuses and listRules to check this. The producer also checks that each event source that
+     * allowedEventSources lists for the event bus matches a rule. The CamelAlibabaEventBridgeValidateEventSource header
+     * replaces this option for a request that the producer sends. If that header is not set, an exchange property of
+     * the same name replaces this option.
+     */
     public void setValidateEventSource(boolean validateEventSource) {
         this.validateEventSource = validateEventSource;
     }
@@ -354,6 +418,13 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return validateEventType;
     }
 
+    /**
+     * Whether to check that the event bus exists and has a rule that matches the event source and event type. The
+     * producer calls listEventBuses and listRules to check this. The producer also checks that each event type that
+     * allowedEventSources lists for the event bus matches a rule. The CamelAlibabaEventBridgeValidateEventType header
+     * replaces this option for a request that the producer sends. If that header is not set, an exchange property of
+     * the same name replaces this option.
+     */
     public void setValidateEventType(boolean validateEventType) {
         this.validateEventType = validateEventType;
     }
@@ -362,6 +433,11 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return validateEventSpec;
     }
 
+    /**
+     * Whether to check the keys specversion and id of a Map body. The value of specversion must be 1.0, and the value
+     * of id must not be blank. The CamelAlibabaEventBridgeValidateEventSpec header replaces this option for a request
+     * that the producer sends. If that header is not set, an exchange property of the same name replaces this option.
+     */
     public void setValidateEventSpec(boolean validateEventSpec) {
         this.validateEventSpec = validateEventSpec;
     }
@@ -370,6 +446,15 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return allowedEventSources;
     }
 
+    /**
+     * The event sources and event types that the producer allows on each event bus. Written as JSON or as bus blocks in
+     * the form bus1[source1 = type1,type2] | bus2[source2 = type3]. Semicolons separate the event sources of one event
+     * bus. A value in the form source1 = type1,type2 applies to the event bus that eventBusName sets for the exchange.
+     * If eventBusName is not set, it applies to every event bus. The CamelAlibabaEventBridgeAllowedEventSources header
+     * replaces this option for a request that the producer sends. If that header is not set, an exchange property of
+     * the same name replaces this option. If none of the three is set, the producer allows every event bus, event
+     * source and event type.
+     */
     public void setAllowedEventSources(String allowedEventSources) {
         this.allowedEventSources = allowedEventSources;
     }
@@ -378,6 +463,12 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return eventSourceCacheTtl;
     }
 
+    /**
+     * The time in milliseconds for which the producer caches the result of listEventBuses and listRules for an event
+     * bus. Only used when validateEventSource or validateEventType is true. Use 0 or less to cache nothing. The
+     * CamelAlibabaEventBridgeEventSourceCacheTtl header replaces this option for a request that the producer sends. If
+     * that header is not set, an exchange property of the same name replaces this option.
+     */
     public void setEventSourceCacheTtl(long eventSourceCacheTtl) {
         this.eventSourceCacheTtl = eventSourceCacheTtl;
     }
@@ -394,6 +485,12 @@ public class AlibabaEventBridgeEndpoint extends DefaultEndpoint {
         return eventBridgeClient;
     }
 
+    /**
+     * To use a custom com.aliyun.eventbridge.EventBridgeClient. The producer sends requests with this client, and the
+     * region, endpoint, tls, accessKey, secretKey and serviceKeys options are not used. If no client is set or
+     * autowired, the Camel endpoint creates an EventBridgeClient from these options. It creates this client when the
+     * producer processes its first message.
+     */
     public void setEventBridgeClient(EventBridgeClient eventBridgeClient) {
         lock.lock();
         try {

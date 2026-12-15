@@ -31,24 +31,45 @@ public final class LangChain4jEmbeddings {
      */
     @Deprecated
     public static class Headers {
+        /**
+         * The Finish Reason.
+         */
         @Metadata(description = "The Finish Reason.", javaType = "dev.langchain4j.model.output.FinishReason")
         public static final String FINISH_REASON = "CamelLangChain4jEmbeddingsFinishReason";
 
+        /**
+         * The Input Token Count.
+         */
         @Metadata(description = "The Input Token Count.", javaType = "int")
         public static final String INPUT_TOKEN_COUNT = "CamelLangChain4jEmbeddingsInputTokenCount";
 
+        /**
+         * The Output Token Count.
+         */
         @Metadata(description = "The Output Token Count.", javaType = "int")
         public static final String OUTPUT_TOKEN_COUNT = "CamelLangChain4jEmbeddingsOutputTokenCount";
 
+        /**
+         * The Total Token Count.
+         */
         @Metadata(description = "The Total Token Count.", javaType = "int")
         public static final String TOTAL_TOKEN_COUNT = "CamelLangChain4jEmbeddingsTotalTokenCount";
 
+        /**
+         * Embedding representation of a text
+         */
         @Metadata(description = "Embedding representation of a text", javaType = "dev.langchain4j.data.embedding.Embedding")
         public static final String EMBEDDING = CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING;
 
+        /**
+         * A dense vector embedding of a text
+         */
         @Metadata(description = "A dense vector embedding of a text", javaType = "float[]")
         public static final String VECTOR = CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR;
 
+        /**
+         * A TextSegment representation of the vector embedding input text
+         */
         @Metadata(description = "A TextSegment representation of the vector embedding input text",
                   javaType = "dev.langchain4j.data.segment.TextSegment")
         public static final String TEXT_SEGMENT = CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_TEXT_SEGMENT;

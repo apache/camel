@@ -64,6 +64,11 @@ public class RedisComponent extends DefaultComponent {
         return redisTemplate;
     }
 
+    /**
+     * The org.springframework.data.redis.core.RedisTemplate that the producers of the endpoints of this component run
+     * the commands with, unless an endpoint sets its own redisTemplate. Autowired from the registry when it has exactly
+     * one RedisTemplate.
+     */
     public void setRedisTemplate(RedisTemplate<?, ?> redisTemplate) {
         this.redisTemplate = redisTemplate;
     }

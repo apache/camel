@@ -39,7 +39,7 @@ public interface XqueryComponentBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-saxon
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XqueryComponentBuilder xquery() {
         return new XqueryComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface XqueryComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default XqueryComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface XqueryComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default XqueryComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -109,8 +109,8 @@ public interface XqueryComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default XqueryComponentBuilder configuration(net.sf.saxon.Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -130,8 +130,8 @@ public interface XqueryComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configurationProperties the value to set
-         * @return the dsl builder
+         * &#64;param configurationProperties the value to set
+         * &#64;return the dsl builder
          */
         default XqueryComponentBuilder configurationProperties(java.util.Map<java.lang.String, java.lang.Object> configurationProperties) {
             doSetProperty("configurationProperties", configurationProperties);
@@ -150,8 +150,8 @@ public interface XqueryComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param moduleURIResolver the value to set
-         * @return the dsl builder
+         * &#64;param moduleURIResolver the value to set
+         * &#64;return the dsl builder
          */
         default XqueryComponentBuilder moduleURIResolver(net.sf.saxon.lib.ModuleURIResolver moduleURIResolver) {
             doSetProperty("moduleURIResolver", moduleURIResolver);

@@ -65,19 +65,32 @@ public class RouteDumpDevConsole extends AbstractDevConsole {
     private static final Pattern XML_SOURCE_LOCATION_PATTERN = Pattern.compile("(\\ssourceLocation=\"(.*?)\")");
     private static final Pattern XML_SOURCE_LINE_PATTERN = Pattern.compile("(\\ssourceLineNumber=\"(.*?)\")");
 
+    /**
+     * The DSL to dump the routes in: xml (default), yaml or java
+     */
     @Metadata(label = "query", description = "The DSL to dump the routes in: xml (default), yaml or java",
               javaType = "java.lang.String",
               enums = "xml,yaml,java")
     public static final String FORMAT = "format";
 
+    /**
+     * Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern
+     * (exact, wildcard such as foo* or regular expression)
+     */
     @Metadata(label = "query",
               description = "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Maximum number of routes to dump
+     */
     @Metadata(label = "query", description = "Maximum number of routes to dump", javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
+    /**
+     * Whether to write the endpoint URIs as separate key/value parameters (yaml format only)
+     */
     @Metadata(label = "query",
               description = "Whether to write the endpoint URIs as separate key/value parameters (yaml format only)",
               javaType = "java.lang.Boolean", defaultValue = "false")

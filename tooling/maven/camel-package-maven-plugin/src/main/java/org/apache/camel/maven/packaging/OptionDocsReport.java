@@ -35,10 +35,11 @@ import org.apache.maven.plugin.logging.Log;
  * Collects the options and headers whose description in the catalog does not come from the {@code description} of their
  * annotation (CAMEL-28308).
  * <p>
- * The annotation is the single source of the description. Until all modules are migrated, the build falls back to the
- * Javadoc of the field, setter, getter, header constant or fluent builder method. This report lists those options, so
- * that a module can be migrated, and kept migrated: with {@code camel.option.docs.strict=true} the build fails when an
- * option takes its description from Javadoc.
+ * The annotation is the single source of the description. Strict mode ({@code camel.option.docs.strict}) is on by
+ * default: the build fails when an option takes its description from the Javadoc of its field, setter, getter, header
+ * constant or fluent builder method, and names the Javadoc whose text goes into the annotation. Strict mode is off only
+ * when the plugin is used outside of the Camel build, such as by camel-component-maven-plugin, and there the build
+ * still falls back to that Javadoc.
  * <p>
  * With {@code camel.option.docs.report=true} the report also lists the options that have both a description in the
  * annotation and Javadoc whose text is different, so that the more accurate text can be kept in the annotation.
@@ -58,6 +59,7 @@ public final class OptionDocsReport {
             = Pattern.compile("(^|\\s)@(param|return|throws|exception|see|deprecated|since|author|version)\\b.*",
                     Pattern.DOTALL);
     // inline tags such as {@link Foo#bar label} and {@code text}
+    private static final Pattern ENTITY = Pattern.compile("&(#\\d+|#[xX]\\p{XDigit}+|[a-zA-Z]+);");
     private static final Pattern INLINE_TAG = Pattern.compile("\\{@(link|linkplain|code|literal|value)\\s+([^}]*)}");
 
     private final Map<String, String> javadocOnly = new TreeMap<>();
@@ -204,11 +206,37 @@ public final class OptionDocsReport {
     }
 
     /**
+     * The text with the character entities of Javadoc, such as &amp;amp; or &amp;#64;, replaced by their characters.
+     */
+    static String unescape(String text) {
+        Matcher m = ENTITY.matcher(text);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) {
+            String name = m.group(1);
+            String c = switch (name) {
+                case "amp" -> "&";
+                case "lt" -> "<";
+                case "gt" -> ">";
+                case "quot" -> "\"";
+                case "apos" -> "'";
+                default -> name.startsWith("#x") || name.startsWith("#X")
+                        ? Character.toString(Integer.parseInt(name.substring(2), 16))
+                        : name.startsWith("#") ? Character.toString(Integer.parseInt(name.substring(1))) : m.group();
+            };
+            m.appendReplacement(sb, Matcher.quoteReplacement(c));
+        }
+        m.appendTail(sb);
+        return sb.toString();
+    }
+
+    /**
      * The text without markup, block tags and the final period, so that only differences in wording count.
      */
     static String normalize(String text) {
         String s = BLOCK_TAG.matcher(text).replaceFirst("");
         s = INLINE_TAG.matcher(s).replaceAll(OptionDocsReport::inlineTagText);
+        // on one line, as the sanitizer drops a line that starts with @, such as an escaped &#64;Annotation
+        s = flatten(unescape(s));
         s = JavadocHelper.sanitizeDescription(s, false);
         if (s == null) {
             return "";

@@ -159,6 +159,11 @@ public class StateStoreComponent extends DefaultComponent {
         return namespaced;
     }
 
+    /**
+     * The default of the namespaced option of the endpoints: whether to prefix the keys with the store name in a
+     * backend set on the endpoint or found in the registry, so that stores sharing one repository do not see each
+     * other's keys.
+     */
     public void setNamespaced(boolean namespaced) {
         this.namespaced = namespaced;
     }
@@ -167,6 +172,11 @@ public class StateStoreComponent extends DefaultComponent {
         return backendFactory;
     }
 
+    /**
+     * Creates a dedicated backend for each store name, for the endpoints that set no backend. It takes precedence over
+     * the KeyValueRepository found in the registry, which is used when the factory returns null. The component starts
+     * and stops the backends it creates, and does not prefix their keys.
+     */
     public void setBackendFactory(StateStoreBackendFactory backendFactory) {
         this.backendFactory = backendFactory;
     }

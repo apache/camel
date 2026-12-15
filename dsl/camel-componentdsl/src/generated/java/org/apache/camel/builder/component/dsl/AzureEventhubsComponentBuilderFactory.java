@@ -39,7 +39,7 @@ public interface AzureEventhubsComponentBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-azure-eventhubs
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureEventhubsComponentBuilder azureEventhubs() {
         return new AzureEventhubsComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param amqpRetryOptions the value to set
-         * @return the dsl builder
+         * &#64;param amqpRetryOptions the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder amqpRetryOptions(com.azure.core.amqp.AmqpRetryOptions amqpRetryOptions) {
             doSetProperty("amqpRetryOptions", amqpRetryOptions);
@@ -83,8 +83,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * Default: AMQP
          * Group: common
          * 
-         * @param amqpTransportType the value to set
-         * @return the dsl builder
+         * &#64;param amqpTransportType the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder amqpTransportType(com.azure.core.amqp.AmqpTransportType amqpTransportType) {
             doSetProperty("amqpTransportType", amqpTransportType);
@@ -99,8 +99,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder configuration(org.apache.camel.component.azure.eventhubs.EventHubsConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -116,8 +116,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param blobAccessKey the value to set
-         * @return the dsl builder
+         * &#64;param blobAccessKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder blobAccessKey(java.lang.String blobAccessKey) {
             doSetProperty("blobAccessKey", blobAccessKey);
@@ -134,8 +134,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param blobAccountName the value to set
-         * @return the dsl builder
+         * &#64;param blobAccountName the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder blobAccountName(java.lang.String blobAccountName) {
             doSetProperty("blobAccountName", blobAccountName);
@@ -152,8 +152,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param blobContainerName the value to set
-         * @return the dsl builder
+         * &#64;param blobContainerName the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder blobContainerName(java.lang.String blobContainerName) {
             doSetProperty("blobContainerName", blobContainerName);
@@ -170,8 +170,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param blobStorageSharedKeyCredential the value to set
-         * @return the dsl builder
+         * &#64;param blobStorageSharedKeyCredential the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder blobStorageSharedKeyCredential(com.azure.storage.common.StorageSharedKeyCredential blobStorageSharedKeyCredential) {
             doSetProperty("blobStorageSharedKeyCredential", blobStorageSharedKeyCredential);
@@ -198,8 +198,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -220,8 +220,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * Default: 500
          * Group: consumer
          * 
-         * @param checkpointBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param checkpointBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder checkpointBatchSize(int checkpointBatchSize) {
             doSetProperty("checkpointBatchSize", checkpointBatchSize);
@@ -240,8 +240,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param checkpointBatchTimeout the value to set
-         * @return the dsl builder
+         * &#64;param checkpointBatchTimeout the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder checkpointBatchTimeout(int checkpointBatchTimeout) {
             doSetProperty("checkpointBatchTimeout", checkpointBatchTimeout);
@@ -265,8 +265,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * Default: BlobCheckpointStore
          * Group: consumer
          * 
-         * @param checkpointStore the value to set
-         * @return the dsl builder
+         * &#64;param checkpointStore the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder checkpointStore(com.azure.messaging.eventhubs.CheckpointStore checkpointStore) {
             doSetProperty("checkpointStore", checkpointStore);
@@ -285,8 +285,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * Default: $Default
          * Group: consumer
          * 
-         * @param consumerGroupName the value to set
-         * @return the dsl builder
+         * &#64;param consumerGroupName the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder consumerGroupName(java.lang.String consumerGroupName) {
             doSetProperty("consumerGroupName", consumerGroupName);
@@ -305,8 +305,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param eventPosition the value to set
-         * @return the dsl builder
+         * &#64;param eventPosition the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder eventPosition(java.util.Map<java.lang.String, com.azure.messaging.eventhubs.models.EventPosition> eventPosition) {
             doSetProperty("eventPosition", eventPosition);
@@ -325,8 +325,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * Default: 500
          * Group: consumer
          * 
-         * @param prefetchCount the value to set
-         * @return the dsl builder
+         * &#64;param prefetchCount the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder prefetchCount(int prefetchCount) {
             doSetProperty("prefetchCount", prefetchCount);
@@ -350,8 +350,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -369,8 +369,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param partitionId the value to set
-         * @return the dsl builder
+         * &#64;param partitionId the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder partitionId(java.lang.String partitionId) {
             doSetProperty("partitionId", partitionId);
@@ -389,8 +389,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param partitionKey the value to set
-         * @return the dsl builder
+         * &#64;param partitionKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder partitionKey(java.lang.String partitionKey) {
             doSetProperty("partitionKey", partitionKey);
@@ -409,8 +409,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param producerAsyncClient the value to set
-         * @return the dsl builder
+         * &#64;param producerAsyncClient the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder producerAsyncClient(com.azure.messaging.eventhubs.EventHubProducerAsyncClient producerAsyncClient) {
             doSetProperty("producerAsyncClient", producerAsyncClient);
@@ -431,8 +431,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -449,8 +449,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -470,8 +470,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param connectionString the value to set
-         * @return the dsl builder
+         * &#64;param connectionString the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder connectionString(java.lang.String connectionString) {
             doSetProperty("connectionString", connectionString);
@@ -495,8 +495,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * Default: CONNECTION_STRING
          * Group: security
          * 
-         * @param credentialType the value to set
-         * @return the dsl builder
+         * &#64;param credentialType the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder credentialType(org.apache.camel.component.azure.common.CredentialType credentialType) {
             doSetProperty("credentialType", credentialType);
@@ -511,8 +511,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sharedAccessKey the value to set
-         * @return the dsl builder
+         * &#64;param sharedAccessKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder sharedAccessKey(java.lang.String sharedAccessKey) {
             doSetProperty("sharedAccessKey", sharedAccessKey);
@@ -529,8 +529,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sharedAccessName the value to set
-         * @return the dsl builder
+         * &#64;param sharedAccessName the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder sharedAccessName(java.lang.String sharedAccessName) {
             doSetProperty("sharedAccessName", sharedAccessName);
@@ -550,8 +550,8 @@ public interface AzureEventhubsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param tokenCredential the value to set
-         * @return the dsl builder
+         * &#64;param tokenCredential the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventhubsComponentBuilder tokenCredential(com.azure.core.credential.TokenCredential tokenCredential) {
             doSetProperty("tokenCredential", tokenCredential);

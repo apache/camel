@@ -76,6 +76,11 @@ public class GoogleCloudSpeechToTextConfiguration implements Cloneable, GoogleCo
         return operation;
     }
 
+    /**
+     * The operation to perform. The only operation is recognize, which sends the audio in one synchronous call, so it
+     * suits short audio (the service accepts up to one minute). The CamelGoogleCloudSpeechToTextOperation header
+     * overrides it, and with pojoRequest=true it is ignored.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -85,6 +90,12 @@ public class GoogleCloudSpeechToTextConfiguration implements Cloneable, GoogleCo
         return serviceAccountKey;
     }
 
+    /**
+     * The service account key file (JSON) used to create the SpeechClient. It is loaded as a resource with the
+     * classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set,
+     * the Application Default Credentials are used, for example from the GOOGLE_APPLICATION_CREDENTIALS environment
+     * variable. Not used when the client option is set.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -93,6 +104,12 @@ public class GoogleCloudSpeechToTextConfiguration implements Cloneable, GoogleCo
         return encoding;
     }
 
+    /**
+     * The encoding of the audio in the message body, as a name of the RecognitionConfig.AudioEncoding enum:
+     * ENCODING_UNSPECIFIED, LINEAR16, FLAC, MULAW, AMR, AMR_WB, OGG_OPUS, SPEEX_WITH_HEADER_BYTE, MP3 or WEBM_OPUS. Use
+     * ENCODING_UNSPECIFIED to let the service read the encoding from the header of a FLAC or WAV file. Google documents
+     * MP3 as available only in the v1p1beta1 API, while this component calls the v1 API.
+     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }
@@ -101,6 +118,11 @@ public class GoogleCloudSpeechToTextConfiguration implements Cloneable, GoogleCo
         return sampleRateHertz;
     }
 
+    /**
+     * The sample rate in Hertz of the audio in the message body, from 8000 to 48000. When not set, no rate is sent,
+     * which works for FLAC and WAV files that carry it in their header. The service requires it for the other
+     * encodings.
+     */
     public void setSampleRateHertz(Integer sampleRateHertz) {
         this.sampleRateHertz = sampleRateHertz;
     }
@@ -109,6 +131,9 @@ public class GoogleCloudSpeechToTextConfiguration implements Cloneable, GoogleCo
         return languageCode;
     }
 
+    /**
+     * The language of the speech in the audio, as a BCP-47 language tag such as en-US or fr-FR.
+     */
     public void setLanguageCode(String languageCode) {
         this.languageCode = languageCode;
     }
@@ -117,6 +142,11 @@ public class GoogleCloudSpeechToTextConfiguration implements Cloneable, GoogleCo
         return client;
     }
 
+    /**
+     * The SpeechClient to use for the calls. When not set, a single SpeechClient in the registry is used, otherwise the
+     * endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it
+     * stops. A client that is set or autowired is not closed by the endpoint.
+     */
     public void setClient(SpeechClient client) {
         this.client = client;
     }
@@ -125,6 +155,11 @@ public class GoogleCloudSpeechToTextConfiguration implements Cloneable, GoogleCo
         return pojoRequest;
     }
 
+    /**
+     * Whether the message body is a RecognizeRequest of the Google Cloud SDK, which is sent as it is. The request then
+     * carries the audio and its RecognitionConfig, so the operation, encoding, sampleRateHertz and languageCode options
+     * and the operation header are not used.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }

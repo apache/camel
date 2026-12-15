@@ -39,7 +39,7 @@ public interface SolrComponentBuilderFactory {
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-solr
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SolrComponentBuilder solr() {
         return new SolrComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface SolrComponentBuilderFactory {
          * Default: 60000
          * Group: producer
          * 
-         * @param connectionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder connectionTimeout(long connectionTimeout) {
             doSetProperty("connectionTimeout", connectionTimeout);
@@ -76,8 +76,8 @@ public interface SolrComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param defaultCollection the value to set
-         * @return the dsl builder
+         * &#64;param defaultCollection the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder defaultCollection(java.lang.String defaultCollection) {
             doSetProperty("defaultCollection", defaultCollection);
@@ -92,8 +92,8 @@ public interface SolrComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -117,8 +117,8 @@ public interface SolrComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -135,8 +135,8 @@ public interface SolrComponentBuilderFactory {
          * Default: 8983
          * Group: producer
          * 
-         * @param port the value to set
-         * @return the dsl builder
+         * &#64;param port the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder port(int port) {
             doSetProperty("port", port);
@@ -154,8 +154,8 @@ public interface SolrComponentBuilderFactory {
          * Default: 600000
          * Group: producer
          * 
-         * @param requestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder requestTimeout(long requestTimeout) {
             doSetProperty("requestTimeout", requestTimeout);
@@ -176,8 +176,8 @@ public interface SolrComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -196,8 +196,8 @@ public interface SolrComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param solrClient the value to set
-         * @return the dsl builder
+         * &#64;param solrClient the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder solrClient(org.apache.solr.client.solrj.SolrClient solrClient) {
             doSetProperty("solrClient", solrClient);
@@ -214,8 +214,8 @@ public interface SolrComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param enableSSL the value to set
-         * @return the dsl builder
+         * &#64;param enableSSL the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder enableSSL(boolean enableSSL) {
             doSetProperty("enableSSL", enableSSL);
@@ -230,8 +230,8 @@ public interface SolrComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -249,8 +249,8 @@ public interface SolrComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -268,8 +268,8 @@ public interface SolrComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -284,8 +284,8 @@ public interface SolrComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default SolrComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

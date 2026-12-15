@@ -67,6 +67,9 @@ public class AWS2EC2Component extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of this component start from. Each endpoint uses a copy of it.
+     */
     public void setConfiguration(AWS2EC2Configuration configuration) {
         this.configuration = configuration;
     }

@@ -82,6 +82,12 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
         return uriDereferencer;
     }
 
+    /**
+     * To use a custom javax.xml.crypto.URIDereferencer that resolves the URIs of the references, for example to control
+     * which resources can be read. If not set, the dereferencer of the XML signature provider is used; the Apache
+     * Santuario provider, which the component uses, resolves only same-document URIs (fragments and XPointer) by
+     * default.
+     */
     public void setUriDereferencer(URIDereferencer uriDereferencer) {
         this.uriDereferencer = uriDereferencer;
     }
@@ -90,6 +96,10 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
         return baseUri;
     }
 
+    /**
+     * The base URI that relative URIs of the references are resolved against, set on the XMLSignContext of the signer
+     * and the XMLValidateContext of the verifier (XMLCryptoContext.setBaseURI).
+     */
     public void setBaseUri(String baseUri) {
         this.baseUri = baseUri;
     }
@@ -98,6 +108,12 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
         return cryptoContextProperties;
     }
 
+    /**
+     * Properties that are set on the XMLSignContext of the signer and the XMLValidateContext of the verifier, see
+     * XMLCryptoContext.setProperty and the properties that the XML signature provider supports. The verifier sets
+     * javax.xml.crypto.dsig.cacheReference and org.jcp.xml.dsig.validateManifests to true itself; these properties are
+     * set after that, so a value given here replaces the value that the verifier sets for the same property.
+     */
     public void setCryptoContextProperties(Map<String, ? extends Object> cryptoContextProperties) {
         this.cryptoContextProperties = cryptoContextProperties;
     }
@@ -106,6 +122,10 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
         return disallowDoctypeDecl;
     }
 
+    /**
+     * Whether the parser rejects a message body that contains a DOCTYPE declaration. If false, a DOCTYPE declaration is
+     * allowed; external entities stay disabled either way.
+     */
     public void setDisallowDoctypeDecl(Boolean disallowDoctypeDecl) {
         this.disallowDoctypeDecl = disallowDoctypeDecl;
     }
@@ -114,6 +134,10 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
         return omitXmlDeclaration;
     }
 
+    /**
+     * Whether to leave out the XML declaration of the output body. Has no effect when the output of the verifier is
+     * text. The CamelXmlSignatureOmitXmlDeclaration header replaces this option.
+     */
     public void setOmitXmlDeclaration(Boolean omitXmlDeclaration) {
         this.omitXmlDeclaration = omitXmlDeclaration;
     }
@@ -122,6 +146,10 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
         return clearHeaders;
     }
 
+    /**
+     * Whether to remove the CamelXmlSignature headers of this component from the message after signing or verifying.
+     * The CamelCharsetName header is kept.
+     */
     public void setClearHeaders(Boolean clearHeaders) {
         this.clearHeaders = clearHeaders;
     }
@@ -130,6 +158,12 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
         return schemaResourceUri;
     }
 
+    /**
+     * The XML schema that the message body is validated against while it is parsed, loaded as a resource from the
+     * classpath by default. The schema also declares which attributes are of type ID, so it is required for a detached
+     * signature and when a reference URI points to an ID. The CamelXmlSignatureSchemaResourceUri header replaces this
+     * option when allowSchemaFromHeader is enabled.
+     */
     public void setSchemaResourceUri(String schemaResourceUri) {
         this.schemaResourceUri = schemaResourceUri;
     }
@@ -138,6 +172,12 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
         return allowSchemaFromHeader;
     }
 
+    /**
+     * Whether a message can replace the schema of the endpoint with the CamelXmlSignatureSchemaResourceUri header. The
+     * header value is loaded from the classpath when it has no scheme, and may use only the classpath:, file:, http:
+     * and https: schemes. An empty header value is ignored. Enable it only when the route sets this header, not when it
+     * is taken from incoming messages.
+     */
     public void setAllowSchemaFromHeader(boolean allowSchemaFromHeader) {
         this.allowSchemaFromHeader = allowSchemaFromHeader;
     }
@@ -146,6 +186,10 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
         return outputXmlEncoding;
     }
 
+    /**
+     * The character encoding of the output body. If not set, UTF-8 is used. If set, the CamelCharsetName header is also
+     * set to it; for the verifier, the default xmlSignature2Message does this.
+     */
     public void setOutputXmlEncoding(String outputXmlEncoding) {
         this.outputXmlEncoding = outputXmlEncoding;
     }

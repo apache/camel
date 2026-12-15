@@ -162,6 +162,11 @@ public class VelocityEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelVelocityResourceUri, CamelVelocityTemplate, CamelVelocityContext and
+     * CamelVelocitySupplementalContext headers. If false, the producer ignores all four headers. Enable it only when
+     * the route sets these headers, not a message sender.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -170,10 +175,20 @@ public class VelocityEndpoint extends ResourceEndpoint {
         return loaderCache;
     }
 
+    /**
+     * Whether the file resource loader of the VelocityEngine caches the templates that a template includes with #parse
+     * or #include. It does not apply to the template of resourceUri, which the producer reads itself and contentCache
+     * caches. Not used when the velocityEngine option of the component is set, and the propertiesFile can override it.
+     */
     public void setLoaderCache(boolean loaderCache) {
         this.loaderCache = loaderCache;
     }
 
+    /**
+     * The name of the character encoding (charset) that the producer uses to read the template of resourceUri, for
+     * example UTF-8. If not set, the default charset of the JVM is used. Not used for the template of the
+     * CamelVelocityTemplate header, which is already text, nor for the templates that #parse or #include loads.
+     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }
@@ -182,6 +197,12 @@ public class VelocityEndpoint extends ResourceEndpoint {
         return encoding;
     }
 
+    /**
+     * The URI of a Java properties file with the configuration of the VelocityEngine that the endpoint creates, for
+     * example file:velocity.properties, or a path on the classpath when the URI has no scheme. Its properties replace
+     * the defaults that Camel sets, such as the resource loaders and loaderCache. Not used when the velocityEngine
+     * option of the component is set.
+     */
     public void setPropertiesFile(String file) {
         propertiesFile = file;
     }

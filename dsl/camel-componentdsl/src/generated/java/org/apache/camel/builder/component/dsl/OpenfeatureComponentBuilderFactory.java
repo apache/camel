@@ -41,7 +41,7 @@ public interface OpenfeatureComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-openfeature
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenfeatureComponentBuilder openfeature() {
         return new OpenfeatureComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder configuration(org.apache.camel.component.openfeature.OpenFeatureConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -82,8 +82,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param contextFromBody the value to set
-         * @return the dsl builder
+         * &#64;param contextFromBody the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder contextFromBody(boolean contextFromBody) {
             doSetProperty("contextFromBody", contextFromBody);
@@ -105,8 +105,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * Default: 500
          * Group: common
          * 
-         * @param deadline the value to set
-         * @return the dsl builder
+         * &#64;param deadline the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder deadline(int deadline) {
             doSetProperty("deadline", deadline);
@@ -129,8 +129,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param defaultValue the value to set
-         * @return the dsl builder
+         * &#64;param defaultValue the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder defaultValue(java.lang.String defaultValue) {
             doSetProperty("defaultValue", defaultValue);
@@ -148,8 +148,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param evaluationType the value to set
-         * @return the dsl builder
+         * &#64;param evaluationType the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder evaluationType(java.lang.String evaluationType) {
             doSetProperty("evaluationType", evaluationType);
@@ -165,8 +165,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param flagKey the value to set
-         * @return the dsl builder
+         * &#64;param flagKey the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder flagKey(java.lang.String flagKey) {
             doSetProperty("flagKey", flagKey);
@@ -184,8 +184,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param flags the value to set
-         * @return the dsl builder
+         * &#64;param flags the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder flags(java.lang.String flags) {
             doSetProperty("flags", flags);
@@ -206,8 +206,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param flagsResource the value to set
-         * @return the dsl builder
+         * &#64;param flagsResource the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder flagsResource(java.lang.String flagsResource) {
             doSetProperty("flagsResource", flagsResource);
@@ -223,8 +223,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -240,8 +240,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * Default: 8013
          * Group: common
          * 
-         * @param port the value to set
-         * @return the dsl builder
+         * &#64;param port the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder port(int port) {
             doSetProperty("port", port);
@@ -259,8 +259,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param provider the value to set
-         * @return the dsl builder
+         * &#64;param provider the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder provider(java.lang.String provider) {
             doSetProperty("provider", provider);
@@ -284,8 +284,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -301,8 +301,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param resultProperty the value to set
-         * @return the dsl builder
+         * &#64;param resultProperty the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder resultProperty(java.lang.String resultProperty) {
             doSetProperty("resultProperty", resultProperty);
@@ -323,8 +323,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -341,8 +341,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param certPath the value to set
-         * @return the dsl builder
+         * &#64;param certPath the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder certPath(java.lang.String certPath) {
             doSetProperty("certPath", certPath);
@@ -360,8 +360,8 @@ public interface OpenfeatureComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param tls the value to set
-         * @return the dsl builder
+         * &#64;param tls the value to set
+         * &#64;return the dsl builder
          */
         default OpenfeatureComponentBuilder tls(boolean tls) {
             doSetProperty("tls", tls);

@@ -20,20 +20,39 @@ import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class PubNubConstants {
+    /**
+     * The operation to perform, instead of the operation option.
+     */
     @Metadata(label = "producer", description = "The operation to perform, instead of the operation option.",
               javaType = "String")
     public static final String OPERATION = "CamelPubNubOperation";
+    /**
+     * The PubNub timetoken of the event.
+     */
     @Metadata(description = "The PubNub timetoken of the event.", javaType = "Long")
     public static final String TIMETOKEN = "CamelPubNubTimeToken";
+    /**
+     * The channel the message belongs to.
+     */
     @Metadata(label = "consumer", description = "The channel the message belongs to.", javaType = "String")
     public static final String CHANNEL = "CamelPubNubChannel";
+    /**
+     * The channel to use instead of the channel configured on the endpoint.
+     */
     @Metadata(label = "producer", description = "The channel to use instead of the channel configured on the endpoint.",
               javaType = "String")
     public static final String OVERRIDE_CHANNEL = "CamelPubNubOverrideChannel";
+    /**
+     * The user ID (UUID) whose presence state GETSTATE and SETSTATE get or set, instead of the uuid option.
+     */
     @Metadata(label = "producer",
               description = "The user ID (UUID) whose presence state GETSTATE and SETSTATE get or set, instead of the uuid option.",
               javaType = "String")
     public static final String UUID = "CamelPubNubUUID";
+    /**
+     * The timestamp of the received message or presence event in milliseconds since the epoch, derived from the PubNub
+     * timetoken (CamelPubNubTimeToken) by dividing by 10,000 (timetokens count 100-nanosecond units).
+     */
     @Metadata(label = "consumer",
               description = "The timestamp of the received message or presence event in milliseconds since the epoch,"
                             + " derived from the PubNub timetoken (CamelPubNubTimeToken) by dividing by 10,000"

@@ -821,6 +821,12 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
         return JsonMapper.generateDataFormatModel(json);
     }
 
+    /**
+     * The options of an annotation that a doc page lists, such as {@code @DataField} of camel-bindy. Their descriptions
+     * come from the Javadoc of the annotation elements: unlike the options of components, data formats and languages,
+     * they have no annotation of their own and are not in the catalog, so this Javadoc is their only source
+     * (CAMEL-28308).
+     */
     private AnnotationModel generateAnnotationModel(Class<?> annotation) {
         String source = loadJavaSource(annotation.getName());
         JavaAnnotationSource annotationSource = parseAnnotationSource(source);

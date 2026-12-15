@@ -39,7 +39,7 @@ public interface TwitterSearchComponentBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-twitter
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TwitterSearchComponentBuilder twitterSearch() {
         return new TwitterSearchComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -95,8 +95,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -117,8 +117,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -135,8 +135,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -155,8 +155,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -172,8 +172,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyHost the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyHost the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder httpProxyHost(java.lang.String httpProxyHost) {
             doSetProperty("httpProxyHost", httpProxyHost);
@@ -188,8 +188,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyPassword the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyPassword the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder httpProxyPassword(java.lang.String httpProxyPassword) {
             doSetProperty("httpProxyPassword", httpProxyPassword);
@@ -204,8 +204,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyPort the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyPort the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder httpProxyPort(int httpProxyPort) {
             doSetProperty("httpProxyPort", httpProxyPort);
@@ -221,8 +221,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyUser the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyUser the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder httpProxyUser(java.lang.String httpProxyUser) {
             doSetProperty("httpProxyUser", httpProxyUser);
@@ -237,8 +237,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -253,8 +253,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessTokenSecret the value to set
-         * @return the dsl builder
+         * &#64;param accessTokenSecret the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder accessTokenSecret(java.lang.String accessTokenSecret) {
             doSetProperty("accessTokenSecret", accessTokenSecret);
@@ -271,8 +271,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param consumerKey the value to set
-         * @return the dsl builder
+         * &#64;param consumerKey the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder consumerKey(java.lang.String consumerKey) {
             doSetProperty("consumerKey", consumerKey);
@@ -287,8 +287,8 @@ public interface TwitterSearchComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param consumerSecret the value to set
-         * @return the dsl builder
+         * &#64;param consumerSecret the value to set
+         * &#64;return the dsl builder
          */
         default TwitterSearchComponentBuilder consumerSecret(java.lang.String consumerSecret) {
             doSetProperty("consumerSecret", consumerSecret);

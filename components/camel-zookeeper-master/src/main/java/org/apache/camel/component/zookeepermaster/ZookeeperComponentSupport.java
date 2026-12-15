@@ -62,6 +62,11 @@ public abstract class ZookeeperComponentSupport extends DefaultComponent {
         return zookeeperGroupSupport.getCurator();
     }
 
+    /**
+     * A started CuratorFramework client to connect to ZooKeeper with, instead of the client that the component creates
+     * from zooKeeperUrl, zooKeeperPassword and maximumConnectionTimeout. When not set, a CuratorFramework bean named
+     * curator in the registry is used, if there is one. The component does not close a client it did not create.
+     */
     public void setCurator(CuratorFramework curator) {
         zookeeperGroupSupport.setCurator(curator);
     }
@@ -70,6 +75,12 @@ public abstract class ZookeeperComponentSupport extends DefaultComponent {
         return zookeeperGroupSupport.getMaximumConnectionTimeout();
     }
 
+    /**
+     * The connection timeout, in milliseconds, of the CuratorFramework client that the component creates: how long a
+     * ZooKeeper operation waits for the connection to the ensemble before it fails with a connection loss. The session
+     * timeout is not set and stays at the Curator default (60 seconds). Not used when the curator option or a curator
+     * bean is used.
+     */
     public void setMaximumConnectionTimeout(int maximumConnectionTimeout) {
         zookeeperGroupSupport.setMaximumConnectionTimeout(maximumConnectionTimeout);
     }
@@ -78,6 +89,12 @@ public abstract class ZookeeperComponentSupport extends DefaultComponent {
         return zookeeperGroupSupport.getZooKeeperUrl();
     }
 
+    /**
+     * The connect string of the ZooKeeper ensemble: a comma-separated list of host:port pairs, such as
+     * zk1:2181,zk2:2181,zk3:2181. When not set, the ZOOKEEPER_URL environment variable, then the ZK_CLIENT_SERVICE_HOST
+     * and ZK_CLIENT_SERVICE_PORT environment variables, then the zookeeper.url system property are used, and
+     * localhost:2181 at last. Not used when the curator option or a curator bean is used.
+     */
     public void setZooKeeperUrl(String zooKeeperUrl) {
         zookeeperGroupSupport.setZooKeeperUrl(zooKeeperUrl);
     }
@@ -86,6 +103,12 @@ public abstract class ZookeeperComponentSupport extends DefaultComponent {
         return zookeeperGroupSupport.getZooKeeperPassword();
     }
 
+    /**
+     * The password that the client authenticates to ZooKeeper with, using the digest scheme and the user name fabric
+     * (auth info fabric:password). When not set, the zookeeper.password system property is used. The znodes the
+     * component creates get the open ACL of Curator (world:anyone), so the password does not protect them. Not used
+     * when the curator option or a curator bean is used.
+     */
     public void setZooKeeperPassword(String zooKeeperPassword) {
         zookeeperGroupSupport.setZooKeeperPassword(zooKeeperPassword);
     }

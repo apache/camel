@@ -63,6 +63,10 @@ public class STS2Component extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, with the
+     * options of the endpoint URI applied.
+     */
     public void setConfiguration(STS2Configuration configuration) {
         this.configuration = configuration;
     }

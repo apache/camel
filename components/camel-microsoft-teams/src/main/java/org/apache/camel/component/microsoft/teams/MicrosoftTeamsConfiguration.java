@@ -70,6 +70,9 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return teamId;
     }
 
+    /**
+     * The ID of the team that owns the channel.
+     */
     public void setTeamId(String teamId) {
         this.teamId = teamId;
     }
@@ -78,6 +81,9 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return channelId;
     }
 
+    /**
+     * The ID of the channel to read messages from and post messages to.
+     */
     public void setChannelId(String channelId) {
         this.channelId = channelId;
     }
@@ -86,6 +92,9 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return tenantId;
     }
 
+    /**
+     * The ID of the Microsoft Entra (Azure AD) tenant.
+     */
     public void setTenantId(String tenantId) {
         this.tenantId = tenantId;
     }
@@ -94,6 +103,9 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return clientId;
     }
 
+    /**
+     * The client (application) ID of the app registration.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -102,6 +114,9 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return clientSecret;
     }
 
+    /**
+     * The client secret of the app registration, for the client credentials flow.
+     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -110,6 +125,9 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return refreshToken;
     }
 
+    /**
+     * A delegated OAuth refresh token. Posting to a channel through Microsoft Graph needs delegated authentication.
+     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -118,6 +136,9 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return accessToken;
     }
 
+    /**
+     * A ready-made Microsoft Graph access token, used as is and never refreshed.
+     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -126,6 +147,10 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return webhookUrl;
     }
 
+    /**
+     * The URL of a Teams Workflows webhook that the producer posts to. It is used only when no Graph credentials are
+     * set.
+     */
     public void setWebhookUrl(String webhookUrl) {
         this.webhookUrl = webhookUrl;
     }
@@ -134,6 +159,9 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return authority;
     }
 
+    /**
+     * The base URL of the Microsoft identity platform.
+     */
     public void setAuthority(String authority) {
         this.authority = authority;
     }
@@ -142,6 +170,9 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return graphBaseUrl;
     }
 
+    /**
+     * The base URL of Microsoft Graph.
+     */
     public void setGraphBaseUrl(String graphBaseUrl) {
         this.graphBaseUrl = graphBaseUrl;
     }
@@ -150,6 +181,9 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of messages that one poll emits. 0 or less means no limit.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -158,6 +192,9 @@ public class MicrosoftTeamsConfiguration implements Cloneable {
         return httpClient;
     }
 
+    /**
+     * The HTTP client to use, instead of a default one.
+     */
     public void setHttpClient(HttpClient httpClient) {
         this.httpClient = httpClient;
     }

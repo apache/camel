@@ -64,8 +64,8 @@ import org.apache.camel.util.ObjectHelper;
                                                 + " options and headers"),
            producerOut = @BodyType(value = Carrier.MAP,
                                    byOption = {
-                                           @BodyType.When(option = "operation", value = "getObject", carriers = Carrier.BYTES,
-                                                          javaType = "byte[]"),
+                                           @BodyType.When(option = "operation", value = "getObject",
+                                                          carriers = { Carrier.BYTES, Carrier.STREAM }),
                                            @BodyType.When(option = "operation", value = "listObjects", carriers = Carrier.LIST,
                                                           javaType = "java.util.List<java.util.Map<String, Object>>"),
                                            @BodyType.When(option = "operation", value = "listBuckets", carriers = Carrier.LIST,
@@ -73,7 +73,8 @@ import org.apache.camel.util.ObjectHelper;
                                    description = "A Map of the result for putObject, deleteObject, copyObject and"
                                                  + " headObject, such as the eTag and the status code. getObject gives the"
                                                  + " content of the object as a byte array with its metadata in headers,"
-                                                 + " listObjects and listBuckets a List of a Map per object or bucket"))
+                                                 + " or as a stream with includeBody=false, listObjects and listBuckets a"
+                                                 + " List of a Map per object or bucket"))
 public class OSSEndpoint extends ScheduledPollEndpoint {
 
     @UriPath(description = "The name of the bucket, or of the destination bucket for copyObject. The CamelAlibabaOssBucketName"
@@ -148,11 +149,12 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
               defaultValue = "10", label = "consumer")
     private int maxMessagesPerPoll = 10;
 
-    @UriParam(description = "If true, the content of each consumed object is read into a byte array, which is the body."
-                            + " If false, the body is the stream of the content of the object, which is closed when the"
-                            + " exchange is done. For large objects, also disable stream caching for the route, or let"
-                            + " stream caching spool to disk, so that an object is not read into memory",
-              displayName = "Include Body", defaultValue = "true", label = "consumer")
+    @UriParam(description = "If true, the content of an object is read into a byte array, which is the body. If false, the"
+                            + " body is the stream of the content of the object, which is closed when the exchange is done."
+                            + " The option holds for each consumed object and for the getObject operation. For large"
+                            + " objects, also disable stream caching for the route, or let stream caching spool to disk, so"
+                            + " that an object is not read into memory",
+              displayName = "Include Body", defaultValue = "true")
     private boolean includeBody = true;
 
     @UriParam(description = "To use a custom com.aliyun.sdk.service.oss2.OSSClient. When this option is set or autowired, the"
@@ -292,6 +294,10 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAlibabaOssOperation exchange property replaces this option,
+     * and a header of the same name replaces both.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -300,6 +306,11 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return region;
     }
 
+    /**
+     * The region ID of the bucket, for example cn-hangzhou. The SDK uses it to sign requests, and to build the endpoint
+     * when the endpoint option is not set. The Camel endpoint needs it to create its client, also when the endpoint
+     * option is set.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -308,6 +319,10 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return endpoint;
     }
 
+    /**
+     * The endpoint of Object Storage Service, for example oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it
+     * from the region option. The region option is needed as well.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -316,6 +331,10 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey and its
+     * secretKey are each used when the option of the same name is not set.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -324,6 +343,10 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return accessKey;
     }
 
+    /**
+     * The AccessKey ID of the AccessKey pair for Object Storage Service. If not set, the accessKey of the serviceKeys
+     * option is used.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -332,6 +355,10 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return secretKey;
     }
 
+    /**
+     * The AccessKey secret of the AccessKey pair for Object Storage Service. If not set, the secretKey of the
+     * serviceKeys option is used.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -340,6 +367,10 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return bucketName;
     }
 
+    /**
+     * The name of the bucket, or of the destination bucket for copyObject. The CamelAlibabaOssBucketName exchange
+     * property replaces this option for the producer, and a header of the same name replaces both.
+     */
     public void setBucketName(String bucketName) {
         this.bucketName = bucketName;
     }
@@ -348,6 +379,10 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return objectName;
     }
 
+    /**
+     * The name of the object for the producer, or of the destination object for copyObject. The
+     * CamelAlibabaOssObjectName exchange property replaces this option, and a header of the same name replaces both.
+     */
     public void setObjectName(String objectName) {
         this.objectName = objectName;
     }
@@ -356,6 +391,10 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return prefix;
     }
 
+    /**
+     * The prefix of the names of the objects to list, for the consumer and for listObjects. The CamelAlibabaOssPrefix
+     * exchange property replaces this option for the producer, and a header of the same name replaces both.
+     */
     public void setPrefix(String prefix) {
         this.prefix = prefix;
     }
@@ -364,6 +403,11 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return maxKeys;
     }
 
+    /**
+     * The maximum number of objects that the producer returns for listObjects, or all of them if no value is set. The
+     * producer asks for at most 999 objects per request. The CamelAlibabaOssMaxKeys exchange property replaces this
+     * option, and a header of the same name replaces both.
+     */
     public void setMaxKeys(Integer maxKeys) {
         this.maxKeys = maxKeys;
     }
@@ -372,6 +416,10 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return deleteAfterRead;
     }
 
+    /**
+     * Whether to delete the object from the bucket after it is processed successfully. If false, the consumer consumes
+     * the object again in a later poll.
+     */
     public void setDeleteAfterRead(boolean deleteAfterRead) {
         this.deleteAfterRead = deleteAfterRead;
     }
@@ -380,6 +428,10 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of objects that the consumer lists in one poll. Object Storage Service accepts a value of at
+     * most 1000. The consumer treats a value of 0 or less as 10.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -388,6 +440,12 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return includeBody;
     }
 
+    /**
+     * If true, the content of an object is read into a byte array, which is the body. If false, the body is the stream
+     * of the content of the object, which is closed when the exchange is done. The option holds for each consumed
+     * object and for the getObject operation. For large objects, also disable stream caching for the route, or let
+     * stream caching spool to disk, so that an object is not read into memory
+     */
     public void setIncludeBody(boolean includeBody) {
         this.includeBody = includeBody;
     }
@@ -396,6 +454,11 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
         return ossClient;
     }
 
+    /**
+     * To use a custom com.aliyun.sdk.service.oss2.OSSClient. When this option is set or autowired, the region,
+     * endpoint, accessKey, secretKey, and serviceKeys options are not used. The Camel endpoint does not close a client
+     * that is set or autowired.
+     */
     public void setOssClient(OSSClient ossClient) {
         lock.lock();
         try {

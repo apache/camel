@@ -41,7 +41,7 @@ public interface FopComponentBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-fop
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FopComponentBuilder fop() {
         return new FopComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface FopComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default FopComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface FopComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default FopComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

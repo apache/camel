@@ -24,6 +24,10 @@ import org.apache.camel.spi.Metadata;
 public final class GoogleMailConstants {
 
     // suffix for parameters when passed as exchange header properties
+    /**
+     * The prefix of the headers that carry the parameters of the API method: the header CamelGoogleMail.userId holds
+     * the userId parameter. The name without the dot, such as CamelGoogleMailId for the id parameter, works too.
+     */
     @Metadata(label = "producer",
               description = "The prefix of the headers that carry the parameters of the API method: the header"
                             + " CamelGoogleMail.userId holds the userId parameter. The name without the dot, such as"

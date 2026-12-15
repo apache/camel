@@ -138,6 +138,10 @@ public class FileWatchEndpoint extends DefaultEndpoint implements MultipleConsum
         return path;
     }
 
+    /**
+     * The directory to watch, as an absolute path or a path relative to the working directory of the JVM. The consumer
+     * fails to start when the path is not a directory, or when it does not exist and autoCreate is false.
+     */
     public void setPath(String path) {
         this.path = path;
     }
@@ -146,6 +150,11 @@ public class FileWatchEndpoint extends DefaultEndpoint implements MultipleConsum
         return events;
     }
 
+    /**
+     * The types of the events to receive, as a comma-separated list of CREATE, MODIFY and DELETE, in any case and with
+     * or without spaces around the values. An unknown value fails the start of the consumer. The events of the other
+     * types are dropped.
+     */
     public void setEvents(String events) {
         this.events = events;
     }
@@ -154,6 +163,10 @@ public class FileWatchEndpoint extends DefaultEndpoint implements MultipleConsum
         return autoCreate;
     }
 
+    /**
+     * Whether the consumer creates the directory, and its missing parent directories, when it does not exist at start.
+     * If false, the consumer fails to start when the directory does not exist.
+     */
     public void setAutoCreate(boolean autoCreate) {
         this.autoCreate = autoCreate;
     }
@@ -162,6 +175,12 @@ public class FileWatchEndpoint extends DefaultEndpoint implements MultipleConsum
         return recursive;
     }
 
+    /**
+     * Whether to receive the events of the files and directories in all subdirectories, including the subdirectories
+     * created later. If false, only the events of the entries directly in the directory are received, and the files of
+     * the subdirectories are not hashed. The subdirectories are not watched either, except where the watch service
+     * always watches the whole directory tree, such as on macOS.
+     */
     public void setRecursive(boolean recursive) {
         this.recursive = recursive;
     }
@@ -170,6 +189,10 @@ public class FileWatchEndpoint extends DefaultEndpoint implements MultipleConsum
         return concurrentConsumers;
     }
 
+    /**
+     * The number of threads that take the events from the queue and route them. Increase it when the route is slower
+     * than the events arrive. With more than one thread, the events can be routed in another order than they occurred.
+     */
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -178,6 +201,14 @@ public class FileWatchEndpoint extends DefaultEndpoint implements MultipleConsum
         return pollThreads;
     }
 
+    /**
+     * The number of threads that read the events from the watch service of the directory and put them in the queue.
+     * Increase it when the log warns that an OVERFLOW occurred, which means that the file system dropped events. All
+     * the threads read the same watch service, and each one registers the watched directories again when the consumer
+     * starts (and hashes their files again when useFileHashing is enabled), so on a large tree a higher value makes the
+     * start slower. More threads can only help when the events come from several directories at the same time, as the
+     * events of one directory are read by one thread at a time.
+     */
     public void setPollThreads(int pollThreads) {
         this.pollThreads = pollThreads;
     }
@@ -186,6 +217,10 @@ public class FileWatchEndpoint extends DefaultEndpoint implements MultipleConsum
         return queueSize;
     }
 
+    /**
+     * The maximum number of events in the queue between the pollThreads threads and the concurrentConsumers threads.
+     * When the queue is full, new events are dropped and a warning is logged once. A value of 0 or less means no limit.
+     */
     public void setQueueSize(int queueSize) {
         this.queueSize = queueSize;
     }
@@ -194,6 +229,11 @@ public class FileWatchEndpoint extends DefaultEndpoint implements MultipleConsum
         return antInclude;
     }
 
+    /**
+     * An Ant-style pattern, such as **&#47;*.txt, that the path of the file or directory relative to the path option
+     * must match, with / as separator and no leading /. The events of the paths that do not match are dropped, and an
+     * empty pattern matches all paths.
+     */
     public void setAntInclude(String antInclude) {
         this.antInclude = antInclude;
     }
@@ -202,6 +242,12 @@ public class FileWatchEndpoint extends DefaultEndpoint implements MultipleConsum
         return fileHasher;
     }
 
+    /**
+     * The io.methvin.watcher.hashing.FileHasher that hashes each file to drop duplicate events, such as a MODIFY event
+     * of a file whose hash did not change. The default #murmur3FFileHasher hashes the content, and so reads every file
+     * in the directory tree in full when the consumer starts; #lastModifiedTimeFileHasher uses the last modified time
+     * instead, which suits large files. Not used when useFileHashing is false.
+     */
     public void setFileHasher(FileHasher fileHasher) {
         this.fileHasher = fileHasher;
     }
@@ -210,6 +256,10 @@ public class FileWatchEndpoint extends DefaultEndpoint implements MultipleConsum
         return useFileHashing;
     }
 
+    /**
+     * Whether to hash the files with the fileHasher to drop duplicate events, as some platforms and JDKs report a
+     * change more than once. If false, no file is hashed, and the route can receive the same event more than once.
+     */
     public void setUseFileHashing(boolean useFileHashing) {
         this.useFileHashing = useFileHashing;
     }

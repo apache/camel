@@ -39,7 +39,7 @@ public interface KubernetesSecretsComponentBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesSecretsComponentBuilder kubernetesSecrets() {
         return new KubernetesSecretsComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface KubernetesSecretsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param kubernetesClient the value to set
-         * @return the dsl builder
+         * &#64;param kubernetesClient the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesSecretsComponentBuilder kubernetesClient(io.fabric8.kubernetes.client.KubernetesClient kubernetesClient) {
             doSetProperty("kubernetesClient", kubernetesClient);
@@ -87,8 +87,8 @@ public interface KubernetesSecretsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesSecretsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -109,8 +109,8 @@ public interface KubernetesSecretsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesSecretsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

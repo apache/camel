@@ -43,7 +43,7 @@ public interface RestOpenapiComponentBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-rest-openapi
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RestOpenapiComponentBuilder restOpenapi() {
         return new RestOpenapiComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param basePath the value to set
-         * @return the dsl builder
+         * &#64;param basePath the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder basePath(java.lang.String basePath) {
             doSetProperty("basePath", basePath);
@@ -87,8 +87,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param specificationUri the value to set
-         * @return the dsl builder
+         * &#64;param specificationUri the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder specificationUri(java.lang.String specificationUri) {
             doSetProperty("specificationUri", specificationUri);
@@ -105,8 +105,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param apiContextPath the value to set
-         * @return the dsl builder
+         * &#64;param apiContextPath the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder apiContextPath(java.lang.String apiContextPath) {
             doSetProperty("apiContextPath", apiContextPath);
@@ -133,8 +133,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -156,8 +156,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param clientRequestValidation the value to set
-         * @return the dsl builder
+         * &#64;param clientRequestValidation the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder clientRequestValidation(boolean clientRequestValidation) {
             doSetProperty("clientRequestValidation", clientRequestValidation);
@@ -177,8 +177,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param clientResponseValidation the value to set
-         * @return the dsl builder
+         * &#64;param clientResponseValidation the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder clientResponseValidation(boolean clientResponseValidation) {
             doSetProperty("clientResponseValidation", clientResponseValidation);
@@ -202,8 +202,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * Default: fail
          * Group: consumer
          * 
-         * @param missingOperation the value to set
-         * @return the dsl builder
+         * &#64;param missingOperation the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder missingOperation(java.lang.String missingOperation) {
             doSetProperty("missingOperation", missingOperation);
@@ -223,8 +223,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param bindingPackageScan the value to set
-         * @return the dsl builder
+         * &#64;param bindingPackageScan the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder bindingPackageScan(java.lang.String bindingPackageScan) {
             doSetProperty("bindingPackageScan", bindingPackageScan);
@@ -243,8 +243,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param consumerComponentName the value to set
-         * @return the dsl builder
+         * &#64;param consumerComponentName the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder consumerComponentName(java.lang.String consumerComponentName) {
             doSetProperty("consumerComponentName", consumerComponentName);
@@ -265,8 +265,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * Default: classpath:camel-mock/**
          * Group: consumer (advanced)
          * 
-         * @param mockIncludePattern the value to set
-         * @return the dsl builder
+         * &#64;param mockIncludePattern the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder mockIncludePattern(java.lang.String mockIncludePattern) {
             doSetProperty("mockIncludePattern", mockIncludePattern);
@@ -286,8 +286,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param restOpenapiProcessorStrategy the value to set
-         * @return the dsl builder
+         * &#64;param restOpenapiProcessorStrategy the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder restOpenapiProcessorStrategy(org.apache.camel.component.rest.openapi.RestOpenapiProcessorStrategy restOpenapiProcessorStrategy) {
             doSetProperty("restOpenapiProcessorStrategy", restOpenapiProcessorStrategy);
@@ -305,8 +305,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * Default: platform
          * Group: consumer (advanced)
          * 
-         * @param unmatchedRequestHandling the value to set
-         * @return the dsl builder
+         * &#64;param unmatchedRequestHandling the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder unmatchedRequestHandling(java.lang.String unmatchedRequestHandling) {
             doSetProperty("unmatchedRequestHandling", unmatchedRequestHandling);
@@ -326,8 +326,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -351,8 +351,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -376,8 +376,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param requestValidationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param requestValidationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder requestValidationEnabled(boolean requestValidationEnabled) {
             doSetProperty("requestValidationEnabled", requestValidationEnabled);
@@ -398,8 +398,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param componentName the value to set
-         * @return the dsl builder
+         * &#64;param componentName the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder componentName(java.lang.String componentName) {
             doSetProperty("componentName", componentName);
@@ -417,8 +417,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param consumes the value to set
-         * @return the dsl builder
+         * &#64;param consumes the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder consumes(java.lang.String consumes) {
             doSetProperty("consumes", consumes);
@@ -435,8 +435,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param produces the value to set
-         * @return the dsl builder
+         * &#64;param produces the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder produces(java.lang.String produces) {
             doSetProperty("produces", produces);
@@ -457,8 +457,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -478,8 +478,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * Default: all
          * Group: security
          * 
-         * @param externalReferences the value to set
-         * @return the dsl builder
+         * &#64;param externalReferences the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder externalReferences(java.lang.String externalReferences) {
             doSetProperty("externalReferences", externalReferences);
@@ -498,8 +498,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -519,8 +519,8 @@ public interface RestOpenapiComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default RestOpenapiComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

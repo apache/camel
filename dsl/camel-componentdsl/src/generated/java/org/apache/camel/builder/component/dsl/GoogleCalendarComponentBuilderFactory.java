@@ -41,7 +41,7 @@ public interface GoogleCalendarComponentBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-google-calendar
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleCalendarComponentBuilder googleCalendar() {
         return new GoogleCalendarComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param applicationName the value to set
-         * @return the dsl builder
+         * &#64;param applicationName the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder applicationName(java.lang.String applicationName) {
             doSetProperty("applicationName", applicationName);
@@ -75,8 +75,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -92,8 +92,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder configuration(org.apache.camel.component.google.calendar.GoogleCalendarConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -108,8 +108,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param delegate the value to set
-         * @return the dsl builder
+         * &#64;param delegate the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder delegate(java.lang.String delegate) {
             doSetProperty("delegate", delegate);
@@ -127,8 +127,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * Default: https://www.googleapis.com/auth/calendar
          * Group: common
          * 
-         * @param scopes the value to set
-         * @return the dsl builder
+         * &#64;param scopes the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder scopes(java.lang.String scopes) {
             doSetProperty("scopes", scopes);
@@ -155,8 +155,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -180,8 +180,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -202,8 +202,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -219,8 +219,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param clientFactory the value to set
-         * @return the dsl builder
+         * &#64;param clientFactory the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder clientFactory(org.apache.camel.component.google.calendar.GoogleCalendarClientFactory clientFactory) {
             doSetProperty("clientFactory", clientFactory);
@@ -235,8 +235,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -250,8 +250,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -265,8 +265,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param emailAddress the value to set
-         * @return the dsl builder
+         * &#64;param emailAddress the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder emailAddress(java.lang.String emailAddress) {
             doSetProperty("emailAddress", emailAddress);
@@ -281,8 +281,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param p12FileName the value to set
-         * @return the dsl builder
+         * &#64;param p12FileName the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder p12FileName(java.lang.String p12FileName) {
             doSetProperty("p12FileName", p12FileName);
@@ -298,8 +298,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param refreshToken the value to set
-         * @return the dsl builder
+         * &#64;param refreshToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder refreshToken(java.lang.String refreshToken) {
             doSetProperty("refreshToken", refreshToken);
@@ -315,8 +315,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serviceAccountKey the value to set
-         * @return the dsl builder
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
             doSetProperty("serviceAccountKey", serviceAccountKey);
@@ -331,8 +331,8 @@ public interface GoogleCalendarComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param user the value to set
-         * @return the dsl builder
+         * &#64;param user the value to set
+         * &#64;return the dsl builder
          */
         default GoogleCalendarComponentBuilder user(java.lang.String user) {
             doSetProperty("user", user);

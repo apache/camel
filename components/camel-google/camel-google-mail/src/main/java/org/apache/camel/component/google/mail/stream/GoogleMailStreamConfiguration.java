@@ -88,6 +88,9 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return clientId;
     }
 
+    /**
+     * The OAuth 2.0 client ID of the application.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -97,6 +100,9 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return clientSecret;
     }
 
+    /**
+     * The OAuth 2.0 client secret of the application.
+     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -106,6 +112,10 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return accessToken;
     }
 
+    /**
+     * The OAuth 2.0 access token. An access token typically expires after an hour, so set refreshToken for long-running
+     * use.
+     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -115,6 +125,10 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return refreshToken;
     }
 
+    /**
+     * The OAuth 2.0 refresh token. With it, the component obtains a new access token whenever the current one expires,
+     * which a long-running application needs.
+     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -123,6 +137,11 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return raw;
     }
 
+    /**
+     * Whether to put the entire mail in the message body as an RFC 2822 formatted and base64url encoded String (the raw
+     * field of the Gmail message). When false, the body is the decoded text of the first part of the mail that has
+     * data. In raw mode, the subject, from, to, cc, bcc and Message-ID headers are not set.
+     */
     public void setRaw(boolean raw) {
         this.raw = raw;
     }
@@ -131,6 +150,10 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return applicationName;
     }
 
+    /**
+     * The name of the application, sent to Google in the User-Agent header of each request, for example
+     * camel-google-mail/1.0.
+     */
     public void setApplicationName(String applicationName) {
         this.applicationName = applicationName;
     }
@@ -139,6 +162,10 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return index;
     }
 
+    /**
+     * A name of the endpoint, which only tells endpoints apart. The consumer does not use it: it always reads the
+     * mailbox of the authenticated user.
+     */
     public void setIndex(String index) {
         this.index = index;
     }
@@ -147,6 +174,10 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return query;
     }
 
+    /**
+     * The Gmail search query that selects the mails to consume, in the format of the Gmail search box, for example
+     * is:unread from:example.com.
+     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -155,6 +186,9 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return maxResults;
     }
 
+    /**
+     * The maximum number of mails to consume per poll. Gmail accepts at most 500.
+     */
     public void setMaxResults(long maxResults) {
         this.maxResults = maxResults;
     }
@@ -163,6 +197,10 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return labels;
     }
 
+    /**
+     * Comma-separated names of the labels a mail must have to be consumed (all of them), such as INBOX or the name of a
+     * user label. The names are matched ignoring case; a name that matches no label of the mailbox is ignored.
+     */
     public void setLabels(String labels) {
         this.labels = labels;
     }
@@ -171,6 +209,10 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return markAsRead;
     }
 
+    /**
+     * Whether to mark the mail as read (remove the UNREAD label) when its exchange completes. When the exchange fails,
+     * the mail is marked as unread.
+     */
     public void setMarkAsRead(boolean markAsRead) {
         this.markAsRead = markAsRead;
     }
@@ -180,6 +222,10 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return serviceAccountKey;
     }
 
+    /**
+     * The key of a service account, in JSON format, to authenticate as that service account. A key encoded in Base64 is
+     * accepted with the prefix base64:.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -189,6 +235,10 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return delegate;
     }
 
+    /**
+     * The email address of the user to impersonate with domain-wide delegation of the service account
+     * (serviceAccountKey).
+     */
     public void setDelegate(String delegate) {
         this.delegate = delegate;
     }
@@ -206,6 +256,11 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         }
     }
 
+    /**
+     * The OAuth 2.0 scopes, separated by comma, that set the access the application has to the mailbox, such as
+     * https://www.googleapis.com/auth/gmail.readonly. See
+     * https://developers.google.com/identity/protocols/oauth2/scopes for the scopes of the Gmail API.
+     */
     public void setScopes(String scopes) {
         this.scopes = scopes;
     }

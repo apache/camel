@@ -30,28 +30,52 @@ public class Milvus {
      */
     @Deprecated
     public static class Headers {
+        /**
+         * The action to be performed.
+         */
         @Metadata(description = "The action to be performed.", javaType = "String",
                   enums = "CREATE_COLLECTION,CREATE_INDEX,UPSERT,INSERT,SEARCH,QUERY,DELETE")
         public static final String ACTION = "CamelMilvusAction";
 
+        /**
+         * Operation Status.
+         */
         @Metadata(description = "Operation Status.", javaType = "String")
         public static final String OPERATION_STATUS = "CamelMilvusOperationStatus";
 
+        /**
+         * Operation Status Value.
+         */
         @Metadata(description = "Operation Status Value.", javaType = "int")
         public static final String OPERATION_STATUS_VALUE = "CamelMilvusOperationStatusValue";
 
+        /**
+         * Text Field Name for Insert/Upsert operation
+         */
         @Metadata(description = "Text Field Name for Insert/Upsert operation", javaType = "String")
         public static final String TEXT_FIELD_NAME = "CamelMilvusTextFieldName";
 
+        /**
+         * Vector Field Name for Insert/Upsert operation
+         */
         @Metadata(description = "Vector Field Name for Insert/Upsert operation", javaType = "String")
         public static final String VECTOR_FIELD_NAME = "CamelMilvusVectorFieldName";
 
+        /**
+         * Collection Name for Insert/Upsert operation
+         */
         @Metadata(description = "Collection Name for Insert/Upsert operation", javaType = "String")
         public static final String COLLECTION_NAME = "CamelMilvusCollectionName";
 
+        /**
+         * Key Name for Insert/Upsert operation
+         */
         @Metadata(description = "Key Name for Insert/Upsert operation", javaType = "String")
         public static final String KEY_NAME = "CamelMilvusKeyName";
 
+        /**
+         * Key Value for Insert/Upsert operation
+         */
         @Metadata(description = "Key Value for Insert/Upsert operation", javaType = "String")
         public static final String KEY_VALUE = "CamelMilvusKeyValue";
     }

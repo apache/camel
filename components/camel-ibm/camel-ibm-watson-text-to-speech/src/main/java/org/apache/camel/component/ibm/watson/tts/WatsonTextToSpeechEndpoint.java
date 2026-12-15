@@ -112,6 +112,9 @@ public class WatsonTextToSpeechEndpoint extends DefaultEndpoint implements Endpo
         return label;
     }
 
+    /**
+     * A logical name for the endpoint, for example to tell endpoints apart. The component does not use it.
+     */
     public void setLabel(String label) {
         this.label = label;
     }

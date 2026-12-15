@@ -94,6 +94,13 @@ class SourceValidatorSimpleTest {
         assertThat(SimpleChecks.sumAsText("${header.total} - 5")).contains("Write ${sum(${header.total},-5)}");
         // a template, a header named x-1, a date offset, and ++ itself are left alone
         assertThat(SimpleChecks.sumAsText("Order ${header.id} + 1")).isNull();
+        // inside ${...} it is part of the name wherever the function stands, and ${sum(...)} is the form for a text
+        assertThat(SimpleChecks.sumAsText("{\"orderId\": \"ORD-100${exchangeProperty.CamelLoopIndex + 1}\"}"))
+                .startsWith("simple has no + operator: ${exchangeProperty.CamelLoopIndex + 1} is a function of that"
+                            + " name, not a sum. Write ${sum(${exchangeProperty.CamelLoopIndex},1)}:");
+        assertThat(SimpleChecks.sumInsideFunction("Order ${header.id - 2} of ${header.total}"))
+                .contains("Write ${sum(${header.id},-2)}");
+        assertThat(SimpleChecks.sumInsideFunction("Order ${header.id} of ${header.total}")).isNull();
         assertThat(SimpleChecks.sumAsText("${header.x-1}")).isNull();
         assertThat(SimpleChecks.sumAsText("${date:now-1d}")).isNull();
         assertThat(SimpleChecks.sumAsText("${variable.lines}++")).isNull();
@@ -112,6 +119,18 @@ class SourceValidatorSimpleTest {
         // the setVariable, not the text of the log
         assertThat(SourceValidator.validateYamlSimple(yaml, catalog)).singleElement()
                 .satisfies(e -> assertThat(e).startsWith("Line 6: simple has no + operator"));
+
+        // inside ${...} it is never the text of a sentence, so a log message is checked for it too
+        String log = """
+                - from:
+                    uri: timer:tick
+                    steps:
+                      - log:
+                          message: "Order ORD-${exchangeProperty.CamelLoopIndex + 1} checked"
+                """;
+        assertThat(SourceValidator.validateYamlSimple(log, catalog)).singleElement()
+                .satisfies(e -> assertThat(e).startsWith(
+                        "Line 5: simple has no + operator: ${exchangeProperty.CamelLoopIndex + 1} is a function"));
     }
 
     @Test

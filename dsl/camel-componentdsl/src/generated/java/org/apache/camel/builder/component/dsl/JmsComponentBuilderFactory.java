@@ -39,7 +39,7 @@ public interface JmsComponentBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-jms
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JmsComponentBuilder jms() {
         return new JmsComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -79,8 +79,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param connectionFactory the value to set
-         * @return the dsl builder
+         * &#64;param connectionFactory the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder connectionFactory(jakarta.jms.ConnectionFactory connectionFactory) {
             doSetProperty("connectionFactory", connectionFactory);
@@ -101,8 +101,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param disableReplyTo the value to set
-         * @return the dsl builder
+         * &#64;param disableReplyTo the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder disableReplyTo(boolean disableReplyTo) {
             doSetProperty("disableReplyTo", disableReplyTo);
@@ -120,8 +120,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param durableSubscriptionName the value to set
-         * @return the dsl builder
+         * &#64;param durableSubscriptionName the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder durableSubscriptionName(java.lang.String durableSubscriptionName) {
             doSetProperty("durableSubscriptionName", durableSubscriptionName);
@@ -141,8 +141,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param jmsMessageType the value to set
-         * @return the dsl builder
+         * &#64;param jmsMessageType the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder jmsMessageType(org.apache.camel.component.jms.JmsMessageType jmsMessageType) {
             doSetProperty("jmsMessageType", jmsMessageType);
@@ -160,8 +160,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param replyTo the value to set
-         * @return the dsl builder
+         * &#64;param replyTo the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyTo(java.lang.String replyTo) {
             doSetProperty("replyTo", replyTo);
@@ -180,8 +180,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param testConnectionOnStartup the value to set
-         * @return the dsl builder
+         * &#64;param testConnectionOnStartup the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder testConnectionOnStartup(boolean testConnectionOnStartup) {
             doSetProperty("testConnectionOnStartup", testConnectionOnStartup);
@@ -205,8 +205,8 @@ public interface JmsComponentBuilderFactory {
          * Default: AUTO_ACKNOWLEDGE
          * Group: consumer
          * 
-         * @param acknowledgementModeName the value to set
-         * @return the dsl builder
+         * &#64;param acknowledgementModeName the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder acknowledgementModeName(java.lang.String acknowledgementModeName) {
             doSetProperty("acknowledgementModeName", acknowledgementModeName);
@@ -226,8 +226,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param artemisConsumerPriority the value to set
-         * @return the dsl builder
+         * &#64;param artemisConsumerPriority the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder artemisConsumerPriority(int artemisConsumerPriority) {
             doSetProperty("artemisConsumerPriority", artemisConsumerPriority);
@@ -251,8 +251,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param asyncConsumer the value to set
-         * @return the dsl builder
+         * &#64;param asyncConsumer the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder asyncConsumer(boolean asyncConsumer) {
             doSetProperty("asyncConsumer", asyncConsumer);
@@ -270,8 +270,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param autoStartup the value to set
-         * @return the dsl builder
+         * &#64;param autoStartup the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder autoStartup(boolean autoStartup) {
             doSetProperty("autoStartup", autoStartup);
@@ -289,8 +289,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param cacheLevel the value to set
-         * @return the dsl builder
+         * &#64;param cacheLevel the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder cacheLevel(int cacheLevel) {
             doSetProperty("cacheLevel", cacheLevel);
@@ -313,8 +313,8 @@ public interface JmsComponentBuilderFactory {
          * Default: CACHE_AUTO
          * Group: consumer
          * 
-         * @param cacheLevelName the value to set
-         * @return the dsl builder
+         * &#64;param cacheLevelName the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder cacheLevelName(java.lang.String cacheLevelName) {
             doSetProperty("cacheLevelName", cacheLevelName);
@@ -337,8 +337,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param concurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param concurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder concurrentConsumers(int concurrentConsumers) {
             doSetProperty("concurrentConsumers", concurrentConsumers);
@@ -361,8 +361,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param maxConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param maxConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder maxConcurrentConsumers(int maxConcurrentConsumers) {
             doSetProperty("maxConcurrentConsumers", maxConcurrentConsumers);
@@ -381,8 +381,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param replyToDeliveryPersistent the value to set
-         * @return the dsl builder
+         * &#64;param replyToDeliveryPersistent the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyToDeliveryPersistent(boolean replyToDeliveryPersistent) {
             doSetProperty("replyToDeliveryPersistent", replyToDeliveryPersistent);
@@ -398,8 +398,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param selector the value to set
-         * @return the dsl builder
+         * &#64;param selector the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder selector(java.lang.String selector) {
             doSetProperty("selector", selector);
@@ -420,8 +420,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param subscriptionDurable the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionDurable the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder subscriptionDurable(boolean subscriptionDurable) {
             doSetProperty("subscriptionDurable", subscriptionDurable);
@@ -439,8 +439,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param subscriptionName the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionName the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder subscriptionName(java.lang.String subscriptionName) {
             doSetProperty("subscriptionName", subscriptionName);
@@ -462,8 +462,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param subscriptionShared the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionShared the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder subscriptionShared(boolean subscriptionShared) {
             doSetProperty("subscriptionShared", subscriptionShared);
@@ -486,8 +486,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param acceptMessagesWhileStopping the value to set
-         * @return the dsl builder
+         * &#64;param acceptMessagesWhileStopping the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder acceptMessagesWhileStopping(boolean acceptMessagesWhileStopping) {
             doSetProperty("acceptMessagesWhileStopping", acceptMessagesWhileStopping);
@@ -507,8 +507,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param allowReplyManagerQuickStop the value to set
-         * @return the dsl builder
+         * &#64;param allowReplyManagerQuickStop the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder allowReplyManagerQuickStop(boolean allowReplyManagerQuickStop) {
             doSetProperty("allowReplyManagerQuickStop", allowReplyManagerQuickStop);
@@ -535,8 +535,8 @@ public interface JmsComponentBuilderFactory {
          * Default: Default
          * Group: consumer (advanced)
          * 
-         * @param consumerType the value to set
-         * @return the dsl builder
+         * &#64;param consumerType the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder consumerType(org.apache.camel.component.jms.ConsumerType consumerType) {
             doSetProperty("consumerType", consumerType);
@@ -560,8 +560,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param defaultTaskExecutorType the value to set
-         * @return the dsl builder
+         * &#64;param defaultTaskExecutorType the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder defaultTaskExecutorType(org.apache.camel.component.jms.DefaultTaskExecutorType defaultTaskExecutorType) {
             doSetProperty("defaultTaskExecutorType", defaultTaskExecutorType);
@@ -580,8 +580,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param eagerLoadingOfProperties the value to set
-         * @return the dsl builder
+         * &#64;param eagerLoadingOfProperties the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder eagerLoadingOfProperties(boolean eagerLoadingOfProperties) {
             doSetProperty("eagerLoadingOfProperties", eagerLoadingOfProperties);
@@ -602,8 +602,8 @@ public interface JmsComponentBuilderFactory {
          * Default: Poison JMS message payload: ${exception.message}
          * Group: consumer (advanced)
          * 
-         * @param eagerPoisonBody the value to set
-         * @return the dsl builder
+         * &#64;param eagerPoisonBody the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder eagerPoisonBody(java.lang.String eagerPoisonBody) {
             doSetProperty("eagerPoisonBody", eagerPoisonBody);
@@ -624,8 +624,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: consumer (advanced)
          * 
-         * @param exposeListenerSession the value to set
-         * @return the dsl builder
+         * &#64;param exposeListenerSession the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder exposeListenerSession(boolean exposeListenerSession) {
             doSetProperty("exposeListenerSession", exposeListenerSession);
@@ -652,8 +652,8 @@ public interface JmsComponentBuilderFactory {
          * Default: Default
          * Group: consumer (advanced)
          * 
-         * @param replyToConsumerType the value to set
-         * @return the dsl builder
+         * &#64;param replyToConsumerType the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyToConsumerType(org.apache.camel.component.jms.ConsumerType replyToConsumerType) {
             doSetProperty("replyToConsumerType", replyToConsumerType);
@@ -671,8 +671,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param replyToSameDestinationAllowed the value to set
-         * @return the dsl builder
+         * &#64;param replyToSameDestinationAllowed the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyToSameDestinationAllowed(boolean replyToSameDestinationAllowed) {
             doSetProperty("replyToSameDestinationAllowed", replyToSameDestinationAllowed);
@@ -690,8 +690,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param taskExecutor the value to set
-         * @return the dsl builder
+         * &#64;param taskExecutor the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder taskExecutor(org.springframework.core.task.TaskExecutor taskExecutor) {
             doSetProperty("taskExecutor", taskExecutor);
@@ -709,8 +709,8 @@ public interface JmsComponentBuilderFactory {
          * Default: -1
          * Group: producer
          * 
-         * @param deliveryDelay the value to set
-         * @return the dsl builder
+         * &#64;param deliveryDelay the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder deliveryDelay(long deliveryDelay) {
             doSetProperty("deliveryDelay", deliveryDelay);
@@ -727,8 +727,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param deliveryMode the value to set
-         * @return the dsl builder
+         * &#64;param deliveryMode the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder deliveryMode(java.lang.Integer deliveryMode) {
             doSetProperty("deliveryMode", deliveryMode);
@@ -746,8 +746,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param deliveryPersistent the value to set
-         * @return the dsl builder
+         * &#64;param deliveryPersistent the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder deliveryPersistent(boolean deliveryPersistent) {
             doSetProperty("deliveryPersistent", deliveryPersistent);
@@ -770,8 +770,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param explicitQosEnabled the value to set
-         * @return the dsl builder
+         * &#64;param explicitQosEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder explicitQosEnabled(java.lang.Boolean explicitQosEnabled) {
             doSetProperty("explicitQosEnabled", explicitQosEnabled);
@@ -789,8 +789,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param formatDateHeadersToIso8601 the value to set
-         * @return the dsl builder
+         * &#64;param formatDateHeadersToIso8601 the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder formatDateHeadersToIso8601(boolean formatDateHeadersToIso8601) {
             doSetProperty("formatDateHeadersToIso8601", formatDateHeadersToIso8601);
@@ -814,8 +814,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -842,8 +842,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param preserveMessageQos the value to set
-         * @return the dsl builder
+         * &#64;param preserveMessageQos the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder preserveMessageQos(boolean preserveMessageQos) {
             doSetProperty("preserveMessageQos", preserveMessageQos);
@@ -861,8 +861,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 4
          * Group: producer
          * 
-         * @param priority the value to set
-         * @return the dsl builder
+         * &#64;param priority the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder priority(int priority) {
             doSetProperty("priority", priority);
@@ -881,8 +881,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 1
          * Group: producer
          * 
-         * @param replyToConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param replyToConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyToConcurrentConsumers(int replyToConcurrentConsumers) {
             doSetProperty("replyToConcurrentConsumers", replyToConcurrentConsumers);
@@ -899,8 +899,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replyToMaxConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param replyToMaxConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyToMaxConcurrentConsumers(int replyToMaxConcurrentConsumers) {
             doSetProperty("replyToMaxConcurrentConsumers", replyToMaxConcurrentConsumers);
@@ -918,8 +918,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 1
          * Group: producer
          * 
-         * @param replyToOnTimeoutMaxConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param replyToOnTimeoutMaxConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyToOnTimeoutMaxConcurrentConsumers(int replyToOnTimeoutMaxConcurrentConsumers) {
             doSetProperty("replyToOnTimeoutMaxConcurrentConsumers", replyToOnTimeoutMaxConcurrentConsumers);
@@ -937,8 +937,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replyToOverride the value to set
-         * @return the dsl builder
+         * &#64;param replyToOverride the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyToOverride(java.lang.String replyToOverride) {
             doSetProperty("replyToOverride", replyToOverride);
@@ -961,8 +961,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replyToType the value to set
-         * @return the dsl builder
+         * &#64;param replyToType the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyToType(org.apache.camel.component.jms.ReplyToType replyToType) {
             doSetProperty("replyToType", replyToType);
@@ -982,8 +982,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 20000
          * Group: producer
          * 
-         * @param requestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder requestTimeout(long requestTimeout) {
             doSetProperty("requestTimeout", requestTimeout);
@@ -1003,8 +1003,8 @@ public interface JmsComponentBuilderFactory {
          * Default: -1
          * Group: producer
          * 
-         * @param timeToLive the value to set
-         * @return the dsl builder
+         * &#64;param timeToLive the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder timeToLive(long timeToLive) {
             doSetProperty("timeToLive", timeToLive);
@@ -1023,8 +1023,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param allowAdditionalHeaders the value to set
-         * @return the dsl builder
+         * &#64;param allowAdditionalHeaders the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder allowAdditionalHeaders(java.lang.String allowAdditionalHeaders) {
             doSetProperty("allowAdditionalHeaders", allowAdditionalHeaders);
@@ -1041,8 +1041,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: producer (advanced)
          * 
-         * @param allowNullBody the value to set
-         * @return the dsl builder
+         * &#64;param allowNullBody the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder allowNullBody(boolean allowNullBody) {
             doSetProperty("allowNullBody", allowNullBody);
@@ -1061,8 +1061,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param alwaysCopyMessage the value to set
-         * @return the dsl builder
+         * &#64;param alwaysCopyMessage the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder alwaysCopyMessage(boolean alwaysCopyMessage) {
             doSetProperty("alwaysCopyMessage", alwaysCopyMessage);
@@ -1080,8 +1080,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param correlationProperty the value to set
-         * @return the dsl builder
+         * &#64;param correlationProperty the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder correlationProperty(java.lang.String correlationProperty) {
             doSetProperty("correlationProperty", correlationProperty);
@@ -1101,8 +1101,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param disableTimeToLive the value to set
-         * @return the dsl builder
+         * &#64;param disableTimeToLive the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder disableTimeToLive(boolean disableTimeToLive) {
             doSetProperty("disableTimeToLive", disableTimeToLive);
@@ -1121,8 +1121,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param forceSendOriginalMessage the value to set
-         * @return the dsl builder
+         * &#64;param forceSendOriginalMessage the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder forceSendOriginalMessage(boolean forceSendOriginalMessage) {
             doSetProperty("forceSendOriginalMessage", forceSendOriginalMessage);
@@ -1140,8 +1140,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param includeSentJMSMessageID the value to set
-         * @return the dsl builder
+         * &#64;param includeSentJMSMessageID the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder includeSentJMSMessageID(boolean includeSentJMSMessageID) {
             doSetProperty("includeSentJMSMessageID", includeSentJMSMessageID);
@@ -1160,8 +1160,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param replyCorrelationProperty the value to set
-         * @return the dsl builder
+         * &#64;param replyCorrelationProperty the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyCorrelationProperty(java.lang.String replyCorrelationProperty) {
             doSetProperty("replyCorrelationProperty", replyCorrelationProperty);
@@ -1182,8 +1182,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param replyToCacheLevelName the value to set
-         * @return the dsl builder
+         * &#64;param replyToCacheLevelName the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyToCacheLevelName(java.lang.String replyToCacheLevelName) {
             doSetProperty("replyToCacheLevelName", replyToCacheLevelName);
@@ -1202,8 +1202,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param replyToDestinationSelectorName the value to set
-         * @return the dsl builder
+         * &#64;param replyToDestinationSelectorName the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder replyToDestinationSelectorName(java.lang.String replyToDestinationSelectorName) {
             doSetProperty("replyToDestinationSelectorName", replyToDestinationSelectorName);
@@ -1225,8 +1225,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param streamMessageTypeEnabled the value to set
-         * @return the dsl builder
+         * &#64;param streamMessageTypeEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder streamMessageTypeEnabled(boolean streamMessageTypeEnabled) {
             doSetProperty("streamMessageTypeEnabled", streamMessageTypeEnabled);
@@ -1245,8 +1245,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param allowAutoWiredConnectionFactory the value to set
-         * @return the dsl builder
+         * &#64;param allowAutoWiredConnectionFactory the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder allowAutoWiredConnectionFactory(boolean allowAutoWiredConnectionFactory) {
             doSetProperty("allowAutoWiredConnectionFactory", allowAutoWiredConnectionFactory);
@@ -1265,8 +1265,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param allowAutoWiredDestinationResolver the value to set
-         * @return the dsl builder
+         * &#64;param allowAutoWiredDestinationResolver the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder allowAutoWiredDestinationResolver(boolean allowAutoWiredDestinationResolver) {
             doSetProperty("allowAutoWiredDestinationResolver", allowAutoWiredDestinationResolver);
@@ -1286,8 +1286,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param allowSerializedHeaders the value to set
-         * @return the dsl builder
+         * &#64;param allowSerializedHeaders the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder allowSerializedHeaders(boolean allowSerializedHeaders) {
             doSetProperty("allowSerializedHeaders", allowSerializedHeaders);
@@ -1308,8 +1308,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param artemisStreamingEnabled the value to set
-         * @return the dsl builder
+         * &#64;param artemisStreamingEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder artemisStreamingEnabled(boolean artemisStreamingEnabled) {
             doSetProperty("artemisStreamingEnabled", artemisStreamingEnabled);
@@ -1334,8 +1334,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param asyncStartListener the value to set
-         * @return the dsl builder
+         * &#64;param asyncStartListener the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder asyncStartListener(boolean asyncStartListener) {
             doSetProperty("asyncStartListener", asyncStartListener);
@@ -1352,8 +1352,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param asyncStopListener the value to set
-         * @return the dsl builder
+         * &#64;param asyncStopListener the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder asyncStopListener(boolean asyncStopListener) {
             doSetProperty("asyncStopListener", asyncStopListener);
@@ -1374,8 +1374,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -1393,8 +1393,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 100
          * Group: advanced
          * 
-         * @param browseLimit the value to set
-         * @return the dsl builder
+         * &#64;param browseLimit the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder browseLimit(int browseLimit) {
             doSetProperty("browseLimit", browseLimit);
@@ -1409,8 +1409,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder configuration(org.apache.camel.component.jms.JmsConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -1428,8 +1428,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param destinationResolver the value to set
-         * @return the dsl builder
+         * &#64;param destinationResolver the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder destinationResolver(org.springframework.jms.support.destination.DestinationResolver destinationResolver) {
             doSetProperty("destinationResolver", destinationResolver);
@@ -1449,8 +1449,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param errorHandler the value to set
-         * @return the dsl builder
+         * &#64;param errorHandler the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder errorHandler(org.springframework.util.ErrorHandler errorHandler) {
             doSetProperty("errorHandler", errorHandler);
@@ -1468,8 +1468,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param exceptionListener the value to set
-         * @return the dsl builder
+         * &#64;param exceptionListener the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder exceptionListener(jakarta.jms.ExceptionListener exceptionListener) {
             doSetProperty("exceptionListener", exceptionListener);
@@ -1488,8 +1488,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 1
          * Group: advanced
          * 
-         * @param idleConsumerLimit the value to set
-         * @return the dsl builder
+         * &#64;param idleConsumerLimit the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder idleConsumerLimit(int idleConsumerLimit) {
             doSetProperty("idleConsumerLimit", idleConsumerLimit);
@@ -1515,8 +1515,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param idleReceivesPerTaskLimit the value to set
-         * @return the dsl builder
+         * &#64;param idleReceivesPerTaskLimit the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder idleReceivesPerTaskLimit(int idleReceivesPerTaskLimit) {
             doSetProperty("idleReceivesPerTaskLimit", idleReceivesPerTaskLimit);
@@ -1537,8 +1537,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 1
          * Group: advanced
          * 
-         * @param idleTaskExecutionLimit the value to set
-         * @return the dsl builder
+         * &#64;param idleTaskExecutionLimit the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder idleTaskExecutionLimit(int idleTaskExecutionLimit) {
             doSetProperty("idleTaskExecutionLimit", idleTaskExecutionLimit);
@@ -1558,8 +1558,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param includeAllJMSXProperties the value to set
-         * @return the dsl builder
+         * &#64;param includeAllJMSXProperties the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder includeAllJMSXProperties(boolean includeAllJMSXProperties) {
             doSetProperty("includeAllJMSXProperties", includeAllJMSXProperties);
@@ -1576,8 +1576,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param includeCorrelationIDAsBytes the value to set
-         * @return the dsl builder
+         * &#64;param includeCorrelationIDAsBytes the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder includeCorrelationIDAsBytes(boolean includeCorrelationIDAsBytes) {
             doSetProperty("includeCorrelationIDAsBytes", includeCorrelationIDAsBytes);
@@ -1598,8 +1598,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param jmsKeyFormatStrategy the value to set
-         * @return the dsl builder
+         * &#64;param jmsKeyFormatStrategy the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder jmsKeyFormatStrategy(org.apache.camel.component.jms.JmsKeyFormatStrategy jmsKeyFormatStrategy) {
             doSetProperty("jmsKeyFormatStrategy", jmsKeyFormatStrategy);
@@ -1619,8 +1619,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param mapJmsMessage the value to set
-         * @return the dsl builder
+         * &#64;param mapJmsMessage the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder mapJmsMessage(boolean mapJmsMessage) {
             doSetProperty("mapJmsMessage", mapJmsMessage);
@@ -1645,8 +1645,8 @@ public interface JmsComponentBuilderFactory {
          * Default: -1
          * Group: advanced
          * 
-         * @param maxMessagesPerTask the value to set
-         * @return the dsl builder
+         * &#64;param maxMessagesPerTask the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder maxMessagesPerTask(int maxMessagesPerTask) {
             doSetProperty("maxMessagesPerTask", maxMessagesPerTask);
@@ -1666,8 +1666,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messageConverter the value to set
-         * @return the dsl builder
+         * &#64;param messageConverter the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder messageConverter(org.springframework.jms.support.converter.MessageConverter messageConverter) {
             doSetProperty("messageConverter", messageConverter);
@@ -1683,8 +1683,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messageCreatedStrategy the value to set
-         * @return the dsl builder
+         * &#64;param messageCreatedStrategy the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder messageCreatedStrategy(org.apache.camel.component.jms.MessageCreatedStrategy messageCreatedStrategy) {
             doSetProperty("messageCreatedStrategy", messageCreatedStrategy);
@@ -1704,8 +1704,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param messageIdEnabled the value to set
-         * @return the dsl builder
+         * &#64;param messageIdEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder messageIdEnabled(boolean messageIdEnabled) {
             doSetProperty("messageIdEnabled", messageIdEnabled);
@@ -1723,8 +1723,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messageListenerContainerFactory the value to set
-         * @return the dsl builder
+         * &#64;param messageListenerContainerFactory the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder messageListenerContainerFactory(org.apache.camel.component.jms.MessageListenerContainerFactory messageListenerContainerFactory) {
             doSetProperty("messageListenerContainerFactory", messageListenerContainerFactory);
@@ -1744,8 +1744,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param messageTimestampEnabled the value to set
-         * @return the dsl builder
+         * &#64;param messageTimestampEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder messageTimestampEnabled(boolean messageTimestampEnabled) {
             doSetProperty("messageTimestampEnabled", messageTimestampEnabled);
@@ -1768,8 +1768,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param objectMessageEnabled the value to set
-         * @return the dsl builder
+         * &#64;param objectMessageEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder objectMessageEnabled(boolean objectMessageEnabled) {
             doSetProperty("objectMessageEnabled", objectMessageEnabled);
@@ -1786,8 +1786,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param pubSubNoLocal the value to set
-         * @return the dsl builder
+         * &#64;param pubSubNoLocal the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder pubSubNoLocal(boolean pubSubNoLocal) {
             doSetProperty("pubSubNoLocal", pubSubNoLocal);
@@ -1802,8 +1802,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param queueBrowseStrategy the value to set
-         * @return the dsl builder
+         * &#64;param queueBrowseStrategy the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder queueBrowseStrategy(org.apache.camel.component.jms.QueueBrowseStrategy queueBrowseStrategy) {
             doSetProperty("queueBrowseStrategy", queueBrowseStrategy);
@@ -1824,8 +1824,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 1000
          * Group: advanced
          * 
-         * @param receiveTimeout the value to set
-         * @return the dsl builder
+         * &#64;param receiveTimeout the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder receiveTimeout(long receiveTimeout) {
             doSetProperty("receiveTimeout", receiveTimeout);
@@ -1844,8 +1844,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 5000
          * Group: advanced
          * 
-         * @param recoveryInterval the value to set
-         * @return the dsl builder
+         * &#64;param recoveryInterval the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder recoveryInterval(long recoveryInterval) {
             doSetProperty("recoveryInterval", recoveryInterval);
@@ -1865,8 +1865,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 1000
          * Group: advanced
          * 
-         * @param requestTimeoutCheckerInterval the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeoutCheckerInterval the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder requestTimeoutCheckerInterval(long requestTimeoutCheckerInterval) {
             doSetProperty("requestTimeoutCheckerInterval", requestTimeoutCheckerInterval);
@@ -1885,8 +1885,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param serviceLocationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param serviceLocationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder serviceLocationEnabled(boolean serviceLocationEnabled) {
             doSetProperty("serviceLocationEnabled", serviceLocationEnabled);
@@ -1905,8 +1905,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param synchronous the value to set
-         * @return the dsl builder
+         * &#64;param synchronous the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder synchronous(boolean synchronous) {
             doSetProperty("synchronous", synchronous);
@@ -1923,8 +1923,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param temporaryQueueResolver the value to set
-         * @return the dsl builder
+         * &#64;param temporaryQueueResolver the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder temporaryQueueResolver(org.apache.camel.component.jms.TemporaryQueueResolver temporaryQueueResolver) {
             doSetProperty("temporaryQueueResolver", temporaryQueueResolver);
@@ -1949,8 +1949,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param transferException the value to set
-         * @return the dsl builder
+         * &#64;param transferException the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder transferException(boolean transferException) {
             doSetProperty("transferException", transferException);
@@ -1973,8 +1973,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param transferExchange the value to set
-         * @return the dsl builder
+         * &#64;param transferExchange the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder transferExchange(boolean transferExchange) {
             doSetProperty("transferExchange", transferExchange);
@@ -1994,8 +1994,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param useMessageIDAsCorrelationID the value to set
-         * @return the dsl builder
+         * &#64;param useMessageIDAsCorrelationID the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder useMessageIDAsCorrelationID(boolean useMessageIDAsCorrelationID) {
             doSetProperty("useMessageIDAsCorrelationID", useMessageIDAsCorrelationID);
@@ -2015,8 +2015,9 @@ public interface JmsComponentBuilderFactory {
          * Default: 50
          * Group: advanced
          * 
-         * @param waitForProvisionCorrelationToBeUpdatedCounter the value to set
-         * @return the dsl builder
+         * &#64;param waitForProvisionCorrelationToBeUpdatedCounter the value to
+         * set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder waitForProvisionCorrelationToBeUpdatedCounter(int waitForProvisionCorrelationToBeUpdatedCounter) {
             doSetProperty("waitForProvisionCorrelationToBeUpdatedCounter", waitForProvisionCorrelationToBeUpdatedCounter);
@@ -2033,9 +2034,9 @@ public interface JmsComponentBuilderFactory {
          * Default: 100
          * Group: advanced
          * 
-         * @param waitForProvisionCorrelationToBeUpdatedThreadSleepingTime the
-         * value to set
-         * @return the dsl builder
+         * &#64;param waitForProvisionCorrelationToBeUpdatedThreadSleepingTime
+         * the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder waitForProvisionCorrelationToBeUpdatedThreadSleepingTime(long waitForProvisionCorrelationToBeUpdatedThreadSleepingTime) {
             doSetProperty("waitForProvisionCorrelationToBeUpdatedThreadSleepingTime", waitForProvisionCorrelationToBeUpdatedThreadSleepingTime);
@@ -2054,8 +2055,8 @@ public interface JmsComponentBuilderFactory {
          * Default: 200
          * Group: advanced
          * 
-         * @param waitForTemporaryReplyToToBeUpdatedCounter the value to set
-         * @return the dsl builder
+         * &#64;param waitForTemporaryReplyToToBeUpdatedCounter the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder waitForTemporaryReplyToToBeUpdatedCounter(int waitForTemporaryReplyToToBeUpdatedCounter) {
             doSetProperty("waitForTemporaryReplyToToBeUpdatedCounter", waitForTemporaryReplyToToBeUpdatedCounter);
@@ -2072,9 +2073,9 @@ public interface JmsComponentBuilderFactory {
          * Default: 100
          * Group: advanced
          * 
-         * @param waitForTemporaryReplyToToBeUpdatedThreadSleepingTime the value
-         * to set
-         * @return the dsl builder
+         * &#64;param waitForTemporaryReplyToToBeUpdatedThreadSleepingTime the
+         * value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder waitForTemporaryReplyToToBeUpdatedThreadSleepingTime(long waitForTemporaryReplyToToBeUpdatedThreadSleepingTime) {
             doSetProperty("waitForTemporaryReplyToToBeUpdatedThreadSleepingTime", waitForTemporaryReplyToToBeUpdatedThreadSleepingTime);
@@ -2091,8 +2092,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -2111,8 +2112,8 @@ public interface JmsComponentBuilderFactory {
          * Default: WARN
          * Group: logging
          * 
-         * @param errorHandlerLoggingLevel the value to set
-         * @return the dsl builder
+         * &#64;param errorHandlerLoggingLevel the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder errorHandlerLoggingLevel(org.apache.camel.LoggingLevel errorHandlerLoggingLevel) {
             doSetProperty("errorHandlerLoggingLevel", errorHandlerLoggingLevel);
@@ -2130,8 +2131,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: logging
          * 
-         * @param errorHandlerLogStackTrace the value to set
-         * @return the dsl builder
+         * &#64;param errorHandlerLogStackTrace the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder errorHandlerLogStackTrace(boolean errorHandlerLogStackTrace) {
             doSetProperty("errorHandlerLogStackTrace", errorHandlerLogStackTrace);
@@ -2155,8 +2156,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param deserializationFilter the value to set
-         * @return the dsl builder
+         * &#64;param deserializationFilter the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder deserializationFilter(java.lang.String deserializationFilter) {
             doSetProperty("deserializationFilter", deserializationFilter);
@@ -2171,8 +2172,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -2187,8 +2188,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);
@@ -2210,8 +2211,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: transaction
          * 
-         * @param transacted the value to set
-         * @return the dsl builder
+         * &#64;param transacted the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder transacted(boolean transacted) {
             doSetProperty("transacted", transacted);
@@ -2232,8 +2233,8 @@ public interface JmsComponentBuilderFactory {
          * Default: false
          * Group: transaction
          * 
-         * @param transactedInOut the value to set
-         * @return the dsl builder
+         * &#64;param transactedInOut the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder transactedInOut(boolean transactedInOut) {
             doSetProperty("transactedInOut", transactedInOut);
@@ -2252,8 +2253,8 @@ public interface JmsComponentBuilderFactory {
          * Default: true
          * Group: transaction (advanced)
          * 
-         * @param lazyCreateTransactionManager the value to set
-         * @return the dsl builder
+         * &#64;param lazyCreateTransactionManager the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder lazyCreateTransactionManager(boolean lazyCreateTransactionManager) {
             doSetProperty("lazyCreateTransactionManager", lazyCreateTransactionManager);
@@ -2273,8 +2274,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: transaction (advanced)
          * 
-         * @param transactionManager the value to set
-         * @return the dsl builder
+         * &#64;param transactionManager the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder transactionManager(org.springframework.transaction.PlatformTransactionManager transactionManager) {
             doSetProperty("transactionManager", transactionManager);
@@ -2290,8 +2291,8 @@ public interface JmsComponentBuilderFactory {
          * 
          * Group: transaction (advanced)
          * 
-         * @param transactionName the value to set
-         * @return the dsl builder
+         * &#64;param transactionName the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder transactionName(java.lang.String transactionName) {
             doSetProperty("transactionName", transactionName);
@@ -2310,8 +2311,8 @@ public interface JmsComponentBuilderFactory {
          * Default: -1
          * Group: transaction (advanced)
          * 
-         * @param transactionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param transactionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default JmsComponentBuilder transactionTimeout(int transactionTimeout) {
             doSetProperty("transactionTimeout", transactionTimeout);

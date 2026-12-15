@@ -333,7 +333,12 @@ final class TimelineRecorder {
             Second s = slot(now / 1000);
             if (!failed && !handled && redeliveredIn != null) {
                 for (String r : redeliveredIn) {
-                    s.route(r).recovered++;
+                    RouteSecond rs = s.route(r);
+                    rs.recovered++;
+                    // the second was closed before the event came: its completed was computed without this recovery
+                    if (s.closed && rs.completed > 0) {
+                        rs.completed--;
+                    }
                 }
             }
             if (copy || routeId == null) {
@@ -346,6 +351,14 @@ final class TimelineRecorder {
             s.keep(new Kept(
                     exchangeId, routeId, fromEndpointUri, now - elapsed, elapsed, failed, handled,
                     redeliveredIn != null, exception, chaosRule, sends));
+        }
+    }
+
+    private void takeOffCompleted(long second, String routeId, long count) {
+        Second before = existing(second);
+        RouteSecond rs = before != null ? before.routes.get(routeId) : null;
+        if (rs != null) {
+            rs.completed = Math.max(0, rs.completed - count);
         }
     }
 
@@ -376,7 +389,12 @@ final class TimelineRecorder {
                     long done = share(completed, n, i);
                     rs.handled = share(handled, n, i);
                     rs.failed = share(failed, n, i);
-                    rs.completed = Math.max(0, done - rs.handled - rs.recovered);
+                    long completedHere = done - rs.handled - rs.recovered;
+                    rs.completed = Math.max(0, completedHere);
+                    if (completedHere < 0) {
+                        // recovered here, but the counters of the second before already counted them as completed
+                        takeOffCompleted(first + i - 1, e.getKey(), -completedHere);
+                    }
                     rs.processingTime = share(time, n, i);
                     rs.timed = done;
                     rs.inflight = c.inflight();

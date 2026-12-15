@@ -28,6 +28,13 @@ import org.apache.camel.spi.Metadata;
  */
 public final class AiGuardrailConstants {
 
+    /**
+     * The outcome the guardrail route returns: success, rewrite, failure, fatal, or (output guardrails only) retry or
+     * reprompt. Required: absent is fatal, unless the endpoint sets implicitSuccess=true (then absent means success,
+     * unless the route failed). A blank or unknown value is always fatal. The body is the new text only with rewrite,
+     * and is ignored otherwise. A failure lets the other guardrails of the chain run; fatal stops the chain. Retry and
+     * reprompt stop the chain too, and the AI framework calls the model again, up to its max retries.
+     */
     @Metadata(label = "consumer", description = "The outcome the guardrail route returns: success, rewrite, failure,"
                                                 + " fatal, or (output guardrails only) retry or reprompt. Required: absent is fatal, unless the endpoint sets"
                                                 + " implicitSuccess=true (then absent means success, unless the route"
@@ -39,11 +46,19 @@ public final class AiGuardrailConstants {
               javaType = "String")
     public static final String OUTCOME = "CamelAiGuardrailOutcome";
 
+    /**
+     * The message of a failure, fatal, retry or reprompt outcome. The messages of all failures of a chain are joined by
+     * '; '.
+     */
     @Metadata(label = "consumer", description = "The message of a failure, fatal, retry or reprompt outcome. The"
                                                 + " messages of all failures of a chain are joined by '; '.",
               javaType = "String")
     public static final String MESSAGE = "CamelAiGuardrailMessage";
 
+    /**
+     * The new prompt of a reprompt outcome, sent to the model as a user message for the next attempt. Required with
+     * reprompt: absent or blank is fatal. Never put secrets in it.
+     */
     @Metadata(label = "consumer", description = "The new prompt of a reprompt outcome, sent to the model as a user"
                                                 + " message for the next attempt. Required with reprompt: absent or"
                                                 + " blank is fatal. Never put secrets in it.",

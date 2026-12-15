@@ -41,7 +41,7 @@ public interface BrowseComponentBuilderFactory {
      * Since: 1.3
      * Maven coordinates: org.apache.camel:camel-browse
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static BrowseComponentBuilder browse() {
         return new BrowseComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface BrowseComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default BrowseComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -97,8 +97,8 @@ public interface BrowseComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default BrowseComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -119,8 +119,8 @@ public interface BrowseComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default BrowseComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -137,8 +137,8 @@ public interface BrowseComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param browseLimit the value to set
-         * @return the dsl builder
+         * &#64;param browseLimit the value to set
+         * &#64;return the dsl builder
          */
         default BrowseComponentBuilder browseLimit(int browseLimit) {
             doSetProperty("browseLimit", browseLimit);

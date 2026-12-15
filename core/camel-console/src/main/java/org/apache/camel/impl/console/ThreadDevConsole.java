@@ -35,6 +35,9 @@ import org.apache.camel.util.json.JsonRecordSupport;
 @Configurer(extended = true)
 public class ThreadDevConsole extends AbstractDevConsole {
 
+    /**
+     * Whether to include thread stack traces
+     */
     @Metadata(label = "query", description = "Whether to include thread stack traces",
               defaultValue = "false", javaType = "java.lang.Boolean")
     public static final String STACK_TRACE = "stackTrace";

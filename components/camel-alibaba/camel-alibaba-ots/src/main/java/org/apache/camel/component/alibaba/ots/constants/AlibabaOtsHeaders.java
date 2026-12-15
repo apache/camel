@@ -20,12 +20,20 @@ import org.apache.camel.spi.Metadata;
 
 public final class AlibabaOtsHeaders {
 
+    /**
+     * The operation that the producer performs. This header replaces the operation option. If this header is not set,
+     * an exchange property of the same name replaces the operation option.
+     */
     @Metadata(label = "producer",
               description = "The operation that the producer performs. This header replaces the operation option. If this"
                             + " header is not set, an exchange property of the same name replaces the operation option.",
               javaType = "String", enums = "putRow,getRow,updateRow,deleteRow,listTables")
     public static final String OPERATION = AlibabaOtsProperties.OPERATION;
 
+    /**
+     * The request ID that Tablestore returns in the response to the operation. The producer removes it before a
+     * request, and sets it from the response.
+     */
     @Metadata(label = "producer",
               description = "The request ID that Tablestore returns in the response to the operation. The producer removes it"
                             + " before a request, and sets it from the response.",

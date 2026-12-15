@@ -41,7 +41,7 @@ public interface PgvectorComponentBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-pgvector
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PgvectorComponentBuilder pgvector() {
         return new PgvectorComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface PgvectorComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param action the value to set
-         * @return the dsl builder
+         * &#64;param action the value to set
+         * &#64;return the dsl builder
          */
         default PgvectorComponentBuilder action(org.apache.camel.component.pgvector.PgVectorAction action) {
             doSetProperty("action", action);
@@ -78,8 +78,8 @@ public interface PgvectorComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default PgvectorComponentBuilder configuration(org.apache.camel.component.pgvector.PgVectorConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -96,8 +96,8 @@ public interface PgvectorComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param dataSource the value to set
-         * @return the dsl builder
+         * &#64;param dataSource the value to set
+         * &#64;return the dsl builder
          */
         default PgvectorComponentBuilder dataSource(javax.sql.DataSource dataSource) {
             doSetProperty("dataSource", dataSource);
@@ -116,8 +116,8 @@ public interface PgvectorComponentBuilderFactory {
          * Default: 384
          * Group: producer
          * 
-         * @param dimension the value to set
-         * @return the dsl builder
+         * &#64;param dimension the value to set
+         * &#64;return the dsl builder
          */
         default PgvectorComponentBuilder dimension(int dimension) {
             doSetProperty("dimension", dimension);
@@ -138,8 +138,8 @@ public interface PgvectorComponentBuilderFactory {
          * Default: COSINE
          * Group: producer
          * 
-         * @param distanceType the value to set
-         * @return the dsl builder
+         * &#64;param distanceType the value to set
+         * &#64;return the dsl builder
          */
         default PgvectorComponentBuilder distanceType(org.apache.camel.component.pgvector.PgVectorDistanceType distanceType) {
             doSetProperty("distanceType", distanceType);
@@ -163,8 +163,8 @@ public interface PgvectorComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default PgvectorComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -185,8 +185,8 @@ public interface PgvectorComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PgvectorComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

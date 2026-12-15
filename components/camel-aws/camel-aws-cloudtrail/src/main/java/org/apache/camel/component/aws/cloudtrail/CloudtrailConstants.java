@@ -20,17 +20,29 @@ import org.apache.camel.spi.Metadata;
 
 public interface CloudtrailConstants {
 
+    /**
+     * The ID of the CloudTrail event. The consumer routes each event ID only once.
+     */
     @Metadata(description = "The ID of the CloudTrail event. The consumer routes each event ID only once.",
               javaType = "String")
     String EVENT_ID = "CamelAwsCloudTrailEventId";
+    /**
+     * The name of the event, which is the API action that was called, for example PutBucketPolicy or ConsoleLogin.
+     */
     @Metadata(description = "The name of the event, which is the API action that was called, for example"
                             + " PutBucketPolicy or ConsoleLogin.",
               javaType = "String")
     String EVENT_NAME = "CamelAwsCloudTrailEventName";
+    /**
+     * The event source, which is the AWS service that the request was made to, for example s3.amazonaws.com.
+     */
     @Metadata(description = "The event source, which is the AWS service that the request was made to, for"
                             + " example s3.amazonaws.com.",
               javaType = "String")
     String EVENT_SOURCE = "CamelAwsCloudTrailEventSource";
+    /**
+     * The user name or role name of the requester of the event. It is null when CloudTrail records none for the event.
+     */
     @Metadata(description = "The user name or role name of the requester of the event. It is null when"
                             + " CloudTrail records none for the event.",
               javaType = "String")

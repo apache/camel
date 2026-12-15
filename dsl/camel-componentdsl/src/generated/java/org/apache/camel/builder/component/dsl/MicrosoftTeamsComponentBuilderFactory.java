@@ -41,7 +41,7 @@ public interface MicrosoftTeamsComponentBuilderFactory {
      * Since: 4.25
      * Maven coordinates: org.apache.camel:camel-microsoft-teams
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MicrosoftTeamsComponentBuilder microsoftTeams() {
         return new MicrosoftTeamsComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder configuration(org.apache.camel.component.microsoft.teams.MicrosoftTeamsConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -90,8 +90,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -108,8 +108,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * Default: 50
          * Group: consumer
          * 
-         * @param maxMessagesPerPoll the value to set
-         * @return the dsl builder
+         * &#64;param maxMessagesPerPoll the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder maxMessagesPerPoll(int maxMessagesPerPoll) {
             doSetProperty("maxMessagesPerPoll", maxMessagesPerPoll);
@@ -133,8 +133,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -155,8 +155,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -172,8 +172,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * Default: https://graph.microsoft.com/v1.0
          * Group: advanced
          * 
-         * @param graphBaseUrl the value to set
-         * @return the dsl builder
+         * &#64;param graphBaseUrl the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder graphBaseUrl(java.lang.String graphBaseUrl) {
             doSetProperty("graphBaseUrl", graphBaseUrl);
@@ -188,8 +188,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpClient the value to set
-         * @return the dsl builder
+         * &#64;param httpClient the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder httpClient(java.net.http.HttpClient httpClient) {
             doSetProperty("httpClient", httpClient);
@@ -204,8 +204,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -221,8 +221,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * Default: https://login.microsoftonline.com
          * Group: security
          * 
-         * @param authority the value to set
-         * @return the dsl builder
+         * &#64;param authority the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder authority(java.lang.String authority) {
             doSetProperty("authority", authority);
@@ -236,8 +236,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -252,8 +252,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -268,8 +268,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param refreshToken the value to set
-         * @return the dsl builder
+         * &#64;param refreshToken the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder refreshToken(java.lang.String refreshToken) {
             doSetProperty("refreshToken", refreshToken);
@@ -283,8 +283,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param tenantId the value to set
-         * @return the dsl builder
+         * &#64;param tenantId the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder tenantId(java.lang.String tenantId) {
             doSetProperty("tenantId", tenantId);
@@ -299,8 +299,8 @@ public interface MicrosoftTeamsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param webhookUrl the value to set
-         * @return the dsl builder
+         * &#64;param webhookUrl the value to set
+         * &#64;return the dsl builder
          */
         default MicrosoftTeamsComponentBuilder webhookUrl(java.lang.String webhookUrl) {
             doSetProperty("webhookUrl", webhookUrl);

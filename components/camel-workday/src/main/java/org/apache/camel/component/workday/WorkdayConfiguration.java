@@ -98,6 +98,10 @@ public class WorkdayConfiguration {
         return entity;
     }
 
+    /**
+     * What the producer reads: report reads a custom report through Workday Report-as-a-Service (RaaS), and commonAPI
+     * reads a resource of the Workday REST API (Common API v1).
+     */
     public void setEntity(Entity entity) {
         this.entity = entity;
     }
@@ -106,6 +110,13 @@ public class WorkdayConfiguration {
         return path;
     }
 
+    /**
+     * The path of what to read. For report, the path of the custom report as /{report owner}/{report name}, which is
+     * added to https://{host}/ccx/service/customreport2/{tenant}; the endpoint parameters that are not options of this
+     * component are added to the report URL as query parameters. For commonAPI, the path of a REST API resource, such
+     * as /workers or /workers/{ID} with a 32-character Workday ID, which is added to
+     * https://{host}/ccx/api/v1/{tenant}; only the resources the component knows are accepted.
+     */
     public void setPath(String path) {
         this.path = path;
     }
@@ -114,6 +125,10 @@ public class WorkdayConfiguration {
         return clientId;
     }
 
+    /**
+     * The client ID of the API client that is registered in Workday for the integration. It is sent with the client
+     * secret (HTTP Basic authentication) to the OAuth 2.0 token endpoint of the tenant.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -122,6 +137,10 @@ public class WorkdayConfiguration {
         return clientSecret;
     }
 
+    /**
+     * The client secret of the API client that is registered in Workday for the integration. It is sent with the client
+     * ID (HTTP Basic authentication) to the OAuth 2.0 token endpoint of the tenant.
+     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -130,6 +149,10 @@ public class WorkdayConfiguration {
         return tokenRefresh;
     }
 
+    /**
+     * The OAuth 2.0 refresh token that Workday generated for the integration system user. Before each call the
+     * component exchanges it for an access token at https://{host}/ccx/oauth2/{tenant}/token.
+     */
     public void setTokenRefresh(String tokenRefresh) {
         this.tokenRefresh = tokenRefresh;
     }
@@ -138,6 +161,10 @@ public class WorkdayConfiguration {
         return host;
     }
 
+    /**
+     * The host name of the Workday API service of the tenant, such as wd2-impl-services1.workday.com, without scheme or
+     * path. The component always calls it over HTTPS.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -146,6 +173,9 @@ public class WorkdayConfiguration {
         return tenant;
     }
 
+    /**
+     * The name of the Workday tenant, which is part of the token, report and REST API URLs.
+     */
     public void setTenant(String tenant) {
         this.tenant = tenant;
     }
@@ -154,6 +184,10 @@ public class WorkdayConfiguration {
         return reportFormat;
     }
 
+    /**
+     * The output format that Report-as-a-Service is asked for, sent as the format query parameter of the report URL.
+     * Only used by the report entity.
+     */
     public void setReportFormat(String reportFormat) {
         this.reportFormat = reportFormat;
     }
@@ -162,6 +196,11 @@ public class WorkdayConfiguration {
         return httpConnectionManager;
     }
 
+    /**
+     * The Apache HttpClient connection pool (PoolingHttpClientConnectionManager) that is used for the token requests
+     * and the Workday calls. By default each endpoint has its own pool, with the HttpClient defaults of 25 connections
+     * in total and 5 per route.
+     */
     public void setHttpConnectionManager(PoolingHttpClientConnectionManager httpConnectionManager) {
         this.httpConnectionManager = httpConnectionManager;
     }

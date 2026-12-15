@@ -40,7 +40,7 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
      * Since: 4.16
      * Maven coordinates: org.apache.camel:camel-ibm-watson-language
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonLanguageComponentBuilder ibmWatsonLanguage() {
         return new IbmWatsonLanguageComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceUrl the value to set
-         * @return the dsl builder
+         * &#64;param serviceUrl the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder serviceUrl(java.lang.String serviceUrl) {
             doSetProperty("serviceUrl", serviceUrl);
@@ -79,8 +79,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param analyzeCategories the value to set
-         * @return the dsl builder
+         * &#64;param analyzeCategories the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder analyzeCategories(boolean analyzeCategories) {
             doSetProperty("analyzeCategories", analyzeCategories);
@@ -98,8 +98,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param analyzeConcepts the value to set
-         * @return the dsl builder
+         * &#64;param analyzeConcepts the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder analyzeConcepts(boolean analyzeConcepts) {
             doSetProperty("analyzeConcepts", analyzeConcepts);
@@ -118,8 +118,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param analyzeEmotion the value to set
-         * @return the dsl builder
+         * &#64;param analyzeEmotion the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder analyzeEmotion(boolean analyzeEmotion) {
             doSetProperty("analyzeEmotion", analyzeEmotion);
@@ -137,8 +137,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param analyzeEntities the value to set
-         * @return the dsl builder
+         * &#64;param analyzeEntities the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder analyzeEntities(boolean analyzeEntities) {
             doSetProperty("analyzeEntities", analyzeEntities);
@@ -155,8 +155,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param analyzeKeywords the value to set
-         * @return the dsl builder
+         * &#64;param analyzeKeywords the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder analyzeKeywords(boolean analyzeKeywords) {
             doSetProperty("analyzeKeywords", analyzeKeywords);
@@ -175,8 +175,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param analyzeSentiment the value to set
-         * @return the dsl builder
+         * &#64;param analyzeSentiment the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder analyzeSentiment(boolean analyzeSentiment) {
             doSetProperty("analyzeSentiment", analyzeSentiment);
@@ -192,8 +192,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder configuration(org.apache.camel.component.ibm.watson.language.WatsonLanguageConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -217,8 +217,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -236,8 +236,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder operation(org.apache.camel.component.ibm.watson.language.WatsonLanguageOperations operation) {
             doSetProperty("operation", operation);
@@ -258,8 +258,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -276,8 +276,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -296,8 +296,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -313,8 +313,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonLanguageComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);

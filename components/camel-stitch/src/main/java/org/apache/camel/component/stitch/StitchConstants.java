@@ -21,30 +21,53 @@ import org.apache.camel.spi.Metadata;
 public final class StitchConstants {
     private static final String HEADER_PREFIX = "CamelStitch";
     // headers evaluated by producer
+    /**
+     * The name of the destination table that the records are loaded into. It overrides the table name of the endpoint
+     * URI.
+     */
     @Metadata(label = "producer", description = "The name of the destination table that the records are loaded into. It"
                                                 + " overrides the table name of the endpoint URI.",
               javaType = "String")
     public static final String TABLE_NAME = HEADER_PREFIX + "TableName";
+    /**
+     * The JSON schema that describes the records, as a StitchSchema or as a Map of JSON schema keywords. It overrides
+     * the stitchSchema option; a value of another type is ignored.
+     */
     @Metadata(label = "producer",
               description = "The JSON schema that describes the records, as a StitchSchema or as a Map of JSON schema"
                             + " keywords. It overrides the stitchSchema option; a value of another type is ignored.",
               javaType = "org.apache.camel.component.stitch.client.models.StitchSchema or Map")
     public static final String SCHEMA = HEADER_PREFIX + "Schema";
+    /**
+     * The Primary Key fields of the source table. It overrides the keyNames option. Accepted as a Collection of String
+     * or as a comma-separated String without spaces.
+     */
     @Metadata(label = "producer",
               description = "The Primary Key fields of the source table. It overrides the keyNames option."
                             + " Accepted as a Collection of String or as a comma-separated String without spaces.",
               javaType = "Collection<String>")
     public static final String KEY_NAMES = HEADER_PREFIX + "KeyNames";
     // headers set by producer
+    /**
+     * The HTTP status code of the response of the Stitch Import API. Set only when the request succeeds: a status code
+     * of 300 or more fails the exchange with a StitchException.
+     */
     @Metadata(label = "producer",
               description = "The HTTP status code of the response of the Stitch Import API. Set only when the request"
                             + " succeeds: a status code of 300 or more fails the exchange with a StitchException.",
               javaType = "Integer")
     public static final String CODE = HEADER_PREFIX + "Code";
+    /**
+     * The HTTP headers of the response of the Stitch Import API, by header name. Set only when the request succeeds.
+     */
     @Metadata(label = "producer", description = "The HTTP headers of the response of the Stitch Import API, by header name."
                                                 + " Set only when the request succeeds.",
               javaType = "Map<String, Object>")
     public static final String HEADERS = HEADER_PREFIX + "Headers";
+    /**
+     * The status field of the JSON response of the Stitch Import API, empty when the response has none. Set only when
+     * the request succeeds.
+     */
     @Metadata(label = "producer",
               description = "The status field of the JSON response of the Stitch Import API, empty when the response has"
                             + " none. Set only when the request succeeds.",

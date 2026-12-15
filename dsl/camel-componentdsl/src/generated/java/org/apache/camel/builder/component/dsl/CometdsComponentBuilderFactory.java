@@ -41,7 +41,7 @@ public interface CometdsComponentBuilderFactory {
      * Since: 2.0
      * Maven coordinates: org.apache.camel:camel-cometd
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CometdsComponentBuilder cometds() {
         return new CometdsComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface CometdsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default CometdsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -97,8 +97,8 @@ public interface CometdsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default CometdsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -119,8 +119,8 @@ public interface CometdsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CometdsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -137,8 +137,8 @@ public interface CometdsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param extensions the value to set
-         * @return the dsl builder
+         * &#64;param extensions the value to set
+         * &#64;return the dsl builder
          */
         default CometdsComponentBuilder extensions(java.util.List<org.cometd.bayeux.server.BayeuxServer.Extension> extensions) {
             doSetProperty("extensions", extensions);
@@ -156,8 +156,8 @@ public interface CometdsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param securityPolicy the value to set
-         * @return the dsl builder
+         * &#64;param securityPolicy the value to set
+         * &#64;return the dsl builder
          */
         default CometdsComponentBuilder securityPolicy(org.cometd.bayeux.server.SecurityPolicy securityPolicy) {
             doSetProperty("securityPolicy", securityPolicy);
@@ -174,8 +174,8 @@ public interface CometdsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default CometdsComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -190,8 +190,8 @@ public interface CometdsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslKeyPassword the value to set
-         * @return the dsl builder
+         * &#64;param sslKeyPassword the value to set
+         * &#64;return the dsl builder
          */
         default CometdsComponentBuilder sslKeyPassword(java.lang.String sslKeyPassword) {
             doSetProperty("sslKeyPassword", sslKeyPassword);
@@ -207,8 +207,8 @@ public interface CometdsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslKeystore the value to set
-         * @return the dsl builder
+         * &#64;param sslKeystore the value to set
+         * &#64;return the dsl builder
          */
         default CometdsComponentBuilder sslKeystore(java.lang.String sslKeystore) {
             doSetProperty("sslKeystore", sslKeystore);
@@ -224,8 +224,8 @@ public interface CometdsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslPassword the value to set
-         * @return the dsl builder
+         * &#64;param sslPassword the value to set
+         * &#64;return the dsl builder
          */
         default CometdsComponentBuilder sslPassword(java.lang.String sslPassword) {
             doSetProperty("sslPassword", sslPassword);
@@ -242,8 +242,8 @@ public interface CometdsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default CometdsComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

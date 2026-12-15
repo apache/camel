@@ -136,6 +136,10 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
         return host;
     }
 
+    /**
+     * The host name or IP address of the ZooKeeper server of the Drill cluster in ZK mode, or of the Drillbit in
+     * DRILLBIT mode.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -144,6 +148,10 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
         return port;
     }
 
+    /**
+     * The port of the ZooKeeper server in ZK mode, or of the Drillbit in DRILLBIT mode. The default 2181 is the
+     * ZooKeeper client port: in DRILLBIT mode set the user port of the Drillbit instead, 31010 by default in Drill.
+     */
     public void setPort(Integer port) {
         this.port = port;
     }
@@ -152,6 +160,12 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
         return directory;
     }
 
+    /**
+     * The root directory of Drill in ZooKeeper (drill.exec.zk.root in Drill, drill by default), which goes in the JDBC
+     * URL as zk=host:port/directory/clusterId. Set it together with clusterId: when only one of the two is set, the
+     * Drill JDBC driver takes it as a ZooKeeper chroot path and uses its own default root and cluster id. Only used in
+     * ZK mode.
+     */
     public void setDirectory(String directory) {
         this.directory = directory;
     }
@@ -160,6 +174,11 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
         return clusterId;
     }
 
+    /**
+     * The cluster id of the Drillbits in ZooKeeper (drill.exec.cluster-id in Drill, drillbits1 by default), which goes
+     * in the JDBC URL after directory. Set it together with directory: when only one of the two is set, the Drill JDBC
+     * driver takes it as a ZooKeeper chroot path and uses its own default root and cluster id. Only used in ZK mode.
+     */
     public void setClusterId(String clusterId) {
         this.clusterId = clusterId;
     }
@@ -168,6 +187,11 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
         return mode;
     }
 
+    /**
+     * How the Drill JDBC driver reaches the cluster. ZK looks up the Drillbits registered in ZooKeeper at host and port
+     * (JDBC URL jdbc:drill:zk=host:port/directory/clusterId). DRILLBIT connects directly to the Drillbit at host and
+     * port (jdbc:drill:drillbit=host:port), and ignores directory and clusterId.
+     */
     public void setMode(DrillConnectionMode mode) {
         this.mode = mode;
     }

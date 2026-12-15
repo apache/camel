@@ -38,6 +38,10 @@ import org.apache.camel.util.json.JsonRecordSupport;
             description = "The health checks, with the overall, readiness and liveness status (UP or DOWN), and the message and details of the checks that are not UP")
 public class HealthDevConsole extends AbstractDevConsole {
 
+    /**
+     * Which health checks are returned: full returns all of them, default only those that are not UP (or one when all
+     * are UP), and oneline only the first that is not UP (or one when all are UP)
+     */
     @Metadata(label = "query",
               description = "Which health checks are returned: full returns all of them, default only those that are not UP (or one when all are UP), and oneline only the first that is not UP (or one when all are UP)",
               defaultValue = "default", javaType = "java.lang.String", enums = "default,oneline,full")

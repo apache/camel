@@ -693,6 +693,10 @@ public class OpenAIConfiguration implements Cloneable {
         return webhookSecret;
     }
 
+    /**
+     * The webhook signing secret of the OpenAI dashboard (it starts with whsec_), used to verify the signature of the
+     * events. Required by the webhook operation.
+     */
     public void setWebhookSecret(String webhookSecret) {
         this.webhookSecret = webhookSecret;
     }
@@ -701,6 +705,9 @@ public class OpenAIConfiguration implements Cloneable {
         return webhookPath;
     }
 
+    /**
+     * The HTTP path the webhook operation listens on.
+     */
     public void setWebhookPath(String webhookPath) {
         this.webhookPath = webhookPath;
     }
@@ -709,6 +716,11 @@ public class OpenAIConfiguration implements Cloneable {
         return httpServerComponent;
     }
 
+    /**
+     * The component, or the bean, that serves the HTTP endpoint of the webhook operation. It must implement
+     * RestConsumerFactory, for example platform-http, which is used when it is on the classpath. Also read from the
+     * rest configuration when not set.
+     */
     public void setHttpServerComponent(String httpServerComponent) {
         this.httpServerComponent = httpServerComponent;
     }
@@ -717,6 +729,10 @@ public class OpenAIConfiguration implements Cloneable {
         return webhookMaxPayloadSize;
     }
 
+    /**
+     * The largest webhook request body that is read, in bytes. A bigger request is answered with 413 and is not
+     * verified.
+     */
     public void setWebhookMaxPayloadSize(int webhookMaxPayloadSize) {
         this.webhookMaxPayloadSize = webhookMaxPayloadSize;
     }
@@ -725,6 +741,12 @@ public class OpenAIConfiguration implements Cloneable {
         return apiKey;
     }
 
+    /**
+     * The API key, sent as a bearer token in the Authorization header. When not set, the OPENAI_API_KEY environment
+     * variable and then the openai.api.key system property are used. Ignored when oauthProfile is set. Optional for a
+     * server that checks no key, such as a local Ollama, vLLM or LM Studio (with baseUrl): without any key, the
+     * requests are sent without an Authorization header.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -733,6 +755,13 @@ public class OpenAIConfiguration implements Cloneable {
         return oauthProfile;
     }
 
+    /**
+     * OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token
+     * is acquired from the configured identity provider and used instead of apiKey. Requires camel-oauth on the
+     * classpath. The profile properties are resolved from camel.oauth.myProfile.client-id,
+     * camel.oauth.myProfile.client-secret, and camel.oauth.myProfile.token-endpoint, where myProfile is the profile
+     * name.
+     */
     public void setOauthProfile(String oauthProfile) {
         this.oauthProfile = oauthProfile;
     }
@@ -741,6 +770,10 @@ public class OpenAIConfiguration implements Cloneable {
         return baseUrl;
     }
 
+    /**
+     * The base URL of the API, the path included, such as http://localhost:11434/v1 for Ollama or the URL of another
+     * OpenAI-compatible server. The OPENAI_BASE_URL environment variable is not read.
+     */
     public void setBaseUrl(String baseUrl) {
         this.baseUrl = baseUrl;
     }
@@ -749,6 +782,11 @@ public class OpenAIConfiguration implements Cloneable {
         return requestTimeout;
     }
 
+    /**
+     * Timeout in milliseconds for a whole HTTP call of the OpenAI SDK client, from sending the request to reading the
+     * end of the response (of a streamed answer too). Each retry is a new call. When 0 or negative, the SDK default (10
+     * minutes) is used. Also the read and write timeout when readTimeout and writeTimeout are not set.
+     */
     public void setRequestTimeout(long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -757,6 +795,11 @@ public class OpenAIConfiguration implements Cloneable {
         return connectTimeout;
     }
 
+    /**
+     * Timeout in milliseconds for establishing the TCP connection to the API. A connect timeout means the endpoint was
+     * unreachable, so the request never ran and is safe to retry. When 0 or negative, the SDK default (1 minute) is
+     * used.
+     */
     public void setConnectTimeout(long connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -765,6 +808,10 @@ public class OpenAIConfiguration implements Cloneable {
         return readTimeout;
     }
 
+    /**
+     * Timeout in milliseconds for reading the response. A read timeout means the model was slow mid-generation, so the
+     * request may have been processed. When 0 or negative, requestTimeout applies.
+     */
     public void setReadTimeout(long readTimeout) {
         this.readTimeout = readTimeout;
     }
@@ -773,6 +820,10 @@ public class OpenAIConfiguration implements Cloneable {
         return writeTimeout;
     }
 
+    /**
+     * Timeout in milliseconds for writing the request body, which matters for large payloads such as audio and image
+     * uploads. When 0 or negative, requestTimeout applies.
+     */
     public void setWriteTimeout(long writeTimeout) {
         this.writeTimeout = writeTimeout;
     }
@@ -781,6 +832,10 @@ public class OpenAIConfiguration implements Cloneable {
         return maxRetries;
     }
 
+    /**
+     * Maximum number of times the OpenAI SDK client retries a failed request, with exponential backoff: on a connection
+     * error and on HTTP 408, 409, 429 and 5xx, waiting as long as a Retry-After header asks. 0 disables the retries.
+     */
     public void setMaxRetries(int maxRetries) {
         this.maxRetries = maxRetries;
     }
@@ -789,6 +844,10 @@ public class OpenAIConfiguration implements Cloneable {
         return additionalHeader;
     }
 
+    /**
+     * Additional HTTP headers to send with every API call, such as additionalHeader.OpenAI-Organization=my-org, or
+     * additionalHeader.api-key=secret for a server that takes its key in another header. Values may contain secrets.
+     */
     public void setAdditionalHeader(Map<String, Object> additionalHeader) {
         this.additionalHeader = additionalHeader;
     }
@@ -797,6 +856,11 @@ public class OpenAIConfiguration implements Cloneable {
         return model;
     }
 
+    /**
+     * The model of the chat-completion and responses operations and of the requests that the batch operation builds for
+     * them, such as gpt-5 or a model name of an OpenAI-compatible server. Required by these operations; the other
+     * operations have model options of their own, and decisions takes the model from its body.
+     */
     public void setModel(String model) {
         this.model = model;
     }
@@ -805,6 +869,11 @@ public class OpenAIConfiguration implements Cloneable {
         return temperature;
     }
 
+    /**
+     * The sampling temperature, between 0 and 2: higher values such as 0.8 make the answer more random, lower values
+     * such as 0.2 more focused. OpenAI recommends changing temperature or topP, not both. When not set, it is not sent
+     * and the model default applies. Used by chat-completion, responses and batch.
+     */
     public void setTemperature(Double temperature) {
         this.temperature = temperature;
     }
@@ -813,6 +882,11 @@ public class OpenAIConfiguration implements Cloneable {
         return topP;
     }
 
+    /**
+     * Nucleus sampling, between 0 and 1: the model only considers the tokens that make up this top probability mass, so
+     * 0.1 means the top 10%. OpenAI recommends changing temperature or topP, not both. When not set, it is not sent and
+     * the model default applies. Used by chat-completion, responses and batch.
+     */
     public void setTopP(Double topP) {
         this.topP = topP;
     }
@@ -821,6 +895,11 @@ public class OpenAIConfiguration implements Cloneable {
         return maxTokens;
     }
 
+    /**
+     * Upper bound for the number of tokens the model generates for an answer, the reasoning tokens included: sent as
+     * max_completion_tokens by chat-completion and as max_output_tokens by responses (and in the batch requests for
+     * them). When not set, the limit of the model applies.
+     */
     public void setMaxTokens(Integer maxTokens) {
         this.maxTokens = maxTokens;
     }
@@ -829,6 +908,11 @@ public class OpenAIConfiguration implements Cloneable {
         return previousResponseId;
     }
 
+    /**
+     * The id of a stored response that the request continues, sent as previous_response_id, so that the server keeps
+     * the conversation state (responses only). Cannot be combined with conversationId. With conversationMemory, the id
+     * of the last response of the exchange is used when this is not set.
+     */
     public void setPreviousResponseId(String previousResponseId) {
         this.previousResponseId = previousResponseId;
     }
@@ -837,6 +921,10 @@ public class OpenAIConfiguration implements Cloneable {
         return conversationId;
     }
 
+    /**
+     * Id of a conversation created with the OpenAI Conversations API to run the request in. The conversation keeps its
+     * items across exchanges. Cannot be combined with previousResponseId (Responses API only)
+     */
     public void setConversationId(String conversationId) {
         this.conversationId = conversationId;
     }
@@ -845,6 +933,11 @@ public class OpenAIConfiguration implements Cloneable {
         return background;
     }
 
+    /**
+     * Run the model response in the background (Responses API only). The exchange completes as soon as the response is
+     * queued, with an empty body and the CamelOpenAIResponseStatus header, and the response is stored so that it can be
+     * retrieved later. Cannot be combined with automatic tool execution
+     */
     public void setBackground(boolean background) {
         this.background = background;
     }
@@ -853,6 +946,10 @@ public class OpenAIConfiguration implements Cloneable {
         return builtinTools;
     }
 
+    /**
+     * Comma-separated hosted tools that OpenAI runs itself for the responses operation: web_search, file_search (which
+     * needs fileSearchVectorStoreIds) and code_interpreter (in a container that OpenAI creates).
+     */
     public void setBuiltinTools(String builtinTools) {
         this.builtinTools = builtinTools;
     }
@@ -861,6 +958,11 @@ public class OpenAIConfiguration implements Cloneable {
         return hostedMcpTools;
     }
 
+    /**
+     * JSON array of hosted MCP tool definitions passed to the Responses API as OpenAI mcp tools. Every field of the API
+     * is sent, such as server_label, server_url, require_approval, allowed_tools, headers and authorization. Marked
+     * secret because it can carry credentials.
+     */
     public void setHostedMcpTools(String hostedMcpTools) {
         this.hostedMcpTools = hostedMcpTools;
     }
@@ -869,6 +971,10 @@ public class OpenAIConfiguration implements Cloneable {
         return fileSearchVectorStoreIds;
     }
 
+    /**
+     * Comma-separated ids of the vector stores that the file_search hosted tool searches. Required when builtinTools
+     * includes file_search.
+     */
     public void setFileSearchVectorStoreIds(String fileSearchVectorStoreIds) {
         this.fileSearchVectorStoreIds = fileSearchVectorStoreIds;
     }
@@ -877,6 +983,12 @@ public class OpenAIConfiguration implements Cloneable {
         return streaming;
     }
 
+    /**
+     * Stream the answer of chat-completion: the message body is an Iterator of ChatCompletionChunk, for example for a
+     * streaming split, and the stream is closed when the exchange completes. A streamed answer sets no response
+     * headers, does not update the conversation memory and is not stripped of think blocks. When tools run in the tool
+     * loop, the request is not streamed. The responses and batch operations reject it.
+     */
     public void setStreaming(boolean streaming) {
         this.streaming = streaming;
     }
@@ -885,6 +997,11 @@ public class OpenAIConfiguration implements Cloneable {
         return outputClass;
     }
 
+    /**
+     * Fully qualified name of a Java class from which the OpenAI SDK builds a strict JSON schema that the answer must
+     * follow (structured outputs). The message body is the JSON text of the answer, not an instance of the class. Takes
+     * precedence over jsonSchema. Used by chat-completion, responses and batch.
+     */
     public void setOutputClass(String outputClass) {
         this.outputClass = outputClass;
     }
@@ -893,6 +1010,12 @@ public class OpenAIConfiguration implements Cloneable {
         return jsonSchema;
     }
 
+    /**
+     * A JSON schema (a JSON object) that the answer must follow (structured outputs), sent as the json_schema response
+     * format named camel_schema by chat-completion, responses and batch. Inline JSON, or for chat-completion and
+     * responses also a resource such as resource:classpath:schema.json. Camel does not validate the answer against it.
+     * Ignored when outputClass is set.
+     */
     public void setJsonSchema(String jsonSchema) {
         this.jsonSchema = jsonSchema;
     }
@@ -901,6 +1024,13 @@ public class OpenAIConfiguration implements Cloneable {
         return jsonSchemaStrict;
     }
 
+    /**
+     * Whether the model must follow jsonSchema exactly (strict structured outputs): sets strict to true in the JSON
+     * schema response format of chat-completion, the Responses API and batch. OpenAI then only accepts a schema that
+     * meets its rules, every property of each object listed in required and additionalProperties false on every object,
+     * and rejects any other with HTTP 400. Without it, OpenAI takes the schema as a hint, and the answer can miss
+     * required fields or have others. Other OpenAI-compatible servers may ignore it.
+     */
     public void setJsonSchemaStrict(boolean jsonSchemaStrict) {
         this.jsonSchemaStrict = jsonSchemaStrict;
     }
@@ -909,6 +1039,12 @@ public class OpenAIConfiguration implements Cloneable {
         return conversationMemory;
     }
 
+    /**
+     * Enable conversation memory per Exchange. The chat-completion operation keeps the message history in the
+     * conversationHistoryProperty exchange property. The responses operation keeps the conversation on the server,
+     * stores the last response id in that property and sends it as previous_response_id, which requires a server that
+     * stores responses
+     */
     public void setConversationMemory(boolean conversationMemory) {
         this.conversationMemory = conversationMemory;
     }
@@ -917,6 +1053,10 @@ public class OpenAIConfiguration implements Cloneable {
         return conversationHistoryProperty;
     }
 
+    /**
+     * The name of the exchange property that holds the conversation memory: the List of ChatCompletionMessageParam of
+     * chat-completion, which tool-execution also reads and updates, or the id of the last response of responses.
+     */
     public void setConversationHistoryProperty(String conversationHistoryProperty) {
         this.conversationHistoryProperty = conversationHistoryProperty;
     }
@@ -925,6 +1065,12 @@ public class OpenAIConfiguration implements Cloneable {
         return maxHistoryMessages;
     }
 
+    /**
+     * When conversationMemory is enabled, retain at most this many messages in the exchange conversation history.
+     * System and developer messages are prepended separately and are not stored in history. Assistant tool-call blocks
+     * are kept intact and may retain slightly more than this limit to preserve tool result pairing. When 0, no message
+     * limit is applied.
+     */
     public void setMaxHistoryMessages(int maxHistoryMessages) {
         this.maxHistoryMessages = maxHistoryMessages;
     }
@@ -933,6 +1079,13 @@ public class OpenAIConfiguration implements Cloneable {
         return maxHistoryTokens;
     }
 
+    /**
+     * When conversationMemory is enabled, trim conversation history using a token estimate (character count / 4,
+     * including image payload size for multi-modal user messages). Oldest segments are dropped first until the
+     * estimated tokens are within this limit. Assistant tool-call blocks are removed as a unit with their tool results.
+     * The most recent segment is always retained, even when it alone exceeds this limit. When 0, no token limit is
+     * applied.
+     */
     public void setMaxHistoryTokens(int maxHistoryTokens) {
         this.maxHistoryTokens = maxHistoryTokens;
     }
@@ -941,6 +1094,11 @@ public class OpenAIConfiguration implements Cloneable {
         return userMessage;
     }
 
+    /**
+     * The text of the user message of chat-completion and responses. When set, it replaces a text body, which is then
+     * not sent. With an image or PDF body (chat-completion also audio), it is the text sent along with the file, and
+     * then required.
+     */
     public void setUserMessage(String userMessage) {
         this.userMessage = userMessage;
     }
@@ -949,6 +1107,11 @@ public class OpenAIConfiguration implements Cloneable {
         return systemMessage;
     }
 
+    /**
+     * The system message, sent before the conversation by chat-completion and as the instructions by responses (and in
+     * the batch requests for them). With conversationMemory, a chat-completion endpoint with this option clears the
+     * stored history at every call, so every call starts a new conversation.
+     */
     public void setSystemMessage(String systemMessage) {
         this.systemMessage = systemMessage;
     }
@@ -957,6 +1120,11 @@ public class OpenAIConfiguration implements Cloneable {
         return developerMessage;
     }
 
+    /**
+     * The developer message, instructions that the model follows over the user message: sent after the system message
+     * and before the conversation by chat-completion, and as the first input item by responses (and in the batch
+     * requests for them).
+     */
     public void setDeveloperMessage(String developerMessage) {
         this.developerMessage = developerMessage;
     }
@@ -965,6 +1133,14 @@ public class OpenAIConfiguration implements Cloneable {
         return storeFullResponse;
     }
 
+    /**
+     * Keep the full SDK response object in an exchange property (not a header), except for a streamed answer:
+     * CamelOpenAIResponse for chat-completion, which tool-execution needs, CamelOpenAIResponsesResponse for responses,
+     * responses-retrieve and responses-cancel, CamelOpenAIBatchResponse for batch, batch-retrieve and batch-cancel,
+     * CamelOpenAIModerationResponse for moderation, CamelOpenAIImageResponse for image-generation and image-edit,
+     * CamelOpenAIEmbeddingsResponse for embeddings, CamelOpenAIAudioTranscriptionResponse for audio-transcription and
+     * CamelOpenAIAudioTranslationResponse for audio-translation.
+     */
     public void setStoreFullResponse(boolean storeFullResponse) {
         this.storeFullResponse = storeFullResponse;
     }
@@ -973,6 +1149,11 @@ public class OpenAIConfiguration implements Cloneable {
         return stripThinking;
     }
 
+    /**
+     * Remove the think block (from the opening to the closing think tag) at the start of the answer of chat-completion,
+     * which reasoning models such as Qwen3 and DeepSeek-R1 write on some servers, and put its text in the
+     * CamelOpenAIThinkingContent header. A streamed answer is not changed.
+     */
     public void setStripThinking(boolean stripThinking) {
         this.stripThinking = stripThinking;
     }
@@ -981,6 +1162,10 @@ public class OpenAIConfiguration implements Cloneable {
         return batchEndpoint;
     }
 
+    /**
+     * The endpoint every request in a batch calls. Required by the batch operation, which validates it against the
+     * endpoints the Batch API supports.
+     */
     public void setBatchEndpoint(String batchEndpoint) {
         this.batchEndpoint = batchEndpoint;
     }
@@ -989,6 +1174,10 @@ public class OpenAIConfiguration implements Cloneable {
         return batchMetadata;
     }
 
+    /**
+     * Metadata (key-value pairs) to attach to a batch, used to find it again later (e.g.
+     * batchMetadata.job=nightly-enrichment)
+     */
     public void setBatchMetadata(Map<String, Object> batchMetadata) {
         this.batchMetadata = batchMetadata;
     }
@@ -997,6 +1186,10 @@ public class OpenAIConfiguration implements Cloneable {
         return batchResultsFile;
     }
 
+    /**
+     * Which result file the batch-results operation downloads: the output file holding the results of the successful
+     * requests, or the error file holding the failed ones.
+     */
     public void setBatchResultsFile(String batchResultsFile) {
         this.batchResultsFile = batchResultsFile;
     }
@@ -1005,6 +1198,11 @@ public class OpenAIConfiguration implements Cloneable {
         return additionalBodyProperty;
     }
 
+    /**
+     * Extra top-level fields of the JSON request body of chat-completion and responses (and of the batch requests built
+     * for them), such as fields that only an OpenAI-compatible server knows (e.g. additionalBodyProperty.top_k=20). A
+     * value that parses as JSON, such as a number, true or an object, is sent as that JSON, any other as a string.
+     */
     public void setAdditionalBodyProperty(Map<String, Object> additionalBodyProperty) {
         this.additionalBodyProperty = additionalBodyProperty;
     }
@@ -1013,6 +1211,12 @@ public class OpenAIConfiguration implements Cloneable {
         return additionalResponseHeader;
     }
 
+    /**
+     * Copy fields of the answer message that the OpenAI API does not define, such as those an OpenAI-compatible server
+     * adds, to headers: the key is the field name in the message of the first choice, the value the header name (e.g.
+     * additionalResponseHeader.reasoning_content=MyReasoningHeader). A string field is copied as it is, any other as
+     * its JSON. Only used by chat-completion, and not for a streamed answer.
+     */
     public void setAdditionalResponseHeader(Map<String, Object> additionalResponseHeader) {
         this.additionalResponseHeader = additionalResponseHeader;
     }
@@ -1021,6 +1225,10 @@ public class OpenAIConfiguration implements Cloneable {
         return embeddingModel;
     }
 
+    /**
+     * The model of the embeddings operation and of the /v1/embeddings requests that the batch operation builds, such as
+     * text-embedding-3-small. Required by the embeddings operation.
+     */
     public void setEmbeddingModel(String embeddingModel) {
         this.embeddingModel = embeddingModel;
     }
@@ -1029,6 +1237,10 @@ public class OpenAIConfiguration implements Cloneable {
         return dimensions;
     }
 
+    /**
+     * The number of dimensions of the returned vectors, for the models that can shorten them (text-embedding-3 and
+     * later). When not set, the vectors have the full size of the model.
+     */
     public void setDimensions(Integer dimensions) {
         this.dimensions = dimensions;
     }
@@ -1037,6 +1249,11 @@ public class OpenAIConfiguration implements Cloneable {
         return encodingFormat;
     }
 
+    /**
+     * The format in which the API returns the vectors: base64 (a smaller response) or float. The SDK decodes both, so
+     * the message body is a List of Float either way. Use float for an OpenAI-compatible server that does not support
+     * base64.
+     */
     public void setEncodingFormat(String encodingFormat) {
         this.encodingFormat = encodingFormat;
     }
@@ -1045,6 +1262,10 @@ public class OpenAIConfiguration implements Cloneable {
         return audioModel;
     }
 
+    /**
+     * The model of the audio-transcription and audio-translation operations, such as gpt-4o-transcribe or whisper-1
+     * (OpenAI only offers whisper-1 for translation). Required by these operations.
+     */
     public void setAudioModel(String audioModel) {
         this.audioModel = audioModel;
     }
@@ -1053,6 +1274,10 @@ public class OpenAIConfiguration implements Cloneable {
         return audioLanguage;
     }
 
+    /**
+     * The language of the input audio in ISO-639-1 format (e.g. en), which improves accuracy and latency
+     * (audio-transcription only).
+     */
     public void setAudioLanguage(String audioLanguage) {
         this.audioLanguage = audioLanguage;
     }
@@ -1061,6 +1286,11 @@ public class OpenAIConfiguration implements Cloneable {
         return audioPrompt;
     }
 
+    /**
+     * A text to guide the style of the transcription or translation, or to continue a previous audio segment: in the
+     * language of the audio for audio-transcription, in English for audio-translation. Not supported by
+     * gpt-4o-transcribe-diarize.
+     */
     public void setAudioPrompt(String audioPrompt) {
         this.audioPrompt = audioPrompt;
     }
@@ -1069,6 +1299,12 @@ public class OpenAIConfiguration implements Cloneable {
         return audioResponseFormat;
     }
 
+    /**
+     * The format in which the API returns the transcript. The message body is its text (for srt and vtt the subtitles);
+     * verbose_json also sets the duration and detected language headers, diarized_json the speaker segments.
+     * gpt-4o-transcribe and gpt-4o-mini-transcribe only support json, and audio-translation does not support
+     * diarized_json.
+     */
     public void setAudioResponseFormat(String audioResponseFormat) {
         this.audioResponseFormat = audioResponseFormat;
     }
@@ -1077,6 +1313,11 @@ public class OpenAIConfiguration implements Cloneable {
         return audioTemperature;
     }
 
+    /**
+     * The sampling temperature of audio-transcription and audio-translation, between 0 and 1. With 0, the model raises
+     * the temperature itself, using log probabilities, until certain thresholds are hit. When not set, it is not sent
+     * and the API default applies.
+     */
     public void setAudioTemperature(Double audioTemperature) {
         this.audioTemperature = audioTemperature;
     }
@@ -1085,6 +1326,11 @@ public class OpenAIConfiguration implements Cloneable {
         return audioTimestampGranularities;
     }
 
+    /**
+     * Comma-separated timestamp granularities of audio-transcription: word, segment, or both. Requires
+     * audioResponseFormat=verbose_json, and the timestamps are only in the full response (storeFullResponse). Word
+     * timestamps add latency. Not available for gpt-4o-transcribe-diarize.
+     */
     public void setAudioTimestampGranularities(String audioTimestampGranularities) {
         this.audioTimestampGranularities = audioTimestampGranularities;
     }
@@ -1093,6 +1339,11 @@ public class OpenAIConfiguration implements Cloneable {
         return audioChunkingStrategy;
     }
 
+    /**
+     * How audio-transcription cuts the audio into chunks: auto (normalize the loudness, then voice activity detection)
+     * or vad (server voice activity detection with its default settings). When not set, the audio is transcribed as one
+     * block. Required by gpt-4o-transcribe-diarize for audio longer than 30 seconds.
+     */
     public void setAudioChunkingStrategy(String audioChunkingStrategy) {
         this.audioChunkingStrategy = audioChunkingStrategy;
     }
@@ -1101,6 +1352,10 @@ public class OpenAIConfiguration implements Cloneable {
         return audioKnownSpeakerNames;
     }
 
+    /**
+     * Comma-separated names of up to 4 known speakers (such as customer,agent) for diarized transcription, in the order
+     * of the samples of audioKnownSpeakerReferences.
+     */
     public void setAudioKnownSpeakerNames(String audioKnownSpeakerNames) {
         this.audioKnownSpeakerNames = audioKnownSpeakerNames;
     }
@@ -1109,6 +1364,11 @@ public class OpenAIConfiguration implements Cloneable {
         return audioKnownSpeakerReferences;
     }
 
+    /**
+     * Comma-separated audio samples of the known speakers for diarized transcription, 2 to 10 seconds each, in the
+     * order of audioKnownSpeakerNames. The API takes each sample as a data URL, whose own comma this option also splits
+     * on.
+     */
     public void setAudioKnownSpeakerReferences(String audioKnownSpeakerReferences) {
         this.audioKnownSpeakerReferences = audioKnownSpeakerReferences;
     }
@@ -1117,6 +1377,10 @@ public class OpenAIConfiguration implements Cloneable {
         return audioKeywords;
     }
 
+    /**
+     * Comma-separated words or phrases that guide the transcription, such as names and terms. Supported by
+     * gpt-transcribe.
+     */
     public void setAudioKeywords(String audioKeywords) {
         this.audioKeywords = audioKeywords;
     }
@@ -1125,6 +1389,9 @@ public class OpenAIConfiguration implements Cloneable {
         return audioLanguages;
     }
 
+    /**
+     * Comma-separated possible languages of the input audio, in ISO-639-1 format. Supported by gpt-transcribe.
+     */
     public void setAudioLanguages(String audioLanguages) {
         this.audioLanguages = audioLanguages;
     }
@@ -1133,6 +1400,11 @@ public class OpenAIConfiguration implements Cloneable {
         return audioInclude;
     }
 
+    /**
+     * Comma-separated additional information that audio-transcription asks for: logprobs, the log probabilities of the
+     * tokens, which are only in the full response (storeFullResponse). logprobs only works with the json format on
+     * gpt-4o-transcribe, gpt-4o-mini-transcribe and gpt-4o-mini-transcribe-2025-12-15.
+     */
     public void setAudioInclude(String audioInclude) {
         this.audioInclude = audioInclude;
     }
@@ -1141,6 +1413,10 @@ public class OpenAIConfiguration implements Cloneable {
         return moderationModel;
     }
 
+    /**
+     * The model of the moderation operation and of the /v1/moderations requests that the batch operation builds. The
+     * omni-moderation models also moderate images.
+     */
     public void setModerationModel(String moderationModel) {
         this.moderationModel = moderationModel;
     }
@@ -1149,6 +1425,9 @@ public class OpenAIConfiguration implements Cloneable {
         return speechModel;
     }
 
+    /**
+     * The model of the audio-speech operation, such as gpt-4o-mini-tts, tts-1 or tts-1-hd. Required by the operation.
+     */
     public void setSpeechModel(String speechModel) {
         this.speechModel = speechModel;
     }
@@ -1157,6 +1436,10 @@ public class OpenAIConfiguration implements Cloneable {
         return speechVoice;
     }
 
+    /**
+     * The voice of the generated audio: alloy, ash, ballad, coral, echo, fable, onyx, nova, sage, shimmer, verse, marin
+     * or cedar.
+     */
     public void setSpeechVoice(String speechVoice) {
         this.speechVoice = speechVoice;
     }
@@ -1165,6 +1448,10 @@ public class OpenAIConfiguration implements Cloneable {
         return speechResponseFormat;
     }
 
+    /**
+     * The audio format of the generated speech. The message body is the audio as a byte[], and the Content-Type header
+     * is set to its media type.
+     */
     public void setSpeechResponseFormat(String speechResponseFormat) {
         this.speechResponseFormat = speechResponseFormat;
     }
@@ -1173,6 +1460,10 @@ public class OpenAIConfiguration implements Cloneable {
         return speechSpeed;
     }
 
+    /**
+     * The speed of the generated audio, from 0.25 to 4.0. When not set, it is not sent and the API uses 1.0, the normal
+     * speed.
+     */
     public void setSpeechSpeed(Double speechSpeed) {
         this.speechSpeed = speechSpeed;
     }
@@ -1181,6 +1472,9 @@ public class OpenAIConfiguration implements Cloneable {
         return speechInstructions;
     }
 
+    /**
+     * Optional instructions to control the voice of the generated audio. Does not work with tts-1 or tts-1-hd.
+     */
     public void setSpeechInstructions(String speechInstructions) {
         this.speechInstructions = speechInstructions;
     }
@@ -1189,6 +1483,15 @@ public class OpenAIConfiguration implements Cloneable {
         return mcpServer;
     }
 
+    /**
+     * MCP (Model Context Protocol) server configurations. Define servers using prefix notation, where myServer stands
+     * for the name of the server: mcpServer.myServer.transportType=stdio|sse|streamableHttp (sse is deprecated),
+     * mcpServer.myServer.command=npx (stdio), mcpServer.myServer.args=arg1,arg2 (stdio, comma-separated),
+     * mcpServer.myServer.url=http://localhost:8080/mcp (sse/streamableHttp, the URL of the endpoint of the server, path
+     * included, such as http://localhost:8080/sse for sse), mcpServer.myServer.oauthProfile=myProfile (OAuth profile
+     * for HTTP auth, requires camel-oauth), mcpServer.myServer.toolNames=tool1,tool2 (optional comma-separated include
+     * list to restrict which tools are registered from this server)
+     */
     public void setMcpServer(Map<String, Object> mcpServer) {
         this.mcpServer = mcpServer;
     }
@@ -1197,6 +1500,10 @@ public class OpenAIConfiguration implements Cloneable {
         return maxToolIterations;
     }
 
+    /**
+     * Maximum number of rounds of tool calls in the tool loop of chat-completion and responses. When the model still
+     * asks for tools after that many rounds, the exchange fails with an IllegalStateException.
+     */
     public void setMaxToolIterations(int maxToolIterations) {
         this.maxToolIterations = maxToolIterations;
     }
@@ -1205,6 +1512,13 @@ public class OpenAIConfiguration implements Cloneable {
         return maxAgenticTokens;
     }
 
+    /**
+     * Maximum cumulative prompt plus completion tokens allowed across the tool loop. When 0 or negative, no token
+     * budget is enforced. Enforcement runs after each API call that requests further tool execution, so actual spend
+     * may exceed the configured budget by up to one call (typically the largest, as the prompt grows each iteration). A
+     * final text response is returned even when cumulative usage exceeds the budget; otherwise the exchange fails with
+     * an IllegalStateException.
+     */
     public void setMaxAgenticTokens(long maxAgenticTokens) {
         this.maxAgenticTokens = maxAgenticTokens;
     }
@@ -1213,6 +1527,11 @@ public class OpenAIConfiguration implements Cloneable {
         return autoToolExecution;
     }
 
+    /**
+     * When true, run the tool calls the model asks for, both MCP tools (mcpServer.*) and route tools (tags), and send
+     * the results back to the model until it answers. When false, the tool calls are returned as the message body for
+     * the route to handle.
+     */
     public void setAutoToolExecution(boolean autoToolExecution) {
         this.autoToolExecution = autoToolExecution;
     }
@@ -1221,6 +1540,11 @@ public class OpenAIConfiguration implements Cloneable {
         return tags;
     }
 
+    /**
+     * Comma-separated tags for discovering route-based tools registered via the ai-tool component. When set, matching
+     * tools from the shared AiToolRegistry are exposed to the model alongside MCP tools, and run in the same tool loop
+     * (see autoToolExecution). No MCP server is needed for route tools.
+     */
     public void setTags(String tags) {
         this.tags = tags;
     }
@@ -1229,6 +1553,10 @@ public class OpenAIConfiguration implements Cloneable {
         return mcpProtocolVersions;
     }
 
+    /**
+     * Comma-separated list of MCP protocol versions to advertise when connecting to MCP servers using Streamable HTTP
+     * transport. When not set, the SDK default is used. Example: 2024-11-05,2025-03-26,2025-06-18
+     */
     public void setMcpProtocolVersions(String mcpProtocolVersions) {
         this.mcpProtocolVersions = mcpProtocolVersions;
     }
@@ -1237,6 +1565,10 @@ public class OpenAIConfiguration implements Cloneable {
         return mcpTimeout;
     }
 
+    /**
+     * Timeout in seconds for MCP tool call requests. Applies to all MCP operations including tool execution and
+     * initialization.
+     */
     public void setMcpTimeout(int mcpTimeout) {
         this.mcpTimeout = mcpTimeout;
     }
@@ -1245,6 +1577,9 @@ public class OpenAIConfiguration implements Cloneable {
         return mcpReconnect;
     }
 
+    /**
+     * Automatically reconnect to MCP servers when a tool call fails due to a transport error, and retry the call once.
+     */
     public void setMcpReconnect(boolean mcpReconnect) {
         this.mcpReconnect = mcpReconnect;
     }
@@ -1253,6 +1588,11 @@ public class OpenAIConfiguration implements Cloneable {
         return mcpToolRefresh;
     }
 
+    /**
+     * Refresh the advertised tool list when an MCP server notifies that its tools changed. Set to false to keep the
+     * tool list fixed to what was listed when the endpoint started, for deployments that require a deterministic set of
+     * tools.
+     */
     public void setMcpToolRefresh(boolean mcpToolRefresh) {
         this.mcpToolRefresh = mcpToolRefresh;
     }
@@ -1261,6 +1601,13 @@ public class OpenAIConfiguration implements Cloneable {
         return toolExecutionErrorStrategy;
     }
 
+    /**
+     * Strategy for handling exceptions thrown during MCP tool execution. 'failExchange' (default) propagates the
+     * exception to the Camel exchange so that standard Camel error handling (onException, dead-letter channel) can
+     * process it. This is the safer default because 'repromptModel' sends raw exception messages (which may contain
+     * connection strings, hostnames, or internal paths) to a third-party LLM provider. 'repromptModel' catches the
+     * error and sends it back to the model as a tool result so the model can attempt to recover.
+     */
     public void setToolExecutionErrorStrategy(ToolExecutionErrorStrategy toolExecutionErrorStrategy) {
         this.toolExecutionErrorStrategy = toolExecutionErrorStrategy;
     }
@@ -1269,6 +1616,12 @@ public class OpenAIConfiguration implements Cloneable {
         return hallucinatedToolNameStrategy;
     }
 
+    /**
+     * Strategy for handling tool names hallucinated by the model (tool not found in any MCP server). 'failExchange'
+     * (default) throws an IllegalStateException, failing the exchange immediately. 'repromptModel' sends a corrective
+     * tool result listing the available tools so the model can self-correct and retry. The maxToolIterations option
+     * bounds retries.
+     */
     public void setHallucinatedToolNameStrategy(HallucinatedToolNameStrategy hallucinatedToolNameStrategy) {
         this.hallucinatedToolNameStrategy = hallucinatedToolNameStrategy;
     }
@@ -1277,6 +1630,13 @@ public class OpenAIConfiguration implements Cloneable {
         return parallelToolExecution;
     }
 
+    /**
+     * Execute the tool calls returned by the model in a single response concurrently instead of sequentially. Tool
+     * calls in the same batch are independent by design, so this reduces the latency of a batch to that of its slowest
+     * tool. Results are always fed back to the model in the original tool call order. Note that with
+     * toolExecutionErrorStrategy=failExchange the sibling tool calls already dispatched complete before the exchange
+     * fails.
+     */
     public void setParallelToolExecution(boolean parallelToolExecution) {
         this.parallelToolExecution = parallelToolExecution;
     }
@@ -1285,6 +1645,12 @@ public class OpenAIConfiguration implements Cloneable {
         return parallelToolTimeout;
     }
 
+    /**
+     * Timeout in milliseconds for a batch of parallel tool calls, so that one slow tool cannot block the whole batch.
+     * The timeout applies to the batch as a whole, not per tool call. A tool call that exceeds it is cancelled and
+     * handled according to toolExecutionErrorStrategy. The default of 0 disables the batch timeout and relies on
+     * mcpTimeout, which already bounds each individual MCP request. Only used when parallelToolExecution=true.
+     */
     public void setParallelToolTimeout(long parallelToolTimeout) {
         this.parallelToolTimeout = parallelToolTimeout;
     }
@@ -1293,6 +1659,12 @@ public class OpenAIConfiguration implements Cloneable {
         return toolSearch;
     }
 
+    /**
+     * When true, route tools marked searchable and remote MCP tools are omitted from the initial model request and
+     * exposed through one synthetic search tool. Directly visible tools stay in the request. Search is a visibility
+     * policy, not authorization. Enabling it does not skip MCP tools/list; it only reduces the definitions sent to the
+     * model. When false, every eligible tool is sent as before and the searchable flag has no effect.
+     */
     public void setToolSearch(boolean toolSearch) {
         this.toolSearch = toolSearch;
     }
@@ -1301,6 +1673,9 @@ public class OpenAIConfiguration implements Cloneable {
         return toolSearchMaxResults;
     }
 
+    /**
+     * Maximum number of tools returned by one tool search. Route and MCP tools are ranked together against this limit.
+     */
     public void setToolSearchMaxResults(int toolSearchMaxResults) {
         this.toolSearchMaxResults = toolSearchMaxResults;
     }
@@ -1309,6 +1684,10 @@ public class OpenAIConfiguration implements Cloneable {
         return toolSearchStrategy;
     }
 
+    /**
+     * How tool search ranks route and MCP tools. 'KEYWORD' matches the tool name and description. 'VECTOR' uses cosine
+     * similarity and requires toolSearchEmbeddingModel. Vector search does not fall back to keyword search.
+     */
     public void setToolSearchStrategy(AiToolSearchStrategy toolSearchStrategy) {
         this.toolSearchStrategy = toolSearchStrategy;
     }
@@ -1317,6 +1696,10 @@ public class OpenAIConfiguration implements Cloneable {
         return toolSearchEmbeddingModel;
     }
 
+    /**
+     * Embedding model used when toolSearchStrategy=VECTOR, for example text-embedding-3-small. Required for vector
+     * search. It is not read from the embeddings operation model option.
+     */
     public void setToolSearchEmbeddingModel(String toolSearchEmbeddingModel) {
         this.toolSearchEmbeddingModel = toolSearchEmbeddingModel;
     }
@@ -1325,6 +1708,10 @@ public class OpenAIConfiguration implements Cloneable {
         return sslContextParameters;
     }
 
+    /**
+     * SSLContextParameters to use for configuring SSL/TLS. When set, all the other ssl options are ignored. When not
+     * set, the global SSL context parameters are used if the component has useGlobalSslContextParameters enabled.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -1333,6 +1720,10 @@ public class OpenAIConfiguration implements Cloneable {
         return sslTruststoreLocation;
     }
 
+    /**
+     * The path of the trust store file on the file system, used to validate the certificate of the server. When neither
+     * a trust store nor a key store is set, the default trust store of the JVM is used.
+     */
     public void setSslTruststoreLocation(String sslTruststoreLocation) {
         this.sslTruststoreLocation = sslTruststoreLocation;
     }
@@ -1341,6 +1732,10 @@ public class OpenAIConfiguration implements Cloneable {
         return sslTruststorePassword;
     }
 
+    /**
+     * The password for the trust store file. If a password is not set, the configured trust store can still be used,
+     * but integrity checking is disabled
+     */
     public void setSslTruststorePassword(String sslTruststorePassword) {
         this.sslTruststorePassword = sslTruststorePassword;
     }
@@ -1349,6 +1744,9 @@ public class OpenAIConfiguration implements Cloneable {
         return sslTruststoreType;
     }
 
+    /**
+     * The file format of the trust store file
+     */
     public void setSslTruststoreType(String sslTruststoreType) {
         this.sslTruststoreType = sslTruststoreType;
     }
@@ -1357,6 +1755,10 @@ public class OpenAIConfiguration implements Cloneable {
         return sslKeystoreLocation;
     }
 
+    /**
+     * The path of the key store file on the file system, with the client certificate and key for two-way TLS (mutual
+     * TLS) authentication with the server.
+     */
     public void setSslKeystoreLocation(String sslKeystoreLocation) {
         this.sslKeystoreLocation = sslKeystoreLocation;
     }
@@ -1365,6 +1767,9 @@ public class OpenAIConfiguration implements Cloneable {
         return sslKeystorePassword;
     }
 
+    /**
+     * The store password for the key store file
+     */
     public void setSslKeystorePassword(String sslKeystorePassword) {
         this.sslKeystorePassword = sslKeystorePassword;
     }
@@ -1373,6 +1778,9 @@ public class OpenAIConfiguration implements Cloneable {
         return sslKeystoreType;
     }
 
+    /**
+     * The file format of the key store file
+     */
     public void setSslKeystoreType(String sslKeystoreType) {
         this.sslKeystoreType = sslKeystoreType;
     }
@@ -1381,6 +1789,9 @@ public class OpenAIConfiguration implements Cloneable {
         return sslKeyPassword;
     }
 
+    /**
+     * The password of the private key in the key store file. When not set, the key store password is used.
+     */
     public void setSslKeyPassword(String sslKeyPassword) {
         this.sslKeyPassword = sslKeyPassword;
     }
@@ -1389,6 +1800,9 @@ public class OpenAIConfiguration implements Cloneable {
         return sslProtocol;
     }
 
+    /**
+     * The protocol of the SSLContext created from the trust store and key store options, such as TLSv1.3 or TLSv1.2.
+     */
     public void setSslProtocol(String sslProtocol) {
         this.sslProtocol = sslProtocol;
     }
@@ -1397,6 +1811,9 @@ public class OpenAIConfiguration implements Cloneable {
         return sslKeymanagerAlgorithm;
     }
 
+    /**
+     * The algorithm used by the key manager factory for SSL connections
+     */
     public void setSslKeymanagerAlgorithm(String sslKeymanagerAlgorithm) {
         this.sslKeymanagerAlgorithm = sslKeymanagerAlgorithm;
     }
@@ -1405,6 +1822,9 @@ public class OpenAIConfiguration implements Cloneable {
         return sslTrustmanagerAlgorithm;
     }
 
+    /**
+     * The algorithm used by the trust manager factory for SSL connections
+     */
     public void setSslTrustmanagerAlgorithm(String sslTrustmanagerAlgorithm) {
         this.sslTrustmanagerAlgorithm = sslTrustmanagerAlgorithm;
     }
@@ -1413,6 +1833,11 @@ public class OpenAIConfiguration implements Cloneable {
         return sslEndpointAlgorithm;
     }
 
+    /**
+     * Whether to verify that the hostname of the server matches its certificate: an empty value or none disables the
+     * check, any other value, such as https, keeps it. Only applies when sslTruststoreLocation or sslKeystoreLocation
+     * is set; otherwise the hostname is always verified.
+     */
     public void setSslEndpointAlgorithm(String sslEndpointAlgorithm) {
         this.sslEndpointAlgorithm = sslEndpointAlgorithm;
     }
@@ -1421,6 +1846,12 @@ public class OpenAIConfiguration implements Cloneable {
         return imageModel;
     }
 
+    /**
+     * The model to use for image generation or editing (e.g., gpt-image-1, gpt-image-1-mini, gpt-image-1.5,
+     * gpt-image-2). Required for the image-generation and image-edit operations, because the model determines which of
+     * the other image options are accepted. The DALL-E models are no longer offered by OpenAI, but remain valid values
+     * for OpenAI-compatible providers.
+     */
     public void setImageModel(String imageModel) {
         this.imageModel = imageModel;
     }
@@ -1429,6 +1860,11 @@ public class OpenAIConfiguration implements Cloneable {
         return imagePrompt;
     }
 
+    /**
+     * The prompt describing the image to generate, or the edit to apply. For image-generation the message body is used
+     * when this is not set; for image-edit the body carries the input image, so the prompt must come from this option
+     * or from the CamelOpenAIImagePrompt header.
+     */
     public void setImagePrompt(String imagePrompt) {
         this.imagePrompt = imagePrompt;
     }
@@ -1437,6 +1873,10 @@ public class OpenAIConfiguration implements Cloneable {
         return imageSize;
     }
 
+    /**
+     * The size of the generated image (e.g., 1024x1024, 1536x1024, 1024x1536, auto). The accepted values depend on the
+     * model.
+     */
     public void setImageSize(String imageSize) {
         this.imageSize = imageSize;
     }
@@ -1445,6 +1885,10 @@ public class OpenAIConfiguration implements Cloneable {
         return imageQuality;
     }
 
+    /**
+     * The quality of the generated image. GPT image models accept auto, high, medium and low; hd and standard are
+     * DALL-E values kept for OpenAI-compatible providers.
+     */
     public void setImageQuality(String imageQuality) {
         this.imageQuality = imageQuality;
     }
@@ -1453,6 +1897,11 @@ public class OpenAIConfiguration implements Cloneable {
         return imageResponseFormat;
     }
 
+    /**
+     * The response format of the generated image. The OpenAI images endpoint rejects this option: the GPT image models
+     * always return base64, and the DALL-E models that used to accept it are no longer offered. It is only sent when
+     * explicitly set, and is kept for OpenAI-compatible providers that still implement the older images API.
+     */
     public void setImageResponseFormat(String imageResponseFormat) {
         this.imageResponseFormat = imageResponseFormat;
     }
@@ -1461,6 +1910,9 @@ public class OpenAIConfiguration implements Cloneable {
         return imageCount;
     }
 
+    /**
+     * The number of images to generate, between 1 and 10. dall-e-3 only supports 1.
+     */
     public void setImageCount(Integer imageCount) {
         this.imageCount = imageCount;
     }
@@ -1469,6 +1921,10 @@ public class OpenAIConfiguration implements Cloneable {
         return imageBackground;
     }
 
+    /**
+     * The background of the generated image. Only supported by the GPT image models, and a transparent background
+     * requires the png or webp output format.
+     */
     public void setImageBackground(String imageBackground) {
         this.imageBackground = imageBackground;
     }
@@ -1477,6 +1933,9 @@ public class OpenAIConfiguration implements Cloneable {
         return imageOutputFormat;
     }
 
+    /**
+     * The output format of the generated image. Only supported by the GPT image models, which default to png.
+     */
     public void setImageOutputFormat(String imageOutputFormat) {
         this.imageOutputFormat = imageOutputFormat;
     }
@@ -1485,6 +1944,9 @@ public class OpenAIConfiguration implements Cloneable {
         return imageOutputCompression;
     }
 
+    /**
+     * The compression level from 0 to 100 for the webp and jpeg output formats. Only supported by the GPT image models.
+     */
     public void setImageOutputCompression(Integer imageOutputCompression) {
         this.imageOutputCompression = imageOutputCompression;
     }
@@ -1493,6 +1955,9 @@ public class OpenAIConfiguration implements Cloneable {
         return imageStyle;
     }
 
+    /**
+     * The style of the generated image. A dall-e-3 option, so only useful with OpenAI-compatible providers.
+     */
     public void setImageStyle(String imageStyle) {
         this.imageStyle = imageStyle;
     }
@@ -1501,6 +1966,9 @@ public class OpenAIConfiguration implements Cloneable {
         return imageModeration;
     }
 
+    /**
+     * The content moderation level applied to image generation. Only supported by the GPT image models.
+     */
     public void setImageModeration(String imageModeration) {
         this.imageModeration = imageModeration;
     }
@@ -1509,6 +1977,10 @@ public class OpenAIConfiguration implements Cloneable {
         return imageInputFidelity;
     }
 
+    /**
+     * How closely the edit must match the style and features of the input image. Only supported by the image-edit
+     * operation on gpt-image-1 and gpt-image-1.5.
+     */
     public void setImageInputFidelity(String imageInputFidelity) {
         this.imageInputFidelity = imageInputFidelity;
     }

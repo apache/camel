@@ -41,7 +41,7 @@ public interface GoogleStorageComponentBuilderFactory {
      * Since: 3.9
      * Maven coordinates: org.apache.camel:camel-google-storage
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleStorageComponentBuilder googleStorage() {
         return new GoogleStorageComponentBuilderImpl();
@@ -66,8 +66,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param autoCreateBucket the value to set
-         * @return the dsl builder
+         * &#64;param autoCreateBucket the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder autoCreateBucket(boolean autoCreateBucket) {
             doSetProperty("autoCreateBucket", autoCreateBucket);
@@ -82,8 +82,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder configuration(org.apache.camel.component.google.storage.GoogleCloudStorageConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -100,8 +100,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param objectName the value to set
-         * @return the dsl builder
+         * &#64;param objectName the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder objectName(java.lang.String objectName) {
             doSetProperty("objectName", objectName);
@@ -122,8 +122,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceAccountKey the value to set
-         * @return the dsl builder
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
             doSetProperty("serviceAccountKey", serviceAccountKey);
@@ -143,8 +143,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: STANDARD
          * Group: common
          * 
-         * @param storageClass the value to set
-         * @return the dsl builder
+         * &#64;param storageClass the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder storageClass(com.google.cloud.storage.StorageClass storageClass) {
             doSetProperty("storageClass", storageClass);
@@ -162,8 +162,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param storageClient the value to set
-         * @return the dsl builder
+         * &#64;param storageClient the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder storageClient(com.google.cloud.storage.Storage storageClient) {
             doSetProperty("storageClient", storageClient);
@@ -181,8 +181,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: US-EAST1
          * Group: common
          * 
-         * @param storageLocation the value to set
-         * @return the dsl builder
+         * &#64;param storageLocation the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder storageLocation(java.lang.String storageLocation) {
             doSetProperty("storageLocation", storageLocation);
@@ -209,8 +209,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -229,8 +229,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param deleteAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param deleteAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder deleteAfterRead(boolean deleteAfterRead) {
             doSetProperty("deleteAfterRead", deleteAfterRead);
@@ -246,8 +246,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationBucket the value to set
-         * @return the dsl builder
+         * &#64;param destinationBucket the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder destinationBucket(java.lang.String destinationBucket) {
             doSetProperty("destinationBucket", destinationBucket);
@@ -271,8 +271,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param downloadFileName the value to set
-         * @return the dsl builder
+         * &#64;param downloadFileName the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder downloadFileName(java.lang.String downloadFileName) {
             doSetProperty("downloadFileName", downloadFileName);
@@ -287,8 +287,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param filter the value to set
-         * @return the dsl builder
+         * &#64;param filter the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder filter(java.lang.String filter) {
             doSetProperty("filter", filter);
@@ -307,8 +307,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param includeBody the value to set
-         * @return the dsl builder
+         * &#64;param includeBody the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder includeBody(boolean includeBody) {
             doSetProperty("includeBody", includeBody);
@@ -325,8 +325,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param includeFolders the value to set
-         * @return the dsl builder
+         * &#64;param includeFolders the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder includeFolders(boolean includeFolders) {
             doSetProperty("includeFolders", includeFolders);
@@ -347,8 +347,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param moveAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param moveAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder moveAfterRead(boolean moveAfterRead) {
             doSetProperty("moveAfterRead", moveAfterRead);
@@ -366,8 +366,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param prefix the value to set
-         * @return the dsl builder
+         * &#64;param prefix the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder prefix(java.lang.String prefix) {
             doSetProperty("prefix", prefix);
@@ -391,8 +391,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -410,8 +410,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param objectStorageClass the value to set
-         * @return the dsl builder
+         * &#64;param objectStorageClass the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder objectStorageClass(com.google.cloud.storage.StorageClass objectStorageClass) {
             doSetProperty("objectStorageClass", objectStorageClass);
@@ -429,8 +429,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder operation(org.apache.camel.component.google.storage.GoogleCloudStorageOperations operation) {
             doSetProperty("operation", operation);
@@ -451,8 +451,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -469,8 +469,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -489,8 +489,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -508,8 +508,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param impersonatedServiceAccount the value to set
-         * @return the dsl builder
+         * &#64;param impersonatedServiceAccount the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder impersonatedServiceAccount(java.lang.String impersonatedServiceAccount) {
             doSetProperty("impersonatedServiceAccount", impersonatedServiceAccount);
@@ -529,8 +529,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useWorkloadIdentityFederation the value to set
-         * @return the dsl builder
+         * &#64;param useWorkloadIdentityFederation the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder useWorkloadIdentityFederation(boolean useWorkloadIdentityFederation) {
             doSetProperty("useWorkloadIdentityFederation", useWorkloadIdentityFederation);
@@ -550,8 +550,8 @@ public interface GoogleStorageComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param workloadIdentityConfig the value to set
-         * @return the dsl builder
+         * &#64;param workloadIdentityConfig the value to set
+         * &#64;return the dsl builder
          */
         default GoogleStorageComponentBuilder workloadIdentityConfig(java.lang.String workloadIdentityConfig) {
             doSetProperty("workloadIdentityConfig", workloadIdentityConfig);

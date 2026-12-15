@@ -41,7 +41,7 @@ public interface ActivemqComponentBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-activemq
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ActivemqComponentBuilder activemq() {
         return new ActivemqComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param brokerURL the value to set
-         * @return the dsl builder
+         * &#64;param brokerURL the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder brokerURL(java.lang.String brokerURL) {
             doSetProperty("brokerURL", brokerURL);
@@ -88,8 +88,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -107,8 +107,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param connectionFactory the value to set
-         * @return the dsl builder
+         * &#64;param connectionFactory the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder connectionFactory(jakarta.jms.ConnectionFactory connectionFactory) {
             doSetProperty("connectionFactory", connectionFactory);
@@ -129,8 +129,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param disableReplyTo the value to set
-         * @return the dsl builder
+         * &#64;param disableReplyTo the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder disableReplyTo(boolean disableReplyTo) {
             doSetProperty("disableReplyTo", disableReplyTo);
@@ -148,8 +148,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param durableSubscriptionName the value to set
-         * @return the dsl builder
+         * &#64;param durableSubscriptionName the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder durableSubscriptionName(java.lang.String durableSubscriptionName) {
             doSetProperty("durableSubscriptionName", durableSubscriptionName);
@@ -170,8 +170,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param embedded the value to set
-         * @return the dsl builder
+         * &#64;param embedded the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder embedded(boolean embedded) {
             doSetProperty("embedded", embedded);
@@ -191,8 +191,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param jmsMessageType the value to set
-         * @return the dsl builder
+         * &#64;param jmsMessageType the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder jmsMessageType(org.apache.camel.component.jms.JmsMessageType jmsMessageType) {
             doSetProperty("jmsMessageType", jmsMessageType);
@@ -210,8 +210,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param replyTo the value to set
-         * @return the dsl builder
+         * &#64;param replyTo the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyTo(java.lang.String replyTo) {
             doSetProperty("replyTo", replyTo);
@@ -230,8 +230,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param testConnectionOnStartup the value to set
-         * @return the dsl builder
+         * &#64;param testConnectionOnStartup the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder testConnectionOnStartup(boolean testConnectionOnStartup) {
             doSetProperty("testConnectionOnStartup", testConnectionOnStartup);
@@ -255,8 +255,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param usePooledConnection the value to set
-         * @return the dsl builder
+         * &#64;param usePooledConnection the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder usePooledConnection(boolean usePooledConnection) {
             doSetProperty("usePooledConnection", usePooledConnection);
@@ -278,8 +278,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param useSingleConnection the value to set
-         * @return the dsl builder
+         * &#64;param useSingleConnection the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder useSingleConnection(boolean useSingleConnection) {
             doSetProperty("useSingleConnection", useSingleConnection);
@@ -303,8 +303,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: AUTO_ACKNOWLEDGE
          * Group: consumer
          * 
-         * @param acknowledgementModeName the value to set
-         * @return the dsl builder
+         * &#64;param acknowledgementModeName the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder acknowledgementModeName(java.lang.String acknowledgementModeName) {
             doSetProperty("acknowledgementModeName", acknowledgementModeName);
@@ -324,8 +324,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param artemisConsumerPriority the value to set
-         * @return the dsl builder
+         * &#64;param artemisConsumerPriority the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder artemisConsumerPriority(int artemisConsumerPriority) {
             doSetProperty("artemisConsumerPriority", artemisConsumerPriority);
@@ -349,8 +349,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param asyncConsumer the value to set
-         * @return the dsl builder
+         * &#64;param asyncConsumer the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder asyncConsumer(boolean asyncConsumer) {
             doSetProperty("asyncConsumer", asyncConsumer);
@@ -368,8 +368,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param autoStartup the value to set
-         * @return the dsl builder
+         * &#64;param autoStartup the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder autoStartup(boolean autoStartup) {
             doSetProperty("autoStartup", autoStartup);
@@ -387,8 +387,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param cacheLevel the value to set
-         * @return the dsl builder
+         * &#64;param cacheLevel the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder cacheLevel(int cacheLevel) {
             doSetProperty("cacheLevel", cacheLevel);
@@ -411,8 +411,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: CACHE_AUTO
          * Group: consumer
          * 
-         * @param cacheLevelName the value to set
-         * @return the dsl builder
+         * &#64;param cacheLevelName the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder cacheLevelName(java.lang.String cacheLevelName) {
             doSetProperty("cacheLevelName", cacheLevelName);
@@ -435,8 +435,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param concurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param concurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder concurrentConsumers(int concurrentConsumers) {
             doSetProperty("concurrentConsumers", concurrentConsumers);
@@ -459,8 +459,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param maxConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param maxConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder maxConcurrentConsumers(int maxConcurrentConsumers) {
             doSetProperty("maxConcurrentConsumers", maxConcurrentConsumers);
@@ -479,8 +479,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param replyToDeliveryPersistent the value to set
-         * @return the dsl builder
+         * &#64;param replyToDeliveryPersistent the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyToDeliveryPersistent(boolean replyToDeliveryPersistent) {
             doSetProperty("replyToDeliveryPersistent", replyToDeliveryPersistent);
@@ -496,8 +496,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param selector the value to set
-         * @return the dsl builder
+         * &#64;param selector the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder selector(java.lang.String selector) {
             doSetProperty("selector", selector);
@@ -518,8 +518,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param subscriptionDurable the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionDurable the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder subscriptionDurable(boolean subscriptionDurable) {
             doSetProperty("subscriptionDurable", subscriptionDurable);
@@ -537,8 +537,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param subscriptionName the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionName the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder subscriptionName(java.lang.String subscriptionName) {
             doSetProperty("subscriptionName", subscriptionName);
@@ -560,8 +560,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param subscriptionShared the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionShared the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder subscriptionShared(boolean subscriptionShared) {
             doSetProperty("subscriptionShared", subscriptionShared);
@@ -584,8 +584,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param acceptMessagesWhileStopping the value to set
-         * @return the dsl builder
+         * &#64;param acceptMessagesWhileStopping the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder acceptMessagesWhileStopping(boolean acceptMessagesWhileStopping) {
             doSetProperty("acceptMessagesWhileStopping", acceptMessagesWhileStopping);
@@ -605,8 +605,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param allowReplyManagerQuickStop the value to set
-         * @return the dsl builder
+         * &#64;param allowReplyManagerQuickStop the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder allowReplyManagerQuickStop(boolean allowReplyManagerQuickStop) {
             doSetProperty("allowReplyManagerQuickStop", allowReplyManagerQuickStop);
@@ -633,8 +633,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: Default
          * Group: consumer (advanced)
          * 
-         * @param consumerType the value to set
-         * @return the dsl builder
+         * &#64;param consumerType the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder consumerType(org.apache.camel.component.jms.ConsumerType consumerType) {
             doSetProperty("consumerType", consumerType);
@@ -658,8 +658,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param defaultTaskExecutorType the value to set
-         * @return the dsl builder
+         * &#64;param defaultTaskExecutorType the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder defaultTaskExecutorType(org.apache.camel.component.jms.DefaultTaskExecutorType defaultTaskExecutorType) {
             doSetProperty("defaultTaskExecutorType", defaultTaskExecutorType);
@@ -678,8 +678,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param eagerLoadingOfProperties the value to set
-         * @return the dsl builder
+         * &#64;param eagerLoadingOfProperties the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder eagerLoadingOfProperties(boolean eagerLoadingOfProperties) {
             doSetProperty("eagerLoadingOfProperties", eagerLoadingOfProperties);
@@ -700,8 +700,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: Poison JMS message payload: ${exception.message}
          * Group: consumer (advanced)
          * 
-         * @param eagerPoisonBody the value to set
-         * @return the dsl builder
+         * &#64;param eagerPoisonBody the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder eagerPoisonBody(java.lang.String eagerPoisonBody) {
             doSetProperty("eagerPoisonBody", eagerPoisonBody);
@@ -722,8 +722,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: consumer (advanced)
          * 
-         * @param exposeListenerSession the value to set
-         * @return the dsl builder
+         * &#64;param exposeListenerSession the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder exposeListenerSession(boolean exposeListenerSession) {
             doSetProperty("exposeListenerSession", exposeListenerSession);
@@ -750,8 +750,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: Default
          * Group: consumer (advanced)
          * 
-         * @param replyToConsumerType the value to set
-         * @return the dsl builder
+         * &#64;param replyToConsumerType the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyToConsumerType(org.apache.camel.component.jms.ConsumerType replyToConsumerType) {
             doSetProperty("replyToConsumerType", replyToConsumerType);
@@ -769,8 +769,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param replyToSameDestinationAllowed the value to set
-         * @return the dsl builder
+         * &#64;param replyToSameDestinationAllowed the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyToSameDestinationAllowed(boolean replyToSameDestinationAllowed) {
             doSetProperty("replyToSameDestinationAllowed", replyToSameDestinationAllowed);
@@ -788,8 +788,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param taskExecutor the value to set
-         * @return the dsl builder
+         * &#64;param taskExecutor the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder taskExecutor(org.springframework.core.task.TaskExecutor taskExecutor) {
             doSetProperty("taskExecutor", taskExecutor);
@@ -807,8 +807,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: -1
          * Group: producer
          * 
-         * @param deliveryDelay the value to set
-         * @return the dsl builder
+         * &#64;param deliveryDelay the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder deliveryDelay(long deliveryDelay) {
             doSetProperty("deliveryDelay", deliveryDelay);
@@ -825,8 +825,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param deliveryMode the value to set
-         * @return the dsl builder
+         * &#64;param deliveryMode the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder deliveryMode(java.lang.Integer deliveryMode) {
             doSetProperty("deliveryMode", deliveryMode);
@@ -844,8 +844,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param deliveryPersistent the value to set
-         * @return the dsl builder
+         * &#64;param deliveryPersistent the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder deliveryPersistent(boolean deliveryPersistent) {
             doSetProperty("deliveryPersistent", deliveryPersistent);
@@ -868,8 +868,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param explicitQosEnabled the value to set
-         * @return the dsl builder
+         * &#64;param explicitQosEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder explicitQosEnabled(java.lang.Boolean explicitQosEnabled) {
             doSetProperty("explicitQosEnabled", explicitQosEnabled);
@@ -887,8 +887,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param formatDateHeadersToIso8601 the value to set
-         * @return the dsl builder
+         * &#64;param formatDateHeadersToIso8601 the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder formatDateHeadersToIso8601(boolean formatDateHeadersToIso8601) {
             doSetProperty("formatDateHeadersToIso8601", formatDateHeadersToIso8601);
@@ -912,8 +912,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -940,8 +940,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param preserveMessageQos the value to set
-         * @return the dsl builder
+         * &#64;param preserveMessageQos the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder preserveMessageQos(boolean preserveMessageQos) {
             doSetProperty("preserveMessageQos", preserveMessageQos);
@@ -959,8 +959,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 4
          * Group: producer
          * 
-         * @param priority the value to set
-         * @return the dsl builder
+         * &#64;param priority the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder priority(int priority) {
             doSetProperty("priority", priority);
@@ -979,8 +979,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 1
          * Group: producer
          * 
-         * @param replyToConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param replyToConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyToConcurrentConsumers(int replyToConcurrentConsumers) {
             doSetProperty("replyToConcurrentConsumers", replyToConcurrentConsumers);
@@ -997,8 +997,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replyToMaxConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param replyToMaxConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyToMaxConcurrentConsumers(int replyToMaxConcurrentConsumers) {
             doSetProperty("replyToMaxConcurrentConsumers", replyToMaxConcurrentConsumers);
@@ -1016,8 +1016,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 1
          * Group: producer
          * 
-         * @param replyToOnTimeoutMaxConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param replyToOnTimeoutMaxConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyToOnTimeoutMaxConcurrentConsumers(int replyToOnTimeoutMaxConcurrentConsumers) {
             doSetProperty("replyToOnTimeoutMaxConcurrentConsumers", replyToOnTimeoutMaxConcurrentConsumers);
@@ -1035,8 +1035,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replyToOverride the value to set
-         * @return the dsl builder
+         * &#64;param replyToOverride the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyToOverride(java.lang.String replyToOverride) {
             doSetProperty("replyToOverride", replyToOverride);
@@ -1059,8 +1059,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replyToType the value to set
-         * @return the dsl builder
+         * &#64;param replyToType the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyToType(org.apache.camel.component.jms.ReplyToType replyToType) {
             doSetProperty("replyToType", replyToType);
@@ -1080,8 +1080,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 20000
          * Group: producer
          * 
-         * @param requestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder requestTimeout(long requestTimeout) {
             doSetProperty("requestTimeout", requestTimeout);
@@ -1101,8 +1101,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: -1
          * Group: producer
          * 
-         * @param timeToLive the value to set
-         * @return the dsl builder
+         * &#64;param timeToLive the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder timeToLive(long timeToLive) {
             doSetProperty("timeToLive", timeToLive);
@@ -1121,8 +1121,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param allowAdditionalHeaders the value to set
-         * @return the dsl builder
+         * &#64;param allowAdditionalHeaders the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder allowAdditionalHeaders(java.lang.String allowAdditionalHeaders) {
             doSetProperty("allowAdditionalHeaders", allowAdditionalHeaders);
@@ -1139,8 +1139,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: producer (advanced)
          * 
-         * @param allowNullBody the value to set
-         * @return the dsl builder
+         * &#64;param allowNullBody the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder allowNullBody(boolean allowNullBody) {
             doSetProperty("allowNullBody", allowNullBody);
@@ -1159,8 +1159,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param alwaysCopyMessage the value to set
-         * @return the dsl builder
+         * &#64;param alwaysCopyMessage the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder alwaysCopyMessage(boolean alwaysCopyMessage) {
             doSetProperty("alwaysCopyMessage", alwaysCopyMessage);
@@ -1178,8 +1178,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param correlationProperty the value to set
-         * @return the dsl builder
+         * &#64;param correlationProperty the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder correlationProperty(java.lang.String correlationProperty) {
             doSetProperty("correlationProperty", correlationProperty);
@@ -1199,8 +1199,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param disableTimeToLive the value to set
-         * @return the dsl builder
+         * &#64;param disableTimeToLive the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder disableTimeToLive(boolean disableTimeToLive) {
             doSetProperty("disableTimeToLive", disableTimeToLive);
@@ -1219,8 +1219,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param forceSendOriginalMessage the value to set
-         * @return the dsl builder
+         * &#64;param forceSendOriginalMessage the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder forceSendOriginalMessage(boolean forceSendOriginalMessage) {
             doSetProperty("forceSendOriginalMessage", forceSendOriginalMessage);
@@ -1238,8 +1238,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param includeSentJMSMessageID the value to set
-         * @return the dsl builder
+         * &#64;param includeSentJMSMessageID the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder includeSentJMSMessageID(boolean includeSentJMSMessageID) {
             doSetProperty("includeSentJMSMessageID", includeSentJMSMessageID);
@@ -1258,8 +1258,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param replyCorrelationProperty the value to set
-         * @return the dsl builder
+         * &#64;param replyCorrelationProperty the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyCorrelationProperty(java.lang.String replyCorrelationProperty) {
             doSetProperty("replyCorrelationProperty", replyCorrelationProperty);
@@ -1280,8 +1280,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param replyToCacheLevelName the value to set
-         * @return the dsl builder
+         * &#64;param replyToCacheLevelName the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyToCacheLevelName(java.lang.String replyToCacheLevelName) {
             doSetProperty("replyToCacheLevelName", replyToCacheLevelName);
@@ -1300,8 +1300,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param replyToDestinationSelectorName the value to set
-         * @return the dsl builder
+         * &#64;param replyToDestinationSelectorName the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder replyToDestinationSelectorName(java.lang.String replyToDestinationSelectorName) {
             doSetProperty("replyToDestinationSelectorName", replyToDestinationSelectorName);
@@ -1323,8 +1323,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param streamMessageTypeEnabled the value to set
-         * @return the dsl builder
+         * &#64;param streamMessageTypeEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder streamMessageTypeEnabled(boolean streamMessageTypeEnabled) {
             doSetProperty("streamMessageTypeEnabled", streamMessageTypeEnabled);
@@ -1343,8 +1343,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param allowAutoWiredConnectionFactory the value to set
-         * @return the dsl builder
+         * &#64;param allowAutoWiredConnectionFactory the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder allowAutoWiredConnectionFactory(boolean allowAutoWiredConnectionFactory) {
             doSetProperty("allowAutoWiredConnectionFactory", allowAutoWiredConnectionFactory);
@@ -1363,8 +1363,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param allowAutoWiredDestinationResolver the value to set
-         * @return the dsl builder
+         * &#64;param allowAutoWiredDestinationResolver the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder allowAutoWiredDestinationResolver(boolean allowAutoWiredDestinationResolver) {
             doSetProperty("allowAutoWiredDestinationResolver", allowAutoWiredDestinationResolver);
@@ -1384,8 +1384,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param allowSerializedHeaders the value to set
-         * @return the dsl builder
+         * &#64;param allowSerializedHeaders the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder allowSerializedHeaders(boolean allowSerializedHeaders) {
             doSetProperty("allowSerializedHeaders", allowSerializedHeaders);
@@ -1406,8 +1406,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param artemisStreamingEnabled the value to set
-         * @return the dsl builder
+         * &#64;param artemisStreamingEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder artemisStreamingEnabled(boolean artemisStreamingEnabled) {
             doSetProperty("artemisStreamingEnabled", artemisStreamingEnabled);
@@ -1432,8 +1432,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param asyncStartListener the value to set
-         * @return the dsl builder
+         * &#64;param asyncStartListener the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder asyncStartListener(boolean asyncStartListener) {
             doSetProperty("asyncStartListener", asyncStartListener);
@@ -1450,8 +1450,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param asyncStopListener the value to set
-         * @return the dsl builder
+         * &#64;param asyncStopListener the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder asyncStopListener(boolean asyncStopListener) {
             doSetProperty("asyncStopListener", asyncStopListener);
@@ -1472,8 +1472,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -1491,8 +1491,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 100
          * Group: advanced
          * 
-         * @param browseLimit the value to set
-         * @return the dsl builder
+         * &#64;param browseLimit the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder browseLimit(int browseLimit) {
             doSetProperty("browseLimit", browseLimit);
@@ -1507,8 +1507,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder configuration(org.apache.camel.component.jms.JmsConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -1526,8 +1526,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param destinationResolver the value to set
-         * @return the dsl builder
+         * &#64;param destinationResolver the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder destinationResolver(org.springframework.jms.support.destination.DestinationResolver destinationResolver) {
             doSetProperty("destinationResolver", destinationResolver);
@@ -1547,8 +1547,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param errorHandler the value to set
-         * @return the dsl builder
+         * &#64;param errorHandler the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder errorHandler(org.springframework.util.ErrorHandler errorHandler) {
             doSetProperty("errorHandler", errorHandler);
@@ -1566,8 +1566,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param exceptionListener the value to set
-         * @return the dsl builder
+         * &#64;param exceptionListener the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder exceptionListener(jakarta.jms.ExceptionListener exceptionListener) {
             doSetProperty("exceptionListener", exceptionListener);
@@ -1586,8 +1586,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 1
          * Group: advanced
          * 
-         * @param idleConsumerLimit the value to set
-         * @return the dsl builder
+         * &#64;param idleConsumerLimit the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder idleConsumerLimit(int idleConsumerLimit) {
             doSetProperty("idleConsumerLimit", idleConsumerLimit);
@@ -1613,8 +1613,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param idleReceivesPerTaskLimit the value to set
-         * @return the dsl builder
+         * &#64;param idleReceivesPerTaskLimit the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder idleReceivesPerTaskLimit(int idleReceivesPerTaskLimit) {
             doSetProperty("idleReceivesPerTaskLimit", idleReceivesPerTaskLimit);
@@ -1635,8 +1635,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 1
          * Group: advanced
          * 
-         * @param idleTaskExecutionLimit the value to set
-         * @return the dsl builder
+         * &#64;param idleTaskExecutionLimit the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder idleTaskExecutionLimit(int idleTaskExecutionLimit) {
             doSetProperty("idleTaskExecutionLimit", idleTaskExecutionLimit);
@@ -1656,8 +1656,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param includeAllJMSXProperties the value to set
-         * @return the dsl builder
+         * &#64;param includeAllJMSXProperties the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder includeAllJMSXProperties(boolean includeAllJMSXProperties) {
             doSetProperty("includeAllJMSXProperties", includeAllJMSXProperties);
@@ -1674,8 +1674,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param includeCorrelationIDAsBytes the value to set
-         * @return the dsl builder
+         * &#64;param includeCorrelationIDAsBytes the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder includeCorrelationIDAsBytes(boolean includeCorrelationIDAsBytes) {
             doSetProperty("includeCorrelationIDAsBytes", includeCorrelationIDAsBytes);
@@ -1696,8 +1696,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param jmsKeyFormatStrategy the value to set
-         * @return the dsl builder
+         * &#64;param jmsKeyFormatStrategy the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder jmsKeyFormatStrategy(org.apache.camel.component.jms.JmsKeyFormatStrategy jmsKeyFormatStrategy) {
             doSetProperty("jmsKeyFormatStrategy", jmsKeyFormatStrategy);
@@ -1717,8 +1717,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param mapJmsMessage the value to set
-         * @return the dsl builder
+         * &#64;param mapJmsMessage the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder mapJmsMessage(boolean mapJmsMessage) {
             doSetProperty("mapJmsMessage", mapJmsMessage);
@@ -1743,8 +1743,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: -1
          * Group: advanced
          * 
-         * @param maxMessagesPerTask the value to set
-         * @return the dsl builder
+         * &#64;param maxMessagesPerTask the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder maxMessagesPerTask(int maxMessagesPerTask) {
             doSetProperty("maxMessagesPerTask", maxMessagesPerTask);
@@ -1764,8 +1764,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messageConverter the value to set
-         * @return the dsl builder
+         * &#64;param messageConverter the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder messageConverter(org.springframework.jms.support.converter.MessageConverter messageConverter) {
             doSetProperty("messageConverter", messageConverter);
@@ -1781,8 +1781,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messageCreatedStrategy the value to set
-         * @return the dsl builder
+         * &#64;param messageCreatedStrategy the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder messageCreatedStrategy(org.apache.camel.component.jms.MessageCreatedStrategy messageCreatedStrategy) {
             doSetProperty("messageCreatedStrategy", messageCreatedStrategy);
@@ -1802,8 +1802,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param messageIdEnabled the value to set
-         * @return the dsl builder
+         * &#64;param messageIdEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder messageIdEnabled(boolean messageIdEnabled) {
             doSetProperty("messageIdEnabled", messageIdEnabled);
@@ -1821,8 +1821,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messageListenerContainerFactory the value to set
-         * @return the dsl builder
+         * &#64;param messageListenerContainerFactory the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder messageListenerContainerFactory(org.apache.camel.component.jms.MessageListenerContainerFactory messageListenerContainerFactory) {
             doSetProperty("messageListenerContainerFactory", messageListenerContainerFactory);
@@ -1842,8 +1842,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param messageTimestampEnabled the value to set
-         * @return the dsl builder
+         * &#64;param messageTimestampEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder messageTimestampEnabled(boolean messageTimestampEnabled) {
             doSetProperty("messageTimestampEnabled", messageTimestampEnabled);
@@ -1866,8 +1866,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param objectMessageEnabled the value to set
-         * @return the dsl builder
+         * &#64;param objectMessageEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder objectMessageEnabled(boolean objectMessageEnabled) {
             doSetProperty("objectMessageEnabled", objectMessageEnabled);
@@ -1884,8 +1884,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param pubSubNoLocal the value to set
-         * @return the dsl builder
+         * &#64;param pubSubNoLocal the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder pubSubNoLocal(boolean pubSubNoLocal) {
             doSetProperty("pubSubNoLocal", pubSubNoLocal);
@@ -1900,8 +1900,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param queueBrowseStrategy the value to set
-         * @return the dsl builder
+         * &#64;param queueBrowseStrategy the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder queueBrowseStrategy(org.apache.camel.component.jms.QueueBrowseStrategy queueBrowseStrategy) {
             doSetProperty("queueBrowseStrategy", queueBrowseStrategy);
@@ -1922,8 +1922,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 1000
          * Group: advanced
          * 
-         * @param receiveTimeout the value to set
-         * @return the dsl builder
+         * &#64;param receiveTimeout the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder receiveTimeout(long receiveTimeout) {
             doSetProperty("receiveTimeout", receiveTimeout);
@@ -1942,8 +1942,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 5000
          * Group: advanced
          * 
-         * @param recoveryInterval the value to set
-         * @return the dsl builder
+         * &#64;param recoveryInterval the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder recoveryInterval(long recoveryInterval) {
             doSetProperty("recoveryInterval", recoveryInterval);
@@ -1963,8 +1963,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 1000
          * Group: advanced
          * 
-         * @param requestTimeoutCheckerInterval the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeoutCheckerInterval the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder requestTimeoutCheckerInterval(long requestTimeoutCheckerInterval) {
             doSetProperty("requestTimeoutCheckerInterval", requestTimeoutCheckerInterval);
@@ -1983,8 +1983,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param serviceLocationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param serviceLocationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder serviceLocationEnabled(boolean serviceLocationEnabled) {
             doSetProperty("serviceLocationEnabled", serviceLocationEnabled);
@@ -2003,8 +2003,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param synchronous the value to set
-         * @return the dsl builder
+         * &#64;param synchronous the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder synchronous(boolean synchronous) {
             doSetProperty("synchronous", synchronous);
@@ -2021,8 +2021,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param temporaryQueueResolver the value to set
-         * @return the dsl builder
+         * &#64;param temporaryQueueResolver the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder temporaryQueueResolver(org.apache.camel.component.jms.TemporaryQueueResolver temporaryQueueResolver) {
             doSetProperty("temporaryQueueResolver", temporaryQueueResolver);
@@ -2047,8 +2047,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param transferException the value to set
-         * @return the dsl builder
+         * &#64;param transferException the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder transferException(boolean transferException) {
             doSetProperty("transferException", transferException);
@@ -2071,8 +2071,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param transferExchange the value to set
-         * @return the dsl builder
+         * &#64;param transferExchange the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder transferExchange(boolean transferExchange) {
             doSetProperty("transferExchange", transferExchange);
@@ -2097,8 +2097,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param trustAllPackages the value to set
-         * @return the dsl builder
+         * &#64;param trustAllPackages the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder trustAllPackages(boolean trustAllPackages) {
             doSetProperty("trustAllPackages", trustAllPackages);
@@ -2118,8 +2118,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param useMessageIDAsCorrelationID the value to set
-         * @return the dsl builder
+         * &#64;param useMessageIDAsCorrelationID the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder useMessageIDAsCorrelationID(boolean useMessageIDAsCorrelationID) {
             doSetProperty("useMessageIDAsCorrelationID", useMessageIDAsCorrelationID);
@@ -2139,8 +2139,9 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 50
          * Group: advanced
          * 
-         * @param waitForProvisionCorrelationToBeUpdatedCounter the value to set
-         * @return the dsl builder
+         * &#64;param waitForProvisionCorrelationToBeUpdatedCounter the value to
+         * set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder waitForProvisionCorrelationToBeUpdatedCounter(int waitForProvisionCorrelationToBeUpdatedCounter) {
             doSetProperty("waitForProvisionCorrelationToBeUpdatedCounter", waitForProvisionCorrelationToBeUpdatedCounter);
@@ -2157,9 +2158,9 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 100
          * Group: advanced
          * 
-         * @param waitForProvisionCorrelationToBeUpdatedThreadSleepingTime the
-         * value to set
-         * @return the dsl builder
+         * &#64;param waitForProvisionCorrelationToBeUpdatedThreadSleepingTime
+         * the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder waitForProvisionCorrelationToBeUpdatedThreadSleepingTime(long waitForProvisionCorrelationToBeUpdatedThreadSleepingTime) {
             doSetProperty("waitForProvisionCorrelationToBeUpdatedThreadSleepingTime", waitForProvisionCorrelationToBeUpdatedThreadSleepingTime);
@@ -2178,8 +2179,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 200
          * Group: advanced
          * 
-         * @param waitForTemporaryReplyToToBeUpdatedCounter the value to set
-         * @return the dsl builder
+         * &#64;param waitForTemporaryReplyToToBeUpdatedCounter the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder waitForTemporaryReplyToToBeUpdatedCounter(int waitForTemporaryReplyToToBeUpdatedCounter) {
             doSetProperty("waitForTemporaryReplyToToBeUpdatedCounter", waitForTemporaryReplyToToBeUpdatedCounter);
@@ -2196,9 +2197,9 @@ public interface ActivemqComponentBuilderFactory {
          * Default: 100
          * Group: advanced
          * 
-         * @param waitForTemporaryReplyToToBeUpdatedThreadSleepingTime the value
-         * to set
-         * @return the dsl builder
+         * &#64;param waitForTemporaryReplyToToBeUpdatedThreadSleepingTime the
+         * value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder waitForTemporaryReplyToToBeUpdatedThreadSleepingTime(long waitForTemporaryReplyToToBeUpdatedThreadSleepingTime) {
             doSetProperty("waitForTemporaryReplyToToBeUpdatedThreadSleepingTime", waitForTemporaryReplyToToBeUpdatedThreadSleepingTime);
@@ -2215,8 +2216,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -2235,8 +2236,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: WARN
          * Group: logging
          * 
-         * @param errorHandlerLoggingLevel the value to set
-         * @return the dsl builder
+         * &#64;param errorHandlerLoggingLevel the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder errorHandlerLoggingLevel(org.apache.camel.LoggingLevel errorHandlerLoggingLevel) {
             doSetProperty("errorHandlerLoggingLevel", errorHandlerLoggingLevel);
@@ -2254,8 +2255,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: logging
          * 
-         * @param errorHandlerLogStackTrace the value to set
-         * @return the dsl builder
+         * &#64;param errorHandlerLogStackTrace the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder errorHandlerLogStackTrace(boolean errorHandlerLogStackTrace) {
             doSetProperty("errorHandlerLogStackTrace", errorHandlerLogStackTrace);
@@ -2279,8 +2280,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param deserializationFilter the value to set
-         * @return the dsl builder
+         * &#64;param deserializationFilter the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder deserializationFilter(java.lang.String deserializationFilter) {
             doSetProperty("deserializationFilter", deserializationFilter);
@@ -2295,8 +2296,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -2311,8 +2312,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);
@@ -2334,8 +2335,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: transaction
          * 
-         * @param transacted the value to set
-         * @return the dsl builder
+         * &#64;param transacted the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder transacted(boolean transacted) {
             doSetProperty("transacted", transacted);
@@ -2356,8 +2357,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: false
          * Group: transaction
          * 
-         * @param transactedInOut the value to set
-         * @return the dsl builder
+         * &#64;param transactedInOut the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder transactedInOut(boolean transactedInOut) {
             doSetProperty("transactedInOut", transactedInOut);
@@ -2376,8 +2377,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: true
          * Group: transaction (advanced)
          * 
-         * @param lazyCreateTransactionManager the value to set
-         * @return the dsl builder
+         * &#64;param lazyCreateTransactionManager the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder lazyCreateTransactionManager(boolean lazyCreateTransactionManager) {
             doSetProperty("lazyCreateTransactionManager", lazyCreateTransactionManager);
@@ -2397,8 +2398,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: transaction (advanced)
          * 
-         * @param transactionManager the value to set
-         * @return the dsl builder
+         * &#64;param transactionManager the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder transactionManager(org.springframework.transaction.PlatformTransactionManager transactionManager) {
             doSetProperty("transactionManager", transactionManager);
@@ -2414,8 +2415,8 @@ public interface ActivemqComponentBuilderFactory {
          * 
          * Group: transaction (advanced)
          * 
-         * @param transactionName the value to set
-         * @return the dsl builder
+         * &#64;param transactionName the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder transactionName(java.lang.String transactionName) {
             doSetProperty("transactionName", transactionName);
@@ -2434,8 +2435,8 @@ public interface ActivemqComponentBuilderFactory {
          * Default: -1
          * Group: transaction (advanced)
          * 
-         * @param transactionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param transactionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default ActivemqComponentBuilder transactionTimeout(int transactionTimeout) {
             doSetProperty("transactionTimeout", transactionTimeout);

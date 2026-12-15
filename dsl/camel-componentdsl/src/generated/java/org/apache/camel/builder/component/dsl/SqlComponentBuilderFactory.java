@@ -39,7 +39,7 @@ public interface SqlComponentBuilderFactory {
      * Since: 1.4
      * Maven coordinates: org.apache.camel:camel-sql
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SqlComponentBuilder sql() {
         return new SqlComponentBuilderImpl();
@@ -58,8 +58,8 @@ public interface SqlComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param dataSource the value to set
-         * @return the dsl builder
+         * &#64;param dataSource the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder dataSource(javax.sql.DataSource dataSource) {
             doSetProperty("dataSource", dataSource);
@@ -86,8 +86,8 @@ public interface SqlComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -107,8 +107,8 @@ public interface SqlComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param batchAutoCommitDisabled the value to set
-         * @return the dsl builder
+         * &#64;param batchAutoCommitDisabled the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder batchAutoCommitDisabled(boolean batchAutoCommitDisabled) {
             doSetProperty("batchAutoCommitDisabled", batchAutoCommitDisabled);
@@ -132,8 +132,8 @@ public interface SqlComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -154,8 +154,8 @@ public interface SqlComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -174,8 +174,8 @@ public interface SqlComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param fetchSize the value to set
-         * @return the dsl builder
+         * &#64;param fetchSize the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder fetchSize(int fetchSize) {
             doSetProperty("fetchSize", fetchSize);
@@ -193,8 +193,8 @@ public interface SqlComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param rowMapperFactory the value to set
-         * @return the dsl builder
+         * &#64;param rowMapperFactory the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder rowMapperFactory(org.apache.camel.component.sql.RowMapperFactory rowMapperFactory) {
             doSetProperty("rowMapperFactory", rowMapperFactory);
@@ -203,7 +203,7 @@ public interface SqlComponentBuilderFactory {
     
         
         /**
-         * Whether to detect the network address location of the Database on
+         * Whether to detect the network address location of the database on
          * startup. This information is gathered via reflection on the
          * DataSource, and is vendor specific. This option can be used to turn
          * this off.
@@ -213,8 +213,8 @@ public interface SqlComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param serviceLocationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param serviceLocationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder serviceLocationEnabled(boolean serviceLocationEnabled) {
             doSetProperty("serviceLocationEnabled", serviceLocationEnabled);
@@ -234,8 +234,8 @@ public interface SqlComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param usePlaceholder the value to set
-         * @return the dsl builder
+         * &#64;param usePlaceholder the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder usePlaceholder(boolean usePlaceholder) {
             doSetProperty("usePlaceholder", usePlaceholder);
@@ -252,8 +252,8 @@ public interface SqlComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -272,8 +272,8 @@ public interface SqlComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -293,8 +293,8 @@ public interface SqlComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allowQueryFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowQueryFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default SqlComponentBuilder allowQueryFromHeader(boolean allowQueryFromHeader) {
             doSetProperty("allowQueryFromHeader", allowQueryFromHeader);

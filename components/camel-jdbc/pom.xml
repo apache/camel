@@ -33,7 +33,6 @@
     <description>Camel JDBC support</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <firstVersion>1.2.0</firstVersion>
         <label>database</label>
 

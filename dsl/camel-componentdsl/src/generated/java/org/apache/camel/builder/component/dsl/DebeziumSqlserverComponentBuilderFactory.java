@@ -41,7 +41,7 @@ public interface DebeziumSqlserverComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-debezium-sqlserver
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumSqlserverComponentBuilder debeziumSqlserver() {
         return new DebeziumSqlserverComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param additionalProperties the value to set
-         * @return the dsl builder
+         * &#64;param additionalProperties the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder additionalProperties(java.util.Map<java.lang.String, java.lang.Object> additionalProperties) {
             doSetProperty("additionalProperties", additionalProperties);
@@ -92,8 +92,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -110,8 +110,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder configuration(org.apache.camel.component.debezium.sqlserver.configuration.SqlServerConnectorEmbeddedDebeziumConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -130,8 +130,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalKeyConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalKeyConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder internalKeyConverter(java.lang.String internalKeyConverter) {
             doSetProperty("internalKeyConverter", internalKeyConverter);
@@ -150,8 +150,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalValueConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalValueConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder internalValueConverter(java.lang.String internalValueConverter) {
             doSetProperty("internalValueConverter", internalValueConverter);
@@ -168,8 +168,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetCommitPolicy the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitPolicy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder offsetCommitPolicy(java.lang.String offsetCommitPolicy) {
             doSetProperty("offsetCommitPolicy", offsetCommitPolicy);
@@ -188,8 +188,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param offsetCommitTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder offsetCommitTimeoutMs(long offsetCommitTimeoutMs) {
             doSetProperty("offsetCommitTimeoutMs", offsetCommitTimeoutMs);
@@ -207,8 +207,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 60000
          * Group: consumer
          * 
-         * @param offsetFlushIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetFlushIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder offsetFlushIntervalMs(long offsetFlushIntervalMs) {
             doSetProperty("offsetFlushIntervalMs", offsetFlushIntervalMs);
@@ -229,8 +229,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: org.apache.kafka.connect.storage.FileOffsetBackingStore
          * Group: consumer
          * 
-         * @param offsetStorage the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorage the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder offsetStorage(java.lang.String offsetStorage) {
             doSetProperty("offsetStorage", offsetStorage);
@@ -247,8 +247,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageFileName the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageFileName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder offsetStorageFileName(java.lang.String offsetStorageFileName) {
             doSetProperty("offsetStorageFileName", offsetStorageFileName);
@@ -264,8 +264,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStoragePartitions the value to set
-         * @return the dsl builder
+         * &#64;param offsetStoragePartitions the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder offsetStoragePartitions(int offsetStoragePartitions) {
             doSetProperty("offsetStoragePartitions", offsetStoragePartitions);
@@ -281,8 +281,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageReplicationFactor the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageReplicationFactor the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder offsetStorageReplicationFactor(int offsetStorageReplicationFactor) {
             doSetProperty("offsetStorageReplicationFactor", offsetStorageReplicationFactor);
@@ -299,8 +299,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageTopic the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageTopic the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder offsetStorageTopic(java.lang.String offsetStorageTopic) {
             doSetProperty("offsetStorageTopic", offsetStorageTopic);
@@ -321,8 +321,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -343,8 +343,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: bytes
          * Group: sqlserver
          * 
-         * @param binaryHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param binaryHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder binaryHandlingMode(java.lang.String binaryHandlingMode) {
             doSetProperty("binaryHandlingMode", binaryHandlingMode);
@@ -358,8 +358,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param columnExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param columnExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder columnExcludeList(java.lang.String columnExcludeList) {
             doSetProperty("columnExcludeList", columnExcludeList);
@@ -373,8 +373,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param columnIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param columnIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder columnIncludeList(java.lang.String columnIncludeList) {
             doSetProperty("columnIncludeList", columnIncludeList);
@@ -391,8 +391,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param columnPropagateSourceType the value to set
-         * @return the dsl builder
+         * &#64;param columnPropagateSourceType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder columnPropagateSourceType(java.lang.String columnPropagateSourceType) {
             doSetProperty("columnPropagateSourceType", columnPropagateSourceType);
@@ -409,8 +409,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 1m
          * Group: sqlserver
          * 
-         * @param connectionValidationTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param connectionValidationTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder connectionValidationTimeoutMs(long connectionValidationTimeoutMs) {
             doSetProperty("connectionValidationTimeoutMs", connectionValidationTimeoutMs);
@@ -427,8 +427,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param converters the value to set
-         * @return the dsl builder
+         * &#64;param converters the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder converters(java.lang.String converters) {
             doSetProperty("converters", converters);
@@ -444,8 +444,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param customMetricTags the value to set
-         * @return the dsl builder
+         * &#64;param customMetricTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder customMetricTags(java.lang.String customMetricTags) {
             doSetProperty("customMetricTags", customMetricTags);
@@ -464,8 +464,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
          * Group: sqlserver
          * 
-         * @param customSanitizePattern the value to set
-         * @return the dsl builder
+         * &#64;param customSanitizePattern the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder customSanitizePattern(java.lang.String customSanitizePattern) {
             doSetProperty("customSanitizePattern", customSanitizePattern);
@@ -480,8 +480,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param databaseExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder databaseExcludeList(java.lang.String databaseExcludeList) {
             doSetProperty("databaseExcludeList", databaseExcludeList);
@@ -495,8 +495,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param databaseHostname the value to set
-         * @return the dsl builder
+         * &#64;param databaseHostname the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder databaseHostname(java.lang.String databaseHostname) {
             doSetProperty("databaseHostname", databaseHostname);
@@ -510,8 +510,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param databaseIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder databaseIncludeList(java.lang.String databaseIncludeList) {
             doSetProperty("databaseIncludeList", databaseIncludeList);
@@ -525,8 +525,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param databaseInstance the value to set
-         * @return the dsl builder
+         * &#64;param databaseInstance the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder databaseInstance(java.lang.String databaseInstance) {
             doSetProperty("databaseInstance", databaseInstance);
@@ -541,8 +541,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param databaseNames the value to set
-         * @return the dsl builder
+         * &#64;param databaseNames the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder databaseNames(java.lang.String databaseNames) {
             doSetProperty("databaseNames", databaseNames);
@@ -557,8 +557,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param databasePassword the value to set
-         * @return the dsl builder
+         * &#64;param databasePassword the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder databasePassword(java.lang.String databasePassword) {
             doSetProperty("databasePassword", databasePassword);
@@ -574,8 +574,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 1433
          * Group: sqlserver
          * 
-         * @param databasePort the value to set
-         * @return the dsl builder
+         * &#64;param databasePort the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder databasePort(int databasePort) {
             doSetProperty("databasePort", databasePort);
@@ -592,8 +592,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 10m
          * Group: sqlserver
          * 
-         * @param databaseQueryTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param databaseQueryTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder databaseQueryTimeoutMs(int databaseQueryTimeoutMs) {
             doSetProperty("databaseQueryTimeoutMs", databaseQueryTimeoutMs);
@@ -607,8 +607,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param databaseUser the value to set
-         * @return the dsl builder
+         * &#64;param databaseUser the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder databaseUser(java.lang.String databaseUser) {
             doSetProperty("databaseUser", databaseUser);
@@ -627,8 +627,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: direct
          * Group: sqlserver
          * 
-         * @param dataQueryMode the value to set
-         * @return the dsl builder
+         * &#64;param dataQueryMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder dataQueryMode(java.lang.String dataQueryMode) {
             doSetProperty("dataQueryMode", dataQueryMode);
@@ -645,8 +645,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param datatypePropagateSourceType the value to set
-         * @return the dsl builder
+         * &#64;param datatypePropagateSourceType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder datatypePropagateSourceType(java.lang.String datatypePropagateSourceType) {
             doSetProperty("datatypePropagateSourceType", datatypePropagateSourceType);
@@ -669,8 +669,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: precise
          * Group: sqlserver
          * 
-         * @param decimalHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param decimalHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder decimalHandlingMode(java.lang.String decimalHandlingMode) {
             doSetProperty("decimalHandlingMode", decimalHandlingMode);
@@ -687,8 +687,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: -1
          * Group: sqlserver
          * 
-         * @param errorsMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param errorsMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder errorsMaxRetries(int errorsMaxRetries) {
             doSetProperty("errorsMaxRetries", errorsMaxRetries);
@@ -711,8 +711,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: warn
          * Group: sqlserver
          * 
-         * @param eventConvertingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventConvertingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder eventConvertingFailureHandlingMode(java.lang.String eventConvertingFailureHandlingMode) {
             doSetProperty("eventConvertingFailureHandlingMode", eventConvertingFailureHandlingMode);
@@ -733,8 +733,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: fail
          * Group: sqlserver
          * 
-         * @param eventProcessingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventProcessingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder eventProcessingFailureHandlingMode(java.lang.String eventProcessingFailureHandlingMode) {
             doSetProperty("eventProcessingFailureHandlingMode", eventProcessingFailureHandlingMode);
@@ -751,8 +751,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 4s
          * Group: sqlserver
          * 
-         * @param executorShutdownTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param executorShutdownTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder executorShutdownTimeoutMs(long executorShutdownTimeoutMs) {
             doSetProperty("executorShutdownTimeoutMs", executorShutdownTimeoutMs);
@@ -770,8 +770,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: true
          * Group: sqlserver
          * 
-         * @param extendedHeadersEnabled the value to set
-         * @return the dsl builder
+         * &#64;param extendedHeadersEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder extendedHeadersEnabled(boolean extendedHeadersEnabled) {
             doSetProperty("extendedHeadersEnabled", extendedHeadersEnabled);
@@ -793,8 +793,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: none
          * Group: sqlserver
          * 
-         * @param fieldNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param fieldNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder fieldNameAdjustmentMode(java.lang.String fieldNameAdjustmentMode) {
             doSetProperty("fieldNameAdjustmentMode", fieldNameAdjustmentMode);
@@ -812,8 +812,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: warn
          * Group: sqlserver
          * 
-         * @param guardrailCollectionsLimitAction the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsLimitAction the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder guardrailCollectionsLimitAction(java.lang.String guardrailCollectionsLimitAction) {
             doSetProperty("guardrailCollectionsLimitAction", guardrailCollectionsLimitAction);
@@ -830,8 +830,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param guardrailCollectionsMax the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsMax the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder guardrailCollectionsMax(int guardrailCollectionsMax) {
             doSetProperty("guardrailCollectionsMax", guardrailCollectionsMax);
@@ -845,8 +845,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param heartbeatActionQuery the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatActionQuery the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder heartbeatActionQuery(java.lang.String heartbeatActionQuery) {
             doSetProperty("heartbeatActionQuery", heartbeatActionQuery);
@@ -864,8 +864,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 0ms
          * Group: sqlserver
          * 
-         * @param heartbeatIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder heartbeatIntervalMs(int heartbeatIntervalMs) {
             doSetProperty("heartbeatIntervalMs", heartbeatIntervalMs);
@@ -882,8 +882,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: __debezium-heartbeat
          * Group: sqlserver
          * 
-         * @param heartbeatTopicsPrefix the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatTopicsPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder heartbeatTopicsPrefix(java.lang.String heartbeatTopicsPrefix) {
             doSetProperty("heartbeatTopicsPrefix", heartbeatTopicsPrefix);
@@ -905,8 +905,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: true
          * Group: sqlserver
          * 
-         * @param includeSchemaChanges the value to set
-         * @return the dsl builder
+         * &#64;param includeSchemaChanges the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder includeSchemaChanges(boolean includeSchemaChanges) {
             doSetProperty("includeSchemaChanges", includeSchemaChanges);
@@ -927,8 +927,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param includeSchemaComments the value to set
-         * @return the dsl builder
+         * &#64;param includeSchemaComments the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder includeSchemaComments(boolean includeSchemaComments) {
             doSetProperty("includeSchemaComments", includeSchemaComments);
@@ -951,8 +951,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param incrementalSnapshotAllowSchemaChanges the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotAllowSchemaChanges the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder incrementalSnapshotAllowSchemaChanges(boolean incrementalSnapshotAllowSchemaChanges) {
             doSetProperty("incrementalSnapshotAllowSchemaChanges", incrementalSnapshotAllowSchemaChanges);
@@ -969,8 +969,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 1024
          * Group: sqlserver
          * 
-         * @param incrementalSnapshotChunkSize the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotChunkSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder incrementalSnapshotChunkSize(int incrementalSnapshotChunkSize) {
             doSetProperty("incrementalSnapshotChunkSize", incrementalSnapshotChunkSize);
@@ -988,8 +988,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param incrementalSnapshotOptionRecompile the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotOptionRecompile the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder incrementalSnapshotOptionRecompile(boolean incrementalSnapshotOptionRecompile) {
             doSetProperty("incrementalSnapshotOptionRecompile", incrementalSnapshotOptionRecompile);
@@ -1009,8 +1009,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: INSERT_INSERT
          * Group: sqlserver
          * 
-         * @param incrementalSnapshotWatermarkingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotWatermarkingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder incrementalSnapshotWatermarkingStrategy(java.lang.String incrementalSnapshotWatermarkingStrategy) {
             doSetProperty("incrementalSnapshotWatermarkingStrategy", incrementalSnapshotWatermarkingStrategy);
@@ -1029,8 +1029,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param legacySnapshotMaxThreads the value to set
-         * @return the dsl builder
+         * &#64;param legacySnapshotMaxThreads the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder legacySnapshotMaxThreads(boolean legacySnapshotMaxThreads) {
             doSetProperty("legacySnapshotMaxThreads", legacySnapshotMaxThreads);
@@ -1046,8 +1046,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 2048
          * Group: sqlserver
          * 
-         * @param maxBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param maxBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder maxBatchSize(int maxBatchSize) {
             doSetProperty("maxBatchSize", maxBatchSize);
@@ -1065,8 +1065,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 500
          * Group: sqlserver
          * 
-         * @param maxIterationTransactions the value to set
-         * @return the dsl builder
+         * &#64;param maxIterationTransactions the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder maxIterationTransactions(int maxIterationTransactions) {
             doSetProperty("maxIterationTransactions", maxIterationTransactions);
@@ -1084,8 +1084,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 8192
          * Group: sqlserver
          * 
-         * @param maxQueueSize the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder maxQueueSize(int maxQueueSize) {
             doSetProperty("maxQueueSize", maxQueueSize);
@@ -1101,8 +1101,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param maxQueueSizeInBytes the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSizeInBytes the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder maxQueueSizeInBytes(long maxQueueSizeInBytes) {
             doSetProperty("maxQueueSizeInBytes", maxQueueSizeInBytes);
@@ -1123,8 +1123,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: io.debezium.relational.ConcurrentMapTableMappingStorage
          * Group: sqlserver
          * 
-         * @param memoryManagementSchemasClass the value to set
-         * @return the dsl builder
+         * &#64;param memoryManagementSchemasClass the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder memoryManagementSchemasClass(java.lang.String memoryManagementSchemasClass) {
             doSetProperty("memoryManagementSchemasClass", memoryManagementSchemasClass);
@@ -1145,8 +1145,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: io.debezium.relational.ConcurrentMapTableMappingStorage
          * Group: sqlserver
          * 
-         * @param memoryManagementTablesClass the value to set
-         * @return the dsl builder
+         * &#64;param memoryManagementTablesClass the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder memoryManagementTablesClass(java.lang.String memoryManagementTablesClass) {
             doSetProperty("memoryManagementTablesClass", memoryManagementTablesClass);
@@ -1169,8 +1169,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param messageKeyColumns the value to set
-         * @return the dsl builder
+         * &#64;param messageKeyColumns the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder messageKeyColumns(java.lang.String messageKeyColumns) {
             doSetProperty("messageKeyColumns", messageKeyColumns);
@@ -1184,8 +1184,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param notificationEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param notificationEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder notificationEnabledChannels(java.lang.String notificationEnabledChannels) {
             doSetProperty("notificationEnabledChannels", notificationEnabledChannels);
@@ -1203,8 +1203,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param notificationHttpAllowPrivateNetworks the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpAllowPrivateNetworks the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder notificationHttpAllowPrivateNetworks(boolean notificationHttpAllowPrivateNetworks) {
             doSetProperty("notificationHttpAllowPrivateNetworks", notificationHttpAllowPrivateNetworks);
@@ -1222,8 +1222,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 2
          * Group: sqlserver
          * 
-         * @param notificationHttpRetries the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder notificationHttpRetries(int notificationHttpRetries) {
             doSetProperty("notificationHttpRetries", notificationHttpRetries);
@@ -1240,8 +1240,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 5s
          * Group: sqlserver
          * 
-         * @param notificationHttpTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder notificationHttpTimeoutMs(int notificationHttpTimeoutMs) {
             doSetProperty("notificationHttpTimeoutMs", notificationHttpTimeoutMs);
@@ -1256,8 +1256,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param notificationHttpUrl the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpUrl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder notificationHttpUrl(java.lang.String notificationHttpUrl) {
             doSetProperty("notificationHttpUrl", notificationHttpUrl);
@@ -1272,8 +1272,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param notificationSinkTopicName the value to set
-         * @return the dsl builder
+         * &#64;param notificationSinkTopicName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder notificationSinkTopicName(java.lang.String notificationSinkTopicName) {
             doSetProperty("notificationSinkTopicName", notificationSinkTopicName);
@@ -1290,8 +1290,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: ./openlineage.yml
          * Group: sqlserver
          * 
-         * @param openlineageIntegrationConfigFilePath the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationConfigFilePath the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder openlineageIntegrationConfigFilePath(java.lang.String openlineageIntegrationConfigFilePath) {
             doSetProperty("openlineageIntegrationConfigFilePath", openlineageIntegrationConfigFilePath);
@@ -1305,9 +1305,9 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param openlineageIntegrationDatasetKafkaBootstrapServers the value
-         * to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationDatasetKafkaBootstrapServers the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder openlineageIntegrationDatasetKafkaBootstrapServers(java.lang.String openlineageIntegrationDatasetKafkaBootstrapServers) {
             doSetProperty("openlineageIntegrationDatasetKafkaBootstrapServers", openlineageIntegrationDatasetKafkaBootstrapServers);
@@ -1324,8 +1324,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param openlineageIntegrationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder openlineageIntegrationEnabled(boolean openlineageIntegrationEnabled) {
             doSetProperty("openlineageIntegrationEnabled", openlineageIntegrationEnabled);
@@ -1341,8 +1341,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: Debezium change data capture job
          * Group: sqlserver
          * 
-         * @param openlineageIntegrationJobDescription the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobDescription the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder openlineageIntegrationJobDescription(java.lang.String openlineageIntegrationJobDescription) {
             doSetProperty("openlineageIntegrationJobDescription", openlineageIntegrationJobDescription);
@@ -1356,8 +1356,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param openlineageIntegrationJobNamespace the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobNamespace the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder openlineageIntegrationJobNamespace(java.lang.String openlineageIntegrationJobNamespace) {
             doSetProperty("openlineageIntegrationJobNamespace", openlineageIntegrationJobNamespace);
@@ -1372,8 +1372,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param openlineageIntegrationJobOwners the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobOwners the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder openlineageIntegrationJobOwners(java.lang.String openlineageIntegrationJobOwners) {
             doSetProperty("openlineageIntegrationJobOwners", openlineageIntegrationJobOwners);
@@ -1388,8 +1388,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param openlineageIntegrationJobTags the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder openlineageIntegrationJobTags(java.lang.String openlineageIntegrationJobTags) {
             doSetProperty("openlineageIntegrationJobTags", openlineageIntegrationJobTags);
@@ -1407,8 +1407,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 500ms
          * Group: sqlserver
          * 
-         * @param pollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param pollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder pollIntervalMs(long pollIntervalMs) {
             doSetProperty("pollIntervalMs", pollIntervalMs);
@@ -1424,8 +1424,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param postProcessors the value to set
-         * @return the dsl builder
+         * &#64;param postProcessors the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder postProcessors(java.lang.String postProcessors) {
             doSetProperty("postProcessors", postProcessors);
@@ -1441,8 +1441,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param provideTransactionMetadata the value to set
-         * @return the dsl builder
+         * &#64;param provideTransactionMetadata the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder provideTransactionMetadata(boolean provideTransactionMetadata) {
             doSetProperty("provideTransactionMetadata", provideTransactionMetadata);
@@ -1460,8 +1460,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 10000
          * Group: sqlserver
          * 
-         * @param queryFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param queryFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder queryFetchSize(int queryFetchSize) {
             doSetProperty("queryFetchSize", queryFetchSize);
@@ -1478,8 +1478,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 10s
          * Group: sqlserver
          * 
-         * @param retriableRestartConnectorWaitMs the value to set
-         * @return the dsl builder
+         * &#64;param retriableRestartConnectorWaitMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder retriableRestartConnectorWaitMs(long retriableRestartConnectorWaitMs) {
             doSetProperty("retriableRestartConnectorWaitMs", retriableRestartConnectorWaitMs);
@@ -1497,8 +1497,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: io.debezium.storage.file.history.FileSchemaHistory
          * Group: sqlserver
          * 
-         * @param schemaHistoryInternal the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternal the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder schemaHistoryInternal(java.lang.String schemaHistoryInternal) {
             doSetProperty("schemaHistoryInternal", schemaHistoryInternal);
@@ -1513,8 +1513,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param schemaHistoryInternalFileFilename the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalFileFilename the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder schemaHistoryInternalFileFilename(java.lang.String schemaHistoryInternalFileFilename) {
             doSetProperty("schemaHistoryInternalFileFilename", schemaHistoryInternalFileFilename);
@@ -1531,8 +1531,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: off
          * Group: sqlserver
          * 
-         * @param schemaHistoryInternalMemoryOptimization the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalMemoryOptimization the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder schemaHistoryInternalMemoryOptimization(java.lang.String schemaHistoryInternalMemoryOptimization) {
             doSetProperty("schemaHistoryInternalMemoryOptimization", schemaHistoryInternalMemoryOptimization);
@@ -1552,8 +1552,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param schemaHistoryInternalSkipUnparseableDdl the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalSkipUnparseableDdl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder schemaHistoryInternalSkipUnparseableDdl(boolean schemaHistoryInternalSkipUnparseableDdl) {
             doSetProperty("schemaHistoryInternalSkipUnparseableDdl", schemaHistoryInternalSkipUnparseableDdl);
@@ -1572,9 +1572,9 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param schemaHistoryInternalStoreOnlyCapturedDatabasesDdl the value
-         * to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalStoreOnlyCapturedDatabasesDdl the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder schemaHistoryInternalStoreOnlyCapturedDatabasesDdl(boolean schemaHistoryInternalStoreOnlyCapturedDatabasesDdl) {
             doSetProperty("schemaHistoryInternalStoreOnlyCapturedDatabasesDdl", schemaHistoryInternalStoreOnlyCapturedDatabasesDdl);
@@ -1593,9 +1593,9 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param schemaHistoryInternalStoreOnlyCapturedTablesDdl the value to
-         * set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalStoreOnlyCapturedTablesDdl the value
+         * to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder schemaHistoryInternalStoreOnlyCapturedTablesDdl(boolean schemaHistoryInternalStoreOnlyCapturedTablesDdl) {
             doSetProperty("schemaHistoryInternalStoreOnlyCapturedTablesDdl", schemaHistoryInternalStoreOnlyCapturedTablesDdl);
@@ -1617,8 +1617,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: none
          * Group: sqlserver
          * 
-         * @param schemaNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param schemaNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder schemaNameAdjustmentMode(java.lang.String schemaNameAdjustmentMode) {
             doSetProperty("schemaNameAdjustmentMode", schemaNameAdjustmentMode);
@@ -1635,8 +1635,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param signalDataCollection the value to set
-         * @return the dsl builder
+         * &#64;param signalDataCollection the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder signalDataCollection(java.lang.String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
@@ -1653,8 +1653,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 10s
          * Group: sqlserver
          * 
-         * @param signalEmitFailureBackoffMs the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureBackoffMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder signalEmitFailureBackoffMs(long signalEmitFailureBackoffMs) {
             doSetProperty("signalEmitFailureBackoffMs", signalEmitFailureBackoffMs);
@@ -1670,8 +1670,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param signalEmitFailureMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder signalEmitFailureMaxRetries(int signalEmitFailureMaxRetries) {
             doSetProperty("signalEmitFailureMaxRetries", signalEmitFailureMaxRetries);
@@ -1688,8 +1688,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: source
          * Group: sqlserver
          * 
-         * @param signalEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param signalEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder signalEnabledChannels(java.lang.String signalEnabledChannels) {
             doSetProperty("signalEnabledChannels", signalEnabledChannels);
@@ -1706,8 +1706,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 5s
          * Group: sqlserver
          * 
-         * @param signalPollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param signalPollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder signalPollIntervalMs(long signalPollIntervalMs) {
             doSetProperty("signalPollIntervalMs", signalPollIntervalMs);
@@ -1727,8 +1727,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param skipMessagesWithoutChange the value to set
-         * @return the dsl builder
+         * &#64;param skipMessagesWithoutChange the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder skipMessagesWithoutChange(boolean skipMessagesWithoutChange) {
             doSetProperty("skipMessagesWithoutChange", skipMessagesWithoutChange);
@@ -1747,8 +1747,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: t
          * Group: sqlserver
          * 
-         * @param skippedOperations the value to set
-         * @return the dsl builder
+         * &#64;param skippedOperations the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder skippedOperations(java.lang.String skippedOperations) {
             doSetProperty("skippedOperations", skippedOperations);
@@ -1765,8 +1765,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 0ms
          * Group: sqlserver
          * 
-         * @param snapshotDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param snapshotDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotDelayMs(long snapshotDelayMs) {
             doSetProperty("snapshotDelayMs", snapshotDelayMs);
@@ -1781,8 +1781,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param snapshotFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param snapshotFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotFetchSize(int snapshotFetchSize) {
             doSetProperty("snapshotFetchSize", snapshotFetchSize);
@@ -1797,8 +1797,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param snapshotIncludeCollectionList the value to set
-         * @return the dsl builder
+         * &#64;param snapshotIncludeCollectionList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotIncludeCollectionList(java.lang.String snapshotIncludeCollectionList) {
             doSetProperty("snapshotIncludeCollectionList", snapshotIncludeCollectionList);
@@ -1830,8 +1830,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: repeatable_read
          * Group: sqlserver
          * 
-         * @param snapshotIsolationMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotIsolationMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotIsolationMode(java.lang.String snapshotIsolationMode) {
             doSetProperty("snapshotIsolationMode", snapshotIsolationMode);
@@ -1849,8 +1849,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 10s
          * Group: sqlserver
          * 
-         * @param snapshotLockTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param snapshotLockTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotLockTimeoutMs(long snapshotLockTimeoutMs) {
             doSetProperty("snapshotLockTimeoutMs", snapshotLockTimeoutMs);
@@ -1867,8 +1867,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 1
          * Group: sqlserver
          * 
-         * @param snapshotMaxThreads the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMaxThreads the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotMaxThreads(int snapshotMaxThreads) {
             doSetProperty("snapshotMaxThreads", snapshotMaxThreads);
@@ -1889,8 +1889,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 1
          * Group: sqlserver
          * 
-         * @param snapshotMaxThreadsMultiplier the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMaxThreadsMultiplier the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotMaxThreadsMultiplier(int snapshotMaxThreadsMultiplier) {
             doSetProperty("snapshotMaxThreadsMultiplier", snapshotMaxThreadsMultiplier);
@@ -1918,8 +1918,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: initial
          * Group: sqlserver
          * 
-         * @param snapshotMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotMode(java.lang.String snapshotMode) {
             doSetProperty("snapshotMode", snapshotMode);
@@ -1936,8 +1936,9 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param snapshotModeConfigurationBasedSnapshotData the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotData the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotModeConfigurationBasedSnapshotData(boolean snapshotModeConfigurationBasedSnapshotData) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotData", snapshotModeConfigurationBasedSnapshotData);
@@ -1955,9 +1956,9 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnDataError the value to
-         * set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnDataError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotModeConfigurationBasedSnapshotOnDataError(boolean snapshotModeConfigurationBasedSnapshotOnDataError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnDataError", snapshotModeConfigurationBasedSnapshotOnDataError);
@@ -1975,9 +1976,9 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnSchemaError the value
-         * to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnSchemaError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotModeConfigurationBasedSnapshotOnSchemaError(boolean snapshotModeConfigurationBasedSnapshotOnSchemaError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnSchemaError", snapshotModeConfigurationBasedSnapshotOnSchemaError);
@@ -1994,8 +1995,9 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param snapshotModeConfigurationBasedSnapshotSchema the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotSchema the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotModeConfigurationBasedSnapshotSchema(boolean snapshotModeConfigurationBasedSnapshotSchema) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotSchema", snapshotModeConfigurationBasedSnapshotSchema);
@@ -2013,8 +2015,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param snapshotModeConfigurationBasedStartStream the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedStartStream the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotModeConfigurationBasedStartStream(boolean snapshotModeConfigurationBasedStartStream) {
             doSetProperty("snapshotModeConfigurationBasedStartStream", snapshotModeConfigurationBasedStartStream);
@@ -2032,8 +2034,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param snapshotModeCustomName the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeCustomName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotModeCustomName(java.lang.String snapshotModeCustomName) {
             doSetProperty("snapshotModeCustomName", snapshotModeCustomName);
@@ -2058,8 +2060,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param snapshotSelectStatementOverrides the value to set
-         * @return the dsl builder
+         * &#64;param snapshotSelectStatementOverrides the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotSelectStatementOverrides(java.lang.String snapshotSelectStatementOverrides) {
             doSetProperty("snapshotSelectStatementOverrides", snapshotSelectStatementOverrides);
@@ -2079,8 +2081,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: disabled
          * Group: sqlserver
          * 
-         * @param snapshotTablesOrderByRowCount the value to set
-         * @return the dsl builder
+         * &#64;param snapshotTablesOrderByRowCount the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder snapshotTablesOrderByRowCount(java.lang.String snapshotTablesOrderByRowCount) {
             doSetProperty("snapshotTablesOrderByRowCount", snapshotTablesOrderByRowCount);
@@ -2098,8 +2100,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * io.debezium.connector.sqlserver.SqlServerSourceInfoStructMaker
          * Group: sqlserver
          * 
-         * @param sourceinfoStructMaker the value to set
-         * @return the dsl builder
+         * &#64;param sourceinfoStructMaker the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder sourceinfoStructMaker(java.lang.String sourceinfoStructMaker) {
             doSetProperty("sourceinfoStructMaker", sourceinfoStructMaker);
@@ -2117,8 +2119,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: true
          * Group: sqlserver
          * 
-         * @param statisticsMetricsEnabled the value to set
-         * @return the dsl builder
+         * &#64;param statisticsMetricsEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder statisticsMetricsEnabled(boolean statisticsMetricsEnabled) {
             doSetProperty("statisticsMetricsEnabled", statisticsMetricsEnabled);
@@ -2135,8 +2137,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: 0ms
          * Group: sqlserver
          * 
-         * @param streamingDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param streamingDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder streamingDelayMs(long streamingDelayMs) {
             doSetProperty("streamingDelayMs", streamingDelayMs);
@@ -2153,8 +2155,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param streamingFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param streamingFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder streamingFetchSize(int streamingFetchSize) {
             doSetProperty("streamingFetchSize", streamingFetchSize);
@@ -2169,8 +2171,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param tableExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param tableExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder tableExcludeList(java.lang.String tableExcludeList) {
             doSetProperty("tableExcludeList", tableExcludeList);
@@ -2186,8 +2188,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: true
          * Group: sqlserver
          * 
-         * @param tableIgnoreBuiltin the value to set
-         * @return the dsl builder
+         * &#64;param tableIgnoreBuiltin the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder tableIgnoreBuiltin(boolean tableIgnoreBuiltin) {
             doSetProperty("tableIgnoreBuiltin", tableIgnoreBuiltin);
@@ -2201,8 +2203,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param tableIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param tableIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder tableIncludeList(java.lang.String tableIncludeList) {
             doSetProperty("tableIncludeList", tableIncludeList);
@@ -2232,8 +2234,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: adaptive
          * Group: sqlserver
          * 
-         * @param timePrecisionMode the value to set
-         * @return the dsl builder
+         * &#64;param timePrecisionMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder timePrecisionMode(java.lang.String timePrecisionMode) {
             doSetProperty("timePrecisionMode", timePrecisionMode);
@@ -2253,8 +2255,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: false
          * Group: sqlserver
          * 
-         * @param tombstonesOnDelete the value to set
-         * @return the dsl builder
+         * &#64;param tombstonesOnDelete the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder tombstonesOnDelete(boolean tombstonesOnDelete) {
             doSetProperty("tombstonesOnDelete", tombstonesOnDelete);
@@ -2272,8 +2274,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * Default: io.debezium.schema.SchemaTopicNamingStrategy
          * Group: sqlserver
          * 
-         * @param topicNamingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param topicNamingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder topicNamingStrategy(java.lang.String topicNamingStrategy) {
             doSetProperty("topicNamingStrategy", topicNamingStrategy);
@@ -2292,8 +2294,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * 
          * Group: sqlserver
          * 
-         * @param topicPrefix the value to set
-         * @return the dsl builder
+         * &#64;param topicPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder topicPrefix(java.lang.String topicPrefix) {
             doSetProperty("topicPrefix", topicPrefix);
@@ -2310,8 +2312,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * io.debezium.pipeline.txmetadata.DefaultTransactionMetadataFactory
          * Group: sqlserver
          * 
-         * @param transactionMetadataFactory the value to set
-         * @return the dsl builder
+         * &#64;param transactionMetadataFactory the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumSqlserverComponentBuilder transactionMetadataFactory(java.lang.String transactionMetadataFactory) {
             doSetProperty("transactionMetadataFactory", transactionMetadataFactory);

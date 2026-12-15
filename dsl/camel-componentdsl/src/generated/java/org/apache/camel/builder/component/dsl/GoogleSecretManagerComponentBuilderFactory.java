@@ -39,7 +39,7 @@ public interface GoogleSecretManagerComponentBuilderFactory {
      * Since: 3.16
      * Maven coordinates: org.apache.camel:camel-google-secret-manager
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleSecretManagerComponentBuilder googleSecretManager() {
         return new GoogleSecretManagerComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface GoogleSecretManagerComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSecretManagerComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface GoogleSecretManagerComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSecretManagerComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

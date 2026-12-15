@@ -5901,7 +5901,7 @@
   updateMixin.mavenResolver.download=true
   updateMixin.mavenResolver.fresh=false
   updateMixin.mavenResolver.repos=null
-  updateMixin.openRewriteVersion="6.0.4"
+  updateMixin.openRewriteVersion=null
   updateMixin.quarkusExtensionRegistry.quarkusExtensionRegistryBaseUri=null
   updateMixin.quarkusMavenPluginGroupId="io.quarkus.platform"
   updateMixin.quarkusMavenPluginVersion=null

@@ -99,6 +99,10 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return accessToken;
     }
 
+    /**
+     * The OAuth access token of the Twitter account that the endpoints act as, for all endpoints of the component. An
+     * endpoint can override it.
+     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -107,6 +111,10 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return accessTokenSecret;
     }
 
+    /**
+     * The OAuth access token secret that goes with accessToken, for all endpoints of the component. An endpoint can
+     * override it.
+     */
     public void setAccessTokenSecret(String accessTokenSecret) {
         this.accessTokenSecret = accessTokenSecret;
     }
@@ -115,6 +123,11 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return consumerKey;
     }
 
+    /**
+     * The OAuth consumer key (API key) of the Twitter app, for all endpoints of the component. An endpoint can override
+     * it. The four consumerKey, consumerSecret, accessToken and accessTokenSecret options are required, here or on the
+     * endpoint.
+     */
     public void setConsumerKey(String consumerKey) {
         this.consumerKey = consumerKey;
     }
@@ -123,10 +136,18 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return consumerSecret;
     }
 
+    /**
+     * The OAuth consumer secret (API key secret) of the Twitter app, for all endpoints of the component. An endpoint
+     * can override it.
+     */
     public void setConsumerSecret(String consumerSecret) {
         this.consumerSecret = consumerSecret;
     }
 
+    /**
+     * The host name of an HTTP proxy to call the Twitter API through, for all endpoints of the component. When set,
+     * httpProxyPort must be set too. An endpoint can override it.
+     */
     public void setHttpProxyHost(String httpProxyHost) {
         this.httpProxyHost = httpProxyHost;
     }
@@ -135,6 +156,10 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return httpProxyHost;
     }
 
+    /**
+     * The user name to authenticate on the HTTP proxy with, together with httpProxyPassword, for all endpoints of the
+     * component. An endpoint can override it.
+     */
     public void setHttpProxyUser(String httpProxyUser) {
         this.httpProxyUser = httpProxyUser;
     }
@@ -143,6 +168,9 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return httpProxyUser;
     }
 
+    /**
+     * The password of httpProxyUser on the HTTP proxy, for all endpoints of the component. An endpoint can override it.
+     */
     public void setHttpProxyPassword(String httpProxyPassword) {
         this.httpProxyPassword = httpProxyPassword;
     }
@@ -151,6 +179,10 @@ public abstract class AbstractTwitterComponent extends HealthCheckComponent {
         return httpProxyPassword;
     }
 
+    /**
+     * The port of the HTTP proxy, required when httpProxyHost is set, for all endpoints of the component. An endpoint
+     * can override it.
+     */
     public void setHttpProxyPort(int httpProxyPort) {
         this.httpProxyPort = httpProxyPort;
     }

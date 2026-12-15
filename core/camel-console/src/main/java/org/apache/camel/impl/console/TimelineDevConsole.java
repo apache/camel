@@ -153,13 +153,22 @@ public class TimelineDevConsole extends AbstractDevConsole {
             @Metadata(description = "Per second the failed, handled and recovered exchanges (up to 10) and the 3 slowest, oldest first (only present when asked for)") List<TimelineExchange> exchanges) {
     }
 
+    /**
+     * The number of seconds, up to the recorded seconds (the default)
+     */
     @Metadata(label = "query", description = "The number of seconds, up to the recorded seconds (the default)",
               javaType = "java.lang.Integer")
     public static final String SECONDS = "seconds";
 
+    /**
+     * Filter by route id (pattern)
+     */
     @Metadata(label = "query", description = "Filter by route id (pattern)", javaType = "java.lang.String")
     public static final String ROUTE_ID = "routeId";
 
+    /**
+     * Whether to include the kept exchanges
+     */
     @Metadata(label = "query", description = "Whether to include the kept exchanges", javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String EXCHANGES = "exchanges";

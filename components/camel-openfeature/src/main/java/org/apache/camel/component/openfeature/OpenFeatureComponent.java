@@ -208,6 +208,9 @@ public class OpenFeatureComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints: each endpoint starts with a copy of it.
+     */
     public void setConfiguration(OpenFeatureConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -41,7 +41,7 @@ public interface OpentelemetryMetricsComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-opentelemetry-metrics
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpentelemetryMetricsComponentBuilder opentelemetryMetrics() {
         return new OpentelemetryMetricsComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface OpentelemetryMetricsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default OpentelemetryMetricsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface OpentelemetryMetricsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OpentelemetryMetricsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -110,8 +110,8 @@ public interface OpentelemetryMetricsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param meter the value to set
-         * @return the dsl builder
+         * &#64;param meter the value to set
+         * &#64;return the dsl builder
          */
         default OpentelemetryMetricsComponentBuilder meter(io.opentelemetry.api.metrics.Meter meter) {
             doSetProperty("meter", meter);

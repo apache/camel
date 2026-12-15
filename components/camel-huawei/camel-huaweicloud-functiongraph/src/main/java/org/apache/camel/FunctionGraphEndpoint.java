@@ -172,6 +172,10 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return region;
     }
 
+    /**
+     * The region ID of FunctionGraph, for example cn-north-4. The producer uses it in the URN of the function, and to
+     * build the client when the endpoint option is not set.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -180,6 +184,10 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return projectId;
     }
 
+    /**
+     * The ID of the Huawei Cloud project of the function. The producer uses it in the URN of the function and in the
+     * credentials of the requests.
+     */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
     }
@@ -188,6 +196,10 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return functionPackage;
     }
 
+    /**
+     * The package of the function, which is part of the URN of the function. The CamelHwCloudFgPackage exchange
+     * property replaces this option.
+     */
     public void setFunctionPackage(String functionPackage) {
         this.functionPackage = functionPackage;
     }
@@ -196,6 +208,10 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return functionName;
     }
 
+    /**
+     * The name of the function to invoke. The producer always invokes the latest version of the function. The
+     * CamelHwCloudFgFunction exchange property replaces this option, and one of them must be set.
+     */
     public void setFunctionName(String functionName) {
         this.functionName = functionName;
     }
@@ -204,6 +220,10 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. Only invokeFunction is supported. The CamelHwCloudFgOperation exchange
+     * property replaces this option.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -212,6 +232,10 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return proxyHost;
     }
 
+    /**
+     * The host name or IP address of the proxy server. The producer uses a proxy only when both this option and the
+     * proxyPort option are set.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -220,6 +244,10 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy server. The producer uses a proxy only when both this option and the proxyHost option are
+     * set.
+     */
     public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -228,6 +256,10 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return proxyUser;
     }
 
+    /**
+     * The user name to authenticate with the proxy server. It is used only when the proxyHost and proxyPort options are
+     * set.
+     */
     public void setProxyUser(String proxyUser) {
         this.proxyUser = proxyUser;
     }
@@ -236,6 +268,9 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return proxyPassword;
     }
 
+    /**
+     * The password to authenticate with the proxy server. It is used only when the proxyUser option is set.
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
@@ -244,6 +279,10 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return ignoreSslVerification;
     }
 
+    /**
+     * Whether to skip the verification of the TLS certificate of the server. This makes the connection insecure: use it
+     * only for testing.
+     */
     public void setIgnoreSslVerification(boolean ignoreSslVerification) {
         this.ignoreSslVerification = ignoreSslVerification;
     }
@@ -252,6 +291,11 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return endpoint;
     }
 
+    /**
+     * The endpoint URL of FunctionGraph, for example https://functiongraph.cn-north-4.myhuaweicloud.com. When set, the
+     * client uses it instead of the endpoint of the region option. The region option is still needed for the URN of the
+     * function.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -260,6 +304,10 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When set, its accessKey
+     * and secretKey replace the accessKey and secretKey options.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -268,6 +316,9 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return accessKey;
     }
 
+    /**
+     * The access key ID (AK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -276,6 +327,9 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return secretKey;
     }
 
+    /**
+     * The secret access key (SK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -284,6 +338,12 @@ public class FunctionGraphEndpoint extends DefaultEndpoint {
         return functionGraphClient;
     }
 
+    /**
+     * An existing FunctionGraphClient for the producer to use, usually a reference to a bean in the registry. When it
+     * is set, the producer does not create a client, so the endpoint, proxy and ignoreSslVerification options do not
+     * configure one. The region and projectId options are still needed for the URN of the function, and accessKey and
+     * secretKey, or serviceKeys, must still be set.
+     */
     public void setFunctionGraphClient(FunctionGraphClient functionGraphClient) {
         this.functionGraphClient = functionGraphClient;
     }

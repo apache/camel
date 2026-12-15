@@ -114,8 +114,9 @@ public final class AggregatorModel extends Step {
 
     /**
      * This aggregator, with its {@code aggregationRepository}. A persistent one is taken to recover the groups it
-     * completed and did not confirm, as the persistent repositories of Camel do by default. One that may be persistent
-     * or in memory ({@link Repository#either()}) is checked both ways by {@link Verifier}.
+     * completed and did not confirm, as the persistent repositories of Camel do by default, unless its class is not a
+     * {@code RecoverableAggregationRepository} ({@link Repository#recovers()}). One that may be persistent or in memory
+     * ({@link Repository#either()}) is checked both ways by {@link Verifier}.
      */
     public AggregatorModel repository(Repository repository) {
         return new AggregatorModel(correlation, repository, recovery, options, block);
@@ -195,7 +196,7 @@ public final class AggregatorModel extends Step {
     }
 
     boolean recoverable() {
-        return repo().persistent() && recovery;
+        return repo().persistent() && recovery && repo().recovers();
     }
 
     @Override
@@ -251,6 +252,10 @@ public final class AggregatorModel extends Step {
         if (recoverable()) {
             lines.add(repo().name() + (repo().either() ? ", when it is persistent," : "")
                       + " recovers the completed groups it has not confirmed (useRecovery=true)");
+        } else if (repo().persistent() && !repo().recovers()) {
+            lines.add(repo().name() + (repo().either() ? ", when it is persistent," : "")
+                      + " does not recover the completed groups it has not confirmed, as its class is not a"
+                      + " RecoverableAggregationRepository");
         }
         if (!correlation.startsWith("constant(")) {
             lines.add(text() + ": every message is taken to have the same correlation key, so there is one group");
@@ -279,7 +284,7 @@ public final class AggregatorModel extends Step {
             variants.add(new Variant("completeAllOnStop", option("completeAllOnStop", "true")));
         }
         if (!r.either()) {
-            Repository other = new Repository(r.name(), !r.persistent(), null);
+            Repository other = new Repository(r.name(), !r.persistent(), null, false, r.recovers());
             variants.add(new Variant(
                     other.persistent() ? "persistent repository" : "memory repository",
                     repository(other)));

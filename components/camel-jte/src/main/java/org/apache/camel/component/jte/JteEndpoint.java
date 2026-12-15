@@ -91,6 +91,12 @@ public class JteEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelJteResourceUri, CamelJteTemplate and CamelJteDataModel headers. If false, the
+     * producer ignores all three headers. jte compiles a template to Java code, so a template from the CamelJteTemplate
+     * header can run any Java code in the JVM, and the CamelJteResourceUri header can name any resource, such as a
+     * file, an http URL or a bean. Enable it only when the route sets these headers, not a message sender.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }

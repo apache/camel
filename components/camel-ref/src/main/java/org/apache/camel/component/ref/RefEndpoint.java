@@ -67,6 +67,11 @@ public class RefEndpoint extends DefaultEndpoint implements DelegateEndpoint {
         return name;
     }
 
+    /**
+     * The name of the Endpoint bound in the Camel registry that this endpoint delegates to. The endpoint is looked up
+     * once, when this endpoint is initialized, and startup fails if no Endpoint is bound under this name. The producer
+     * and the consumer are created by the endpoint that is found.
+     */
     public void setName(String name) {
         this.name = name;
     }

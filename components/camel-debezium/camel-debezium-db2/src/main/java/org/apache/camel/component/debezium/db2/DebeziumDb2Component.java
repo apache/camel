@@ -43,6 +43,10 @@ public final class DebeziumDb2Component extends DebeziumComponent<Db2ConnectorEm
         return configuration;
     }
 
+    /**
+     * A shared configuration with the default connector options of all the endpoints of this component. Each endpoint
+     * uses a copy, which its own options override.
+     */
     @Override
     public void setConfiguration(Db2ConnectorEmbeddedDebeziumConfiguration configuration) {
         this.configuration = configuration;

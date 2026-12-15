@@ -41,7 +41,7 @@ public interface KameletComponentBuilderFactory {
      * Since: 3.8
      * Maven coordinates: org.apache.camel:camel-kamelet
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KameletComponentBuilder kamelet() {
         return new KameletComponentBuilderImpl();
@@ -68,8 +68,8 @@ public interface KameletComponentBuilderFactory {
          * Default: classpath:kamelets
          * Group: common
          * 
-         * @param location the value to set
-         * @return the dsl builder
+         * &#64;param location the value to set
+         * &#64;return the dsl builder
          */
         default KameletComponentBuilder location(java.lang.String location) {
             doSetProperty("location", location);
@@ -89,8 +89,8 @@ public interface KameletComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param routeProperties the value to set
-         * @return the dsl builder
+         * &#64;param routeProperties the value to set
+         * &#64;return the dsl builder
          */
         default KameletComponentBuilder routeProperties(java.util.Map<java.lang.String, java.util.Properties> routeProperties) {
             doSetProperty("routeProperties", routeProperties);
@@ -107,8 +107,8 @@ public interface KameletComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param templateProperties the value to set
-         * @return the dsl builder
+         * &#64;param templateProperties the value to set
+         * &#64;return the dsl builder
          */
         default KameletComponentBuilder templateProperties(java.util.Map<java.lang.String, java.util.Properties> templateProperties) {
             doSetProperty("templateProperties", templateProperties);
@@ -135,8 +135,8 @@ public interface KameletComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default KameletComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -157,8 +157,8 @@ public interface KameletComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param block the value to set
-         * @return the dsl builder
+         * &#64;param block the value to set
+         * &#64;return the dsl builder
          */
         default KameletComponentBuilder block(boolean block) {
             doSetProperty("block", block);
@@ -182,8 +182,8 @@ public interface KameletComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default KameletComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -201,8 +201,8 @@ public interface KameletComponentBuilderFactory {
          * Default: 30000
          * Group: producer
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default KameletComponentBuilder timeout(long timeout) {
             doSetProperty("timeout", timeout);
@@ -225,8 +225,8 @@ public interface KameletComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param advancedOptions the value to set
-         * @return the dsl builder
+         * &#64;param advancedOptions the value to set
+         * &#64;return the dsl builder
          */
         default KameletComponentBuilder advancedOptions(boolean advancedOptions) {
             doSetProperty("advancedOptions", advancedOptions);
@@ -247,8 +247,8 @@ public interface KameletComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KameletComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -273,8 +273,8 @@ public interface KameletComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param noErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param noErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default KameletComponentBuilder noErrorHandler(boolean noErrorHandler) {
             doSetProperty("noErrorHandler", noErrorHandler);
@@ -291,8 +291,8 @@ public interface KameletComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param routeTemplateLoaderListener the value to set
-         * @return the dsl builder
+         * &#64;param routeTemplateLoaderListener the value to set
+         * &#64;return the dsl builder
          */
         default KameletComponentBuilder routeTemplateLoaderListener(org.apache.camel.spi.RouteTemplateLoaderListener routeTemplateLoaderListener) {
             doSetProperty("routeTemplateLoaderListener", routeTemplateLoaderListener);

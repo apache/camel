@@ -41,7 +41,7 @@ public interface HibernateComponentBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-hibernate
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HibernateComponentBuilder hibernate() {
         return new HibernateComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface HibernateComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param dataSource the value to set
-         * @return the dsl builder
+         * &#64;param dataSource the value to set
+         * &#64;return the dsl builder
          */
         default HibernateComponentBuilder dataSource(java.lang.Object dataSource) {
             doSetProperty("dataSource", dataSource);
@@ -81,8 +81,8 @@ public interface HibernateComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param hibernateProperties the value to set
-         * @return the dsl builder
+         * &#64;param hibernateProperties the value to set
+         * &#64;return the dsl builder
          */
         default HibernateComponentBuilder hibernateProperties(java.util.Map<java.lang.String, java.lang.Object> hibernateProperties) {
             doSetProperty("hibernateProperties", hibernateProperties);
@@ -100,8 +100,8 @@ public interface HibernateComponentBuilderFactory {
          * Default: none
          * Group: common
          * 
-         * @param schemaAction the value to set
-         * @return the dsl builder
+         * &#64;param schemaAction the value to set
+         * &#64;return the dsl builder
          */
         default HibernateComponentBuilder schemaAction(java.lang.String schemaAction) {
             doSetProperty("schemaAction", schemaAction);
@@ -119,8 +119,8 @@ public interface HibernateComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sessionFactory the value to set
-         * @return the dsl builder
+         * &#64;param sessionFactory the value to set
+         * &#64;return the dsl builder
          */
         default HibernateComponentBuilder sessionFactory(org.hibernate.SessionFactory sessionFactory) {
             doSetProperty("sessionFactory", sessionFactory);
@@ -147,8 +147,8 @@ public interface HibernateComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default HibernateComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -172,8 +172,8 @@ public interface HibernateComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HibernateComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -194,8 +194,8 @@ public interface HibernateComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HibernateComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

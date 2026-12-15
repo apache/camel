@@ -39,7 +39,7 @@ public interface Olingo2ComponentBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-olingo2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Olingo2ComponentBuilder olingo2() {
         return new Olingo2ComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface Olingo2ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder configuration(org.apache.camel.component.olingo2.Olingo2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -78,8 +78,8 @@ public interface Olingo2ComponentBuilderFactory {
          * Default: 30000
          * Group: common
          * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectTimeout the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder connectTimeout(int connectTimeout) {
             doSetProperty("connectTimeout", connectTimeout);
@@ -99,8 +99,8 @@ public interface Olingo2ComponentBuilderFactory {
          * Default: application/json;charset=utf-8
          * Group: common
          * 
-         * @param contentType the value to set
-         * @return the dsl builder
+         * &#64;param contentType the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder contentType(java.lang.String contentType) {
             doSetProperty("contentType", contentType);
@@ -117,8 +117,8 @@ public interface Olingo2ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param entityProviderReadProperties the value to set
-         * @return the dsl builder
+         * &#64;param entityProviderReadProperties the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder entityProviderReadProperties(org.apache.olingo.odata2.api.ep.EntityProviderReadProperties entityProviderReadProperties) {
             doSetProperty("entityProviderReadProperties", entityProviderReadProperties);
@@ -137,8 +137,8 @@ public interface Olingo2ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param entityProviderWriteProperties the value to set
-         * @return the dsl builder
+         * &#64;param entityProviderWriteProperties the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder entityProviderWriteProperties(org.apache.olingo.odata2.api.ep.EntityProviderWriteProperties entityProviderWriteProperties) {
             doSetProperty("entityProviderWriteProperties", entityProviderWriteProperties);
@@ -157,8 +157,8 @@ public interface Olingo2ComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param filterAlreadySeen the value to set
-         * @return the dsl builder
+         * &#64;param filterAlreadySeen the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder filterAlreadySeen(boolean filterAlreadySeen) {
             doSetProperty("filterAlreadySeen", filterAlreadySeen);
@@ -175,8 +175,8 @@ public interface Olingo2ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param httpHeaders the value to set
-         * @return the dsl builder
+         * &#64;param httpHeaders the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder httpHeaders(java.util.Map<java.lang.String, java.lang.String> httpHeaders) {
             doSetProperty("httpHeaders", httpHeaders);
@@ -192,8 +192,8 @@ public interface Olingo2ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param proxy the value to set
-         * @return the dsl builder
+         * &#64;param proxy the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder proxy(org.apache.http.HttpHost proxy) {
             doSetProperty("proxy", proxy);
@@ -209,8 +209,8 @@ public interface Olingo2ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceUri the value to set
-         * @return the dsl builder
+         * &#64;param serviceUri the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder serviceUri(java.lang.String serviceUri) {
             doSetProperty("serviceUri", serviceUri);
@@ -229,8 +229,8 @@ public interface Olingo2ComponentBuilderFactory {
          * Default: 30000
          * Group: common
          * 
-         * @param socketTimeout the value to set
-         * @return the dsl builder
+         * &#64;param socketTimeout the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder socketTimeout(int socketTimeout) {
             doSetProperty("socketTimeout", socketTimeout);
@@ -257,8 +257,8 @@ public interface Olingo2ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -276,8 +276,8 @@ public interface Olingo2ComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param splitResult the value to set
-         * @return the dsl builder
+         * &#64;param splitResult the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder splitResult(boolean splitResult) {
             doSetProperty("splitResult", splitResult);
@@ -301,8 +301,8 @@ public interface Olingo2ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -323,8 +323,8 @@ public interface Olingo2ComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -342,8 +342,8 @@ public interface Olingo2ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpAsyncClientBuilder the value to set
-         * @return the dsl builder
+         * &#64;param httpAsyncClientBuilder the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder httpAsyncClientBuilder(org.apache.http.impl.nio.client.HttpAsyncClientBuilder httpAsyncClientBuilder) {
             doSetProperty("httpAsyncClientBuilder", httpAsyncClientBuilder);
@@ -363,8 +363,8 @@ public interface Olingo2ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpClientBuilder the value to set
-         * @return the dsl builder
+         * &#64;param httpClientBuilder the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder httpClientBuilder(org.apache.http.impl.client.HttpClientBuilder httpClientBuilder) {
             doSetProperty("httpClientBuilder", httpClientBuilder);
@@ -383,8 +383,8 @@ public interface Olingo2ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -401,8 +401,8 @@ public interface Olingo2ComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default Olingo2ComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

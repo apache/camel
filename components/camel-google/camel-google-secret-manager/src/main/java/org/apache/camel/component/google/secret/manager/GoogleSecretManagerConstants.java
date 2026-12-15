@@ -19,15 +19,27 @@ package org.apache.camel.component.google.secret.manager;
 import org.apache.camel.spi.Metadata;
 
 public interface GoogleSecretManagerConstants {
+    /**
+     * The operation that the producer performs. It overrides the operation option.
+     */
     @Metadata(description = "The operation that the producer performs. It overrides the operation option.",
               javaType = "org.apache.camel.component.google.secret.manager.GoogleSecretManagerOperations")
     String OPERATION = "CamelGoogleSecretManagerOperation";
+    /**
+     * The ID of the secret, such as my-secret, without the projects/{project}/secrets/ prefix. createSecret,
+     * getSecretVersion and deleteSecret need it, unless pojoRequest=true. An ID has at most 255 characters: letters,
+     * digits, hyphens and underscores. createSecret fails if a secret with this ID exists already.
+     */
     @Metadata(description = "The ID of the secret, such as my-secret, without the projects/{project}/secrets/ prefix."
                             + " createSecret, getSecretVersion and deleteSecret need it, unless pojoRequest=true. An ID has"
                             + " at most 255 characters: letters, digits, hyphens and underscores. createSecret fails if a"
                             + " secret with this ID exists already.",
               javaType = "String")
     String SECRET_ID = "CamelGoogleSecretManagerSecretId";
+    /**
+     * The version of the secret that getSecretVersion reads: a version number, such as 1, or the latest alias, which is
+     * the most recently created version. Not used when pojoRequest=true.
+     */
     @Metadata(description = "The version of the secret that getSecretVersion reads: a version number, such as 1, or the"
                             + " latest alias, which is the most recently created version. Not used when pojoRequest=true.",
               javaType = "String", defaultValue = "latest")

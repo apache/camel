@@ -40,33 +40,58 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
             @Metadata(description = "The exception, as an opaque JSON object (only present on failure)") Map<String, Object> exception) {
     }
 
+    /**
+     * The name of the language, such as simple, jsonpath or xpath
+     */
     @Metadata(label = "query", description = "The name of the language, such as simple, jsonpath or xpath",
               javaType = "java.lang.String", defaultValue = "simple")
     public static final String LANGUAGE = "language";
 
+    /**
+     * The expression or predicate to evaluate, in the given language. Property placeholders ({{key}}) are resolved
+     * first. Nothing is evaluated when it is not set
+     */
     @Metadata(label = "query",
               description = "The expression or predicate to evaluate, in the given language. Property placeholders ({{key}}) are resolved first. Nothing is evaluated when it is not set",
               javaType = "java.lang.String")
     public static final String TEMPLATE = "template";
 
+    /**
+     * Whether to evaluate the template as a predicate, with a true or false result, instead of as an expression
+     */
     @Metadata(label = "query",
               description = "Whether to evaluate the template as a predicate, with a true or false result, instead of as an expression",
               javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String PREDICATE = "predicate";
 
+    /**
+     * The message body to evaluate against
+     */
     @Metadata(label = "query", description = "The message body to evaluate against", javaType = "java.lang.String")
     public static final String BODY = "body";
 
+    /**
+     * The message headers to evaluate against, as a map of header names to values (a value that is not a map is
+     * ignored)
+     */
     @Metadata(label = "query",
               description = "The message headers to evaluate against, as a map of header names to values (a value that is not a map is ignored)",
               javaType = "java.lang.String")
     public static final String HEADERS = "headers";
 
+    /**
+     * The exchange variables to evaluate against, as a map of variable names to values (a value that is not a map is
+     * ignored)
+     */
     @Metadata(label = "query",
               description = "The exchange variables to evaluate against, as a map of variable names to values (a value that is not a map is ignored)",
               javaType = "java.lang.String")
     public static final String VARIABLES = "variables";
 
+    /**
+     * Optional type of the result, as a class name such as java.lang.String, passed to the language as its resultType
+     * option, as in a route (not used for a predicate)
+     */
     @Metadata(label = "query",
               description = "Optional type of the result, as a class name such as java.lang.String, passed to the language"
                             + " as its resultType option, as in a route (not used for a predicate)",

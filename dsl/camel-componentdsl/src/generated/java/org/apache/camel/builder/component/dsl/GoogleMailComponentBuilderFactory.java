@@ -41,7 +41,7 @@ public interface GoogleMailComponentBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-google-mail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleMailComponentBuilder googleMail() {
         return new GoogleMailComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface GoogleMailComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param applicationName the value to set
-         * @return the dsl builder
+         * &#64;param applicationName the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder applicationName(java.lang.String applicationName) {
             doSetProperty("applicationName", applicationName);
@@ -75,8 +75,8 @@ public interface GoogleMailComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -92,8 +92,8 @@ public interface GoogleMailComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder configuration(org.apache.camel.component.google.mail.GoogleMailConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -108,8 +108,8 @@ public interface GoogleMailComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param delegate the value to set
-         * @return the dsl builder
+         * &#64;param delegate the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder delegate(java.lang.String delegate) {
             doSetProperty("delegate", delegate);
@@ -127,8 +127,8 @@ public interface GoogleMailComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param scopes the value to set
-         * @return the dsl builder
+         * &#64;param scopes the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder scopes(java.lang.String scopes) {
             doSetProperty("scopes", scopes);
@@ -155,8 +155,8 @@ public interface GoogleMailComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -180,8 +180,8 @@ public interface GoogleMailComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -202,8 +202,8 @@ public interface GoogleMailComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -219,8 +219,8 @@ public interface GoogleMailComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param clientFactory the value to set
-         * @return the dsl builder
+         * &#64;param clientFactory the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder clientFactory(org.apache.camel.component.google.mail.GoogleMailClientFactory clientFactory) {
             doSetProperty("clientFactory", clientFactory);
@@ -235,8 +235,8 @@ public interface GoogleMailComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -250,8 +250,8 @@ public interface GoogleMailComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -267,8 +267,8 @@ public interface GoogleMailComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param refreshToken the value to set
-         * @return the dsl builder
+         * &#64;param refreshToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder refreshToken(java.lang.String refreshToken) {
             doSetProperty("refreshToken", refreshToken);
@@ -284,8 +284,8 @@ public interface GoogleMailComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serviceAccountKey the value to set
-         * @return the dsl builder
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
             doSetProperty("serviceAccountKey", serviceAccountKey);

@@ -39,7 +39,7 @@ public interface AzureStorageBlobComponentBuilderFactory {
      * Since: 3.3
      * Maven coordinates: org.apache.camel:camel-azure-storage-blob
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureStorageBlobComponentBuilder azureStorageBlob() {
         return new AzureStorageBlobComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param blobName the value to set
-         * @return the dsl builder
+         * &#64;param blobName the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder blobName(java.lang.String blobName) {
             doSetProperty("blobName", blobName);
@@ -79,8 +79,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param blobOffset the value to set
-         * @return the dsl builder
+         * &#64;param blobOffset the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder blobOffset(long blobOffset) {
             doSetProperty("blobOffset", blobOffset);
@@ -101,8 +101,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: blockblob
          * Group: common
          * 
-         * @param blobType the value to set
-         * @return the dsl builder
+         * &#64;param blobType the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder blobType(org.apache.camel.component.azure.storage.blob.BlobType blobType) {
             doSetProperty("blobType", blobType);
@@ -121,8 +121,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param closeStreamAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param closeStreamAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder closeStreamAfterRead(boolean closeStreamAfterRead) {
             doSetProperty("closeStreamAfterRead", closeStreamAfterRead);
@@ -138,8 +138,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder configuration(org.apache.camel.component.azure.storage.blob.BlobConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -159,8 +159,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param credentials the value to set
-         * @return the dsl builder
+         * &#64;param credentials the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder credentials(com.azure.storage.common.StorageSharedKeyCredential credentials) {
             doSetProperty("credentials", credentials);
@@ -185,8 +185,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: AZURE_IDENTITY
          * Group: common
          * 
-         * @param credentialType the value to set
-         * @return the dsl builder
+         * &#64;param credentialType the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder credentialType(org.apache.camel.component.azure.common.CredentialType credentialType) {
             doSetProperty("credentialType", credentialType);
@@ -202,8 +202,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param dataCount the value to set
-         * @return the dsl builder
+         * &#64;param dataCount the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder dataCount(java.lang.Long dataCount) {
             doSetProperty("dataCount", dataCount);
@@ -221,8 +221,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param fileDir the value to set
-         * @return the dsl builder
+         * &#64;param fileDir the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder fileDir(java.lang.String fileDir) {
             doSetProperty("fileDir", fileDir);
@@ -245,8 +245,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param leaseBlob the value to set
-         * @return the dsl builder
+         * &#64;param leaseBlob the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder leaseBlob(boolean leaseBlob) {
             doSetProperty("leaseBlob", leaseBlob);
@@ -265,8 +265,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: 60
          * Group: common
          * 
-         * @param leaseDurationInSeconds the value to set
-         * @return the dsl builder
+         * &#64;param leaseDurationInSeconds the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder leaseDurationInSeconds(java.lang.Integer leaseDurationInSeconds) {
             doSetProperty("leaseDurationInSeconds", leaseDurationInSeconds);
@@ -286,8 +286,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param maxResultsPerPage the value to set
-         * @return the dsl builder
+         * &#64;param maxResultsPerPage the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder maxResultsPerPage(java.lang.Integer maxResultsPerPage) {
             doSetProperty("maxResultsPerPage", maxResultsPerPage);
@@ -305,8 +305,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param maxRetryRequests the value to set
-         * @return the dsl builder
+         * &#64;param maxRetryRequests the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder maxRetryRequests(int maxRetryRequests) {
             doSetProperty("maxRetryRequests", maxRetryRequests);
@@ -324,8 +324,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param prefix the value to set
-         * @return the dsl builder
+         * &#64;param prefix the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder prefix(java.lang.String prefix) {
             doSetProperty("prefix", prefix);
@@ -343,8 +343,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param regex the value to set
-         * @return the dsl builder
+         * &#64;param regex the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder regex(java.lang.String regex) {
             doSetProperty("regex", regex);
@@ -365,8 +365,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceClient the value to set
-         * @return the dsl builder
+         * &#64;param serviceClient the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder serviceClient(com.azure.storage.blob.BlobServiceClient serviceClient) {
             doSetProperty("serviceClient", serviceClient);
@@ -383,8 +383,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param snapshotId the value to set
-         * @return the dsl builder
+         * &#64;param snapshotId the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder snapshotId(java.lang.String snapshotId) {
             doSetProperty("snapshotId", snapshotId);
@@ -406,8 +406,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder timeout(java.time.Duration timeout) {
             doSetProperty("timeout", timeout);
@@ -425,8 +425,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param versionId the value to set
-         * @return the dsl builder
+         * &#64;param versionId the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder versionId(java.lang.String versionId) {
             doSetProperty("versionId", versionId);
@@ -453,8 +453,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -474,8 +474,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param deleteAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param deleteAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder deleteAfterRead(boolean deleteAfterRead) {
             doSetProperty("deleteAfterRead", deleteAfterRead);
@@ -490,8 +490,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationBlobPrefix the value to set
-         * @return the dsl builder
+         * &#64;param destinationBlobPrefix the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder destinationBlobPrefix(java.lang.String destinationBlobPrefix) {
             doSetProperty("destinationBlobPrefix", destinationBlobPrefix);
@@ -506,8 +506,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationBlobSuffix the value to set
-         * @return the dsl builder
+         * &#64;param destinationBlobSuffix the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder destinationBlobSuffix(java.lang.String destinationBlobSuffix) {
             doSetProperty("destinationBlobSuffix", destinationBlobSuffix);
@@ -522,8 +522,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationContainer the value to set
-         * @return the dsl builder
+         * &#64;param destinationContainer the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder destinationContainer(java.lang.String destinationContainer) {
             doSetProperty("destinationContainer", destinationContainer);
@@ -538,8 +538,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param maxMessagesPerPoll the value to set
-         * @return the dsl builder
+         * &#64;param maxMessagesPerPoll the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder maxMessagesPerPoll(int maxMessagesPerPoll) {
             doSetProperty("maxMessagesPerPoll", maxMessagesPerPoll);
@@ -559,8 +559,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param moveAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param moveAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder moveAfterRead(boolean moveAfterRead) {
             doSetProperty("moveAfterRead", moveAfterRead);
@@ -582,8 +582,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param removePrefixOnMove the value to set
-         * @return the dsl builder
+         * &#64;param removePrefixOnMove the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder removePrefixOnMove(boolean removePrefixOnMove) {
             doSetProperty("removePrefixOnMove", removePrefixOnMove);
@@ -600,8 +600,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param blobSequenceNumber the value to set
-         * @return the dsl builder
+         * &#64;param blobSequenceNumber the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder blobSequenceNumber(java.lang.Long blobSequenceNumber) {
             doSetProperty("blobSequenceNumber", blobSequenceNumber);
@@ -621,8 +621,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: COMMITTED
          * Group: producer
          * 
-         * @param blockListType the value to set
-         * @return the dsl builder
+         * &#64;param blockListType the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder blockListType(com.azure.storage.blob.models.BlockListType blockListType) {
             doSetProperty("blockListType", blockListType);
@@ -641,8 +641,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param blockSize the value to set
-         * @return the dsl builder
+         * &#64;param blockSize the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder blockSize(java.lang.Long blockSize) {
             doSetProperty("blockSize", blockSize);
@@ -660,8 +660,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param changeFeedContext the value to set
-         * @return the dsl builder
+         * &#64;param changeFeedContext the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder changeFeedContext(com.azure.core.util.Context changeFeedContext) {
             doSetProperty("changeFeedContext", changeFeedContext);
@@ -680,8 +680,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param changeFeedEndTime the value to set
-         * @return the dsl builder
+         * &#64;param changeFeedEndTime the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder changeFeedEndTime(java.time.OffsetDateTime changeFeedEndTime) {
             doSetProperty("changeFeedEndTime", changeFeedEndTime);
@@ -702,8 +702,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param changeFeedStartTime the value to set
-         * @return the dsl builder
+         * &#64;param changeFeedStartTime the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder changeFeedStartTime(java.time.OffsetDateTime changeFeedStartTime) {
             doSetProperty("changeFeedStartTime", changeFeedStartTime);
@@ -721,8 +721,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param closeStreamAfterWrite the value to set
-         * @return the dsl builder
+         * &#64;param closeStreamAfterWrite the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder closeStreamAfterWrite(boolean closeStreamAfterWrite) {
             doSetProperty("closeStreamAfterWrite", closeStreamAfterWrite);
@@ -742,8 +742,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param commitBlockListLater the value to set
-         * @return the dsl builder
+         * &#64;param commitBlockListLater the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder commitBlockListLater(boolean commitBlockListLater) {
             doSetProperty("commitBlockListLater", commitBlockListLater);
@@ -761,8 +761,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param createAppendBlob the value to set
-         * @return the dsl builder
+         * &#64;param createAppendBlob the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder createAppendBlob(boolean createAppendBlob) {
             doSetProperty("createAppendBlob", createAppendBlob);
@@ -780,8 +780,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param createPageBlob the value to set
-         * @return the dsl builder
+         * &#64;param createPageBlob the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder createPageBlob(boolean createPageBlob) {
             doSetProperty("createPageBlob", createPageBlob);
@@ -798,8 +798,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param downloadLinkExpiration the value to set
-         * @return the dsl builder
+         * &#64;param downloadLinkExpiration the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder downloadLinkExpiration(java.lang.Long downloadLinkExpiration) {
             doSetProperty("downloadLinkExpiration", downloadLinkExpiration);
@@ -823,8 +823,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -841,8 +841,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param maxConcurrency the value to set
-         * @return the dsl builder
+         * &#64;param maxConcurrency the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder maxConcurrency(java.lang.Integer maxConcurrency) {
             doSetProperty("maxConcurrency", maxConcurrency);
@@ -861,8 +861,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param maxSingleUploadSize the value to set
-         * @return the dsl builder
+         * &#64;param maxSingleUploadSize the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder maxSingleUploadSize(java.lang.Long maxSingleUploadSize) {
             doSetProperty("maxSingleUploadSize", maxSingleUploadSize);
@@ -881,8 +881,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: listBlobContainers
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder operation(org.apache.camel.component.azure.storage.blob.BlobOperationsDefinition operation) {
             doSetProperty("operation", operation);
@@ -902,8 +902,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: 512
          * Group: producer
          * 
-         * @param pageBlobSize the value to set
-         * @return the dsl builder
+         * &#64;param pageBlobSize the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder pageBlobSize(java.lang.Long pageBlobSize) {
             doSetProperty("pageBlobSize", pageBlobSize);
@@ -924,8 +924,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -942,8 +942,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -962,8 +962,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -980,8 +980,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -998,8 +998,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param azureClientId the value to set
-         * @return the dsl builder
+         * &#64;param azureClientId the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder azureClientId(java.lang.String azureClientId) {
             doSetProperty("azureClientId", azureClientId);
@@ -1016,8 +1016,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param azureClientSecret the value to set
-         * @return the dsl builder
+         * &#64;param azureClientSecret the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder azureClientSecret(java.lang.String azureClientSecret) {
             doSetProperty("azureClientSecret", azureClientSecret);
@@ -1034,8 +1034,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param azureTenantId the value to set
-         * @return the dsl builder
+         * &#64;param azureTenantId the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder azureTenantId(java.lang.String azureTenantId) {
             doSetProperty("azureTenantId", azureTenantId);
@@ -1050,8 +1050,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sasToken the value to set
-         * @return the dsl builder
+         * &#64;param sasToken the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder sasToken(java.lang.String sasToken) {
             doSetProperty("sasToken", sasToken);
@@ -1067,8 +1067,8 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sourceBlobAccessKey the value to set
-         * @return the dsl builder
+         * &#64;param sourceBlobAccessKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageBlobComponentBuilder sourceBlobAccessKey(java.lang.String sourceBlobAccessKey) {
             doSetProperty("sourceBlobAccessKey", sourceBlobAccessKey);

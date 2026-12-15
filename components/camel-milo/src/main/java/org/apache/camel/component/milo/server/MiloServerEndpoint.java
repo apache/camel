@@ -98,13 +98,15 @@ public class MiloServerEndpoint extends DefaultEndpoint {
         return item;
     }
 
+    /**
+     * The ID of the item: the string node ID of a variable node in the namespace of the namespaceUri option. A client
+     * addresses the item myItem in the default namespace as nsu=urn:org:apache:camel;s=myItem. The consumer receives
+     * the values that clients write to the node, and the producer sets its value.
+     */
     public void setItemId(final String itemId) {
         this.itemId = itemId;
     }
 
-    /**
-     * Get the ID of the item
-     */
     public String getItemId() {
         return this.itemId;
     }

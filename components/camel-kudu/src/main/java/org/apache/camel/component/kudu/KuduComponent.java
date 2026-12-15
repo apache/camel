@@ -58,6 +58,11 @@ public class KuduComponent extends DefaultComponent {
         return kuduClient;
     }
 
+    /**
+     * To use a custom org.apache.kudu.client.KuduClient for all the endpoints of this component. When it is set or
+     * autowired, the endpoints do not create a client for the host and port of their URI, and do not shut the client
+     * down when they stop.
+     */
     public void setKuduClient(KuduClient kuduClient) {
         this.kuduClient = kuduClient;
     }

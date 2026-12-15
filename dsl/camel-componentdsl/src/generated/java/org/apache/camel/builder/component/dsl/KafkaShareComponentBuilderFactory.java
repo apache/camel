@@ -40,7 +40,7 @@ public interface KafkaShareComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-kafka-share
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KafkaShareComponentBuilder kafkaShare() {
         return new KafkaShareComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param additionalProperties the value to set
-         * @return the dsl builder
+         * &#64;param additionalProperties the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder additionalProperties(java.util.Map<java.lang.String, java.lang.Object> additionalProperties) {
             doSetProperty("additionalProperties", additionalProperties);
@@ -82,8 +82,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param brokers the value to set
-         * @return the dsl builder
+         * &#64;param brokers the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder brokers(java.lang.String brokers) {
             doSetProperty("brokers", brokers);
@@ -99,8 +99,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -116,8 +116,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder configuration(org.apache.camel.component.kafka.share.KafkaShareConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -134,8 +134,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 540000
          * Group: common
          * 
-         * @param connectionMaxIdleMs the value to set
-         * @return the dsl builder
+         * &#64;param connectionMaxIdleMs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder connectionMaxIdleMs(java.lang.Integer connectionMaxIdleMs) {
             doSetProperty("connectionMaxIdleMs", connectionMaxIdleMs);
@@ -152,8 +152,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -171,8 +171,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 300000
          * Group: common
          * 
-         * @param metadataMaxAgeMs the value to set
-         * @return the dsl builder
+         * &#64;param metadataMaxAgeMs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder metadataMaxAgeMs(java.lang.Integer metadataMaxAgeMs) {
             doSetProperty("metadataMaxAgeMs", metadataMaxAgeMs);
@@ -191,8 +191,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param metricReporters the value to set
-         * @return the dsl builder
+         * &#64;param metricReporters the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder metricReporters(java.lang.String metricReporters) {
             doSetProperty("metricReporters", metricReporters);
@@ -208,8 +208,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 30000
          * Group: common
          * 
-         * @param metricsSampleWindowMs the value to set
-         * @return the dsl builder
+         * &#64;param metricsSampleWindowMs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder metricsSampleWindowMs(java.lang.Integer metricsSampleWindowMs) {
             doSetProperty("metricsSampleWindowMs", metricsSampleWindowMs);
@@ -225,8 +225,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 2
          * Group: common
          * 
-         * @param noOfMetricsSample the value to set
-         * @return the dsl builder
+         * &#64;param noOfMetricsSample the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder noOfMetricsSample(java.lang.Integer noOfMetricsSample) {
             doSetProperty("noOfMetricsSample", noOfMetricsSample);
@@ -243,8 +243,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 65536
          * Group: common
          * 
-         * @param receiveBufferBytes the value to set
-         * @return the dsl builder
+         * &#64;param receiveBufferBytes the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder receiveBufferBytes(java.lang.Integer receiveBufferBytes) {
             doSetProperty("receiveBufferBytes", receiveBufferBytes);
@@ -264,8 +264,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 1000
          * Group: common
          * 
-         * @param reconnectBackoffMaxMs the value to set
-         * @return the dsl builder
+         * &#64;param reconnectBackoffMaxMs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder reconnectBackoffMaxMs(java.lang.Integer reconnectBackoffMaxMs) {
             doSetProperty("reconnectBackoffMaxMs", reconnectBackoffMaxMs);
@@ -286,8 +286,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 50
          * Group: common
          * 
-         * @param reconnectBackoffMs the value to set
-         * @return the dsl builder
+         * &#64;param reconnectBackoffMs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder reconnectBackoffMs(java.lang.Integer reconnectBackoffMs) {
             doSetProperty("reconnectBackoffMs", reconnectBackoffMs);
@@ -312,8 +312,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 1000
          * Group: common
          * 
-         * @param retryBackoffMaxMs the value to set
-         * @return the dsl builder
+         * &#64;param retryBackoffMaxMs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder retryBackoffMaxMs(java.lang.Integer retryBackoffMaxMs) {
             doSetProperty("retryBackoffMaxMs", retryBackoffMaxMs);
@@ -333,8 +333,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 100
          * Group: common
          * 
-         * @param retryBackoffMs the value to set
-         * @return the dsl builder
+         * &#64;param retryBackoffMs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder retryBackoffMs(java.lang.Integer retryBackoffMs) {
             doSetProperty("retryBackoffMs", retryBackoffMs);
@@ -351,8 +351,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 131072
          * Group: common
          * 
-         * @param sendBufferBytes the value to set
-         * @return the dsl builder
+         * &#64;param sendBufferBytes the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sendBufferBytes(java.lang.Integer sendBufferBytes) {
             doSetProperty("sendBufferBytes", sendBufferBytes);
@@ -369,8 +369,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 30000
          * Group: common
          * 
-         * @param shutdownTimeout the value to set
-         * @return the dsl builder
+         * &#64;param shutdownTimeout the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder shutdownTimeout(int shutdownTimeout) {
             doSetProperty("shutdownTimeout", shutdownTimeout);
@@ -397,8 +397,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -415,8 +415,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param checkCrcs the value to set
-         * @return the dsl builder
+         * &#64;param checkCrcs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder checkCrcs(java.lang.Boolean checkCrcs) {
             doSetProperty("checkCrcs", checkCrcs);
@@ -439,8 +439,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: SYNC
          * Group: consumer
          * 
-         * @param commitMode the value to set
-         * @return the dsl builder
+         * &#64;param commitMode the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder commitMode(org.apache.camel.component.kafka.share.KafkaShareCommitMode commitMode) {
             doSetProperty("commitMode", commitMode);
@@ -457,8 +457,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param commitTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param commitTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder commitTimeoutMs(java.lang.Long commitTimeoutMs) {
             doSetProperty("commitTimeoutMs", commitTimeoutMs);
@@ -478,8 +478,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 30000
          * Group: consumer
          * 
-         * @param consumerRequestTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param consumerRequestTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder consumerRequestTimeoutMs(java.lang.Integer consumerRequestTimeoutMs) {
             doSetProperty("consumerRequestTimeoutMs", consumerRequestTimeoutMs);
@@ -500,8 +500,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param consumersCount the value to set
-         * @return the dsl builder
+         * &#64;param consumersCount the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder consumersCount(int consumersCount) {
             doSetProperty("consumersCount", consumersCount);
@@ -521,8 +521,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 52428800
          * Group: consumer
          * 
-         * @param fetchMaxBytes the value to set
-         * @return the dsl builder
+         * &#64;param fetchMaxBytes the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder fetchMaxBytes(java.lang.Integer fetchMaxBytes) {
             doSetProperty("fetchMaxBytes", fetchMaxBytes);
@@ -540,8 +540,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param fetchMinBytes the value to set
-         * @return the dsl builder
+         * &#64;param fetchMinBytes the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder fetchMinBytes(java.lang.Integer fetchMinBytes) {
             doSetProperty("fetchMinBytes", fetchMinBytes);
@@ -559,8 +559,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 500
          * Group: consumer
          * 
-         * @param fetchWaitMaxMs the value to set
-         * @return the dsl builder
+         * &#64;param fetchWaitMaxMs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder fetchWaitMaxMs(java.lang.Integer fetchWaitMaxMs) {
             doSetProperty("fetchWaitMaxMs", fetchWaitMaxMs);
@@ -576,8 +576,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param groupId the value to set
-         * @return the dsl builder
+         * &#64;param groupId the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder groupId(java.lang.String groupId) {
             doSetProperty("groupId", groupId);
@@ -593,8 +593,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param headerDeserializer the value to set
-         * @return the dsl builder
+         * &#64;param headerDeserializer the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder headerDeserializer(org.apache.camel.component.kafka.serde.KafkaHeaderDeserializer headerDeserializer) {
             doSetProperty("headerDeserializer", headerDeserializer);
@@ -611,8 +611,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: org.apache.kafka.common.serialization.StringDeserializer
          * Group: consumer
          * 
-         * @param keyDeserializer the value to set
-         * @return the dsl builder
+         * &#64;param keyDeserializer the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder keyDeserializer(java.lang.String keyDeserializer) {
             doSetProperty("keyDeserializer", keyDeserializer);
@@ -632,8 +632,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 1048576
          * Group: consumer
          * 
-         * @param maxPartitionFetchBytes the value to set
-         * @return the dsl builder
+         * &#64;param maxPartitionFetchBytes the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder maxPartitionFetchBytes(java.lang.Integer maxPartitionFetchBytes) {
             doSetProperty("maxPartitionFetchBytes", maxPartitionFetchBytes);
@@ -651,8 +651,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 500
          * Group: consumer
          * 
-         * @param maxPollRecords the value to set
-         * @return the dsl builder
+         * &#64;param maxPollRecords the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder maxPollRecords(java.lang.Integer maxPollRecords) {
             doSetProperty("maxPollRecords", maxPollRecords);
@@ -674,8 +674,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: RELEASE
          * Group: consumer
          * 
-         * @param onFailure the value to set
-         * @return the dsl builder
+         * &#64;param onFailure the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder onFailure(org.apache.camel.component.kafka.share.KafkaShareAcknowledgeType onFailure) {
             doSetProperty("onFailure", onFailure);
@@ -701,8 +701,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: ERROR_HANDLER
          * Group: consumer
          * 
-         * @param pollOnError the value to set
-         * @return the dsl builder
+         * &#64;param pollOnError the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder pollOnError(org.apache.camel.component.kafka.PollOnError pollOnError) {
             doSetProperty("pollOnError", pollOnError);
@@ -720,8 +720,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param pollTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param pollTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder pollTimeoutMs(java.lang.Long pollTimeoutMs) {
             doSetProperty("pollTimeoutMs", pollTimeoutMs);
@@ -742,8 +742,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param preValidateHostAndPort the value to set
-         * @return the dsl builder
+         * &#64;param preValidateHostAndPort the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder preValidateHostAndPort(boolean preValidateHostAndPort) {
             doSetProperty("preValidateHostAndPort", preValidateHostAndPort);
@@ -768,8 +768,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param shareAutoOffsetReset the value to set
-         * @return the dsl builder
+         * &#64;param shareAutoOffsetReset the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder shareAutoOffsetReset(java.lang.String shareAutoOffsetReset) {
             doSetProperty("shareAutoOffsetReset", shareAutoOffsetReset);
@@ -791,8 +791,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param specificAvroReader the value to set
-         * @return the dsl builder
+         * &#64;param specificAvroReader the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder specificAvroReader(boolean specificAvroReader) {
             doSetProperty("specificAvroReader", specificAvroReader);
@@ -809,8 +809,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: org.apache.kafka.common.serialization.StringDeserializer
          * Group: consumer
          * 
-         * @param valueDeserializer the value to set
-         * @return the dsl builder
+         * &#64;param valueDeserializer the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder valueDeserializer(java.lang.String valueDeserializer) {
             doSetProperty("valueDeserializer", valueDeserializer);
@@ -829,8 +829,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: batch_optimized
          * Group: consumer (advanced)
          * 
-         * @param acquireMode the value to set
-         * @return the dsl builder
+         * &#64;param acquireMode the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder acquireMode(java.lang.String acquireMode) {
             doSetProperty("acquireMode", acquireMode);
@@ -847,8 +847,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 5000
          * Group: consumer (advanced)
          * 
-         * @param createConsumerBackoffInterval the value to set
-         * @return the dsl builder
+         * &#64;param createConsumerBackoffInterval the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder createConsumerBackoffInterval(long createConsumerBackoffInterval) {
             doSetProperty("createConsumerBackoffInterval", createConsumerBackoffInterval);
@@ -869,8 +869,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param createConsumerBackoffMaxAttempts the value to set
-         * @return the dsl builder
+         * &#64;param createConsumerBackoffMaxAttempts the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder createConsumerBackoffMaxAttempts(int createConsumerBackoffMaxAttempts) {
             doSetProperty("createConsumerBackoffMaxAttempts", createConsumerBackoffMaxAttempts);
@@ -889,8 +889,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param pollExceptionStrategy the value to set
-         * @return the dsl builder
+         * &#64;param pollExceptionStrategy the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder pollExceptionStrategy(org.apache.camel.component.kafka.PollExceptionStrategy pollExceptionStrategy) {
             doSetProperty("pollExceptionStrategy", pollExceptionStrategy);
@@ -911,8 +911,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -930,8 +930,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param kafkaShareClientFactory the value to set
-         * @return the dsl builder
+         * &#64;param kafkaShareClientFactory the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder kafkaShareClientFactory(org.apache.camel.component.kafka.share.KafkaShareClientFactory kafkaShareClientFactory) {
             doSetProperty("kafkaShareClientFactory", kafkaShareClientFactory);
@@ -948,8 +948,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -968,8 +968,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -988,8 +988,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: avro
          * Group: schema
          * 
-         * @param schemaFormat the value to set
-         * @return the dsl builder
+         * &#64;param schemaFormat the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder schemaFormat(java.lang.String schemaFormat) {
             doSetProperty("schemaFormat", schemaFormat);
@@ -1013,8 +1013,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: schema
          * 
-         * @param schemaRegistryURL the value to set
-         * @return the dsl builder
+         * &#64;param schemaRegistryURL the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder schemaRegistryURL(java.lang.String schemaRegistryURL) {
             doSetProperty("schemaRegistryURL", schemaRegistryURL);
@@ -1037,8 +1037,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: schema
          * 
-         * @param schemaRegistryVendor the value to set
-         * @return the dsl builder
+         * &#64;param schemaRegistryVendor the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder schemaRegistryVendor(java.lang.String schemaRegistryVendor) {
             doSetProperty("schemaRegistryVendor", schemaRegistryVendor);
@@ -1054,8 +1054,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 60000
          * Group: security
          * 
-         * @param kerberosBeforeReloginMinTime the value to set
-         * @return the dsl builder
+         * &#64;param kerberosBeforeReloginMinTime the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder kerberosBeforeReloginMinTime(java.lang.Integer kerberosBeforeReloginMinTime) {
             doSetProperty("kerberosBeforeReloginMinTime", kerberosBeforeReloginMinTime);
@@ -1069,8 +1069,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param kerberosConfigLocation the value to set
-         * @return the dsl builder
+         * &#64;param kerberosConfigLocation the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder kerberosConfigLocation(java.lang.String kerberosConfigLocation) {
             doSetProperty("kerberosConfigLocation", kerberosConfigLocation);
@@ -1086,8 +1086,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: /usr/bin/kinit
          * Group: security
          * 
-         * @param kerberosInitCmd the value to set
-         * @return the dsl builder
+         * &#64;param kerberosInitCmd the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder kerberosInitCmd(java.lang.String kerberosInitCmd) {
             doSetProperty("kerberosInitCmd", kerberosInitCmd);
@@ -1111,8 +1111,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: DEFAULT
          * Group: security
          * 
-         * @param kerberosPrincipalToLocalRules the value to set
-         * @return the dsl builder
+         * &#64;param kerberosPrincipalToLocalRules the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder kerberosPrincipalToLocalRules(java.lang.String kerberosPrincipalToLocalRules) {
             doSetProperty("kerberosPrincipalToLocalRules", kerberosPrincipalToLocalRules);
@@ -1128,8 +1128,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 0.05
          * Group: security
          * 
-         * @param kerberosRenewJitter the value to set
-         * @return the dsl builder
+         * &#64;param kerberosRenewJitter the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder kerberosRenewJitter(java.lang.Double kerberosRenewJitter) {
             doSetProperty("kerberosRenewJitter", kerberosRenewJitter);
@@ -1147,8 +1147,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: 0.8
          * Group: security
          * 
-         * @param kerberosRenewWindowFactor the value to set
-         * @return the dsl builder
+         * &#64;param kerberosRenewWindowFactor the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder kerberosRenewWindowFactor(java.lang.Double kerberosRenewWindowFactor) {
             doSetProperty("kerberosRenewWindowFactor", kerberosRenewWindowFactor);
@@ -1162,8 +1162,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthClientId the value to set
-         * @return the dsl builder
+         * &#64;param oauthClientId the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder oauthClientId(java.lang.String oauthClientId) {
             doSetProperty("oauthClientId", oauthClientId);
@@ -1177,8 +1177,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthClientSecret the value to set
-         * @return the dsl builder
+         * &#64;param oauthClientSecret the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder oauthClientSecret(java.lang.String oauthClientSecret) {
             doSetProperty("oauthClientSecret", oauthClientSecret);
@@ -1192,8 +1192,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthScope the value to set
-         * @return the dsl builder
+         * &#64;param oauthScope the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder oauthScope(java.lang.String oauthScope) {
             doSetProperty("oauthScope", oauthScope);
@@ -1207,8 +1207,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthTokenEndpointUri the value to set
-         * @return the dsl builder
+         * &#64;param oauthTokenEndpointUri the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder oauthTokenEndpointUri(java.lang.String oauthTokenEndpointUri) {
             doSetProperty("oauthTokenEndpointUri", oauthTokenEndpointUri);
@@ -1228,8 +1228,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param saslAuthType the value to set
-         * @return the dsl builder
+         * &#64;param saslAuthType the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder saslAuthType(org.apache.camel.component.kafka.security.KafkaAuthType saslAuthType) {
             doSetProperty("saslAuthType", saslAuthType);
@@ -1245,8 +1245,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param saslJaasConfig the value to set
-         * @return the dsl builder
+         * &#64;param saslJaasConfig the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder saslJaasConfig(java.lang.String saslJaasConfig) {
             doSetProperty("saslJaasConfig", saslJaasConfig);
@@ -1261,8 +1261,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param saslKerberosServiceName the value to set
-         * @return the dsl builder
+         * &#64;param saslKerberosServiceName the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder saslKerberosServiceName(java.lang.String saslKerberosServiceName) {
             doSetProperty("saslKerberosServiceName", saslKerberosServiceName);
@@ -1280,8 +1280,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: GSSAPI
          * Group: security
          * 
-         * @param saslMechanism the value to set
-         * @return the dsl builder
+         * &#64;param saslMechanism the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder saslMechanism(java.lang.String saslMechanism) {
             doSetProperty("saslMechanism", saslMechanism);
@@ -1296,8 +1296,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param saslPassword the value to set
-         * @return the dsl builder
+         * &#64;param saslPassword the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder saslPassword(java.lang.String saslPassword) {
             doSetProperty("saslPassword", saslPassword);
@@ -1312,8 +1312,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param saslUsername the value to set
-         * @return the dsl builder
+         * &#64;param saslUsername the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder saslUsername(java.lang.String saslUsername) {
             doSetProperty("saslUsername", saslUsername);
@@ -1328,8 +1328,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param schemaRegistryOauthClientId the value to set
-         * @return the dsl builder
+         * &#64;param schemaRegistryOauthClientId the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder schemaRegistryOauthClientId(java.lang.String schemaRegistryOauthClientId) {
             doSetProperty("schemaRegistryOauthClientId", schemaRegistryOauthClientId);
@@ -1344,8 +1344,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param schemaRegistryOauthClientSecret the value to set
-         * @return the dsl builder
+         * &#64;param schemaRegistryOauthClientSecret the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder schemaRegistryOauthClientSecret(java.lang.String schemaRegistryOauthClientSecret) {
             doSetProperty("schemaRegistryOauthClientSecret", schemaRegistryOauthClientSecret);
@@ -1360,8 +1360,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param schemaRegistryOauthScope the value to set
-         * @return the dsl builder
+         * &#64;param schemaRegistryOauthScope the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder schemaRegistryOauthScope(java.lang.String schemaRegistryOauthScope) {
             doSetProperty("schemaRegistryOauthScope", schemaRegistryOauthScope);
@@ -1380,8 +1380,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param schemaRegistryOauthTokenEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param schemaRegistryOauthTokenEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder schemaRegistryOauthTokenEndpoint(java.lang.String schemaRegistryOauthTokenEndpoint) {
             doSetProperty("schemaRegistryOauthTokenEndpoint", schemaRegistryOauthTokenEndpoint);
@@ -1396,8 +1396,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param schemaRegistryPassword the value to set
-         * @return the dsl builder
+         * &#64;param schemaRegistryPassword the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder schemaRegistryPassword(java.lang.String schemaRegistryPassword) {
             doSetProperty("schemaRegistryPassword", schemaRegistryPassword);
@@ -1415,8 +1415,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param schemaRegistryUsername the value to set
-         * @return the dsl builder
+         * &#64;param schemaRegistryUsername the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder schemaRegistryUsername(java.lang.String schemaRegistryUsername) {
             doSetProperty("schemaRegistryUsername", schemaRegistryUsername);
@@ -1433,8 +1433,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: PLAINTEXT
          * Group: security
          * 
-         * @param securityProtocol the value to set
-         * @return the dsl builder
+         * &#64;param securityProtocol the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder securityProtocol(java.lang.String securityProtocol) {
             doSetProperty("securityProtocol", securityProtocol);
@@ -1452,8 +1452,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslCipherSuites the value to set
-         * @return the dsl builder
+         * &#64;param sslCipherSuites the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslCipherSuites(java.lang.String sslCipherSuites) {
             doSetProperty("sslCipherSuites", sslCipherSuites);
@@ -1473,8 +1473,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -1495,8 +1495,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: TLSv1.2,TLSv1.3
          * Group: security
          * 
-         * @param sslEnabledProtocols the value to set
-         * @return the dsl builder
+         * &#64;param sslEnabledProtocols the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslEnabledProtocols(java.lang.String sslEnabledProtocols) {
             doSetProperty("sslEnabledProtocols", sslEnabledProtocols);
@@ -1514,8 +1514,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: https
          * Group: security
          * 
-         * @param sslEndpointAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param sslEndpointAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslEndpointAlgorithm(java.lang.String sslEndpointAlgorithm) {
             doSetProperty("sslEndpointAlgorithm", sslEndpointAlgorithm);
@@ -1533,8 +1533,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: SunX509
          * Group: security
          * 
-         * @param sslKeymanagerAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param sslKeymanagerAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslKeymanagerAlgorithm(java.lang.String sslKeymanagerAlgorithm) {
             doSetProperty("sslKeymanagerAlgorithm", sslKeymanagerAlgorithm);
@@ -1550,8 +1550,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslKeyPassword the value to set
-         * @return the dsl builder
+         * &#64;param sslKeyPassword the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslKeyPassword(java.lang.String sslKeyPassword) {
             doSetProperty("sslKeyPassword", sslKeyPassword);
@@ -1566,8 +1566,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslKeystoreLocation the value to set
-         * @return the dsl builder
+         * &#64;param sslKeystoreLocation the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslKeystoreLocation(java.lang.String sslKeystoreLocation) {
             doSetProperty("sslKeystoreLocation", sslKeystoreLocation);
@@ -1583,8 +1583,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslKeystorePassword the value to set
-         * @return the dsl builder
+         * &#64;param sslKeystorePassword the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslKeystorePassword(java.lang.String sslKeystorePassword) {
             doSetProperty("sslKeystorePassword", sslKeystorePassword);
@@ -1601,8 +1601,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: JKS
          * Group: security
          * 
-         * @param sslKeystoreType the value to set
-         * @return the dsl builder
+         * &#64;param sslKeystoreType the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslKeystoreType(java.lang.String sslKeystoreType) {
             doSetProperty("sslKeystoreType", sslKeystoreType);
@@ -1625,8 +1625,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: TLSv1.3
          * Group: security
          * 
-         * @param sslProtocol the value to set
-         * @return the dsl builder
+         * &#64;param sslProtocol the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslProtocol(java.lang.String sslProtocol) {
             doSetProperty("sslProtocol", sslProtocol);
@@ -1641,8 +1641,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslProvider the value to set
-         * @return the dsl builder
+         * &#64;param sslProvider the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslProvider(java.lang.String sslProvider) {
             doSetProperty("sslProvider", sslProvider);
@@ -1660,8 +1660,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: PKIX
          * Group: security
          * 
-         * @param sslTrustmanagerAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param sslTrustmanagerAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslTrustmanagerAlgorithm(java.lang.String sslTrustmanagerAlgorithm) {
             doSetProperty("sslTrustmanagerAlgorithm", sslTrustmanagerAlgorithm);
@@ -1675,8 +1675,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslTruststoreLocation the value to set
-         * @return the dsl builder
+         * &#64;param sslTruststoreLocation the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslTruststoreLocation(java.lang.String sslTruststoreLocation) {
             doSetProperty("sslTruststoreLocation", sslTruststoreLocation);
@@ -1693,8 +1693,8 @@ public interface KafkaShareComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslTruststorePassword the value to set
-         * @return the dsl builder
+         * &#64;param sslTruststorePassword the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslTruststorePassword(java.lang.String sslTruststorePassword) {
             doSetProperty("sslTruststorePassword", sslTruststorePassword);
@@ -1711,8 +1711,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: JKS
          * Group: security
          * 
-         * @param sslTruststoreType the value to set
-         * @return the dsl builder
+         * &#64;param sslTruststoreType the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder sslTruststoreType(java.lang.String sslTruststoreType) {
             doSetProperty("sslTruststoreType", sslTruststoreType);
@@ -1729,8 +1729,8 @@ public interface KafkaShareComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default KafkaShareComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

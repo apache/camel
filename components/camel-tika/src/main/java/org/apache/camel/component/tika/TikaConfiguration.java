@@ -61,10 +61,18 @@ public class TikaConfiguration {
         return operation;
     }
 
+    /**
+     * The operation: detect to detect the media type (MIME type) of the document with the Tika detectors, or parse to
+     * parse the document with the Tika AutoDetectParser into its content and metadata.
+     */
     public void setOperation(TikaOperation operation) {
         this.operation = operation;
     }
 
+    /**
+     * The operation: detect to detect the media type (MIME type) of the document with the Tika detectors, or parse to
+     * parse the document with the Tika AutoDetectParser into its content and metadata.
+     */
     public void setOperation(String operation) {
         this.operation = TikaOperation.valueOf(operation);
     }
@@ -73,6 +81,12 @@ public class TikaConfiguration {
         return tikaParseOutputFormat;
     }
 
+    /**
+     * The format of the content that the parse operation outputs. xml writes the XHTML document of the Tika parser as
+     * XML: the metadata as meta elements in the head and the content in the body. html writes the same document as
+     * HTML. text writes only the plain text of the body, with Tika's BodyContentHandler. The detect operation ignores
+     * this option.
+     */
     public void setTikaParseOutputFormat(TikaParseOutputFormat tikaParseOutputFormat) {
         this.tikaParseOutputFormat = tikaParseOutputFormat;
     }
@@ -81,6 +95,13 @@ public class TikaConfiguration {
         return tikaParseOutputEncoding;
     }
 
+    /**
+     * The name of the character encoding (charset) that the parse operation writes its output in, such as UTF-8.
+     * Defaults to the default charset of the JVM (UTF-8 since Java 18). The xml output also declares this encoding in
+     * its XML declaration. The parse operation sets it as the charset of the exchange, so converting the output to text
+     * decodes it with this encoding. It is not the charset of the document that is parsed: Tika detects that. An
+     * encoding the JVM does not support fails the parse.
+     */
     public void setTikaParseOutputEncoding(String tikaParseOutputEncoding) {
         this.tikaParseOutputEncoding = tikaParseOutputEncoding;
     }
@@ -89,6 +110,10 @@ public class TikaConfiguration {
         return tikaLoader;
     }
 
+    /**
+     * A custom Tika loader (org.apache.tika.config.loader.TikaLoader) that provides the detectors, the AutoDetectParser
+     * and the parse context. When set, tikaConfigFile is ignored.
+     */
     public void setTikaLoader(TikaLoader tikaLoader) {
         this.tikaLoader = tikaLoader;
     }
@@ -97,6 +122,11 @@ public class TikaConfiguration {
         return tikaConfigFile;
     }
 
+    /**
+     * The file system path of a Tika JSON configuration file (such as tika-config.json), which configures the parsers,
+     * the detectors, the AutoDetectParser and the parse context. When not set, Tika uses all the parsers and detectors
+     * found on the classpath. Ignored when tikaLoader is set.
+     */
     public void setTikaConfigFile(String tikaConfigFile) {
         this.tikaConfigFile = tikaConfigFile;
     }

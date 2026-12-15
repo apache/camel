@@ -246,6 +246,9 @@ public class Jt400Configuration {
         return systemName;
     }
 
+    /**
+     * The host name or IP address of the IBM i system.
+     */
     public void setSystemName(String systemName) {
         this.systemName = systemName;
     }
@@ -254,6 +257,9 @@ public class Jt400Configuration {
         return userID;
     }
 
+    /**
+     * The user profile to sign on to the IBM i system with.
+     */
     public void setUserID(String userID) {
         this.userID = userID;
     }
@@ -262,6 +268,9 @@ public class Jt400Configuration {
         return password;
     }
 
+    /**
+     * The password of the user profile.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -270,6 +279,12 @@ public class Jt400Configuration {
         return objectPath;
     }
 
+    /**
+     * The integrated file system path of the object on the IBM i system, such as /QSYS.LIB/MYLIB.LIB/MYQUEUE.DTAQ. The
+     * suffix of the object name (not case-sensitive) selects what the endpoint works with: .DTAQ a data queue, .MSGQ a
+     * message queue, .PGM a program call and .SRVPGM a service program call. A program or service program call is a
+     * producer only.
+     */
     public void setObjectPath(String objectPath) {
         this.objectPath = objectPath;
     }
@@ -284,6 +299,11 @@ public class Jt400Configuration {
         return ccsid;
     }
 
+    /**
+     * The CCSID that the connection to the IBM i system converts text with: the messages of a message queue, the text
+     * parameters of a program call and, unless dataQueueCcsid is set, the text entries and keys of a data queue. When
+     * not set, the CCSID of the user profile on the IBM i system is used.
+     */
     public void setCcsid(int ccsid) {
         this.ccsid = (ccsid < 0) ? DEFAULT_SYSTEM_CCSID : ccsid;
     }
@@ -292,6 +312,10 @@ public class Jt400Configuration {
         return format;
     }
 
+    /**
+     * The data format of the entries and keys of a data queue, and of the output parameters of a program call: text for
+     * a String, binary for a byte array. A message queue always uses text.
+     */
     public void setFormat(Format format) {
         ObjectHelper.notNull(format, "format", this);
         this.format = format;
@@ -301,6 +325,11 @@ public class Jt400Configuration {
         return guiAvailable;
     }
 
+    /**
+     * Whether the IBM Toolbox for Java may show GUI prompts when it signs on to the IBM i system, such as a sign-on
+     * dialog, a change password dialog or an error dialog. When false, an error or missing sign-on information causes
+     * an exception instead.
+     */
     public void setGuiAvailable(boolean guiAvailable) {
         this.guiAvailable = guiAvailable;
     }
@@ -313,6 +342,11 @@ public class Jt400Configuration {
         return keyed;
     }
 
+    /**
+     * Whether the data queue is a keyed data queue (KeyedDataQueue) instead of a sequential data queue (DataQueue). The
+     * producer takes the key of each entry from the CamelJt400Key header, and the consumer reads the entries whose key
+     * matches searchKey and searchType.
+     */
     public void setKeyed(boolean keyed) {
         this.keyed = keyed;
     }
@@ -321,6 +355,11 @@ public class Jt400Configuration {
         return searchKey;
     }
 
+    /**
+     * The key that the consumer of a keyed data queue compares the key of each entry with, using searchType. Required
+     * for the consumer of a keyed data queue. The key is converted with the CCSID of the data queue (also with format
+     * binary) and padded with zero bytes to the key length of the data queue.
+     */
     public void setSearchKey(String searchKey) {
         this.searchKey = searchKey;
     }
@@ -329,6 +368,10 @@ public class Jt400Configuration {
         return searchType;
     }
 
+    /**
+     * How the consumer of a keyed data queue compares the key of each entry with searchKey: EQ (equal), NE (not equal),
+     * LT (less than), LE (less than or equal), GT (greater than) or GE (greater than or equal).
+     */
     public void setSearchType(SearchType searchType) {
         this.searchType = searchType;
     }
@@ -341,6 +384,10 @@ public class Jt400Configuration {
         return secured;
     }
 
+    /**
+     * Whether to connect to the IBM i system with SSL/TLS, using a secure connection (SecureAS400) from the
+     * AS400ConnectionPool.
+     */
     public void setSecured(boolean secured) {
         this.secured = secured;
     }
@@ -367,6 +414,11 @@ public class Jt400Configuration {
         return readTimeout;
     }
 
+    /**
+     * How long, in milliseconds, each poll of the consumer waits for an entry on the data queue or a message on the
+     * message queue. The IBM Toolbox for Java waits in whole seconds, so the value is rounded down to seconds: a value
+     * below 1000 does not wait, and a negative value waits until an entry or message arrives.
+     */
     public void setReadTimeout(int readTimeout) {
         this.readTimeout = readTimeout;
     }
@@ -375,6 +427,10 @@ public class Jt400Configuration {
         return dataQueueCcsid;
     }
 
+    /**
+     * The CCSID that the text entries and the keys of the data queue are converted with, when writing and when reading.
+     * When not set, the CCSID of the connection is used (see ccsid).
+     */
     public void setDataQueueCcsid(int dataQueueCcsid) {
         this.dataQueueCcsid = (dataQueueCcsid < 0) ? DEFAULT_SYSTEM_CCSID : dataQueueCcsid;
     }
@@ -383,6 +439,10 @@ public class Jt400Configuration {
         return procedureName;
     }
 
+    /**
+     * The name of the procedure to call in the service program, when the object path ends with .SRVPGM. The name is
+     * case-sensitive. The return value of the procedure is not received.
+     */
     public void setProcedureName(String procedureName) {
         this.procedureName = procedureName;
     }
@@ -391,6 +451,11 @@ public class Jt400Configuration {
         return messageAction;
     }
 
+    /**
+     * What happens to a message on the message queue when the consumer receives it: OLD keeps it and marks it as old,
+     * REMOVE removes it, and SAME keeps it without changing its new or old designation. With SAME the consumer
+     * remembers the key of the message it received, and receives the message after it on the next poll.
+     */
     public void setMessageAction(MessageAction messageAction) {
         this.messageAction = messageAction;
     }
@@ -399,6 +464,12 @@ public class Jt400Configuration {
         return this.sendingReply;
     }
 
+    /**
+     * Whether the consumer sets the CamelJt400MessageReplyToKey header for the inquiry messages it receives. When such
+     * a message is then sent to a producer of the same message queue, the producer replies to the inquiry message with
+     * the message body instead of sending a new message. The reply needs a valid message key, so it does not work with
+     * messageAction REMOVE.
+     */
     public void setSendingReply(boolean sendingReply) {
         this.sendingReply = sendingReply;
     }
@@ -407,6 +478,11 @@ public class Jt400Configuration {
         return outputFieldsIdx;
     }
 
+    /**
+     * The 0-based indexes of the program parameters that are output parameters, as a comma-separated list in any order.
+     * An output parameter whose value in the message body is not null is also an input parameter. When not set, all
+     * parameters are input parameters.
+     */
     public void setOutputFieldsIdx(String outputFieldsIdx) {
         this.outputFieldsIdx = outputFieldsIdx;
         if (outputFieldsIdx != null) {
@@ -423,6 +499,11 @@ public class Jt400Configuration {
         return fieldsLength;
     }
 
+    /**
+     * The length in bytes of each program parameter as in the IBM i program definition, as a comma-separated list in
+     * parameter order. A length is needed for each output parameter and for each text or byte array input parameter; an
+     * int input parameter uses 4 bytes and a long input parameter 8 bytes.
+     */
     public void setFieldsLength(String fieldsLength) {
         this.fieldsLength = fieldsLength;
         if (fieldsLength != null) {

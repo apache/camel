@@ -64,6 +64,10 @@ public class AiPromptConfiguration implements Cloneable {
         return tags;
     }
 
+    /**
+     * A comma-separated list of tags to register the prompt under. The MCP server exposes the prompts whose tags match
+     * its tag patterns. Without tags, the prompt goes into a default pool that the MCP server never exposes.
+     */
     public void setTags(String tags) {
         this.tags = tags;
     }
@@ -72,6 +76,10 @@ public class AiPromptConfiguration implements Cloneable {
         return description;
     }
 
+    /**
+     * The description of what the prompt provides, which MCP clients see in prompts/list and receive in the prompts/get
+     * result. If not set or blank, the prompt name is used.
+     */
     public void setDescription(String description) {
         this.description = description;
     }
@@ -80,6 +88,10 @@ public class AiPromptConfiguration implements Cloneable {
         return title;
     }
 
+    /**
+     * The human-readable title of the prompt, which MCP clients can show in prompts/list instead of the name. If not
+     * set, the prompt has no title.
+     */
     public void setTitle(String title) {
         this.title = title;
     }
@@ -88,6 +100,13 @@ public class AiPromptConfiguration implements Cloneable {
         return arguments;
     }
 
+    /**
+     * The arguments of the prompt, set as argument.NAME.description=TEXT and argument.NAME.required=true or false,
+     * where either option declares the argument NAME and an argument is optional by default. The route receives each
+     * argument as a String header named NAME; undeclared arguments of a request are ignored, and a request without a
+     * required argument is rejected before the route runs. A NAME that starts with camel or org.apache.camel. in any
+     * case is not allowed.
+     */
     public void setArguments(Map<String, String> arguments) {
         this.arguments = arguments;
     }

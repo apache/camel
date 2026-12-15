@@ -107,6 +107,10 @@ public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioC
         return restClient;
     }
 
+    /**
+     * The TwilioRestClient to use for all calls. When set, username, password and accountSid are not used. When not
+     * set, the component builds a client from them when it starts.
+     */
     public void setRestClient(TwilioRestClient restClient) {
         this.restClient = restClient;
     }
@@ -115,6 +119,10 @@ public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioC
         return username;
     }
 
+    /**
+     * The user name of the HTTP basic authentication with Twilio: the Account SID, or the SID of an API key (SK...).
+     * Used with password to build the REST client when restClient is not set.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -123,6 +131,10 @@ public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioC
         return password;
     }
 
+    /**
+     * The password of the HTTP basic authentication with Twilio: the Auth Token of the account, or the secret of the
+     * API key set in username.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -131,6 +143,10 @@ public class TwilioComponent extends AbstractApiComponent<TwilioApiName, TwilioC
         return accountSid;
     }
 
+    /**
+     * The SID of the account the requests act on, used when a method is called without pathAccountSid. Set it when
+     * username is an API key SID, or to act on a subaccount. When not set, username is used.
+     */
     public void setAccountSid(String accountSid) {
         this.accountSid = accountSid;
     }

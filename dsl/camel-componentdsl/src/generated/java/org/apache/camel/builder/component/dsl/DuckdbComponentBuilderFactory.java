@@ -41,7 +41,7 @@ public interface DuckdbComponentBuilderFactory {
      * Since: 4.22
      * Maven coordinates: org.apache.camel:camel-duckdb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DuckdbComponentBuilder duckdb() {
         return new DuckdbComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface DuckdbComponentBuilderFactory {
          * Default: :memory:
          * Group: producer
          * 
-         * @param databasePath the value to set
-         * @return the dsl builder
+         * &#64;param databasePath the value to set
+         * &#64;return the dsl builder
          */
         default DuckdbComponentBuilder databasePath(java.lang.String databasePath) {
             doSetProperty("databasePath", databasePath);
@@ -81,8 +81,8 @@ public interface DuckdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param dataSource the value to set
-         * @return the dsl builder
+         * &#64;param dataSource the value to set
+         * &#64;return the dsl builder
          */
         default DuckdbComponentBuilder dataSource(javax.sql.DataSource dataSource) {
             doSetProperty("dataSource", dataSource);
@@ -98,8 +98,8 @@ public interface DuckdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param jdbcUrl the value to set
-         * @return the dsl builder
+         * &#64;param jdbcUrl the value to set
+         * &#64;return the dsl builder
          */
         default DuckdbComponentBuilder jdbcUrl(java.lang.String jdbcUrl) {
             doSetProperty("jdbcUrl", jdbcUrl);
@@ -123,8 +123,8 @@ public interface DuckdbComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DuckdbComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -145,8 +145,8 @@ public interface DuckdbComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DuckdbComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

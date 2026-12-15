@@ -41,7 +41,7 @@ public interface DebeziumMysqlComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-debezium-mysql
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumMysqlComponentBuilder debeziumMysql() {
         return new DebeziumMysqlComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param additionalProperties the value to set
-         * @return the dsl builder
+         * &#64;param additionalProperties the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder additionalProperties(java.util.Map<java.lang.String, java.lang.Object> additionalProperties) {
             doSetProperty("additionalProperties", additionalProperties);
@@ -92,8 +92,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -110,8 +110,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder configuration(org.apache.camel.component.debezium.mysql.configuration.MySqlConnectorEmbeddedDebeziumConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -130,8 +130,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalKeyConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalKeyConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder internalKeyConverter(java.lang.String internalKeyConverter) {
             doSetProperty("internalKeyConverter", internalKeyConverter);
@@ -150,8 +150,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalValueConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalValueConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder internalValueConverter(java.lang.String internalValueConverter) {
             doSetProperty("internalValueConverter", internalValueConverter);
@@ -168,8 +168,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetCommitPolicy the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitPolicy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder offsetCommitPolicy(java.lang.String offsetCommitPolicy) {
             doSetProperty("offsetCommitPolicy", offsetCommitPolicy);
@@ -188,8 +188,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param offsetCommitTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder offsetCommitTimeoutMs(long offsetCommitTimeoutMs) {
             doSetProperty("offsetCommitTimeoutMs", offsetCommitTimeoutMs);
@@ -207,8 +207,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 60000
          * Group: consumer
          * 
-         * @param offsetFlushIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetFlushIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder offsetFlushIntervalMs(long offsetFlushIntervalMs) {
             doSetProperty("offsetFlushIntervalMs", offsetFlushIntervalMs);
@@ -229,8 +229,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: org.apache.kafka.connect.storage.FileOffsetBackingStore
          * Group: consumer
          * 
-         * @param offsetStorage the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorage the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder offsetStorage(java.lang.String offsetStorage) {
             doSetProperty("offsetStorage", offsetStorage);
@@ -247,8 +247,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageFileName the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageFileName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder offsetStorageFileName(java.lang.String offsetStorageFileName) {
             doSetProperty("offsetStorageFileName", offsetStorageFileName);
@@ -264,8 +264,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStoragePartitions the value to set
-         * @return the dsl builder
+         * &#64;param offsetStoragePartitions the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder offsetStoragePartitions(int offsetStoragePartitions) {
             doSetProperty("offsetStoragePartitions", offsetStoragePartitions);
@@ -281,8 +281,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageReplicationFactor the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageReplicationFactor the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder offsetStorageReplicationFactor(int offsetStorageReplicationFactor) {
             doSetProperty("offsetStorageReplicationFactor", offsetStorageReplicationFactor);
@@ -299,8 +299,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageTopic the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageTopic the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder offsetStorageTopic(java.lang.String offsetStorageTopic) {
             doSetProperty("offsetStorageTopic", offsetStorageTopic);
@@ -321,8 +321,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -344,8 +344,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: long
          * Group: mysql
          * 
-         * @param bigintUnsignedHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param bigintUnsignedHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder bigintUnsignedHandlingMode(java.lang.String bigintUnsignedHandlingMode) {
             doSetProperty("bigintUnsignedHandlingMode", bigintUnsignedHandlingMode);
@@ -366,8 +366,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: bytes
          * Group: mysql
          * 
-         * @param binaryHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param binaryHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder binaryHandlingMode(java.lang.String binaryHandlingMode) {
             doSetProperty("binaryHandlingMode", binaryHandlingMode);
@@ -384,8 +384,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param binlogBufferSize the value to set
-         * @return the dsl builder
+         * &#64;param binlogBufferSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder binlogBufferSize(int binlogBufferSize) {
             doSetProperty("binlogBufferSize", binlogBufferSize);
@@ -402,8 +402,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param binlogNetReadTimeout the value to set
-         * @return the dsl builder
+         * &#64;param binlogNetReadTimeout the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder binlogNetReadTimeout(long binlogNetReadTimeout) {
             doSetProperty("binlogNetReadTimeout", binlogNetReadTimeout);
@@ -420,8 +420,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param binlogNetWriteTimeout the value to set
-         * @return the dsl builder
+         * &#64;param binlogNetWriteTimeout the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder binlogNetWriteTimeout(long binlogNetWriteTimeout) {
             doSetProperty("binlogNetWriteTimeout", binlogNetWriteTimeout);
@@ -435,8 +435,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param columnExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param columnExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder columnExcludeList(java.lang.String columnExcludeList) {
             doSetProperty("columnExcludeList", columnExcludeList);
@@ -450,8 +450,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param columnIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param columnIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder columnIncludeList(java.lang.String columnIncludeList) {
             doSetProperty("columnIncludeList", columnIncludeList);
@@ -468,8 +468,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param columnPropagateSourceType the value to set
-         * @return the dsl builder
+         * &#64;param columnPropagateSourceType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder columnPropagateSourceType(java.lang.String columnPropagateSourceType) {
             doSetProperty("columnPropagateSourceType", columnPropagateSourceType);
@@ -486,8 +486,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 1m
          * Group: mysql
          * 
-         * @param connectionValidationTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param connectionValidationTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder connectionValidationTimeoutMs(long connectionValidationTimeoutMs) {
             doSetProperty("connectionValidationTimeoutMs", connectionValidationTimeoutMs);
@@ -504,8 +504,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: true
          * Group: mysql
          * 
-         * @param connectKeepAlive the value to set
-         * @return the dsl builder
+         * &#64;param connectKeepAlive the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder connectKeepAlive(boolean connectKeepAlive) {
             doSetProperty("connectKeepAlive", connectKeepAlive);
@@ -522,8 +522,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 1m
          * Group: mysql
          * 
-         * @param connectKeepAliveIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param connectKeepAliveIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder connectKeepAliveIntervalMs(long connectKeepAliveIntervalMs) {
             doSetProperty("connectKeepAliveIntervalMs", connectKeepAliveIntervalMs);
@@ -541,8 +541,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param connectKeepAliveMaxReconnectAttempts the value to set
-         * @return the dsl builder
+         * &#64;param connectKeepAliveMaxReconnectAttempts the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder connectKeepAliveMaxReconnectAttempts(int connectKeepAliveMaxReconnectAttempts) {
             doSetProperty("connectKeepAliveMaxReconnectAttempts", connectKeepAliveMaxReconnectAttempts);
@@ -560,8 +560,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 30s
          * Group: mysql
          * 
-         * @param connectTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param connectTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder connectTimeoutMs(int connectTimeoutMs) {
             doSetProperty("connectTimeoutMs", connectTimeoutMs);
@@ -578,8 +578,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param converters the value to set
-         * @return the dsl builder
+         * &#64;param converters the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder converters(java.lang.String converters) {
             doSetProperty("converters", converters);
@@ -595,8 +595,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param customMetricTags the value to set
-         * @return the dsl builder
+         * &#64;param customMetricTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder customMetricTags(java.lang.String customMetricTags) {
             doSetProperty("customMetricTags", customMetricTags);
@@ -615,8 +615,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
          * Group: mysql
          * 
-         * @param customSanitizePattern the value to set
-         * @return the dsl builder
+         * &#64;param customSanitizePattern the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder customSanitizePattern(java.lang.String customSanitizePattern) {
             doSetProperty("customSanitizePattern", customSanitizePattern);
@@ -631,8 +631,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param databaseExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseExcludeList(java.lang.String databaseExcludeList) {
             doSetProperty("databaseExcludeList", databaseExcludeList);
@@ -646,8 +646,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param databaseHostname the value to set
-         * @return the dsl builder
+         * &#64;param databaseHostname the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseHostname(java.lang.String databaseHostname) {
             doSetProperty("databaseHostname", databaseHostname);
@@ -661,8 +661,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param databaseIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseIncludeList(java.lang.String databaseIncludeList) {
             doSetProperty("databaseIncludeList", databaseIncludeList);
@@ -682,8 +682,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param databaseInitialStatements the value to set
-         * @return the dsl builder
+         * &#64;param databaseInitialStatements the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseInitialStatements(java.lang.String databaseInitialStatements) {
             doSetProperty("databaseInitialStatements", databaseInitialStatements);
@@ -699,8 +699,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: com.mysql.cj.jdbc.Driver
          * Group: mysql
          * 
-         * @param databaseJdbcDriver the value to set
-         * @return the dsl builder
+         * &#64;param databaseJdbcDriver the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseJdbcDriver(java.lang.String databaseJdbcDriver) {
             doSetProperty("databaseJdbcDriver", databaseJdbcDriver);
@@ -715,8 +715,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param databasePassword the value to set
-         * @return the dsl builder
+         * &#64;param databasePassword the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databasePassword(java.lang.String databasePassword) {
             doSetProperty("databasePassword", databasePassword);
@@ -732,8 +732,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 3306
          * Group: mysql
          * 
-         * @param databasePort the value to set
-         * @return the dsl builder
+         * &#64;param databasePort the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databasePort(int databasePort) {
             doSetProperty("databasePort", databasePort);
@@ -749,8 +749,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: jdbc:mysql
          * Group: mysql
          * 
-         * @param databaseProtocol the value to set
-         * @return the dsl builder
+         * &#64;param databaseProtocol the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseProtocol(java.lang.String databaseProtocol) {
             doSetProperty("databaseProtocol", databaseProtocol);
@@ -767,8 +767,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 10m
          * Group: mysql
          * 
-         * @param databaseQueryTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param databaseQueryTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseQueryTimeoutMs(int databaseQueryTimeoutMs) {
             doSetProperty("databaseQueryTimeoutMs", databaseQueryTimeoutMs);
@@ -785,8 +785,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param databaseServerId the value to set
-         * @return the dsl builder
+         * &#64;param databaseServerId the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseServerId(long databaseServerId) {
             doSetProperty("databaseServerId", databaseServerId);
@@ -801,8 +801,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param databaseSslKeystore the value to set
-         * @return the dsl builder
+         * &#64;param databaseSslKeystore the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseSslKeystore(java.lang.String databaseSslKeystore) {
             doSetProperty("databaseSslKeystore", databaseSslKeystore);
@@ -817,8 +817,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param databaseSslKeystorePassword the value to set
-         * @return the dsl builder
+         * &#64;param databaseSslKeystorePassword the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseSslKeystorePassword(java.lang.String databaseSslKeystorePassword) {
             doSetProperty("databaseSslKeystorePassword", databaseSslKeystorePassword);
@@ -844,8 +844,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: preferred
          * Group: mysql
          * 
-         * @param databaseSslMode the value to set
-         * @return the dsl builder
+         * &#64;param databaseSslMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseSslMode(java.lang.String databaseSslMode) {
             doSetProperty("databaseSslMode", databaseSslMode);
@@ -860,8 +860,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param databaseSslTruststore the value to set
-         * @return the dsl builder
+         * &#64;param databaseSslTruststore the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseSslTruststore(java.lang.String databaseSslTruststore) {
             doSetProperty("databaseSslTruststore", databaseSslTruststore);
@@ -876,8 +876,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param databaseSslTruststorePassword the value to set
-         * @return the dsl builder
+         * &#64;param databaseSslTruststorePassword the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseSslTruststorePassword(java.lang.String databaseSslTruststorePassword) {
             doSetProperty("databaseSslTruststorePassword", databaseSslTruststorePassword);
@@ -891,8 +891,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param databaseUser the value to set
-         * @return the dsl builder
+         * &#64;param databaseUser the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder databaseUser(java.lang.String databaseUser) {
             doSetProperty("databaseUser", databaseUser);
@@ -909,8 +909,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param datatypePropagateSourceType the value to set
-         * @return the dsl builder
+         * &#64;param datatypePropagateSourceType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder datatypePropagateSourceType(java.lang.String datatypePropagateSourceType) {
             doSetProperty("datatypePropagateSourceType", datatypePropagateSourceType);
@@ -930,8 +930,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: default
          * Group: mysql
          * 
-         * @param ddlParserType the value to set
-         * @return the dsl builder
+         * &#64;param ddlParserType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder ddlParserType(java.lang.String ddlParserType) {
             doSetProperty("ddlParserType", ddlParserType);
@@ -954,8 +954,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: precise
          * Group: mysql
          * 
-         * @param decimalHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param decimalHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder decimalHandlingMode(java.lang.String decimalHandlingMode) {
             doSetProperty("decimalHandlingMode", decimalHandlingMode);
@@ -974,8 +974,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: true
          * Group: mysql
          * 
-         * @param enableTimeAdjuster the value to set
-         * @return the dsl builder
+         * &#64;param enableTimeAdjuster the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder enableTimeAdjuster(boolean enableTimeAdjuster) {
             doSetProperty("enableTimeAdjuster", enableTimeAdjuster);
@@ -992,8 +992,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: -1
          * Group: mysql
          * 
-         * @param errorsMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param errorsMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder errorsMaxRetries(int errorsMaxRetries) {
             doSetProperty("errorsMaxRetries", errorsMaxRetries);
@@ -1016,8 +1016,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: warn
          * Group: mysql
          * 
-         * @param eventConvertingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventConvertingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder eventConvertingFailureHandlingMode(java.lang.String eventConvertingFailureHandlingMode) {
             doSetProperty("eventConvertingFailureHandlingMode", eventConvertingFailureHandlingMode);
@@ -1039,8 +1039,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: fail
          * Group: mysql
          * 
-         * @param eventDeserializationFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventDeserializationFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder eventDeserializationFailureHandlingMode(java.lang.String eventDeserializationFailureHandlingMode) {
             doSetProperty("eventDeserializationFailureHandlingMode", eventDeserializationFailureHandlingMode);
@@ -1061,8 +1061,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: fail
          * Group: mysql
          * 
-         * @param eventProcessingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventProcessingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder eventProcessingFailureHandlingMode(java.lang.String eventProcessingFailureHandlingMode) {
             doSetProperty("eventProcessingFailureHandlingMode", eventProcessingFailureHandlingMode);
@@ -1079,8 +1079,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 4s
          * Group: mysql
          * 
-         * @param executorShutdownTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param executorShutdownTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder executorShutdownTimeoutMs(long executorShutdownTimeoutMs) {
             doSetProperty("executorShutdownTimeoutMs", executorShutdownTimeoutMs);
@@ -1098,8 +1098,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: true
          * Group: mysql
          * 
-         * @param extendedHeadersEnabled the value to set
-         * @return the dsl builder
+         * &#64;param extendedHeadersEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder extendedHeadersEnabled(boolean extendedHeadersEnabled) {
             doSetProperty("extendedHeadersEnabled", extendedHeadersEnabled);
@@ -1121,8 +1121,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: none
          * Group: mysql
          * 
-         * @param fieldNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param fieldNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder fieldNameAdjustmentMode(java.lang.String fieldNameAdjustmentMode) {
             doSetProperty("fieldNameAdjustmentMode", fieldNameAdjustmentMode);
@@ -1140,8 +1140,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param gtidIgnoreOnRecovery the value to set
-         * @return the dsl builder
+         * &#64;param gtidIgnoreOnRecovery the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder gtidIgnoreOnRecovery(boolean gtidIgnoreOnRecovery) {
             doSetProperty("gtidIgnoreOnRecovery", gtidIgnoreOnRecovery);
@@ -1156,8 +1156,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param gtidSourceExcludes the value to set
-         * @return the dsl builder
+         * &#64;param gtidSourceExcludes the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder gtidSourceExcludes(java.lang.String gtidSourceExcludes) {
             doSetProperty("gtidSourceExcludes", gtidSourceExcludes);
@@ -1175,8 +1175,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: true
          * Group: mysql
          * 
-         * @param gtidSourceFilterDmlEvents the value to set
-         * @return the dsl builder
+         * &#64;param gtidSourceFilterDmlEvents the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder gtidSourceFilterDmlEvents(boolean gtidSourceFilterDmlEvents) {
             doSetProperty("gtidSourceFilterDmlEvents", gtidSourceFilterDmlEvents);
@@ -1191,8 +1191,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param gtidSourceIncludes the value to set
-         * @return the dsl builder
+         * &#64;param gtidSourceIncludes the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder gtidSourceIncludes(java.lang.String gtidSourceIncludes) {
             doSetProperty("gtidSourceIncludes", gtidSourceIncludes);
@@ -1210,8 +1210,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: warn
          * Group: mysql
          * 
-         * @param guardrailCollectionsLimitAction the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsLimitAction the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder guardrailCollectionsLimitAction(java.lang.String guardrailCollectionsLimitAction) {
             doSetProperty("guardrailCollectionsLimitAction", guardrailCollectionsLimitAction);
@@ -1228,8 +1228,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param guardrailCollectionsMax the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsMax the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder guardrailCollectionsMax(int guardrailCollectionsMax) {
             doSetProperty("guardrailCollectionsMax", guardrailCollectionsMax);
@@ -1243,8 +1243,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param heartbeatActionQuery the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatActionQuery the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder heartbeatActionQuery(java.lang.String heartbeatActionQuery) {
             doSetProperty("heartbeatActionQuery", heartbeatActionQuery);
@@ -1262,8 +1262,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 0ms
          * Group: mysql
          * 
-         * @param heartbeatIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder heartbeatIntervalMs(int heartbeatIntervalMs) {
             doSetProperty("heartbeatIntervalMs", heartbeatIntervalMs);
@@ -1280,8 +1280,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: __debezium-heartbeat
          * Group: mysql
          * 
-         * @param heartbeatTopicsPrefix the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatTopicsPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder heartbeatTopicsPrefix(java.lang.String heartbeatTopicsPrefix) {
             doSetProperty("heartbeatTopicsPrefix", heartbeatTopicsPrefix);
@@ -1304,8 +1304,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param includeQuery the value to set
-         * @return the dsl builder
+         * &#64;param includeQuery the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder includeQuery(boolean includeQuery) {
             doSetProperty("includeQuery", includeQuery);
@@ -1327,8 +1327,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: true
          * Group: mysql
          * 
-         * @param includeSchemaChanges the value to set
-         * @return the dsl builder
+         * &#64;param includeSchemaChanges the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder includeSchemaChanges(boolean includeSchemaChanges) {
             doSetProperty("includeSchemaChanges", includeSchemaChanges);
@@ -1349,8 +1349,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param includeSchemaComments the value to set
-         * @return the dsl builder
+         * &#64;param includeSchemaComments the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder includeSchemaComments(boolean includeSchemaComments) {
             doSetProperty("includeSchemaComments", includeSchemaComments);
@@ -1372,8 +1372,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: fail
          * Group: mysql
          * 
-         * @param inconsistentSchemaHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param inconsistentSchemaHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder inconsistentSchemaHandlingMode(java.lang.String inconsistentSchemaHandlingMode) {
             doSetProperty("inconsistentSchemaHandlingMode", inconsistentSchemaHandlingMode);
@@ -1396,8 +1396,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param incrementalSnapshotAllowSchemaChanges the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotAllowSchemaChanges the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder incrementalSnapshotAllowSchemaChanges(boolean incrementalSnapshotAllowSchemaChanges) {
             doSetProperty("incrementalSnapshotAllowSchemaChanges", incrementalSnapshotAllowSchemaChanges);
@@ -1414,8 +1414,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 1024
          * Group: mysql
          * 
-         * @param incrementalSnapshotChunkSize the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotChunkSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder incrementalSnapshotChunkSize(int incrementalSnapshotChunkSize) {
             doSetProperty("incrementalSnapshotChunkSize", incrementalSnapshotChunkSize);
@@ -1435,8 +1435,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: INSERT_INSERT
          * Group: mysql
          * 
-         * @param incrementalSnapshotWatermarkingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotWatermarkingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder incrementalSnapshotWatermarkingStrategy(java.lang.String incrementalSnapshotWatermarkingStrategy) {
             doSetProperty("incrementalSnapshotWatermarkingStrategy", incrementalSnapshotWatermarkingStrategy);
@@ -1455,8 +1455,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param legacySnapshotMaxThreads the value to set
-         * @return the dsl builder
+         * &#64;param legacySnapshotMaxThreads the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder legacySnapshotMaxThreads(boolean legacySnapshotMaxThreads) {
             doSetProperty("legacySnapshotMaxThreads", legacySnapshotMaxThreads);
@@ -1472,8 +1472,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 2048
          * Group: mysql
          * 
-         * @param maxBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param maxBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder maxBatchSize(int maxBatchSize) {
             doSetProperty("maxBatchSize", maxBatchSize);
@@ -1491,8 +1491,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 8192
          * Group: mysql
          * 
-         * @param maxQueueSize the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder maxQueueSize(int maxQueueSize) {
             doSetProperty("maxQueueSize", maxQueueSize);
@@ -1508,8 +1508,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param maxQueueSizeInBytes the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSizeInBytes the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder maxQueueSizeInBytes(long maxQueueSizeInBytes) {
             doSetProperty("maxQueueSizeInBytes", maxQueueSizeInBytes);
@@ -1530,8 +1530,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: io.debezium.relational.ConcurrentMapTableMappingStorage
          * Group: mysql
          * 
-         * @param memoryManagementSchemasClass the value to set
-         * @return the dsl builder
+         * &#64;param memoryManagementSchemasClass the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder memoryManagementSchemasClass(java.lang.String memoryManagementSchemasClass) {
             doSetProperty("memoryManagementSchemasClass", memoryManagementSchemasClass);
@@ -1552,8 +1552,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: io.debezium.relational.ConcurrentMapTableMappingStorage
          * Group: mysql
          * 
-         * @param memoryManagementTablesClass the value to set
-         * @return the dsl builder
+         * &#64;param memoryManagementTablesClass the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder memoryManagementTablesClass(java.lang.String memoryManagementTablesClass) {
             doSetProperty("memoryManagementTablesClass", memoryManagementTablesClass);
@@ -1576,8 +1576,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param messageKeyColumns the value to set
-         * @return the dsl builder
+         * &#64;param messageKeyColumns the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder messageKeyColumns(java.lang.String messageKeyColumns) {
             doSetProperty("messageKeyColumns", messageKeyColumns);
@@ -1596,8 +1596,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 1000
          * Group: mysql
          * 
-         * @param minRowCountToStreamResults the value to set
-         * @return the dsl builder
+         * &#64;param minRowCountToStreamResults the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder minRowCountToStreamResults(int minRowCountToStreamResults) {
             doSetProperty("minRowCountToStreamResults", minRowCountToStreamResults);
@@ -1611,8 +1611,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param notificationEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param notificationEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder notificationEnabledChannels(java.lang.String notificationEnabledChannels) {
             doSetProperty("notificationEnabledChannels", notificationEnabledChannels);
@@ -1630,8 +1630,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param notificationHttpAllowPrivateNetworks the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpAllowPrivateNetworks the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder notificationHttpAllowPrivateNetworks(boolean notificationHttpAllowPrivateNetworks) {
             doSetProperty("notificationHttpAllowPrivateNetworks", notificationHttpAllowPrivateNetworks);
@@ -1649,8 +1649,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 2
          * Group: mysql
          * 
-         * @param notificationHttpRetries the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder notificationHttpRetries(int notificationHttpRetries) {
             doSetProperty("notificationHttpRetries", notificationHttpRetries);
@@ -1667,8 +1667,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 5s
          * Group: mysql
          * 
-         * @param notificationHttpTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder notificationHttpTimeoutMs(int notificationHttpTimeoutMs) {
             doSetProperty("notificationHttpTimeoutMs", notificationHttpTimeoutMs);
@@ -1683,8 +1683,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param notificationHttpUrl the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpUrl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder notificationHttpUrl(java.lang.String notificationHttpUrl) {
             doSetProperty("notificationHttpUrl", notificationHttpUrl);
@@ -1699,8 +1699,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param notificationSinkTopicName the value to set
-         * @return the dsl builder
+         * &#64;param notificationSinkTopicName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder notificationSinkTopicName(java.lang.String notificationSinkTopicName) {
             doSetProperty("notificationSinkTopicName", notificationSinkTopicName);
@@ -1717,8 +1717,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: ./openlineage.yml
          * Group: mysql
          * 
-         * @param openlineageIntegrationConfigFilePath the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationConfigFilePath the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder openlineageIntegrationConfigFilePath(java.lang.String openlineageIntegrationConfigFilePath) {
             doSetProperty("openlineageIntegrationConfigFilePath", openlineageIntegrationConfigFilePath);
@@ -1732,9 +1732,9 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param openlineageIntegrationDatasetKafkaBootstrapServers the value
-         * to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationDatasetKafkaBootstrapServers the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder openlineageIntegrationDatasetKafkaBootstrapServers(java.lang.String openlineageIntegrationDatasetKafkaBootstrapServers) {
             doSetProperty("openlineageIntegrationDatasetKafkaBootstrapServers", openlineageIntegrationDatasetKafkaBootstrapServers);
@@ -1751,8 +1751,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param openlineageIntegrationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder openlineageIntegrationEnabled(boolean openlineageIntegrationEnabled) {
             doSetProperty("openlineageIntegrationEnabled", openlineageIntegrationEnabled);
@@ -1768,8 +1768,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: Debezium change data capture job
          * Group: mysql
          * 
-         * @param openlineageIntegrationJobDescription the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobDescription the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder openlineageIntegrationJobDescription(java.lang.String openlineageIntegrationJobDescription) {
             doSetProperty("openlineageIntegrationJobDescription", openlineageIntegrationJobDescription);
@@ -1783,8 +1783,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param openlineageIntegrationJobNamespace the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobNamespace the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder openlineageIntegrationJobNamespace(java.lang.String openlineageIntegrationJobNamespace) {
             doSetProperty("openlineageIntegrationJobNamespace", openlineageIntegrationJobNamespace);
@@ -1799,8 +1799,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param openlineageIntegrationJobOwners the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobOwners the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder openlineageIntegrationJobOwners(java.lang.String openlineageIntegrationJobOwners) {
             doSetProperty("openlineageIntegrationJobOwners", openlineageIntegrationJobOwners);
@@ -1815,8 +1815,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param openlineageIntegrationJobTags the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder openlineageIntegrationJobTags(java.lang.String openlineageIntegrationJobTags) {
             doSetProperty("openlineageIntegrationJobTags", openlineageIntegrationJobTags);
@@ -1834,8 +1834,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 500ms
          * Group: mysql
          * 
-         * @param pollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param pollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder pollIntervalMs(long pollIntervalMs) {
             doSetProperty("pollIntervalMs", pollIntervalMs);
@@ -1851,8 +1851,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param postProcessors the value to set
-         * @return the dsl builder
+         * &#64;param postProcessors the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder postProcessors(java.lang.String postProcessors) {
             doSetProperty("postProcessors", postProcessors);
@@ -1868,8 +1868,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param provideTransactionMetadata the value to set
-         * @return the dsl builder
+         * &#64;param provideTransactionMetadata the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder provideTransactionMetadata(boolean provideTransactionMetadata) {
             doSetProperty("provideTransactionMetadata", provideTransactionMetadata);
@@ -1884,8 +1884,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param queryFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param queryFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder queryFetchSize(int queryFetchSize) {
             doSetProperty("queryFetchSize", queryFetchSize);
@@ -1904,8 +1904,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param resolveCreateTableLikeSchema the value to set
-         * @return the dsl builder
+         * &#64;param resolveCreateTableLikeSchema the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder resolveCreateTableLikeSchema(boolean resolveCreateTableLikeSchema) {
             doSetProperty("resolveCreateTableLikeSchema", resolveCreateTableLikeSchema);
@@ -1922,8 +1922,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 10s
          * Group: mysql
          * 
-         * @param retriableRestartConnectorWaitMs the value to set
-         * @return the dsl builder
+         * &#64;param retriableRestartConnectorWaitMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder retriableRestartConnectorWaitMs(long retriableRestartConnectorWaitMs) {
             doSetProperty("retriableRestartConnectorWaitMs", retriableRestartConnectorWaitMs);
@@ -1941,8 +1941,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: io.debezium.storage.file.history.FileSchemaHistory
          * Group: mysql
          * 
-         * @param schemaHistoryInternal the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternal the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder schemaHistoryInternal(java.lang.String schemaHistoryInternal) {
             doSetProperty("schemaHistoryInternal", schemaHistoryInternal);
@@ -1957,8 +1957,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param schemaHistoryInternalFileFilename the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalFileFilename the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder schemaHistoryInternalFileFilename(java.lang.String schemaHistoryInternalFileFilename) {
             doSetProperty("schemaHistoryInternalFileFilename", schemaHistoryInternalFileFilename);
@@ -1975,8 +1975,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: off
          * Group: mysql
          * 
-         * @param schemaHistoryInternalMemoryOptimization the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalMemoryOptimization the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder schemaHistoryInternalMemoryOptimization(java.lang.String schemaHistoryInternalMemoryOptimization) {
             doSetProperty("schemaHistoryInternalMemoryOptimization", schemaHistoryInternalMemoryOptimization);
@@ -1996,8 +1996,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param schemaHistoryInternalSkipUnparseableDdl the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalSkipUnparseableDdl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder schemaHistoryInternalSkipUnparseableDdl(boolean schemaHistoryInternalSkipUnparseableDdl) {
             doSetProperty("schemaHistoryInternalSkipUnparseableDdl", schemaHistoryInternalSkipUnparseableDdl);
@@ -2016,9 +2016,9 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param schemaHistoryInternalStoreOnlyCapturedDatabasesDdl the value
-         * to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalStoreOnlyCapturedDatabasesDdl the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder schemaHistoryInternalStoreOnlyCapturedDatabasesDdl(boolean schemaHistoryInternalStoreOnlyCapturedDatabasesDdl) {
             doSetProperty("schemaHistoryInternalStoreOnlyCapturedDatabasesDdl", schemaHistoryInternalStoreOnlyCapturedDatabasesDdl);
@@ -2037,9 +2037,9 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param schemaHistoryInternalStoreOnlyCapturedTablesDdl the value to
-         * set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalStoreOnlyCapturedTablesDdl the value
+         * to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder schemaHistoryInternalStoreOnlyCapturedTablesDdl(boolean schemaHistoryInternalStoreOnlyCapturedTablesDdl) {
             doSetProperty("schemaHistoryInternalStoreOnlyCapturedTablesDdl", schemaHistoryInternalStoreOnlyCapturedTablesDdl);
@@ -2061,8 +2061,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: none
          * Group: mysql
          * 
-         * @param schemaNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param schemaNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder schemaNameAdjustmentMode(java.lang.String schemaNameAdjustmentMode) {
             doSetProperty("schemaNameAdjustmentMode", schemaNameAdjustmentMode);
@@ -2079,8 +2079,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param signalDataCollection the value to set
-         * @return the dsl builder
+         * &#64;param signalDataCollection the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder signalDataCollection(java.lang.String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
@@ -2097,8 +2097,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 10s
          * Group: mysql
          * 
-         * @param signalEmitFailureBackoffMs the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureBackoffMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder signalEmitFailureBackoffMs(long signalEmitFailureBackoffMs) {
             doSetProperty("signalEmitFailureBackoffMs", signalEmitFailureBackoffMs);
@@ -2114,8 +2114,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param signalEmitFailureMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder signalEmitFailureMaxRetries(int signalEmitFailureMaxRetries) {
             doSetProperty("signalEmitFailureMaxRetries", signalEmitFailureMaxRetries);
@@ -2132,8 +2132,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: source
          * Group: mysql
          * 
-         * @param signalEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param signalEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder signalEnabledChannels(java.lang.String signalEnabledChannels) {
             doSetProperty("signalEnabledChannels", signalEnabledChannels);
@@ -2150,8 +2150,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 5s
          * Group: mysql
          * 
-         * @param signalPollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param signalPollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder signalPollIntervalMs(long signalPollIntervalMs) {
             doSetProperty("signalPollIntervalMs", signalPollIntervalMs);
@@ -2171,8 +2171,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param skipMessagesWithoutChange the value to set
-         * @return the dsl builder
+         * &#64;param skipMessagesWithoutChange the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder skipMessagesWithoutChange(boolean skipMessagesWithoutChange) {
             doSetProperty("skipMessagesWithoutChange", skipMessagesWithoutChange);
@@ -2191,8 +2191,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: t
          * Group: mysql
          * 
-         * @param skippedOperations the value to set
-         * @return the dsl builder
+         * &#64;param skippedOperations the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder skippedOperations(java.lang.String skippedOperations) {
             doSetProperty("skippedOperations", skippedOperations);
@@ -2209,8 +2209,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 0ms
          * Group: mysql
          * 
-         * @param snapshotDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param snapshotDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotDelayMs(long snapshotDelayMs) {
             doSetProperty("snapshotDelayMs", snapshotDelayMs);
@@ -2225,8 +2225,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param snapshotFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param snapshotFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotFetchSize(int snapshotFetchSize) {
             doSetProperty("snapshotFetchSize", snapshotFetchSize);
@@ -2241,8 +2241,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param snapshotIncludeCollectionList the value to set
-         * @return the dsl builder
+         * &#64;param snapshotIncludeCollectionList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotIncludeCollectionList(java.lang.String snapshotIncludeCollectionList) {
             doSetProperty("snapshotIncludeCollectionList", snapshotIncludeCollectionList);
@@ -2273,8 +2273,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: minimal
          * Group: mysql
          * 
-         * @param snapshotLockingMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotLockingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotLockingMode(java.lang.String snapshotLockingMode) {
             doSetProperty("snapshotLockingMode", snapshotLockingMode);
@@ -2292,8 +2292,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 10s
          * Group: mysql
          * 
-         * @param snapshotLockTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param snapshotLockTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotLockTimeoutMs(long snapshotLockTimeoutMs) {
             doSetProperty("snapshotLockTimeoutMs", snapshotLockTimeoutMs);
@@ -2310,8 +2310,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 1
          * Group: mysql
          * 
-         * @param snapshotMaxThreads the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMaxThreads the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotMaxThreads(int snapshotMaxThreads) {
             doSetProperty("snapshotMaxThreads", snapshotMaxThreads);
@@ -2332,8 +2332,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 1
          * Group: mysql
          * 
-         * @param snapshotMaxThreadsMultiplier the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMaxThreadsMultiplier the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotMaxThreadsMultiplier(int snapshotMaxThreadsMultiplier) {
             doSetProperty("snapshotMaxThreadsMultiplier", snapshotMaxThreadsMultiplier);
@@ -2367,8 +2367,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: initial
          * Group: mysql
          * 
-         * @param snapshotMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotMode(java.lang.String snapshotMode) {
             doSetProperty("snapshotMode", snapshotMode);
@@ -2385,8 +2385,9 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param snapshotModeConfigurationBasedSnapshotData the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotData the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotModeConfigurationBasedSnapshotData(boolean snapshotModeConfigurationBasedSnapshotData) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotData", snapshotModeConfigurationBasedSnapshotData);
@@ -2404,9 +2405,9 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnDataError the value to
-         * set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnDataError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotModeConfigurationBasedSnapshotOnDataError(boolean snapshotModeConfigurationBasedSnapshotOnDataError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnDataError", snapshotModeConfigurationBasedSnapshotOnDataError);
@@ -2424,9 +2425,9 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnSchemaError the value
-         * to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnSchemaError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotModeConfigurationBasedSnapshotOnSchemaError(boolean snapshotModeConfigurationBasedSnapshotOnSchemaError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnSchemaError", snapshotModeConfigurationBasedSnapshotOnSchemaError);
@@ -2443,8 +2444,9 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param snapshotModeConfigurationBasedSnapshotSchema the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotSchema the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotModeConfigurationBasedSnapshotSchema(boolean snapshotModeConfigurationBasedSnapshotSchema) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotSchema", snapshotModeConfigurationBasedSnapshotSchema);
@@ -2462,8 +2464,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param snapshotModeConfigurationBasedStartStream the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedStartStream the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotModeConfigurationBasedStartStream(boolean snapshotModeConfigurationBasedStartStream) {
             doSetProperty("snapshotModeConfigurationBasedStartStream", snapshotModeConfigurationBasedStartStream);
@@ -2481,8 +2483,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param snapshotModeCustomName the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeCustomName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotModeCustomName(java.lang.String snapshotModeCustomName) {
             doSetProperty("snapshotModeCustomName", snapshotModeCustomName);
@@ -2498,8 +2500,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: select_all
          * Group: mysql
          * 
-         * @param snapshotQueryMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotQueryMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotQueryMode(java.lang.String snapshotQueryMode) {
             doSetProperty("snapshotQueryMode", snapshotQueryMode);
@@ -2517,8 +2519,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param snapshotQueryModeCustomName the value to set
-         * @return the dsl builder
+         * &#64;param snapshotQueryModeCustomName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotQueryModeCustomName(java.lang.String snapshotQueryModeCustomName) {
             doSetProperty("snapshotQueryModeCustomName", snapshotQueryModeCustomName);
@@ -2543,8 +2545,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param snapshotSelectStatementOverrides the value to set
-         * @return the dsl builder
+         * &#64;param snapshotSelectStatementOverrides the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotSelectStatementOverrides(java.lang.String snapshotSelectStatementOverrides) {
             doSetProperty("snapshotSelectStatementOverrides", snapshotSelectStatementOverrides);
@@ -2564,8 +2566,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: disabled
          * Group: mysql
          * 
-         * @param snapshotTablesOrderByRowCount the value to set
-         * @return the dsl builder
+         * &#64;param snapshotTablesOrderByRowCount the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder snapshotTablesOrderByRowCount(java.lang.String snapshotTablesOrderByRowCount) {
             doSetProperty("snapshotTablesOrderByRowCount", snapshotTablesOrderByRowCount);
@@ -2582,8 +2584,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: io.debezium.connector.mysql.MySqlSourceInfoStructMaker
          * Group: mysql
          * 
-         * @param sourceinfoStructMaker the value to set
-         * @return the dsl builder
+         * &#64;param sourceinfoStructMaker the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder sourceinfoStructMaker(java.lang.String sourceinfoStructMaker) {
             doSetProperty("sourceinfoStructMaker", sourceinfoStructMaker);
@@ -2601,8 +2603,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: true
          * Group: mysql
          * 
-         * @param statisticsMetricsEnabled the value to set
-         * @return the dsl builder
+         * &#64;param statisticsMetricsEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder statisticsMetricsEnabled(boolean statisticsMetricsEnabled) {
             doSetProperty("statisticsMetricsEnabled", statisticsMetricsEnabled);
@@ -2619,8 +2621,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: 0ms
          * Group: mysql
          * 
-         * @param streamingDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param streamingDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder streamingDelayMs(long streamingDelayMs) {
             doSetProperty("streamingDelayMs", streamingDelayMs);
@@ -2635,8 +2637,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param tableExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param tableExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder tableExcludeList(java.lang.String tableExcludeList) {
             doSetProperty("tableExcludeList", tableExcludeList);
@@ -2652,8 +2654,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: true
          * Group: mysql
          * 
-         * @param tableIgnoreBuiltin the value to set
-         * @return the dsl builder
+         * &#64;param tableIgnoreBuiltin the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder tableIgnoreBuiltin(boolean tableIgnoreBuiltin) {
             doSetProperty("tableIgnoreBuiltin", tableIgnoreBuiltin);
@@ -2667,8 +2669,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param tableIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param tableIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder tableIncludeList(java.lang.String tableIncludeList) {
             doSetProperty("tableIncludeList", tableIncludeList);
@@ -2694,8 +2696,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: adaptive_time_microseconds
          * Group: mysql
          * 
-         * @param timePrecisionMode the value to set
-         * @return the dsl builder
+         * &#64;param timePrecisionMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder timePrecisionMode(java.lang.String timePrecisionMode) {
             doSetProperty("timePrecisionMode", timePrecisionMode);
@@ -2715,8 +2717,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param tombstonesOnDelete the value to set
-         * @return the dsl builder
+         * &#64;param tombstonesOnDelete the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder tombstonesOnDelete(boolean tombstonesOnDelete) {
             doSetProperty("tombstonesOnDelete", tombstonesOnDelete);
@@ -2734,8 +2736,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: io.debezium.schema.SchemaTopicNamingStrategy
          * Group: mysql
          * 
-         * @param topicNamingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param topicNamingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder topicNamingStrategy(java.lang.String topicNamingStrategy) {
             doSetProperty("topicNamingStrategy", topicNamingStrategy);
@@ -2754,8 +2756,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * 
          * Group: mysql
          * 
-         * @param topicPrefix the value to set
-         * @return the dsl builder
+         * &#64;param topicPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder topicPrefix(java.lang.String topicPrefix) {
             doSetProperty("topicPrefix", topicPrefix);
@@ -2772,8 +2774,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * io.debezium.pipeline.txmetadata.DefaultTransactionMetadataFactory
          * Group: mysql
          * 
-         * @param transactionMetadataFactory the value to set
-         * @return the dsl builder
+         * &#64;param transactionMetadataFactory the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder transactionMetadataFactory(java.lang.String transactionMetadataFactory) {
             doSetProperty("transactionMetadataFactory", transactionMetadataFactory);
@@ -2792,8 +2794,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: __debezium_unavailable_value
          * Group: mysql
          * 
-         * @param unavailableValuePlaceholder the value to set
-         * @return the dsl builder
+         * &#64;param unavailableValuePlaceholder the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder unavailableValuePlaceholder(java.lang.String unavailableValuePlaceholder) {
             doSetProperty("unavailableValuePlaceholder", unavailableValuePlaceholder);
@@ -2810,8 +2812,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * Default: false
          * Group: mysql
          * 
-         * @param useNongracefulDisconnect the value to set
-         * @return the dsl builder
+         * &#64;param useNongracefulDisconnect the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMysqlComponentBuilder useNongracefulDisconnect(boolean useNongracefulDisconnect) {
             doSetProperty("useNongracefulDisconnect", useNongracefulDisconnect);

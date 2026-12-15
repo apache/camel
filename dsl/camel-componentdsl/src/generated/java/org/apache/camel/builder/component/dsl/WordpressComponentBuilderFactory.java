@@ -41,7 +41,7 @@ public interface WordpressComponentBuilderFactory {
      * Since: 2.21
      * Maven coordinates: org.apache.camel:camel-wordpress
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WordpressComponentBuilder wordpress() {
         return new WordpressComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface WordpressComponentBuilderFactory {
          * Default: 2
          * Group: common
          * 
-         * @param apiVersion the value to set
-         * @return the dsl builder
+         * &#64;param apiVersion the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder apiVersion(java.lang.String apiVersion) {
             doSetProperty("apiVersion", apiVersion);
@@ -79,8 +79,8 @@ public interface WordpressComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder configuration(org.apache.camel.component.wordpress.WordpressConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -98,8 +98,8 @@ public interface WordpressComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param criteria the value to set
-         * @return the dsl builder
+         * &#64;param criteria the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder criteria(java.util.Map<java.lang.String, java.lang.Object> criteria) {
             doSetProperty("criteria", criteria);
@@ -116,8 +116,8 @@ public interface WordpressComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param force the value to set
-         * @return the dsl builder
+         * &#64;param force the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder force(boolean force) {
             doSetProperty("force", force);
@@ -134,8 +134,8 @@ public interface WordpressComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param id the value to set
-         * @return the dsl builder
+         * &#64;param id the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder id(java.lang.Integer id) {
             doSetProperty("id", id);
@@ -153,8 +153,8 @@ public interface WordpressComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param searchCriteria the value to set
-         * @return the dsl builder
+         * &#64;param searchCriteria the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder searchCriteria(org.apache.camel.component.wordpress.api.model.SearchCriteria searchCriteria) {
             doSetProperty("searchCriteria", searchCriteria);
@@ -169,8 +169,8 @@ public interface WordpressComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param url the value to set
-         * @return the dsl builder
+         * &#64;param url the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder url(java.lang.String url) {
             doSetProperty("url", url);
@@ -184,8 +184,8 @@ public interface WordpressComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param user the value to set
-         * @return the dsl builder
+         * &#64;param user the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder user(java.lang.String user) {
             doSetProperty("user", user);
@@ -212,8 +212,8 @@ public interface WordpressComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -237,8 +237,8 @@ public interface WordpressComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -259,8 +259,8 @@ public interface WordpressComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -277,8 +277,8 @@ public interface WordpressComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -297,8 +297,8 @@ public interface WordpressComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -312,8 +312,8 @@ public interface WordpressComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default WordpressComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);

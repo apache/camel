@@ -157,10 +157,10 @@ public interface LangChain4jAgentEndpointBuilderFactory {
         }
         /**
          * Whether LangChain4j runs the compensating actions when a tool fails:
-         * the methods annotated with CompensateFor for the tools that already
-         * ran. When set, it replaces the value of the agentConfiguration. Only
-         * works when Camel creates the agent, from agentConfiguration or
-         * provider.
+         * the methods annotated with &#64;CompensateFor for the tools that
+         * already ran. When set, it replaces the value of the
+         * agentConfiguration. Only works when Camel creates the agent, from
+         * agentConfiguration or provider.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -175,10 +175,10 @@ public interface LangChain4jAgentEndpointBuilderFactory {
         }
         /**
          * Whether LangChain4j runs the compensating actions when a tool fails:
-         * the methods annotated with CompensateFor for the tools that already
-         * ran. When set, it replaces the value of the agentConfiguration. Only
-         * works when Camel creates the agent, from agentConfiguration or
-         * provider.
+         * the methods annotated with &#64;CompensateFor for the tools that
+         * already ran. When set, it replaces the value of the
+         * agentConfiguration. Only works when Camel creates the agent, from
+         * agentConfiguration or provider.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.

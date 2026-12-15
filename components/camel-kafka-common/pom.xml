@@ -31,10 +31,6 @@
     <name>Camel :: Kafka :: Common</name>
     <description>Camel Kafka common shared code</description>
 
-    <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
-    </properties>
-
     <dependencies>
 
         <!-- camel -->

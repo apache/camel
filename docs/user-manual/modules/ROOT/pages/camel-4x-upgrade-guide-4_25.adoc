@@ -26,6 +26,29 @@ Note that `camel.jbang.prompt=true` and `camel.jbang.jfr=true` in a file are ign
 (and other silent runs such as dependency resolution), because those operations do not use an interactive
 console or add JFR instrumentation.
 
+=== Camel CLI - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
+
+`camel update run` (Camel Main and Spring Boot) no longer runs the upgrade recipes with `rewrite-maven-plugin` 6.0.4 by
+default: the recipes 4.22.0 and later fail with it (`Could not load class org.openrewrite.rpc.RpcRecipe`), while older
+recipes, such as 4.9.0, fail with recent versions of the plugin. `--open-rewrite-version` has no default value any
+more. When it is not set, the command uses the `rewrite-maven-plugin.version` of the `versions.properties` of the
+`camel-upgrade-recipes` jar it runs (the Spring Boot recipes use the `camel-upgrade-recipes` of the same version), which
+the recipes declare from 4.25.0, and for the older recipes releases a version known to run them: 6.0.4 before 4.18.0,
+6.46.1 from 4.18.0. Set `--open-rewrite-version` to run the recipes with another version.
+
+=== Camel CLI - camel update run updates to the version of the CLI by default
+
+The version of `camel update run` is now optional for Camel Main and Spring Boot projects: without it, the project is
+updated to the Camel version of the Camel CLI. A patch release of an LTS line, such as 4.18.6 or 4.22.3, can now be
+given as well: it runs the LTS recipe of the release of the Camel Upgrade Recipes (4.23.0 or later) that updates to it, such as the
+recipes 4.24.0 for 4.18.6. `camel update list` lists these LTS releases too, and the releases of the recipes of all the
+repositories (Maven Central and `--repos`) for both.
+
+For Camel Main and Spring Boot, `camel update run` now fails, instead of updating, when the project uses a newer Camel
+version than the version to update to, as the LTS recipes set the Camel version also when it is older. With
+`--download=false`, the Camel CLI no longer downloads the recipes, and runs Maven with `--offline`. `--runtime=quarkus`
+still needs the version.
+
 === camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and
@@ -1577,6 +1600,20 @@ that stores other content after it read an object. A `CamelAlibabaOssMetadata` h
 a `Map`. Each of its entries needs a name and a value, or the put fails. The `Map` of `headObject` has three new keys:
 `contentEncoding`, `contentDisposition` and `cacheControl`.
 
+=== camel-alibaba-oss - the includeBody option also holds for getObject
+
+The `includeBody` option of `alibaba-oss` now also holds for the `getObject` operation. Before, `getObject` ignored the
+option and gave a `byte[]`. With `includeBody=false`, the body is now the stream of the content of the object. The
+component aborts and closes the stream when the exchange is done, so read the stream inside the route. To keep a large
+object out of memory, also disable stream caching for the route, or let stream caching spool to disk. A call of a
+`ProducerTemplate` can return a stream that is closed already. When the template needs the content, keep the default
+`includeBody=true`.
+
+The default stays: with `includeBody=true`, the body is a `byte[]`. With it, an object whose content length is 2 GiB or
+more now fails before the read, with a message that names `includeBody=false`. The consumer skips such an object on each
+poll. Before, the `OutOfMemoryError` of the read stopped the consumer. An `IOException` of the read of the content is no
+longer wrapped in a `RuntimeException`.
+
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
 A producer whose `endpoint` option is set without the `region` option now logs a WARN when it starts, as the URN of
@@ -1911,6 +1948,16 @@ since the epoch, a 17-digit number) was placed directly into `CamelMessageTimest
 The header value has changed: it is now `timetoken / 10_000`.
 
 The raw timetoken is still available on the `CamelPubNubTimeToken` header.
+
+=== camel-pubnub - GETHISTORY result type changed
+
+The producer no longer calls the PubNub Java SDK's deprecated builder-style `publish()`, `fire()` and `history()`
+methods, which logged a WARN on every call. GETHISTORY now uses `fetchMessages()`, and as a result the message
+body is no longer a `List` of `PNHistoryItemResult`: it is now the whole `PNFetchMessagesResult` returned by the
+PubNub client, consistent with how GETSTATE, HERENOW and SETSTATE already expose their full result object. Use
+`getChannels().get(channel)` to get the `List` of `PNFetchMessageItem` for the channel; it is `null` when the
+channel has no stored messages. Each item's payload is on `getMessage()`, where `PNHistoryItemResult` used
+`getEntry()`.
 
 === camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - oauthToken, key, quotaUser, userIp and callback are not set on the request
 
@@ -2771,6 +2818,19 @@ when `consumes` names only the other form content type than the one of the reque
 `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes`
 accepts no form with 415 before the body is read, as before; a contract-first API with
 `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
+
+=== camel-platform-http-vertx - a colon inside a path segment is literal
+
+A colon in the path of a platform-http consumer on the Vert.x engine that does not start a path segment is now a
+literal character, as in the custom methods of Google style APIs (`/message:send`, `/tasks/\{id}:cancel`). Before,
+Vert.x read it as the start of another path parameter: `/foo:bar` also matched `/fooXYZ` and set a `bar` header,
+and of `/message:send` and `/message:stream` the first route took the requests of both. Now such a path only matches
+the colon itself, and its text after the colon no longer becomes a header. A percent-encoded colon (`%3A`) in the
+request is not a literal colon, so `/message%3Asend` no longer matches `/message:send`. A colon that starts a
+segment, such as `/foo/:bar`, is a path parameter as before.
+To keep a parameter inside a segment, use the Camel syntax: `/foo\{bar}` matches `/fooXYZ` and sets the `bar` header.
+A typed parameter of Vert.x, such as `/foo/:id::integer`, works as before, but cannot be used in a path that also has
+a literal colon: such a route fails to start.
 
 === camel-odata - response headers CamelODataNextLink, CamelODataCount and CamelODataETag are cleared before each response
 

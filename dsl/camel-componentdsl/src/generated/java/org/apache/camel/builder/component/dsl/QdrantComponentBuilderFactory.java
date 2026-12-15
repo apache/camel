@@ -41,7 +41,7 @@ public interface QdrantComponentBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-qdrant
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static QdrantComponentBuilder qdrant() {
         return new QdrantComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface QdrantComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param action the value to set
-         * @return the dsl builder
+         * &#64;param action the value to set
+         * &#64;return the dsl builder
          */
         default QdrantComponentBuilder action(org.apache.camel.component.qdrant.QdrantAction action) {
             doSetProperty("action", action);
@@ -79,8 +79,8 @@ public interface QdrantComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default QdrantComponentBuilder configuration(org.apache.camel.component.qdrant.QdrantConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -97,8 +97,8 @@ public interface QdrantComponentBuilderFactory {
          * Default: localhost
          * Group: producer
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default QdrantComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -122,8 +122,8 @@ public interface QdrantComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default QdrantComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -141,8 +141,8 @@ public interface QdrantComponentBuilderFactory {
          * Default: 3
          * Group: producer
          * 
-         * @param maxResults the value to set
-         * @return the dsl builder
+         * &#64;param maxResults the value to set
+         * &#64;return the dsl builder
          */
         default QdrantComponentBuilder maxResults(int maxResults) {
             doSetProperty("maxResults", maxResults);
@@ -160,8 +160,8 @@ public interface QdrantComponentBuilderFactory {
          * Default: 6334
          * Group: producer
          * 
-         * @param port the value to set
-         * @return the dsl builder
+         * &#64;param port the value to set
+         * &#64;return the dsl builder
          */
         default QdrantComponentBuilder port(int port) {
             doSetProperty("port", port);
@@ -179,8 +179,8 @@ public interface QdrantComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default QdrantComponentBuilder timeout(java.time.Duration timeout) {
             doSetProperty("timeout", timeout);
@@ -201,8 +201,8 @@ public interface QdrantComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default QdrantComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -220,8 +220,8 @@ public interface QdrantComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param filter the value to set
-         * @return the dsl builder
+         * &#64;param filter the value to set
+         * &#64;return the dsl builder
          */
         default QdrantComponentBuilder filter(io.qdrant.client.grpc.Common.Filter filter) {
             doSetProperty("filter", filter);
@@ -238,8 +238,8 @@ public interface QdrantComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default QdrantComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);
@@ -258,8 +258,8 @@ public interface QdrantComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param tls the value to set
-         * @return the dsl builder
+         * &#64;param tls the value to set
+         * &#64;return the dsl builder
          */
         default QdrantComponentBuilder tls(boolean tls) {
             doSetProperty("tls", tls);

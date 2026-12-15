@@ -60,6 +60,10 @@ public class MiloBrowseComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The client configuration that holds the default options of the endpoints of this component. Each endpoint uses a
+     * copy of it, with the options that are set on the endpoint.
+     */
     public void setConfiguration(final MiloClientConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -96,6 +100,12 @@ public class MiloBrowseComponent extends DefaultComponent {
         return miloClientConnectionManager;
     }
 
+    /**
+     * To use a custom org.apache.camel.component.milo.client.MiloClientConnectionManager that creates and releases the
+     * connections to the OPC UA servers. The default one shares a connection between the endpoints with the same
+     * endpoint URI, clientId, requestedPublishingInterval and validation of the server certificate, and closes it when
+     * the last endpoint releases it.
+     */
     public void setMiloClientConnectionManager(MiloClientConnectionManager miloClientConnectionManager) {
         this.miloClientConnectionManager = miloClientConnectionManager;
     }

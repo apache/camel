@@ -99,6 +99,21 @@ public class JavadocHelperTest {
     }
 
     @Test
+    void testPreserveDoubleQuoteAndAtSign() {
+        Assertions.assertEquals("Use \"*\" to match all, and user@host as address.",
+                JavadocHelper.sanitizeDescription("Use \"*\" to match all, and user@host as address.", false));
+        // the inline tags are still removed
+        Assertions.assertEquals("Use Foo and bar.",
+                JavadocHelper.sanitizeDescription("Use {@link Foo} and {@code bar}.", false));
+    }
+
+    @Test
+    void testXmlEncode() {
+        Assertions.assertEquals("a &lt; b &amp;&amp; c &gt; &quot;d&quot; &#64;Consume user&#64;host",
+                JavadocHelper.xmlEncode("a < b && c > \"d\" @Consume user@host"));
+    }
+
+    @Test
     void testSanitizeMultilineCode() {
         String javadoc = " * Use {@code foo\n * bar*} and {@literal :?name}.\n * More details.";
         Assertions.assertEquals("Use foo bar* and :?name. More details.",

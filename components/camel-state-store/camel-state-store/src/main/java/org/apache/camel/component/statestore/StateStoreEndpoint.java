@@ -121,6 +121,10 @@ public class StateStoreEndpoint extends DefaultEndpoint {
         return storeName;
     }
 
+    /**
+     * The name of the store. The endpoints with the same store name in one CamelContext share one backend, and the
+     * first of them that starts decides which backend it is and whether its keys are namespaced.
+     */
     public void setStoreName(String storeName) {
         this.storeName = storeName;
     }
@@ -129,6 +133,10 @@ public class StateStoreEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation to perform when the message has no CamelStateStoreOperation header. Without either, the producer
+     * fails. All operations except keys, size and clear need the key in the CamelStateStoreKey header.
+     */
     public void setOperation(StateStoreOperations operation) {
         this.operation = operation;
     }
@@ -137,6 +145,11 @@ public class StateStoreEndpoint extends DefaultEndpoint {
         return backend;
     }
 
+    /**
+     * The KeyValueRepository that holds the entries. If not set, the backendFactory of the component creates one for
+     * the store name; without a factory, or when it returns null, the single KeyValueRepository in the registry is
+     * used, and with none or several of them, a new in-memory store.
+     */
     public void setBackend(KeyValueRepository backend) {
         this.backend = backend;
     }
@@ -145,6 +158,10 @@ public class StateStoreEndpoint extends DefaultEndpoint {
         return ttl;
     }
 
+    /**
+     * The time to live in milliseconds of the entries that put and putIfAbsent store. 0 or a negative value means that
+     * the entries do not expire. The CamelStateStoreTtl header overrides it per message.
+     */
     public void setTtl(long ttl) {
         this.ttl = ttl;
     }
@@ -153,6 +170,12 @@ public class StateStoreEndpoint extends DefaultEndpoint {
         return namespaced;
     }
 
+    /**
+     * Whether to prefix the keys with the store name in a backend set with the backend option or found in the registry,
+     * so that stores sharing one repository do not see each other's keys. When false, keys, size and clear act on all
+     * the entries of the repository. An in-memory store and a backend from the backendFactory of the component are
+     * never prefixed.
+     */
     public void setNamespaced(boolean namespaced) {
         this.namespaced = namespaced;
     }

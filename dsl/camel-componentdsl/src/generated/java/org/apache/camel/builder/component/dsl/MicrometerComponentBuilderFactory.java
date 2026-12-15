@@ -41,7 +41,7 @@ public interface MicrometerComponentBuilderFactory {
      * Since: 2.22
      * Maven coordinates: org.apache.camel:camel-micrometer
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MicrometerComponentBuilder micrometer() {
         return new MicrometerComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface MicrometerComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MicrometerComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface MicrometerComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MicrometerComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -111,8 +111,8 @@ public interface MicrometerComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param metricsRegistry the value to set
-         * @return the dsl builder
+         * &#64;param metricsRegistry the value to set
+         * &#64;return the dsl builder
          */
         default MicrometerComponentBuilder metricsRegistry(io.micrometer.core.instrument.MeterRegistry metricsRegistry) {
             doSetProperty("metricsRegistry", metricsRegistry);

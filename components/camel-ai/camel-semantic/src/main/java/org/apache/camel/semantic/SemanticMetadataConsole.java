@@ -33,10 +33,17 @@ import org.apache.camel.util.json.JsonRecordSupport;
 @DevConsole(name = "semantic-metadata", displayName = "Semantic Metadata",
             description = "Lists the operations of a semantic expert, or all registered experts and published evaluation definitions")
 public class SemanticMetadataConsole extends AbstractDevConsole {
+    /**
+     * The registry name of the expert whose operations to list (not used with overview)
+     */
     @Metadata(label = "query",
               description = "The registry name of the expert whose operations to list (not used with overview)",
               javaType = "java.lang.String")
     public static final String EXPERT = "expert";
+    /**
+     * Whether to list all registered experts and published evaluation definitions instead of the operations of one
+     * expert
+     */
     @Metadata(label = "query",
               description = "Whether to list all registered experts and published evaluation definitions instead of the operations of one expert",
               javaType = "java.lang.Boolean", defaultValue = "false")

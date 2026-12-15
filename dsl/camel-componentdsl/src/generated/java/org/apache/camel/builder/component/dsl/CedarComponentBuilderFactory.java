@@ -43,7 +43,7 @@ public interface CedarComponentBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-cedar
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CedarComponentBuilder cedar() {
         return new CedarComponentBuilderImpl();
@@ -71,8 +71,8 @@ public interface CedarComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default CedarComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -93,8 +93,8 @@ public interface CedarComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CedarComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

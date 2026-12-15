@@ -167,6 +167,9 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return host;
     }
 
+    /**
+     * The name of the javax.jcr.Repository to look up in the Camel registry.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -193,6 +196,11 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return base;
     }
 
+    /**
+     * The path of the base node, relative to the root node of the workspace. The insert operation of the producer
+     * stores the nodes below it, and creates the nodes of this path that do not exist. The consumer listens for the
+     * events at this path. When not set, the root node is used.
+     */
     public void setBase(String base) {
         this.base = base;
     }
@@ -201,6 +209,11 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return username;
     }
 
+    /**
+     * The user name of the javax.jcr.SimpleCredentials to log in with. The credentials are only used when a password is
+     * also set; otherwise the producer and the consumer log in with no credentials, and the repository authenticates by
+     * its own means.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -209,6 +222,9 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return password;
     }
 
+    /**
+     * The password of the javax.jcr.SimpleCredentials to log in with, together with the username.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -217,6 +233,12 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return eventTypes;
     }
 
+    /**
+     * The types of the observation events the consumer receives, as a bit mask: the sum of the
+     * javax.jcr.observation.Event constants NODE_ADDED (1), NODE_REMOVED (2), PROPERTY_ADDED (4), PROPERTY_REMOVED (8),
+     * PROPERTY_CHANGED (16), NODE_MOVED (32) and PERSIST (64). For example 3 receives the added and removed nodes. The
+     * default 0 matches no event type, so the consumer receives no events until this is set.
+     */
     public void setEventTypes(int eventTypes) {
         this.eventTypes = eventTypes;
     }
@@ -225,6 +247,11 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return deep;
     }
 
+    /**
+     * Whether the consumer also receives the events of the whole subgraph below the base path. When false, it only
+     * receives the events whose associated parent node is the base node: the parent of an added, removed or moved node,
+     * or the node of a changed property.
+     */
     public void setDeep(boolean deep) {
         this.deep = deep;
     }
@@ -233,6 +260,11 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return uuids;
     }
 
+    /**
+     * A comma separated list of node identifiers (UUIDs). When set, the consumer only receives the events whose
+     * associated parent node has one of these identifiers. Whitespace around entries is ignored. Empty entries are
+     * ignored; if no entries remain, this filter is unrestricted.
+     */
     public void setUuids(String uuids) {
         this.uuids = uuids;
     }
@@ -241,6 +273,11 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return nodeTypeNames;
     }
 
+    /**
+     * A comma separated list of node type names, such as nt:folder. When set, the consumer only receives the events
+     * whose associated parent node has one of these node types, or a subtype of one. Whitespace around entries is
+     * ignored. Empty entries are ignored; if no entries remain, this filter is unrestricted.
+     */
     public void setNodeTypeNames(String nodeTypeNames) {
         this.nodeTypeNames = nodeTypeNames;
     }
@@ -249,6 +286,11 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return noLocal;
     }
 
+    /**
+     * Whether to ignore the events of the changes made through the session that the consumer registered its event
+     * listener with. The consumer makes no changes through that session, and the producer logs in with a new session
+     * for each message, so this does not filter out the changes of the producer or of other sessions.
+     */
     public void setNoLocal(boolean noLocal) {
         this.noLocal = noLocal;
     }
@@ -257,6 +299,11 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return sessionLiveCheckIntervalOnStart;
     }
 
+    /**
+     * The delay after the consumer starts before its first session check, which logs in and registers the event
+     * listener. The consumer receives no events before this check. In milliseconds, or a duration such as 3s; must be
+     * positive.
+     */
     public void setSessionLiveCheckIntervalOnStart(long sessionLiveCheckIntervalOnStart) {
         if (sessionLiveCheckIntervalOnStart <= 0) {
             throw new IllegalArgumentException("sessionLiveCheckIntervalOnStart must be positive value");
@@ -269,6 +316,11 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return sessionLiveCheckInterval;
     }
 
+    /**
+     * The delay between the session checks of the consumer. If the session is not live or listener registration failed,
+     * the consumer logs in again and registers a new event listener. In milliseconds, or a duration such as 1m; must be
+     * positive.
+     */
     public void setSessionLiveCheckInterval(long sessionLiveCheckInterval) {
         if (sessionLiveCheckInterval <= 0) {
             throw new IllegalArgumentException("sessionLiveCheckInterval must be positive value");
@@ -281,6 +333,10 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return workspaceName;
     }
 
+    /**
+     * The name of the workspace that the producer and the consumer log in to. When not set, the repository chooses the
+     * default workspace.
+     */
     public void setWorkspaceName(String workspaceName) {
         this.workspaceName = workspaceName;
     }
@@ -290,6 +346,11 @@ public class JcrEndpoint extends DefaultEndpoint implements HeaderFilterStrategy
         return headerFilterStrategy;
     }
 
+    /**
+     * To use a custom HeaderFilterStrategy to choose which headers the insert operation stores as node properties, and
+     * which node properties the getById operation sets as headers. The default skips the names that start with Camel or
+     * camel.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;

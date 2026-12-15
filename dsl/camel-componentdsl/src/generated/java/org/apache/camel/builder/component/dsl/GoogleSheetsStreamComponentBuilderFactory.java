@@ -41,7 +41,7 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-google-sheets
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleSheetsStreamComponentBuilder googleSheetsStream() {
         return new GoogleSheetsStreamComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param applicationName the value to set
-         * @return the dsl builder
+         * &#64;param applicationName the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder applicationName(java.lang.String applicationName) {
             doSetProperty("applicationName", applicationName);
@@ -88,8 +88,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -106,8 +106,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -123,8 +123,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder configuration(org.apache.camel.component.google.sheets.stream.GoogleSheetsStreamConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -139,8 +139,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param delegate the value to set
-         * @return the dsl builder
+         * &#64;param delegate the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder delegate(java.lang.String delegate) {
             doSetProperty("delegate", delegate);
@@ -158,8 +158,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param includeGridData the value to set
-         * @return the dsl builder
+         * &#64;param includeGridData the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder includeGridData(boolean includeGridData) {
             doSetProperty("includeGridData", includeGridData);
@@ -176,8 +176,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * Default: ROWS
          * Group: consumer
          * 
-         * @param majorDimension the value to set
-         * @return the dsl builder
+         * &#64;param majorDimension the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder majorDimension(java.lang.String majorDimension) {
             doSetProperty("majorDimension", majorDimension);
@@ -194,8 +194,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param maxResults the value to set
-         * @return the dsl builder
+         * &#64;param maxResults the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder maxResults(int maxResults) {
             doSetProperty("maxResults", maxResults);
@@ -211,8 +211,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param range the value to set
-         * @return the dsl builder
+         * &#64;param range the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder range(java.lang.String range) {
             doSetProperty("range", range);
@@ -231,8 +231,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param scopes the value to set
-         * @return the dsl builder
+         * &#64;param scopes the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder scopes(java.lang.String scopes) {
             doSetProperty("scopes", scopes);
@@ -250,8 +250,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param splitResults the value to set
-         * @return the dsl builder
+         * &#64;param splitResults the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder splitResults(boolean splitResults) {
             doSetProperty("splitResults", splitResults);
@@ -270,8 +270,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * Default: FORMATTED_VALUE
          * Group: consumer
          * 
-         * @param valueRenderOption the value to set
-         * @return the dsl builder
+         * &#64;param valueRenderOption the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder valueRenderOption(java.lang.String valueRenderOption) {
             doSetProperty("valueRenderOption", valueRenderOption);
@@ -292,8 +292,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -309,8 +309,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param clientFactory the value to set
-         * @return the dsl builder
+         * &#64;param clientFactory the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder clientFactory(org.apache.camel.component.google.sheets.GoogleSheetsClientFactory clientFactory) {
             doSetProperty("clientFactory", clientFactory);
@@ -327,8 +327,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -347,8 +347,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -364,8 +364,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -380,8 +380,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -397,8 +397,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param refreshToken the value to set
-         * @return the dsl builder
+         * &#64;param refreshToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder refreshToken(java.lang.String refreshToken) {
             doSetProperty("refreshToken", refreshToken);
@@ -414,8 +414,8 @@ public interface GoogleSheetsStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serviceAccountKey the value to set
-         * @return the dsl builder
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsStreamComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
             doSetProperty("serviceAccountKey", serviceAccountKey);

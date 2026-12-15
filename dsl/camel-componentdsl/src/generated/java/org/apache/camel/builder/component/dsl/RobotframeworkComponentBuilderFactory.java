@@ -41,7 +41,7 @@ public interface RobotframeworkComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-robotframework
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RobotframeworkComponentBuilder robotframework() {
         return new RobotframeworkComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param allowContextMapAll the value to set
-         * @return the dsl builder
+         * &#64;param allowContextMapAll the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder allowContextMapAll(boolean allowContextMapAll) {
             doSetProperty("allowContextMapAll", allowContextMapAll);
@@ -84,8 +84,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -100,8 +100,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param argumentFiles the value to set
-         * @return the dsl builder
+         * &#64;param argumentFiles the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder argumentFiles(java.lang.String argumentFiles) {
             doSetProperty("argumentFiles", argumentFiles);
@@ -119,8 +119,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param combinedTagStats the value to set
-         * @return the dsl builder
+         * &#64;param combinedTagStats the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder combinedTagStats(java.lang.String combinedTagStats) {
             doSetProperty("combinedTagStats", combinedTagStats);
@@ -141,8 +141,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: none
          * Group: common
          * 
-         * @param console the value to set
-         * @return the dsl builder
+         * &#64;param console the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder console(java.lang.String console) {
             doSetProperty("console", console);
@@ -158,8 +158,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param criticalTags the value to set
-         * @return the dsl builder
+         * &#64;param criticalTags the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder criticalTags(java.lang.String criticalTags) {
             doSetProperty("criticalTags", criticalTags);
@@ -175,8 +175,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param debugFile the value to set
-         * @return the dsl builder
+         * &#64;param debugFile the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder debugFile(java.lang.String debugFile) {
             doSetProperty("debugFile", debugFile);
@@ -192,8 +192,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param document the value to set
-         * @return the dsl builder
+         * &#64;param document the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder document(java.lang.String document) {
             doSetProperty("document", document);
@@ -212,8 +212,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param dryrun the value to set
-         * @return the dsl builder
+         * &#64;param dryrun the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder dryrun(boolean dryrun) {
             doSetProperty("dryrun", dryrun);
@@ -229,8 +229,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param excludes the value to set
-         * @return the dsl builder
+         * &#64;param excludes the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder excludes(java.lang.String excludes) {
             doSetProperty("excludes", excludes);
@@ -248,8 +248,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param exitOnFailure the value to set
-         * @return the dsl builder
+         * &#64;param exitOnFailure the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder exitOnFailure(boolean exitOnFailure) {
             doSetProperty("exitOnFailure", exitOnFailure);
@@ -265,8 +265,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param includes the value to set
-         * @return the dsl builder
+         * &#64;param includes the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder includes(java.lang.String includes) {
             doSetProperty("includes", includes);
@@ -283,8 +283,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param listener the value to set
-         * @return the dsl builder
+         * &#64;param listener the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder listener(java.lang.String listener) {
             doSetProperty("listener", listener);
@@ -302,8 +302,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param listeners the value to set
-         * @return the dsl builder
+         * &#64;param listeners the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder listeners(java.lang.String listeners) {
             doSetProperty("listeners", listeners);
@@ -319,8 +319,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param log the value to set
-         * @return the dsl builder
+         * &#64;param log the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder log(java.lang.String log) {
             doSetProperty("log", log);
@@ -337,8 +337,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param logLevel the value to set
-         * @return the dsl builder
+         * &#64;param logLevel the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder logLevel(java.lang.String logLevel) {
             doSetProperty("logLevel", logLevel);
@@ -353,8 +353,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param logTitle the value to set
-         * @return the dsl builder
+         * &#64;param logTitle the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder logTitle(java.lang.String logTitle) {
             doSetProperty("logTitle", logTitle);
@@ -369,8 +369,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param metadata the value to set
-         * @return the dsl builder
+         * &#64;param metadata the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder metadata(java.lang.String metadata) {
             doSetProperty("metadata", metadata);
@@ -388,8 +388,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param monitorColors the value to set
-         * @return the dsl builder
+         * &#64;param monitorColors the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder monitorColors(java.lang.String monitorColors) {
             doSetProperty("monitorColors", monitorColors);
@@ -404,8 +404,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param monitorWidth the value to set
-         * @return the dsl builder
+         * &#64;param monitorWidth the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default RobotframeworkComponentBuilder monitorWidth(java.lang.String monitorWidth) {
@@ -422,8 +422,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param name the value to set
-         * @return the dsl builder
+         * &#64;param name the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder name(java.lang.String name) {
             doSetProperty("name", name);
@@ -440,8 +440,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param nonCriticalTags the value to set
-         * @return the dsl builder
+         * &#64;param nonCriticalTags the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder nonCriticalTags(java.lang.String nonCriticalTags) {
             doSetProperty("nonCriticalTags", nonCriticalTags);
@@ -459,8 +459,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param noStatusReturnCode the value to set
-         * @return the dsl builder
+         * &#64;param noStatusReturnCode the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder noStatusReturnCode(boolean noStatusReturnCode) {
             doSetProperty("noStatusReturnCode", noStatusReturnCode);
@@ -476,8 +476,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param output the value to set
-         * @return the dsl builder
+         * &#64;param output the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder output(java.lang.String output) {
             doSetProperty("output", output);
@@ -494,8 +494,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param outputDirectory the value to set
-         * @return the dsl builder
+         * &#64;param outputDirectory the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder outputDirectory(java.lang.String outputDirectory) {
             doSetProperty("outputDirectory", outputDirectory);
@@ -511,8 +511,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param randomize the value to set
-         * @return the dsl builder
+         * &#64;param randomize the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder randomize(java.lang.String randomize) {
             doSetProperty("randomize", randomize);
@@ -528,8 +528,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param report the value to set
-         * @return the dsl builder
+         * &#64;param report the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder report(java.lang.String report) {
             doSetProperty("report", report);
@@ -546,8 +546,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param reportBackground the value to set
-         * @return the dsl builder
+         * &#64;param reportBackground the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder reportBackground(java.lang.String reportBackground) {
             doSetProperty("reportBackground", reportBackground);
@@ -562,8 +562,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param reportTitle the value to set
-         * @return the dsl builder
+         * &#64;param reportTitle the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder reportTitle(java.lang.String reportTitle) {
             doSetProperty("reportTitle", reportTitle);
@@ -581,8 +581,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param runEmptySuite the value to set
-         * @return the dsl builder
+         * &#64;param runEmptySuite the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder runEmptySuite(boolean runEmptySuite) {
             doSetProperty("runEmptySuite", runEmptySuite);
@@ -597,8 +597,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param runFailed the value to set
-         * @return the dsl builder
+         * &#64;param runFailed the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder runFailed(java.lang.String runFailed) {
             doSetProperty("runFailed", runFailed);
@@ -614,8 +614,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param runMode the value to set
-         * @return the dsl builder
+         * &#64;param runMode the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default RobotframeworkComponentBuilder runMode(java.lang.String runMode) {
@@ -634,8 +634,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param skipTeardownOnExit the value to set
-         * @return the dsl builder
+         * &#64;param skipTeardownOnExit the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder skipTeardownOnExit(boolean skipTeardownOnExit) {
             doSetProperty("skipTeardownOnExit", skipTeardownOnExit);
@@ -650,8 +650,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param splitOutputs the value to set
-         * @return the dsl builder
+         * &#64;param splitOutputs the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default RobotframeworkComponentBuilder splitOutputs(java.lang.String splitOutputs) {
@@ -668,8 +668,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param suites the value to set
-         * @return the dsl builder
+         * &#64;param suites the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder suites(java.lang.String suites) {
             doSetProperty("suites", suites);
@@ -685,8 +685,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param suiteStatLevel the value to set
-         * @return the dsl builder
+         * &#64;param suiteStatLevel the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder suiteStatLevel(java.lang.String suiteStatLevel) {
             doSetProperty("suiteStatLevel", suiteStatLevel);
@@ -701,8 +701,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param summaryTitle the value to set
-         * @return the dsl builder
+         * &#64;param summaryTitle the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default RobotframeworkComponentBuilder summaryTitle(java.lang.String summaryTitle) {
@@ -719,8 +719,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param tagDocs the value to set
-         * @return the dsl builder
+         * &#64;param tagDocs the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder tagDocs(java.lang.String tagDocs) {
             doSetProperty("tagDocs", tagDocs);
@@ -735,8 +735,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param tags the value to set
-         * @return the dsl builder
+         * &#64;param tags the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder tags(java.lang.String tags) {
             doSetProperty("tags", tags);
@@ -752,8 +752,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param tagStatExcludes the value to set
-         * @return the dsl builder
+         * &#64;param tagStatExcludes the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder tagStatExcludes(java.lang.String tagStatExcludes) {
             doSetProperty("tagStatExcludes", tagStatExcludes);
@@ -769,8 +769,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param tagStatIncludes the value to set
-         * @return the dsl builder
+         * &#64;param tagStatIncludes the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder tagStatIncludes(java.lang.String tagStatIncludes) {
             doSetProperty("tagStatIncludes", tagStatIncludes);
@@ -786,8 +786,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param tagStatLinks the value to set
-         * @return the dsl builder
+         * &#64;param tagStatLinks the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder tagStatLinks(java.lang.String tagStatLinks) {
             doSetProperty("tagStatLinks", tagStatLinks);
@@ -804,8 +804,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param tests the value to set
-         * @return the dsl builder
+         * &#64;param tests the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder tests(java.lang.String tests) {
             doSetProperty("tests", tests);
@@ -823,8 +823,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param timestampOutputs the value to set
-         * @return the dsl builder
+         * &#64;param timestampOutputs the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder timestampOutputs(boolean timestampOutputs) {
             doSetProperty("timestampOutputs", timestampOutputs);
@@ -841,8 +841,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param variableFiles the value to set
-         * @return the dsl builder
+         * &#64;param variableFiles the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder variableFiles(java.lang.String variableFiles) {
             doSetProperty("variableFiles", variableFiles);
@@ -860,8 +860,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param variables the value to set
-         * @return the dsl builder
+         * &#64;param variables the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder variables(java.lang.String variables) {
             doSetProperty("variables", variables);
@@ -878,8 +878,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param warnOnSkippedFiles the value to set
-         * @return the dsl builder
+         * &#64;param warnOnSkippedFiles the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default RobotframeworkComponentBuilder warnOnSkippedFiles(boolean warnOnSkippedFiles) {
@@ -898,8 +898,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param xunitFile the value to set
-         * @return the dsl builder
+         * &#64;param xunitFile the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder xunitFile(java.lang.String xunitFile) {
             doSetProperty("xunitFile", xunitFile);
@@ -926,8 +926,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -951,8 +951,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -973,8 +973,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -990,8 +990,8 @@ public interface RobotframeworkComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default RobotframeworkComponentBuilder configuration(org.apache.camel.component.robotframework.RobotFrameworkCamelConfiguration configuration) {
             doSetProperty("configuration", configuration);

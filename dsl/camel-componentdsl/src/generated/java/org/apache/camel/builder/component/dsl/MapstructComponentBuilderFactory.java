@@ -41,7 +41,7 @@ public interface MapstructComponentBuilderFactory {
      * Since: 3.19
      * Maven coordinates: org.apache.camel:camel-mapstruct
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MapstructComponentBuilder mapstruct() {
         return new MapstructComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface MapstructComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MapstructComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -90,8 +90,8 @@ public interface MapstructComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param mapperPackageName the value to set
-         * @return the dsl builder
+         * &#64;param mapperPackageName the value to set
+         * &#64;return the dsl builder
          */
         default MapstructComponentBuilder mapperPackageName(java.lang.String mapperPackageName) {
             doSetProperty("mapperPackageName", mapperPackageName);
@@ -112,8 +112,8 @@ public interface MapstructComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MapstructComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -132,8 +132,8 @@ public interface MapstructComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param mapStructConverter the value to set
-         * @return the dsl builder
+         * &#64;param mapStructConverter the value to set
+         * &#64;return the dsl builder
          */
         default MapstructComponentBuilder mapStructConverter(org.apache.camel.component.mapstruct.MapStructMapperFinder mapStructConverter) {
             doSetProperty("mapStructConverter", mapStructConverter);

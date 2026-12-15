@@ -41,7 +41,7 @@ public interface Aws2PollyComponentBuilderFactory {
      * Since: 4.18
      * Maven coordinates: org.apache.camel:camel-aws2-polly
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2PollyComponentBuilder aws2Polly() {
         return new Aws2PollyComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder configuration(org.apache.camel.component.aws2.polly.Polly2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -84,8 +84,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param engine the value to set
-         * @return the dsl builder
+         * &#64;param engine the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder engine(software.amazon.awssdk.services.polly.model.Engine engine) {
             doSetProperty("engine", engine);
@@ -105,8 +105,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param languageCode the value to set
-         * @return the dsl builder
+         * &#64;param languageCode the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder languageCode(java.lang.String languageCode) {
             doSetProperty("languageCode", languageCode);
@@ -130,8 +130,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -149,8 +149,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param lexiconContent the value to set
-         * @return the dsl builder
+         * &#64;param lexiconContent the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder lexiconContent(java.lang.String lexiconContent) {
             doSetProperty("lexiconContent", lexiconContent);
@@ -169,8 +169,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param lexiconName the value to set
-         * @return the dsl builder
+         * &#64;param lexiconName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder lexiconName(java.lang.String lexiconName) {
             doSetProperty("lexiconName", lexiconName);
@@ -189,8 +189,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param lexiconNames the value to set
-         * @return the dsl builder
+         * &#64;param lexiconNames the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder lexiconNames(java.lang.String lexiconNames) {
             doSetProperty("lexiconNames", lexiconNames);
@@ -208,8 +208,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: synthesizeSpeech
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder operation(org.apache.camel.component.aws2.polly.Polly2Operations operation) {
             doSetProperty("operation", operation);
@@ -232,8 +232,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param outputFormat the value to set
-         * @return the dsl builder
+         * &#64;param outputFormat the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder outputFormat(software.amazon.awssdk.services.polly.model.OutputFormat outputFormat) {
             doSetProperty("outputFormat", outputFormat);
@@ -251,8 +251,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -274,8 +274,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -293,8 +293,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -311,8 +311,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param s3Bucket the value to set
-         * @return the dsl builder
+         * &#64;param s3Bucket the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder s3Bucket(java.lang.String s3Bucket) {
             doSetProperty("s3Bucket", s3Bucket);
@@ -330,8 +330,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param s3KeyPrefix the value to set
-         * @return the dsl builder
+         * &#64;param s3KeyPrefix the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder s3KeyPrefix(java.lang.String s3KeyPrefix) {
             doSetProperty("s3KeyPrefix", s3KeyPrefix);
@@ -352,8 +352,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param sampleRate the value to set
-         * @return the dsl builder
+         * &#64;param sampleRate the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder sampleRate(java.lang.String sampleRate) {
             doSetProperty("sampleRate", sampleRate);
@@ -371,8 +371,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param snsTopicArn the value to set
-         * @return the dsl builder
+         * &#64;param snsTopicArn the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder snsTopicArn(java.lang.String snsTopicArn) {
             doSetProperty("snsTopicArn", snsTopicArn);
@@ -391,8 +391,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param taskId the value to set
-         * @return the dsl builder
+         * &#64;param taskId the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder taskId(java.lang.String taskId) {
             doSetProperty("taskId", taskId);
@@ -412,8 +412,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param textType the value to set
-         * @return the dsl builder
+         * &#64;param textType the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder textType(software.amazon.awssdk.services.polly.model.TextType textType) {
             doSetProperty("textType", textType);
@@ -429,8 +429,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -450,8 +450,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param voiceId the value to set
-         * @return the dsl builder
+         * &#64;param voiceId the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder voiceId(software.amazon.awssdk.services.polly.model.VoiceId voiceId) {
             doSetProperty("voiceId", voiceId);
@@ -472,8 +472,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -492,8 +492,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param pollyClient the value to set
-         * @return the dsl builder
+         * &#64;param pollyClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder pollyClient(software.amazon.awssdk.services.polly.PollyClient pollyClient) {
             doSetProperty("pollyClient", pollyClient);
@@ -510,8 +510,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -530,8 +530,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -547,8 +547,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -563,8 +563,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -583,8 +583,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -601,8 +601,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -619,8 +619,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -637,8 +637,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -655,8 +655,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -675,8 +675,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -696,8 +696,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -716,8 +716,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -736,8 +736,8 @@ public interface Aws2PollyComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2PollyComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

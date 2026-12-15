@@ -43,7 +43,7 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-langchain4j-embeddings
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jEmbeddingsComponentBuilder langchain4jEmbeddings() {
         return new Langchain4jEmbeddingsComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder configuration(org.apache.camel.component.langchain4j.embeddings.LangChain4jEmbeddingsConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -83,8 +83,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param embeddingModel the value to set
-         * @return the dsl builder
+         * &#64;param embeddingModel the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder embeddingModel(dev.langchain4j.model.embedding.EmbeddingModel embeddingModel) {
             doSetProperty("embeddingModel", embeddingModel);
@@ -108,8 +108,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -130,8 +130,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -148,8 +148,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param baseUrl the value to set
-         * @return the dsl builder
+         * &#64;param baseUrl the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder baseUrl(java.lang.String baseUrl) {
             doSetProperty("baseUrl", baseUrl);
@@ -167,8 +167,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param modelName the value to set
-         * @return the dsl builder
+         * &#64;param modelName the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder modelName(java.lang.String modelName) {
             doSetProperty("modelName", modelName);
@@ -190,8 +190,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param provider the value to set
-         * @return the dsl builder
+         * &#64;param provider the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder provider(java.lang.String provider) {
             doSetProperty("provider", provider);
@@ -209,8 +209,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param temperature the value to set
-         * @return the dsl builder
+         * &#64;param temperature the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder temperature(java.lang.Double temperature) {
             doSetProperty("temperature", temperature);
@@ -227,8 +227,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder timeout(java.time.Duration timeout) {
             doSetProperty("timeout", timeout);
@@ -247,8 +247,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * 
          * Group: model (advanced)
          * 
-         * @param customProvider the value to set
-         * @return the dsl builder
+         * &#64;param customProvider the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder customProvider(java.lang.String customProvider) {
             doSetProperty("customProvider", customProvider);
@@ -268,8 +268,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * 
          * Group: model (advanced)
          * 
-         * @param modelProperties the value to set
-         * @return the dsl builder
+         * &#64;param modelProperties the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder modelProperties(java.util.Map<java.lang.String, java.lang.Object> modelProperties) {
             doSetProperty("modelProperties", modelProperties);
@@ -286,8 +286,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jEmbeddingsComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);

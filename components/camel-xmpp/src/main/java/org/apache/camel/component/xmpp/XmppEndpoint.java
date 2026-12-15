@@ -444,6 +444,10 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return host;
     }
 
+    /**
+     * The host name or IP address of the XMPP server. It is also the XMPP domain when the serviceName option is not
+     * set. Not used when the connectionConfig option is set.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -452,6 +456,9 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return port;
     }
 
+    /**
+     * The TCP port of the XMPP server for client connections. Not used when the connectionConfig option is set.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -460,6 +467,11 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return user;
     }
 
+    /**
+     * The user name to log in with: the localpart of the JID, without the domain. It can also be set in the user info
+     * of the URI. If not set, the connection logs in anonymously (SASL ANONYMOUS), which needs a connectionConfig that
+     * enables it with performSaslAnonymousAuthentication().
+     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -468,6 +480,10 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return password;
     }
 
+    /**
+     * The password of the user. It can also be set in the user info of the URI, as user:password. With createAccount,
+     * it is also the password of the new account.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -476,6 +492,10 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return resource;
     }
 
+    /**
+     * The resource part of the full JID (the part after the slash) that the connection logs in with. Used only when the
+     * user option is set.
+     */
     public void setResource(String resource) {
         this.resource = resource;
     }
@@ -484,6 +504,11 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return login;
     }
 
+    /**
+     * Whether to log in as the user after connecting. Used only when the user option is set; without a user, the
+     * connection always logs in anonymously. If false, the connection is not logged in, so it can neither send nor
+     * receive messages.
+     */
     public void setLogin(boolean login) {
         this.login = login;
     }
@@ -492,6 +517,11 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return createAccount;
     }
 
+    /**
+     * Whether to register the user as a new account on the server (XEP-0077 In-Band Registration), with the user and
+     * password options, before logging in. The registration is done for each new connection, and the connection fails
+     * when the server refuses it, for example because the account exists already.
+     */
     public void setCreateAccount(boolean createAccount) {
         this.createAccount = createAccount;
     }
@@ -500,10 +530,19 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return room;
     }
 
+    /**
+     * The XEP-0045 Multi-User Chat room to enter, as a room JID with the domain of the chat service, for example
+     * conference.jabber.org. A name without a domain is completed with the first Multi-User Chat service that the
+     * server announces. The producer sends the messages to the room, and the consumer routes the messages of the room
+     * and the chat messages of every sender.
+     */
     public void setRoom(String room) {
         this.room = room;
     }
 
+    /**
+     * The password to enter a password-protected room.
+     */
     public void setRoomPassword(String roomPassword) {
         this.roomPassword = roomPassword;
     }
@@ -517,6 +556,12 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return participant != null ? participant : user;
     }
 
+    /**
+     * The JID (Jabber ID) of the person to chat with: the producer sends the chat messages to it, and the consumer
+     * routes only the chat messages from it (or of every sender, without a participant). The consumer adds the XMPP
+     * domain of the server to a name without a domain, while the producer needs the full JID. The room option takes
+     * precedence over this option.
+     */
     public void setParticipant(String participant) {
         this.participant = participant;
     }
@@ -532,10 +577,17 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return nickname != null ? nickname : getUser();
     }
 
+    /**
+     * The nickname to enter the room with. Used only with the room option. If not set, the user option is used.
+     */
     public void setNickname(String nickname) {
         this.nickname = nickname;
     }
 
+    /**
+     * The XMPP domain of the server (its service name), for example example.org when the host is xmpp.example.org. If
+     * not set, the host option is used. Not used when the connectionConfig option is set.
+     */
     public void setServiceName(String serviceName) {
         this.serviceName = serviceName;
     }
@@ -549,6 +601,11 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return headerFilterStrategy;
     }
 
+    /**
+     * To use a custom HeaderFilterStrategy to filter the headers. The producer adds the headers that pass as Jive
+     * properties to the XMPP message (the subject and language headers set the subject and language of the message),
+     * and the consumer turns the Jive properties of a received message into headers.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
@@ -558,6 +615,12 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return connectionConfig;
     }
 
+    /**
+     * To use a custom Smack connection configuration, which must be an
+     * org.jivesoftware.smack.tcp.XMPPTCPConnectionConfiguration (XMPP over TCP), for example to change the TLS or SASL
+     * settings. When set, the host, port and serviceName options are not used to connect. Endpoints share a connection
+     * only when they refer to the same instance.
+     */
     public void setConnectionConfig(ConnectionConfiguration connectionConfig) {
         this.connectionConfig = connectionConfig;
     }
@@ -566,6 +629,12 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return testConnectionOnStartup;
     }
 
+    /**
+     * Whether the consumer and the chat and room producers connect to the XMPP server when they start, so that a server
+     * that cannot be reached fails the start. If false, such a producer connects at the first message, and the consumer
+     * tries again every connectionPollDelay seconds until it is started. The doc and pubsub producers always connect at
+     * the first message.
+     */
     public void setTestConnectionOnStartup(boolean testConnectionOnStartup) {
         this.testConnectionOnStartup = testConnectionOnStartup;
     }
@@ -574,10 +643,20 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return connectionPollDelay;
     }
 
+    /**
+     * The delay in seconds between the checks of the consumer's connection, which connect and log in again a lost
+     * connection and enter the room again. It is also the delay between the attempts of a consumer that could not
+     * connect at startup (testConnectionOnStartup=false).
+     */
     public void setConnectionPollDelay(int connectionPollDelay) {
         this.connectionPollDelay = connectionPollDelay;
     }
 
+    /**
+     * Whether to work with XEP-0060 Publish-Subscribe. The consumer also routes the messages of type headline and
+     * normal, such as pubsub event notifications, and the producer, without a room, sends the body as a Smack PubSub
+     * packet. Setting it to true also sets the doc option to true.
+     */
     public void setPubsub(boolean pubsub) {
         this.pubsub = pubsub;
         if (pubsub) {
@@ -589,6 +668,11 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return pubsub;
     }
 
+    /**
+     * Whether the consumer puts the received Smack Message (org.jivesoftware.smack.packet.Message) in the body and in
+     * the CamelXmppDoc header, instead of the text of the message. The producer, without a room or pubsub, sends the
+     * body as it is: a Smack Stanza or an array of them.
+     */
     public void setDoc(boolean doc) {
         this.doc = doc;
     }

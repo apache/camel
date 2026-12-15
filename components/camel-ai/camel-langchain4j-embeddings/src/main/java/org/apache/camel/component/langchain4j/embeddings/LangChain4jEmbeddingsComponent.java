@@ -49,6 +49,10 @@ public class LangChain4jEmbeddingsComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration shared by the endpoints. Each endpoint starts from a copy of it, and the options of the
+     * endpoint replace its values.
+     */
     public void setConfiguration(LangChain4jEmbeddingsConfiguration configuration) {
         this.configuration = configuration;
     }

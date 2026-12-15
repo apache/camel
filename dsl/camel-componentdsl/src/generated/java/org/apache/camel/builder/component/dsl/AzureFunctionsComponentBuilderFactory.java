@@ -39,7 +39,7 @@ public interface AzureFunctionsComponentBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-azure-functions
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureFunctionsComponentBuilder azureFunctions() {
         return new AzureFunctionsComponentBuilderImpl();
@@ -58,8 +58,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder configuration(org.apache.camel.component.azure.functions.FunctionsConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -76,8 +76,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * Default: 30000
          * Group: producer
          * 
-         * @param connectionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder connectionTimeout(int connectionTimeout) {
             doSetProperty("connectionTimeout", connectionTimeout);
@@ -94,8 +94,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * Default: POST
          * Group: producer
          * 
-         * @param httpMethod the value to set
-         * @return the dsl builder
+         * &#64;param httpMethod the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder httpMethod(java.lang.String httpMethod) {
             doSetProperty("httpMethod", httpMethod);
@@ -119,8 +119,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -135,8 +135,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param location the value to set
-         * @return the dsl builder
+         * &#64;param location the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder location(java.lang.String location) {
             doSetProperty("location", location);
@@ -156,8 +156,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * Default: invokeFunction
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder operation(org.apache.camel.component.azure.functions.FunctionsOperations operation) {
             doSetProperty("operation", operation);
@@ -176,8 +176,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * Default: 60000
          * Group: producer
          * 
-         * @param readTimeout the value to set
-         * @return the dsl builder
+         * &#64;param readTimeout the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder readTimeout(int readTimeout) {
             doSetProperty("readTimeout", readTimeout);
@@ -194,8 +194,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param runtime the value to set
-         * @return the dsl builder
+         * &#64;param runtime the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder runtime(java.lang.String runtime) {
             doSetProperty("runtime", runtime);
@@ -212,8 +212,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * Default: ~4
          * Group: producer
          * 
-         * @param runtimeVersion the value to set
-         * @return the dsl builder
+         * &#64;param runtimeVersion the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder runtimeVersion(java.lang.String runtimeVersion) {
             doSetProperty("runtimeVersion", runtimeVersion);
@@ -231,8 +231,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param storageAccountConnectionString the value to set
-         * @return the dsl builder
+         * &#64;param storageAccountConnectionString the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder storageAccountConnectionString(java.lang.String storageAccountConnectionString) {
             doSetProperty("storageAccountConnectionString", storageAccountConnectionString);
@@ -251,8 +251,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param throwExceptionOnFailure the value to set
-         * @return the dsl builder
+         * &#64;param throwExceptionOnFailure the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder throwExceptionOnFailure(boolean throwExceptionOnFailure) {
             doSetProperty("throwExceptionOnFailure", throwExceptionOnFailure);
@@ -269,8 +269,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param appServiceManager the value to set
-         * @return the dsl builder
+         * &#64;param appServiceManager the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder appServiceManager(com.azure.resourcemanager.appservice.AppServiceManager appServiceManager) {
             doSetProperty("appServiceManager", appServiceManager);
@@ -291,8 +291,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -309,8 +309,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -327,8 +327,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -350,8 +350,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * Default: AZURE_IDENTITY
          * Group: security
          * 
-         * @param credentialType the value to set
-         * @return the dsl builder
+         * &#64;param credentialType the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder credentialType(org.apache.camel.component.azure.common.CredentialType credentialType) {
             doSetProperty("credentialType", credentialType);
@@ -367,8 +367,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param functionKey the value to set
-         * @return the dsl builder
+         * &#64;param functionKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder functionKey(java.lang.String functionKey) {
             doSetProperty("functionKey", functionKey);
@@ -384,8 +384,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param hostKey the value to set
-         * @return the dsl builder
+         * &#64;param hostKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder hostKey(java.lang.String hostKey) {
             doSetProperty("hostKey", hostKey);
@@ -402,8 +402,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param resourceGroup the value to set
-         * @return the dsl builder
+         * &#64;param resourceGroup the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder resourceGroup(java.lang.String resourceGroup) {
             doSetProperty("resourceGroup", resourceGroup);
@@ -420,8 +420,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param subscriptionId the value to set
-         * @return the dsl builder
+         * &#64;param subscriptionId the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder subscriptionId(java.lang.String subscriptionId) {
             doSetProperty("subscriptionId", subscriptionId);
@@ -437,8 +437,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param tenantId the value to set
-         * @return the dsl builder
+         * &#64;param tenantId the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder tenantId(java.lang.String tenantId) {
             doSetProperty("tenantId", tenantId);
@@ -455,8 +455,8 @@ public interface AzureFunctionsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param tokenCredential the value to set
-         * @return the dsl builder
+         * &#64;param tokenCredential the value to set
+         * &#64;return the dsl builder
          */
         default AzureFunctionsComponentBuilder tokenCredential(com.azure.core.credential.TokenCredential tokenCredential) {
             doSetProperty("tokenCredential", tokenCredential);

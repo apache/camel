@@ -79,6 +79,12 @@ public class MvelComponent extends DefaultComponent {
         return contentCache;
     }
 
+    /**
+     * Whether the endpoints of the component cache their template, unless the contentCache option of the endpoint says
+     * otherwise. If true, the producer reads the template of resourceUri once and keeps its content, so a change to the
+     * resource is only seen after the content cache is cleared, for example with the clearContentCache JMX operation.
+     * If false, the producer reads the resource on each exchange, and compiles it again only when its text changed.
+     */
     public void setContentCache(boolean contentCache) {
         this.contentCache = contentCache;
     }
@@ -87,6 +93,13 @@ public class MvelComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelMvelResourceUri and CamelMvelTemplate headers. If false, the producer ignores
+     * both headers. A template from a header can do all that MVEL allows, such as calling the methods of any Java
+     * class, for example System or Runtime, and the CamelMvelResourceUri header can name any resource, such as a file
+     * or an http URL. Enable it only when the route sets these headers, not a message sender. The default for the
+     * endpoints of the component.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -95,6 +108,13 @@ public class MvelComponent extends DefaultComponent {
         return allowContextMapAll;
     }
 
+    /**
+     * Whether the variables that the producer gives the MVEL template also include exchange, in, request, out,
+     * response, exchangeProperty, exchangeProperties and camelContext (out and response only when the exchange pattern
+     * is InOut). If false, the template gets only body, header, headers, variable, variables and exception. Enabling it
+     * gives the template the whole Exchange and CamelContext API. It does not limit MVEL itself, which can call any
+     * Java class in either case. The default for the endpoints of the component.
+     */
     public void setAllowContextMapAll(boolean allowContextMapAll) {
         this.allowContextMapAll = allowContextMapAll;
     }

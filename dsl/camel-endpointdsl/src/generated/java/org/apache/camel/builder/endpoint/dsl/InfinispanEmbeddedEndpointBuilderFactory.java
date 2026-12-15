@@ -128,7 +128,7 @@ public interface InfinispanEmbeddedEndpointBuilderFactory {
         }
         /**
          * To use a custom listener, a subclass of
-         * org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener annotated with the Infinispan Listener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes, sync and clusteredListener options are not used then. Not used when queryBuilder is set.
+         * org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener annotated with the Infinispan &#64;Listener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes, sync and clusteredListener options are not used then. Not used when queryBuilder is set.
          * 
          * The option is a:
          * <code>org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener</code> type.
@@ -144,7 +144,7 @@ public interface InfinispanEmbeddedEndpointBuilderFactory {
         }
         /**
          * To use a custom listener, a subclass of
-         * org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener annotated with the Infinispan Listener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes, sync and clusteredListener options are not used then. Not used when queryBuilder is set.
+         * org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener annotated with the Infinispan &#64;Listener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes, sync and clusteredListener options are not used then. Not used when queryBuilder is set.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener</code> type.
@@ -1583,7 +1583,8 @@ public interface InfinispanEmbeddedEndpointBuilderFactory {
         /**
          * Whether Infinispan generated the event for an entry that already
          * existed when the listener was registered, which it does only for a
-         * listener whose Listener annotation sets includeCurrentState to true.
+         * listener whose &#64;Listener annotation sets includeCurrentState to
+         * true.
          * 
          * The option is a: {@code boolean} type.
          * 

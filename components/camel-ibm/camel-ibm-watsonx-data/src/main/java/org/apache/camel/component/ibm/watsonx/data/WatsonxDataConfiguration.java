@@ -98,6 +98,10 @@ public class WatsonxDataConfiguration implements Cloneable {
         return apiKey;
     }
 
+    /**
+     * The IBM Cloud API key, exchanged at IBM Cloud IAM for an access token that is sent to watsonx.data. Required
+     * unless oauthProfile is set; when both are set, oauthProfile is used.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -106,6 +110,11 @@ public class WatsonxDataConfiguration implements Cloneable {
         return oauthProfile;
     }
 
+    /**
+     * OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token
+     * of the configured identity provider is sent to watsonx.data as a Bearer token instead of an IBM Cloud API key,
+     * and obtained again when it expires. Requires camel-oauth on the classpath.
+     */
     public void setOauthProfile(String oauthProfile) {
         this.oauthProfile = oauthProfile;
     }
@@ -114,6 +123,10 @@ public class WatsonxDataConfiguration implements Cloneable {
         return serviceUrl;
     }
 
+    /**
+     * The base URL of the watsonx.data REST API, to which the IBM SDK appends the resource paths, for example
+     * https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v3. The endpoint does not start without it.
+     */
     public void setServiceUrl(String serviceUrl) {
         this.serviceUrl = serviceUrl;
     }
@@ -122,6 +135,10 @@ public class WatsonxDataConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation to perform. The CamelIBMWatsonxDataOperation header overrides it; when neither is set, the exchange
+     * fails.
+     */
     public void setOperation(WatsonxDataOperations operation) {
         this.operation = operation;
     }
@@ -130,6 +147,10 @@ public class WatsonxDataConfiguration implements Cloneable {
         return catalogName;
     }
 
+    /**
+     * The name of the catalog for getCatalog, deleteCatalog, getAllColumns and the schema and table operations, except
+     * registerTable, which takes the catalog ID header instead. The CamelIBMWatsonxDataCatalogName header overrides it.
+     */
     public void setCatalogName(String catalogName) {
         this.catalogName = catalogName;
     }
@@ -138,6 +159,11 @@ public class WatsonxDataConfiguration implements Cloneable {
         return schemaName;
     }
 
+    /**
+     * The name of the schema for deleteSchema and the table operations, except registerTable; getAllColumns returns
+     * only the columns of this schema. The CamelIBMWatsonxDataSchemaName header overrides it. createSchema ignores this
+     * option and takes the name of the new schema from the header only.
+     */
     public void setSchemaName(String schemaName) {
         this.schemaName = schemaName;
     }
@@ -146,6 +172,10 @@ public class WatsonxDataConfiguration implements Cloneable {
         return engineId;
     }
 
+    /**
+     * The ID of the engine that the schema and table operations, except registerTable, run on, and of the engine that
+     * getPrestoEngine and getPrestissimoEngine return. The CamelIBMWatsonxDataEngineId header overrides it.
+     */
     public void setEngineId(String engineId) {
         this.engineId = engineId;
     }
@@ -154,6 +184,11 @@ public class WatsonxDataConfiguration implements Cloneable {
         return authInstanceId;
     }
 
+    /**
+     * The ID of the watsonx.data instance (on IBM Cloud, the CRN of the instance), sent in the AuthInstanceId HTTP
+     * header of every request. The CamelIBMWatsonxDataAuthInstanceId header overrides it; when neither is set, the
+     * request has no AuthInstanceId header.
+     */
     public void setAuthInstanceId(String authInstanceId) {
         this.authInstanceId = authInstanceId;
     }

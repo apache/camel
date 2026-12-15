@@ -32,14 +32,14 @@ import org.apache.camel.support.DefaultEndpoint;
              producerOnly = true)
 public class DummyEndpoint extends DefaultEndpoint {
 
-    @UriPath
+    @UriPath(description = "What drink to order")
     @Metadata(required = true)
     private Drinks drink;
 
-    @UriParam(defaultValue = "1")
+    @UriParam(defaultValue = "1", description = "Number of drinks in the order")
     private int amount = 1;
 
-    @UriParam
+    @UriParam(description = "Is this a famous person ordering")
     private boolean celebrity;
 
     public DummyEndpoint(String endpointUri, Component component) {

@@ -41,7 +41,7 @@ public interface MasterComponentBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-master
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MasterComponentBuilder master() {
         return new MasterComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface MasterComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default MasterComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -94,8 +94,8 @@ public interface MasterComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MasterComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -112,8 +112,8 @@ public interface MasterComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param backOffDelay the value to set
-         * @return the dsl builder
+         * &#64;param backOffDelay the value to set
+         * &#64;return the dsl builder
          */
         default MasterComponentBuilder backOffDelay(long backOffDelay) {
             doSetProperty("backOffDelay", backOffDelay);
@@ -132,8 +132,8 @@ public interface MasterComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param backOffMaxAttempts the value to set
-         * @return the dsl builder
+         * &#64;param backOffMaxAttempts the value to set
+         * &#64;return the dsl builder
          */
         default MasterComponentBuilder backOffMaxAttempts(int backOffMaxAttempts) {
             doSetProperty("backOffMaxAttempts", backOffMaxAttempts);
@@ -152,8 +152,8 @@ public interface MasterComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param service the value to set
-         * @return the dsl builder
+         * &#64;param service the value to set
+         * &#64;return the dsl builder
          */
         default MasterComponentBuilder service(org.apache.camel.cluster.CamelClusterService service) {
             doSetProperty("service", service);
@@ -172,8 +172,8 @@ public interface MasterComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param serviceSelector the value to set
-         * @return the dsl builder
+         * &#64;param serviceSelector the value to set
+         * &#64;return the dsl builder
          */
         default MasterComponentBuilder serviceSelector(org.apache.camel.cluster.CamelClusterService.Selector serviceSelector) {
             doSetProperty("serviceSelector", serviceSelector);

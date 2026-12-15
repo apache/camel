@@ -97,6 +97,9 @@ public class WatsonLanguageEndpoint extends DefaultEndpoint implements EndpointS
         return label;
     }
 
+    /**
+     * A name of your choice for the endpoint. The component does not use it.
+     */
     public void setLabel(String label) {
         this.label = label;
     }

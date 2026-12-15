@@ -141,6 +141,9 @@ public class FhirConfiguration {
         return serverUrl;
     }
 
+    /**
+     * The base URL of the FHIR server, such as http://localhost:8080/fhir. Required unless client is set.
+     */
     public void setServerUrl(String serverUrl) {
         this.serverUrl = serverUrl;
     }
@@ -149,6 +152,10 @@ public class FhirConfiguration {
         return fhirVersion;
     }
 
+    /**
+     * The FHIR version of the server and of the HAPI FHIR model classes, used to create the FhirContext. Not used when
+     * fhirContext or client is set.
+     */
     public void setFhirVersion(String fhirVersion) {
         this.fhirVersion = FhirVersionEnum.valueOf(fhirVersion);
     }
@@ -157,6 +164,10 @@ public class FhirConfiguration {
         return encoding;
     }
 
+    /**
+     * The encoding of the request bodies and of the responses that the client asks the server for, with the Accept
+     * header and, on GET requests, the _format parameter. When not set, the requests are encoded as JSON.
+     */
     public void setEncoding(String encoding) {
         this.encoding = EncodingEnum.valueOf(encoding);
     }
@@ -165,6 +176,10 @@ public class FhirConfiguration {
         return prettyPrint;
     }
 
+    /**
+     * Whether to pretty-print the request bodies and to ask the server for pretty-printed responses with the
+     * _pretty=true parameter.
+     */
     public void setPrettyPrint(boolean prettyPrint) {
         this.prettyPrint = prettyPrint;
     }
@@ -173,6 +188,11 @@ public class FhirConfiguration {
         return summary;
     }
 
+    /**
+     * Asks the server to return a summary of the resources with the _summary parameter on each request: COUNT (only the
+     * count of matches), TEXT (only the text, id, meta and mandatory elements), DATA (all elements but the text), TRUE
+     * (only the elements marked as summary) or FALSE (all elements).
+     */
     public void setSummary(String summary) {
         this.summary = SummaryEnum.valueOf(summary);
     }
@@ -181,6 +201,10 @@ public class FhirConfiguration {
         return apiName;
     }
 
+    /**
+     * The API to use: capabilities, create, delete, history, load-page, meta, operation, patch, read, search,
+     * transaction, update or validate.
+     */
     public void setApiName(FhirApiName apiName) {
         this.apiName = apiName;
     }
@@ -189,6 +213,9 @@ public class FhirConfiguration {
         return methodName;
     }
 
+    /**
+     * The method of the API to call, such as resourceById for read or searchByUrl for search.
+     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -197,6 +224,11 @@ public class FhirConfiguration {
         return fhirContext;
     }
 
+    /**
+     * The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one between endpoints.
+     * When set, fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context's
+     * client factory, so endpoints sharing one context also share those settings.
+     */
     public void setFhirContext(FhirContext fhirContext) {
         this.fhirContext = fhirContext;
     }
@@ -205,6 +237,10 @@ public class FhirConfiguration {
         return forceConformanceCheck;
     }
 
+    /**
+     * Whether to fetch and check the capability statement of the server when the endpoint creates its client, whatever
+     * validationMode is set to.
+     */
     public void setForceConformanceCheck(boolean forceConformanceCheck) {
         this.forceConformanceCheck = forceConformanceCheck;
     }
@@ -213,6 +249,10 @@ public class FhirConfiguration {
         return username;
     }
 
+    /**
+     * The user name for HTTP basic authentication. The password option is used with it. Not used when accessToken is
+     * set.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -221,6 +261,9 @@ public class FhirConfiguration {
         return password;
     }
 
+    /**
+     * The password for HTTP basic authentication, used when username is set. Not used when accessToken is set.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -229,6 +272,10 @@ public class FhirConfiguration {
         return accessToken;
     }
 
+    /**
+     * The access token sent as a bearer token in the Authorization header of each request, such as an OAuth 2.0 access
+     * token.
+     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -237,6 +284,9 @@ public class FhirConfiguration {
         return log;
     }
 
+    /**
+     * Whether to log the summary, headers and body of each request and response, with the HAPI FHIR LoggingInterceptor.
+     */
     public void setLog(boolean log) {
         this.log = log;
     }
@@ -245,6 +295,10 @@ public class FhirConfiguration {
         return compress;
     }
 
+    /**
+     * Whether to compress the request bodies (of POST, PUT and PATCH requests) with GZIP, and set the Content-Encoding:
+     * gzip header.
+     */
     public void setCompress(boolean compress) {
         this.compress = compress;
     }
@@ -253,6 +307,9 @@ public class FhirConfiguration {
         return sessionCookie;
     }
 
+    /**
+     * The value of the Cookie header to add to each request, such as name=value for an HTTP session cookie.
+     */
     public void setSessionCookie(String sessionCookie) {
         this.sessionCookie = sessionCookie;
     }
@@ -261,6 +318,10 @@ public class FhirConfiguration {
         return validationMode;
     }
 
+    /**
+     * Whether the client fetches the capability statement (metadata) of the server and checks its FHIR version before
+     * the first request to that server: ONCE does it once for each server base URL, NEVER does not.
+     */
     public void setValidationMode(String validationMode) {
         this.validationMode = ServerValidationModeEnum.valueOf(validationMode);
     }
@@ -269,6 +330,10 @@ public class FhirConfiguration {
         return deferModelScanning;
     }
 
+    /**
+     * Whether the FhirContext scans a model class for its children only when they are first accessed, rather than up
+     * front. This makes the startup faster. Not applied when fhirContext is set.
+     */
     public void setDeferModelScanning(boolean deferModelScanning) {
         this.deferModelScanning = deferModelScanning;
     }
@@ -277,6 +342,9 @@ public class FhirConfiguration {
         return connectionTimeout;
     }
 
+    /**
+     * The timeout in milliseconds to establish the TCP connection to the server.
+     */
     public void setConnectionTimeout(Integer connectionTimeout) {
         this.connectionTimeout = connectionTimeout;
     }
@@ -285,6 +353,9 @@ public class FhirConfiguration {
         return socketTimeout;
     }
 
+    /**
+     * The socket timeout in milliseconds: the longest time to wait for data from the server.
+     */
     public void setSocketTimeout(Integer socketTimeout) {
         this.socketTimeout = socketTimeout;
     }
@@ -293,6 +364,9 @@ public class FhirConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host of the HTTP proxy to connect through. Used only together with proxyPort.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -301,6 +375,9 @@ public class FhirConfiguration {
         return proxyPassword;
     }
 
+    /**
+     * The password to authenticate to the HTTP proxy with, used when proxyUser is set.
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
@@ -309,6 +386,9 @@ public class FhirConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the HTTP proxy to connect through. Used only together with proxyHost.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -317,6 +397,9 @@ public class FhirConfiguration {
         return proxyUser;
     }
 
+    /**
+     * The user name to authenticate to the HTTP proxy with.
+     */
     public void setProxyUser(String proxyUser) {
         this.proxyUser = proxyUser;
     }
@@ -325,6 +408,10 @@ public class FhirConfiguration {
         return client;
     }
 
+    /**
+     * The HAPI FHIR IGenericClient to use. When set, the endpoint uses it as is and the options that configure the
+     * client, such as serverUrl, the timeouts and the authentication, are not used.
+     */
     public void setClient(IGenericClient client) {
         this.client = client;
     }
@@ -333,6 +420,10 @@ public class FhirConfiguration {
         return clientFactory;
     }
 
+    /**
+     * The HAPI FHIR IRestfulClientFactory that the FhirContext uses to create the HTTP client. The timeout, proxy and
+     * validationMode options are applied to it.
+     */
     public void setClientFactory(IRestfulClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

@@ -45,6 +45,10 @@ public class PgVectorComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration shared by the endpoints of the component. Each endpoint uses a copy of it, which its own
+     * options then change.
+     */
     public void setConfiguration(PgVectorConfiguration configuration) {
         this.configuration = configuration;
     }

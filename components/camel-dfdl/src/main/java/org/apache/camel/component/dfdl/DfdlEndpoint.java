@@ -153,6 +153,12 @@ public class DfdlEndpoint extends ProcessorEndpoint {
         return parseDirection;
     }
 
+    /**
+     * Whether to parse or unparse the message body. PARSE reads the body as bytes of the data the DFDL schema describes
+     * and sets the body to the XML infoset as a DOM Document. UNPARSE reads the body as the XML infoset, converted to a
+     * DOM Document, and sets the body to the data as a ByteArrayOutputStream. A diagnostic error fails the exchange
+     * with a DfdlParseException or DfdlUnparseException that holds the Daffodil diagnostics.
+     */
     public void setParseDirection(ParseDirection direction) {
         this.parseDirection = direction;
     }
@@ -161,6 +167,11 @@ public class DfdlEndpoint extends ProcessorEndpoint {
         return schemaUri;
     }
 
+    /**
+     * The location of the DFDL schema (an XML Schema with DFDL annotations), loaded from the classpath by default (with
+     * the file system as fallback), or from the file system with the file: prefix. Apache Daffodil compiles the schema
+     * once, when the endpoint starts, and a schema error fails the start.
+     */
     public void setSchemaUri(String schemaUri) {
         this.schemaUri = schemaUri;
     }
@@ -169,6 +180,10 @@ public class DfdlEndpoint extends ProcessorEndpoint {
         return rootElement;
     }
 
+    /**
+     * The name of the global element of the DFDL schema to use as the root of the infoset. It takes effect only when
+     * rootNamespace is set as well; otherwise Apache Daffodil uses the first global element declaration of the schema.
+     */
     public void setRootElement(String rootElement) {
         this.rootElement = rootElement;
     }
@@ -177,6 +192,10 @@ public class DfdlEndpoint extends ProcessorEndpoint {
         return rootNamespace;
     }
 
+    /**
+     * The namespace of the root element set by rootElement. It takes effect only when rootElement is set as well, so a
+     * root element in no namespace cannot be selected.
+     */
     public void setRootNamespace(String rootNamespace) {
         this.rootNamespace = rootNamespace;
     }

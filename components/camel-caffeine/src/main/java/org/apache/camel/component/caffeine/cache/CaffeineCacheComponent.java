@@ -70,6 +70,10 @@ public class CaffeineCacheComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration that each endpoint of this component starts from; the options of the endpoint override
+     * it.
+     */
     public void setConfiguration(CaffeineConfiguration configuration) {
         this.configuration = configuration;
     }

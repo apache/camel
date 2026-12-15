@@ -41,7 +41,7 @@ public interface OnceComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-once
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OnceComponentBuilder once() {
         return new OnceComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface OnceComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default OnceComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -94,8 +94,8 @@ public interface OnceComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OnceComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -114,8 +114,8 @@ public interface OnceComponentBuilderFactory {
          * Default: 1000
          * Group: advanced
          * 
-         * @param delay the value to set
-         * @return the dsl builder
+         * &#64;param delay the value to set
+         * &#64;return the dsl builder
          */
         default OnceComponentBuilder delay(long delay) {
             doSetProperty("delay", delay);
@@ -135,8 +135,8 @@ public interface OnceComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param languages the value to set
-         * @return the dsl builder
+         * &#64;param languages the value to set
+         * &#64;return the dsl builder
          */
         default OnceComponentBuilder languages(boolean languages) {
             doSetProperty("languages", languages);

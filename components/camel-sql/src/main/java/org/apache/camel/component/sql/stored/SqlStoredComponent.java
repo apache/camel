@@ -84,6 +84,10 @@ public class SqlStoredComponent extends DefaultComponent implements SecretRotati
         return dataSource;
     }
 
+    /**
+     * The DataSource to use to connect to the database, for the endpoints that do not set their own. A DataSource must
+     * be set on the component or on the endpoint.
+     */
     public void setDataSource(DataSource dataSource) {
         this.dataSource = dataSource;
     }
@@ -105,9 +109,9 @@ public class SqlStoredComponent extends DefaultComponent implements SecretRotati
     }
 
     /**
-     * Whether to allow overriding the endpoint-configured stored-procedure template with the
-     * {@code CamelSqlStoredTemplate} header. Disabled by default; this is the default for all sql-stored endpoints and
-     * can be overridden per endpoint.
+     * Whether to allow overriding the endpoint-configured stored-procedure template with the CamelSqlStoredTemplate
+     * header. Disabled by default; a header-supplied template is resolved with placeholders only, never as a
+     * file:/http: resource. This is the default for all sql-stored endpoints and can be overridden per endpoint.
      */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;

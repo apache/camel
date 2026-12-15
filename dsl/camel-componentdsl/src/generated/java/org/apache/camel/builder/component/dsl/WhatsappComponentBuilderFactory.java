@@ -39,7 +39,7 @@ public interface WhatsappComponentBuilderFactory {
      * Since: 3.19
      * Maven coordinates: org.apache.camel:camel-whatsapp
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WhatsappComponentBuilder whatsapp() {
         return new WhatsappComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface WhatsappComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param phoneNumberId the value to set
-         * @return the dsl builder
+         * &#64;param phoneNumberId the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default WhatsappComponentBuilder phoneNumberId(java.lang.String phoneNumberId) {
@@ -88,8 +88,8 @@ public interface WhatsappComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default WhatsappComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -113,8 +113,8 @@ public interface WhatsappComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default WhatsappComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -132,8 +132,8 @@ public interface WhatsappComponentBuilderFactory {
          * Default: v27.0
          * Group: advanced
          * 
-         * @param apiVersion the value to set
-         * @return the dsl builder
+         * &#64;param apiVersion the value to set
+         * &#64;return the dsl builder
          */
         default WhatsappComponentBuilder apiVersion(java.lang.String apiVersion) {
             doSetProperty("apiVersion", apiVersion);
@@ -154,8 +154,8 @@ public interface WhatsappComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default WhatsappComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -174,8 +174,8 @@ public interface WhatsappComponentBuilderFactory {
          * Default: https://graph.facebook.com
          * Group: advanced
          * 
-         * @param baseUri the value to set
-         * @return the dsl builder
+         * &#64;param baseUri the value to set
+         * &#64;return the dsl builder
          */
         default WhatsappComponentBuilder baseUri(java.lang.String baseUri) {
             doSetProperty("baseUri", baseUri);
@@ -193,8 +193,8 @@ public interface WhatsappComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param client the value to set
-         * @return the dsl builder
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
          */
         default WhatsappComponentBuilder client(java.net.http.HttpClient client) {
             doSetProperty("client", client);
@@ -212,8 +212,8 @@ public interface WhatsappComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param webhookVerifyToken the value to set
-         * @return the dsl builder
+         * &#64;param webhookVerifyToken the value to set
+         * &#64;return the dsl builder
          */
         default WhatsappComponentBuilder webhookVerifyToken(java.lang.String webhookVerifyToken) {
             doSetProperty("webhookVerifyToken", webhookVerifyToken);
@@ -229,8 +229,8 @@ public interface WhatsappComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param authorizationToken the value to set
-         * @return the dsl builder
+         * &#64;param authorizationToken the value to set
+         * &#64;return the dsl builder
          */
         default WhatsappComponentBuilder authorizationToken(java.lang.String authorizationToken) {
             doSetProperty("authorizationToken", authorizationToken);

@@ -74,6 +74,12 @@ public class GoogleSecretManagerConfiguration implements Cloneable, GoogleCommon
         return serviceAccountKey;
     }
 
+    /**
+     * The service account key file (JSON) used to create the SecretManagerServiceClient. It is loaded as a resource
+     * with the classpath:, file:, http: or https: prefix, and a value without a prefix is looked up on the classpath
+     * and then in the file system. When not set, the Application Default Credentials are used, for example from the
+     * GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used when the client option is set.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -82,6 +88,11 @@ public class GoogleSecretManagerConfiguration implements Cloneable, GoogleCommon
         return project;
     }
 
+    /**
+     * The ID or number of the Google Cloud project that holds the secrets. The producer builds the resource names, such
+     * as projects/{project}/secrets/{secret}, from it and the CamelGoogleSecretManagerSecretId header. Not used when
+     * pojoRequest=true, where the request object names the project.
+     */
     public void setProject(String project) {
         this.project = project;
     }
@@ -90,6 +101,12 @@ public class GoogleSecretManagerConfiguration implements Cloneable, GoogleCommon
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. createSecret creates a secret with automatic replication and adds the
+     * message body as its first version, getSecretVersion returns the value of a version of a secret as text,
+     * deleteSecret deletes a secret with all its versions, and listSecrets lists the secrets of the project. When not
+     * set, createSecret is used. The CamelGoogleSecretManagerOperation header overrides this option.
+     */
     public void setOperation(GoogleSecretManagerOperations operation) {
         this.operation = operation;
     }
@@ -98,6 +115,11 @@ public class GoogleSecretManagerConfiguration implements Cloneable, GoogleCommon
         return client;
     }
 
+    /**
+     * The SecretManagerServiceClient to use for the calls. When not set, a single SecretManagerServiceClient in the
+     * registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default
+     * Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint.
+     */
     public void setClient(SecretManagerServiceClient client) {
         this.client = client;
     }
@@ -106,6 +128,13 @@ public class GoogleSecretManagerConfiguration implements Cloneable, GoogleCommon
         return pojoRequest;
     }
 
+    /**
+     * Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is:
+     * for createSecret a CreateSecretRequest, which creates the secret without a version, or an
+     * AddSecretVersionRequest, which adds a version to a secret that exists; an AccessSecretVersionRequest for
+     * getSecretVersion, a DeleteSecretRequest for deleteSecret and a ListSecretsRequest for listSecrets. The project
+     * option and the CamelGoogleSecretManagerSecretId and CamelGoogleSecretManagerVersionId headers are then not used.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }

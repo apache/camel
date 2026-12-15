@@ -41,7 +41,7 @@ public interface HwcloudDmsComponentBuilderFactory {
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-dms
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudDmsComponentBuilder hwcloudDms() {
         return new HwcloudDmsComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface HwcloudDmsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HwcloudDmsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface HwcloudDmsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HwcloudDmsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

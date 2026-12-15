@@ -58,6 +58,11 @@ public class SchedulerComponent extends HealthCheckComponent {
         return includeMetadata;
     }
 
+    /**
+     * Whether the consumers add the time when the scheduler fired to each message, as the CamelTimerName and
+     * CamelTimerFiredTime exchange properties and the CamelMessageTimestamp header. The default for the includeMetadata
+     * option of each endpoint that the component creates.
+     */
     public void setIncludeMetadata(boolean includeMetadata) {
         this.includeMetadata = includeMetadata;
     }
@@ -66,6 +71,10 @@ public class SchedulerComponent extends HealthCheckComponent {
         return poolSize;
     }
 
+    /**
+     * The number of core threads of the thread pool that the component creates for each scheduler name. The default for
+     * the poolSize option of each endpoint that the component creates.
+     */
     public void setPoolSize(int poolSize) {
         this.poolSize = poolSize;
     }

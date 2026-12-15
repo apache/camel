@@ -31,9 +31,6 @@
     <name>Camel :: Web3j</name>
     <description>Camel Ethereum support through Web3j</description>
 
-    <properties>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.apache.camel</groupId>

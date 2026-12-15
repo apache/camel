@@ -69,6 +69,10 @@ public class WatsonDiscoveryConfiguration implements Cloneable {
         return apiKey;
     }
 
+    /**
+     * The IBM Cloud API key to authenticate with. The IamAuthenticator of the IBM Cloud SDK exchanges it for an IAM
+     * access token. Starting the endpoint fails without it.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -77,6 +81,12 @@ public class WatsonDiscoveryConfiguration implements Cloneable {
         return serviceUrl;
     }
 
+    /**
+     * The URL of the IBM Watson Discovery service instance, as shown in its service credentials, such as
+     * https://api.us-south.discovery.watson.cloud.ibm.com/instances/{instance-id}. When not set, the IBM Watson SDK
+     * takes it from its external configuration (such as the DISCOVERY_URL environment variable), or else uses
+     * https://api.us-south.discovery.watson.cloud.ibm.com.
+     */
     public void setServiceUrl(String serviceUrl) {
         this.serviceUrl = serviceUrl;
     }
@@ -85,6 +95,10 @@ public class WatsonDiscoveryConfiguration implements Cloneable {
         return projectId;
     }
 
+    /**
+     * The ID of the IBM Watson Discovery project that every operation acts on, as shown on the Integrate and deploy
+     * page of the project. Starting the endpoint fails without it.
+     */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
     }
@@ -93,6 +107,10 @@ public class WatsonDiscoveryConfiguration implements Cloneable {
         return version;
     }
 
+    /**
+     * The version of the IBM Watson Discovery v2 API to use: a release date in YYYY-MM-DD format, sent as the version
+     * query parameter of every request.
+     */
     public void setVersion(String version) {
         this.version = version;
     }
@@ -101,6 +119,14 @@ public class WatsonDiscoveryConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation to perform. query runs a natural language query on the project, listCollections lists the
+     * collections of the project, createCollection creates the collection named by the
+     * CamelIBMWatsonDiscoveryCollectionName header, and deleteCollection deletes a collection. addDocument uploads the
+     * message body as a new document of a collection, updateDocument replaces the document of the
+     * CamelIBMWatsonDiscoveryDocumentId header (or adds one with that ID), and deleteDocument deletes that document.
+     * The CamelIBMWatsonDiscoveryOperation header overrides it, and processing a message fails when neither is set.
+     */
     public void setOperation(WatsonDiscoveryOperations operation) {
         this.operation = operation;
     }
@@ -109,6 +135,12 @@ public class WatsonDiscoveryConfiguration implements Cloneable {
         return collectionId;
     }
 
+    /**
+     * The ID of the collection to act on, used when the CamelIBMWatsonDiscoveryCollectionId header is not set.
+     * deleteCollection, addDocument, updateDocument and deleteDocument fail without one. query searches only this
+     * collection, or all the collections of the project when none is set. listCollections and createCollection do not
+     * use it.
+     */
     public void setCollectionId(String collectionId) {
         this.collectionId = collectionId;
     }

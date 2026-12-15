@@ -75,6 +75,11 @@ public class LdifEndpoint extends DefaultEndpoint {
         return ldapConnectionName;
     }
 
+    /**
+     * The name of the org.apache.directory.ldap.client.api.LdapConnection bean in the registry. The producer looks it
+     * up for each message, binds it with its configured name and credentials when it is not authenticated, and closes
+     * it after the message. Use a bean of scope prototype, so that concurrent messages do not share a connection.
+     */
     public void setLdapConnectionName(String ldapConnectionName) {
         this.ldapConnectionName = ldapConnectionName;
     }
@@ -83,6 +88,12 @@ public class LdifEndpoint extends DefaultEndpoint {
         return allowUrlBody;
     }
 
+    /**
+     * Whether the producer reads a message body that does not start with version: 1 as the URL of an LDIF file, and
+     * applies the LDIF content that it fetches from that URL. If false, such a body fails with an
+     * IllegalArgumentException. Enable it only for a trusted body, as the producer fetches any URL that the body names
+     * (SSRF).
+     */
     public void setAllowUrlBody(boolean allowUrlBody) {
         this.allowUrlBody = allowUrlBody;
     }

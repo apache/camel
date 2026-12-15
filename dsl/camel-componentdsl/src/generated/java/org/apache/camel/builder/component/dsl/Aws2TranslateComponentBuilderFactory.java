@@ -41,7 +41,7 @@ public interface Aws2TranslateComponentBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-translate
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2TranslateComponentBuilder aws2Translate() {
         return new Aws2TranslateComponentBuilderImpl();
@@ -68,8 +68,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param autodetectSourceLanguage the value to set
-         * @return the dsl builder
+         * &#64;param autodetectSourceLanguage the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder autodetectSourceLanguage(boolean autodetectSourceLanguage) {
             doSetProperty("autodetectSourceLanguage", autodetectSourceLanguage);
@@ -86,8 +86,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder configuration(org.apache.camel.component.aws2.translate.Translate2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -111,8 +111,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -131,8 +131,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: translateText
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder operation(org.apache.camel.component.aws2.translate.Translate2Operations operation) {
             doSetProperty("operation", operation);
@@ -150,8 +150,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -173,8 +173,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -191,8 +191,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -211,8 +211,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param sourceLanguage the value to set
-         * @return the dsl builder
+         * &#64;param sourceLanguage the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder sourceLanguage(java.lang.String sourceLanguage) {
             doSetProperty("sourceLanguage", sourceLanguage);
@@ -230,8 +230,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param targetLanguage the value to set
-         * @return the dsl builder
+         * &#64;param targetLanguage the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder targetLanguage(java.lang.String targetLanguage) {
             doSetProperty("targetLanguage", targetLanguage);
@@ -247,8 +247,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -269,8 +269,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -290,8 +290,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param translateClient the value to set
-         * @return the dsl builder
+         * &#64;param translateClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder translateClient(software.amazon.awssdk.services.translate.TranslateClient translateClient) {
             doSetProperty("translateClient", translateClient);
@@ -308,8 +308,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -328,8 +328,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -345,8 +345,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -362,8 +362,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -382,8 +382,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -400,8 +400,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -418,8 +418,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -436,8 +436,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -454,8 +454,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -474,8 +474,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -495,8 +495,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -515,8 +515,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -535,8 +535,8 @@ public interface Aws2TranslateComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TranslateComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

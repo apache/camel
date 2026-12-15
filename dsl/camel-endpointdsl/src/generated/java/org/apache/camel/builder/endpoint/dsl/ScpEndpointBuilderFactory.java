@@ -266,9 +266,9 @@ public interface ScpEndpointBuilderFactory {
         /**
          * A comma-separated list of the signature algorithms that are accepted
          * for the CA signature of an OpenSSH host certificate, for example
-         * ssh-ed25519,rsa-sha2-512. The CA keys are the cert-authority entries
-         * of the known hosts file. If not set, the JSch default list is used,
-         * which does not accept the SHA-1 based ssh-rsa.
+         * ssh-ed25519,rsa-sha2-512. The CA keys are the &#64;cert-authority
+         * entries of the known hosts file. If not set, the JSch default list is
+         * used, which does not accept the SHA-1 based ssh-rsa.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -359,10 +359,10 @@ public interface ScpEndpointBuilderFactory {
          * The known hosts file that JSch checks the key of the remote host
          * against when the producer connects, in the OpenSSH known_hosts
          * format. A path on the file system, or with the classpath: prefix a
-         * resource on the classpath. An cert-authority entry lets the producer
-         * accept an OpenSSH host certificate signed by that CA. What happens
-         * with a host that is not in the file, or whose key changed, depends on
-         * strictHostKeyChecking.
+         * resource on the classpath. An &#64;cert-authority entry lets the
+         * producer accept an OpenSSH host certificate signed by that CA. What
+         * happens with a host that is not in the file, or whose key changed,
+         * depends on strictHostKeyChecking.
          * 
          * This option can also be loaded from an existing file, by prefixing
          * with file: or classpath: followed by the location of the file.

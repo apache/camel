@@ -92,6 +92,11 @@ public class Sns2Endpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return headerFilterStrategy;
     }
 
+    /**
+     * To use a custom HeaderFilterStrategy to choose which headers the producer sends as message attributes. The
+     * default skips the headers that start with Camel or camel, and breadcrumbId. A header is sent only if its value is
+     * a String, Number, Date, byte[], ByteBuffer or List.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy strategy) {
         this.headerFilterStrategy = strategy;

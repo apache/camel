@@ -41,7 +41,7 @@ public interface AwsBedrockAgentComponentBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-aws-bedrock
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AwsBedrockAgentComponentBuilder awsBedrockAgent() {
         return new AwsBedrockAgentComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder configuration(org.apache.camel.component.aws2.bedrock.agent.BedrockAgentConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -80,8 +80,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param dataSourceId the value to set
-         * @return the dsl builder
+         * &#64;param dataSourceId the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder dataSourceId(java.lang.String dataSourceId) {
             doSetProperty("dataSourceId", dataSourceId);
@@ -98,8 +98,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param ingestionJobId the value to set
-         * @return the dsl builder
+         * &#64;param ingestionJobId the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder ingestionJobId(java.lang.String ingestionJobId) {
             doSetProperty("ingestionJobId", ingestionJobId);
@@ -115,8 +115,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param knowledgeBaseId the value to set
-         * @return the dsl builder
+         * &#64;param knowledgeBaseId the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder knowledgeBaseId(java.lang.String knowledgeBaseId) {
             doSetProperty("knowledgeBaseId", knowledgeBaseId);
@@ -134,8 +134,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder operation(org.apache.camel.component.aws2.bedrock.agent.BedrockAgentOperations operation) {
             doSetProperty("operation", operation);
@@ -153,8 +153,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -174,8 +174,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -194,8 +194,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -212,8 +212,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -229,8 +229,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -250,8 +250,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -270,8 +270,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -298,8 +298,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -323,8 +323,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -345,8 +345,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -365,8 +365,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param bedrockAgentClient the value to set
-         * @return the dsl builder
+         * &#64;param bedrockAgentClient the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder bedrockAgentClient(software.amazon.awssdk.services.bedrockagent.BedrockAgentClient bedrockAgentClient) {
             doSetProperty("bedrockAgentClient", bedrockAgentClient);
@@ -383,8 +383,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -403,8 +403,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -420,8 +420,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -436,8 +436,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -456,8 +456,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -474,8 +474,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -492,8 +492,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -510,8 +510,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -530,8 +530,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -550,8 +550,8 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default AwsBedrockAgentComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

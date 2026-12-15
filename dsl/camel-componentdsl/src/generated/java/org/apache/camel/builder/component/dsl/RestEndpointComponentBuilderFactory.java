@@ -39,7 +39,7 @@ public interface RestEndpointComponentBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-rest
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RestEndpointComponentBuilder restEndpoint() {
         return new RestEndpointComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface RestEndpointComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default RestEndpointComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -88,8 +88,8 @@ public interface RestEndpointComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param consumerComponentName the value to set
-         * @return the dsl builder
+         * &#64;param consumerComponentName the value to set
+         * &#64;return the dsl builder
          */
         default RestEndpointComponentBuilder consumerComponentName(java.lang.String consumerComponentName) {
             doSetProperty("consumerComponentName", consumerComponentName);
@@ -106,8 +106,8 @@ public interface RestEndpointComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param apiDoc the value to set
-         * @return the dsl builder
+         * &#64;param apiDoc the value to set
+         * &#64;return the dsl builder
          */
         default RestEndpointComponentBuilder apiDoc(java.lang.String apiDoc) {
             doSetProperty("apiDoc", apiDoc);
@@ -124,8 +124,8 @@ public interface RestEndpointComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default RestEndpointComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -149,8 +149,8 @@ public interface RestEndpointComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default RestEndpointComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -167,8 +167,8 @@ public interface RestEndpointComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param producerComponentName the value to set
-         * @return the dsl builder
+         * &#64;param producerComponentName the value to set
+         * &#64;return the dsl builder
          */
         default RestEndpointComponentBuilder producerComponentName(java.lang.String producerComponentName) {
             doSetProperty("producerComponentName", producerComponentName);
@@ -189,8 +189,8 @@ public interface RestEndpointComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default RestEndpointComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -207,8 +207,8 @@ public interface RestEndpointComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default RestEndpointComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);

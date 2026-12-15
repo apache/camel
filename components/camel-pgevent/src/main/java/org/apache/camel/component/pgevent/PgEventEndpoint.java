@@ -239,6 +239,9 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return host;
     }
 
+    /**
+     * The host name or IP address of the PostgreSQL server. Not used when datasource is set.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -247,6 +250,9 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return port;
     }
 
+    /**
+     * The TCP port of the PostgreSQL server. Not used when datasource is set.
+     */
     public void setPort(Integer port) {
         this.port = port;
     }
@@ -255,6 +261,9 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return database;
     }
 
+    /**
+     * The name of the database to connect to. Not used when datasource is set.
+     */
     public void setDatabase(String database) {
         this.database = database;
     }
@@ -263,6 +272,12 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return channel;
     }
 
+    /**
+     * The name of the channel that the consumer listens on (LISTEN) and that the producer sends the notifications to
+     * (pg_notify). The consumer accepts only letters, digits and underscores, not starting with a digit, and PostgreSQL
+     * folds the name to lower case when it listens; the producer sends to the name as it is given, so use a lower case
+     * name.
+     */
     public void setChannel(String channel) {
         this.channel = channel;
     }
@@ -271,6 +286,9 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return user;
     }
 
+    /**
+     * The user name to log in to PostgreSQL with. Not used when datasource is set.
+     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -279,6 +297,9 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return pass;
     }
 
+    /**
+     * The password of the user. Not used when datasource is set.
+     */
     public void setPass(String pass) {
         this.pass = pass;
     }
@@ -287,6 +308,12 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return datasource;
     }
 
+    /**
+     * The DataSource to get the database connection from, instead of connecting to host, port and database with user
+     * and pass. It must hand out connections of the pgjdbc-ng driver (com.impossibl.postgres.api.jdbc.PGConnection, or
+     * a wrapper of one); connections of the PostgreSQL JDBC driver (org.postgresql) are not supported. The consumer and
+     * the producer each keep one connection while they run.
+     */
     public void setDatasource(DataSource datasource) {
         this.datasource = datasource;
     }
@@ -295,6 +322,12 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return reconnectDelay;
     }
 
+    /**
+     * The interval in milliseconds between the attempts of the consumer to connect again after the driver reports that
+     * the connection to the database is lost. The first attempt is made after one second, and the attempts go on until
+     * one succeeds or the consumer stops. Notifications sent while the consumer is not connected are lost. A failure to
+     * connect when the consumer starts is not retried.
+     */
     public void setReconnectDelay(int reconnectDelay) {
         this.reconnectDelay = reconnectDelay;
     }
@@ -303,6 +336,10 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return workerPool;
     }
 
+    /**
+     * A custom thread pool to process the received notifications, instead of the pool that the consumer creates. Camel
+     * does not shut it down when the consumer stops.
+     */
     public void setWorkerPool(ExecutorService workerPool) {
         this.workerPool = workerPool;
     }
@@ -311,6 +348,10 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return workerPoolCoreSize;
     }
 
+    /**
+     * The number of core threads of the worker pool that the consumer creates to process the received notifications.
+     * Not used when workerPool is set.
+     */
     public void setWorkerPoolCoreSize(int workerPoolCoreSize) {
         this.workerPoolCoreSize = workerPoolCoreSize;
     }
@@ -319,6 +360,11 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
         return workerPoolMaxSize;
     }
 
+    /**
+     * The maximum number of threads of the worker pool that the consumer creates. Threads above the core size are only
+     * added when the task queue of the pool (1000 tasks with the default thread pool profile) is full. Not used when
+     * workerPool is set.
+     */
     public void setWorkerPoolMaxSize(int workerPoolMaxSize) {
         this.workerPoolMaxSize = workerPoolMaxSize;
     }

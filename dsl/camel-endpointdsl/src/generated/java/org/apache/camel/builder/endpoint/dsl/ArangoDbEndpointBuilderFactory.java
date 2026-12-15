@@ -514,8 +514,8 @@ public interface ArangoDbEndpointBuilderFactory {
         }
         /**
          * The bind parameters of the AQL query of AQL_QUERY, as a Map from the
-         * name of each bind parameter to its value, for example foo for foo in
-         * the query.
+         * name of each bind parameter to its value, for example foo for
+         * &#64;foo in the query.
          * 
          * The option is a: {@code java.util.Map} type.
          * 

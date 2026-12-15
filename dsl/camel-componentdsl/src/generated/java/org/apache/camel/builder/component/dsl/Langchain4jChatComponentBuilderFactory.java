@@ -42,7 +42,7 @@ public interface Langchain4jChatComponentBuilderFactory {
      * Since: 4.5
      * Maven coordinates: org.apache.camel:camel-langchain4j-chat
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jChatComponentBuilder langchain4jChat() {
         return new Langchain4jChatComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * Default: CHAT_SINGLE_MESSAGE
          * Group: producer
          * 
-         * @param chatOperation the value to set
-         * @return the dsl builder
+         * &#64;param chatOperation the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder chatOperation(org.apache.camel.component.langchain4j.chat.LangChain4jChatOperations chatOperation) {
             doSetProperty("chatOperation", chatOperation);
@@ -86,8 +86,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder configuration(org.apache.camel.component.langchain4j.chat.LangChain4jChatConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -107,8 +107,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param jsonSchema the value to set
-         * @return the dsl builder
+         * &#64;param jsonSchema the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder jsonSchema(java.lang.String jsonSchema) {
             doSetProperty("jsonSchema", jsonSchema);
@@ -132,8 +132,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -150,8 +150,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param responseFormat the value to set
-         * @return the dsl builder
+         * &#64;param responseFormat the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder responseFormat(dev.langchain4j.model.chat.request.ResponseFormat responseFormat) {
             doSetProperty("responseFormat", responseFormat);
@@ -172,8 +172,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -192,8 +192,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param chatModel the value to set
-         * @return the dsl builder
+         * &#64;param chatModel the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder chatModel(dev.langchain4j.model.chat.ChatModel chatModel) {
             doSetProperty("chatModel", chatModel);
@@ -210,8 +210,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param baseUrl the value to set
-         * @return the dsl builder
+         * &#64;param baseUrl the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder baseUrl(java.lang.String baseUrl) {
             doSetProperty("baseUrl", baseUrl);
@@ -228,8 +228,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param modelName the value to set
-         * @return the dsl builder
+         * &#64;param modelName the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder modelName(java.lang.String modelName) {
             doSetProperty("modelName", modelName);
@@ -250,8 +250,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param provider the value to set
-         * @return the dsl builder
+         * &#64;param provider the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder provider(java.lang.String provider) {
             doSetProperty("provider", provider);
@@ -268,8 +268,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param temperature the value to set
-         * @return the dsl builder
+         * &#64;param temperature the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder temperature(java.lang.Double temperature) {
             doSetProperty("temperature", temperature);
@@ -286,8 +286,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: model
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder timeout(java.time.Duration timeout) {
             doSetProperty("timeout", timeout);
@@ -305,8 +305,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: model (advanced)
          * 
-         * @param customProvider the value to set
-         * @return the dsl builder
+         * &#64;param customProvider the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder customProvider(java.lang.String customProvider) {
             doSetProperty("customProvider", customProvider);
@@ -325,8 +325,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: model (advanced)
          * 
-         * @param modelProperties the value to set
-         * @return the dsl builder
+         * &#64;param modelProperties the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder modelProperties(java.util.Map<java.lang.String, java.lang.Object> modelProperties) {
             doSetProperty("modelProperties", modelProperties);
@@ -343,8 +343,8 @@ public interface Langchain4jChatComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jChatComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);

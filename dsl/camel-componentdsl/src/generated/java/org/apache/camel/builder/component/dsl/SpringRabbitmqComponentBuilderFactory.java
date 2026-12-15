@@ -39,7 +39,7 @@ public interface SpringRabbitmqComponentBuilderFactory {
      * Since: 3.8
      * Maven coordinates: org.apache.camel:camel-spring-rabbitmq
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringRabbitmqComponentBuilder springRabbitmq() {
         return new SpringRabbitmqComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param amqpAdmin the value to set
-         * @return the dsl builder
+         * &#64;param amqpAdmin the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder amqpAdmin(org.springframework.amqp.core.AmqpAdmin amqpAdmin) {
             doSetProperty("amqpAdmin", amqpAdmin);
@@ -82,8 +82,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param connectionFactory the value to set
-         * @return the dsl builder
+         * &#64;param connectionFactory the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder connectionFactory(org.springframework.amqp.rabbit.connection.ConnectionFactory connectionFactory) {
             doSetProperty("connectionFactory", connectionFactory);
@@ -103,8 +103,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param testConnectionOnStartup the value to set
-         * @return the dsl builder
+         * &#64;param testConnectionOnStartup the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder testConnectionOnStartup(boolean testConnectionOnStartup) {
             doSetProperty("testConnectionOnStartup", testConnectionOnStartup);
@@ -127,8 +127,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param autoDeclare the value to set
-         * @return the dsl builder
+         * &#64;param autoDeclare the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder autoDeclare(boolean autoDeclare) {
             doSetProperty("autoDeclare", autoDeclare);
@@ -146,8 +146,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param autoStartup the value to set
-         * @return the dsl builder
+         * &#64;param autoStartup the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder autoStartup(boolean autoStartup) {
             doSetProperty("autoStartup", autoStartup);
@@ -174,8 +174,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -194,8 +194,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param deadLetterExchange the value to set
-         * @return the dsl builder
+         * &#64;param deadLetterExchange the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder deadLetterExchange(java.lang.String deadLetterExchange) {
             doSetProperty("deadLetterExchange", deadLetterExchange);
@@ -212,8 +212,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: direct
          * Group: consumer
          * 
-         * @param deadLetterExchangeType the value to set
-         * @return the dsl builder
+         * &#64;param deadLetterExchangeType the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder deadLetterExchangeType(java.lang.String deadLetterExchangeType) {
             doSetProperty("deadLetterExchangeType", deadLetterExchangeType);
@@ -229,8 +229,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param deadLetterQueue the value to set
-         * @return the dsl builder
+         * &#64;param deadLetterQueue the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder deadLetterQueue(java.lang.String deadLetterQueue) {
             doSetProperty("deadLetterQueue", deadLetterQueue);
@@ -248,8 +248,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param deadLetterRoutingKey the value to set
-         * @return the dsl builder
+         * &#64;param deadLetterRoutingKey the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder deadLetterRoutingKey(java.lang.String deadLetterRoutingKey) {
             doSetProperty("deadLetterRoutingKey", deadLetterRoutingKey);
@@ -269,8 +269,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: 5
          * Group: consumer
          * 
-         * @param maximumRetryAttempts the value to set
-         * @return the dsl builder
+         * &#64;param maximumRetryAttempts the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder maximumRetryAttempts(int maximumRetryAttempts) {
             doSetProperty("maximumRetryAttempts", maximumRetryAttempts);
@@ -291,8 +291,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param rejectAndDontRequeue the value to set
-         * @return the dsl builder
+         * &#64;param rejectAndDontRequeue the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder rejectAndDontRequeue(boolean rejectAndDontRequeue) {
             doSetProperty("rejectAndDontRequeue", rejectAndDontRequeue);
@@ -311,8 +311,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: 1000
          * Group: consumer
          * 
-         * @param retryDelay the value to set
-         * @return the dsl builder
+         * &#64;param retryDelay the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder retryDelay(int retryDelay) {
             doSetProperty("retryDelay", retryDelay);
@@ -330,8 +330,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: 1
          * Group: consumer (advanced)
          * 
-         * @param concurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param concurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder concurrentConsumers(int concurrentConsumers) {
             doSetProperty("concurrentConsumers", concurrentConsumers);
@@ -349,8 +349,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param errorHandler the value to set
-         * @return the dsl builder
+         * &#64;param errorHandler the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder errorHandler(org.springframework.util.ErrorHandler errorHandler) {
             doSetProperty("errorHandler", errorHandler);
@@ -366,8 +366,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param listenerContainerFactory the value to set
-         * @return the dsl builder
+         * &#64;param listenerContainerFactory the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder listenerContainerFactory(org.apache.camel.component.springrabbit.ListenerContainerFactory listenerContainerFactory) {
             doSetProperty("listenerContainerFactory", listenerContainerFactory);
@@ -384,8 +384,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param maxConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param maxConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder maxConcurrentConsumers(java.lang.Integer maxConcurrentConsumers) {
             doSetProperty("maxConcurrentConsumers", maxConcurrentConsumers);
@@ -406,8 +406,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: DMLC
          * Group: consumer (advanced)
          * 
-         * @param messageListenerContainerType the value to set
-         * @return the dsl builder
+         * &#64;param messageListenerContainerType the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder messageListenerContainerType(java.lang.String messageListenerContainerType) {
             doSetProperty("messageListenerContainerType", messageListenerContainerType);
@@ -427,8 +427,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: 250
          * Group: consumer (advanced)
          * 
-         * @param prefetchCount the value to set
-         * @return the dsl builder
+         * &#64;param prefetchCount the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder prefetchCount(int prefetchCount) {
             doSetProperty("prefetchCount", prefetchCount);
@@ -447,8 +447,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param retry the value to set
-         * @return the dsl builder
+         * &#64;param retry the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder retry(org.springframework.amqp.rabbit.config.StatelessRetryOperationsInterceptor retry) {
             doSetProperty("retry", retry);
@@ -467,8 +467,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: 5000
          * Group: consumer (advanced)
          * 
-         * @param shutdownTimeout the value to set
-         * @return the dsl builder
+         * &#64;param shutdownTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder shutdownTimeout(long shutdownTimeout) {
             doSetProperty("shutdownTimeout", shutdownTimeout);
@@ -486,8 +486,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowNullBody the value to set
-         * @return the dsl builder
+         * &#64;param allowNullBody the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder allowNullBody(boolean allowNullBody) {
             doSetProperty("allowNullBody", allowNullBody);
@@ -508,8 +508,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param autoDeclareProducer the value to set
-         * @return the dsl builder
+         * &#64;param autoDeclareProducer the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder autoDeclareProducer(boolean autoDeclareProducer) {
             doSetProperty("autoDeclareProducer", autoDeclareProducer);
@@ -533,8 +533,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -554,8 +554,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: 30000
          * Group: producer
          * 
-         * @param replyTimeout the value to set
-         * @return the dsl builder
+         * &#64;param replyTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder replyTimeout(long replyTimeout) {
             doSetProperty("replyTimeout", replyTimeout);
@@ -580,8 +580,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param args the value to set
-         * @return the dsl builder
+         * &#64;param args the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder args(java.util.Map<java.lang.String, java.lang.Object> args) {
             doSetProperty("args", args);
@@ -602,8 +602,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -623,8 +623,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param ignoreDeclarationExceptions the value to set
-         * @return the dsl builder
+         * &#64;param ignoreDeclarationExceptions the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder ignoreDeclarationExceptions(boolean ignoreDeclarationExceptions) {
             doSetProperty("ignoreDeclarationExceptions", ignoreDeclarationExceptions);
@@ -646,8 +646,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messageConverter the value to set
-         * @return the dsl builder
+         * &#64;param messageConverter the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder messageConverter(org.springframework.amqp.support.converter.MessageConverter messageConverter) {
             doSetProperty("messageConverter", messageConverter);
@@ -667,8 +667,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messagePropertiesConverter the value to set
-         * @return the dsl builder
+         * &#64;param messagePropertiesConverter the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder messagePropertiesConverter(org.apache.camel.component.springrabbit.MessagePropertiesConverter messagePropertiesConverter) {
             doSetProperty("messagePropertiesConverter", messagePropertiesConverter);
@@ -685,8 +685,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default SpringRabbitmqComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);

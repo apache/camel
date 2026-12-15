@@ -71,6 +71,9 @@ public class ZooKeeperComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * A shared ZooKeeperConfiguration with the default options of the endpoints; each endpoint uses a copy of it.
+     */
     public void setConfiguration(ZooKeeperConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -92,6 +92,11 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return embeddingModel;
     }
 
+    /**
+     * The LangChain4j EmbeddingModel that computes the embeddings, such as an OpenAiEmbeddingModel or
+     * OllamaEmbeddingModel bean. Autowired when the registry has exactly one EmbeddingModel. When it is not set, the
+     * model is created from provider or customProvider; with neither, every message fails.
+     */
     public void setEmbeddingModel(EmbeddingModel embeddingModel) {
         this.embeddingModel = embeddingModel;
     }
@@ -100,6 +105,14 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return provider;
     }
 
+    /**
+     * The LangChain4j provider of the embedding model, to create the model from the options here (modelName, baseUrl,
+     * apiKey, timeout, and provider-specific model.* properties) instead of an EmbeddingModel bean. The LangChain4j
+     * module of the provider (dev.langchain4j:langchain4j-ollama, ...) must be on the classpath; the Camel CLI
+     * downloads it. anthropic has no embedding model and fails. Endpoints with the same model options share one model.
+     * Ignored when embeddingModel is set, also when it is autowired. For a provider not listed, set customProvider
+     * instead.
+     */
     public void setProvider(String provider) {
         this.provider = provider;
     }
@@ -108,6 +121,12 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return customProvider;
     }
 
+    /**
+     * The fully qualified class name of the LangChain4j embedding model class of a provider that is not listed in
+     * provider (dev.langchain4j.model.jlama.JlamaEmbeddingModel), created from the options here through its static
+     * builder() as a listed provider is. The class must implement EmbeddingModel. Set either provider or
+     * customProvider; setting both fails.
+     */
     public void setCustomProvider(String customProvider) {
         this.customProvider = customProvider;
     }
@@ -116,6 +135,11 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return modelName;
     }
 
+    /**
+     * The name of the embedding model at the provider (nomic-embed-text, text-embedding-3-small, ...), when the model
+     * is created from the provider. It is set under the name that the builder of the provider uses for it, such as
+     * modelId on Hugging Face. Ollama has no default and needs it.
+     */
     public void setModelName(String modelName) {
         this.modelName = modelName;
     }
@@ -124,6 +148,10 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return baseUrl;
     }
 
+    /**
+     * The URL of the provider's API (http://localhost:11434 for a local Ollama), when the model is created from the
+     * provider. Ollama has no default and needs it; OpenAI uses https://api.openai.com/v1 when it is not set.
+     */
     public void setBaseUrl(String baseUrl) {
         this.baseUrl = baseUrl;
     }
@@ -132,6 +160,10 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return apiKey;
     }
 
+    /**
+     * The API key or access token of the provider, when the model is created from the provider (set as accessToken on
+     * Hugging Face and gitHubToken on GitHub Models). Setting it for a provider that has none, such as Ollama, fails.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -140,6 +172,11 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return temperature;
     }
 
+    /**
+     * The sampling temperature, which embedding models do not use: the builders of the embedding models of OpenAI,
+     * Ollama, Azure OpenAI, Gemini and Hugging Face have no temperature, so setting it fails when the endpoint is
+     * created. It only works with a model class whose builder has a temperature.
+     */
     public void setTemperature(Double temperature) {
         this.temperature = temperature;
     }
@@ -148,6 +185,11 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return timeout;
     }
 
+    /**
+     * The timeout of the HTTP requests to the provider (30s, 2m), when the model is created from the provider. OpenAI
+     * and Ollama use it as both the connect and the read timeout; when it is not set, they wait 15 seconds to connect
+     * and 60 seconds for the response.
+     */
     public void setTimeout(Duration timeout) {
         this.timeout = timeout;
     }
@@ -156,6 +198,11 @@ public class LangChain4jEmbeddingsConfiguration implements Cloneable {
         return modelProperties;
     }
 
+    /**
+     * Provider-specific properties of the embedding model, set on the model's builder as they are (model.dimensions=512
+     * to shorten the vectors of an OpenAI text-embedding-3 model, model.maxRetries=5), when the model is created from
+     * the provider. A property that the builder does not have fails when the endpoint is created.
+     */
     public void setModelProperties(Map<String, Object> modelProperties) {
         this.modelProperties = modelProperties;
     }

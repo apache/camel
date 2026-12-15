@@ -194,6 +194,10 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return cacheName;
     }
 
+    /**
+     * The name of the Ignite cache. The producer and the consumer create it when it does not exist, unless
+     * failIfInexistentCache=true.
+     */
     public void setCacheName(String cacheName) {
         this.cacheName = cacheName;
     }
@@ -202,6 +206,10 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return operation;
     }
 
+    /**
+     * The cache operation to invoke. The CamelIgniteCacheOperation header overrides it; with neither, the producer
+     * fails.
+     */
     public void setOperation(IgniteCacheOperation operation) {
         this.operation = operation;
     }
@@ -210,6 +218,10 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return failIfInexistentCache;
     }
 
+    /**
+     * Whether to fail when the cache does not exist, instead of creating it (Ignite.createCache). It is checked when
+     * the producer is created, and when the continuous query consumer starts.
+     */
     public void setFailIfInexistentCache(boolean failIfInexistentCache) {
         this.failIfInexistentCache = failIfInexistentCache;
     }
@@ -218,6 +230,10 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return cachePeekMode;
     }
 
+    /**
+     * The CachePeekMode that selects the entries the SIZE operation counts, such as PRIMARY, BACKUP or NEAR. The
+     * CamelIgniteCachePeekMode header overrides it.
+     */
     public void setCachePeekMode(CachePeekMode cachePeekMode) {
         this.cachePeekMode = cachePeekMode;
     }
@@ -226,6 +242,12 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return query;
     }
 
+    /**
+     * The initial query of the continuous query consumer (ContinuousQuery.setInitialQuery), such as a ScanQuery. It
+     * selects the existing entries that fireExistingQueryResults=true sends to the route; the changes are received
+     * whatever this query is. The QUERY operation of the producer does not use it: it takes the query from the
+     * CamelIgniteCacheQuery header or the body.
+     */
     public void setQuery(Query<Entry<Object, Object>> query) {
         this.query = query;
     }
@@ -234,6 +256,10 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return remoteFilter;
     }
 
+    /**
+     * A CacheEntryEventSerializableFilter that Ignite runs on the nodes that hold the cache data, to select the cache
+     * entry events sent to the continuous query consumer. By default all events are sent.
+     */
     public void setRemoteFilter(CacheEntryEventSerializableFilter<Object, Object> remoteFilter) {
         this.remoteFilter = remoteFilter;
     }
@@ -242,6 +268,11 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return oneExchangePerUpdate;
     }
 
+    /**
+     * Whether the continuous query consumer sends each cache entry event as its own exchange, with the new value as the
+     * body and the key, old value and event type in headers. When false, each batch of events that Ignite delivers is
+     * one exchange, with the CacheEntryEvents of the batch as the body.
+     */
     public void setOneExchangePerUpdate(boolean oneExchangePerUpdate) {
         this.oneExchangePerUpdate = oneExchangePerUpdate;
     }
@@ -250,6 +281,11 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return autoUnsubscribe;
     }
 
+    /**
+     * Whether Ignite removes the remote filter of the continuous query from the other nodes when this node, which
+     * started the query, leaves the cluster. When false, the filter is removed only when the consumer stops and closes
+     * the query.
+     */
     public void setAutoUnsubscribe(boolean autoUnsubscribe) {
         this.autoUnsubscribe = autoUnsubscribe;
     }
@@ -258,6 +294,11 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return pageSize;
     }
 
+    /**
+     * The number of cache entry events that each node buffers before it sends them to the continuous query consumer
+     * (ContinuousQuery.setPageSize). 1 sends each event at once; a larger size sends the events in batches, when the
+     * buffer is full or after timeInterval. Must be above 0.
+     */
     public void setPageSize(int pageSize) {
         this.pageSize = pageSize;
     }
@@ -266,6 +307,11 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return fireExistingQueryResults;
     }
 
+    /**
+     * Whether the continuous query consumer, when it starts, first sends the entries that the query option finds, each
+     * as an exchange with the value as the body and the key in the CamelIgniteCacheKey header. Without the query
+     * option, it sends nothing.
+     */
     public void setFireExistingQueryResults(boolean fireExistingQueryResults) {
         this.fireExistingQueryResults = fireExistingQueryResults;
     }
@@ -274,6 +320,11 @@ public class IgniteCacheEndpoint extends AbstractIgniteEndpoint {
         return timeInterval;
     }
 
+    /**
+     * The time in milliseconds after which each node sends its buffered cache entry events to the continuous query
+     * consumer even when the buffer of pageSize events is not full (ContinuousQuery.setTimeInterval). 0 sends them only
+     * when the buffer is full. Only matters with a pageSize above 1; must not be negative.
+     */
     public void setTimeInterval(long timeInterval) {
         this.timeInterval = timeInterval;
     }

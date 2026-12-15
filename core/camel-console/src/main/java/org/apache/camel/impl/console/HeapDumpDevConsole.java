@@ -46,11 +46,18 @@ public class HeapDumpDevConsole extends AbstractDevConsole {
 
     private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
+    /**
+     * The file name of the heap dump, written in the working directory of the JVM; .hprof is added when missing, and
+     * the dump fails when the file exists. Default is heap-dump-yyyyMMdd-HHmmss
+     */
     @Metadata(label = "query",
               description = "The file name of the heap dump, written in the working directory of the JVM; .hprof is added when missing, and the dump fails when the file exists. Default is heap-dump-yyyyMMdd-HHmmss",
               javaType = "java.lang.String")
     public static final String NAME = "name";
 
+    /**
+     * Whether to dump only the live objects (the objects still reachable), instead of all the objects on the heap
+     */
     @Metadata(label = "query",
               description = "Whether to dump only the live objects (the objects still reachable), instead of all the objects on the heap",
               defaultValue = "true", javaType = "java.lang.Boolean")

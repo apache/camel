@@ -39,7 +39,7 @@ public interface AtomComponentBuilderFactory {
      * Since: 1.2
      * Maven coordinates: org.apache.camel:camel-atom
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AtomComponentBuilder atom() {
         return new AtomComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface AtomComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AtomComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -92,8 +92,8 @@ public interface AtomComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AtomComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

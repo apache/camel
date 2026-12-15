@@ -116,6 +116,9 @@ public class Olingo2Configuration {
         return apiName;
     }
 
+    /**
+     * The API to use. The only API is DEFAULT, which can be left out of the URI, as in olingo2:read/Manufacturers.
+     */
     public void setApiName(Olingo2ApiName apiName) {
         this.apiName = apiName;
     }
@@ -124,6 +127,10 @@ public class Olingo2Configuration {
         return methodName;
     }
 
+    /**
+     * The operation to call: read, uread, create, update, patch, merge, delete or batch. A consumer supports only read
+     * and uread. A path after the operation in the URI, as in olingo2:read/Manufacturers, sets the resourcePath option.
+     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -132,6 +139,10 @@ public class Olingo2Configuration {
         return serviceUri;
     }
 
+    /**
+     * The base URI of the OData 2.0 service, such as http://services.odata.org/OData/OData.svc. The resource paths are
+     * relative to it. It must be set, on the endpoint or on the component.
+     */
     public void setServiceUri(String serviceUri) {
         this.serviceUri = serviceUri;
     }
@@ -140,6 +151,11 @@ public class Olingo2Configuration {
         return contentType;
     }
 
+    /**
+     * The content type of the entries, feeds, properties and links in the requests and the responses, sent in the
+     * Content-Type and Accept headers: application/json for JSON, or application/atom+xml for Atom (XML). The service
+     * document, $metadata, $value and $count use their own content type.
+     */
     public void setContentType(String contentType) {
         this.contentType = contentType;
     }
@@ -148,6 +164,10 @@ public class Olingo2Configuration {
         return httpHeaders;
     }
 
+    /**
+     * The HTTP headers to add to each request, as a Map of header names to values, such as an Authorization header. A
+     * header of the same name in endpointHttpHeaders overrides it.
+     */
     public void setHttpHeaders(Map<String, String> httpHeaders) {
         this.httpHeaders = httpHeaders;
     }
@@ -156,6 +176,10 @@ public class Olingo2Configuration {
         return entityProviderReadProperties;
     }
 
+    /**
+     * The Olingo EntityProviderReadProperties used to parse the feeds, entries, properties and function import results
+     * in the responses, batch responses included.
+     */
     public void setEntityProviderReadProperties(EntityProviderReadProperties entityProviderReadProperties) {
         this.entityProviderReadProperties = entityProviderReadProperties;
     }
@@ -164,6 +188,11 @@ public class Olingo2Configuration {
         return entityProviderWriteProperties;
     }
 
+    /**
+     * The Olingo EntityProviderWriteProperties used to write the request data of create, update, patch, merge and
+     * batch, for example to omit the JSON wrapper or to write only the content of an entry. The service root in them is
+     * replaced with serviceUri, and merge always writes only the properties that are in the data.
+     */
     public void setEntityProviderWriteProperties(EntityProviderWriteProperties entityProviderWriteProperties) {
         this.entityProviderWriteProperties = entityProviderWriteProperties;
     }
@@ -172,6 +201,10 @@ public class Olingo2Configuration {
         return connectTimeout;
     }
 
+    /**
+     * The timeout in milliseconds to establish an HTTP connection. 0 means no timeout, and a negative value uses the
+     * system default. Not used when httpAsyncClientBuilder or httpClientBuilder is set.
+     */
     public void setConnectTimeout(int connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -180,6 +213,11 @@ public class Olingo2Configuration {
         return socketTimeout;
     }
 
+    /**
+     * The socket timeout (SO_TIMEOUT) in milliseconds: the longest time without data between two packets while waiting
+     * for a response. 0 means no timeout, and a negative value uses the system default. Not used when
+     * httpAsyncClientBuilder or httpClientBuilder is set.
+     */
     public void setSocketTimeout(int socketTimeout) {
         this.socketTimeout = socketTimeout;
     }
@@ -188,6 +226,10 @@ public class Olingo2Configuration {
         return proxy;
     }
 
+    /**
+     * The HTTP proxy to send the requests through, as an Apache HttpHost. Not used when httpAsyncClientBuilder or
+     * httpClientBuilder is set.
+     */
     public void setProxy(HttpHost proxy) {
         this.proxy = proxy;
     }
@@ -196,6 +238,11 @@ public class Olingo2Configuration {
         return sslContextParameters;
     }
 
+    /**
+     * The SSL/TLS configuration of the HTTP client. When not set, the global SSL context parameters are used if
+     * useGlobalSslContextParameters is enabled on the component, else the JVM defaults. Not used when
+     * httpAsyncClientBuilder or httpClientBuilder is set.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -204,6 +251,11 @@ public class Olingo2Configuration {
         return httpAsyncClientBuilder;
     }
 
+    /**
+     * A custom Apache HttpAsyncClientBuilder to create the HTTP client with. When set, connectTimeout, socketTimeout,
+     * proxy and sslContextParameters are not used, so set a socket timeout in the builder, otherwise a request can
+     * block forever.
+     */
     public void setHttpAsyncClientBuilder(HttpAsyncClientBuilder httpAsyncClientBuilder) {
         this.httpAsyncClientBuilder = httpAsyncClientBuilder;
     }
@@ -212,6 +264,12 @@ public class Olingo2Configuration {
         return httpClientBuilder;
     }
 
+    /**
+     * A custom Apache HttpClientBuilder. Used as a fallback when httpAsyncClientBuilder is not set. When set,
+     * connectTimeout, socketTimeout, proxy and sslContextParameters are not used. Requests run synchronously on the
+     * calling thread. The default HttpClientBuilder has no socket timeout, so set one in the builder, otherwise a
+     * request can block forever.
+     */
     public void setHttpClientBuilder(HttpClientBuilder httpClientBuilder) {
         this.httpClientBuilder = httpClientBuilder;
     }
@@ -220,6 +278,11 @@ public class Olingo2Configuration {
         return filterAlreadySeen;
     }
 
+    /**
+     * Whether to leave out of the results the entries and values that this consumer or producer has already returned.
+     * An entry counts as returned before when its ID, URI and properties give the same hash code; the hash codes are
+     * kept in memory.
+     */
     public void setFilterAlreadySeen(boolean filterAlreadySeen) {
         this.filterAlreadySeen = filterAlreadySeen;
     }
@@ -228,6 +291,10 @@ public class Olingo2Configuration {
         return splitResult;
     }
 
+    /**
+     * Whether the consumer sends each entry of a feed, or each element of a List result, as a message of its own. When
+     * false, the whole result is one message.
+     */
     public void setSplitResult(boolean splitResult) {
         this.splitResult = splitResult;
     }

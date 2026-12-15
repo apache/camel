@@ -156,6 +156,11 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return answer;
     }
 
+    /**
+     * Whether to enable HTTP sessions, by adding a Jetty SessionHandler to the servlet context of the port. The
+     * sessions are then enabled for all the jetty endpoints on that port, and a running Jetty server is restarted to
+     * add it.
+     */
     public void setSessionSupport(boolean support) {
         sessionSupport = support;
     }
@@ -168,6 +173,12 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return handlers;
     }
 
+    /**
+     * Jetty Handler beans from the registry, comma-separated, to add to the Jetty server of the port (for example a
+     * SecurityHandler): a Handler.Wrapper wraps the existing handlers, another handler is added next to them. The
+     * handlers belong to the port, so all the jetty endpoints on that port share them; use another port for other
+     * handlers.
+     */
     public void setHandlers(List<Handler> handlers) {
         this.handlers = handlers;
     }
@@ -176,6 +187,11 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return this.enableJmx;
     }
 
+    /**
+     * Whether to register the Jetty server of the port as MBeans (Jetty JMX) in the MBeanServer of the CamelContext,
+     * which needs JMX to be enabled in the CamelContext. Only the endpoint that creates the server of a port decides
+     * it.
+     */
     public void setEnableJmx(boolean enableJmx) {
         this.enableJmx = enableJmx;
     }
@@ -184,6 +200,10 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return sendServerVersion;
     }
 
+    /**
+     * Whether the Jetty server sends the Server response header with the Jetty version. It is set on the connector of
+     * the port, so the endpoint that creates the connector decides it for all the endpoints on that port.
+     */
     public void setSendServerVersion(boolean sendServerVersion) {
         this.sendServerVersion = sendServerVersion;
     }
@@ -192,6 +212,11 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return sendDateHeader;
     }
 
+    /**
+     * Whether the Jetty server sends the Date response header. Camel turns it off unless this option is true. It is set
+     * on the connector of the port, so the endpoint that creates the connector decides it for all the endpoints on that
+     * port.
+     */
     public void setSendDateHeader(boolean sendDateHeader) {
         this.sendDateHeader = sendDateHeader;
     }
@@ -200,10 +225,19 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return enableMultipartFilter;
     }
 
+    /**
+     * Whether to add the Camel MultiPartFilter to the endpoint path, which parses multipart/form-data requests so that
+     * their parts become attachments of the message. The component enables it unless the endpoint sets it to false. Set
+     * it to false when bridging endpoints, so that the multipart request is proxied as it is.
+     */
     public void setEnableMultipartFilter(boolean enableMultipartFilter) {
         this.enableMultipartFilter = enableMultipartFilter;
     }
 
+    /**
+     * A custom servlet Filter to use instead of the Camel MultiPartFilter for multipart/form-data requests. Setting it
+     * also enables enableMultipartFilter.
+     */
     public void setMultipartFilter(Filter filter) {
         this.multipartFilter = filter;
     }
@@ -212,6 +246,10 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return multipartFilter;
     }
 
+    /**
+     * Servlet Filter beans from the registry, comma-separated, to add in front of the endpoint path (and the paths
+     * below it with matchOnUriPrefix). Each filter gets the filter init parameters.
+     */
     public void setFilters(List<Filter> filterList) {
         this.filters = filterList;
     }
@@ -224,6 +262,12 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return continuationTimeout;
     }
 
+    /**
+     * The timeout in milliseconds of the asynchronous processing of a request (Servlet AsyncContext timeout). When it
+     * expires, the client gets a 504 Gateway Timeout response (with the default errorHandler of the component) and the
+     * result of the route is discarded. 0 or a negative value means no timeout. When not set, the continuationTimeout
+     * of the component is used. Only used when useContinuation is enabled.
+     */
     public void setContinuationTimeout(Long continuationTimeout) {
         this.continuationTimeout = continuationTimeout;
     }
@@ -232,6 +276,11 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return useContinuation;
     }
 
+    /**
+     * Whether to process the requests asynchronously (Servlet async, known as Jetty continuations), so that a request
+     * that waits for an asynchronous route does not block a Jetty thread. When not set, the useContinuation of the
+     * component is used (true by default).
+     */
     public void setUseContinuation(Boolean useContinuation) {
         this.useContinuation = useContinuation;
     }
@@ -240,6 +289,11 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return sslContextParameters;
     }
 
+    /**
+     * The SSL/TLS configuration (SSLContextParameters) of the connector that this endpoint creates for its port. When
+     * not set, the sslContextParameters of the component is used, or the global ones with
+     * useGlobalSslContextParameters.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -249,6 +303,12 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return oauthProfile;
     }
 
+    /**
+     * OAuth profile name for validating incoming Authorization: Bearer tokens. When set, the request is authenticated
+     * before the route is processed. This requires an OAuthTokenValidationFactory; camel-oauth provides the default
+     * implementation. This is Camel endpoint-level validation and does not replace Jetty handlers or container
+     * security.
+     */
     public void setOauthProfile(String oauthProfile) {
         this.oauthProfile = oauthProfile;
     }
@@ -262,6 +322,12 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return idleTimeout;
     }
 
+    /**
+     * The idle timeout in milliseconds of an HTTP request for I/O operations (the idleTimeout of the Jetty
+     * HttpConfiguration). 0 means no timeout; -1 keeps the idle timeout of the connector (30 seconds by default). It is
+     * set on the connector of the port, so the endpoint that creates the connector decides it for all the endpoints on
+     * that port.
+     */
     public void setIdleTimeout(long idleTimeout) {
         this.idleTimeout = idleTimeout;
     }
@@ -270,6 +336,10 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return filterInitParameters;
     }
 
+    /**
+     * The init parameters of the filters of the endpoint (filters, and the CrossOriginFilter of enableCORS), given to
+     * each filter when it is added.
+     */
     public void setFilterInitParameters(Map<String, String> filterInitParameters) {
         this.filterInitParameters = filterInitParameters;
     }
@@ -278,6 +348,11 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return enableCORS;
     }
 
+    /**
+     * Whether to add the Jetty CrossOriginFilter to the endpoint, which answers CORS requests. Configure it
+     * (allowedOrigins, allowedMethods, allowedHeaders and so on) with the filter init parameters; Camel sets
+     * allowCredentials to false unless it is configured.
+     */
     public void setEnableCORS(boolean enableCORS) {
         this.enableCORS = enableCORS;
     }
@@ -286,6 +361,11 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return filesLocation;
     }
 
+    /**
+     * The directory where the parts of multipart/form-data requests are written to. When not set, the filesLocation of
+     * the component is used, by default the temporary directory of the JVM. Only the endpoint that creates the server
+     * of a port decides it.
+     */
     public void setFilesLocation(String filesLocation) {
         this.filesLocation = filesLocation;
     }
@@ -294,6 +374,11 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return maxFileSize;
     }
 
+    /**
+     * The maximum size in bytes of one part (such as an uploaded file) of a multipart/form-data request; -1 means no
+     * limit. When not set, the maxFileSize of the component is used. Only the endpoint that creates the server of a
+     * port decides it.
+     */
     public void setMaxFileSize(Long maxFileSize) {
         this.maxFileSize = maxFileSize;
     }
@@ -302,6 +387,11 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return fileSizeThreshold;
     }
 
+    /**
+     * The size in bytes above which a part of a multipart/form-data request is written to a file in filesLocation
+     * instead of kept in memory. When not set, the fileSizeThreshold of the component is used (0: every part is written
+     * to a file). Only the endpoint that creates the server of a port decides it.
+     */
     public void setFileSizeThreshold(Integer fileSizeThreshold) {
         this.fileSizeThreshold = fileSizeThreshold;
     }
@@ -310,6 +400,10 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
         return maxRequestSize;
     }
 
+    /**
+     * The maximum size in bytes of a multipart/form-data request; -1 means no limit. When not set, the maxRequestSize
+     * of the component is used. Only the endpoint that creates the server of a port decides it.
+     */
     public void setMaxRequestSize(Long maxRequestSize) {
         this.maxRequestSize = maxRequestSize;
     }

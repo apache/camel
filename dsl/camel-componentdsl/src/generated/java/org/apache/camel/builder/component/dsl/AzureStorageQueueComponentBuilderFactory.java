@@ -40,7 +40,7 @@ public interface AzureStorageQueueComponentBuilderFactory {
      * Since: 3.3
      * Maven coordinates: org.apache.camel:camel-azure-storage-queue
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureStorageQueueComponentBuilder azureStorageQueue() {
         return new AzureStorageQueueComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder configuration(org.apache.camel.component.azure.storage.queue.QueueConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -84,8 +84,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * Default: SHARED_ACCOUNT_KEY
          * Group: common
          * 
-         * @param credentialType the value to set
-         * @return the dsl builder
+         * &#64;param credentialType the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder credentialType(org.apache.camel.component.azure.common.CredentialType credentialType) {
             doSetProperty("credentialType", credentialType);
@@ -105,8 +105,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceClient the value to set
-         * @return the dsl builder
+         * &#64;param serviceClient the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder serviceClient(com.azure.storage.queue.QueueServiceClient serviceClient) {
             doSetProperty("serviceClient", serviceClient);
@@ -133,8 +133,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -152,8 +152,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param createQueue the value to set
-         * @return the dsl builder
+         * &#64;param createQueue the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder createQueue(boolean createQueue) {
             doSetProperty("createQueue", createQueue);
@@ -177,8 +177,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -195,8 +195,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder operation(org.apache.camel.component.azure.storage.queue.QueueOperationDefinition operation) {
             doSetProperty("operation", operation);
@@ -217,8 +217,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -235,8 +235,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -255,8 +255,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -275,8 +275,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * Default: 1
          * Group: queue
          * 
-         * @param maxMessages the value to set
-         * @return the dsl builder
+         * &#64;param maxMessages the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder maxMessages(java.lang.Integer maxMessages) {
             doSetProperty("maxMessages", maxMessages);
@@ -292,8 +292,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * 
          * Group: queue
          * 
-         * @param messageId the value to set
-         * @return the dsl builder
+         * &#64;param messageId the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder messageId(java.lang.String messageId) {
             doSetProperty("messageId", messageId);
@@ -311,8 +311,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * 
          * Group: queue
          * 
-         * @param popReceipt the value to set
-         * @return the dsl builder
+         * &#64;param popReceipt the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder popReceipt(java.lang.String popReceipt) {
             doSetProperty("popReceipt", popReceipt);
@@ -330,8 +330,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * 
          * Group: queue
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder timeout(java.time.Duration timeout) {
             doSetProperty("timeout", timeout);
@@ -348,8 +348,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * 
          * Group: queue
          * 
-         * @param timeToLive the value to set
-         * @return the dsl builder
+         * &#64;param timeToLive the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder timeToLive(java.time.Duration timeToLive) {
             doSetProperty("timeToLive", timeToLive);
@@ -371,8 +371,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * 
          * Group: queue
          * 
-         * @param visibilityTimeout the value to set
-         * @return the dsl builder
+         * &#64;param visibilityTimeout the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder visibilityTimeout(java.time.Duration visibilityTimeout) {
             doSetProperty("visibilityTimeout", visibilityTimeout);
@@ -389,8 +389,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -409,8 +409,8 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param credentials the value to set
-         * @return the dsl builder
+         * &#64;param credentials the value to set
+         * &#64;return the dsl builder
          */
         default AzureStorageQueueComponentBuilder credentials(com.azure.storage.common.StorageSharedKeyCredential credentials) {
             doSetProperty("credentials", credentials);

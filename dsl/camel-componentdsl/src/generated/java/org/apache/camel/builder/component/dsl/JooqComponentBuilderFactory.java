@@ -41,7 +41,7 @@ public interface JooqComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-jooq
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JooqComponentBuilder jooq() {
         return new JooqComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface JooqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default JooqComponentBuilder configuration(org.apache.camel.component.jooq.JooqConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -80,8 +80,8 @@ public interface JooqComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param databaseConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param databaseConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default JooqComponentBuilder databaseConfiguration(org.jooq.Configuration databaseConfiguration) {
             doSetProperty("databaseConfiguration", databaseConfiguration);
@@ -108,8 +108,8 @@ public interface JooqComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default JooqComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -128,8 +128,8 @@ public interface JooqComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param consumeDelete the value to set
-         * @return the dsl builder
+         * &#64;param consumeDelete the value to set
+         * &#64;return the dsl builder
          */
         default JooqComponentBuilder consumeDelete(boolean consumeDelete) {
             doSetProperty("consumeDelete", consumeDelete);
@@ -153,8 +153,8 @@ public interface JooqComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JooqComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -174,8 +174,8 @@ public interface JooqComponentBuilderFactory {
          * Default: NONE
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default JooqComponentBuilder operation(org.apache.camel.component.jooq.JooqOperation operation) {
             doSetProperty("operation", operation);
@@ -191,8 +191,8 @@ public interface JooqComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param query the value to set
-         * @return the dsl builder
+         * &#64;param query the value to set
+         * &#64;return the dsl builder
          */
         default JooqComponentBuilder query(java.lang.String query) {
             doSetProperty("query", query);
@@ -213,8 +213,8 @@ public interface JooqComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JooqComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -231,8 +231,8 @@ public interface JooqComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JooqComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -251,8 +251,8 @@ public interface JooqComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JooqComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);

@@ -98,6 +98,10 @@ public class LanguageComponent extends DefaultComponent {
         return contentCache;
     }
 
+    /**
+     * The default of the contentCache option of the endpoints: whether the content of a resource given with the
+     * resource: prefix is read once and kept in memory, instead of being read for every message.
+     */
     public void setContentCache(boolean contentCache) {
         this.contentCache = contentCache;
     }
@@ -106,6 +110,12 @@ public class LanguageComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * The default of the allowTemplateFromHeader option of the endpoints: whether the script can be given in the
+     * CamelLanguageScript message header, which then takes precedence over the script of the endpoint. Enable this only
+     * when the header cannot come from an untrusted sender, as the sender can then run any script of the language and
+     * load any resource.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }

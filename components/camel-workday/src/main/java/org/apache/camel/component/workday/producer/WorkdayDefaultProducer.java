@@ -37,6 +37,9 @@ import org.apache.hc.core5.http.message.StatusLine;
  */
 public abstract class WorkdayDefaultProducer extends DefaultProducer {
 
+    /**
+     * The URL that the producer called: the report URL with its query parameters, or the URL of the REST API resource.
+     */
     @Metadata(description = "The URL that the producer called: the report URL with its query parameters, or the URL"
                             + " of the REST API resource.",
               javaType = "String")

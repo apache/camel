@@ -141,10 +141,10 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
     protected File resourcesOutputDir;
     /**
      * Whether the build fails when an option takes its description from Javadoc instead of the description of its
-     * {@code @Metadata} annotation (CAMEL-28308). A module turns this on once all its descriptions are in the
-     * annotations.
+     * {@code @Metadata} annotation (CAMEL-28308). On by default, as the annotation is the only source of the
+     * description: the build writes the Javadoc of the setters and builder methods from it.
      */
-    @Parameter(property = OptionDocsReport.STRICT_PROPERTY, defaultValue = "false")
+    @Parameter(property = OptionDocsReport.STRICT_PROPERTY, defaultValue = "true")
     protected boolean optionDocsStrict;
     /**
      * Whether to list each option that takes its description from Javadoc, and those whose annotation and Javadoc have
@@ -244,7 +244,7 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
 
         optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
         if (optionDocsJavadoc || optionDocsStrict) {
-            writeJavadoc(optionJavadoc, this::javaSourceFile);
+            writeJavadoc(optionJavadoc, this::javaSourceFile, optionDocsStrict);
         }
     }
 

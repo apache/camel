@@ -66,6 +66,10 @@ public class Lambda2Component extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the
+     * options of the endpoint replace its values.
+     */
     public void setConfiguration(Lambda2Configuration configuration) {
         this.configuration = configuration;
     }

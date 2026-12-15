@@ -160,6 +160,51 @@ class RepositoryClassesTest {
     }
 
     @Test
+    void knowsWhichAggregationRepositoriesRecover() {
+        // every aggregation repository class of the list is a RecoverableAggregationRepository but JCache
+        assertThat(RepositoryClasses.entries().stream()
+                .filter(e -> e.kind() == RepositoryClasses.Kind.AGGREGATION && !e.recoverable())
+                .map(RepositoryClasses.Entry::simpleName)).containsExactly("JCacheAggregationRepository");
+        List<DeclaredBean> beans = List.of(
+                BeanReader.xmlBean("jcache",
+                        "org.apache.camel.component.jcache.processor.aggregate.JCacheAggregationRepository"),
+                BeanReader.xmlBean("jdbc", "org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository"));
+        assertThat(RepositoryClasses.repository("jcache", beans).recovers()).isFalse();
+        assertThat(RepositoryClasses.repository("jdbc", beans).recovers()).isTrue();
+        assertThat(RepositoryClasses.repository("#class:JCacheAggregationRepository", beans).recovers()).isFalse();
+    }
+
+    @Test
+    void assumesABeanWithoutAClassIsNotOfTheTypeOfATypeReference() {
+        String reference = "#type:org.apache.camel.spi.IdempotentRepository";
+        DeclaredBean jpa = new DeclaredBean(
+                "jpaIdempotentRepository", "org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository",
+                "its @Produces method");
+        DeclaredBean classless = new DeclaredBean("other", null, "its @BindToRegistry method");
+
+        // the one bean keeps its storage and its keys; when the bean without a class is of the type too, Camel finds
+        // two beans and the route does not start, so the Assumed line takes it not to be of the type
+        Repository found = RepositoryClasses.repository(reference, List.of(jpa, classless));
+        assertThat(found.name()).isEqualTo("jpaIdempotentRepository");
+        assertThat(found.either()).isFalse();
+        assertThat(found.persistent()).isTrue();
+        assertThat(found.assumption()).contains(
+                "; bean other, from its @BindToRegistry method, gives no class and is taken not to be of type"
+                                                + " IdempotentRepository: if it is, Camel finds two beans and the route"
+                                                + " does not start");
+        // a bean of a class known not to be of the type does not change the answer
+        DeclaredBean emf = new DeclaredBean("emf", "jakarta.persistence.EntityManagerFactory", "its @Produces method");
+        assertThat(RepositoryClasses.repository(reference, List.of(jpa, emf)).name())
+                .isEqualTo("jpaIdempotentRepository");
+        // a #type: reference to a bean of a class the model does not know is either, as a #class: reference is
+        Repository byType = RepositoryClasses.repository("#type:com.acme.MyRepo",
+                List.of(new DeclaredBean("mine", "com.acme.MyRepo", "its @BindToRegistry method")));
+        assertThat(byType.either()).isTrue();
+        assertThat(byType.assumption()).endsWith("is not one the model knows");
+        assertThat(RepositoryClasses.repository("#class:com.acme.MyRepo", List.of()).either()).isTrue();
+    }
+
+    @Test
     void takesTheLastDeclarationOfAName() {
         Repository repository = RepositoryClasses.repository("keys", List.of(
                 new DeclaredBean("keys", "JpaMessageIdRepository", "its @Produces method"),

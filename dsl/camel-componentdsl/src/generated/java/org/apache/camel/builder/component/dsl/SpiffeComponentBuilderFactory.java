@@ -41,7 +41,7 @@ public interface SpiffeComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-spiffe
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpiffeComponentBuilder spiffe() {
         return new SpiffeComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface SpiffeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param audience the value to set
-         * @return the dsl builder
+         * &#64;param audience the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder audience(java.lang.String audience) {
             doSetProperty("audience", audience);
@@ -81,8 +81,8 @@ public interface SpiffeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder configuration(org.apache.camel.component.spiffe.SpiffeConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -106,8 +106,8 @@ public interface SpiffeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -127,8 +127,8 @@ public interface SpiffeComponentBuilderFactory {
          * Default: fetchX509Svid
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder operation(org.apache.camel.component.spiffe.SpiffeOperation operation) {
             doSetProperty("operation", operation);
@@ -149,8 +149,8 @@ public interface SpiffeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param preserveBody the value to set
-         * @return the dsl builder
+         * &#64;param preserveBody the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder preserveBody(boolean preserveBody) {
             doSetProperty("preserveBody", preserveBody);
@@ -171,8 +171,8 @@ public interface SpiffeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -190,8 +190,8 @@ public interface SpiffeComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param workloadApiClient the value to set
-         * @return the dsl builder
+         * &#64;param workloadApiClient the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder workloadApiClient(io.spiffe.workloadapi.WorkloadApiClient workloadApiClient) {
             doSetProperty("workloadApiClient", workloadApiClient);
@@ -208,8 +208,8 @@ public interface SpiffeComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -229,8 +229,8 @@ public interface SpiffeComponentBuilderFactory {
          * Default: 60000
          * Group: health
          * 
-         * @param healthCheckExpiryThreshold the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckExpiryThreshold the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder healthCheckExpiryThreshold(long healthCheckExpiryThreshold) {
             doSetProperty("healthCheckExpiryThreshold", healthCheckExpiryThreshold);
@@ -249,8 +249,8 @@ public interface SpiffeComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -270,8 +270,8 @@ public interface SpiffeComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allowOperationHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowOperationHeader the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder allowOperationHeader(boolean allowOperationHeader) {
             doSetProperty("allowOperationHeader", allowOperationHeader);
@@ -292,8 +292,8 @@ public interface SpiffeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param localSpiffeId the value to set
-         * @return the dsl builder
+         * &#64;param localSpiffeId the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder localSpiffeId(java.lang.String localSpiffeId) {
             doSetProperty("localSpiffeId", localSpiffeId);
@@ -309,8 +309,8 @@ public interface SpiffeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param spiffeSocketPath the value to set
-         * @return the dsl builder
+         * &#64;param spiffeSocketPath the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder spiffeSocketPath(java.lang.String spiffeSocketPath) {
             doSetProperty("spiffeSocketPath", spiffeSocketPath);
@@ -333,8 +333,8 @@ public interface SpiffeComponentBuilderFactory {
          * Default: chain
          * Group: security
          * 
-         * @param x509Response the value to set
-         * @return the dsl builder
+         * &#64;param x509Response the value to set
+         * &#64;return the dsl builder
          */
         default SpiffeComponentBuilder x509Response(org.apache.camel.component.spiffe.SpiffeX509Response x509Response) {
             doSetProperty("x509Response", x509Response);

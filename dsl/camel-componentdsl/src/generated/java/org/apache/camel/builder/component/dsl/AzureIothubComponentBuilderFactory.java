@@ -41,7 +41,7 @@ public interface AzureIothubComponentBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-azure-iothub
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureIothubComponentBuilder azureIothub() {
         return new AzureIothubComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface AzureIothubComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AzureIothubComponentBuilder configuration(org.apache.camel.component.azure.iothub.IoTHubConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -80,8 +80,8 @@ public interface AzureIothubComponentBuilderFactory {
          * Default: UTF-8
          * Group: producer
          * 
-         * @param contentEncoding the value to set
-         * @return the dsl builder
+         * &#64;param contentEncoding the value to set
+         * &#64;return the dsl builder
          */
         default AzureIothubComponentBuilder contentEncoding(java.lang.String contentEncoding) {
             doSetProperty("contentEncoding", contentEncoding);
@@ -99,8 +99,8 @@ public interface AzureIothubComponentBuilderFactory {
          * Default: application/json
          * Group: producer
          * 
-         * @param contentType the value to set
-         * @return the dsl builder
+         * &#64;param contentType the value to set
+         * &#64;return the dsl builder
          */
         default AzureIothubComponentBuilder contentType(java.lang.String contentType) {
             doSetProperty("contentType", contentType);
@@ -120,8 +120,8 @@ public interface AzureIothubComponentBuilderFactory {
          * Default: TELEMETRY
          * Group: producer
          * 
-         * @param deliveryMode the value to set
-         * @return the dsl builder
+         * &#64;param deliveryMode the value to set
+         * &#64;return the dsl builder
          */
         default AzureIothubComponentBuilder deliveryMode(org.apache.camel.component.azure.iothub.IoTHubDeliveryMode deliveryMode) {
             doSetProperty("deliveryMode", deliveryMode);
@@ -145,8 +145,8 @@ public interface AzureIothubComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AzureIothubComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -165,8 +165,8 @@ public interface AzureIothubComponentBuilderFactory {
          * Default: MQTT
          * Group: producer
          * 
-         * @param protocol the value to set
-         * @return the dsl builder
+         * &#64;param protocol the value to set
+         * &#64;return the dsl builder
          */
         default AzureIothubComponentBuilder protocol(com.microsoft.azure.sdk.iot.device.IotHubClientProtocol protocol) {
             doSetProperty("protocol", protocol);
@@ -186,8 +186,8 @@ public interface AzureIothubComponentBuilderFactory {
          * Default: 10s
          * Group: producer
          * 
-         * @param sendTimeout the value to set
-         * @return the dsl builder
+         * &#64;param sendTimeout the value to set
+         * &#64;return the dsl builder
          */
         default AzureIothubComponentBuilder sendTimeout(java.time.Duration sendTimeout) {
             doSetProperty("sendTimeout", sendTimeout);
@@ -208,8 +208,8 @@ public interface AzureIothubComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureIothubComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -227,8 +227,8 @@ public interface AzureIothubComponentBuilderFactory {
          * Default: 30s
          * Group: advanced
          * 
-         * @param deviceClientEvictionInterval the value to set
-         * @return the dsl builder
+         * &#64;param deviceClientEvictionInterval the value to set
+         * &#64;return the dsl builder
          */
         default AzureIothubComponentBuilder deviceClientEvictionInterval(java.time.Duration deviceClientEvictionInterval) {
             doSetProperty("deviceClientEvictionInterval", deviceClientEvictionInterval);
@@ -246,8 +246,8 @@ public interface AzureIothubComponentBuilderFactory {
          * Default: 5m
          * Group: advanced
          * 
-         * @param deviceClientIdleTimeout the value to set
-         * @return the dsl builder
+         * &#64;param deviceClientIdleTimeout the value to set
+         * &#64;return the dsl builder
          */
         default AzureIothubComponentBuilder deviceClientIdleTimeout(java.time.Duration deviceClientIdleTimeout) {
             doSetProperty("deviceClientIdleTimeout", deviceClientIdleTimeout);
@@ -265,8 +265,8 @@ public interface AzureIothubComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param connectionString the value to set
-         * @return the dsl builder
+         * &#64;param connectionString the value to set
+         * &#64;return the dsl builder
          */
         default AzureIothubComponentBuilder connectionString(java.lang.String connectionString) {
             doSetProperty("connectionString", connectionString);

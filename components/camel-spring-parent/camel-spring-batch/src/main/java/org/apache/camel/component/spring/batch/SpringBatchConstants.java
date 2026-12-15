@@ -25,12 +25,20 @@ public final class SpringBatchConstants {
 
     public static final String DEFAULT_JOB_LAUNCHER_REF_NAME = "jobLauncher";
 
+    /**
+     * The name of the Spring Batch job to launch for this message, looked up like the jobName path. Only read when the
+     * endpoint has jobFromHeader=true. Like every other header, it is also passed to the job as a job parameter.
+     */
     @Metadata(description = "The name of the Spring Batch job to launch for this message, looked up like the jobName path."
                             + " Only read when the endpoint has jobFromHeader=true. Like every other header, it is also"
                             + " passed to the job as a job parameter.",
               javaType = "String")
     public static final String JOB_NAME = "CamelSpringBatchJobName";
 
+    /**
+     * Whether the JobExecution in the body is sent before the job runs (BEFORE) or after it ran (AFTER). Set by the
+     * CamelJobExecutionListener on the message that it sends to its endpoint, not by a spring-batch endpoint.
+     */
     @Metadata(description = "Whether the JobExecution in the body is sent before the job runs (BEFORE) or after it ran"
                             + " (AFTER). Set by the CamelJobExecutionListener on the message that it sends to its"
                             + " endpoint, not by a spring-batch endpoint.",

@@ -41,7 +41,7 @@ public interface JiraComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-jira
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JiraComponentBuilder jira() {
         return new JiraComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface JiraComponentBuilderFactory {
          * Default: 6000
          * Group: common
          * 
-         * @param delay the value to set
-         * @return the dsl builder
+         * &#64;param delay the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder delay(java.lang.Integer delay) {
             doSetProperty("delay", delay);
@@ -78,8 +78,8 @@ public interface JiraComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param jiraUrl the value to set
-         * @return the dsl builder
+         * &#64;param jiraUrl the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder jiraUrl(java.lang.String jiraUrl) {
             doSetProperty("jiraUrl", jiraUrl);
@@ -106,8 +106,8 @@ public interface JiraComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -131,8 +131,8 @@ public interface JiraComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -153,8 +153,8 @@ public interface JiraComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -172,8 +172,8 @@ public interface JiraComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder configuration(org.apache.camel.component.jira.JiraConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -190,8 +190,8 @@ public interface JiraComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -210,8 +210,8 @@ public interface JiraComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -228,8 +228,8 @@ public interface JiraComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -245,8 +245,8 @@ public interface JiraComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param consumerKey the value to set
-         * @return the dsl builder
+         * &#64;param consumerKey the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder consumerKey(java.lang.String consumerKey) {
             doSetProperty("consumerKey", consumerKey);
@@ -261,8 +261,8 @@ public interface JiraComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -279,8 +279,8 @@ public interface JiraComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param privateKey the value to set
-         * @return the dsl builder
+         * &#64;param privateKey the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder privateKey(java.lang.String privateKey) {
             doSetProperty("privateKey", privateKey);
@@ -297,8 +297,8 @@ public interface JiraComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);
@@ -315,8 +315,8 @@ public interface JiraComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param verificationCode the value to set
-         * @return the dsl builder
+         * &#64;param verificationCode the value to set
+         * &#64;return the dsl builder
          */
         default JiraComponentBuilder verificationCode(java.lang.String verificationCode) {
             doSetProperty("verificationCode", verificationCode);

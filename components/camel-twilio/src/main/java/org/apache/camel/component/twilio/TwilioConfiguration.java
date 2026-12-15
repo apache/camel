@@ -56,6 +56,11 @@ public class TwilioConfiguration implements Cloneable {
         return apiName;
     }
 
+    /**
+     * The Twilio resource to use, such as message, call or incoming-phone-number. Each API is a resource class of the
+     * Twilio Java SDK under the com.twilio.rest.api.v2010 package, for example message is
+     * com.twilio.rest.api.v2010.account.Message.
+     */
     public void setApiName(TwilioApiName apiName) {
         this.apiName = apiName;
     }
@@ -64,6 +69,10 @@ public class TwilioConfiguration implements Cloneable {
         return methodName;
     }
 
+    /**
+     * The operation on the resource: create, delete, fetch, read or update (the creator, deleter, fetcher, reader and
+     * updater methods of the SDK). Not every API has every operation.
+     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }

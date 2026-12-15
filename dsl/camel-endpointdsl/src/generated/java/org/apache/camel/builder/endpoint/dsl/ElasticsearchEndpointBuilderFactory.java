@@ -118,8 +118,8 @@ public interface ElasticsearchEndpointBuilderFactory {
         /**
          * Whether the body of Update is only the partial document to merge into
          * the document. If false, the body is the request body of the Update
-         * API, such as {doc: {...}} or a script. Only JSON text, bytes, a
-         * stream, a file or a Map is read this way. The
+         * API, such as {&quot;doc&quot;: {...}} or a script. Only JSON text,
+         * bytes, a stream, a file or a Map is read this way. The
          * CamelElasticsearchEnableDocumentOnlyMode header replaces this option.
          * 
          * The option is a: <code>boolean</code> type.
@@ -137,8 +137,8 @@ public interface ElasticsearchEndpointBuilderFactory {
         /**
          * Whether the body of Update is only the partial document to merge into
          * the document. If false, the body is the request body of the Update
-         * API, such as {doc: {...}} or a script. Only JSON text, bytes, a
-         * stream, a file or a Map is read this way. The
+         * API, such as {&quot;doc&quot;: {...}} or a script. Only JSON text,
+         * bytes, a stream, a file or a Map is read this way. The
          * CamelElasticsearchEnableDocumentOnlyMode header replaces this option.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -224,6 +224,8 @@ public interface ElasticsearchEndpointBuilderFactory {
         /**
          * Deprecated: this option has no effect. It was used by the old
          * low-level REST client and is ignored by the current client.
+         * Deprecation note: This option has no effect and is ignored by the
+         * current client.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -241,6 +243,8 @@ public interface ElasticsearchEndpointBuilderFactory {
         /**
          * Deprecated: this option has no effect. It was used by the old
          * low-level REST client and is ignored by the current client.
+         * Deprecation note: This option has no effect and is ignored by the
+         * current client.
          * 
          * The option will be converted to a <code>int</code> type.
          * 

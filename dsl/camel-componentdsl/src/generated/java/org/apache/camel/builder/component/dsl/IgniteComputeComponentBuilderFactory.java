@@ -39,7 +39,7 @@ public interface IgniteComputeComponentBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-ignite
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IgniteComputeComponentBuilder igniteCompute() {
         return new IgniteComputeComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface IgniteComputeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configurationResource the value to set
-         * @return the dsl builder
+         * &#64;param configurationResource the value to set
+         * &#64;return the dsl builder
          */
         default IgniteComputeComponentBuilder configurationResource(java.lang.Object configurationResource) {
             doSetProperty("configurationResource", configurationResource);
@@ -79,8 +79,8 @@ public interface IgniteComputeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param ignite the value to set
-         * @return the dsl builder
+         * &#64;param ignite the value to set
+         * &#64;return the dsl builder
          */
         default IgniteComputeComponentBuilder ignite(org.apache.ignite.Ignite ignite) {
             doSetProperty("ignite", ignite);
@@ -97,8 +97,8 @@ public interface IgniteComputeComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param igniteConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param igniteConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default IgniteComputeComponentBuilder igniteConfiguration(org.apache.ignite.configuration.IgniteConfiguration igniteConfiguration) {
             doSetProperty("igniteConfiguration", igniteConfiguration);
@@ -122,8 +122,8 @@ public interface IgniteComputeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default IgniteComputeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -144,8 +144,8 @@ public interface IgniteComputeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IgniteComputeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

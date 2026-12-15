@@ -23,20 +23,34 @@ import org.apache.camel.spi.Metadata;
  */
 public interface CyberArkVaultConstants {
 
+    /**
+     * The operation to perform: getSecret or createSecret. Overrides the operation option.
+     */
     @Metadata(label = "producer", description = "The operation to perform: getSecret or createSecret. Overrides the operation"
                                                 + " option.",
               javaType = "org.apache.camel.component.cyberark.vault.CyberArkVaultOperations")
     String OPERATION = "CamelCyberArkVaultOperation";
+    /**
+     * The ID of the Conjur variable (secret) to read or write, which overrides the secretId option. The producer also
+     * sets it on the result of getSecret and createSecret.
+     */
     @Metadata(label = "producer", description = "The ID of the Conjur variable (secret) to read or write, which overrides the"
                                                 + " secretId option. The producer also sets it on the result of getSecret and"
                                                 + " createSecret.",
               javaType = "String")
     String SECRET_ID = "CamelCyberArkVaultSecretId";
+    /**
+     * The version of the secret that getSecret reads. Without this header, getSecret reads the latest version. The
+     * producer keeps it on the result when it was given.
+     */
     @Metadata(label = "producer", description = "The version of the secret that getSecret reads. Without this header, getSecret"
                                                 + " reads the latest version. The producer keeps it on the result when it was"
                                                 + " given.",
               javaType = "String")
     String SECRET_VERSION = "CamelCyberArkVaultSecretVersion";
+    /**
+     * The value that createSecret stores. Without this header the message body is stored.
+     */
     @Metadata(label = "producer", description = "The value that createSecret stores. Without this header the message body is"
                                                 + " stored.",
               javaType = "String")

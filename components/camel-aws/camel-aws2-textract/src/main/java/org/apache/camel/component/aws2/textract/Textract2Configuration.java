@@ -138,6 +138,11 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return textractClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.textract.TextractClient, which is autowired when the registry has
+     * a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates
+     * options are not used. The endpoint does not close a client that is set or autowired.
+     */
     public void setTextractClient(TextractClient textractClient) {
         this.textractClient = textractClient;
     }
@@ -146,6 +151,11 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it,
+     * unless textractClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -154,6 +164,11 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it,
+     * unless textractClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -162,6 +177,11 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -170,6 +190,9 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsTextractOperation header replaces this option.
+     */
     public void setOperation(Textract2Operations operation) {
         this.operation = operation;
     }
@@ -178,6 +201,10 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return proxyProtocol;
     }
 
+    /**
+     * The protocol of the proxy that the Textract client uses. It is used only when the proxyHost and proxyPort options
+     * are both set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -186,6 +213,10 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the Textract client uses. The client uses a proxy only when the proxyPort option
+     * is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -194,6 +225,10 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the Textract client uses. The client uses a proxy only when the proxyHost option is
+     * set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -202,6 +237,11 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return region;
     }
 
+    /**
+     * The ID of the AWS region of Amazon Textract, in lower case, for example eu-west-1 (the value of
+     * Region.EU_WEST_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS_REGION
+     * environment variable. An S3 document must be in a bucket of this region.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -210,6 +250,13 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return pojoRequest;
     }
 
+    /**
+     * Whether the body is the request of the AWS SDK for the operation, such as a DetectDocumentTextRequest for
+     * detectDocumentText or a GetDocumentAnalysisRequest for getDocumentAnalysis. If true, the producer sends that
+     * request as it is, without the S3 options or the headers (the start operations still set the CamelAwsTextractJobId
+     * header), and a body of another type fails. If false, the producer builds the request from the options, the
+     * headers and the body.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -218,6 +265,10 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the Textract client accepts any TLS certificate of the server without checking it. It applies whether or
+     * not the endpoint is overridden. Use it only for tests, for example with a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -226,6 +277,10 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return overrideEndpoint;
     }
 
+    /**
+     * Whether the Textract client sends the requests to the URI of the uriEndpointOverride option instead of the
+     * Textract endpoint of the region. It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -234,6 +289,10 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI that the Textract client sends the requests to, for example http://localhost:4566 for a local emulator.
+     * It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
@@ -242,6 +301,11 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return useDefaultCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -250,6 +314,11 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -258,6 +327,11 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -266,6 +340,10 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }
@@ -274,6 +352,10 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return label;
     }
 
+    /**
+     * A logical name of the endpoint, which you choose freely. The producer does not use it: the document comes from
+     * the message body or from S3.
+     */
     public void setLabel(String label) {
         this.label = label;
     }
@@ -282,6 +364,12 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return s3Bucket;
     }
 
+    /**
+     * The name of the S3 bucket of the document. When the bucket and the object (the s3Object option) are both known,
+     * the operation reads the document from that S3 object instead of the message body; the start operations need them.
+     * This option takes precedence over the CamelAwsTextractS3Bucket header. The bucket must be in the region of Amazon
+     * Textract.
+     */
     public void setS3Bucket(String s3Bucket) {
         this.s3Bucket = s3Bucket;
     }
@@ -290,6 +378,10 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return s3Object;
     }
 
+    /**
+     * The name (key) of the S3 object of the document in the bucket of the s3Bucket option, for example
+     * invoices/invoice-1.pdf. This option takes precedence over the CamelAwsTextractS3Object header.
+     */
     public void setS3Object(String s3Object) {
         this.s3Object = s3Object;
     }
@@ -298,6 +390,11 @@ public class Textract2Configuration implements Cloneable, AwsCommonConfiguration
         return s3ObjectVersion;
     }
 
+    /**
+     * The version of the S3 object of the document, for a bucket with versioning enabled. If not set, the current
+     * version is read. It is used only when the document is an S3 object, and takes precedence over the
+     * CamelAwsTextractS3ObjectVersion header.
+     */
     public void setS3ObjectVersion(String s3ObjectVersion) {
         this.s3ObjectVersion = s3ObjectVersion;
     }

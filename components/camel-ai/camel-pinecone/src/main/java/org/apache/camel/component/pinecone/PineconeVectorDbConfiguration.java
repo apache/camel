@@ -107,6 +107,11 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return indexName;
     }
 
+    /**
+     * The name of the index that the action works on, the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX
+     * create, or the source index of CREATE_COLLECTION. DELETE_COLLECTION does not use it. The CamelPineconeIndexName
+     * header, when set, wins over this option.
+     */
     public void setIndexName(String indexName) {
         this.indexName = indexName;
     }
@@ -115,6 +120,11 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return collectionSimilarityMetric;
     }
 
+    /**
+     * The similarity metric of the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create: cosine, euclidean or
+     * dotproduct, in lower case. CREATE_SERVERLESS_INDEX requires it, CREATE_POD_INDEX uses cosine if not set. The
+     * CamelPineconeCollectionSimilarityMetric header, when set, wins over this option.
+     */
     public void setCollectionSimilarityMetric(String collectionSimilarityMetric) {
         this.collectionSimilarityMetric = collectionSimilarityMetric;
     }
@@ -123,6 +133,11 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return collectionDimension;
     }
 
+    /**
+     * The number of dimensions of the vectors in the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create,
+     * which must match the embedding model, and be at least 1. The CamelPineconeCollectionDimension header, when set,
+     * wins over this option.
+     */
     public void setCollectionDimension(Integer collectionDimension) {
         this.collectionDimension = collectionDimension;
     }
@@ -131,6 +146,10 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return cloud;
     }
 
+    /**
+     * The cloud provider that hosts the serverless index that CREATE_SERVERLESS_INDEX creates, which requires it.
+     * CREATE_POD_INDEX does not use it. The CamelPineconeCollectionCloud header, when set, wins over this option.
+     */
     public void setCloud(String cloud) {
         this.cloud = cloud;
     }
@@ -139,6 +158,11 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return cloudRegion;
     }
 
+    /**
+     * The region of the cloud provider that hosts the serverless index that CREATE_SERVERLESS_INDEX creates, such as
+     * us-east-1, which it requires. CREATE_POD_INDEX does not use it. The CamelPineconeCollectionCloudRegion header,
+     * when set, wins over this option.
+     */
     public void setCloudRegion(String cloudRegion) {
         this.cloudRegion = cloudRegion;
     }
@@ -147,6 +171,11 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return proxyHost;
     }
 
+    /**
+     * The host name or IP address of an HTTP proxy that the control plane (REST) and data plane (gRPC) requests go
+     * through. Only used together with proxyPort. Not used when a Pinecone client is set with
+     * PineconeVectorDbConfiguration.setClient().
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -155,6 +184,10 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return proxyPort;
     }
 
+    /**
+     * The port of the HTTP proxy that the control plane (REST) and data plane (gRPC) requests go through. Only used
+     * together with proxyHost. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient().
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -163,6 +196,12 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return tls;
     }
 
+    /**
+     * Whether the data plane (gRPC) connection to the index uses TLS. Default true, matching the Pinecone client, which
+     * enables TLS by default. Set it to false only for a local server that does not use TLS, such as Pinecone Local.
+     * The control plane (REST) uses the scheme of the host option instead. Not used when a Pinecone client is set with
+     * PineconeVectorDbConfiguration.setClient().
+     */
     public void setTls(boolean tls) {
         this.tls = tls;
     }
@@ -171,6 +210,11 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return host;
     }
 
+    /**
+     * The base URL of the Pinecone control plane (REST), such as http://localhost:5080 for Pinecone Local. If not set,
+     * https://api.pinecone.io is used. The data plane (gRPC) connects to the host that Pinecone returns for the index,
+     * not to this one. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient().
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -179,6 +223,9 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return action;
     }
 
+    /**
+     * The action to perform. The CamelPineconeAction header, when set, wins over this option.
+     */
     public void setAction(PineconeVectorDbAction action) {
         this.action = action;
     }
@@ -187,6 +234,11 @@ public class PineconeVectorDbConfiguration implements Cloneable {
         return token;
     }
 
+    /**
+     * The API key of the Pinecone project. The client sends it in the Api-Key header of the control plane (REST)
+     * requests and in the api-key metadata of the data plane (gRPC) requests. Required: without it, the producer fails
+     * to start. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient().
+     */
     public void setToken(String token) {
         this.token = token;
     }

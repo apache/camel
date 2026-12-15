@@ -69,6 +69,11 @@ public class MetricsComponent extends DefaultComponent {
         return metricRegistry;
     }
 
+    /**
+     * The Dropwizard MetricRegistry that holds the metrics. If not set, the component uses the bean named
+     * metricRegistry, or the only MetricRegistry bean, of the Camel registry, and else creates a registry whose
+     * Slf4jReporter logs the metrics at DEBUG level every 60 seconds.
+     */
     public void setMetricRegistry(MetricRegistry metricRegistry) {
         this.metricRegistry = metricRegistry;
     }

@@ -42,6 +42,9 @@ public class RobotFrameworkComponent extends DefaultComponent {
         this(null);
     }
 
+    /**
+     * The shared configuration of the endpoints. Each endpoint gets a copy of it, which its own options then change.
+     */
     public void setConfiguration(RobotFrameworkCamelConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -70,8 +73,8 @@ public class RobotFrameworkComponent extends DefaultComponent {
 
     /**
      * Sets whether the context map should allow access to all details. By default only the message body and headers can
-     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose
-     * a potential security risk as this opens access to the full power of CamelContext API.
+     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so
+     * imposes a potential security risk as this opens access to the full power of CamelContext API.
      */
     public void setAllowContextMapAll(boolean allowContextMapAll) {
         configuration.setAllowContextMapAll(allowContextMapAll);

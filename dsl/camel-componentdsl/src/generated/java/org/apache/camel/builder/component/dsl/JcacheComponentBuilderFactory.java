@@ -41,7 +41,7 @@ public interface JcacheComponentBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-jcache
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JcacheComponentBuilder jcache() {
         return new JcacheComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface JcacheComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param cacheConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param cacheConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default JcacheComponentBuilder cacheConfiguration(javax.cache.configuration.Configuration cacheConfiguration) {
             doSetProperty("cacheConfiguration", cacheConfiguration);
@@ -82,8 +82,8 @@ public interface JcacheComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param cacheConfigurationProperties the value to set
-         * @return the dsl builder
+         * &#64;param cacheConfigurationProperties the value to set
+         * &#64;return the dsl builder
          */
         default JcacheComponentBuilder cacheConfigurationProperties(java.util.Map cacheConfigurationProperties) {
             doSetProperty("cacheConfigurationProperties", cacheConfigurationProperties);
@@ -98,8 +98,8 @@ public interface JcacheComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param cacheConfigurationPropertiesRef the value to set
-         * @return the dsl builder
+         * &#64;param cacheConfigurationPropertiesRef the value to set
+         * &#64;return the dsl builder
          */
         default JcacheComponentBuilder cacheConfigurationPropertiesRef(java.lang.String cacheConfigurationPropertiesRef) {
             doSetProperty("cacheConfigurationPropertiesRef", cacheConfigurationPropertiesRef);
@@ -119,8 +119,8 @@ public interface JcacheComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param cachingProvider the value to set
-         * @return the dsl builder
+         * &#64;param cachingProvider the value to set
+         * &#64;return the dsl builder
          */
         default JcacheComponentBuilder cachingProvider(java.lang.String cachingProvider) {
             doSetProperty("cachingProvider", cachingProvider);
@@ -137,8 +137,8 @@ public interface JcacheComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configurationUri the value to set
-         * @return the dsl builder
+         * &#64;param configurationUri the value to set
+         * &#64;return the dsl builder
          */
         default JcacheComponentBuilder configurationUri(java.lang.String configurationUri) {
             doSetProperty("configurationUri", configurationUri);
@@ -165,8 +165,8 @@ public interface JcacheComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default JcacheComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -190,8 +190,8 @@ public interface JcacheComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JcacheComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -212,8 +212,8 @@ public interface JcacheComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JcacheComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

@@ -41,7 +41,7 @@ public interface UndertowComponentBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-undertow
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static UndertowComponentBuilder undertow() {
         return new UndertowComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface UndertowComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default UndertowComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -92,8 +92,8 @@ public interface UndertowComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param muteException the value to set
-         * @return the dsl builder
+         * &#64;param muteException the value to set
+         * &#64;return the dsl builder
          */
         default UndertowComponentBuilder muteException(boolean muteException) {
             doSetProperty("muteException", muteException);
@@ -117,8 +117,8 @@ public interface UndertowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default UndertowComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -139,8 +139,8 @@ public interface UndertowComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default UndertowComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -157,8 +157,8 @@ public interface UndertowComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param hostOptions the value to set
-         * @return the dsl builder
+         * &#64;param hostOptions the value to set
+         * &#64;return the dsl builder
          */
         default UndertowComponentBuilder hostOptions(org.apache.camel.component.undertow.UndertowHostOptions hostOptions) {
             doSetProperty("hostOptions", hostOptions);
@@ -175,8 +175,8 @@ public interface UndertowComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param undertowHttpBinding the value to set
-         * @return the dsl builder
+         * &#64;param undertowHttpBinding the value to set
+         * &#64;return the dsl builder
          */
         default UndertowComponentBuilder undertowHttpBinding(org.apache.camel.component.undertow.UndertowHttpBinding undertowHttpBinding) {
             doSetProperty("undertowHttpBinding", undertowHttpBinding);
@@ -192,8 +192,8 @@ public interface UndertowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param allowedRoles the value to set
-         * @return the dsl builder
+         * &#64;param allowedRoles the value to set
+         * &#64;return the dsl builder
          */
         default UndertowComponentBuilder allowedRoles(java.lang.String allowedRoles) {
             doSetProperty("allowedRoles", allowedRoles);
@@ -210,8 +210,8 @@ public interface UndertowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param securityConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param securityConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default UndertowComponentBuilder securityConfiguration(java.lang.Object securityConfiguration) {
             doSetProperty("securityConfiguration", securityConfiguration);
@@ -228,8 +228,8 @@ public interface UndertowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param securityProvider the value to set
-         * @return the dsl builder
+         * &#64;param securityProvider the value to set
+         * &#64;return the dsl builder
          */
         default UndertowComponentBuilder securityProvider(org.apache.camel.component.undertow.spi.UndertowSecurityProvider securityProvider) {
             doSetProperty("securityProvider", securityProvider);
@@ -245,8 +245,8 @@ public interface UndertowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default UndertowComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -263,8 +263,8 @@ public interface UndertowComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default UndertowComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

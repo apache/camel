@@ -123,6 +123,11 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return secretsManagerClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.secretsmanager.SecretsManagerClient. When this option is set or
+     * autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to
+     * build a client. The Camel endpoint does not close a client that is set or autowired.
+     */
     public void setSecretsManagerClient(SecretsManagerClient secretsManagerClient) {
         this.secretsManagerClient = secretsManagerClient;
     }
@@ -131,6 +136,10 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. It is not used when
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -139,6 +148,10 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. It is not used when
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -147,6 +160,10 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -155,6 +172,10 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsSecretsManagerOperation header replaces this option. If
+     * neither is set, the exchange fails.
+     */
     public void setOperation(SecretsManagerOperations operation) {
         this.operation = operation;
     }
@@ -163,6 +184,10 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP client of Secrets Manager uses to connect to the proxy. It is used only when the
+     * proxyHost and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -171,6 +196,10 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP client of Secrets Manager connects through. The proxy is used only when
+     * the proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -179,6 +208,10 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP client of Secrets Manager connects through. The proxy is used only when the
+     * proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -187,6 +220,11 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return region;
     }
 
+    /**
+     * The AWS region of the Secrets Manager client, as a region ID such as eu-west-1, which is the value of
+     * Region.EU_WEST_1.id(). When not set, the AWS SDK takes the region from its default region provider chain: the
+     * aws.region system property, the AWS_REGION environment variable, the shared config file or the instance metadata.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -195,6 +233,11 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return pojoRequest;
     }
 
+    /**
+     * Whether the body is the request object of the AWS SDK for the operation, such as a CreateSecretRequest or a
+     * GetSecretValueRequest, which the producer sends as it is. The headers that give the input of the operation and
+     * the binaryPayload option are then not used, and an empty body or a body of another type fails the exchange.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -203,6 +246,10 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client of Secrets Manager trusts every TLS certificate without checking it. It applies to any
+     * endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -211,6 +258,10 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -219,6 +270,10 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
@@ -227,10 +282,20 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return binaryPayload;
     }
 
+    /**
+     * Whether the createSecret, updateSecret and putSecretValue operations store the bytes of the message body as the
+     * binary value of the secret (SecretBinary) instead of storing the body as text (SecretString). It does not change
+     * getSecret and batchGetSecret, which give a byte[] for a binary secret and a String for a string secret.
+     */
     public void setBinaryPayload(boolean binaryPayload) {
         this.binaryPayload = binaryPayload;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -243,6 +308,11 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -251,6 +321,11 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -259,6 +334,10 @@ public class SecretsManagerConfiguration implements Cloneable, AwsCommonConfigur
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

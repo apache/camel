@@ -41,7 +41,7 @@ public interface DatasetComponentBuilderFactory {
      * Since: 1.3
      * Maven coordinates: org.apache.camel:camel-dataset
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DatasetComponentBuilder dataset() {
         return new DatasetComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface DatasetComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DatasetComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -97,8 +97,8 @@ public interface DatasetComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DatasetComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -116,8 +116,8 @@ public interface DatasetComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param log the value to set
-         * @return the dsl builder
+         * &#64;param log the value to set
+         * &#64;return the dsl builder
          */
         default DatasetComponentBuilder log(boolean log) {
             doSetProperty("log", log);
@@ -138,8 +138,8 @@ public interface DatasetComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DatasetComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -157,8 +157,8 @@ public interface DatasetComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param exchangeFormatter the value to set
-         * @return the dsl builder
+         * &#64;param exchangeFormatter the value to set
+         * &#64;return the dsl builder
          */
         default DatasetComponentBuilder exchangeFormatter(org.apache.camel.spi.ExchangeFormatter exchangeFormatter) {
             doSetProperty("exchangeFormatter", exchangeFormatter);

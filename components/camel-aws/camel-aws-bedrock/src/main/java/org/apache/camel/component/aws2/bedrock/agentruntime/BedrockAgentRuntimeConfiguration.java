@@ -179,6 +179,12 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return bedrockAgentRuntimeClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeClient for retrieve and
+     * retrieveAndGenerate. When this option is set or autowired, the credentials, region, proxy, endpoint override and
+     * trustAllCertificates options are not used for this client. The Camel endpoint does not close a client that is set
+     * or autowired.
+     */
     public void setBedrockAgentRuntimeClient(BedrockAgentRuntimeClient bedrockRuntimeClient) {
         this.bedrockAgentRuntimeClient = bedrockRuntimeClient;
     }
@@ -187,6 +193,13 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return bedrockAgentRuntimeAsyncClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeAsyncClient for
+     * invokeFlow, invokeAgent and invokeInlineAgent, which receive their response as an event stream. When it is not
+     * set, the endpoint builds one from the credentials, region, proxy and endpoint override options: at start when the
+     * operation option is one of these, or else on first use. The Camel endpoint does not close a client that is set or
+     * autowired.
+     */
     public void setBedrockAgentRuntimeAsyncClient(BedrockAgentRuntimeAsyncClient bedrockAgentRuntimeAsyncClient) {
         this.bedrockAgentRuntimeAsyncClient = bedrockAgentRuntimeAsyncClient;
     }
@@ -195,6 +208,11 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless
+     * bedrockAgentRuntimeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -203,6 +221,11 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless
+     * bedrockAgentRuntimeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -211,6 +234,11 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -219,6 +247,9 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsBedrockAgentRuntimeOperation header replaces this option.
+     */
     public void setOperation(BedrockAgentRuntimeOperations operation) {
         this.operation = operation;
     }
@@ -227,6 +258,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP clients of Bedrock Agent Runtime use to connect to the proxy. It is used only when the
+     * proxyHost and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -235,6 +270,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP clients of Bedrock Agent Runtime connect through. The proxy is used only
+     * when the proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -243,6 +282,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP clients of Bedrock Agent Runtime connect through. The proxy is used only when
+     * the proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -251,6 +294,11 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return region;
     }
 
+    /**
+     * The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which is the value of Region.US_EAST_1.id().
+     * If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS_REGION
+     * environment variable.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -259,6 +307,11 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return pojoRequest;
     }
 
+    /**
+     * Whether the body is the request object of the AWS SDK for the operation, which the producer sends as it is: a
+     * RetrieveAndGenerateRequest, RetrieveRequest, InvokeFlowRequest, InvokeAgentRequest or InvokeInlineAgentRequest.
+     * The options and headers that build the request are then not used, and a body of another type fails the exchange.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -267,6 +320,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP clients of Bedrock Agent Runtime trust every TLS certificate without checking it. It applies to
+     * any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -275,6 +332,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -283,10 +344,19 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(Boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -299,6 +369,11 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -307,6 +382,11 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -315,6 +395,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }
@@ -323,6 +407,11 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return modelId;
     }
 
+    /**
+     * The ID or ARN of the model that retrieveAndGenerate generates the answer with, for example
+     * anthropic.claude-3-5-sonnet-20241022-v2:0. The other operations do not use it, and neither does
+     * retrieveAndGenerate with pojoRequest.
+     */
     public void setModelId(String modelId) {
         this.modelId = modelId;
     }
@@ -331,6 +420,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return knowledgeBaseId;
     }
 
+    /**
+     * The ID of the knowledge base that retrieve and retrieveAndGenerate query. The other operations do not use it, and
+     * neither do these with pojoRequest.
+     */
     public void setKnowledgeBaseId(String knowledgeBaseId) {
         this.knowledgeBaseId = knowledgeBaseId;
     }
@@ -339,6 +432,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return flowIdentifier;
     }
 
+    /**
+     * The ID of the flow that invokeFlow invokes. The CamelAwsBedrockAgentRuntimeFlowIdentifier header replaces this
+     * option.
+     */
     public void setFlowIdentifier(String flowIdentifier) {
         this.flowIdentifier = flowIdentifier;
     }
@@ -347,6 +444,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return flowAliasIdentifier;
     }
 
+    /**
+     * The ID of the alias of the flow that invokeFlow invokes. The CamelAwsBedrockAgentRuntimeFlowAliasIdentifier
+     * header replaces this option.
+     */
     public void setFlowAliasIdentifier(String flowAliasIdentifier) {
         this.flowAliasIdentifier = flowAliasIdentifier;
     }
@@ -355,6 +456,9 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return agentId;
     }
 
+    /**
+     * The ID of the agent that invokeAgent invokes. The CamelAwsBedrockAgentRuntimeAgentId header replaces this option.
+     */
     public void setAgentId(String agentId) {
         this.agentId = agentId;
     }
@@ -363,6 +467,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return agentAliasId;
     }
 
+    /**
+     * The ID of the alias of the agent that invokeAgent invokes. The CamelAwsBedrockAgentRuntimeAgentAliasId header
+     * replaces this option.
+     */
     public void setAgentAliasId(String agentAliasId) {
         this.agentAliasId = agentAliasId;
     }
@@ -371,6 +479,11 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return sessionId;
     }
 
+    /**
+     * The ID of the session of invokeAgent and invokeInlineAgent: reuse the same value to continue the conversation.
+     * The CamelAwsBedrockAgentRuntimeSessionId header replaces this option. If neither is set, the producer uses a
+     * random ID for each message, and gives it in that header.
+     */
     public void setSessionId(String sessionId) {
         this.sessionId = sessionId;
     }
@@ -379,6 +492,11 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return streamOutputMode;
     }
 
+    /**
+     * How invokeAgent and invokeInlineAgent give the answer: complete gives the whole text as a String, and chunks
+     * gives a List of the text of each chunk. In both modes the producer waits until the agent has finished. The
+     * CamelAwsBedrockAgentRuntimeAgentStreamOutputMode header replaces this option.
+     */
     public void setStreamOutputMode(String streamOutputMode) {
         this.streamOutputMode = streamOutputMode;
     }
@@ -387,6 +505,11 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return foundationModel;
     }
 
+    /**
+     * The ID of the foundation model that the inline agent of invokeInlineAgent uses, for example
+     * anthropic.claude-3-5-sonnet-20241022-v2:0. The CamelAwsBedrockAgentRuntimeAgentFoundationModel header replaces
+     * this option.
+     */
     public void setFoundationModel(String foundationModel) {
         this.foundationModel = foundationModel;
     }
@@ -395,6 +518,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return instruction;
     }
 
+    /**
+     * The instructions that tell the inline agent of invokeInlineAgent what to do and how to interact with users. The
+     * CamelAwsBedrockAgentRuntimeAgentInstruction header replaces this option.
+     */
     public void setInstruction(String instruction) {
         this.instruction = instruction;
     }
@@ -403,6 +530,12 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
         return enableTrace;
     }
 
+    /**
+     * Whether invokeFlow, invokeAgent and invokeInlineAgent ask for the trace events of the invocation, which the
+     * producer gives in the CamelAwsBedrockAgentRuntimeFlowTraces or CamelAwsBedrockAgentRuntimeAgentTraces header. The
+     * CamelAwsBedrockAgentRuntimeFlowEnableTrace header replaces it for invokeFlow, and the
+     * CamelAwsBedrockAgentRuntimeAgentEnableTrace header for the agent operations.
+     */
     public void setEnableTrace(boolean enableTrace) {
         this.enableTrace = enableTrace;
     }

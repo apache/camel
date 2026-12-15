@@ -65,6 +65,10 @@ public class EKS2Component extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the component. Each endpoint starts from a copy of it and then applies its own
+     * options.
+     */
     public void setConfiguration(EKS2Configuration configuration) {
         this.configuration = configuration;
     }
