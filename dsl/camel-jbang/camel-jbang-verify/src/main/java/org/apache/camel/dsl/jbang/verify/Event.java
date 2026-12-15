@@ -135,9 +135,52 @@ sealed interface Event {
     }
 
     /**
+     * A seda producer puts the message in its queue, and waits for the reply or not.
+     */
+    record Queued(VerifyMessage m, SedaProducerModel producer, boolean waits) implements Event {
+    }
+
+    /**
+     * A consumer thread of a seda route takes the message from its queue.
+     */
+    record Taken(VerifyMessage m, SedaConsumerModel consumer) implements Event {
+    }
+
+    /**
+     * The sender that waits gets the reply of its request, or its failure.
+     */
+    record Replied(VerifyMessage m, String queue, boolean failed) implements Event {
+    }
+
+    /**
      * An exchange of an input that replies fails, and its client gets the failure.
      */
     record FailedBack(VerifyMessage m) implements Event {
+    }
+
+    /**
+     * The wait of a sender for the reply runs out: the sender fails, and its request is removed from the queue when no
+     * consumer has taken it yet. The wait is an outer one when the exchange that took its request waits in turn.
+     */
+    record TimedOut(VerifyMessage m, String queue, long timeout, boolean removed, boolean outer) implements Event {
+    }
+
+    /**
+     * A seda producer cannot put the message in its queue, and the exchange fails.
+     */
+    record SendFailed(VerifyMessage m, SedaProducerModel producer, String why) implements Event {
+    }
+
+    /**
+     * A seda producer drops the message on purpose.
+     */
+    record Discarded(VerifyMessage m, SedaProducerModel producer, String why) implements Event {
+    }
+
+    /**
+     * A graceful stop empties a queue with purgeWhenStopping, on purpose.
+     */
+    record Purged(String queue, List<VerifyMessage> ms) implements Event {
     }
 
     /**
@@ -147,8 +190,11 @@ sealed interface Event {
      * @param inFlight the exchanges in flight, which are lost
      * @param cleared  the repositories in memory that lost their keys
      * @param groups   the aggregation groups in memory that are gone, with their messages
+     * @param queues   the requests of each seda queue that are gone, with their messages
      */
-    record Down(Kind kind, List<InFlight> inFlight, List<String> cleared, List<Gone> groups) implements Event {
+    record Down(Kind kind, List<InFlight> inFlight, List<String> cleared, List<Gone> groups, List<Gone> queues)
+            implements
+                Event {
         enum Kind {
             CRASH,
             TIMEOUT,
@@ -157,7 +203,7 @@ sealed interface Event {
     }
 
     /**
-     * What is gone when the JVM goes down: an aggregation group, with its messages.
+     * What is gone when the JVM goes down: an aggregation group, or the requests of a queue, with their messages.
      */
     record Gone(String where, List<VerifyMessage> ms) {
     }
@@ -180,7 +226,7 @@ sealed interface Event {
     }
 
     /**
-     * The graceful stop has waited for the exchanges in flight.
+     * The graceful stop has waited for the exchanges in flight and the queues of the deferred consumers.
      */
     record WaitEnded() implements Event {
     }

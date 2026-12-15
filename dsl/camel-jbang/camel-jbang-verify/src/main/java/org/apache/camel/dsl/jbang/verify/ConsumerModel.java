@@ -21,10 +21,10 @@ import java.util.List;
 /**
  * The consumer of a route: what starts its exchanges. Exactly one route reads the messages of the bounds from outside
  * (a {@link FileConsumerModel} or an {@link ExternalConsumerModel}); the other routes take them from a route that hands
- * them over ({@link DirectConsumerModel}).
+ * them over ({@link DirectConsumerModel}, {@link SedaConsumerModel}).
  */
 public abstract sealed class ConsumerModel extends Model
-        permits FileConsumerModel, ExternalConsumerModel, DirectConsumerModel {
+        permits FileConsumerModel, ExternalConsumerModel, DirectConsumerModel, SedaConsumerModel {
 
     /**
      * Whether this consumer reads the messages of the bounds from outside.

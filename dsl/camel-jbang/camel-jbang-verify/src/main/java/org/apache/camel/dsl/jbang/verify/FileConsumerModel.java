@@ -195,9 +195,10 @@ public final class FileConsumerModel extends ConsumerModel {
     }
 
     /**
-     * In: the files a poll can pick now, by name. A file whose exchange is still in flight is in the in-progress
-     * repository of the consumer, which is in memory, so a poll skips it until the completion removes it
-     * ({@code GenericFileOnCompletion}) or a crash empties it.
+     * In: the files a poll can pick now, by name. A file whose exchange is still in flight, or whose completion a seda
+     * producer handed over to a request in its queue, is in the in-progress repository of the consumer, which is in
+     * memory, so a poll skips it until the completion removes it ({@code GenericFileOnCompletion}) or a crash empties
+     * it.
      */
     @Override
     List<String> readable(State s, Program program) {
@@ -209,7 +210,9 @@ public final class FileConsumerModel extends ConsumerModel {
     }
 
     private static boolean inProgress(State s, String name) {
-        return s.exchanges().stream().flatMap(x -> x.completions().stream()).anyMatch(c -> isInput(c, name));
+        return s.exchanges().stream().flatMap(x -> x.completions().stream()).anyMatch(c -> isInput(c, name))
+                || s.queues().values().stream().flatMap(List::stream).flatMap(r -> r.completions().stream())
+                        .anyMatch(c -> isInput(c, name));
     }
 
     private static boolean isInput(Completion c, String name) {
@@ -237,7 +240,8 @@ public final class FileConsumerModel extends ConsumerModel {
 
     @Override
     void complete(Change change, Exchange x, Completion completion) {
-        // the key of the completion is the name of the file, also when the exchange that completes carries a record
+        // the key of the completion is the name of the file, also when the exchange that completes is a copy that a
+        // seda producer handed the completion over to
         VerifyMessage m = change.message(completion.key());
         if (x.failed()) {
             if (idempotent()) {
