@@ -281,7 +281,7 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
                             + "transactions will be withheld until the relevant transaction has been completed. As a "
                             + "result, read_committed consumers will not be able to read up to the high watermark "
                             + "when there are in flight transactions. Further, when in read_committed the seekToEnd "
-                            + "method will return the LSO")
+                            + "method will return the LSO.")
     private String isolationLevel;
 
     // Producer configuration properties
@@ -1491,7 +1491,7 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
      * one less than the offset of the first open transaction. In particular, any messages appearing after messages
      * belonging to ongoing transactions will be withheld until the relevant transaction has been completed. As a
      * result, read_committed consumers will not be able to read up to the high watermark when there are in flight
-     * transactions. Further, when in read_committed the seekToEnd method will return the LSO
+     * transactions. Further, when in read_committed the seekToEnd method will return the LSO.
      */
     public void setIsolationLevel(String isolationLevel) {
         this.isolationLevel = isolationLevel;
