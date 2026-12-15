@@ -147,7 +147,7 @@ two: check the module itself.
 | camel-google-speech-to-text | `components/camel-google/camel-google-speech-to-text` | 1 | 0 | |
 | camel-google-storage | `components/camel-google/camel-google-storage` | 3 | 1 | |
 | camel-google-text-to-speech | `components/camel-google/camel-google-text-to-speech` | 1 | 0 | |
-| camel-google-vertexai | `components/camel-google/camel-google-vertexai` | 1 | 1 | |
+| camel-google-vertexai | `components/camel-google/camel-google-vertexai` | 1 | 1 | yes |
 | camel-google-vision | `components/camel-google/camel-google-vision` | 1 | 0 | |
 | camel-grpc | `components/camel-grpc` | 1 | 0 | |
 | camel-hashicorp-vault | `components/camel-hashicorp-vault` | 21 | 0 | yes |
