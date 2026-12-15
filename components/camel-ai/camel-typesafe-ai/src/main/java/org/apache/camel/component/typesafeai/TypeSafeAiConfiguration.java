@@ -123,7 +123,7 @@ public class TypeSafeAiConfiguration implements Cloneable {
     }
 
     /**
-     * @since  4.23
+     * @since 4.23
      */
     public String getQuestionsResource() {
         return questionsResource;
