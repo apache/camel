@@ -90,10 +90,12 @@ public interface GoogleCalendarStreamEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether each poll only reads the events modified since the newest
-         * last modification time of the events delivered so far (the updatedMin
-         * filter, which also returns the events deleted since then). Cannot be
-         * used with syncFlow.
+         * Whether each poll applies the updatedMin filter to only return events
+         * modified since the newest last-modification time of the events
+         * delivered so far, and also returns events deleted since then. With
+         * the default considerLastUpdate=false, every poll scans all events
+         * matching the other filters and relies on the in-memory cursor to
+         * deduplicate already-delivered events. Cannot be used with syncFlow.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -108,10 +110,12 @@ public interface GoogleCalendarStreamEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether each poll only reads the events modified since the newest
-         * last modification time of the events delivered so far (the updatedMin
-         * filter, which also returns the events deleted since then). Cannot be
-         * used with syncFlow.
+         * Whether each poll applies the updatedMin filter to only return events
+         * modified since the newest last-modification time of the events
+         * delivered so far, and also returns events deleted since then. With
+         * the default considerLastUpdate=false, every poll scans all events
+         * matching the other filters and relies on the in-memory cursor to
+         * deduplicate already-delivered events. Cannot be used with syncFlow.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -176,8 +180,8 @@ public interface GoogleCalendarStreamEndpointBuilderFactory {
         }
         /**
          * Maximum number of events returned per Google Calendar API page. With
-         * syncFlow=false and considerLastUpdate=true, each poll reads all
-         * pages; otherwise each poll reads one page.
+         * syncFlow=false, all pages are read per poll; otherwise each poll
+         * reads one page.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -193,8 +197,8 @@ public interface GoogleCalendarStreamEndpointBuilderFactory {
         }
         /**
          * Maximum number of events returned per Google Calendar API page. With
-         * syncFlow=false and considerLastUpdate=true, each poll reads all
-         * pages; otherwise each poll reads one page.
+         * syncFlow=false, all pages are read per poll; otherwise each poll
+         * reads one page.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -230,6 +234,7 @@ public interface GoogleCalendarStreamEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: https://www.googleapis.com/auth/calendar
          * Group: consumer
          * 
          * @param scopes the value to set

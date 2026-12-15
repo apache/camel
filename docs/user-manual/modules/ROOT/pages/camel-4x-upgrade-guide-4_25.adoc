@@ -2402,6 +2402,30 @@ generated id, and still applied to routes with `+routeConfigurationId="*"+` or a
 `getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
 returns the first global route configuration.
 
+=== camel-google-calendar-stream - non-sync polling now reads all pages in one poll
+
+Previously, the `google-calendar-stream` consumer read only one page per poll when
+`considerLastUpdate=false` (the default). Starting from 4.25, non-sync polling always reads all
+result pages in one poll and uses an in-memory cursor to filter out already-delivered events.
+
+The `maxResults` option now controls the Google Calendar API page size for non-sync polling.
+
+The `considerLastUpdate` option now controls whether the `updatedMin` filter is sent to the
+Google Calendar API: with `considerLastUpdate=true`, only events modified since the last poll
+are requested; with `false` (the default), all upcoming events are fetched and already-delivered
+events are filtered by the in-memory cursor. With the default, events are delivered once until
+they are modified; they are no longer re-delivered on every poll. Use `syncFlow=true` for the
+Google Calendar sync-token API, which reads one page per poll by design.
+
+=== camel-google-calendar - GoogleCalendarEndpoint.getServiceUrl now returns null without apiName and methodName
+
+`GoogleCalendarEndpoint.getServiceUrl()` previously returned a string even when `apiName` or
+`methodName` was not configured (due to `ObjectHelper.isNotEmpty(boolean)` always returning `true`
+for a Boolean). It now returns `null` when either option is absent, matching the documented contract.
+
+`GoogleCalendarStreamEndpoint.getServiceUrl()` likewise now returns `null` when `user` is not
+configured.
+
 === camel-mongodb - consumer validation, writeConcern, findDistinct, the change stream token and dynamic indexes
 
 * A tailable consumer (the default `consumerType`) now fails to start without `tailTrackIncreasingField`, and with

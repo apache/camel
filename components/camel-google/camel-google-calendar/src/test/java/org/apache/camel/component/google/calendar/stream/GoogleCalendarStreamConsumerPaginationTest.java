@@ -119,21 +119,33 @@ class GoogleCalendarStreamConsumerPaginationTest {
         assertEquals(1, requests.size());
         assertEquals(0, consumer.poll());
         assertEquals("second", requests.get(1).getFirst("pageToken"));
+        // syncToken and updatedMin cannot be combined: the sync-flow requests must not carry updatedMin
+        assertNull(requests.get(1).getFirst("updatedMin"));
         assertEquals(0, consumer.poll());
         assertEquals("sync", requests.get(2).getFirst("syncToken"));
         assertNull(requests.get(2).getFirst("pageToken"));
+        assertNull(requests.get(2).getFirst("updatedMin"));
     }
 
     @Test
-    void withoutLastUpdatePollingKeepsOnePagePerPoll() throws Exception {
+    void withoutConsiderLastUpdateStillPagesAndDeduplicates() throws Exception {
+        // Even without considerLastUpdate, the consumer must follow page tokens and deduplicate via the
+        // in-memory cursor so the same events are not re-delivered on every poll.
+        // Poll 1: two pages, cursor advances to T2 (event "b")
+        responses.add(page("a", "2023-11-14T22:13:20Z", "second"));
+        responses.add(page("b", "2023-11-14T22:13:25Z", null));
+        // Poll 2: no updatedMin is sent (considerLastUpdate=false), so the real API returns all matching events again.
+        // Both "a" (older than cursor) and "b" (at the cursor) come back, but the in-memory cursor filters both out.
         responses.add(page("a", "2023-11-14T22:13:20Z", "second"));
         responses.add(page("b", "2023-11-14T22:13:25Z", null));
         GoogleCalendarStreamConsumer consumer = consumer(false, false);
 
-        assertEquals(1, consumer.poll());
-        assertEquals(1, requests.size());
-        assertEquals(List.of("a"), delivered);
-        assertNull(requests.getFirst().getFirst("updatedMin"));
+        assertEquals(2, consumer.poll());
+        // second poll: both "a" (older than cursor) and "b" (boundary) are filtered by the cursor
+        assertEquals(0, consumer.poll());
+        assertEquals(List.of("a", "b"), delivered);
+        // poll 2 must NOT carry updatedMin when considerLastUpdate=false
+        assertNull(requests.get(2).getFirst("updatedMin"));
     }
 
     private GoogleCalendarStreamConsumer consumer(boolean syncFlow) {

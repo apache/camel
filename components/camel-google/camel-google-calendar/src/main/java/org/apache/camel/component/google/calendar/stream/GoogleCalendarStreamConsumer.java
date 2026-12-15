@@ -80,7 +80,7 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
         if (ObjectHelper.isNotEmpty(getConfiguration().getQuery())) {
             request.setQ(getConfiguration().getQuery());
         }
-        if (ObjectHelper.isNotEmpty(getConfiguration().getMaxResults())) {
+        if (getConfiguration().getMaxResults() > 0) {
             request.setMaxResults(getConfiguration().getMaxResults());
         }
         // in synchronization flow only set timeMin on first request
@@ -88,10 +88,10 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
             Date date = new Date();
             request.setTimeMin(new DateTime(date));
         }
-        if (getConfiguration().isConsiderLastUpdate()) {
-            if (ObjectHelper.isNotEmpty(lastUpdate)) {
-                request.setUpdatedMin(lastUpdate);
-            }
+        // updatedMin is only sent when considerLastUpdate=true; the endpoint already rejects
+        // considerLastUpdate+syncFlow together, so no separate isSyncFlow guard is needed here
+        if (getConfiguration().isConsiderLastUpdate() && ObjectHelper.isNotEmpty(lastUpdate)) {
+            request.setUpdatedMin(lastUpdate);
         }
 
         Queue<Exchange> answer = new LinkedList<>();
@@ -140,8 +140,9 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
                 LOG.info("Sync complete.");
             }
         } else {
-            // Keep the same filters while paging. Moving updatedMin between pages can skip events,
-            // and requesting only the first page can leave it full of already delivered boundary events.
+            // Collect all pages before delivering: keeping the same updatedMin filter while paging avoids
+            // skipping events modified at the boundary, and moving the cursor only after all pages succeed
+            // allows a failed listing to be retried.
             List<Event> events = new ArrayList<>();
             request.setOrderBy("updated");
             do {
@@ -150,8 +151,7 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
                     events.addAll(c.getItems());
                 }
                 request.setPageToken(c != null ? c.getNextPageToken() : null);
-            } while (getConfiguration().isConsiderLastUpdate() && ObjectHelper.isNotEmpty(request.getPageToken()));
-            // Only move the cursor after every page succeeded, so a failed listing can be retried.
+            } while (ObjectHelper.isNotEmpty(request.getPageToken()));
             c = new Events().setItems(events);
         }
 
@@ -215,14 +215,27 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
     }
 
     /**
-     * The updatedMin filter is inclusive, so the events carrying exactly the lastUpdate timestamp come back on the next
-     * poll. They were already delivered, and the cursor cannot be moved past them without risking events modified
-     * within the same instant.
+     * Returns whether this event was already delivered by a previous poll.
+     * <p>
+     * In non-sync mode the consumer reads all pages without an {@code updatedMin} filter (when
+     * {@code considerLastUpdate=false}), so events older than the cursor come back on every poll and have to be
+     * filtered by the cursor too. In sync flow the pages of a single full sync are unordered and must not be filtered
+     * this way.
+     * <p>
+     * The {@code updatedMin} filter is inclusive, so the events carrying exactly the {@code lastUpdate} timestamp come
+     * back on the next poll even when {@code considerLastUpdate=true}. They were already delivered, and the cursor
+     * cannot be moved past them without risking events modified within the same instant.
      */
     private boolean alreadyDelivered(Event event, DateTime updated) {
-        return updated != null && lastUpdate != null
-                && updated.getValue() == lastUpdate.getValue()
-                && lastUpdateEventIds.contains(event.getId());
+        if (updated == null || lastUpdate == null) {
+            return false;
+        }
+        // In non-sync mode (all pages are read per poll and no updatedMin server filter is applied),
+        // events older than the cursor were already delivered and must be skipped.
+        if (!getConfiguration().isSyncFlow() && updated.getValue() < lastUpdate.getValue()) {
+            return true;
+        }
+        return updated.getValue() == lastUpdate.getValue() && lastUpdateEventIds.contains(event.getId());
     }
 
     @Override
