@@ -23,13 +23,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Checks a route for NoLoss and NoDuplicateEffect, against crashes, graceful stops, restarts and failed calls within
- * the bounds. It runs nothing: it searches the states of the models of its steps.
+ * Checks routes for NoLoss and NoDuplicateEffect, and for GroupCompletes where it applies, against crashes, graceful
+ * stops, restarts and failed calls within the bounds. It runs nothing: it searches the states of the models of its
+ * steps.
  * <p>
  * A repository that the route files leave open, persistent or in memory ({@link Repository#either()}), is checked both
  * ways, and each verdict is the worse of the two, as for a bean or a processor in {@code design/verify.adoc}: a route
  * whose repository may be emptied by a crash does not get the guarantee of a persistent one. Each combination is a
- * search of its own, so a route with more than {@value #MAX_EITHER} such repositories is not checked.
+ * search of its own, so routes with more than {@value #MAX_EITHER} such repositories are not checked.
  */
 public final class Verifier {
 
@@ -40,25 +41,29 @@ public final class Verifier {
     }
 
     public static Result check(VerifyRoute route, Bounds bounds) {
-        return check(route, bounds, Map.of());
+        return check(VerifyIntegration.of(route), bounds, Map.of());
+    }
+
+    public static Result check(VerifyIntegration integration, Bounds bounds) {
+        return check(integration, bounds, Map.of());
     }
 
     /**
-     * Checks the route with each step that is a key of {@code replace} replaced by its value, for the other settings of
-     * a step. A repository that may be persistent or in memory is checked both ways, each with every other such
-     * repository both ways, and each verdict is the worse of these answers.
+     * Checks the routes with each step that is a key of {@code replace} replaced by its value, for the other settings
+     * of a step. A repository that may be persistent or in memory, in any route, is checked both ways, each with every
+     * other such repository both ways, and each verdict is the worse of these answers.
      */
-    static Result check(VerifyRoute route, Bounds bounds, Map<Step, Step> replace) {
-        Program program = new Program(route, bounds, replace);
+    static Result check(VerifyIntegration integration, Bounds bounds, Map<Step, Step> replace) {
+        Program program = new Program(integration, bounds, replace);
         List<String> either = program.eitherRepositories();
         if (either.size() > MAX_EITHER) {
-            // each combination is a search of its own: past a few, the route is not checked
+            // each combination is a search of its own: past a few, the routes are not checked
             String rule = "the route: " + either.size() + " repositories may be persistent or in memory ("
                           + String.join(", ", either) + "), more than the " + MAX_EITHER
                           + " whose combinations the check runs";
             return new Result(program, List.of(rule), null, bounds.stateLimit());
         }
-        Result persistent = check(route, bounds, replace, Set.of());
+        Result persistent = check(integration, bounds, replace, Set.of());
         if (either.isEmpty() || !persistent.limitations().isEmpty()) {
             return persistent;
         }
@@ -72,14 +77,15 @@ public final class Verifier {
                 }
             }
             kinds.add(inMemory);
-            results.add(mask == 0 ? persistent : check(route, bounds, replace, inMemory));
+            results.add(mask == 0 ? persistent : check(integration, bounds, replace, inMemory));
         }
         return Result.worst(either, kinds, results);
     }
 
-    private static Result check(VerifyRoute route, Bounds bounds, Map<Step, Step> replace, Set<String> inMemory) {
-        Program program = new Program(route, bounds, replace, inMemory);
-        List<String> limitations = new ArrayList<>();
+    private static Result check(
+            VerifyIntegration integration, Bounds bounds, Map<Step, Step> replace, Set<String> inMemory) {
+        Program program = new Program(integration, bounds, replace, inMemory);
+        List<String> limitations = new ArrayList<>(program.limitations());
         for (Model model : program.models()) {
             model.limitations().forEach(rule -> limitations.add(model.text() + ": " + rule));
         }

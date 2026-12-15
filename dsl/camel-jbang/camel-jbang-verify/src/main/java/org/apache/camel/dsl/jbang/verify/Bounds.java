@@ -23,11 +23,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * The bounds of the search: the messages, which are in the inbox of the consumer when the application starts, and how
- * many crashes, graceful stops and failed calls the environment may add. The search is exhaustive within them, and
- * gives no verdict past its state limit.
+ * The bounds of the search: the messages, which the input has to read when the application starts (the files in the
+ * inbox of a file consumer), and how many crashes, graceful stops and failed calls the environment may add. The search
+ * is exhaustive within them, and gives no verdict past its state limit.
  *
- * @param messages    the files in the inbox at the start
+ * @param messages    the messages the input reads, such as the files in the inbox at the start
  * @param crashes     the crashes of the JVM, at most
  * @param stops       the graceful stops of the application, at most; each drains or times out
  * @param failedCalls the failed remote calls, at most
@@ -71,18 +71,32 @@ public record Bounds(List<VerifyMessage> messages, int crashes, int stops, int f
     }
 
     /**
-     * The bounds as the Bounds line prints them, such as "3 files (2 with the same body), at most 1 crash".
+     * The bounds as the Bounds line prints them for files, such as "3 files (2 with the same body), at most 1 crash".
      */
     public String text() {
+        return text("file");
+    }
+
+    /**
+     * The bounds as the Bounds line prints them, with the word for a message of the input, such as "file".
+     */
+    public String text(String noun) {
         List<String> parts = new ArrayList<>();
         Map<String, Long> bodies = messages.stream().collect(Collectors.groupingBy(VerifyMessage::body, Collectors.counting()));
         List<Long> repeated = bodies.values().stream().filter(n -> n > 1).toList();
         long same = repeated.stream().mapToLong(Long::longValue).sum();
-        String files = messages.size() + (messages.size() == 1 ? " file" : " files");
+        String files = messages.size() + " " + noun + (messages.size() == 1 ? "" : "s");
         if (repeated.size() == 1) {
             files += " (" + same + " with the same body)";
         } else if (repeated.size() > 1) {
-            files += " (" + same + " with a body another file has)";
+            files += " (" + same + " with a body another " + noun + " has)";
+        }
+        List<Integer> records = messages.stream().map(VerifyMessage::parts).distinct().toList();
+        if (records.size() == 1 && records.get(0) > 1) {
+            files += (messages.size() == 1 ? " of " : ", each of ") + records.get(0) + " records";
+        } else if (records.size() > 1) {
+            files += " of " + messages.stream().map(m -> String.valueOf(m.parts())).collect(Collectors.joining(", "))
+                     + " records";
         }
         parts.add(files);
         Function<Integer, String> most = n -> "at most " + n + " ";

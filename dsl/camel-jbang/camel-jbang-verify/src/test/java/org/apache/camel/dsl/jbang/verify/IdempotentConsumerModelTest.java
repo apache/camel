@@ -187,6 +187,30 @@ class IdempotentConsumerModelTest {
     }
 
     @Test
+    void checksARepositoryThatMayBeEitherInARouteThatIsCalled() {
+        // the idempotent consumer is in a direct route, not in the route that reads the files
+        Bounds bounds = Bounds.of(F1, F2).withFailedCalls(0);
+        Result either = Verifier.check(dedup(Repository.either("keys", "its bean is not declared in the route files")),
+                bounds);
+        Result persistent = Verifier.check(dedup(KEYS), bounds);
+        Result memory = Verifier.check(dedup(Repository.memory("keys")), bounds);
+
+        // the persistent answer loses a message and the memory answer calls twice, so neither guarantee holds
+        assertThat(either.answers()).containsOnlyKeys("persistent repository", "memory repository");
+        assertThat(persistent.guarantee()).isEqualTo("at most once");
+        assertThat(memory.guarantee()).isEqualTo("at least once");
+        assertThat(either.guarantee()).isEqualTo("none");
+        assertThat(either.condition(Property.NO_LOSS)).isEqualTo("with keys persistent");
+        assertThat(either.condition(Property.NO_DUPLICATE_EFFECT)).isEqualTo("with keys in memory");
+    }
+
+    private static VerifyIntegration dedup(Repository keys) {
+        return VerifyIntegration.of(
+                VerifyRoute.of(new FileConsumerModel("in"), new DirectCallModel("dedup")),
+                VerifyRoute.of(new DirectConsumerModel("dedup"), byBody(keys)));
+    }
+
+    @Test
     void doesNotCheckARouteWithMoreRepositoriesThatMayBeEitherThanItCombines() {
         Step[] steps = new Step[Verifier.MAX_EITHER + 1];
         for (int i = 0; i < steps.length; i++) {

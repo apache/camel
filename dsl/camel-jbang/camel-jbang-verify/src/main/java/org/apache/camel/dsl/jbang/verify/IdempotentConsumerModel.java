@@ -126,12 +126,19 @@ public final class IdempotentConsumerModel extends Step {
     }
 
     @Override
+    boolean hasBlock() {
+        return true;
+    }
+
+    @Override
     List<String> limitations() {
+        List<String> rules = new ArrayList<>(
+                options.unreadFlags(List.of("eager", "removeOnFailure", "completionEager", "skipDuplicate")));
         if (key(new VerifyMessage("", "")) == null) {
-            return List.of("the key " + expression + " is not one the model can evaluate (${body} or"
-                           + " ${header.CamelFileName})");
+            rules.add("the key " + expression + " is not one the model can evaluate (${body} or"
+                      + " ${header.CamelFileName})");
         }
-        return List.of();
+        return rules;
     }
 
     @Override
@@ -173,14 +180,14 @@ public final class IdempotentConsumerModel extends Step {
         if (storer == null) {
             if (eager()) {
                 change.store(repository, key, m.name());
-                change.event(new Event.KeyStored(key, m, true, x.pc()));
+                change.event(new Event.KeyStored(key, m, true, change.id()));
             } else {
                 change.event(new Event.KeyNotStored(key));
             }
-            change.push(new Completion(x.pc(), key, completionEager()));
+            change.push(new Completion(x.route(), x.pc(), key, completionEager()));
             change.advance();
         } else {
-            change.event(new Event.Duplicate(key, m, storer, skipDuplicate(), x.pc()));
+            change.event(new Event.Duplicate(key, m, storer, skipDuplicate(), change.id()));
             if (skipDuplicate()) {
                 change.drop(key, storer);
                 change.skipBlock();
@@ -203,7 +210,7 @@ public final class IdempotentConsumerModel extends Step {
             change.event(new Event.KeyRemoved(completion.key()));
         } else if (change.storer(repository, completion.key()) == null) {
             change.store(repository, completion.key(), m.name());
-            change.event(new Event.KeyStored(completion.key(), m, false, completion.owner()));
+            change.event(new Event.KeyStored(completion.key(), m, false, change.id(completion)));
         }
     }
 

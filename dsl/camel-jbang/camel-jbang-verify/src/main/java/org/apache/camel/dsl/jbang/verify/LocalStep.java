@@ -16,28 +16,66 @@
  */
 package org.apache.camel.dsl.jbang.verify;
 
+import java.util.List;
+
 import org.apache.camel.dsl.jbang.verify.State.Exchange;
 
 /**
  * A step of the base model that only changes the message or sends it to a local producer ({@code log},
  * {@code setHeader}, {@code marshal}, {@code to("log:...")} and the like). It has no effect and keeps nothing, so it is
- * not a step of the search: the exchange passes it at once.
+ * not a step of the search: the exchange passes it at once. A {@code setHeader} step gives the exchange the header, so
+ * that a {@link FilterModel} on that header can be decided. A bean is taken as local too, which is printed on the
+ * Assumed line, as it may write to a database or call a service.
  */
 public final class LocalStep extends Step {
 
     private final String text;
+    private final String header;
+    private final boolean bean;
 
     public LocalStep(String text) {
+        this(text, null, false);
+    }
+
+    private LocalStep(String text, String header, boolean bean) {
         this.text = text;
+        this.header = header;
+        this.bean = bean;
+    }
+
+    /**
+     * A bean or a custom processor, such as {@code bean:processInput}, taken as a local step without a side effect.
+     */
+    public static LocalStep bean(String text) {
+        return new LocalStep(text, null, true);
     }
 
     public static LocalStep log() {
         return new LocalStep("log");
     }
 
+    /**
+     * A {@code setHeader} step, which sets the header of the given name.
+     */
+    public static LocalStep setHeader(String name) {
+        return new LocalStep("setHeader(" + name + ")", name, false);
+    }
+
+    /**
+     * The header this step sets, or null.
+     */
+    String header() {
+        return header;
+    }
+
     @Override
     public String text() {
         return text;
+    }
+
+    @Override
+    List<String> assumptions() {
+        return bean ? List.of(text + " is taken as local, without a side effect") : List.of();
     }
 
     @Override
