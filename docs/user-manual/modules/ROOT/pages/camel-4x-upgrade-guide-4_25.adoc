@@ -36,6 +36,19 @@ more. When it is not set, the command uses the `rewrite-maven-plugin.version` of
 the recipes declare from 4.25.0, and for the older recipes releases a version known to run them: 6.0.4 before 4.18.0,
 6.46.1 from 4.18.0. Set `--open-rewrite-version` to run the recipes with another version.
 
+=== Camel CLI - camel update run updates to the version of the CLI by default
+
+The version of `camel update run` is now optional for Camel Main and Spring Boot projects: without it, the project is
+updated to the Camel version of the Camel CLI. A patch release of an LTS line, such as 4.18.6 or 4.22.3, can now be
+given as well: it runs the LTS recipe of the release of the Camel Upgrade Recipes (4.23.0 or later) that updates to it, such as the
+recipes 4.24.0 for 4.18.6. `camel update list` lists these LTS releases too, and the releases of the recipes of all the
+repositories (Maven Central and `--repos`) for both.
+
+For Camel Main and Spring Boot, `camel update run` now fails, instead of updating, when the project uses a newer Camel
+version than the version to update to, as the LTS recipes set the Camel version also when it is older. With
+`--download=false`, the Camel CLI no longer downloads the recipes, and runs Maven with `--offline`. `--runtime=quarkus`
+still needs the version.
+
 === camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and
