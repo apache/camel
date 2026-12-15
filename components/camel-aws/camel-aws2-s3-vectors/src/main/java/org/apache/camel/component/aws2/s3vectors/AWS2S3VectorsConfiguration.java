@@ -438,9 +438,6 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         this.topK = topK;
     }
 
-    /**
-     * @deprecated S3 Vectors has no similarity threshold, the component never used this option.
-     */
     @Deprecated
     public Float getSimilarityThreshold() {
         return similarityThreshold;

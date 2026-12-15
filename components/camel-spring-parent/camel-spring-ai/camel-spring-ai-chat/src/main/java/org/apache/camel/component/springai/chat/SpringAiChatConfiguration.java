@@ -333,10 +333,6 @@ public class SpringAiChatConfiguration implements Cloneable {
         this.chatModel = chatModel;
     }
 
-    /**
-     * @deprecated Spring AI 2.1 deprecates {@link ChatMemory} for removal in Spring AI 3.0. Use
-     *             {@link #getSessionService()}.
-     */
     @Deprecated
     public ChatMemory getChatMemory() {
         return chatMemory;
