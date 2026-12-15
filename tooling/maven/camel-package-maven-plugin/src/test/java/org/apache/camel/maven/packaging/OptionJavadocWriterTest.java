@@ -182,13 +182,16 @@ class OptionJavadocWriterTest {
 
                     private String name;
                     private boolean enabled;
+                    @Metadata(deprecationNote = "Use something else.")
                     private int size;
+                    private String old;
                     private String other;
 
                     /**
                      * The old text of the getter.
                      *
                      * @return the name
+                     * @since  4.23
                      */
                     public String getName() {
                         return name;
@@ -226,6 +229,18 @@ class OptionJavadocWriterTest {
                     }
 
                     /**
+                     * @deprecated use the new one
+                     */
+                    @Deprecated
+                    public String getOld() {
+                        return old;
+                    }
+
+                    public void setOld(String old) {
+                        this.old = old;
+                    }
+
+                    /**
                      * An option without a setter keeps it.
                      */
                     public String getOther() {
@@ -250,11 +265,14 @@ class OptionJavadocWriterTest {
         writer.add("org.foo.FooConfiguration", Kind.SETTER, "setName", "The name.", true);
         writer.add("org.foo.FooConfiguration", Kind.SETTER, "setEnabled", "Whether to enable it.", true);
         writer.add("org.foo.FooConfiguration", Kind.SETTER, "setSize", "The size.", true);
+        writer.add("org.foo.FooConfiguration", Kind.SETTER, "setOld", "The old option.", true);
 
         String out = writer.update(source);
 
+        // the whole Javadoc of a getter goes, its tags too
         assertThat(out).doesNotContain("The old text of the getter").doesNotContain("@return the name")
-                .doesNotContain("Whether it is enabled.").doesNotContain("The old size");
+                .doesNotContain("@since").doesNotContain("Whether it is enabled.").doesNotContain("The old size")
+                .doesNotContain("use something else");
         assertThat(out).contains("""
                     private String other;
 
@@ -266,13 +284,22 @@ class OptionJavadocWriterTest {
                     @Deprecated
                     public boolean isEnabled() {
                 """);
+        // the reason of the deprecation is in the deprecationNote of the option
         assertThat(out).contains("""
-                    /**
-                     * @deprecated use something else
-                     */
+                    }
+
                     @Deprecated
                     public int getSize() {
                 """);
+        // or it would be lost: the getter keeps its Javadoc, which strict mode reports
+        assertThat(out).contains("""
+                    /**
+                     * @deprecated use the new one
+                     */
+                    @Deprecated
+                    public String getOld() {
+                """);
+        assertThat(writer.deprecatedWithoutNote()).containsExactly("org.foo.FooConfiguration#getOld");
         assertThat(out).contains("""
                     /**
                      * The name.

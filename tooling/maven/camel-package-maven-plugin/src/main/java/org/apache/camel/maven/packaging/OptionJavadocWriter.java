@@ -41,9 +41,13 @@ import javax.tools.JavaFileObject;
 import javax.tools.SimpleJavaFileObject;
 import javax.tools.ToolProvider;
 
+import com.sun.source.tree.AnnotationTree;
+import com.sun.source.tree.AssignmentTree;
 import com.sun.source.tree.ClassTree;
 import com.sun.source.tree.CompilationUnitTree;
+import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.IdentifierTree;
+import com.sun.source.tree.LiteralTree;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.PrimitiveTypeTree;
@@ -65,8 +69,10 @@ import org.apache.camel.tooling.util.Strings;
  * <p>
  * The getters of an option that has a setter have no Javadoc of their own, as it would drift from the description: the
  * Javadoc of the getter ({@code getXxx()} or {@code isXxx()} of the class of the setter, which returns the type of the
- * parameter of the setter) is removed, except for its block tags other than {@code @return}, such as
- * {@code @deprecated}.
+ * parameter of the setter) is removed, with its block tags. The reason of a deprecation belongs in the
+ * {@code deprecationNote} of the annotation of the option: a getter whose {@code @deprecated} tag has a text, while the
+ * field of the option has no {@code deprecationNote}, keeps its Javadoc, and is listed by
+ * {@link #deprecatedWithoutNote()}.
  */
 public final class OptionJavadocWriter {
 
@@ -99,7 +105,18 @@ public final class OptionJavadocWriter {
     private record Key(String className, Kind kind, String member) {
     }
 
-    private record Edit(String text, boolean addWhenMissing) {
+    /**
+     * @param text           the description, or {@code null} to remove the Javadoc of a getter
+     * @param addWhenMissing whether the member gets a Javadoc when it has none
+     * @param getter         the getter, as Class#method, whose Javadoc is removed
+     * @param noted          whether the field of the option of the getter is known: {@code TRUE} with a
+     *                       {@code deprecationNote}, {@code FALSE} without, {@code null} when the class has no such
+     *                       field
+     */
+    private record Edit(String text, boolean addWhenMissing, String getter, Boolean noted) {
+        Edit(String text, boolean addWhenMissing) {
+            this(text, addWhenMissing, null, null);
+        }
     }
 
     private final Map<Key, String> targets = new LinkedHashMap<>();
@@ -110,6 +127,8 @@ public final class OptionJavadocWriter {
     private final Map<Key, Set<String>> builderParameterTypes = new HashMap<>();
     // the getters of the options with a setter, whose Javadoc is removed
     private final Set<Key> getters = new HashSet<>();
+    // the getters that keep their Javadoc, as their @deprecated text is not in a deprecationNote
+    private final Set<String> deprecatedWithoutNote = new TreeSet<>();
 
     /**
      * Adds the description of an option for a member of a class.
@@ -181,6 +200,14 @@ public final class OptionJavadocWriter {
      */
     public List<String> conflicts() {
         return conflicts.stream().map(k -> k.className + "#" + k.member).sorted().toList();
+    }
+
+    /**
+     * The getters, as Class#method, whose Javadoc is kept after {@link #write}, as their {@code @deprecated} tag has a
+     * text that the field of the option does not have as {@code deprecationNote}.
+     */
+    public List<String> deprecatedWithoutNote() {
+        return List.copyOf(deprecatedWithoutNote);
     }
 
     /**
@@ -258,7 +285,10 @@ public final class OptionJavadocWriter {
 
         StringBuilder sb = new StringBuilder(source);
         for (Map.Entry<Integer, Edit> edit : edits.entrySet()) {
-            apply(sb, edit.getKey(), edit.getValue().text(), edit.getValue().addWhenMissing());
+            Edit e = edit.getValue();
+            if (!apply(sb, edit.getKey(), e.text(), e.addWhenMissing(), e.noted())) {
+                deprecatedWithoutNote.add(e.getter());
+            }
         }
         return removeImportsNoLongerUsed(source, sb.toString());
     }
@@ -315,7 +345,8 @@ public final class OptionJavadocWriter {
                         && method.getReturnType().toString().equals(setterTypes.get(setterName(getter.member)))) {
                     long start = positions.getStartPosition(unit, member);
                     if (start >= 0) {
-                        edits.put((int) start, new Edit(null, false));
+                        edits.put((int) start, new Edit(
+                                null, false, className + "#" + getter.member, hasDeprecationNote(type, getter.member)));
                     }
                     continue;
                 }
@@ -329,6 +360,33 @@ public final class OptionJavadocWriter {
                 }
             }
         }
+    }
+
+    /**
+     * Whether the field of the option of the getter, such as {@code name} for {@code getName}, has a
+     * {@code deprecationNote} in one of its annotations, or {@code null} when the class has no such field.
+     */
+    private static Boolean hasDeprecationNote(ClassTree type, String getter) {
+        String name = getter.substring(getter.startsWith("is") ? 2 : 3);
+        String field = Character.toLowerCase(name.charAt(0)) + name.substring(1);
+        for (Tree member : type.getMembers()) {
+            if (member instanceof VariableTree variable
+                    && (variable.getName().contentEquals(field) || variable.getName().contentEquals(name))) {
+                for (AnnotationTree annotation : variable.getModifiers().getAnnotations()) {
+                    for (ExpressionTree argument : annotation.getArguments()) {
+                        if (argument instanceof AssignmentTree assignment
+                                && assignment.getVariable() instanceof IdentifierTree id
+                                && id.getName().contentEquals("deprecationNote")
+                                && !(assignment.getExpression() instanceof LiteralTree literal
+                                        && "".equals(literal.getValue()))) {
+                            return Boolean.TRUE;
+                        }
+                    }
+                }
+                return Boolean.FALSE;
+            }
+        }
+        return null;
     }
 
     /**
@@ -374,14 +432,19 @@ public final class OptionJavadocWriter {
 
     /**
      * Replaces the description of the Javadoc before the member that starts at the position, or adds a Javadoc. Without
-     * a description, removes the Javadoc of a getter, except for its block tags other than {@code @return}.
+     * a description, removes the Javadoc of a getter, unless its {@code @deprecated} tag has a text and the option has
+     * no {@code deprecationNote}.
+     *
+     * @param  noted whether the option of a getter has a {@code deprecationNote}, or {@code null} if not known
+     * @return       {@code false} if the Javadoc of the getter is kept for a {@code @deprecated} text that the option
+     *               does not have as {@code deprecationNote}
      */
-    private static void apply(StringBuilder sb, int memberStart, String description, boolean addMissing) {
+    private static boolean apply(StringBuilder sb, int memberStart, String description, boolean addMissing, Boolean noted) {
         int lineStart = sb.lastIndexOf("\n", memberStart - 1) + 1;
         String before = sb.substring(lineStart, memberStart);
         if (!before.isBlank()) {
             // something else on the line of the member, such as an enum constant after another
-            return;
+            return true;
         }
 
         // the Javadoc ends right before the member, with only white space between them
@@ -400,17 +463,16 @@ public final class OptionJavadocWriter {
             int commentLineStart = sb.lastIndexOf("\n", commentStart - 1) + 1;
             String indent = sb.substring(commentLineStart, commentStart);
             if (!indent.isBlank()) {
-                return;
+                return true;
             }
             List<String> tags = blockTags(sb.substring(commentStart + 3, end - 2));
             if (description == null) {
-                List<String> kept = withoutReturnTag(tags);
-                if (kept.isEmpty()) {
-                    // the whole comment, with its lines, up to the line of the member
-                    sb.delete(commentLineStart, lineStart);
-                } else {
-                    sb.replace(commentStart, end, javadoc(indent, null, kept).substring(indent.length()));
+                if (hasDeprecatedText(tags) && !Boolean.TRUE.equals(noted)) {
+                    // the reason of the deprecation would be lost: it is to move into the deprecationNote first
+                    return noted == null;
                 }
+                // the whole comment, with its lines, up to the line of the member
+                sb.delete(commentLineStart, lineStart);
             } else {
                 sb.replace(commentStart, end, javadoc(indent, description, tags).substring(indent.length()));
             }
@@ -418,6 +480,7 @@ public final class OptionJavadocWriter {
             String indent = before;
             sb.insert(lineStart, javadoc(indent, description, List.of()) + "\n");
         }
+        return true;
     }
 
     /**
@@ -469,24 +532,16 @@ public final class OptionJavadocWriter {
     }
 
     /**
-     * The block tags without the {@code @return} tag and its lines.
+     * Whether the block tags have a {@code @deprecated} tag with a text.
      */
-    static List<String> withoutReturnTag(List<String> tags) {
-        List<String> kept = new ArrayList<>();
-        boolean inReturn = false;
+    static boolean hasDeprecatedText(List<String> tags) {
         for (String tag : tags) {
-            String s = tag.stripLeading();
-            if (s.startsWith("@")) {
-                inReturn = s.startsWith("@return");
-            }
-            if (!inReturn) {
-                kept.add(tag);
+            String s = tag.strip();
+            if (s.startsWith("@deprecated") && !s.substring("@deprecated".length()).isBlank()) {
+                return true;
             }
         }
-        while (!kept.isEmpty() && kept.get(kept.size() - 1).isBlank()) {
-            kept.remove(kept.size() - 1);
-        }
-        return kept;
+        return false;
     }
 
     /**

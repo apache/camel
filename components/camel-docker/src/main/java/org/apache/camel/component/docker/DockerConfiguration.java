@@ -259,9 +259,6 @@ public class DockerConfiguration implements Cloneable {
         this.maxPerRouteConnections = maxPerRouteConnections;
     }
 
-    /**
-     * @deprecated Not used: nothing reads this option when the Docker client is built
-     */
     @Deprecated
     public boolean isLoggingFilter() {
         return loggingFilter;
@@ -277,9 +274,6 @@ public class DockerConfiguration implements Cloneable {
         this.loggingFilter = loggingFilterEnabled;
     }
 
-    /**
-     * @deprecated Not used: nothing reads this option when the Docker client is built
-     */
     @Deprecated
     public boolean isFollowRedirectFilter() {
         return followRedirectFilter;
