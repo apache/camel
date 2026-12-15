@@ -339,6 +339,11 @@ public class OpenFgaEndpoint extends ScheduledPollEndpoint {
         return operation;
     }
 
+    /**
+     * The operation to perform. The operation is taken from the endpoint only: it is deliberately not overridable by a
+     * message header, so that an inbound message cannot turn a check into a tuple write, nor a check for one relation
+     * into a check for a weaker one.
+     */
     public void setOperation(OpenFgaOperation operation) {
         this.operation = operation;
     }
