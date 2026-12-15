@@ -16,7 +16,6 @@
  */
 package org.apache.camel.main.download;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -42,10 +41,9 @@ import org.apache.camel.model.ProcessorDefinitionHelper;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.spi.Resource;
-import org.apache.camel.spi.ResourceLoader;
 import org.apache.camel.spi.RouteTemplateLoaderListener;
 import org.apache.camel.support.LifecycleStrategySupport;
-import org.apache.camel.support.PluginHelper;
+import org.apache.camel.support.RouteTemplateHelper;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.tooling.maven.MavenGav;
@@ -164,7 +162,8 @@ public final class DependencyDownloaderKamelet extends ServiceSupport
             String name = kameletName(uri);
             if (name != null && kamelets.add(name)) {
                 try {
-                    Resource resource = resolveKamelet(name, kameletLocation(uri));
+                    Resource resource = RouteTemplateHelper.resolveRouteTemplateResource(camelContext, name,
+                            kameletLocation(uri));
                     if (resource != null) {
                         LOG.debug("Downloading the dependencies of Kamelet: {} used by route: {}", name,
                                 routeDefinition.getRouteId());
@@ -241,36 +240,6 @@ public final class DependencyDownloaderKamelet extends ServiceSupport
             return kc.getLocation();
         }
         return Kamelet.DEFAULT_LOCATION;
-    }
-
-    /**
-     * The Kamelet file in the location, as the kamelet component finds it (RouteTemplateHelper), or null when it is not
-     * there.
-     */
-    private Resource resolveKamelet(String name, String location) {
-        if (location == null) {
-            return null;
-        }
-        ResourceLoader resourceLoader = PluginHelper.getResourceLoader(camelContext);
-        for (String path : location.split(",")) {
-            // using dot as current dir must be expanded into absolute path
-            if (".".equals(path) || "file:.".equals(path)) {
-                path = "file:" + FileUtil.onlyPath(new File(".").getAbsolutePath());
-            }
-            Resource res = null;
-            // a path with an extension is the Kamelet file itself
-            String ext = FileUtil.onlyExt(path);
-            if (ext != null && !ext.isEmpty()) {
-                res = resourceLoader.resolveResource(path);
-            }
-            if (res == null || !res.exists()) {
-                res = resourceLoader.resolveResource((path.endsWith("/") ? path : path + "/") + name + ".kamelet.yaml");
-            }
-            if (res != null && res.exists()) {
-                return res;
-            }
-        }
-        return null;
     }
 
     /**

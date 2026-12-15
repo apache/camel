@@ -62,10 +62,22 @@ class DependencyDownloaderKameletTest {
         // CAMEL-27364: the route of a Kamelet is created after the routes, so a doCatch on a class of a dependency of the
         // Kamelet (org.apache.cxf.binding.soap.SoapFault for camel:cxf-soap) failed with ClassNotFoundException
         Files.writeString(dir.resolve("my-soap-action.kamelet.yaml"), KAMELET);
+        assertDependenciesDownloadedWhenRouteIsAdded("file:" + dir);
+    }
+
+    @Test
+    void theDependenciesOfAKameletInADirectoryWithADotInItsNameAreDownloaded() throws Exception {
+        Path lib = Files.createDirectory(dir.resolve("lib-1.0"));
+        Files.createDirectory(dir.resolve("demo-1.0"));
+        Files.writeString(lib.resolve("my-soap-action.kamelet.yaml"), KAMELET);
+        assertDependenciesDownloadedWhenRouteIsAdded("file:" + dir.resolve("demo-1.0") + ",file:" + lib);
+    }
+
+    private static void assertDependenciesDownloadedWhenRouteIsAdded(String location) throws Exception {
         RecordingDownloader downloader = new RecordingDownloader();
         try (CamelContext context = new DefaultCamelContext()) {
             context.addService(downloader);
-            context.getComponent("kamelet", KameletComponent.class).setLocation("file:" + dir);
+            context.getComponent("kamelet", KameletComponent.class).setLocation(location);
             context.addService(new DependencyDownloaderKamelet(context, "4.0.0"));
 
             context.addRoutes(new RouteBuilder() {
