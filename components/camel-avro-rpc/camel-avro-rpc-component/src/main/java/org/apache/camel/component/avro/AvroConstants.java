@@ -24,6 +24,10 @@ public final class AvroConstants {
     public static final String AVRO_HTTP_TRANSPORT = "http";
     public static final String AVRO_MESSAGE_NAME_SEPARATOR = "/";
 
+    /**
+     * The name of the protocol message to call. The producer reads it, and it takes precedence over the messageName of
+     * the endpoint. The consumer sets it to the name of the called message.
+     */
     @Metadata(description = "The name of the protocol message to call. The producer reads it, and it takes precedence over the"
                             + " messageName of the endpoint. The consumer sets it to the name of the called message.",
               javaType = "String")

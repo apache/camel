@@ -32,6 +32,10 @@
     <name>Camel :: REST</name>
     <description>Camel REST component</description>
 
+    <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
+    </properties>
+
     <dependencies>
 
         <dependency>

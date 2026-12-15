@@ -81,10 +81,18 @@ public class CyberArkVaultConfiguration implements Cloneable {
               label = "security", security = "secret")
     private String authToken;
 
-    @UriParam(label = "security", defaultValue = "true", security = "insecure:ssl", insecureValue = "false")
+    @UriParam(label = "security", defaultValue = "true", security = "insecure:ssl", insecureValue = "false",
+              description = "Whether to verify the SSL certificate and the host name of the CyberArk Conjur server. "
+                            + "Setting it to false trusts any server, so use it only for testing.")
     private boolean verifySsl = true;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Path of a file with the SSL certificate to trust when connecting to CyberArk Conjur, "
+                            + "for example the certificate of a private CA, in PEM or DER format. The certificates in "
+                            + "the file are trusted instead of the default trust store of the JVM. A path of the file "
+                            + "system, or a resource with the file: or classpath: prefix, for example "
+                            + "classpath:conjur-ca.pem. Other prefixes, such as http:, are not supported. Not used "
+                            + "when verifySsl is false.")
     private String certificatePath;
 
     @UriParam(description = "To use a custom ConjurClient, for example #myClient from the registry. When set, the url, account,"
@@ -95,6 +103,10 @@ public class CyberArkVaultConfiguration implements Cloneable {
         return label;
     }
 
+    /**
+     * The default ID of the secret, which is the ID of a Conjur variable, for example db/password. The producer uses it
+     * when the secretId option is not set, and the CamelCyberArkVaultSecretId header replaces both.
+     */
     public void setLabel(String label) {
         this.label = label;
     }
@@ -103,6 +115,10 @@ public class CyberArkVaultConfiguration implements Cloneable {
         return secretId;
     }
 
+    /**
+     * The ID of the secret, which is the ID of a Conjur variable, for example db/password. If not set on the endpoint,
+     * the value of the URI path is used. The CamelCyberArkVaultSecretId header replaces this option.
+     */
     public void setSecretId(String secretId) {
         this.secretId = secretId;
     }
@@ -111,6 +127,11 @@ public class CyberArkVaultConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. getSecret reads the value of the secret into the message body.
+     * createSecret stores the message body, or the CamelCyberArkVaultSecretValue header, as a new value of a variable
+     * that is declared in Conjur policy. The CamelCyberArkVaultOperation header replaces this option.
+     */
     public void setOperation(CyberArkVaultOperations operation) {
         this.operation = operation;
     }
@@ -119,6 +140,10 @@ public class CyberArkVaultConfiguration implements Cloneable {
         return url;
     }
 
+    /**
+     * The base URL of the Conjur server, for example https://conjur.example.com. The component appends the paths of the
+     * Conjur REST API, such as /authn and /secrets, to it. Not used when the conjurClient option is set.
+     */
     public void setUrl(String url) {
         this.url = url;
     }
@@ -127,6 +152,10 @@ public class CyberArkVaultConfiguration implements Cloneable {
         return account;
     }
 
+    /**
+     * The Conjur organization account, which is part of the path of every request to the Conjur REST API. Not used when
+     * the conjurClient option is set.
+     */
     public void setAccount(String account) {
         this.account = account;
     }
@@ -135,6 +164,10 @@ public class CyberArkVaultConfiguration implements Cloneable {
         return username;
     }
 
+    /**
+     * The login of the Conjur user or host to authenticate as, for example admin or host/myapp. It is used together
+     * with the apiKey option or the password option.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -143,6 +176,10 @@ public class CyberArkVaultConfiguration implements Cloneable {
         return password;
     }
 
+    /**
+     * The password of the Conjur user, used with the username option when neither authToken nor apiKey is set. The
+     * component sends it in the Conjur authenticate request, in place of an API key.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -151,6 +188,10 @@ public class CyberArkVaultConfiguration implements Cloneable {
         return apiKey;
     }
 
+    /**
+     * The API key of the Conjur user or host given by the username option. The component exchanges it for an access
+     * token, and again when Conjur rejects the token. Used when the authToken option is not set.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -159,6 +200,11 @@ public class CyberArkVaultConfiguration implements Cloneable {
         return authToken;
     }
 
+    /**
+     * A Conjur access token, as returned by the Conjur authenticate request, which the component sends Base64-encoded
+     * in the Authorization header. It takes precedence over apiKey and password. The component cannot renew it, so the
+     * requests fail once the token has expired.
+     */
     public void setAuthToken(String authToken) {
         this.authToken = authToken;
     }
@@ -193,6 +239,10 @@ public class CyberArkVaultConfiguration implements Cloneable {
         return conjurClient;
     }
 
+    /**
+     * To use a custom ConjurClient, for example #myClient from the registry. When set, the url, account, credential and
+     * SSL options are not used, and the endpoint does not close the client.
+     */
     public void setConjurClient(ConjurClient conjurClient) {
         this.conjurClient = conjurClient;
     }

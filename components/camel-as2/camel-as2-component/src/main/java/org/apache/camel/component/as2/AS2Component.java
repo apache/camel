@@ -38,9 +38,11 @@ public class AS2Component extends AbstractApiComponent<AS2ApiName, AS2Configurat
 
     private static final Logger LOG = LoggerFactory.getLogger(AS2Component.class);
 
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "To configure security using SSLContextParameters")
     private SSLContextParameters sslContextParameters;
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Enable usage of global SSL context parameters.")
     private boolean useGlobalSslContextParameters;
 
     public AS2Component() {

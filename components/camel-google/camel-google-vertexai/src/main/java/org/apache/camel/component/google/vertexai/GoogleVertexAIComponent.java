@@ -27,7 +27,7 @@ import org.apache.camel.support.HealthCheckComponent;
 @Component("google-vertexai")
 public class GoogleVertexAIComponent extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The component configuration")
     private GoogleVertexAIConfiguration configuration = new GoogleVertexAIConfiguration();
 
     public GoogleVertexAIComponent() {

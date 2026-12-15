@@ -382,7 +382,10 @@ public interface KeycloakComponentBuilderFactory {
         }
     
         /**
-         * The operation to perform.
+         * The operation to perform. You can configure a default operation on
+         * the component level, or the operation as part of the endpoint. With
+         * allowOperationHeader enabled, a message header with the key
+         * CamelKeycloakOperation overrides it.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.keycloak.KeycloakOperations&lt;/code&gt; type.

@@ -31,7 +31,7 @@ import org.apache.camel.util.ObjectHelper;
 @Component("aws2-eventbridge")
 public class EventbridgeComponent extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "Component configuration")
     private EventbridgeConfiguration configuration = new EventbridgeConfiguration();
 
     public EventbridgeComponent() {

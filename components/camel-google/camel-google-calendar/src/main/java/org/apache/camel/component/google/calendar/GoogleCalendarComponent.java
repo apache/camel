@@ -90,11 +90,18 @@ public class GoogleCalendarComponent
         return super.getConfiguration();
     }
 
+    /**
+     * Shared configuration, whose options are the defaults of every endpoint of this component.
+     */
     @Override
     public void setConfiguration(GoogleCalendarConfiguration configuration) {
         super.setConfiguration(configuration);
     }
 
+    /**
+     * The factory that creates the Google Calendar client of each endpoint. The default is
+     * BatchGoogleCalendarClientFactory.
+     */
     public void setClientFactory(GoogleCalendarClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

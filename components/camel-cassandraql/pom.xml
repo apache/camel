@@ -34,6 +34,7 @@
     <description>Cassandra CQL3 support</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <!-- Make use of native access during IT test execution only -->
         <camel.failsafe.fork.additional-vmargs>--enable-native-access=ALL-UNNAMED</camel.failsafe.fork.additional-vmargs>
     </properties>

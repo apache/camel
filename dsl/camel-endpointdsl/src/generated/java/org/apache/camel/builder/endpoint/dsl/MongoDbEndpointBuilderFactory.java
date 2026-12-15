@@ -528,7 +528,7 @@ public interface MongoDbEndpointBuilderFactory {
         /**
          * Specifies that all communication with MongoDB instances should use
          * TLS. Supersedes the ssl option. Applies to the client the endpoint
-         * creates from hosts or connectionUriString. Default: false.
+         * creates from hosts or connectionUriString.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -545,7 +545,7 @@ public interface MongoDbEndpointBuilderFactory {
         /**
          * Specifies that all communication with MongoDB instances should use
          * TLS. Supersedes the ssl option. Applies to the client the endpoint
-         * creates from hosts or connectionUriString. Default: false.
+         * creates from hosts or connectionUriString.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -563,7 +563,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies that the driver should allow invalid hostnames in the
          * certificate for TLS connections. Supersedes
          * sslInvalidHostNameAllowed. Has the same effect as tlsInsecure by
-         * setting tlsAllowInvalidHostnames to true. Default: false.
+         * setting tlsAllowInvalidHostnames to true.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -581,7 +581,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies that the driver should allow invalid hostnames in the
          * certificate for TLS connections. Supersedes
          * sslInvalidHostNameAllowed. Has the same effect as tlsInsecure by
-         * setting tlsAllowInvalidHostnames to true. Default: false.
+         * setting tlsAllowInvalidHostnames to true.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -808,7 +808,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies the maximum amount of time, in milliseconds, the Java
          * driver waits for a connection to open before timing out. A value of 0
          * instructs the driver to never time out while waiting for a connection
-         * to open. Default: 10000 (10 seconds).
+         * to open.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -826,7 +826,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies the maximum amount of time, in milliseconds, the Java
          * driver waits for a connection to open before timing out. A value of 0
          * instructs the driver to never time out while waiting for a connection
-         * to open. Default: 10000 (10 seconds).
+         * to open.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1265,7 +1265,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported read operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1281,7 +1281,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported read operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1297,7 +1297,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported write operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1313,7 +1313,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported write operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1855,7 +1855,7 @@ public interface MongoDbEndpointBuilderFactory {
         /**
          * Specifies that all communication with MongoDB instances should use
          * TLS. Supersedes the ssl option. Applies to the client the endpoint
-         * creates from hosts or connectionUriString. Default: false.
+         * creates from hosts or connectionUriString.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1872,7 +1872,7 @@ public interface MongoDbEndpointBuilderFactory {
         /**
          * Specifies that all communication with MongoDB instances should use
          * TLS. Supersedes the ssl option. Applies to the client the endpoint
-         * creates from hosts or connectionUriString. Default: false.
+         * creates from hosts or connectionUriString.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1890,7 +1890,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies that the driver should allow invalid hostnames in the
          * certificate for TLS connections. Supersedes
          * sslInvalidHostNameAllowed. Has the same effect as tlsInsecure by
-         * setting tlsAllowInvalidHostnames to true. Default: false.
+         * setting tlsAllowInvalidHostnames to true.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1908,7 +1908,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies that the driver should allow invalid hostnames in the
          * certificate for TLS connections. Supersedes
          * sslInvalidHostNameAllowed. Has the same effect as tlsInsecure by
-         * setting tlsAllowInvalidHostnames to true. Default: false.
+         * setting tlsAllowInvalidHostnames to true.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2029,7 +2029,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies the maximum amount of time, in milliseconds, the Java
          * driver waits for a connection to open before timing out. A value of 0
          * instructs the driver to never time out while waiting for a connection
-         * to open. Default: 10000 (10 seconds).
+         * to open.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -2047,7 +2047,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies the maximum amount of time, in milliseconds, the Java
          * driver waits for a connection to open before timing out. A value of 0
          * instructs the driver to never time out while waiting for a connection
-         * to open. Default: 10000 (10 seconds).
+         * to open.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -2486,7 +2486,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported read operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2502,7 +2502,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported read operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2518,7 +2518,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported write operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2534,7 +2534,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported write operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3039,7 +3039,7 @@ public interface MongoDbEndpointBuilderFactory {
         /**
          * Specifies that all communication with MongoDB instances should use
          * TLS. Supersedes the ssl option. Applies to the client the endpoint
-         * creates from hosts or connectionUriString. Default: false.
+         * creates from hosts or connectionUriString.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3056,7 +3056,7 @@ public interface MongoDbEndpointBuilderFactory {
         /**
          * Specifies that all communication with MongoDB instances should use
          * TLS. Supersedes the ssl option. Applies to the client the endpoint
-         * creates from hosts or connectionUriString. Default: false.
+         * creates from hosts or connectionUriString.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3074,7 +3074,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies that the driver should allow invalid hostnames in the
          * certificate for TLS connections. Supersedes
          * sslInvalidHostNameAllowed. Has the same effect as tlsInsecure by
-         * setting tlsAllowInvalidHostnames to true. Default: false.
+         * setting tlsAllowInvalidHostnames to true.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3092,7 +3092,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies that the driver should allow invalid hostnames in the
          * certificate for TLS connections. Supersedes
          * sslInvalidHostNameAllowed. Has the same effect as tlsInsecure by
-         * setting tlsAllowInvalidHostnames to true. Default: false.
+         * setting tlsAllowInvalidHostnames to true.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3170,7 +3170,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies the maximum amount of time, in milliseconds, the Java
          * driver waits for a connection to open before timing out. A value of 0
          * instructs the driver to never time out while waiting for a connection
-         * to open. Default: 10000 (10 seconds).
+         * to open.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -3188,7 +3188,7 @@ public interface MongoDbEndpointBuilderFactory {
          * Specifies the maximum amount of time, in milliseconds, the Java
          * driver waits for a connection to open before timing out. A value of 0
          * instructs the driver to never time out while waiting for a connection
-         * to open. Default: 10000 (10 seconds).
+         * to open.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -3627,7 +3627,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported read operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3643,7 +3643,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported read operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3659,7 +3659,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported write operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3675,7 +3675,7 @@ public interface MongoDbEndpointBuilderFactory {
         }
         /**
          * Specifies that the driver must retry supported write operations if
-         * they fail due to a network error. Default: true.
+         * they fail due to a network error.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

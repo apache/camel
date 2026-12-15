@@ -340,6 +340,9 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         };
     }
 
+    /**
+     * To use a custom HeaderFilterStrategy to filter headers to and from Camel message.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
@@ -353,6 +356,10 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return platformHttpEngine;
     }
 
+    /**
+     * The PlatformHttpEngine (the HTTP server implementation) that serves the requests of this endpoint, instead of the
+     * engine of the component.
+     */
     public void setPlatformHttpEngine(PlatformHttpEngine platformHttpEngine) {
         this.platformHttpEngine = platformHttpEngine;
     }
@@ -361,6 +368,12 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return matchOnUriPrefix;
     }
 
+    /**
+     * Whether this endpoint also serves the requests whose path starts with the path of this endpoint, such as /foo/bar
+     * for the path /foo. With camel-platform-http-vertx the HTTP server matches the endpoints in the order they
+     * started, so a prefix endpoint started before an endpoint with a longer path also receives the requests of that
+     * path.
+     */
     public void setMatchOnUriPrefix(boolean matchOnUriPrefix) {
         this.matchOnUriPrefix = matchOnUriPrefix;
     }
@@ -370,11 +383,11 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
     }
 
     /**
-     * If the option is true, the registered consumer path is stripped from the CamelHttpPath header after the request
-     * has been matched, so the exchange sees the path relative to this consumer instead of the full raw request path.
-     * This is useful in reverse proxy applications built with the http producer's bridgeEndpoint option, where the
-     * downstream target should receive the path with this consumer's own prefix removed. CamelHttpUri and CamelHttpUrl
-     * are left untouched.
+     * Whether to remove the path of this endpoint from the start of the CamelHttpPath header, so the route sees the
+     * request path relative to this endpoint (/ for an exact match). For example, with
+     * platform-http:/reverse-proxy?matchOnUriPrefix=true a request to /reverse-proxy/get has the CamelHttpPath /get,
+     * and an http producer with bridgeEndpoint=true forwards it to http://backend/get. The CamelHttpUri and
+     * CamelHttpUrl headers keep the full request path. (currently only supported by camel-platform-http-vertx)
      */
     public void setStripUriPrefix(boolean stripUriPrefix) {
         this.stripUriPrefix = stripUriPrefix;
@@ -384,6 +397,11 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return httpMethodRestrict;
     }
 
+    /**
+     * A comma separated list of the HTTP methods that this endpoint serves, such as GET,POST. Each method is trimmed
+     * and compared ignoring case. Use all, or leave the option unset, to serve all methods. A blank value fails the
+     * consumer at startup.
+     */
     public void setHttpMethodRestrict(String httpMethodRestrict) {
         this.httpMethodRestrict = httpMethodRestrict;
     }
@@ -392,6 +410,12 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return fileNameExtWhitelist;
     }
 
+    /**
+     * A comma separated list of the file extensions (compared without regard to case) of the multipart/form-data file
+     * uploads that become attachments of the message (and the message body for a single upload); an upload with another
+     * extension is left out. The extension is the part of the file name after its first dot, such as tar.gz. When not
+     * set, or set to *, all uploads are accepted.
+     */
     public void setFileNameExtWhitelist(String fileNameExtWhitelist) {
         this.fileNameExtWhitelist = fileNameExtWhitelist;
     }
@@ -400,6 +424,17 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return consumes;
     }
 
+    /**
+     * A comma separated list of the content types that this endpoint accepts in the Content-Type header of the request,
+     * such as application/json. With serverRequestValidation enabled on the component (the default), the HTTP server
+     * answers a request with another content type with HTTP status 415 (Unsupported Media Type) before the route is
+     * called. When not set, or set to &lt;code&gt;&#42;/&#42;&lt;/code&gt;, any content type is accepted. With
+     * camel-platform-http-vertx it also decides whether a form body (application/x-www-form-urlencoded or
+     * multipart/form-data) is decoded into form fields, whether or not serverRequestValidation is enabled: only when
+     * consumes is not set, or contains a form content type or a wildcard (such as
+     * &lt;code&gt;application/&#42;&lt;/code&gt;). Otherwise the body is not decoded, so the limits of the form decoder
+     * do not apply.
+     */
     public void setConsumes(String consumes) {
         this.consumes = MimeTypeHelper.sanitizeMimeType(consumes);
     }
@@ -408,6 +443,12 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return produces;
     }
 
+    /**
+     * A comma separated list of the content types that this endpoint produces, such as application/json. With
+     * serverRequestValidation enabled on the component (the default), the HTTP server answers a request whose Accept
+     * header accepts none of them with HTTP status 406 (Not Acceptable) before the route is called. It does not set the
+     * Content-Type of the response.
+     */
     public void setProduces(String produces) {
         this.produces = MimeTypeHelper.sanitizeMimeType(produces);
     }
@@ -416,6 +457,10 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return muteException;
     }
 
+    /**
+     * Whether to leave the stack trace out of the response when the exchange failed with an exception: when true the
+     * error response has an empty body, when false its body is the stack trace of the exception as text/plain.
+     */
     public void setMuteException(boolean muteException) {
         this.muteException = muteException;
     }
@@ -424,6 +469,13 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return useStreaming;
     }
 
+    /**
+     * Whether to read the request body as a stream, so a large body is not held in memory as one buffer: the body is
+     * copied into a stream cache as it arrives (spooled to disk when stream caching spooling is enabled), and the
+     * message body is an InputStream. A multipart/form-data request then fails, unless consumes accepts no form content
+     * type: a form body is then streamed as it is, not decoded. A response body that is an InputStream is streamed
+     * whether or not this is set. (currently only supported by camel-platform-http-vertx)
+     */
     public void setUseStreaming(boolean useStreaming) {
         this.useStreaming = useStreaming;
     }
@@ -432,6 +484,10 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return cookieConfiguration;
     }
 
+    /**
+     * The attributes of the cookies that the route adds with the cookie handler (useCookieHandler) (currently only
+     * supported by camel-platform-http-vertx)
+     */
     public void setCookieConfiguration(CookieConfiguration cookieConfiguration) {
         this.cookieConfiguration = cookieConfiguration;
     }
@@ -440,6 +496,11 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return useCookieHandler;
     }
 
+    /**
+     * Whether to set a CookieHandler as the exchange property CamelCookieHandler, with which the route reads the
+     * cookies of the request, adds cookies to the response (with the attributes of the cookie options) and expires
+     * cookies. (currently only supported by camel-platform-http-vertx)
+     */
     public void setUseCookieHandler(boolean useCookieHandler) {
         this.useCookieHandler = useCookieHandler;
     }
@@ -466,6 +527,11 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return returnHttpRequestHeaders;
     }
 
+    /**
+     * Whether to copy the common HTTP request headers (such as Accept, Authorization, Cookie, Host and User-Agent) to
+     * the HTTP response when they are still message headers at the end of the route. When false, these headers are left
+     * out of the response; the other message headers are copied as the header filter strategy allows.
+     */
     public void setReturnHttpRequestHeaders(boolean returnHttpRequestHeaders) {
         this.returnHttpRequestHeaders = returnHttpRequestHeaders;
     }
@@ -474,6 +540,11 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return handleWriteResponseError;
     }
 
+    /**
+     * Whether a failure of the HTTP server while it writes the response (such as the client closing the connection) is
+     * set as the exception of the exchange, so that onCompletion and the unit of work see the exchange as failed and
+     * can access the exception. When false, the exchange completes without the exception.
+     */
     public void setHandleWriteResponseError(boolean handleWriteResponseError) {
         this.handleWriteResponseError = handleWriteResponseError;
     }
@@ -482,6 +553,12 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return populateBodyWithForm;
     }
 
+    /**
+     * Whether to set the message body to a Map of the form fields of an application/x-www-form-urlencoded or
+     * multipart/form-data request. The form fields become message headers whether or not this is set. Has no effect
+     * when useBodyHandler is false, or with camel-platform-http-vertx when consumes accepts no form content type, as
+     * the form is then not decoded.
+     */
     public void setPopulateBodyWithForm(boolean populateBodyWithForm) {
         this.populateBodyWithForm = populateBodyWithForm;
     }
@@ -490,6 +567,12 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return useBodyHandler;
     }
 
+    /**
+     * Whether the HTTP server reads the request body before the route is called, keeping it in memory and parsing form
+     * fields and file uploads. When false, the body is not read: with camel-platform-http-vertx the message body is the
+     * paused Vert.x HttpServerRequest, which the route reads itself, and the form fields and file uploads are not
+     * parsed.
+     */
     public void setUseBodyHandler(final boolean useBodyHandler) {
         this.useBodyHandler = useBodyHandler;
     }
@@ -498,6 +581,11 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return requestTimeout;
     }
 
+    /**
+     * The time in milliseconds after which a request that has no response yet is answered with HTTP status 503 (Service
+     * Unavailable). The route is not stopped, and its reply is discarded. 0 (the default) means no timeout. (currently
+     * only supported by camel-platform-http-vertx)
+     */
     public void setRequestTimeout(long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -506,6 +594,16 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return synchronous;
     }
 
+    /**
+     * Whether the consumer routes each request synchronously. When true, the route runs on a thread of the Vert.x
+     * worker pool, which waits until the route is complete, so the size of the worker pool limits how many requests are
+     * routed at the same time. When false, the route starts on a worker thread with the asynchronous routing engine,
+     * and the worker thread is free as soon as the route continues on another thread (such as an asynchronous
+     * producer), so the worker pool no longer limits the requests in flight. Keep it false for a route that calls an
+     * asynchronous producer using the same Vert.x as the HTTP server (such as vertx-http in Camel Quarkus): with true,
+     * such requests can occupy every worker thread while their producers need a worker thread to complete, and then no
+     * request completes. (currently only supported by camel-platform-http-vertx)
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
@@ -514,6 +612,13 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return oauthProfile;
     }
 
+    /**
+     * OAuth profile name for validating incoming Authorization: Bearer tokens. When set, the request is authenticated
+     * before the route is processed: a request without a valid token is answered with HTTP status 401 (400 for a
+     * malformed Authorization header) and the route is not called. For an authenticated request the Authorization
+     * header is removed, and the validation result is the exchange property CamelOAuthTokenValidationResult. This
+     * requires an OAuthTokenValidationFactory; camel-oauth provides the default implementation.
+     */
     public void setOauthProfile(String oauthProfile) {
         this.oauthProfile = oauthProfile;
     }
@@ -522,6 +627,12 @@ public class PlatformHttpEndpoint extends DefaultEndpoint
         return unmatchedRequestHandling;
     }
 
+    /**
+     * Who answers requests that match no registered operation when using rest-dsl contract-first (such as the
+     * rest-openapi component): the HTTP layer (platform) or Camel via the route (camel). When set to camel, a catch-all
+     * is registered so unmatched requests are routed to Camel. Currently supported by camel-platform-http-vertx (Camel
+     * Main, Quarkus) and the Spring Boot platform-http-starter.
+     */
     public void setUnmatchedRequestHandling(String unmatchedRequestHandling) {
         this.unmatchedRequestHandling = unmatchedRequestHandling;
     }

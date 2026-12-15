@@ -19,40 +19,75 @@ package org.apache.camel.component.ehcache;
 import org.apache.camel.spi.Metadata;
 
 public interface EhcacheConstants {
+    /**
+     * The cache action to perform: CLEAR, PUT, PUT_ALL, PUT_IF_ABSENT, GET, GET_ALL, REMOVE, REMOVE_ALL or REPLACE. It
+     * takes precedence over the action option.
+     */
     @Metadata(description = "The cache action to perform: CLEAR, PUT, PUT_ALL, PUT_IF_ABSENT, GET, GET_ALL, REMOVE,"
                             + " REMOVE_ALL or REPLACE. It takes precedence over the action option.",
               javaType = "String")
     String ACTION = "CamelEhcacheAction";
+    /**
+     * Set by the producer: true when the action returned a value, which is the value of the key in the body for GET,
+     * the Map in the body for GET_ALL (also when empty), and the previous value of the key in the CamelEhcacheOldValue
+     * header for PUT_IF_ABSENT and for REPLACE without that header.
+     */
     @Metadata(description = "Set by the producer: true when the action returned a value, which is the value of the key"
                             + " in the body for GET, the Map in the body for GET_ALL (also when empty), and the previous"
                             + " value of the key in the CamelEhcacheOldValue header for PUT_IF_ABSENT and for REPLACE"
                             + " without that header.",
               javaType = "Boolean")
     String ACTION_HAS_RESULT = "CamelEhcacheActionHasResult";
+    /**
+     * Set by the producer: false when a REMOVE or REPLACE with the CamelEhcacheOldValue header left the entry as it
+     * was, because the key was not mapped to that value; true otherwise, also when GET found no value or REPLACE
+     * without that header found no entry.
+     */
     @Metadata(description = "Set by the producer: false when a REMOVE or REPLACE with the CamelEhcacheOldValue header left"
                             + " the entry as it was, because the key was not mapped to that value; true otherwise, also"
                             + " when GET found no value or REPLACE without that header found no entry.",
               javaType = "Boolean")
     String ACTION_SUCCEEDED = "CamelEhcacheActionSucceeded";
+    /**
+     * The key of the cache entry. The producer uses it for PUT, PUT_IF_ABSENT, GET, REMOVE and REPLACE, converted to
+     * the keyType when set, and it takes precedence over the key option. The consumer sets it to the key of the entry
+     * of the event.
+     */
     @Metadata(description = "The key of the cache entry. The producer uses it for PUT, PUT_IF_ABSENT, GET, REMOVE and"
                             + " REPLACE, converted to the keyType when set, and it takes precedence over the key option. The"
                             + " consumer sets it to the key of the entry of the event.",
               javaType = "Object")
     String KEY = "CamelEhcacheKey";
+    /**
+     * The keys for GET_ALL and REMOVE_ALL. When not set, these actions use no key.
+     */
     @Metadata(description = "The keys for GET_ALL and REMOVE_ALL. When not set, these actions use no key.",
               javaType = "Set<Object>")
     String KEYS = "CamelEhcacheKeys";
+    /**
+     * The value to store for PUT, PUT_IF_ABSENT and REPLACE, or the Map of the entries for PUT_ALL. It takes precedence
+     * over the message body, and is stored as it is, not converted to the valueType.
+     */
     @Metadata(description = "The value to store for PUT, PUT_IF_ABSENT and REPLACE, or the Map of the entries for PUT_ALL."
                             + " It takes precedence over the message body, and is stored as it is, not converted to the"
                             + " valueType.",
               javaType = "Object")
     String VALUE = "CamelEhcacheValue";
+    /**
+     * For REMOVE and REPLACE, the value that the key must be mapped to for the entry to be removed or replaced. The
+     * producer sets it to the value the key already had for PUT_IF_ABSENT (which then stores nothing), and to the
+     * replaced value for REPLACE without this header. The consumer sets it to the value of the entry before the event,
+     * null for CREATED.
+     */
     @Metadata(description = "For REMOVE and REPLACE, the value that the key must be mapped to for the entry to be removed"
                             + " or replaced. The producer sets it to the value the key already had for PUT_IF_ABSENT (which"
                             + " then stores nothing), and to the replaced value for REPLACE without this header. The"
                             + " consumer sets it to the value of the entry before the event, null for CREATED.",
               javaType = "Object")
     String OLD_VALUE = "CamelEhcacheOldValue";
+    /**
+     * The type of the cache event that the consumer received: CREATED, UPDATED, REMOVED, EXPIRED or EVICTED.
+     */
     @Metadata(description = "The type of the cache event that the consumer received: CREATED, UPDATED, REMOVED, EXPIRED or"
                             + " EVICTED.",
               javaType = "org.ehcache.event.EventType")

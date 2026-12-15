@@ -28,7 +28,7 @@ import org.apache.camel.util.ObjectHelper;
 @Component(value = "aws2-rekognition")
 public class Rekognition2Component extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "Component configuration")
     private Rekognition2Configuration configuration = new Rekognition2Configuration();
 
     public Rekognition2Component() {

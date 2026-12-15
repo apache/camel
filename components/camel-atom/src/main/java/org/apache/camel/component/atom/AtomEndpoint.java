@@ -118,6 +118,11 @@ public class AtomEndpoint extends FeedEndpoint implements EndpointServiceLocatio
         return idempotent;
     }
 
+    /**
+     * Whether to skip the entries that were routed already, when splitEntries=true. The idempotentStrategy option sets
+     * how such an entry is recognized; the default strategy compares the updated date (the published date when there is
+     * none) with that of the last routed entry, kept in memory.
+     */
     public FeedEndpoint setIdempotent(Boolean idempotent) {
         this.idempotent = idempotent;
         return this;
@@ -127,6 +132,13 @@ public class AtomEndpoint extends FeedEndpoint implements EndpointServiceLocatio
         return idempotentStrategy;
     }
 
+    /**
+     * How an entry that was routed already is recognized, when idempotent=true. default skips an entry whose updated
+     * date (the published date when it has none) is older than that of the last routed entry, or is the same and the
+     * entry with this id (the atom:id, else its link) was routed already; an entry without a date is always routed.
+     * repository skips an entry whose id (the atom:id) is in the idempotentRepository; an entry without an id is always
+     * routed. A custom org.apache.camel.component.atom.AtomIdempotentStrategy can be referred to with the # notation.
+     */
     public FeedEndpoint setIdempotentStrategy(AtomIdempotentStrategy idempotentStrategy) {
         this.idempotentStrategy = idempotentStrategy;
         return this;
@@ -136,6 +148,11 @@ public class AtomEndpoint extends FeedEndpoint implements EndpointServiceLocatio
         return idempotentRepository;
     }
 
+    /**
+     * The IdempotentRepository that stores the ids (the atom:id) of the routed entries, for
+     * idempotentStrategy=repository. Without it, an in-memory repository of 1000 ids is used. The default strategy does
+     * not use it.
+     */
     public void setIdempotentRepository(IdempotentRepository idempotentRepository) {
         this.idempotentRepository = idempotentRepository;
     }

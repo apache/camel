@@ -24,8 +24,8 @@ import org.apache.camel.spi.Metadata;
 public final class AtomConstants {
 
     /**
-     * Header key for the List of {@link com.apptasticsoftware.rssreader.Item} object is stored on the in message on the
-     * exchange.
+     * The List of all the entries (com.apptasticsoftware.rssreader.Item) of the polled feed. Not set when
+     * feedHeader=false.
      */
     @Metadata(description = "The List of all the entries (com.apptasticsoftware.rssreader.Item) of the polled feed. Not set when feedHeader=false.",
               javaType = "java.util.List")

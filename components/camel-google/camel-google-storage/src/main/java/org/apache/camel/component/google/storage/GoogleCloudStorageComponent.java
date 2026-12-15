@@ -27,7 +27,7 @@ import org.apache.camel.support.HealthCheckComponent;
 @Component("google-storage")
 public class GoogleCloudStorageComponent extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The component configuration")
     private GoogleCloudStorageConfiguration configuration = new GoogleCloudStorageConfiguration();
 
     public GoogleCloudStorageComponent() {

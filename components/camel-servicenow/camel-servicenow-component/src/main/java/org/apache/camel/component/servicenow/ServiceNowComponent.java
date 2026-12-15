@@ -63,6 +63,9 @@ public class ServiceNowComponent extends DefaultComponent implements SSLContextP
         return instanceName;
     }
 
+    /**
+     * The name of the ServiceNow instance for the endpoints whose URI does not name one.
+     */
     public void setInstanceName(String instanceName) {
         this.instanceName = instanceName;
     }
@@ -71,6 +74,9 @@ public class ServiceNowComponent extends DefaultComponent implements SSLContextP
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints. Each endpoint starts from a copy of it.
+     */
     public void setConfiguration(ServiceNowConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -80,6 +86,10 @@ public class ServiceNowComponent extends DefaultComponent implements SSLContextP
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSL context parameters of the CamelContext when the sslContextParameters option is not
+     * set.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

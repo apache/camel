@@ -137,6 +137,13 @@ public class WeatherConfiguration {
         return period;
     }
 
+    /**
+     * The length of a forecast, sent as the cnt query parameter: the number of days of the daily forecast, or the
+     * number of 3-hour steps with weatherApi Hourly. Only the first number in the value is read, so 7 days is the same
+     * as 7, and a value with no number, or 0, is ignored. If empty, the current weather is queried instead of a
+     * forecast, except with weatherApi Hourly or Daily, which then get the forecast with the length that OpenWeatherMap
+     * uses by default.
+     */
     public void setPeriod(String period) {
         notNull(period, "period");
         int result = 0;
@@ -154,6 +161,9 @@ public class WeatherConfiguration {
         return name;
     }
 
+    /**
+     * The name value is not used.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -162,6 +172,10 @@ public class WeatherConfiguration {
         return mode;
     }
 
+    /**
+     * The format of the response from OpenWeatherMap: JSON, XML or HTML. XML and HTML are sent as the mode query
+     * parameter.
+     */
     public void setMode(WeatherMode mode) {
         this.mode = notNull(mode, "mode");
     }
@@ -170,6 +184,10 @@ public class WeatherConfiguration {
         return units;
     }
 
+    /**
+     * The units of measurement in the response, for example of temperature and wind speed, sent as the units query
+     * parameter. If not set, OpenWeatherMap uses its standard units, with the temperature in Kelvin.
+     */
     public void setUnits(WeatherUnits units) {
         this.units = notNull(units, "units");
     }
@@ -178,6 +196,11 @@ public class WeatherConfiguration {
         return location;
     }
 
+    /**
+     * The city to get the weather for, by name and optionally a country code, for example London,uk. If empty or
+     * current, the latitude and longitude come from the geoLocationProvider. The lat and lon, zip and ids options take
+     * precedence over this option, and the CamelWeatherLocation header replaces it for the producer.
+     */
     public void setLocation(String location) {
         this.location = location;
     }
@@ -186,6 +209,10 @@ public class WeatherConfiguration {
         return headerName;
     }
 
+    /**
+     * The name of the header to store the response in, instead of the message body. The producer then leaves the body
+     * as it is, and the consumer sends an exchange without a body.
+     */
     public void setHeaderName(String headerName) {
         this.headerName = headerName;
     }
@@ -194,6 +221,11 @@ public class WeatherConfiguration {
         return lat;
     }
 
+    /**
+     * The latitude of the location, used together with lon, and taking precedence over the zip, ids and location
+     * options. For a bounding box query (with rightLon and topLat) it is the bottom latitude. With cnt set, the query
+     * finds that many cities, or stations with weatherApi Station, around the point.
+     */
     public void setLat(String lat) {
         this.lat = lat;
     }
@@ -202,10 +234,17 @@ public class WeatherConfiguration {
         return lon;
     }
 
+    /**
+     * The longitude of the location, used together with lat. For a bounding box query (with rightLon and topLat) it is
+     * the left longitude.
+     */
     public void setLon(String lon) {
         this.lon = lon;
     }
 
+    /**
+     * The API key of the OpenWeatherMap account, sent as the APPID query parameter of every request.
+     */
     public void setAppid(String appid) {
         this.appid = appid;
     }
@@ -218,6 +257,9 @@ public class WeatherConfiguration {
         return language;
     }
 
+    /**
+     * The language of the weather descriptions in the response, sent as the lang query parameter.
+     */
     public void setLanguage(WeatherLanguage language) {
         this.language = language;
     }
@@ -226,6 +268,10 @@ public class WeatherConfiguration {
         return rightLon;
     }
 
+    /**
+     * The right longitude of a bounding box query, which also needs lat, lon, topLat and zoom. The query gets the
+     * weather of the cities in the box, or of the stations with weatherApi Station.
+     */
     public void setRightLon(String rightLon) {
         this.rightLon = rightLon;
     }
@@ -234,6 +280,9 @@ public class WeatherConfiguration {
         return topLat;
     }
 
+    /**
+     * The top latitude of a bounding box query, which also needs lat, lon, rightLon and zoom.
+     */
     public void setTopLat(String topLat) {
         this.topLat = topLat;
     }
@@ -242,6 +291,9 @@ public class WeatherConfiguration {
         return zoom;
     }
 
+    /**
+     * The map zoom level of a bounding box query, which also needs lat, lon, rightLon and topLat.
+     */
     public void setZoom(Integer zoom) {
         this.zoom = zoom;
     }
@@ -250,6 +302,10 @@ public class WeatherConfiguration {
         return zip;
     }
 
+    /**
+     * The zip code and the country code of the location, for example 94040,us. It is used when lat and lon are not set,
+     * and takes precedence over the ids and location options.
+     */
     public void setZip(String zip) {
         this.zip = zip;
     }
@@ -266,6 +322,11 @@ public class WeatherConfiguration {
         }
     }
 
+    /**
+     * The ID of a city, or of a station with weatherApi Station, or a comma-separated list of city IDs to get the
+     * current weather of all of them in one request. It is used when lat, lon and zip are not set, and takes precedence
+     * over the location option.
+     */
     public void setIds(String ids) {
         this.ids = ids;
     }
@@ -274,6 +335,10 @@ public class WeatherConfiguration {
         return cnt;
     }
 
+    /**
+     * The number of results, sent as the cnt query parameter, for example the number of cities or stations to find
+     * around lat and lon. The period option takes precedence over this option.
+     */
     public void setCnt(Integer cnt) {
         this.cnt = cnt;
     }
@@ -282,6 +347,12 @@ public class WeatherConfiguration {
         return weatherApi;
     }
 
+    /**
+     * The OpenWeatherMap API to call. Station queries weather stations instead of cities, for ids, for lat and lon with
+     * cnt, and for a bounding box. When period is set, Hourly gets the 3-hour forecast and any other value, or none,
+     * the daily forecast; without period, Hourly gets the 3-hour forecast and Daily the daily forecast, with the length
+     * that OpenWeatherMap uses by default, and any other value, or none, the current weather.
+     */
     public void setWeatherApi(WeatherApi weatherApi) {
         this.weatherApi = weatherApi;
     }
@@ -290,6 +361,10 @@ public class WeatherConfiguration {
         return geolocationAccessKey;
     }
 
+    /**
+     * The access key of the ipstack API, which the default geoLocationProvider uses. It is needed only when the
+     * location is looked up: location is empty or current, and none of lat and lon, zip or ids is set.
+     */
     public void setGeolocationAccessKey(String geolocationAccessKey) {
         this.geolocationAccessKey = geolocationAccessKey;
     }
@@ -298,6 +373,10 @@ public class WeatherConfiguration {
         return geolocationRequestHostIP;
     }
 
+    /**
+     * The IP address that the default geoLocationProvider looks up with the ipstack API to find the latitude and
+     * longitude of the location. It is needed only when the location is looked up, as for geolocationAccessKey.
+     */
     public void setGeolocationRequestHostIP(String geolocationRequestHostIP) {
         this.geolocationRequestHostIP = geolocationRequestHostIP;
     }
@@ -306,6 +385,12 @@ public class WeatherConfiguration {
         return httpClient;
     }
 
+    /**
+     * To use a custom org.apache.hc.client5.http.impl.classic.CloseableHttpClient, for example one with an HTTP proxy,
+     * for the requests to OpenWeatherMap and to the default geoLocationProvider. By default each endpoint creates its
+     * own client, closes it when it stops, and creates a new one when it is started again. A client that is set is not
+     * closed by the endpoint.
+     */
     public void setHttpClient(CloseableHttpClient httpClient) {
         this.httpClient = httpClient;
     }
@@ -314,6 +399,11 @@ public class WeatherConfiguration {
         return geoLocationProvider;
     }
 
+    /**
+     * A custom org.apache.camel.component.weather.geolocation.GeoLocationProvider for the latitude and longitude of the
+     * location when location is empty or current, and none of lat and lon, zip or ids is set. The default looks up
+     * geolocationRequestHostIP with the ipstack API, and needs geolocationAccessKey.
+     */
     public void setGeoLocationProvider(GeoLocationProvider geoLocationProvider) {
         this.geoLocationProvider = geoLocationProvider;
     }

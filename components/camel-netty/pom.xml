@@ -32,6 +32,7 @@
     <description>Camel Netty NIO based socket communication component</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <io.netty.leakDetection.level>DISABLED</io.netty.leakDetection.level>
     </properties>
 

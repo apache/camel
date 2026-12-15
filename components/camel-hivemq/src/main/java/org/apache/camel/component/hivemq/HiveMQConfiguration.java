@@ -85,6 +85,9 @@ public class HiveMQConfiguration implements Cloneable {
         return host;
     }
 
+    /**
+     * The host name or IP address of the MQTT broker.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -93,6 +96,9 @@ public class HiveMQConfiguration implements Cloneable {
         return mqttVersion;
     }
 
+    /**
+     * The MQTT protocol version to use when connecting to the broker.
+     */
     public void setMqttVersion(MqttVersion mqttVersion) {
         this.mqttVersion = mqttVersion;
     }
@@ -101,6 +107,10 @@ public class HiveMQConfiguration implements Cloneable {
         return port;
     }
 
+    /**
+     * The TCP port of the MQTT broker. The port does not change when ssl is true: set it to the TLS port of the broker,
+     * usually 8883.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -109,6 +119,12 @@ public class HiveMQConfiguration implements Cloneable {
         return clientId;
     }
 
+    /**
+     * The MQTT client identifier. If not set, the broker assigns one to each connection, but with MQTT 3.1.1 the broker
+     * then rejects a connection with cleanStart false. Each consumer and each producer opens its own connection, and
+     * the broker disconnects a client when another one connects with the same identifier, so a set identifier must be
+     * unique per endpoint.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -117,6 +133,11 @@ public class HiveMQConfiguration implements Cloneable {
         return qos;
     }
 
+    /**
+     * The Quality of Service (QoS) level that the producer publishes with, and the maximum QoS of the subscription of
+     * the consumer. The CamelHiveMQQos header replaces it for the producer. The consumer acknowledges a QoS 1 or 2
+     * message when it receives it, before the route processes it.
+     */
     public void setQos(MqttQos qos) {
         this.qos = qos;
     }
@@ -125,6 +146,10 @@ public class HiveMQConfiguration implements Cloneable {
         return retained;
     }
 
+    /**
+     * Whether the producer publishes messages with the retain flag, so that the broker keeps the last message of the
+     * topic and sends it to new subscribers. The CamelHiveMQRetained header replaces it.
+     */
     public void setRetained(boolean retained) {
         this.retained = retained;
     }
@@ -133,6 +158,12 @@ public class HiveMQConfiguration implements Cloneable {
         return cleanStart;
     }
 
+    /**
+     * Whether to initiate a clean session upon connecting to the broker (called clean session in MQTT 3.1.1 and clean
+     * start in MQTT 5). The two protocol versions behave differently when this is false: with MQTT 3.1.1 the broker
+     * keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely, while with MQTT 5 the session still
+     * expires on disconnect, since this component does not set a session expiry interval.
+     */
     public void setCleanStart(boolean cleanStart) {
         this.cleanStart = cleanStart;
     }
@@ -141,6 +172,9 @@ public class HiveMQConfiguration implements Cloneable {
         return username;
     }
 
+    /**
+     * The user name for MQTT simple authentication with the broker.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -149,6 +183,9 @@ public class HiveMQConfiguration implements Cloneable {
         return password;
     }
 
+    /**
+     * The password for MQTT simple authentication with the broker. It is sent only when username is set.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -157,6 +194,10 @@ public class HiveMQConfiguration implements Cloneable {
         return ssl;
     }
 
+    /**
+     * Whether to connect to the broker with TLS. The client uses the default trust store of the JVM and no client
+     * certificate. The port option does not change: set it to the TLS port of the broker, usually 8883.
+     */
     public void setSsl(boolean ssl) {
         this.ssl = ssl;
     }

@@ -40,6 +40,9 @@ public class TypeSafeAiComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration: each endpoint starts from a copy of it, and its endpoint URI options override the copy.
+     */
     public void setConfiguration(TypeSafeAiConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -144,6 +144,10 @@ public class SplunkHECEndpoint extends DefaultEndpoint implements EndpointServic
         return splunkURL;
     }
 
+    /**
+     * The host name (or IPv4 address) and port of the Splunk HTTP Event Collector, as host:port, for example
+     * splunk.example.com:8088. The port is required and no path is allowed; the path is set with splunkEndpoint.
+     */
     public void setSplunkURL(String splunkURL) {
         this.splunkURL = splunkURL;
     }
@@ -152,6 +156,11 @@ public class SplunkHECEndpoint extends DefaultEndpoint implements EndpointServic
         return sslContextParameters;
     }
 
+    /**
+     * The SSL configuration (such as the trust store) for the HTTPS connection to Splunk. It overrides the
+     * sslContextParameters of the component. Without either, the default SSL context of the JVM is used. Ignored when
+     * skipTlsVerify is true.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }

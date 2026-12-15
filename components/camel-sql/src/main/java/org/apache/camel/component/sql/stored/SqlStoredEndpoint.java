@@ -233,6 +233,12 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
         return batch;
     }
 
+    /**
+     * Whether to call the stored procedure once for each item of the message body (or of the CamelSqlStoredParameters
+     * header with useMessageBodyForTemplate), as one JDBC batch. The body is a List or an Iterator of items, typically
+     * Maps with the values of the IN parameters; a single Map is one item. Only IN parameters are supported. The body
+     * is not changed, and the CamelSqlStoredUpdateCount header holds the sum of the update counts.
+     */
     public void setBatch(boolean batch) {
         this.batch = batch;
     }
@@ -241,6 +247,12 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
         return useMessageBodyForTemplate;
     }
 
+    /**
+     * Whether the producer calls the template in the message body instead of the template of the endpoint; it is not
+     * loaded as a resource. The IN parameters then take their values from the CamelSqlStoredParameters header instead
+     * of the body. The ${...} values in the template are evaluated as Simple expressions, so enable it only when the
+     * message body is trusted, since it lets a message choose the stored procedure and its arguments.
+     */
     public void setUseMessageBodyForTemplate(boolean useMessageBodyForTemplate) {
         this.useMessageBodyForTemplate = useMessageBodyForTemplate;
     }
@@ -250,8 +262,9 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
     }
 
     /**
-     * Whether to allow overriding the endpoint-configured stored-procedure template with the
-     * {@code CamelSqlStoredTemplate} header. Disabled by default.
+     * Whether to allow overriding the endpoint-configured stored-procedure template with the CamelSqlStoredTemplate
+     * header. Disabled by default; a header-supplied template is resolved with placeholders only, never as a file:,
+     * http:, https: or classpath: resource. The ${...} values in it are evaluated as Simple expressions.
      */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
@@ -261,6 +274,10 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
         return noop;
     }
 
+    /**
+     * Whether the producer leaves the message body unchanged instead of setting the result (the Map of the OUT
+     * parameters) in it. The CamelSqlStoredUpdateCount header is still set. Takes precedence over outputHeader.
+     */
     public void setNoop(boolean noop) {
         this.noop = noop;
     }
@@ -269,6 +286,10 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
         return outputHeader;
     }
 
+    /**
+     * The name of a header to store the result (the Map of the OUT parameters) in instead of the message body, which is
+     * then not changed.
+     */
     public void setOutputHeader(String outputHeader) {
         this.outputHeader = outputHeader;
     }
@@ -277,6 +298,13 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
         return template;
     }
 
+    /**
+     * The stored procedure to call: its name and its parameters in parentheses, for example STOREDSAMPLE(INTEGER
+     * ${header.num1}, INTEGER :#num2, INOUT INTEGER :#num3 result1, OUT INTEGER result2). An IN parameter is a SQL type
+     * (a java.sql.Types name or a number) and its value (a Simple expression, or :#name); an OUT parameter is a SQL
+     * type and the name of its value in the result; INOUT combines both. Prefix it with file: or classpath: to load the
+     * template from a resource.
+     */
     public void setTemplate(String template) {
         this.template = template;
     }
@@ -285,6 +313,9 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
         return dataSource;
     }
 
+    /**
+     * The DataSource to use to connect to the database. It takes precedence over the DataSource of the component.
+     */
     public void setDataSource(DataSource dataSource) {
         this.dataSource = dataSource;
     }
@@ -293,6 +324,10 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
         return function;
     }
 
+    /**
+     * Whether the stored procedure is a function: Spring JDBC calls it as {? = call name(...)}, and the first parameter
+     * of the template, declared as OUT, receives the return value.
+     */
     public void setFunction(boolean function) {
         this.function = function;
     }
@@ -301,6 +336,10 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
         return templateOptions;
     }
 
+    /**
+     * Properties of the Spring JdbcTemplate that calls the stored procedure, such as template.queryTimeout (in seconds)
+     * and template.maxRows.
+     */
     public void setTemplateOptions(Map<String, Object> templateOptions) {
         this.templateOptions = templateOptions;
     }

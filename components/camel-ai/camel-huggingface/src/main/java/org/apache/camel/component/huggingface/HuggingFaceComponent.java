@@ -60,6 +60,10 @@ public class HuggingFaceComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of this component start from. Each endpoint uses a copy, in which its own
+     * options replace the values.
+     */
     public void setConfiguration(HuggingFaceConfiguration configuration) {
         this.configuration = configuration;
     }

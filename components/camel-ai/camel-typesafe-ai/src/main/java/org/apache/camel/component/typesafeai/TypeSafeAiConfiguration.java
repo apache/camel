@@ -74,6 +74,10 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return threshold;
     }
 
+    /**
+     * The default threshold of the typesafe-ai language: a predicate matches when the noul probability (of yes) is
+     * equal to or greater than this value. Between 0 and 1. Not used by the producer.
+     */
     public void setThreshold(double threshold) {
         this.threshold = threshold;
     }
@@ -82,6 +86,11 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return uncertainty;
     }
 
+    /**
+     * The default uncertainty band of the typesafe-ai language: a noul probability within threshold minus and plus this
+     * value (inclusive) is uncertain and handled by uncertaintyPolicy. 0 turns the band off. threshold minus
+     * uncertainty must not be below 0 and threshold plus uncertainty not above 1. Not used by the producer.
+     */
     public void setUncertainty(double uncertainty) {
         this.uncertainty = uncertainty;
     }
@@ -90,6 +99,10 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return uncertaintyPolicy;
     }
 
+    /**
+     * The default for what the typesafe-ai language does when the noul probability is within the uncertainty band:
+     * NonMatch makes the predicate false, Fail throws a TypeSafeAiUncertainResultException. Not used by the producer.
+     */
     public void setUncertaintyPolicy(UncertaintyPolicy uncertaintyPolicy) {
         this.uncertaintyPolicy = uncertaintyPolicy;
     }
@@ -98,20 +111,29 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return questions;
     }
 
+    /**
+     * The questions as a JSON object: each key is a question name and each value a question object with a type of noul
+     * (yes/no), choice or score, optional instructions and the criteria. When set, the producer sends these questions
+     * with the state selected by the state option; when neither questions nor questionsResource is set, the message
+     * body must be the complete request Map. Validated when the endpoint starts. Cannot be combined with
+     * questionsResource.
+     */
     public void setQuestions(String questions) {
         this.questions = questions;
     }
 
     /**
-     * Returns the Camel resource URI for the JSON questions file, or {@code null} if not set.
-     *
-     * @return the questions resource URI, or {@code null}
-     * @since  4.23
+     * @since 4.23
      */
     public String getQuestionsResource() {
         return questionsResource;
     }
 
+    /**
+     * The resource with the questions, in the same JSON format as the questions option, for example
+     * classpath:questions.json or file:questions.json (no prefix means the classpath). Read as UTF-8 and validated once
+     * when the endpoint starts; at most 4 MB. Cannot be combined with questions.
+     */
     public void setQuestionsResource(String questionsResource) {
         this.questionsResource = questionsResource;
     }
@@ -120,6 +142,11 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return state;
     }
 
+    /**
+     * A Simple expression that selects the state to evaluate (the message body by default). Used by the producer when
+     * questions or questionsResource is set, and by the typesafe-ai language unless it sets its own state. The result
+     * must be text, or a Map or a List of JSON values; for bytes or a stream use ${bodyAs(String)}. Must not be null.
+     */
     public void setState(String state) {
         this.state = state;
     }
@@ -128,6 +155,10 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return resultProperty;
     }
 
+    /**
+     * The name of the exchange property to store the response JsonObject in, leaving the message body unchanged. When
+     * not set, the response replaces the message body.
+     */
     public void setResultProperty(String resultProperty) {
         this.resultProperty = resultProperty;
     }
@@ -136,6 +167,10 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return apiKey;
     }
 
+    /**
+     * The TypeSafe AI API key, sent as a Bearer token in the Authorization header. Only visible ASCII characters are
+     * allowed.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -144,6 +179,10 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return baseUrl;
     }
 
+    /**
+     * The base URL of the TypeSafe AI API: an http or https URL without user info, query or fragment. apiPath is
+     * appended to it, keeping any path the base URL has, for example of a gateway. HTTP redirects are not followed.
+     */
     public void setBaseUrl(String baseUrl) {
         this.baseUrl = baseUrl;
     }
@@ -152,6 +191,11 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return apiPath;
     }
 
+    /**
+     * The path of the decision API, appended to baseUrl; the leading slash is optional. Only a path: no scheme, host,
+     * query or fragment. A service at another path must still accept the TypeSafe AI request and return its response
+     * format.
+     */
     public void setApiPath(String apiPath) {
         this.apiPath = apiPath;
     }
@@ -160,6 +204,11 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return model;
     }
 
+    /**
+     * The ID or alias of the TypeSafe AI model, sent in each request. A model entry in a request Map given as the
+     * message body takes precedence. Use a versioned ID instead of an alias such as jev-latest to keep the decisions
+     * stable.
+     */
     public void setModel(String model) {
         this.model = model;
     }
@@ -168,6 +217,11 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return requestTimeout;
     }
 
+    /**
+     * The timeout in milliseconds for an evaluation: connecting, sending the request and reading the complete response
+     * body. On timeout the HTTP request is cancelled and a java.util.concurrent.TimeoutException is thrown. Must be
+     * positive.
+     */
     public void setRequestTimeout(long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -176,6 +230,11 @@ public class TypeSafeAiConfiguration implements Cloneable {
         return maxConcurrentRequests;
     }
 
+    /**
+     * The maximum number of evaluations that run at the same time on this endpoint, shared by its producers and the
+     * typesafe-ai language expressions that use it. A further evaluation fails at once with a
+     * RejectedExecutionException; it is not queued and not sent. Must be positive.
+     */
     public void setMaxConcurrentRequests(int maxConcurrentRequests) {
         this.maxConcurrentRequests = maxConcurrentRequests;
     }

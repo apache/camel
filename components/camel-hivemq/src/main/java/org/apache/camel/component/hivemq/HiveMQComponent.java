@@ -45,6 +45,10 @@ public class HiveMQComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * To use a shared HiveMQConfiguration with the default values of the options. Each endpoint uses a copy of it, in
+     * which the options of the endpoint replace its values.
+     */
     public void setConfiguration(HiveMQConfiguration configuration) {
         this.configuration = configuration;
     }

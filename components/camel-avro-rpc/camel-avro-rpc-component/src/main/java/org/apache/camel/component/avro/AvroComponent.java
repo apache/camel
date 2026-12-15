@@ -124,6 +124,10 @@ public class AvroComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * A shared configuration that every endpoint copies as its starting point. The options of the endpoint URI override
+     * its values.
+     */
     public void setConfiguration(AvroConfiguration configuration) {
         this.configuration = configuration;
     }

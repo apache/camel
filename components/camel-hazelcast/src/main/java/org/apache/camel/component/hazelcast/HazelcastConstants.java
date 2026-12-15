@@ -53,34 +53,60 @@ public final class HazelcastConstants {
     /*
      * incoming header properties
      */
+    /**
+     * The key of the entry: the producer of a map, multimap or replicated map uses it for the operations on a key (a
+     * Set of keys for the getAll operation of a map) and removes the header afterwards, and their consumers set it to
+     * the key of the entry of the event.
+     */
     @Metadata(description = "The key of the entry: the producer of a map, multimap or replicated map uses it for the"
                             + " operations on a key (a Set of keys for the getAll operation of a map) and removes the"
                             + " header afterwards, and their consumers set it to the key of the entry of the event.",
               javaType = "String", applicableFor = {
                       SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC })
     public static final String OBJECT_ID = "CamelHazelcastObjectId";
+    /**
+     * The index in the list, an Integer, for the add, get, setValue, removeValue and addAll operations. get and
+     * setValue need it. Without it, add and addAll append to the end of the list, and removeValue removes the first
+     * occurrence of the body.
+     */
     @Metadata(label = "producer",
               description = "The index in the list, an Integer, for the add, get, setValue, removeValue and addAll"
                             + " operations. get and setValue need it. Without it, add and addAll append to the end of the"
                             + " list, and removeValue removes the first occurrence of the body.",
               javaType = "Integer", applicableFor = SCHEME_LIST)
     public static final String OBJECT_POS = "CamelHazelcastObjectIndex";
+    /**
+     * The value that the update operation expects the key to have: when set, update replaces the value only if the key
+     * currently has this value.
+     */
     @Metadata(label = "producer",
               description = "The value that the update operation expects the key to have: when set, update replaces the"
                             + " value only if the key currently has this value.",
               javaType = "Object", applicableFor = SCHEME_MAP)
     public static final String OBJECT_VALUE = "CamelHazelcastObjectValue";
+    /**
+     * The time to live of the entry for the put and putIfAbsent operations, as a Long, in the unit of the
+     * CamelHazelcastObjectTtlUnit header: set both headers. 0 means the entry does not expire, and a negative value
+     * means the time to live of the map configuration.
+     */
     @Metadata(label = "producer",
               description = "The time to live of the entry for the put and putIfAbsent operations, as a Long, in the"
                             + " unit of the CamelHazelcastObjectTtlUnit header: set both headers. 0 means the entry"
                             + " does not expire, and a negative value means the time to live of the map configuration.",
               javaType = "Integer", applicableFor = SCHEME_MAP)
     public static final String TTL_VALUE = "CamelHazelcastObjectTtlValue";
+    /**
+     * The TimeUnit of the CamelHazelcastObjectTtlValue header, for the put and putIfAbsent operations.
+     */
     @Metadata(label = "producer",
               description = "The TimeUnit of the CamelHazelcastObjectTtlValue header, for the put and putIfAbsent"
                             + " operations.",
               javaType = "java.util.concurrent.TimeUnit", applicableFor = SCHEME_MAP)
     public static final String TTL_UNIT = "CamelHazelcastObjectTtlUnit";
+    /**
+     * The predicate of the query operation, in the SQL-like syntax of a Hazelcast SqlPredicate, such as active AND age
+     * &gt; 30: query returns the values that match it, or all values without the header.
+     */
     @Metadata(label = "producer",
               description = "The predicate of the query operation, in the SQL-like syntax of a Hazelcast SqlPredicate,"
                             + " such as active AND age > 30: query returns the values that match it, or all values"
@@ -88,6 +114,9 @@ public final class HazelcastConstants {
               javaType = "String", applicableFor = SCHEME_MAP)
     public static final String QUERY = "CamelHazelcastQuery";
     public static final String EXPECTED_VALUE = "CamelHazelcastExpectedValue";
+    /**
+     * The Collection that the drainTo operation moves all items of the queue into. drainTo needs it.
+     */
     @Metadata(label = "producer",
               description = "The Collection that the drainTo operation moves all items of the queue into. drainTo needs"
                             + " it.",
@@ -98,6 +127,11 @@ public final class HazelcastConstants {
     /*
      * outgoing header properties
      */
+    /**
+     * The kind of event: added, removed, updated, evicted or expired for an entry of a map, multimap or replicated map,
+     * added or removed for an item of a list, set or queue and for a member of the cluster (hazelcast-instance), and
+     * received for a message of a topic.
+     */
     @Metadata(label = "consumer",
               description = "The kind of event: added, removed, updated, evicted or expired for an entry of a map,"
                             + " multimap or replicated map, added or removed for an item of a list, set or queue and for"
@@ -107,6 +141,10 @@ public final class HazelcastConstants {
                       SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC,
                       SCHEME_INSTANCE })
     public static final String LISTENER_ACTION = "CamelHazelcastListenerAction";
+    /**
+     * The type of listener that received the event: instancelistener for hazelcast-instance, and cachelistener for the
+     * other consumers.
+     */
     @Metadata(label = "consumer",
               description = "The type of listener that received the event: instancelistener for hazelcast-instance, and"
                             + " cachelistener for the other consumers.",
@@ -115,6 +153,9 @@ public final class HazelcastConstants {
                       SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC,
                       SCHEME_INSTANCE })
     public static final String LISTENER_TYPE = "CamelHazelcastListenerType";
+    /**
+     * The time when the consumer received the event, in milliseconds since the epoch.
+     */
     @Metadata(label = "consumer",
               description = "The time when the consumer received the event, in milliseconds since the epoch.",
               javaType = "Long",
@@ -122,17 +163,29 @@ public final class HazelcastConstants {
                       SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC,
                       SCHEME_INSTANCE })
     public static final String LISTENER_TIME = "CamelHazelcastListenerTime";
+    /**
+     * The host name of the cluster member that joined or left.
+     */
     @Metadata(label = "consumer", description = "The host name of the cluster member that joined or left.", javaType = "String",
               applicableFor = SCHEME_INSTANCE)
     public static final String INSTANCE_HOST = "CamelHazelcastInstanceHost";
+    /**
+     * The port of the cluster member that joined or left.
+     */
     @Metadata(label = "consumer", description = "The port of the cluster member that joined or left.", javaType = "Integer",
               applicableFor = SCHEME_INSTANCE)
     public static final String INSTANCE_PORT = "CamelHazelcastInstancePort";
+    /**
+     * The name of the data structure that the event comes from: the cacheName of the endpoint.
+     */
     @Metadata(label = "consumer",
               description = "The name of the data structure that the event comes from: the cacheName of the endpoint.",
               javaType = "String", applicableFor = {
                       SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC })
     public static final String CACHE_NAME = "CamelHazelcastCacheName";
+    /**
+     * The type of the cache - here multimap
+     */
     @Metadata(description = "The type of the cache - here multimap", javaType = "String", applicableFor = SCHEME_MULTIMAP,
               deprecationNote = "Never set or read by the component: the multimap listener sets the cache name, listener type,"
                                 + " listener action and listener time only")
@@ -140,6 +193,10 @@ public final class HazelcastConstants {
     public static final String CACHE_TYPE = "CamelHazelcastCacheType";
 
     // actions (PUT, DELETE, GET, GET_ALL, UPDATE, CLEAR)
+    /**
+     * The operation to perform, such as put or get, by its name or as a HazelcastOperation: it overrides the
+     * defaultOperation option. The producer removes the header afterwards.
+     */
     @Metadata(label = "producer",
               description = "The operation to perform, such as put or get, by its name or as a HazelcastOperation: it"
                             + " overrides the defaultOperation option. The producer removes the header afterwards.",

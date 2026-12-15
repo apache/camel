@@ -26,12 +26,20 @@ public final class Wasm {
 
     public static class Headers {
 
+        /**
+         * The exit code of the module: 0 when it returned from its {@code _start} function, otherwise the value it
+         * passed to {@code proc_exit}. Not set when the module trapped, timed out or exceeded maxOutputSize.
+         */
         @Metadata(description = "The exit code of the module: 0 when it returned from its `_start` function, otherwise the"
                                 + " value it passed to `proc_exit`. Not set when the module trapped, timed out or exceeded"
                                 + " maxOutputSize.",
                   javaType = "Integer")
         public static final String EXIT_CODE = "CamelWasmExitCode";
 
+        /**
+         * What the module wrote to its standard error, decoded as UTF-8. Not set when the module wrote nothing or timed
+         * out.
+         */
         @Metadata(description = "What the module wrote to its standard error, decoded as UTF-8. Not set when the module"
                                 + " wrote nothing or timed out.",
                   javaType = "String")

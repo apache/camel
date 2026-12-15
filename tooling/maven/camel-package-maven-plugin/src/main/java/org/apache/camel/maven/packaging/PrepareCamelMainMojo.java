@@ -371,7 +371,7 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
         if (optionDocsJavadoc || optionDocsStrict) {
             // only the sources of this module: camel-main does not write those of camel-api
             Path srcDir = project.getBasedir().toPath().resolve("src/main/java");
-            writeJavadoc(optionJavadoc, c -> srcDir.resolve(c.replace('.', '/') + ".java"));
+            writeJavadoc(optionJavadoc, c -> srcDir.resolve(c.replace('.', '/') + ".java"), optionDocsStrict);
         }
     }
 

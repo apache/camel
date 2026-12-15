@@ -27,7 +27,7 @@ import org.apache.camel.util.ObjectHelper;
 
 @Component("aws2-ddbstream")
 public class Ddb2StreamComponent extends HealthCheckComponent {
-    @Metadata
+    @Metadata(description = "The component configuration")
     private Ddb2StreamConfiguration configuration = new Ddb2StreamConfiguration();
 
     public Ddb2StreamComponent() {

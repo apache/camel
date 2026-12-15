@@ -54,6 +54,10 @@ public class InfluxDb2Component extends DefaultComponent {
         return influxDBClient;
     }
 
+    /**
+     * The com.influxdb.client.InfluxDBClient that all endpoints use. When it is set or autowired, the connectionBean of
+     * an endpoint is not looked up in the registry. The component does not close this client.
+     */
     public void setInfluxDBClient(InfluxDBClient influxDBClient) {
         this.influxDBClient = influxDBClient;
     }

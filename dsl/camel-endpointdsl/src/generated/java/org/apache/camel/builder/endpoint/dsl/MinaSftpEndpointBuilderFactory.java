@@ -3184,7 +3184,9 @@ public interface MinaSftpEndpointBuilderFactory {
         }
         /**
          * Deprecated: JSch-specific parameter, ignored by mina-sftp. Configure
-         * logging via your logging framework instead.
+         * logging via your logging framework instead. Deprecation note: This
+         * parameter is specific to the JSch-based sftp component and is ignored
+         * by mina-sftp.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3377,7 +3379,9 @@ public interface MinaSftpEndpointBuilderFactory {
         }
         /**
          * Deprecated: JSch-specific parameter, ignored by mina-sftp. Configure
-         * logging via your logging framework instead.
+         * logging via your logging framework instead. Deprecation note: This
+         * parameter is specific to the JSch-based sftp component and is ignored
+         * by mina-sftp.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5138,7 +5142,9 @@ public interface MinaSftpEndpointBuilderFactory {
         }
         /**
          * Deprecated: JSch-specific parameter, ignored by mina-sftp. Configure
-         * logging via your logging framework instead.
+         * logging via your logging framework instead. Deprecation note: This
+         * parameter is specific to the JSch-based sftp component and is ignored
+         * by mina-sftp.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5331,7 +5337,9 @@ public interface MinaSftpEndpointBuilderFactory {
         }
         /**
          * Deprecated: JSch-specific parameter, ignored by mina-sftp. Configure
-         * logging via your logging framework instead.
+         * logging via your logging framework instead. Deprecation note: This
+         * parameter is specific to the JSch-based sftp component and is ignored
+         * by mina-sftp.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6625,7 +6633,9 @@ public interface MinaSftpEndpointBuilderFactory {
         }
         /**
          * Deprecated: JSch-specific parameter, ignored by mina-sftp. Configure
-         * logging via your logging framework instead.
+         * logging via your logging framework instead. Deprecation note: This
+         * parameter is specific to the JSch-based sftp component and is ignored
+         * by mina-sftp.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6818,7 +6828,9 @@ public interface MinaSftpEndpointBuilderFactory {
         }
         /**
          * Deprecated: JSch-specific parameter, ignored by mina-sftp. Configure
-         * logging via your logging framework instead.
+         * logging via your logging framework instead. Deprecation note: This
+         * parameter is specific to the JSch-based sftp component and is ignored
+         * by mina-sftp.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

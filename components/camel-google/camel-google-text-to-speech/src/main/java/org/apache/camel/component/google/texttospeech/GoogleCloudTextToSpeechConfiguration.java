@@ -93,6 +93,10 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return operation;
     }
 
+    /**
+     * The operation to perform: synthesize turns the text of the message body into audio, listVoices lists the voices
+     * that the service supports. The CamelGoogleCloudTextToSpeechOperation header overrides it.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -102,6 +106,13 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return serviceAccountKey;
     }
 
+    /**
+     * The service account key file (JSON) used to create the TextToSpeechClient. It is loaded as a resource with the
+     * classpath:, file:, http: or https: prefix, or base64: followed by the Base64 encoded content of the file. A value
+     * without a prefix is looked up on the classpath first, then in the file system. When not set, the Application
+     * Default Credentials are used, for example from the GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used
+     * when the client option is set.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -110,6 +121,13 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return languageCode;
     }
 
+    /**
+     * The BCP-47 language tag of the voice, such as en-US or fr-FR. For synthesize it is the language code of the
+     * VoiceSelectionParams; the service may pick a voice of another region (or a close language) when it has no voice
+     * for this one. For listVoices it returns only the voices that can speak this language, and only when the option is
+     * set: the default en-US applies to synthesize, and without the option listVoices returns the voices of all
+     * languages.
+     */
     public void setLanguageCode(String languageCode) {
         this.languageCode = languageCode;
         this.languageCodeSet = true;
@@ -126,6 +144,10 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return voiceName;
     }
 
+    /**
+     * The name of the voice for synthesize, such as en-US-Wavenet-D, as returned by listVoices. When not set, the
+     * service chooses a voice for the language in the languageCode option.
+     */
     public void setVoiceName(String voiceName) {
         this.voiceName = voiceName;
     }
@@ -134,6 +156,11 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return audioEncoding;
     }
 
+    /**
+     * The encoding of the audio that synthesize returns, as the name of an AudioEncoding constant (case-sensitive):
+     * MP3, OGG_OPUS, LINEAR16, MULAW or ALAW (these three with a WAV header), PCM (16-bit linear PCM without a header)
+     * or M4A.
+     */
     public void setAudioEncoding(String audioEncoding) {
         this.audioEncoding = audioEncoding;
     }
@@ -142,6 +169,11 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return speakingRate;
     }
 
+    /**
+     * The speaking rate of synthesize, from 0.25 to 2.0: 1.0 is the native speed of the voice, 2.0 twice as fast and
+     * 0.5 half as fast. When not set (or 0.0), the native speed is used; other values outside the range fail the
+     * request.
+     */
     public void setSpeakingRate(Double speakingRate) {
         this.speakingRate = speakingRate;
     }
@@ -150,6 +182,10 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return pitch;
     }
 
+    /**
+     * The change of the speaking pitch of synthesize, in semitones from -20.0 to 20.0. When not set (or 0.0), the
+     * native pitch of the voice is used.
+     */
     public void setPitch(Double pitch) {
         this.pitch = pitch;
     }
@@ -158,6 +194,10 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return client;
     }
 
+    /**
+     * The TextToSpeechClient to use, instead of a client that the endpoint creates from the serviceAccountKey option.
+     * Camel does not close this client when the endpoint stops.
+     */
     public void setClient(TextToSpeechClient client) {
         this.client = client;
     }
@@ -166,6 +206,11 @@ public class GoogleCloudTextToSpeechConfiguration implements Cloneable, GoogleCo
         return pojoRequest;
     }
 
+    /**
+     * Whether the message body is the request of the Google Cloud SDK: a SynthesizeSpeechRequest for synthesize (for
+     * example to send SSML in the SynthesisInput) or a ListVoicesRequest for listVoices. The languageCode, voiceName,
+     * audioEncoding, speakingRate and pitch options are not used then.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }

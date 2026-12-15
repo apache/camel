@@ -77,6 +77,10 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return apiName;
     }
 
+    /**
+     * The Google Drive API to use, such as drive-files or drive-permissions. Each API is a resource collection of the
+     * Drive client, for example drive-files calls the methods of Drive.Files.
+     */
     public void setApiName(GoogleDriveApiName apiName) {
         this.apiName = apiName;
     }
@@ -85,6 +89,9 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return methodName;
     }
 
+    /**
+     * The method of the selected API to call, such as list or get for drive-files.
+     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -94,6 +101,9 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return clientId;
     }
 
+    /**
+     * The OAuth 2.0 client ID of the application, used together with clientSecret.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -103,6 +113,9 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return clientSecret;
     }
 
+    /**
+     * The OAuth 2.0 client secret of the application, used together with clientId.
+     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -112,6 +125,10 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return accessToken;
     }
 
+    /**
+     * The OAuth 2.0 access token, used together with clientId and clientSecret. An access token typically expires after
+     * an hour, so set refreshToken for long-running applications.
+     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -121,6 +138,10 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return refreshToken;
     }
 
+    /**
+     * The OAuth 2.0 refresh token, used together with clientId and clientSecret. With it the client gets a new access
+     * token whenever the current one expires, which a long-running application needs.
+     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -129,6 +150,10 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return applicationName;
     }
 
+    /**
+     * The name of the application, which the client sends in the User-Agent header of each request, such as
+     * camel-google-drive/1.0.
+     */
     public void setApplicationName(String applicationName) {
         this.applicationName = applicationName;
     }
@@ -146,6 +171,10 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         }
     }
 
+    /**
+     * The OAuth 2.0 scopes, which set the level of access to Google Drive, such as
+     * https://www.googleapis.com/auth/drive (see the constants of DriveScopes). Separate several scopes with a comma.
+     */
     public void setScopes(String scopes) {
         this.scopes = scopes;
     }
@@ -155,6 +184,11 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return serviceAccountKey;
     }
 
+    /**
+     * The key of a service account in JSON format, to authenticate the application as that service account. The value
+     * is the location of the key file, loaded from the classpath by default (use the file: prefix for a file), or the
+     * key itself encoded in base64 with the base64: prefix.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -164,6 +198,10 @@ public class GoogleDriveConfiguration implements GoogleCommonConfiguration {
         return delegate;
     }
 
+    /**
+     * The email address of the user that the service account impersonates with domain-wide delegation. Used together
+     * with serviceAccountKey.
+     */
     public void setDelegate(String delegate) {
         this.delegate = delegate;
     }

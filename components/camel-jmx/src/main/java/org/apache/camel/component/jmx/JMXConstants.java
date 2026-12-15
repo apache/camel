@@ -20,6 +20,10 @@ import org.apache.camel.spi.Metadata;
 
 public final class JMXConstants {
 
+    /**
+     * The handback object that the consumer registered with its notification listener: the value of the handback
+     * option, or the monitor MBean when monitorType is set.
+     */
     @Metadata(label = "consumer", description = "The handback object that the consumer registered with its notification"
                                                 + " listener: the value of the handback option, or the monitor MBean when"
                                                 + " monitorType is set.",

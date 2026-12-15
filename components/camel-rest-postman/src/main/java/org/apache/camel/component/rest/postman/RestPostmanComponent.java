@@ -61,7 +61,9 @@ public class RestPostmanComponent extends DefaultComponent implements SSLContext
               label = "common")
     private String collectionSource;
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The shared configuration used as the template for every endpoint created by this "
+                            + "component.")
     private RestPostmanConfiguration configuration = new RestPostmanConfiguration();
 
     @Metadata(description = "A custom strategy for how the consumer services the requests of the collection: which"
@@ -131,6 +133,11 @@ public class RestPostmanComponent extends DefaultComponent implements SSLContext
         return collectionSource;
     }
 
+    /**
+     * The Postman Collection to use, when it is not given on the endpoint. Either a resource URI of a Collection v2.1
+     * JSON document (classpath:, file: or http:), where a name without a scheme is loaded from the classpath, or the
+     * uid of a collection to fetch from the Postman cloud.
+     */
     public void setCollectionSource(String collectionSource) {
         this.collectionSource = collectionSource;
     }
@@ -150,6 +157,11 @@ public class RestPostmanComponent extends DefaultComponent implements SSLContext
         return restPostmanProcessorStrategy;
     }
 
+    /**
+     * A custom strategy for how the consumer services the requests of the collection: which route each request is
+     * dispatched to, the mock responses and the collection document. The default strategy dispatches each request to
+     * the direct endpoint named after the request id, such as direct:getUserById.
+     */
     public void setRestPostmanProcessorStrategy(RestPostmanProcessorStrategy restPostmanProcessorStrategy) {
         this.restPostmanProcessorStrategy = restPostmanProcessorStrategy;
     }

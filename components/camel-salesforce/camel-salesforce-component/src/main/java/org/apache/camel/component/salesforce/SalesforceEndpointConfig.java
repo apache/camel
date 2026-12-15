@@ -490,6 +490,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return format;
     }
 
+    /**
+     * Payload format of the raw operation, JSON or XML: it sets the Accept and Content-Type headers of the request,
+     * unless rawHttpHeaders gives them. The other operations ignore it.
+     */
     public void setFormat(PayloadFormat format) {
         this.format = format;
     }
@@ -498,6 +502,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return rawPayload;
     }
 
+    /**
+     * Whether to work with the JSON as is instead of DTOs. The REST, apexCall and composite operations give the
+     * response as an InputStream (composite then also sends the body as is), and the subscribe consumer gives the
+     * message as JSON text: the sObject of a PushTopic event, or the whole message of a platform or change event.
+     */
     public void setRawPayload(boolean rawPayload) {
         this.rawPayload = rawPayload;
     }
@@ -506,6 +515,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return apiVersion;
     }
 
+    /**
+     * Salesforce API version, such as 56.0, used in the URLs of the REST, Bulk, Composite and Analytics API calls. The
+     * subscribe consumer needs 24.0 or newer and connects to the Streaming API with the version set on the component;
+     * getEventSchema needs 40.0 or newer.
+     */
     public void setApiVersion(String apiVersion) {
         this.apiVersion = apiVersion;
     }
@@ -514,6 +528,13 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectName;
     }
 
+    /**
+     * Name of the SObject, such as Account or Merchandise__c, for the SObject operations (such as getSObject,
+     * createSObject, upsertSObject, getBasicInfo and getDescription) and the SObject Collections operations. It also
+     * selects the DTO class of that name in packages to unmarshal the response to, and for the subscribe consumer the
+     * class of the PushTopic records. When not set, the simple class name of a DTO body is used. Can be set per message
+     * with the CamelSalesforceSObjectName header.
+     */
     public void setSObjectName(String sObjectName) {
         this.sObjectName = sObjectName;
     }
@@ -522,6 +543,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectId;
     }
 
+    /**
+     * Id of the record for getSObject, updateSObject, deleteSObject and getBlobField. When the body is a DTO, its Id
+     * field is used instead; when neither this option nor the CamelSalesforceSObjectId header is set, the body is the
+     * id.
+     */
     public void setSObjectId(String sObjectId) {
         this.sObjectId = sObjectId;
     }
@@ -530,6 +556,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectFields;
     }
 
+    /**
+     * Comma-separated list of the fields to return: for getSObject (all fields when not set), and for
+     * compositeRetrieveSObjectCollections, which requires it. Can be set per message with the
+     * CamelSalesforceSObjectFields header.
+     */
     public void setSObjectFields(String sObjectFields) {
         this.sObjectFields = sObjectFields;
     }
@@ -538,6 +569,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectIdName;
     }
 
+    /**
+     * Name of the external ID field that identifies the record, for getSObjectWithId, upsertSObject,
+     * deleteSObjectWithId and compositeUpsertSObjectCollections. Can be set per message with the
+     * CamelSalesforceSObjectIdName header.
+     */
     public void setSObjectIdName(String sObjectIdName) {
         this.sObjectIdName = sObjectIdName;
     }
@@ -546,6 +582,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectIdValue;
     }
 
+    /**
+     * Value of the external ID field (sObjectIdName) that identifies the record, for getSObjectWithId, upsertSObject
+     * and deleteSObjectWithId. When the body is a DTO, the value of that field in the DTO is used; otherwise this
+     * option, the CamelSalesforceSObjectIdValue header or, except for upsertSObject, the body.
+     */
     public void setSObjectIdValue(String sObjectIdValue) {
         this.sObjectIdValue = sObjectIdValue;
     }
@@ -554,6 +595,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectBlobFieldName;
     }
 
+    /**
+     * Name of the blob field that getBlobField downloads, such as Body of an Attachment or VersionData of a
+     * ContentVersion. Can be set per message with the CamelSalesforceSObjectBlobFieldName header.
+     */
     public void setSObjectBlobFieldName(String sObjectBlobFieldName) {
         this.sObjectBlobFieldName = sObjectBlobFieldName;
     }
@@ -562,6 +607,13 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectClass;
     }
 
+    /**
+     * Fully qualified name of the DTO class to unmarshal the response to, usually generated by the
+     * camel-salesforce-maven-plugin; for query, queryAll and queryMore a QueryRecords class. Used by the SObject,
+     * query, apexCall and compositeRetrieveSObjectCollections operations, and by the subscribe consumer for PushTopic
+     * records. When neither this nor sObjectName is set, the producer looks up the class in packages by the type in the
+     * response. Can be set per message with the CamelSalesforceSObjectClass header.
+     */
     public void setSObjectClass(String sObjectClass) {
         this.sObjectClass = sObjectClass;
     }
@@ -570,6 +622,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return sObjectQuery;
     }
 
+    /**
+     * SOQL query for query, queryAll and the Bulk API v1 createBatchQuery; for queryMore, the nextRecordsUrl of the
+     * previous result. When neither this option nor the CamelSalesforceSObjectQuery header is set, the producer uses
+     * the body. For the subscribe consumer, the query of the PushTopic to create or update.
+     */
     public void setSObjectQuery(String sObjectQuery) {
         this.sObjectQuery = sObjectQuery;
     }
@@ -582,10 +639,19 @@ public class SalesforceEndpointConfig implements Cloneable {
         return streamQueryResult;
     }
 
+    /**
+     * Whether query and queryAll give an Iterator over all the matching records instead of one page of results: the
+     * following pages are fetched while iterating. Also sets the CamelSalesforceQueryResultTotalSize header. Can be set
+     * per message with the CamelSalesforceStreamQueryResult header.
+     */
     public void setStreamQueryResult(Boolean streamQueryResult) {
         this.streamQueryResult = streamQueryResult;
     }
 
+    /**
+     * SOSL search for the search operation. When neither this option nor the CamelSalesforceSObjectSearch header is
+     * set, the body is used.
+     */
     public void setSObjectSearch(String sObjectSearch) {
         this.sObjectSearch = sObjectSearch;
     }
@@ -594,6 +660,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return apexMethod;
     }
 
+    /**
+     * HTTP verb used for the Apex REST invocation, such as GET, POST, PUT, PATCH or DELETE. Applies to the apexCall
+     * operation and defaults to GET. Can be overridden per message with the CamelSalesforceApexMethod header.
+     */
     public void setApexMethod(String apexMethod) {
         this.apexMethod = apexMethod;
     }
@@ -602,6 +672,12 @@ public class SalesforceEndpointConfig implements Cloneable {
         return apexUrl;
     }
 
+    /**
+     * Path of the Apex REST resource to invoke, appended to /services/apexrest/ on the instance URL, for example
+     * MyApexClass/. The apexCall operation needs this value, which can be given as this option, in the endpoint path as
+     * apexCall/MyApexClass/, or in the CamelSalesforceApexUrl header. Placeholders written in curly braces are resolved
+     * from message headers of the same name.
+     */
     public void setApexUrl(String apexUrl) {
         this.apexUrl = apexUrl;
     }
@@ -612,6 +688,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return Collections.unmodifiableMap(value);
     }
 
+    /**
+     * Query parameters to add to the URL of the apexCall operation. The other unknown parameters of an apexCall
+     * endpoint URI are added too, a header named CamelSalesforceApexQueryParam. followed by the parameter name adds or
+     * overrides one, and a Map body adds its entries.
+     */
     public void setApexQueryParams(Map<String, Object> apexQueryParams) {
         this.apexQueryParams = apexQueryParams;
     }
@@ -620,6 +701,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return compositeMethod;
     }
 
+    /**
+     * HTTP method of the composite operation when rawPayload is true, for example GET; defaults to POST. Can be set per
+     * message with the CamelSalesforceCompositeMethod header.
+     */
     public void setCompositeMethod(String compositeMethod) {
         this.compositeMethod = compositeMethod;
     }
@@ -628,6 +713,12 @@ public class SalesforceEndpointConfig implements Cloneable {
         return allOrNone;
     }
 
+    /**
+     * Whether the SObject Collections operations (compositeCreateSObjectCollections, compositeUpdateSObjectCollections,
+     * compositeUpsertSObjectCollections and compositeDeleteSObjectCollections) roll back the whole request when one
+     * record fails. The composite, composite-batch and composite-tree operations do not use it. Can be set per message
+     * with the CamelSalesforceAllOrNone header.
+     */
     public void setAllOrNone(boolean allOrNone) {
         this.allOrNone = allOrNone;
     }
@@ -636,6 +727,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return approval;
     }
 
+    /**
+     * The approval request for the Salesforce Approval API. Options approval.actionType, approval.comments,
+     * approval.contextActorId, approval.contextId, approval.nextApproverIds, approval.processDefinitionNameOrId,
+     * approval.skipEntryCriteria are bound as nested properties.
+     */
     public void setApproval(final ApprovalRequest approval) {
         this.approval = approval;
     }
@@ -644,6 +740,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return contentType;
     }
 
+    /**
+     * Content type of the batch data of the Bulk API v1 createBatch operation, and of createBatchQuery when the body is
+     * not a JobInfo: XML, CSV, ZIP_XML or ZIP_CSV (no Content-Type is mapped for JSON and ZIP_JSON). Can be set per
+     * message with the CamelSalesforceContentType header.
+     */
     public void setContentType(ContentType contentType) {
         this.contentType = contentType;
     }
@@ -652,6 +753,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return jobId;
     }
 
+    /**
+     * Identifies the Bulk API job to act on, for Bulk API v1 operations such as getJob, closeJob, abortJob, createBatch
+     * and getResults, and for the bulk2 operations that target an existing job. Operations that accept a JobInfo or
+     * BatchInfo message body can take the id from there instead.
+     */
     public void setJobId(String jobId) {
         this.jobId = jobId;
     }
@@ -660,6 +766,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return batchId;
     }
 
+    /**
+     * Identifies a batch within a Bulk API v1 job. Required by getBatch, getRequest, getResults, getQueryResultIds and
+     * getQueryResult unless a BatchInfo message body supplies it. Not used by Bulk API 2.0.
+     */
     public void setBatchId(String batchId) {
         this.batchId = batchId;
     }
@@ -668,6 +778,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return resultId;
     }
 
+    /**
+     * Identifies one result set of a completed Bulk API v1 query batch, as returned by the getQueryResultIds operation.
+     * Used only by getQueryResult, together with jobId and batchId.
+     */
     public void setResultId(String resultId) {
         this.resultId = resultId;
     }
@@ -680,6 +794,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return queryLocator;
     }
 
+    /**
+     * Query locator of the next page of jobs for bulk2GetAllJobs and bulk2GetAllQueryJobs: the queryLocator value in
+     * the nextRecordsUrl of the previous result, when its done property is false. Can be set per message with the
+     * CamelSalesforceQueryLocator header.
+     */
     public void setQueryLocator(String queryLocator) {
         this.queryLocator = queryLocator;
     }
@@ -688,6 +807,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return locator;
     }
 
+    /**
+     * Locator of the next set of results of a Bulk API 2.0 query job for bulk2GetQueryJobResults, from the
+     * Sforce-Locator header of the previous response (which the producer copies into the message headers). Can be set
+     * per message with the CamelSalesforceLocator header.
+     */
     public void setLocator(String locator) {
         this.locator = locator;
     }
@@ -696,6 +820,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return maxRecords;
     }
 
+    /**
+     * Maximum number of records per set of results that bulk2GetQueryJobResults returns (the maxRecords parameter);
+     * when not set, Salesforce decides. A smaller value avoids timeouts with very large results; get the next set with
+     * locator. Can be set per message with the CamelSalesforceMaxRecords header.
+     */
     public void setMaxRecords(Integer maxRecords) {
         this.maxRecords = maxRecords;
     }
@@ -704,6 +833,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return pkChunking;
     }
 
+    /**
+     * Whether the Bulk API v1 operations send the Sforce-Enable-PKChunking header, so that Salesforce splits a bulk
+     * query job on the record ids into several batches. Salesforce acts on it when createJob creates the job. Bulk API
+     * 2.0 does PK chunking by itself. Can be set per message with the CamelSalesforcePkChunking header.
+     */
     public void setPkChunking(Boolean pkChunking) {
         this.pkChunking = pkChunking;
     }
@@ -712,6 +846,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return pkChunkingChunkSize;
     }
 
+    /**
+     * Number of records per chunk with pkChunking, sent as chunkSize in the Sforce-Enable-PKChunking header. Salesforce
+     * defaults to 100,000 and allows up to 250,000.
+     */
     public void setPkChunkingChunkSize(Integer pkChunkingChunkSize) {
         this.pkChunkingChunkSize = pkChunkingChunkSize;
     }
@@ -720,6 +858,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return pkChunkingParent;
     }
 
+    /**
+     * Parent object for pkChunking of a query on a sharing object, sent as parent in the Sforce-Enable-PKChunking
+     * header: the chunks are based on the records of the parent object, for example Account for AccountShare.
+     */
     public void setPkChunkingParent(String pkChunkingParent) {
         this.pkChunkingParent = pkChunkingParent;
     }
@@ -728,10 +870,19 @@ public class SalesforceEndpointConfig implements Cloneable {
         return pkChunkingStartRow;
     }
 
+    /**
+     * 15-character or 18-character record id to use as the lower boundary of the first chunk with pkChunking, sent as
+     * startRow in the Sforce-Enable-PKChunking header, for example to restart a job that failed between batches.
+     */
     public void setPkChunkingStartRow(String pkChunkingStartRow) {
         this.pkChunkingStartRow = pkChunkingStartRow;
     }
 
+    /**
+     * Whether the subscribe consumer updates an existing PushTopic whose query or notifyFor* settings differ from those
+     * of the endpoint. When false, such a difference fails the start of the consumer. Only used when sObjectQuery is
+     * set.
+     */
     public void setUpdateTopic(boolean updateTopic) {
         this.updateTopic = updateTopic;
     }
@@ -740,6 +891,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForFields;
     }
 
+    /**
+     * NotifyForFields of the PushTopic that the subscribe consumer creates or updates: which fields Salesforce
+     * evaluates to decide whether a change matches the query, ALL, REFERENCED, SELECT or WHERE. When not set, the
+     * Salesforce default applies.
+     */
     public void setNotifyForFields(NotifyForFieldsEnum notifyForFields) {
         this.notifyForFields = notifyForFields;
     }
@@ -748,6 +904,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForOperations;
     }
 
+    /**
+     * NotifyForOperations of the PushTopic that the subscribe consumer creates or updates: ALL, CREATE, EXTENDED or
+     * UPDATE. Only for API versions before 29.0; with 29.0 or newer it fails the start of the consumer, use the
+     * notifyForOperation options instead.
+     */
     public void setNotifyForOperations(NotifyForOperationsEnum notifyForOperations) {
         this.notifyForOperations = notifyForOperations;
     }
@@ -756,6 +917,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForOperationCreate;
     }
 
+    /**
+     * Whether creating a record generates a notification: the NotifyForOperationCreate field of the PushTopic that the
+     * subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the start of
+     * the consumer. When not set, the field is not sent and the Salesforce default applies.
+     */
     public void setNotifyForOperationCreate(Boolean notifyForOperationCreate) {
         this.notifyForOperationCreate = notifyForOperationCreate;
     }
@@ -764,6 +930,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForOperationUpdate;
     }
 
+    /**
+     * Whether updating a record generates a notification: the NotifyForOperationUpdate field of the PushTopic that the
+     * subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the start of
+     * the consumer. When not set, the field is not sent and the Salesforce default applies.
+     */
     public void setNotifyForOperationUpdate(Boolean notifyForOperationUpdate) {
         this.notifyForOperationUpdate = notifyForOperationUpdate;
     }
@@ -772,6 +943,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForOperationDelete;
     }
 
+    /**
+     * Whether deleting a record generates a notification: the NotifyForOperationDelete field of the PushTopic that the
+     * subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the start of
+     * the consumer. When not set, the field is not sent and the Salesforce default applies.
+     */
     public void setNotifyForOperationDelete(Boolean notifyForOperationDelete) {
         this.notifyForOperationDelete = notifyForOperationDelete;
     }
@@ -780,6 +956,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notifyForOperationUndelete;
     }
 
+    /**
+     * Whether undeleting a record generates a notification: the NotifyForOperationUndelete field of the PushTopic that
+     * the subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the
+     * start of the consumer. When not set, the field is not sent and the Salesforce default applies.
+     */
     public void setNotifyForOperationUndelete(Boolean notifyForOperationUndelete) {
         this.notifyForOperationUndelete = notifyForOperationUndelete;
     }
@@ -788,6 +969,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return reportId;
     }
 
+    /**
+     * Id of the report for the Analytics API operations getReportDescription, executeSyncReport, executeAsyncReport,
+     * getReportInstances and getReportResults. When neither this option nor the CamelSalesforceReportId header is set,
+     * the body is used, or the id of a ReportMetadata body for the execute operations.
+     */
     public void setReportId(String reportId) {
         this.reportId = reportId;
     }
@@ -796,6 +982,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return includeDetails;
     }
 
+    /**
+     * Whether executeSyncReport and executeAsyncReport return the detail rows of the report as well as the summary (the
+     * includeDetails parameter). When not set, the parameter is not sent and the Salesforce default (false) applies.
+     * Can be set per message with the CamelSalesforceIncludeDetails header.
+     */
     public void setIncludeDetails(Boolean includeDetails) {
         this.includeDetails = includeDetails;
     }
@@ -804,6 +995,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return reportMetadata;
     }
 
+    /**
+     * Report metadata, such as filters, to run executeSyncReport or executeAsyncReport with, instead of the saved
+     * settings of the report. A ReportMetadata body takes precedence. Can be set per message with the
+     * CamelSalesforceReportMetadata header.
+     */
     public void setReportMetadata(ReportMetadata reportMetadata) {
         this.reportMetadata = reportMetadata;
     }
@@ -812,10 +1008,19 @@ public class SalesforceEndpointConfig implements Cloneable {
         return instanceId;
     }
 
+    /**
+     * Id of the report instance whose results getReportResults returns, as returned by executeAsyncReport. Can be set
+     * per message with the CamelSalesforceInstanceId header.
+     */
     public void setInstanceId(String instanceId) {
         this.instanceId = instanceId;
     }
 
+    /**
+     * Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the component, it replaces the client the
+     * component creates; set on an endpoint, only the Bulk, Bulk 2.0, Analytics, Composite and SObject Collections
+     * operations use it.
+     */
     public void setHttpClient(SalesforceHttpClient httpClient) {
         this.httpClient = httpClient;
     }
@@ -832,6 +1037,12 @@ public class SalesforceEndpointConfig implements Cloneable {
         return backoffIncrement;
     }
 
+    /**
+     * Amount, in milliseconds, by which the delay between reconnection attempts grows. For the subscribe consumer
+     * (Streaming API), the delay before each handshake or subscribe retry starts at 0; this consumer uses the value set
+     * on the component. For the pubSubSubscribe consumer, the delay before subscribing again after an error starts at
+     * this value. Login retries use it too.
+     */
     public void setBackoffIncrement(long backoffIncrement) {
         this.backoffIncrement = backoffIncrement;
     }
@@ -840,10 +1051,20 @@ public class SalesforceEndpointConfig implements Cloneable {
         return maxBackoff;
     }
 
+    /**
+     * Upper limit, in milliseconds, of the delay between reconnection attempts. The subscribe consumer (Streaming API)
+     * stops retrying the handshake or subscription once the delay exceeds it; this consumer uses the value set on the
+     * component. The pubSubSubscribe consumer keeps retrying with at most this delay. Login retries wait at most this
+     * long.
+     */
     public void setMaxBackoff(long maxBackoff) {
         this.maxBackoff = maxBackoff;
     }
 
+    /**
+     * Custom Jackson ObjectMapper to marshal and unmarshal the JSON of the REST, Composite, SObject Collections and
+     * Bulk 2.0 operations and of the subscribe consumer, for example to register more modules.
+     */
     public void setObjectMapper(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
@@ -928,6 +1149,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return defaultReplayId;
     }
 
+    /**
+     * Replay id the subscribe consumer starts from when neither replayId nor initialReplayIdMap gives one for the
+     * channel: -1 receives only new events, -2 all the events Salesforce still retains.
+     */
     public void setDefaultReplayId(Long defaultReplayId) {
         this.defaultReplayId = defaultReplayId;
     }
@@ -936,6 +1161,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return Optional.ofNullable(initialReplayIdMap).orElse(Collections.emptyMap());
     }
 
+    /**
+     * Replay ids that the subscribe consumer starts from, per channel, keyed by topic name or channel name (such as
+     * /topic/MyTopic or /event/Order_Event__e). They take precedence over defaultReplayId, and replayId takes
+     * precedence over them.
+     */
     public void setInitialReplayIdMap(Map<String, Long> initialReplayIdMap) {
         this.initialReplayIdMap = initialReplayIdMap;
     }
@@ -944,6 +1174,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return fallBackReplayId;
     }
 
+    /**
+     * Replay id the subscribe consumer subscribes again with when Salesforce rejects the replay id as invalid, for
+     * example because it is too old: -1 for new events only, -2 for all retained events.
+     */
     public void setFallBackReplayId(Long fallBackReplayId) {
         this.fallBackReplayId = fallBackReplayId;
     }
@@ -952,6 +1186,11 @@ public class SalesforceEndpointConfig implements Cloneable {
         return replayPreset;
     }
 
+    /**
+     * Where the pubSubSubscribe consumer starts in the event stream: LATEST receives only new events, EARLIEST all the
+     * events Salesforce still retains, CUSTOM the events after pubSubReplayId, which it requires. After an error, the
+     * consumer subscribes again after the last event it received.
+     */
     public void setReplayPreset(ReplayPreset replayPreset) {
         this.replayPreset = replayPreset;
     }
@@ -960,6 +1199,12 @@ public class SalesforceEndpointConfig implements Cloneable {
         return pubSubDeserializeType;
     }
 
+    /**
+     * How the pubSubSubscribe consumer turns the Avro payload of an event into the message body. AVRO gives a
+     * SpecificRecord when a generated class named after the schema is in the com.sforce.eventbus package, otherwise a
+     * GenericRecord; SPECIFIC_RECORD always that SpecificRecord class; GENERIC_RECORD a GenericRecord; POJO an object
+     * of pubSubPojoClass, read with Avro reflection; JSON the event as JSON text.
+     */
     public void setPubSubDeserializeType(PubSubDeserializeType pubSubDeserializeType) {
         this.pubSubDeserializeType = pubSubDeserializeType;
     }
@@ -968,6 +1213,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return pubSubPojoClass;
     }
 
+    /**
+     * Fully qualified name of the class that the pubSubSubscribe consumer reads events into, with Avro reflection, when
+     * pubSubDeserializeType is POJO.
+     */
     public void setPubSubPojoClass(String pubSubPojoClass) {
         this.pubSubPojoClass = pubSubPojoClass;
     }
@@ -976,6 +1225,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return limit;
     }
 
+    /**
+     * Maximum number of items that the recent operation returns (the limit parameter). Can be set per message with the
+     * CamelSalesforceLimit header or the body.
+     */
     public void setLimit(final Integer limit) {
         this.limit = limit;
     }
@@ -1147,6 +1400,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return notFoundBehaviour;
     }
 
+    /**
+     * What the REST operations, such as getSObject, getSObjectWithId, query and apexCall, do when Salesforce answers
+     * 404 Not Found: EXCEPTION fails the exchange with a NoSuchSObjectException, NULL sets the message body to null.
+     */
     public void setNotFoundBehaviour(final NotFoundBehaviour notFoundBehaviour) {
         this.notFoundBehaviour = notFoundBehaviour;
     }
@@ -1155,6 +1412,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return rawPath;
     }
 
+    /**
+     * Path of the request of the raw operation, appended to the instance URL, for example
+     * /services/data/v56.0/sobjects/Account/. Can be set per message with the CamelSalesforceRawPath header.
+     */
     public void setRawPath(String rawPath) {
         this.rawPath = rawPath;
     }
@@ -1163,6 +1424,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return rawMethod;
     }
 
+    /**
+     * HTTP method of the raw operation, such as GET, POST, PATCH or DELETE. Can be set per message with the
+     * CamelSalesforceRawMethod header.
+     */
     public void setRawMethod(String rawMethod) {
         this.rawMethod = rawMethod;
     }
@@ -1171,6 +1436,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return rawQueryParameters;
     }
 
+    /**
+     * Comma-separated names of the message headers that the raw operation sends as query parameters of the same name.
+     * The values are URL-encoded, so do not encode them. A missing header fails the request.
+     */
     public void setRawQueryParameters(String rawQueryParameters) {
         this.rawQueryParameters = rawQueryParameters;
     }
@@ -1179,6 +1448,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return rawHttpHeaders;
     }
 
+    /**
+     * Comma-separated names of the message headers that the raw operation sends as HTTP headers, for example to set
+     * Accept or Content-Type.
+     */
     public void setRawHttpHeaders(String rawHttpHeaders) {
         this.rawHttpHeaders = rawHttpHeaders;
     }
@@ -1187,6 +1460,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return pubSubBatchSize;
     }
 
+    /**
+     * Number of events the pubSubSubscribe consumer asks for in each FetchRequest (num_requested); after each response
+     * it asks for more, to keep this many requested. Salesforce accepts at most 100.
+     */
     public void setPubSubBatchSize(int pubSubBatchSize) {
         this.pubSubBatchSize = pubSubBatchSize;
     }
@@ -1195,6 +1472,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return eventName;
     }
 
+    /**
+     * Name of the platform event or change event, such as Order_Event__e or AccountChangeEvent, whose schema
+     * getEventSchema returns. Can be set per message with the CamelSalesforceEventName header.
+     */
     public void setEventName(String eventName) {
         this.eventName = eventName;
     }
@@ -1203,6 +1484,12 @@ public class SalesforceEndpointConfig implements Cloneable {
         return eventSchemaFormat;
     }
 
+    /**
+     * Format of the schema that getEventSchema returns: EXPANDED (Apache Avro, but not strict about the record complex
+     * type) or COMPACT (follows the Apache Avro specification of the record complex type). EXPANDED is sent when not
+     * set; Salesforce accepts this parameter from API version 43.0. Can be set per message with the
+     * CamelSalesforceEventSchemaFormat header.
+     */
     public void setEventSchemaFormat(EventSchemaFormatEnum eventSchemaFormat) {
         this.eventSchemaFormat = eventSchemaFormat;
     }
@@ -1211,6 +1498,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         return eventSchemaId;
     }
 
+    /**
+     * Id of the event schema that getEventSchema returns, used when eventName is not set. Can be set per message with
+     * the CamelSalesforceEventSchemaId header.
+     */
     public void setEventSchemaId(String eventSchemaId) {
         this.eventSchemaId = eventSchemaId;
     }
@@ -1219,6 +1510,12 @@ public class SalesforceEndpointConfig implements Cloneable {
         return fallbackToLatestReplayId;
     }
 
+    /**
+     * What the pubSubSubscribe consumer does when Salesforce rejects the replay id as corrupted. When true, it
+     * subscribes again with the LATEST preset, so the events in between are skipped. When false, it passes an
+     * InvalidReplayIdException to the exception handler of the consumer (use bridgeErrorHandler to handle it in the
+     * route) and does not subscribe again.
+     */
     public void setFallbackToLatestReplayId(boolean fallbackToLatestReplayId) {
         this.fallbackToLatestReplayId = fallbackToLatestReplayId;
     }

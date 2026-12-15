@@ -102,6 +102,9 @@ public class DoclingComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints: each endpoint starts from a copy of it
+     */
     public void setConfiguration(DoclingConfiguration configuration) {
         this.configuration = configuration;
     }
