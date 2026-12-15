@@ -84,7 +84,7 @@ public interface SpringWebserviceEndpointBuilderFactory {
         }
         /**
          * Option to provide a custom MessageFilter. For example when you want
-         * to process your headers or attachments by your own.
+         * to process your headers or attachments on your own.
          * 
          * The option is a:
          * <code>org.apache.camel.component.spring.ws.filter.MessageFilter</code> type.
@@ -100,7 +100,7 @@ public interface SpringWebserviceEndpointBuilderFactory {
         }
         /**
          * Option to provide a custom MessageFilter. For example when you want
-         * to process your headers or attachments by your own.
+         * to process your headers or attachments on your own.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.spring.ws.filter.MessageFilter</code> type.
@@ -284,7 +284,7 @@ public interface SpringWebserviceEndpointBuilderFactory {
          * returns. Only used when endpointMapping is a WSACamelEndpointMapping.
          * If not set, the Action header of the request followed by the
          * faultActionSuffix of the WSACamelEndpointMapping is used, and that
-         * suffix is Response by default.
+         * suffix is Fault by default.
          * 
          * The option is a: <code>java.net.URI</code> type.
          * 
@@ -302,7 +302,7 @@ public interface SpringWebserviceEndpointBuilderFactory {
          * returns. Only used when endpointMapping is a WSACamelEndpointMapping.
          * If not set, the Action header of the request followed by the
          * faultActionSuffix of the WSACamelEndpointMapping is used, and that
-         * suffix is Response by default.
+         * suffix is Fault by default.
          * 
          * The option will be converted to a <code>java.net.URI</code> type.
          * 
@@ -531,7 +531,7 @@ public interface SpringWebserviceEndpointBuilderFactory {
         }
         /**
          * Option to provide a custom MessageFilter. For example when you want
-         * to process your headers or attachments by your own.
+         * to process your headers or attachments on your own.
          * 
          * The option is a:
          * <code>org.apache.camel.component.spring.ws.filter.MessageFilter</code> type.
@@ -547,7 +547,7 @@ public interface SpringWebserviceEndpointBuilderFactory {
         }
         /**
          * Option to provide a custom MessageFilter. For example when you want
-         * to process your headers or attachments by your own.
+         * to process your headers or attachments on your own.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.spring.ws.filter.MessageFilter</code> type.
@@ -1112,7 +1112,7 @@ public interface SpringWebserviceEndpointBuilderFactory {
         }
         /**
          * Option to provide a custom MessageFilter. For example when you want
-         * to process your headers or attachments by your own.
+         * to process your headers or attachments on your own.
          * 
          * The option is a:
          * <code>org.apache.camel.component.spring.ws.filter.MessageFilter</code> type.
@@ -1128,7 +1128,7 @@ public interface SpringWebserviceEndpointBuilderFactory {
         }
         /**
          * Option to provide a custom MessageFilter. For example when you want
-         * to process your headers or attachments by your own.
+         * to process your headers or attachments on your own.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.spring.ws.filter.MessageFilter</code> type.

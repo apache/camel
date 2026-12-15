@@ -48,7 +48,7 @@ public class SpringWebserviceConfiguration {
 
     /* Common configuration */
     @UriParam(description = "Option to provide a custom MessageFilter. For example when you want to process your "
-                            + "headers or attachments by your own.")
+                            + "headers or attachments on your own.")
     private MessageFilter messageFilter;
     @UriParam(description = "To use a custom org.springframework.ws.transport.WebServiceMessageSender, for example to perform"
                             + " authentication or to use another transport. The producer sends its requests with it, in place"
@@ -182,7 +182,7 @@ public class SpringWebserviceConfiguration {
               description = "The WS-Addressing Action header of a SOAP fault that the consumer returns. Only used when"
                             + " endpointMapping is a WSACamelEndpointMapping. If not set, the Action header of the request"
                             + " followed by the faultActionSuffix of the WSACamelEndpointMapping is used, and that suffix is"
-                            + " Response by default.")
+                            + " Fault by default.")
     private URI faultAction;
 
     public WebServiceTemplate getWebServiceTemplate() {
@@ -401,7 +401,7 @@ public class SpringWebserviceConfiguration {
     }
 
     /**
-     * Option to provide a custom MessageFilter. For example when you want to process your headers or attachments by
+     * Option to provide a custom MessageFilter. For example when you want to process your headers or attachments on
      * your own.
      */
     public void setMessageFilter(MessageFilter messageFilter) {
@@ -443,7 +443,7 @@ public class SpringWebserviceConfiguration {
     /**
      * The WS-Addressing Action header of a SOAP fault that the consumer returns. Only used when endpointMapping is a
      * WSACamelEndpointMapping. If not set, the Action header of the request followed by the faultActionSuffix of the
-     * WSACamelEndpointMapping is used, and that suffix is Response by default.
+     * WSACamelEndpointMapping is used, and that suffix is Fault by default.
      */
     public void setFaultAction(String fault) throws URISyntaxException {
         if (StringUtils.hasText(fault)) {
@@ -454,7 +454,7 @@ public class SpringWebserviceConfiguration {
     /**
      * The WS-Addressing Action header of a SOAP fault that the consumer returns. Only used when endpointMapping is a
      * WSACamelEndpointMapping. If not set, the Action header of the request followed by the faultActionSuffix of the
-     * WSACamelEndpointMapping is used, and that suffix is Response by default.
+     * WSACamelEndpointMapping is used, and that suffix is Fault by default.
      */
     public void setFaultAction(URI fault) {
         this.faultAction = fault;
