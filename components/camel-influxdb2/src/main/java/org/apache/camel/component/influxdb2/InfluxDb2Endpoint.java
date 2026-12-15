@@ -174,10 +174,6 @@ public class InfluxDb2Endpoint extends DefaultEndpoint {
         this.bucket = bucket;
     }
 
-    /**
-     * @deprecated Never read by the component: the InfluxDB 2.x write API has no retention policy, retention is a
-     *             property of the bucket
-     */
     @Deprecated
     public String getRetentionPolicy() {
         return retentionPolicy;

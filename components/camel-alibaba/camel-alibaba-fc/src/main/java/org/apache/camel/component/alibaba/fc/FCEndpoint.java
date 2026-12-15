@@ -195,9 +195,6 @@ public class FCEndpoint extends DefaultEndpoint {
         this.operation = operation;
     }
 
-    /**
-     * @deprecated Use the endpoint option, which contains the region.
-     */
     @Deprecated
     public String getRegion() {
         return region;

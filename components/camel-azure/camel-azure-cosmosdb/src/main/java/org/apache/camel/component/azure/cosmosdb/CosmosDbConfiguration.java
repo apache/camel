@@ -416,10 +416,6 @@ public class CosmosDbConfiguration implements Cloneable {
         this.preferredRegions = preferredRegions;
     }
 
-    /**
-     * @deprecated Has no effect: the azure-cosmos SDK ignores this flag, as it can no longer send client telemetry to
-     *             the service.
-     */
     @Deprecated
     public boolean isClientTelemetryEnabled() {
         return clientTelemetryEnabled;

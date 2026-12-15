@@ -191,9 +191,6 @@ public class JsonataEndpoint extends ResourceEndpoint {
         this.prettyPrint = prettyPrint;
     }
 
-    /**
-     * @deprecated this option has no effect in jsonata
-     */
     @Deprecated(since = "4.24.0")
     @Override
     public boolean isAllowContextMapAll() {
