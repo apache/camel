@@ -61,8 +61,8 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     private final Map<String, Path> artifacts = new HashMap<>();
     // what the update downloaded: artifact id and version
     private final List<String> downloaded = new ArrayList<>();
-    // the version the fake downloader resolves LATEST to
-    private String latest;
+    // the versions the fake downloader resolves the requested versions to, as a real downloader
+    private final Map<String, String> resolvedVersions = new HashMap<>();
     // the artifact id and version the fake downloader cannot resolve, as a real downloader
     private String unresolvable;
     // the versions of the Camel Quarkus catalog: the Camel version and the Camel Quarkus version
@@ -132,12 +132,25 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     @Test
     void theCompatiblePluginVersionIsTheOneOfTheVersionOfTheJar() throws Exception {
         recipes("camel-upgrade-recipes", "4.23.0", null, "latest.yaml", "org.apache.camel.upgrade.CamelMigrationRecipe");
-        latest = "4.23.0";
+        resolvedVersions.put("LATEST", "4.23.0");
 
         assertThat(command("LATEST").doCall()).isZero();
 
         assertThat(command).contains("org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run",
                 "-Drewrite.recipeArtifactCoordinates=org.apache.camel.upgrade:camel-upgrade-recipes:4.23.0");
+    }
+
+    @Test
+    void aTimestampedSnapshotStaysPinned() throws Exception {
+        recipes("camel-upgrade-recipes", "4.25.0-SNAPSHOT", "6.47.0", "latest.yaml",
+                "org.apache.camel.upgrade.CamelMigrationRecipe");
+        // the downloader gives the base version of the snapshot
+        resolvedVersions.put("4.25.0-20261112.143700-31", "4.25.0-SNAPSHOT");
+
+        assertThat(command("4.25.0-20261112.143700-31").doCall()).isZero();
+
+        assertThat(command).contains("org.openrewrite.maven:rewrite-maven-plugin:6.47.0:run",
+                "-Drewrite.recipeArtifactCoordinates=org.apache.camel.upgrade:camel-upgrade-recipes:4.25.0-20261112.143700-31");
     }
 
     @Test
@@ -418,9 +431,7 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
                 if ((artifactId + ":" + version).equals(unresolvable)) {
                     throw new DownloadException("Cannot resolve dependencies in https://repo1.maven.org/maven2");
                 }
-                if ("LATEST".equals(version) && latest != null) {
-                    version = latest;
-                }
+                version = resolvedVersions.getOrDefault(version, version);
                 Path jar = artifacts.get(artifactId + ":" + version);
                 return jar != null
                         ? new MavenArtifact(
