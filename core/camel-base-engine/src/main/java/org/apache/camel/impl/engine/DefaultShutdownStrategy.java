@@ -139,7 +139,8 @@ public class DefaultShutdownStrategy extends ServiceSupport implements ShutdownS
     private boolean suppressLoggingOnTimeout;
     private boolean logInflightExchangesOnTimeout = true;
 
-    private boolean forceShutdown;
+    // read by threads that are not part of the shutdown, such as producers waiting for a consumer
+    private volatile boolean forceShutdown;
     private final AtomicBoolean timeoutOccurred = new AtomicBoolean();
     private final AtomicReference<Future<?>> currentShutdownTaskFuture = new AtomicReference<>();
 
