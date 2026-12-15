@@ -232,12 +232,12 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     @UriParam(label = "security", defaultValue = "false",
               description = "Specifies that all communication with MongoDB instances should use TLS. Supersedes the "
                             + "ssl option. Applies to the client the endpoint creates from hosts or "
-                            + "connectionUriString. Default: false")
+                            + "connectionUriString.")
     private boolean tls;
     @UriParam(label = "security", defaultValue = "false", security = "insecure:ssl",
               description = "Specifies that the driver should allow invalid hostnames in the certificate for TLS "
                             + "connections. Supersedes sslInvalidHostNameAllowed. Has the same effect as tlsInsecure "
-                            + "by setting tlsAllowInvalidHostnames to true. Default: false")
+                            + "by setting tlsAllowInvalidHostnames to true.")
     private boolean tlsAllowInvalidHostnames;
     @UriParam(label = "security",
               description = "SSL configuration using a Camel SSLContextParameters object. When configured, TLS is "
@@ -246,7 +246,7 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     @UriParam(label = "advanced", defaultValue = "10000",
               description = "Specifies the maximum amount of time, in milliseconds, the Java driver waits for a "
                             + "connection to open before timing out. A value of 0 instructs the driver to never time "
-                            + "out while waiting for a connection to open. Default: 10000 (10 seconds)")
+                            + "out while waiting for a connection to open.")
     private Integer connectTimeoutMS = DEFAULT_CONNECT_TIMEOUT_MS;
     @UriParam(description = "The time, in milliseconds, the driver waits for a read from a socket before it times out. 0 means no timeout.",
               label = "advanced", defaultValue = "0")
@@ -320,11 +320,11 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     //General Configuration
     @UriParam(label = "advanced", defaultValue = "true",
               description = "Specifies that the driver must retry supported write operations if they fail due to a "
-                            + "network error. Default: true")
+                            + "network error.")
     private boolean retryWrites = true;
     @UriParam(label = "advanced", defaultValue = "true",
               description = "Specifies that the driver must retry supported read operations if they fail due to a "
-                            + "network error. Default: true")
+                            + "network error.")
     private boolean retryReads = true;
     @UriParam(description = "Whether the driver connects directly to the single host given, instead of discovering the members of the replica set or sharded cluster. Cannot be used with several hosts.",
               label = "advanced", defaultValue = "false")
@@ -1305,7 +1305,7 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
 
     /**
      * Specifies that all communication with MongoDB instances should use TLS. Supersedes the ssl option. Applies to the
-     * client the endpoint creates from hosts or connectionUriString. Default: false
+     * client the endpoint creates from hosts or connectionUriString.
      */
     public void setTls(boolean tls) {
         this.tls = tls;
@@ -1318,7 +1318,6 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     /**
      * Specifies that the driver should allow invalid hostnames in the certificate for TLS connections. Supersedes
      * sslInvalidHostNameAllowed. Has the same effect as tlsInsecure by setting tlsAllowInvalidHostnames to true.
-     * Default: false
      */
     public void setTlsAllowInvalidHostnames(boolean tlsAllowInvalidHostnames) {
         this.tlsAllowInvalidHostnames = tlsAllowInvalidHostnames;
@@ -1342,8 +1341,7 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
 
     /**
      * Specifies the maximum amount of time, in milliseconds, the Java driver waits for a connection to open before
-     * timing out. A value of 0 instructs the driver to never time out while waiting for a connection to open. Default:
-     * 10000 (10 seconds)
+     * timing out. A value of 0 instructs the driver to never time out while waiting for a connection to open.
      */
     public void setConnectTimeoutMS(Integer connectTimeoutMS) {
         this.connectTimeoutMS = connectTimeoutMS;
@@ -1520,8 +1518,7 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     }
 
     /**
-     * Specifies that the driver must retry supported write operations if they fail due to a network error. Default:
-     * true
+     * Specifies that the driver must retry supported write operations if they fail due to a network error.
      */
     public void setRetryWrites(boolean retryWrites) {
         this.retryWrites = retryWrites;
@@ -1532,7 +1529,7 @@ public class MongoDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     }
 
     /**
-     * Specifies that the driver must retry supported read operations if they fail due to a network error. Default: true
+     * Specifies that the driver must retry supported read operations if they fail due to a network error.
      */
     public void setRetryReads(boolean retryReads) {
         this.retryReads = retryReads;
