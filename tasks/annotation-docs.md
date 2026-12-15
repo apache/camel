@@ -50,8 +50,9 @@ header constants). An option counts as described when one of its annotations has
    the `pom.xml` of the module. The build then fails on an option described only in Javadoc and on an option field with
    Javadoc, so the module stays done. It also writes the description of each option into the Javadoc of its setter
    and of each header into the Javadoc of its constant, and adds the Javadoc when it is missing. It replaces only the
-   description part and keeps tags such as `@deprecated`. Do not edit that Javadoc by hand: change the annotation and
-   build again.
+   description part and keeps tags such as `@deprecated`. The getter of an option with a setter has no Javadoc of its
+   own: the build removes it, except for tags such as `@deprecated` (an option without a setter keeps the Javadoc of
+   its getter). Do not edit that Javadoc by hand: change the annotation and build again.
 
 ### Other rules
 

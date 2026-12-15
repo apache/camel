@@ -623,14 +623,6 @@ public class MllpConfiguration implements Cloneable {
         this.maxBufferSize = maxBufferSize;
     }
 
-    /**
-     * Gets the SSLContextParameters for securing TCP connections.
-     *
-     * Returns the SSLContextParameters that configure SSL/TLS settings for the MLLP component. If null, plain TCP
-     * communication will be used.
-     *
-     * @return the configured SSLContextParameters, or null if not set.
-     */
     public SSLContextParameters getSslContextParameters() {
         return sslContextParameters;
     }

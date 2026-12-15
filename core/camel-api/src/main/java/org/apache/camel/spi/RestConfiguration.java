@@ -219,12 +219,6 @@ public class RestConfiguration {
                             + " defaultLevel, and the value is ERROR, WARN, INFO or IGNORE.")
     private @Nullable Map<String, String> validationLevels;
 
-    /**
-     * Gets the name of the Camel component to use as the REST consumer
-     *
-     * @return the component name, or <code>null</code> to let Camel search the {@link Registry} to find suitable
-     *         implementation
-     */
     public @Nullable String getComponent() {
         return component;
     }
@@ -241,11 +235,6 @@ public class RestConfiguration {
         this.component = Objects.requireNonNull(componentName, "componentName");
     }
 
-    /**
-     * Gets the name of the module that serves the API documentation (such as openapi).
-     *
-     * @return the component name
-     */
     public @Nullable String getApiComponent() {
         return apiComponent;
     }
@@ -260,12 +249,6 @@ public class RestConfiguration {
         this.apiComponent = Objects.requireNonNull(apiComponent, "apiComponent");
     }
 
-    /**
-     * Gets the name of the Camel component to use as the REST producer
-     *
-     * @return the component name, or <code>null</code> to let Camel search the {@link Registry} to find suitable
-     *         implementation
-     */
     public @Nullable String getProducerComponent() {
         return producerComponent;
     }
@@ -281,10 +264,6 @@ public class RestConfiguration {
         this.producerComponent = Objects.requireNonNull(componentName, "componentName");
     }
 
-    /**
-     * Gets the location of the api document (OpenAPI) the REST producer will use to validate the REST uri and query
-     * parameters are valid according to the api document.
-     */
     public @Nullable String getProducerApiDoc() {
         return producerApiDoc;
     }
@@ -300,11 +279,6 @@ public class RestConfiguration {
         this.producerApiDoc = Objects.requireNonNull(producerApiDoc, "producerApiDoc");
     }
 
-    /**
-     * Gets the hostname to use by the REST consumer
-     *
-     * @return the hostname, or <code>null</code> to use default hostname
-     */
     public @Nullable String getHost() {
         return host;
     }
@@ -319,13 +293,6 @@ public class RestConfiguration {
         this.host = Objects.requireNonNull(host, "host");
     }
 
-    /**
-     * Whether to use X-Forward headers to set host etc. for OpenApi.
-     *
-     * This may be needed in special cases involving reverse-proxy and networking going from HTTP to HTTPS etc. Then the
-     * proxy can send X-Forward headers (X-Forwarded-Proto) that influences the host names in the OpenAPI schema that
-     * camel-openapi-java generates from Rest DSL routes.
-     */
     public boolean isUseXForwardHeaders() {
         return useXForwardHeaders;
     }
@@ -340,11 +307,6 @@ public class RestConfiguration {
         this.useXForwardHeaders = useXForwardHeaders;
     }
 
-    /**
-     * Gets the hostname to use for the API documentation (such as openapi).
-     *
-     * @return the API host, or <code>null</code> to use the default host
-     */
     public @Nullable String getApiHost() {
         return apiHost;
     }
@@ -356,11 +318,6 @@ public class RestConfiguration {
         this.apiHost = Objects.requireNonNull(apiHost, "apiHost");
     }
 
-    /**
-     * Gets the scheme to use by the REST consumer
-     *
-     * @return the scheme, or <code>null</code> to use default scheme
-     */
     public @Nullable String getScheme() {
         return scheme;
     }
@@ -374,11 +331,6 @@ public class RestConfiguration {
         this.scheme = Objects.requireNonNull(scheme, "scheme");
     }
 
-    /**
-     * Gets the port to use by the REST consumer
-     *
-     * @return the port, or <code>0</code> or <code>-1</code> to use default port
-     */
     public int getPort() {
         return port;
     }
@@ -394,11 +346,6 @@ public class RestConfiguration {
         this.port = port;
     }
 
-    /**
-     * Gets the configured context-path
-     *
-     * @return the context path, or <code>null</code> if none configured.
-     */
     public @Nullable String getContextPath() {
         return contextPath;
     }
@@ -414,11 +361,6 @@ public class RestConfiguration {
         this.contextPath = Objects.requireNonNull(contextPath, "contextPath");
     }
 
-    /**
-     * Gets the path where the REST DSL serves the API documentation of the REST services, as an OpenAPI document.
-     *
-     * @return the API context path, or <code>null</code> if none configured.
-     */
     public @Nullable String getApiContextPath() {
         return apiContextPath;
     }
@@ -435,11 +377,6 @@ public class RestConfiguration {
         this.apiContextPath = Objects.requireNonNull(contextPath, "contextPath");
     }
 
-    /**
-     * Gets the route id used for the route that services the REST API.
-     *
-     * @return the route id, or <code>null</code> if using an auto-assigned id
-     */
     public @Nullable String getApiContextRouteId() {
         return apiContextRouteId;
     }
@@ -454,11 +391,6 @@ public class RestConfiguration {
         this.apiContextRouteId = Objects.requireNonNull(apiContextRouteId, "apiContextRouteId");
     }
 
-    /**
-     * Whether vendor extension is enabled in the REST APIs.
-     *
-     * @return true if vendor extensions are included in the API docs
-     */
     public boolean isApiVendorExtension() {
         return apiVendorExtension;
     }
@@ -534,11 +466,6 @@ public class RestConfiguration {
         this.bindingMode = RestBindingMode.valueOf(bindingMode);
     }
 
-    /**
-     * Gets the package name used as base for classpath scanning of POJO classes when binding mode is enabled.
-     *
-     * @return the package name, or <code>null</code> if not configured
-     */
     public @Nullable String getBindingPackageScan() {
         return bindingPackageScan;
     }
@@ -552,13 +479,6 @@ public class RestConfiguration {
         this.bindingPackageScan = Objects.requireNonNull(bindingPackageScan, "bindingPackageScan");
     }
 
-    /**
-     * Whether to skip binding output if there is a custom HTTP error code, and instead use the response body as-is.
-     * <p>
-     * This option is default <code>true</code>.
-     *
-     * @return whether to skip binding on error code
-     */
     public boolean isSkipBindingOnErrorCode() {
         return skipBindingOnErrorCode;
     }
@@ -573,11 +493,6 @@ public class RestConfiguration {
         this.skipBindingOnErrorCode = skipBindingOnErrorCode;
     }
 
-    /**
-     * Whether client request validation is enabled.
-     *
-     * @return true if client request validation is enabled
-     */
     public boolean isClientRequestValidation() {
         return clientRequestValidation;
     }
@@ -593,11 +508,6 @@ public class RestConfiguration {
         this.clientRequestValidation = clientRequestValidation;
     }
 
-    /**
-     * Whether client response validation is enabled.
-     *
-     * @return true if client response validation is enabled
-     */
     public boolean isClientResponseValidation() {
         return clientResponseValidation;
     }
@@ -611,14 +521,6 @@ public class RestConfiguration {
         this.clientResponseValidation = clientResponseValidation;
     }
 
-    /**
-     * To specify whether to enable CORS which means Camel will automatically include CORS in the HTTP headers in the
-     * response.
-     * <p>
-     * This option is default <code>false</code>
-     *
-     * @return whether CORS is enabled or not
-     */
     public boolean isEnableCORS() {
         return enableCORS;
     }
@@ -633,11 +535,6 @@ public class RestConfiguration {
         this.enableCORS = enableCORS;
     }
 
-    /**
-     * Whether HTTP 204 No Content responses are enabled for empty JSON or XML responses.
-     *
-     * @return true if HTTP 204 responses are enabled
-     */
     public boolean isEnableNoContentResponse() {
         return enableNoContentResponse;
     }
@@ -652,11 +549,6 @@ public class RestConfiguration {
         this.enableNoContentResponse = enableNoContentResponse;
     }
 
-    /**
-     * Whether routes in rest-dsl linked via direct endpoints are inlined as a single route.
-     *
-     * @return true if rest-dsl routes are inlined
-     */
     public boolean isInlineRoutes() {
         return inlineRoutes;
     }
@@ -672,14 +564,6 @@ public class RestConfiguration {
         this.inlineRoutes = inlineRoutes;
     }
 
-    /**
-     * Gets the name of the json data format.
-     * <p>
-     * <b>Important:</b> This option is only for setting a custom name of the data format, not to refer to an existing
-     * data format instance.
-     *
-     * @return the name, or <code>null</code> to use default
-     */
     public @Nullable String getJsonDataFormat() {
         return jsonDataFormat;
     }
@@ -695,14 +579,6 @@ public class RestConfiguration {
         this.jsonDataFormat = Objects.requireNonNull(name, "name");
     }
 
-    /**
-     * Gets the name of the xml data format.
-     * <p>
-     * <b>Important:</b> This option is only for setting a custom name of the data format, not to refer to an existing
-     * data format instance.
-     *
-     * @return the name, or <code>null</code> to use default
-     */
     public @Nullable String getXmlDataFormat() {
         return xmlDataFormat;
     }
@@ -717,11 +593,6 @@ public class RestConfiguration {
         this.xmlDataFormat = Objects.requireNonNull(name, "name");
     }
 
-    /**
-     * Gets additional options on component level
-     *
-     * @return additional options
-     */
     public @Nullable Map<String, Object> getComponentProperties() {
         return componentProperties;
     }
@@ -735,11 +606,6 @@ public class RestConfiguration {
         this.componentProperties = Objects.requireNonNull(componentProperties, "componentProperties");
     }
 
-    /**
-     * Gets additional options on endpoint level
-     *
-     * @return additional options
-     */
     public @Nullable Map<String, Object> getEndpointProperties() {
         return endpointProperties;
     }
@@ -753,11 +619,6 @@ public class RestConfiguration {
         this.endpointProperties = Objects.requireNonNull(endpointProperties, "endpointProperties");
     }
 
-    /**
-     * Gets additional options on consumer level
-     *
-     * @return additional options
-     */
     public @Nullable Map<String, Object> getConsumerProperties() {
         return consumerProperties;
     }
@@ -771,11 +632,6 @@ public class RestConfiguration {
         this.consumerProperties = Objects.requireNonNull(consumerProperties, "consumerProperties");
     }
 
-    /**
-     * Gets additional options on data format level
-     *
-     * @return additional options
-     */
     public @Nullable Map<String, Object> getDataFormatProperties() {
         return dataFormatProperties;
     }
@@ -791,11 +647,6 @@ public class RestConfiguration {
         this.dataFormatProperties = Objects.requireNonNull(dataFormatProperties, "dataFormatProperties");
     }
 
-    /**
-     * Gets additional options on API level.
-     *
-     * @return additional options
-     */
     public @Nullable Map<String, Object> getApiProperties() {
         return apiProperties;
     }
@@ -810,11 +661,6 @@ public class RestConfiguration {
         this.apiProperties = Objects.requireNonNull(apiProperties, "apiProperties");
     }
 
-    /**
-     * Gets the CORS headers to use if CORS has been enabled.
-     *
-     * @return the CORS headers
-     */
     public @Nullable Map<String, String> getCorsHeaders() {
         return corsHeaders;
     }
@@ -831,11 +677,6 @@ public class RestConfiguration {
         this.corsHeaders = Objects.requireNonNull(corsHeaders, "corsHeaders");
     }
 
-    /**
-     * Gets the client request validation levels when using camel-openapi-validator.
-     *
-     * @return the validation levels
-     */
     public @Nullable Map<String, String> getValidationLevels() {
         return validationLevels;
     }

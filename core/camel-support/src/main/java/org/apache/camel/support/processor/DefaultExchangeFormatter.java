@@ -304,9 +304,6 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
         this.showRouteId = showRouteId;
     }
 
-    /**
-     * Shows the route group (if exchange is being processed in routes)
-     */
     public boolean isShowRouteGroup() {
         return showRouteGroup;
     }

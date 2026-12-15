@@ -437,8 +437,6 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The service account to sign the JWT of the gcp-iam login as
-     *
      * @since 4.25
      */
     public @Nullable String getGcpServiceAccountId() {
@@ -456,8 +454,6 @@ public class HashicorpVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The file with the Google credentials of the gcp-iam login
-     *
      * @since 4.25
      */
     public @Nullable String getGcpCredentialsFile() {

@@ -258,11 +258,6 @@ public abstract class AbstractApiEndpoint<E extends ApiName, T>
         return candidates;
     }
 
-    /**
-     * Returns name of parameter passed in the exchange In Body.
-     *
-     * @return inBody property.
-     */
     public final String getInBody() {
         return inBody;
     }
