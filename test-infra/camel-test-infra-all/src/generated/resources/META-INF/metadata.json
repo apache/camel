@@ -832,7 +832,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-ftp",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "2.20.0",
+  "serviceVersion" : "2.20.1",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.jaeger.services.JaegerInfraService",
