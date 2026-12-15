@@ -119,9 +119,12 @@ class GoogleCalendarStreamConsumerPaginationTest {
         assertEquals(1, requests.size());
         assertEquals(0, consumer.poll());
         assertEquals("second", requests.get(1).getFirst("pageToken"));
+        // syncToken and updatedMin cannot be combined: the sync-flow requests must not carry updatedMin
+        assertNull(requests.get(1).getFirst("updatedMin"));
         assertEquals(0, consumer.poll());
         assertEquals("sync", requests.get(2).getFirst("syncToken"));
         assertNull(requests.get(2).getFirst("pageToken"));
+        assertNull(requests.get(2).getFirst("updatedMin"));
     }
 
     @Test

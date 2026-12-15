@@ -88,7 +88,8 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
             Date date = new Date();
             request.setTimeMin(new DateTime(date));
         }
-        if (ObjectHelper.isNotEmpty(lastUpdate)) {
+        // updatedMin cannot be combined with syncToken (Google Calendar API spec)
+        if (!getConfiguration().isSyncFlow() && ObjectHelper.isNotEmpty(lastUpdate)) {
             request.setUpdatedMin(lastUpdate);
         }
 

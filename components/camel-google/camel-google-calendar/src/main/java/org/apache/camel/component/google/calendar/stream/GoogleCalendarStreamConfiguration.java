@@ -76,9 +76,11 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
               description = "Whether to only read the events that end after the current time: each poll sets the timeMin"
                             + " filter to the time of the poll. With syncFlow it is set only on the full sync.")
     private boolean consumeFromNow = true;
-    @UriParam(description = "Whether each poll only reads the events modified since the newest last modification time of the"
-                            + " events delivered so far (the updatedMin filter, which also returns the events deleted since"
-                            + " then). Cannot be used with syncFlow.")
+    @UriParam(description = "Whether each poll applies the updatedMin filter to only return events modified since the newest"
+                            + " last-modification time of the events delivered so far, and also returns events deleted since"
+                            + " then. With the default considerLastUpdate=false, every poll scans all upcoming events and"
+                            + " relies on the in-memory cursor to deduplicate already-delivered events. Cannot be used with"
+                            + " syncFlow.")
     private boolean considerLastUpdate;
     @UriParam(description = "Whether to use the incremental synchronization of the Calendar API with sync tokens: the first"
                             + " poll starts a full sync, and later polls read only the events changed since the previous sync,"

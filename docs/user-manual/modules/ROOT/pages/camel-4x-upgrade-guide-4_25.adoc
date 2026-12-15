@@ -820,3 +820,21 @@ As a result, reloading a file with a global route configuration now replaces the
 generated id, and still applied to routes with `routeConfigurationId="*"` or a pattern.
 `getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
 returns the first global route configuration.
+
+=== camel-google-calendar-stream - polling now reads all pages regardless of considerLastUpdate
+
+Previously, the `google-calendar-stream` consumer read only one page per poll when
+`considerLastUpdate=false` (the default). Starting from 4.25, non-sync polling always reads all
+result pages in one poll and uses an in-memory cursor to filter out already-delivered events.
+
+The `maxResults` option now controls the Google Calendar API page size for non-sync polling.
+
+If you relied on the old one-page-per-poll behaviour with `considerLastUpdate=false`, enable
+`considerLastUpdate=true` to continue filtering by modification time, or use `syncFlow=true` for
+the Google Calendar sync-token API, which reads one page per poll by design.
+
+=== camel-google-calendar - GoogleCalendarEndpoint.getServiceUrl now returns null without apiName and methodName
+
+`GoogleCalendarEndpoint.getServiceUrl()` previously returned a string even when `apiName` or
+`methodName` was not configured (due to `ObjectHelper.isNotEmpty(boolean)` always returning `true`
+for a Boolean). It now returns `null` when either option is absent, matching the documented contract.

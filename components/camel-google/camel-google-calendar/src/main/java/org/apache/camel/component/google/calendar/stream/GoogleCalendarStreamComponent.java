@@ -56,7 +56,8 @@ public class GoogleCalendarStreamComponent extends HealthCheckComponent {
             return getClientFactory().makeClient(config.getClientId(), config.getClientSecret(), config.getScopesAsList(),
                     config.getApplicationName(), config.getRefreshToken(),
                     config.getAccessToken(), config.getEmailAddress(), config.getP12FileName(), config.getUser());
-        } else if (config.getEmailAddress() != null && config.getP12FileName() != null) {
+        } else if (config.getEmailAddress() != null && !config.getEmailAddress().isBlank()
+                && config.getP12FileName() != null && !config.getP12FileName().isBlank()) {
             return getClientFactory().makeClient(null, null, config.getScopesAsList(),
                     config.getApplicationName(), null,
                     null, config.getEmailAddress(), config.getP12FileName(), config.getUser());
