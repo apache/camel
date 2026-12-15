@@ -81,6 +81,9 @@ public class TelegramComponent extends HealthCheckComponent {
         return authorizationToken;
     }
 
+    /**
+     * The token of the bot, used by every endpoint that does not set its own authorizationToken.
+     */
     public void setAuthorizationToken(String authorizationToken) {
         this.authorizationToken = authorizationToken;
     }
@@ -89,6 +92,10 @@ public class TelegramComponent extends HealthCheckComponent {
         return client;
     }
 
+    /**
+     * To use a custom java.net.http.HttpClient for every endpoint that does not set its own client. The endpoints then
+     * do not use the proxy options.
+     */
     public void setClient(HttpClient client) {
         this.client = client;
     }
@@ -97,6 +104,10 @@ public class TelegramComponent extends HealthCheckComponent {
         return baseUri;
     }
 
+    /**
+     * The base URI of the Telegram Bot API, for example of a local Bot API server or of a mock in tests. It is used by
+     * every endpoint that does not set its own baseUri.
+     */
     public void setBaseUri(String telegramBaseUri) {
         this.baseUri = telegramBaseUri;
     }

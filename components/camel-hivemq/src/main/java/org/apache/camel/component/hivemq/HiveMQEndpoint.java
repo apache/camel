@@ -108,6 +108,10 @@ public class HiveMQEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return topic;
     }
 
+    /**
+     * The MQTT topic. The consumer subscribes to it as a topic filter, which can contain the wildcards + and #. The
+     * producer publishes to it as a topic name without wildcards, and the CamelHiveMQOverrideTopic header replaces it.
+     */
     public void setTopic(String topic) {
         this.topic = topic;
     }
@@ -116,6 +120,9 @@ public class HiveMQEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return configuration;
     }
 
+    /**
+     * To use a custom HiveMQConfiguration
+     */
     public void setConfiguration(HiveMQConfiguration configuration) {
         this.configuration = configuration;
     }

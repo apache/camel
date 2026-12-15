@@ -24,18 +24,34 @@ import org.apache.camel.spi.Metadata;
  */
 public final class JpaConstants {
 
+    /**
+     * The EntityManager of the consumer that read the entity. The producer uses the EntityManager of this header when
+     * usePassedInEntityManager is enabled.
+     */
     @Metadata(description = "The EntityManager of the consumer that read the entity. The producer uses the "
                             + "EntityManager of this header when usePassedInEntityManager is enabled.",
               javaType = "jakarta.persistence.EntityManager")
     public static final String ENTITY_MANAGER = Exchange.JPA_ENTITY_MANAGER;
+    /**
+     * Alternative way for passing query parameters as an Exchange header. The parameter values are used as-is without
+     * expression evaluation.
+     */
     @Metadata(label = "producer",
               description = "Alternative way for passing query parameters as an Exchange header. The parameter values are used as-is without expression evaluation.",
               javaType = "Map<String, Object>")
     public static final String JPA_PARAMETERS_HEADER = "CamelJpaParameters";
+    /**
+     * Defines the maximum number of results to retrieve on the query; takes precedence over the value set on the
+     * endpoint, if any.
+     */
     @Metadata(label = "producer", description = "Defines the maximum number of results to retrieve on the query; " +
                                                 "takes precedence over the value set on the endpoint, if any.",
               javaType = "java.lang.Integer")
     public static final String JPA_MAXIMUM_RESULTS = "CamelJpaMaximumResults";
+    /**
+     * Defines the position of the first result to retrieve; takes precedence over the value set on the endpoint, if
+     * any.
+     */
     @Metadata(label = "producer", description = "Defines the position of the first result to retrieve; " +
                                                 "takes precedence over the value set on the endpoint, if any.",
               javaType = "java.lang.Integer")

@@ -33,6 +33,7 @@
     <description>Camel Box component</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <schemeName>box</schemeName>
         <componentName>Box</componentName>
         <componentPackage>org.apache.camel.component.box</componentPackage>

@@ -32,7 +32,8 @@ public class KafkaComponent extends AbstractKafkaComponent {
 
     private static final Logger LOG = LoggerFactory.getLogger(KafkaComponent.class);
 
-    @Metadata
+    @Metadata(description = "Allows to pre-configure the Kafka component with common options that the endpoints "
+                            + "will reuse.")
     private KafkaConfiguration configuration = new KafkaConfiguration();
     @Metadata(autowired = true, label = "consumer,advanced",
               description = "The factory that creates the KafkaManualCommit of each exchange when allowManualCommit is"
@@ -51,14 +52,24 @@ public class KafkaComponent extends AbstractKafkaComponent {
                             + " gives their bootstrap servers, for example to create clients that extend the Kafka clients."
                             + " The default DefaultKafkaClientFactory creates the Kafka clients and uses the brokers option.")
     private KafkaClientFactory kafkaClientFactory;
-    @Metadata(autowired = true, label = "consumer,advanced")
+    @Metadata(autowired = true, label = "consumer,advanced",
+              description = "Factory to create a PollExceptionStrategy per Kafka consumer fetch thread. Unlike the "
+                            + "pollExceptionStrategy option, which shares a single strategy across all consumer "
+                            + "threads, the factory is invoked each time a fetch thread creates its Kafka consumer "
+                            + "(on start and on every reconnect), so each thread gets its own strategy bound to its "
+                            + "current consumer. This is required by strategies that drive the consumer (such as the "
+                            + "built-in reconnect, stop, and bridge strategies), and it also works correctly when an "
+                            + "endpoint uses multiple consumer threads. The factory may be called concurrently and "
+                            + "must be thread-safe.")
     private PollExceptionStrategyFactory pollExceptionStrategyFactory;
     @Deprecated
-    @Metadata(label = "consumer,advanced",
+    @Metadata(deprecationNote = "Use createConsumerBackoffMaxAttempts instead. Since Camel 4.22, the consumer creation and subscription are handled by a single reconnection task that uses the createConsumerBackoff* options.",
+              label = "consumer,advanced",
               description = "Deprecated: this option has no effect. Use createConsumerBackoffMaxAttempts instead.")
     private int subscribeConsumerBackoffMaxAttempts;
     @Deprecated
-    @Metadata(label = "consumer,advanced", defaultValue = "5000",
+    @Metadata(deprecationNote = "Use createConsumerBackoffInterval instead. Since Camel 4.22, the consumer creation and subscription are handled by a single reconnection task that uses the createConsumerBackoff* options.",
+              label = "consumer,advanced", defaultValue = "5000",
               description = "Deprecated: this option has no effect. Use createConsumerBackoffInterval instead.")
     private long subscribeConsumerBackoffInterval = 5000;
     @Metadata(label = "consumer,advanced",
@@ -121,6 +132,15 @@ public class KafkaComponent extends AbstractKafkaComponent {
         return kafkaManualCommitFactory;
     }
 
+    /**
+     * The factory that creates the KafkaManualCommit of each exchange when allowManualCommit is enabled, which also
+     * selects how the offsets are committed. With DefaultKafkaManualCommitFactory, commit() commits synchronously
+     * (commitSync). With DefaultKafkaManualAsyncCommitFactory, commit() records the offset and the consumer thread
+     * commits it asynchronously (commitAsync) before its next poll, so commit() can be called from another thread. With
+     * these two, breakOnFirstError also commits the records before the failed record (not in batching mode). When not
+     * set, commit() commits synchronously. When not set, or with a custom factory (which creates custom
+     * KafkaManualCommit instances), Camel commits no offsets of its own, also not for breakOnFirstError.
+     */
     public void setKafkaManualCommitFactory(KafkaManualCommitFactory kafkaManualCommitFactory) {
         this.kafkaManualCommitFactory = kafkaManualCommitFactory;
     }
@@ -129,6 +149,12 @@ public class KafkaComponent extends AbstractKafkaComponent {
         return kafkaClientFactory;
     }
 
+    /**
+     * The factory that creates the Kafka clients (org.apache.kafka.clients.consumer.KafkaConsumer and
+     * org.apache.kafka.clients.producer.KafkaProducer) from the properties of the endpoint, and gives their bootstrap
+     * servers, for example to create clients that extend the Kafka clients. The default DefaultKafkaClientFactory
+     * creates the Kafka clients and uses the brokers option.
+     */
     public void setKafkaClientFactory(KafkaClientFactory kafkaClientFactory) {
         this.kafkaClientFactory = kafkaClientFactory;
     }
@@ -138,28 +164,25 @@ public class KafkaComponent extends AbstractKafkaComponent {
     }
 
     /**
-     * Factory to create a {@link PollExceptionStrategy} per Kafka consumer fetch thread. Unlike the
-     * pollExceptionStrategy option, which shares a single strategy across all consumer threads, the factory is invoked
-     * each time a fetch thread creates its Kafka consumer (on start and on every reconnect), so each thread gets its
-     * own strategy bound to its current consumer. This is required by strategies that drive the consumer (such as the
-     * built-in reconnect, stop, and bridge strategies), and it also works correctly when an endpoint uses multiple
-     * consumer threads. The factory may be called concurrently and must be thread-safe.
+     * Factory to create a PollExceptionStrategy per Kafka consumer fetch thread. Unlike the pollExceptionStrategy
+     * option, which shares a single strategy across all consumer threads, the factory is invoked each time a fetch
+     * thread creates its Kafka consumer (on start and on every reconnect), so each thread gets its own strategy bound
+     * to its current consumer. This is required by strategies that drive the consumer (such as the built-in reconnect,
+     * stop, and bridge strategies), and it also works correctly when an endpoint uses multiple consumer threads. The
+     * factory may be called concurrently and must be thread-safe.
      */
     public void setPollExceptionStrategyFactory(PollExceptionStrategyFactory pollExceptionStrategyFactory) {
         this.pollExceptionStrategyFactory = pollExceptionStrategyFactory;
     }
 
-    /**
-     * @deprecated Use {@link #getCreateConsumerBackoffMaxAttempts()} instead. Since Camel 4.22, the consumer creation
-     *             and subscription are handled by a single reconnection task that uses the createConsumerBackoff*
-     *             options.
-     */
     @Deprecated
     public int getSubscribeConsumerBackoffMaxAttempts() {
         return subscribeConsumerBackoffMaxAttempts;
     }
 
     /**
+     * Deprecated: this option has no effect. Use createConsumerBackoffMaxAttempts instead.
+     *
      * @deprecated Use {@link #setCreateConsumerBackoffMaxAttempts(int)} instead. Since Camel 4.22, the consumer
      *             creation and subscription are handled by a single reconnection task that uses the
      *             createConsumerBackoff* options.
@@ -169,16 +192,14 @@ public class KafkaComponent extends AbstractKafkaComponent {
         this.subscribeConsumerBackoffMaxAttempts = subscribeConsumerBackoffMaxAttempts;
     }
 
-    /**
-     * @deprecated Use {@link #getCreateConsumerBackoffInterval()} instead. Since Camel 4.22, the consumer creation and
-     *             subscription are handled by a single reconnection task that uses the createConsumerBackoff* options.
-     */
     @Deprecated
     public long getSubscribeConsumerBackoffInterval() {
         return subscribeConsumerBackoffInterval;
     }
 
     /**
+     * Deprecated: this option has no effect. Use createConsumerBackoffInterval instead.
+     *
      * @deprecated Use {@link #setCreateConsumerBackoffInterval(long)} instead. Since Camel 4.22, the consumer creation
      *             and subscription are handled by a single reconnection task that uses the createConsumerBackoff*
      *             options.
@@ -192,6 +213,12 @@ public class KafkaComponent extends AbstractKafkaComponent {
         return subscribeConsumerTopicMustExists;
     }
 
+    /**
+     * Whether the consumer checks, after it has subscribed, that the topic exists on the brokers (with topicIsPattern,
+     * that a topic matches the pattern), and fails if it does not. The failure is retried as set by
+     * createConsumerBackoffMaxAttempts and createConsumerBackoffInterval. If false, the consumer also subscribes to a
+     * topic that does not exist, and receives its records once it is created.
+     */
     public void setSubscribeConsumerTopicMustExists(boolean subscribeConsumerTopicMustExists) {
         this.subscribeConsumerTopicMustExists = subscribeConsumerTopicMustExists;
     }

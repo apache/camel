@@ -34,6 +34,7 @@
     <description>Camel ArangoDB (Java Driver) component</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 

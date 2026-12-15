@@ -22,12 +22,19 @@ public final class IBMSecretsManagerConstants {
     private static final String HEADER_PREFIX = "CamelIbmSecretsManager";
 
     // headers set by the producer only
+    /**
+     * The operation to perform, which overrides the operation option for this message.
+     */
     @Metadata(label = "producer",
               description = "The operation to perform, which overrides the operation option for this message.",
               javaType = "org.apache.camel.component.ibm.secrets.manager.IBMSecretsManagerOperation")
     public static final String OPERATION = HEADER_PREFIX + "ProducerOperation";
 
     // headers set by the producer only
+    /**
+     * The name of the secret to create, required by createArbitrarySecret and createKVSecret. The secret is created in
+     * the default secret group.
+     */
     @Metadata(label = "producer",
               description = "The name of the secret to create, required by createArbitrarySecret and createKVSecret. The"
                             + " secret is created in the default secret group.",
@@ -35,18 +42,27 @@ public final class IBMSecretsManagerConstants {
     public static final String SECRET_NAME = HEADER_PREFIX + "SecretName";
 
     // headers set by the producer only
+    /**
+     * Not used by any operation: getSecret always returns the current version of the secret.
+     */
     @Metadata(label = "producer", description = "Not used by any operation: getSecret always returns the current version of the"
                                                 + " secret.",
               javaType = "String")
     public static final String SECRET_VERSION = HEADER_PREFIX + "SecretVersion";
 
     // headers set by the producer only
+    /**
+     * The ID of the secret, required by getSecret, updateSecret, deleteSecret and listSecretVersions.
+     */
     @Metadata(label = "producer", description = "The ID of the secret, required by getSecret, updateSecret, deleteSecret and"
                                                 + " listSecretVersions.",
               javaType = "String")
     public static final String SECRET_ID = HEADER_PREFIX + "SecretId";
 
     // headers set by the producer only
+    /**
+     * The new payload of an arbitrary secret for updateSecret. When it is not set, the message body is the payload.
+     */
     @Metadata(label = "producer",
               description = "The new payload of an arbitrary secret for updateSecret. When it is not set, the"
                             + " message body is the payload.",
@@ -54,6 +70,10 @@ public final class IBMSecretsManagerConstants {
     public static final String SECRET_PAYLOAD = HEADER_PREFIX + "SecretPayload";
 
     // headers set by the producer only
+    /**
+     * The new keys and values of a kv secret for updateSecret, as a Map. When it is not set, the keys and values are
+     * taken from the message body.
+     */
     @Metadata(label = "producer",
               description = "The new keys and values of a kv secret for updateSecret, as a Map. When it is not"
                             + " set, the keys and values are taken from the message body.",

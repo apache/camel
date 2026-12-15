@@ -158,6 +158,9 @@ public class FunctionsConfiguration implements Cloneable {
         return functionApp;
     }
 
+    /**
+     * The Azure Function App name
+     */
     public void setFunctionApp(String functionApp) {
         this.functionApp = functionApp;
     }
@@ -166,6 +169,9 @@ public class FunctionsConfiguration implements Cloneable {
         return functionName;
     }
 
+    /**
+     * The function within the function app. Required for the invokeFunction and getFunction operations.
+     */
     public void setFunctionName(String functionName) {
         this.functionName = functionName;
     }
@@ -174,6 +180,11 @@ public class FunctionsConfiguration implements Cloneable {
         return subscriptionId;
     }
 
+    /**
+     * The ID of the Azure subscription of the function app, used by the management operations. Required when the
+     * operation of the endpoint is a management operation (any operation other than invokeFunction), unless
+     * appServiceManager is set.
+     */
     public void setSubscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
     }
@@ -182,6 +193,11 @@ public class FunctionsConfiguration implements Cloneable {
         return resourceGroup;
     }
 
+    /**
+     * The name of the resource group of the function app, used by the management operations: listFunctionApps lists the
+     * function apps of this resource group. Required when the operation of the endpoint is a management operation (any
+     * operation other than invokeFunction).
+     */
     public void setResourceGroup(String resourceGroup) {
         this.resourceGroup = resourceGroup;
     }
@@ -190,6 +206,10 @@ public class FunctionsConfiguration implements Cloneable {
         return functionKey;
     }
 
+    /**
+     * The function key that invokeFunction sends in the x-functions-key HTTP header. Takes precedence over hostKey. Not
+     * used by the management operations.
+     */
     public void setFunctionKey(String functionKey) {
         this.functionKey = functionKey;
     }
@@ -198,6 +218,10 @@ public class FunctionsConfiguration implements Cloneable {
         return hostKey;
     }
 
+    /**
+     * The host key of the function app that invokeFunction sends in the x-functions-key HTTP header when functionKey is
+     * not set. Not used by the management operations.
+     */
     public void setHostKey(String hostKey) {
         this.hostKey = hostKey;
     }
@@ -206,6 +230,11 @@ public class FunctionsConfiguration implements Cloneable {
         return clientId;
     }
 
+    /**
+     * The client ID of the Microsoft Entra application (service principal) that the management operations authenticate
+     * with. Used only when clientId, clientSecret and tenantId are all set and credentialType is AZURE_IDENTITY or
+     * FUNCTION_KEY.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -214,6 +243,11 @@ public class FunctionsConfiguration implements Cloneable {
         return clientSecret;
     }
 
+    /**
+     * The client secret of the Microsoft Entra application (service principal) that the management operations
+     * authenticate with. Used only when clientId, clientSecret and tenantId are all set and credentialType is
+     * AZURE_IDENTITY or FUNCTION_KEY.
+     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -222,6 +256,10 @@ public class FunctionsConfiguration implements Cloneable {
         return tenantId;
     }
 
+    /**
+     * The Microsoft Entra tenant ID of the management operations: used with clientId and clientSecret, and as the
+     * tenant of the Azure profile of the management client.
+     */
     public void setTenantId(String tenantId) {
         this.tenantId = tenantId;
     }
@@ -230,6 +268,9 @@ public class FunctionsConfiguration implements Cloneable {
         return tokenCredential;
     }
 
+    /**
+     * The TokenCredential that the management operations authenticate with when credentialType is TOKEN_CREDENTIAL.
+     */
     public void setTokenCredential(TokenCredential tokenCredential) {
         this.tokenCredential = tokenCredential;
     }
@@ -238,6 +279,12 @@ public class FunctionsConfiguration implements Cloneable {
         return credentialType;
     }
 
+    /**
+     * How the management operations authenticate to Azure. AZURE_IDENTITY and FUNCTION_KEY use the client secret
+     * credential when clientId, clientSecret and tenantId are all set, else DefaultAzureCredential; TOKEN_CREDENTIAL
+     * uses the tokenCredential option. Not used when appServiceManager is set, nor by invokeFunction, which sends the
+     * functionKey or hostKey when one is set.
+     */
     public void setCredentialType(CredentialType credentialType) {
         this.credentialType = credentialType;
     }
@@ -246,6 +293,11 @@ public class FunctionsConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation to perform. invokeFunction calls an HTTP-triggered function; the other operations manage the
+     * function app through Azure Resource Manager and need subscriptionId and resourceGroup. The
+     * CamelAzureFunctionsOperation header overrides it.
+     */
     public void setOperation(FunctionsOperations operation) {
         this.operation = operation;
     }
@@ -254,6 +306,9 @@ public class FunctionsConfiguration implements Cloneable {
         return httpMethod;
     }
 
+    /**
+     * The HTTP method of the invokeFunction request, such as GET, POST, PUT or DELETE. GET and DELETE send no body.
+     */
     public void setHttpMethod(String httpMethod) {
         this.httpMethod = httpMethod;
     }
@@ -262,6 +317,9 @@ public class FunctionsConfiguration implements Cloneable {
         return connectionTimeout;
     }
 
+    /**
+     * The timeout in milliseconds to connect to the function app for invokeFunction. Must be greater than 0.
+     */
     public void setConnectionTimeout(int connectionTimeout) {
         this.connectionTimeout = connectionTimeout;
     }
@@ -270,6 +328,10 @@ public class FunctionsConfiguration implements Cloneable {
         return readTimeout;
     }
 
+    /**
+     * The timeout in milliseconds to wait for the response of the function for invokeFunction (the request timeout of
+     * the Java HTTP client): the exchange fails with an HttpTimeoutException when it elapses. Must be greater than 0.
+     */
     public void setReadTimeout(int readTimeout) {
         this.readTimeout = readTimeout;
     }
@@ -278,6 +340,11 @@ public class FunctionsConfiguration implements Cloneable {
         return throwExceptionOnFailure;
     }
 
+    /**
+     * Option to disable throwing the HttpOperationFailedException when the function answers invokeFunction with an HTTP
+     * status of 400 or above. This allows you to get all responses regardless of the HTTP status code, with the status
+     * in the CamelAzureFunctionsStatusCode header.
+     */
     public void setThrowExceptionOnFailure(boolean throwExceptionOnFailure) {
         this.throwExceptionOnFailure = throwExceptionOnFailure;
     }
@@ -286,6 +353,10 @@ public class FunctionsConfiguration implements Cloneable {
         return location;
     }
 
+    /**
+     * The Azure region of the function app that createFunctionApp creates, such as eastus or westeurope. Required for
+     * createFunctionApp.
+     */
     public void setLocation(String location) {
         this.location = location;
     }
@@ -294,6 +365,11 @@ public class FunctionsConfiguration implements Cloneable {
         return runtime;
     }
 
+    /**
+     * The language runtime of the function app that createFunctionApp creates: java, node, python or dotnet
+     * (case-insensitive), set as the FUNCTIONS_WORKER_RUNTIME app setting. Another value or no value sets no
+     * FUNCTIONS_WORKER_RUNTIME.
+     */
     public void setRuntime(String runtime) {
         this.runtime = runtime;
     }
@@ -302,6 +378,9 @@ public class FunctionsConfiguration implements Cloneable {
         return runtimeVersion;
     }
 
+    /**
+     * The runtime version of the function app that createFunctionApp creates, such as '~4'. Defaults to '~4'.
+     */
     public void setRuntimeVersion(String runtimeVersion) {
         this.runtimeVersion = runtimeVersion;
     }
@@ -310,6 +389,11 @@ public class FunctionsConfiguration implements Cloneable {
         return storageAccountConnectionString;
     }
 
+    /**
+     * The connection string of the storage account of the function app that createFunctionApp creates. The account name
+     * is parsed from the connection string and used to look up the storage account via the Azure SDK; the connection
+     * string is then set as the AzureWebJobsStorage app setting. Required for createFunctionApp.
+     */
     public void setStorageAccountConnectionString(String storageAccountConnectionString) {
         this.storageAccountConnectionString = storageAccountConnectionString;
     }
@@ -318,6 +402,10 @@ public class FunctionsConfiguration implements Cloneable {
         return appServiceManager;
     }
 
+    /**
+     * The AppServiceManager that the management operations use, instead of one that the component creates from the
+     * subscriptionId, tenantId and credential options.
+     */
     public void setAppServiceManager(AppServiceManager appServiceManager) {
         this.appServiceManager = appServiceManager;
     }

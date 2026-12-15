@@ -104,6 +104,10 @@ public abstract class TahuDefaultComponent extends DefaultComponent implements S
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints. Each endpoint gets a copy of it, which the options of the endpoint
+     * then change.
+     */
     public void setConfiguration(TahuConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -129,7 +133,9 @@ public abstract class TahuDefaultComponent extends DefaultComponent implements S
     }
 
     /**
-     * Enable/disable global SSL context parameters use
+     * Not supported: when true and a global SSLContextParameters is configured, the endpoints fail to start, as Eclipse
+     * Tahu creates its MQTT clients without these TLS settings. An ssl:// server is checked with the default trust
+     * store of the JVM, which the javax.net.ssl.* system properties configure.
      */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {

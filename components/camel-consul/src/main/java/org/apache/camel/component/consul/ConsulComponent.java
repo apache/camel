@@ -65,6 +65,10 @@ public class ConsulComponent extends DefaultComponent implements SSLContextParam
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSL context parameters of the CamelContext for the endpoints that have no
+     * sslContextParameters.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -74,6 +78,10 @@ public class ConsulComponent extends DefaultComponent implements SSLContextParam
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints that this component creates. Each endpoint gets a copy, and the
+     * endpoint options override it.
+     */
     public void setConfiguration(ConsulConfiguration configuration) {
         this.configuration = configuration;
     }

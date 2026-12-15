@@ -395,6 +395,7 @@ public final class SourceValidator {
         msgs.addAll(validateYamlSimple(content, catalog));
         msgs.addAll(BeanRefChecks.validateReturnedResourceLiterals(content));
         msgs.addAll(JsonPathChecks.validateYamlJsonPath(content, catalog));
+        msgs.addAll(GroupedExchangeChecks.validateYaml(content));
         msgs.addAll(validateKnownHeaders(content, catalog));
         msgs.addAll(validateBeanTypes(content));
         return msgs;

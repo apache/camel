@@ -44,6 +44,11 @@ public class HazelcastQueueConfiguration {
         return pollingTimeout;
     }
 
+    /**
+     * Milliseconds that a poll of the consumer in poll mode waits for an item, at most 1000: a longer value has the
+     * effect of 1000. When no item arrives, the consumer polls again. After a poll fails, the consumer waits this long,
+     * and at least 1 second, before it polls again.
+     */
     public void setPollingTimeout(long pollingTimeout) {
         this.pollingTimeout = pollingTimeout;
     }
@@ -52,6 +57,11 @@ public class HazelcastQueueConfiguration {
         return queueConsumerMode;
     }
 
+    /**
+     * How the consumer receives the items. listen registers an item listener: the consumer receives an event for each
+     * item added to or removed from the queue, and the items stay on the queue. poll takes the items off the queue, one
+     * at a time.
+     */
     public void setQueueConsumerMode(HazelcastQueueConsumerMode queueConsumerMode) {
         this.queueConsumerMode = queueConsumerMode;
     }
@@ -60,6 +70,10 @@ public class HazelcastQueueConfiguration {
         return poolSize;
     }
 
+    /**
+     * The number of threads of the thread pool of the consumer in poll mode. The consumer polls the queue with a single
+     * task, so it uses one thread.
+     */
     public void setPoolSize(int poolSize) {
         this.poolSize = poolSize;
     }

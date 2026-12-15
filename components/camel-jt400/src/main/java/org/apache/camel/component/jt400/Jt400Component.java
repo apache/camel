@@ -81,11 +81,6 @@ public class Jt400Component extends HealthCheckComponent {
         return endpoint;
     }
 
-    /**
-     * Returns the default connection pool used by this component.
-     *
-     * @return the default connection pool used by this component
-     */
     public AS400ConnectionPool getConnectionPool() {
         lock.lock();
         try {
@@ -99,6 +94,11 @@ public class Jt400Component extends HealthCheckComponent {
         }
     }
 
+    /**
+     * The AS400ConnectionPool for the connections to the IBM i system. An endpoint can use another pool with the
+     * connectionPool URI parameter, a reference to a bean in the registry such as #myPool. When not set, the component
+     * creates a default pool on first use. The component closes this pool when it shuts down.
+     */
     public void setConnectionPool(AS400ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
     }

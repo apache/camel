@@ -96,32 +96,33 @@ public class IoTHubComponent extends DefaultComponent {
         super.doStop();
     }
 
+    /**
+     * The configuration that each endpoint copies as its defaults, before the endpoint options are applied.
+     */
     public void setConfiguration(IoTHubConfiguration configuration) {
         this.configuration = configuration;
     }
 
+    /**
+     * How long a pooled device client can be unused before the component closes it. A client is unused when no producer
+     * sends with it. A value of 0 or less uses 5 minutes.
+     */
     public void setDeviceClientIdleTimeout(Duration deviceClientIdleTimeout) {
         this.deviceClientIdleTimeout = deviceClientIdleTimeout;
     }
 
-    /**
-     * Idle time after which a pooled device client is evicted and closed.
-     *
-     * @return the idle timeout for pooled device clients
-     */
     public Duration getDeviceClientIdleTimeout() {
         return deviceClientIdleTimeout;
     }
 
+    /**
+     * How often the component checks the pool for device clients that are unused for longer than
+     * deviceClientIdleTimeout, and closes them. A value of 0 or less uses 30 seconds.
+     */
     public void setDeviceClientEvictionInterval(Duration deviceClientEvictionInterval) {
         this.deviceClientEvictionInterval = deviceClientEvictionInterval;
     }
 
-    /**
-     * How often the pool is scanned for idle device clients to evict.
-     *
-     * @return the eviction scan interval for the pool
-     */
     public Duration getDeviceClientEvictionInterval() {
         return deviceClientEvictionInterval;
     }

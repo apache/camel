@@ -201,6 +201,10 @@ public class QuartzEndpoint extends DefaultEndpoint {
         return triggerKey.getName();
     }
 
+    /**
+     * The name of the trigger, which is also the name of the job. The group and the trigger name identify the trigger
+     * in the scheduler, and must be unique.
+     */
     public void setTriggerName(String triggerName) {
         this.triggerName = triggerName;
     }
@@ -217,6 +221,11 @@ public class QuartzEndpoint extends DefaultEndpoint {
         return ignoreExpiredNextFireTime;
     }
 
+    /**
+     * Whether to start the route even if the trigger will never fire, such as a cron trigger whose cron expression only
+     * matches past times, or whose end time (trigger.endAt) has passed: the endpoint does not schedule the trigger
+     * then, and logs a WARN. By default, Quartz refuses to schedule such a trigger, and the route fails to start.
+     */
     public void setIgnoreExpiredNextFireTime(boolean ignoreExpiredNextFireTime) {
         this.ignoreExpiredNextFireTime = ignoreExpiredNextFireTime;
     }
@@ -233,18 +242,45 @@ public class QuartzEndpoint extends DefaultEndpoint {
         return pauseJob;
     }
 
+    /**
+     * Whether to pause the trigger, and keep it in the scheduler, when the endpoint stops, such as when the route is
+     * removed or the CamelContext stops. Requires deleteJob=false: the route fails to start when both are true. The
+     * consumer already pauses the trigger when the route stops, so with deleteJob=false the trigger is also kept paused
+     * without this option. Not done with a clustered job store.
+     */
     public void setPauseJob(boolean pauseJob) {
         this.pauseJob = pauseJob;
     }
 
+    /**
+     * The delay of the start time of the trigger (the earliest time it fires) after the endpoint schedules it, when the
+     * scheduler is already started, such as for a route added after the CamelContext has started: this lets the
+     * consumer start before the job fires. When the scheduler is not started yet, the start time is the current time,
+     * so a simple trigger fires first when the component starts the scheduler. A negative value moves the start time
+     * into the past, also when the scheduler is not started yet. With a cron trigger, trigger.startAt replaces this
+     * start time.
+     */
     public void setTriggerStartDelay(long triggerStartDelay) {
         this.triggerStartDelay = triggerStartDelay;
     }
 
+    /**
+     * Whether to remove the trigger from the scheduler (unschedule it) when the endpoint stops, such as when the route
+     * is removed or the CamelContext stops. Quartz then deletes the job too, unless it is durable (durableJob). With
+     * false, the trigger stays in the scheduler, paused, and the endpoint with the same group and trigger name resumes
+     * it when its route starts, also after a restart with a persistent job store. Cannot be true together with
+     * pauseJob. Not done with a clustered job store, or when the scheduler is already shut down.
+     */
     public void setDeleteJob(boolean deleteJob) {
         this.deleteJob = deleteJob;
     }
 
+    /**
+     * Whether to use a stateful job, which Quartz does not run concurrently (@DisallowConcurrentExecution) and whose
+     * JobDataMap it stores again after each run (@PersistJobDataAfterExecution): a fire waits until the previous run of
+     * the job has completed. By default, the job runs again in another thread of the scheduler when the trigger fires
+     * before the previous run has completed.
+     */
     public void setStateful(boolean stateful) {
         this.stateful = stateful;
     }
@@ -253,6 +289,10 @@ public class QuartzEndpoint extends DefaultEndpoint {
         return durableJob;
     }
 
+    /**
+     * Whether the job is durable: Quartz keeps it stored when no trigger points to it anymore, such as after the
+     * endpoint removed its trigger (deleteJob). A job that is not durable is deleted with its last trigger.
+     */
     public void setDurableJob(boolean durableJob) {
         this.durableJob = durableJob;
     }
@@ -261,6 +301,11 @@ public class QuartzEndpoint extends DefaultEndpoint {
         return recoverableJob;
     }
 
+    /**
+     * Whether the job requests recovery: when the scheduler stops abruptly (it crashes) while the job runs, Quartz runs
+     * the job again when the scheduler starts again, or on another node of a clustered scheduler (fail-over). This
+     * needs a persistent job store, such as the JDBC job store.
+     */
     public void setRecoverableJob(boolean recoverableJob) {
         this.recoverableJob = recoverableJob;
     }
@@ -269,6 +314,11 @@ public class QuartzEndpoint extends DefaultEndpoint {
         return usingFixedCamelContextName;
     }
 
+    /**
+     * Whether the JobDataMap of the job holds the name of the CamelContext, instead of its management name (the
+     * default). The job uses this name to find the CamelContext when it fires, and the component registers the
+     * CamelContext in the scheduler context by its management name, so this works only when both names are the same.
+     */
     public void setUsingFixedCamelContextName(boolean usingFixedCamelContextName) {
         this.usingFixedCamelContextName = usingFixedCamelContextName;
     }
@@ -277,6 +327,19 @@ public class QuartzEndpoint extends DefaultEndpoint {
         return triggerParameters;
     }
 
+    /**
+     * Options of the Quartz trigger. A cron trigger supports timeZone (a java.util.TimeZone ID, such as
+     * Europe/Stockholm; an ID that Java does not know means GMT), startAt and endAt (a date in the format
+     * yyyy-MM-dd'T'HH:mm:ssz, such as 2026-11-30T14:00:00UTC). A simple trigger supports repeatCount (the number of
+     * times it repeats after the first fire: 0 fires once, -1, the default, repeats without limit) and repeatInterval
+     * (the time between two fires in milliseconds, 1000 by default, which must be greater than 0 when the trigger
+     * repeats). Any other option is set as a bean property of the trigger, such as misfireInstruction: the endpoint
+     * sets the misfire instruction to 1 (MISFIRE_INSTRUCTION_FIRE_NOW of a simple trigger,
+     * MISFIRE_INSTRUCTION_FIRE_ONCE_NOW of a cron trigger), instead of the smart policy (0) of Quartz. An option that
+     * the trigger does not have is ignored. When the scheduler starts after the start time of the trigger, the missed
+     * fire times fire one after the other. So with a short repeatInterval, the first fires can come faster than the
+     * interval.
+     */
     public void setTriggerParameters(Map<String, Object> triggerParameters) {
         this.triggerParameters = triggerParameters;
     }
@@ -285,6 +348,10 @@ public class QuartzEndpoint extends DefaultEndpoint {
         return jobParameters;
     }
 
+    /**
+     * Options of the Quartz job (the JobDetail), set as its bean properties, such as description. An option that the
+     * job does not have is ignored.
+     */
     public void setJobParameters(Map<String, Object> jobParameters) {
         this.jobParameters = jobParameters;
     }
@@ -293,6 +360,11 @@ public class QuartzEndpoint extends DefaultEndpoint {
         return autoStartScheduler;
     }
 
+    /**
+     * Whether the component starts the Quartz scheduler once the CamelContext has started (and when a route is added
+     * later), unless the scheduler is already running. The scheduler is shared by the quartz endpoints: setting this
+     * option on an endpoint sets the option of the component, for all its endpoints.
+     */
     public void setAutoStartScheduler(boolean autoStartScheduler) {
         this.autoStartScheduler = autoStartScheduler;
     }
@@ -301,10 +373,22 @@ public class QuartzEndpoint extends DefaultEndpoint {
         return prefixJobNameWithEndpointId;
     }
 
+    /**
+     * Whether to prefix the trigger name, which is also the name of the job, with the id of the endpoint and an
+     * underscore, such as endpoint3_myTimer. The endpoint id is generated in the order the endpoints are created in the
+     * JVM, so it can differ after a restart. Setting this option on an endpoint sets the option of the component, so it
+     * also applies to the quartz endpoints created after this one.
+     */
     public void setPrefixJobNameWithEndpointId(boolean prefixJobNameWithEndpointId) {
         this.prefixJobNameWithEndpointId = prefixJobNameWithEndpointId;
     }
 
+    /**
+     * The cron expression of a cron trigger, such as 0 0/5 12-18 ? * MON-FRI, with the fields second, minute, hour, day
+     * of month, month, day of week and an optional year (the syntax of the Quartz CronExpression). In the endpoint URI,
+     * a + can be used instead of a space. Without a cron expression, the endpoint uses a simple trigger (see
+     * trigger.repeatInterval and trigger.repeatCount).
+     */
     public void setCron(String cron) {
         this.cron = cron;
     }
@@ -321,6 +405,12 @@ public class QuartzEndpoint extends DefaultEndpoint {
         return customCalendar;
     }
 
+    /**
+     * A Quartz Calendar that excludes times from the schedule of the trigger, such as holidays: the trigger does not
+     * fire at a time that the calendar excludes. The endpoint adds it to the scheduler under the name
+     * CamelQuartzCustomCalendar_ followed by the group, an underscore and the trigger name, and deletes it when it
+     * removes the trigger (deleteJob).
+     */
     public void setCustomCalendar(Calendar customCalendar) {
         this.customCalendar = customCalendar;
     }

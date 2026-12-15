@@ -36,7 +36,7 @@ import org.apache.camel.processor.aggregate.OptimisticLockRetryPolicy;
 import org.apache.camel.spi.OptimisticLockingAggregationRepository;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DistributedOptimisticLockFailingTest extends AbstractDistributedTest {
@@ -107,10 +107,8 @@ public class DistributedOptimisticLockFailingTest extends AbstractDistributedTes
         service.shutdown();
         service.awaitTermination(10, TimeUnit.SECONDS);
 
-        int contextCount = mock.getReceivedCounter();
-        int context2Count = mock2.getReceivedCounter();
-
-        assertEquals(25, contextCount + context2Count);
+        // the completed groups are sent to the mock endpoints by the aggregate executor, so wait for them
+        await().atMost(30, TimeUnit.SECONDS).until(() -> mock.getReceivedCounter() + mock2.getReceivedCounter() == 25);
     }
 
     private List<Callable<Object>> createTasks(int size) {

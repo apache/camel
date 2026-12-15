@@ -186,6 +186,9 @@ public class GoogleDriveEndpoint extends AbstractApiEndpoint<GoogleDriveApiName,
         return clientFactory;
     }
 
+    /**
+     * To use a custom GoogleDriveClientFactory to create the client. The default is BatchGoogleDriveClientFactory.
+     */
     public void setClientFactory(GoogleDriveClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

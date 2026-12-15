@@ -89,7 +89,10 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
                             + " of webhookUrl when both are set. The consumer requires it, with the history and read"
                             + " scopes of conversationType, such as channels:history and channels:read.")
     private String token;
-    @UriParam(label = "consumer", defaultValue = "10")
+    @UriParam(label = "consumer", defaultValue = "10",
+              description = "The maximum number of messages that the consumer requests from the conversation "
+                            + "history at a time. When more new messages are available, the consumer reads the "
+                            + "following pages in the same poll.")
     private String maxResults = "10";
     @UriParam(label = "consumer", defaultValue = "https://slack.com",
               description = "The base URL of the Slack Web API. The consumer, and the producer with a token, call the"
@@ -148,6 +151,10 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
         return consumer;
     }
 
+    /**
+     * The URL of a Slack incoming webhook that the producer posts the message to as JSON. It starts with
+     * https://hooks.slack.com/services/. It is used only when no token is set. The consumer does not use it.
+     */
     public void setWebhookUrl(String webhookUrl) {
         this.webhookUrl = webhookUrl;
     }
@@ -160,6 +167,11 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
         return channel;
     }
 
+    /**
+     * For the producer, where the message goes: a channel name such as #general, a channel ID, or a user ID for a
+     * direct message, as chat.postMessage of Slack accepts. For the consumer, the name of the conversation without #,
+     * such as general, which it looks up among the conversations of conversationType.
+     */
     public void setChannel(String channel) {
         this.channel = channel;
     }
@@ -168,6 +180,10 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
         return username;
     }
 
+    /**
+     * The name shown as the author of the messages that the producer sends. Slack applies it only for a bot token with
+     * the chat:write.customize scope, or for a legacy incoming webhook.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -176,6 +192,10 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
         return iconUrl;
     }
 
+    /**
+     * The URL of an image shown as the icon of the messages that the producer sends. Slack applies it only for a bot
+     * token with the chat:write.customize scope, or for a legacy incoming webhook. iconEmoji takes precedence over it.
+     */
     public void setIconUrl(String iconUrl) {
         this.iconUrl = iconUrl;
     }
@@ -184,6 +204,10 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
         return iconEmoji;
     }
 
+    /**
+     * An emoji, such as :ghost:, shown as the icon of the messages that the producer sends. Slack applies it only for a
+     * bot token with the chat:write.customize scope, or for a legacy incoming webhook.
+     */
     public void setIconEmoji(String iconEmoji) {
         this.iconEmoji = iconEmoji;
     }
@@ -192,6 +216,12 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
         return token;
     }
 
+    /**
+     * The OAuth token of a Slack app, a bot token (xoxb-) or a user token (xoxp-). The producer posts with
+     * chat.postMessage, which needs the chat:write scope, and uses the token instead of webhookUrl when both are set.
+     * The consumer requires it, with the history and read scopes of conversationType, such as channels:history and
+     * channels:read.
+     */
     public void setToken(String token) {
         this.token = token;
     }
@@ -212,10 +242,18 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
         return serverUrl;
     }
 
+    /**
+     * The base URL of the Slack Web API. The consumer, and the producer with a token, call the API methods at this URL
+     * followed by /api/. Change it for a proxy or a test server only.
+     */
     public void setServerUrl(String serverUrl) {
         this.serverUrl = serverUrl;
     }
 
+    /**
+     * Whether the consumer routes the new messages of a poll from the oldest to the newest. By default the most recent
+     * message comes first.
+     */
     public void setNaturalOrder(boolean naturalOrder) {
         this.naturalOrder = naturalOrder;
     }
@@ -224,6 +262,11 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
         return naturalOrder;
     }
 
+    /**
+     * The type of the conversation that the consumer reads, which it looks up by its name with conversations.list of
+     * Slack: a public channel, a private channel, a group direct message (MPIM) or a direct message (IM). The token
+     * needs the scopes of that type, such as groups:history and groups:read for PRIVATE_CHANNEL.
+     */
     public void setConversationType(ConversationType conversationType) {
         this.conversationType = conversationType;
     }

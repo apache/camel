@@ -32,6 +32,10 @@
     <name>Camel :: IBM :: Cloud Object Storage</name>
     <description>Store and retrieve objects from IBM Cloud Object Storage</description>
 
+    <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.apache.camel</groupId>

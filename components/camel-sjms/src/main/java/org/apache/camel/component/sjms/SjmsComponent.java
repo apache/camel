@@ -179,6 +179,11 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
         }
     }
 
+    /**
+     * The JMS ConnectionFactory that creates the JMS connections; set it on the component or on the endpoint. The
+     * producer opens and closes a connection for each message it sends, so use a pooling ConnectionFactory for
+     * producers.
+     */
     public void setConnectionFactory(ConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
     }
@@ -187,6 +192,11 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
         return connectionFactory;
     }
 
+    /**
+     * A jakarta.jms.ExceptionListener that the consumer (and the reply consumer of a request/reply producer) notifies
+     * when its JMS connection fails, or when a JMSException occurs while it handles a message. The consumer reconnects
+     * by itself (see recoveryInterval).
+     */
     public void setExceptionListener(ExceptionListener exceptionListener) {
         this.exceptionListener = exceptionListener;
     }
@@ -195,6 +205,12 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
         return exceptionListener;
     }
 
+    /**
+     * The strategy that encodes the names of Camel headers into names that JMS allows for message properties when
+     * sending, and decodes them when receiving. The default replaces a dot with _DOT_ and a hyphen with _HYPHEN_, and
+     * back. Refer to a custom org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the # notation. The
+     * endpoints do not use the value set on the component: set it on the endpoint.
+     */
     public void setJmsKeyFormatStrategy(JmsKeyFormatStrategy jmsKeyFormatStrategy) {
         this.jmsKeyFormatStrategy = jmsKeyFormatStrategy;
     }
@@ -207,6 +223,11 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
         return destinationCreationStrategy;
     }
 
+    /**
+     * A custom DestinationCreationStrategy that creates the jakarta.jms.Destination for a destination name, and the
+     * temporary queue for the replies of request/reply. The default calls Session.createQueue, Session.createTopic or
+     * Session.createTemporaryQueue.
+     */
     public void setDestinationCreationStrategy(DestinationCreationStrategy destinationCreationStrategy) {
         this.destinationCreationStrategy = destinationCreationStrategy;
     }
@@ -215,6 +236,10 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
         return messageCreatedStrategy;
     }
 
+    /**
+     * A MessageCreatedStrategy that Camel calls each time it creates a jakarta.jms.Message to send (also for the
+     * replies of the consumer), to change the message before it is sent.
+     */
     public void setMessageCreatedStrategy(MessageCreatedStrategy messageCreatedStrategy) {
         this.messageCreatedStrategy = messageCreatedStrategy;
     }
@@ -223,6 +248,12 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
         return clientId;
     }
 
+    /**
+     * The JMS client ID that the consumers set on their JMS connection (Connection.setClientID), for the endpoints that
+     * do not set their own. The JMS provider allows a client ID on one connection at a time, so set it on the component
+     * only when it has a single consumer endpoint. A durable topic subscription that is not shared needs it. A
+     * request/reply producer sets it, with the suffix .CamelReplyManager, on the connection of its reply consumer.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -231,6 +262,11 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
         return recoveryInterval;
     }
 
+    /**
+     * The time in millis between the attempts of the consumer (and of the reply consumer of a request/reply producer)
+     * to reconnect after its JMS connection failed. The first attempt is made 1 second after the failure, and the
+     * attempts go on until one succeeds or the consumer stops.
+     */
     public void setRecoveryInterval(long recoveryInterval) {
         this.recoveryInterval = recoveryInterval;
     }
@@ -239,6 +275,10 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
         return requestTimeoutCheckerInterval;
     }
 
+    /**
+     * How often, in millis, a request/reply (InOut) producer checks for requests whose requestTimeout has passed, and
+     * fails them with an ExchangeTimedOutException. Lower it to react sooner to a timeout.
+     */
     public void setRequestTimeoutCheckerInterval(long requestTimeoutCheckerInterval) {
         this.requestTimeoutCheckerInterval = requestTimeoutCheckerInterval;
     }
@@ -247,6 +287,11 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
         return replyToOnTimeoutMaxConcurrentConsumers;
     }
 
+    /**
+     * The maximum number of threads, per request/reply (InOut) producer, that continue routing the exchanges whose
+     * reply did not arrive within the requestTimeout (they continue with an ExchangeTimedOutException). Must be at
+     * least 1.
+     */
     public void setReplyToOnTimeoutMaxConcurrentConsumers(int replyToOnTimeoutMaxConcurrentConsumers) {
         this.replyToOnTimeoutMaxConcurrentConsumers = replyToOnTimeoutMaxConcurrentConsumers;
     }
@@ -255,6 +300,15 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
         return deserializationFilter;
     }
 
+    /**
+     * Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied as a defense-in-depth check on the class of
+     * the body returned by jakarta.jms.ObjectMessage.getObject(). The pattern is evaluated after the JMS provider has
+     * deserialized the payload, so this option alone does not prevent gadget-chain execution that happens inside the
+     * provider's ObjectInputStream; to block such attacks, also configure the JMS provider's own deserialization filter
+     * and/or the JVM-wide -Djdk.serialFilter. When this option is not set and no JVM-wide filter is configured, a
+     * conservative default filter denying java.net.** and otherwise allowing java.**, javax.** and org.apache.camel.**
+     * is applied.
+     */
     public void setDeserializationFilter(String deserializationFilter) {
         this.deserializationFilter = deserializationFilter;
     }

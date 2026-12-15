@@ -239,6 +239,10 @@ public class IggyEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return headerFilterStrategy;
     }
 
+    /**
+     * To use a custom HeaderFilterStrategy to filter the user headers of a consumed Iggy message before the consumer
+     * sets them as Camel headers. The producer does not send Camel headers.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
@@ -256,6 +260,9 @@ public class IggyEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         return topicName;
     }
 
+    /**
+     * The name of the topic. The CamelIggyTopicOverride header replaces it for the producer.
+     */
     public void setTopicName(String topicName) {
         this.topicName = topicName;
     }

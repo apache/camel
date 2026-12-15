@@ -34,7 +34,7 @@ public class GoogleDriveComponent
 
     private static final Logger LOG = LoggerFactory.getLogger(GoogleDriveComponent.class);
 
-    @Metadata
+    @Metadata(description = "To use the shared configuration")
     GoogleDriveConfiguration configuration;
     @Metadata(label = "advanced",
               description = "To use a custom GoogleDriveClientFactory to create the client. The default is"
@@ -131,6 +131,9 @@ public class GoogleDriveComponent
         return super.getConfiguration();
     }
 
+    /**
+     * To use a custom GoogleDriveClientFactory to create the client. The default is BatchGoogleDriveClientFactory.
+     */
     public void setClientFactory(GoogleDriveClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }
@@ -139,6 +142,9 @@ public class GoogleDriveComponent
         return proxyHost;
     }
 
+    /**
+     * The host name of the HTTP proxy server to connect to Google Drive through. Used together with proxyPort.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -147,6 +153,9 @@ public class GoogleDriveComponent
         return proxyPort;
     }
 
+    /**
+     * The port of the HTTP proxy server to connect to Google Drive through. Used together with proxyHost.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }

@@ -23,6 +23,11 @@ import org.apache.camel.spi.Metadata;
  */
 public final class JsonataConstants {
 
+    /**
+     * The JSONata expression to use instead of the resource of the endpoint, or the URI of a resource that holds it,
+     * with a scheme such as classpath:, file: or http:. The producer reads it only when allowTemplateFromHeader is
+     * true, and removes it from the message.
+     */
     @Metadata(description = "The JSONata expression to use instead of the resource of the endpoint, or the URI of a resource"
                             + " that holds it, with a scheme such as classpath:, file: or http:. The producer reads it only"
                             + " when allowTemplateFromHeader is true, and removes it from the message.",

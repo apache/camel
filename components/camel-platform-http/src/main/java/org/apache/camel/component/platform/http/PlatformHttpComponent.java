@@ -318,7 +318,9 @@ public class PlatformHttpComponent extends HeaderFilterStrategyComponent
     }
 
     /**
-     * Sets the {@link PlatformHttpEngine} to use.
+     * The PlatformHttpEngine (the HTTP server implementation) that serves the requests of the endpoints. When not set,
+     * the bean named platform-http-engine in the registry is used, or else the engine found on the classpath, such as
+     * camel-platform-http-vertx.
      */
     public void setEngine(PlatformHttpEngine engine) {
         this.engine = engine;
@@ -328,6 +330,12 @@ public class PlatformHttpComponent extends HeaderFilterStrategyComponent
         return handleWriteResponseError;
     }
 
+    /**
+     * Whether a failure of the HTTP server while it writes the response (such as the client closing the connection) is
+     * set as the exception of the exchange, so that onCompletion and the unit of work see the exchange as failed and
+     * can access the exception, as the default for the endpoints of this component. When false, the exchange completes
+     * without the exception.
+     */
     public void setHandleWriteResponseError(boolean handleWriteResponseError) {
         this.handleWriteResponseError = handleWriteResponseError;
     }
@@ -336,6 +344,11 @@ public class PlatformHttpComponent extends HeaderFilterStrategyComponent
         return requestTimeout;
     }
 
+    /**
+     * The time in milliseconds after which a request that has no response yet is answered with HTTP status 503 (Service
+     * Unavailable), as the default for the endpoints of this component. The route is not stopped, and its reply is
+     * discarded. 0 (the default) means no timeout. (currently only supported by camel-platform-http-vertx)
+     */
     public void setRequestTimeout(long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -344,6 +357,13 @@ public class PlatformHttpComponent extends HeaderFilterStrategyComponent
         return synchronous;
     }
 
+    /**
+     * Whether the consumers route each request synchronously, as the default for the endpoints of this component. When
+     * true, the route runs on a thread of the Vert.x worker pool, which waits until the route is complete, so the size
+     * of the worker pool limits how many requests are routed at the same time. When false, the worker thread is free as
+     * soon as the route continues on another thread (such as an asynchronous producer). See the synchronous endpoint
+     * option. (currently only supported by camel-platform-http-vertx)
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
@@ -352,6 +372,13 @@ public class PlatformHttpComponent extends HeaderFilterStrategyComponent
         return serverRequestValidation;
     }
 
+    /**
+     * Whether HTTP server should do preliminary validation of incoming requests, validating if Content-Type/Accept
+     * header, matches what is allowed according to consumes/produces configuration (if set). If validation fails HTTP
+     * Status 415/406 is returned. The HTTP server performs this validation before Camel is involved, and as such if
+     * validation fails then Camel is never activated. Setting this option to false, allows Camel to process any
+     * incoming requests such as to do custom validation or all requests must be handled by Camel.
+     */
     public void setServerRequestValidation(boolean serverRequestValidation) {
         this.serverRequestValidation = serverRequestValidation;
     }

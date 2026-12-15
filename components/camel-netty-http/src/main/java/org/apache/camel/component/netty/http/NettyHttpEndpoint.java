@@ -284,10 +284,6 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
         this.httpMethodRestrict = httpMethodRestrict;
     }
 
-    /**
-     * @deprecated the shared Netty HTTP server was added for OSGi/Karaf. Use one netty-http consumer per port, or the
-     *             platform-http component.
-     */
     @Deprecated
     public NettySharedHttpServer getNettySharedHttpServer() {
         return nettySharedHttpServer;

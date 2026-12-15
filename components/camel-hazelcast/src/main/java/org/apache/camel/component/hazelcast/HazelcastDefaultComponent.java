@@ -122,6 +122,12 @@ public abstract class HazelcastDefaultComponent extends DefaultComponent {
         return hazelcastInstance;
     }
 
+    /**
+     * The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance,
+     * hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for
+     * each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or
+     * hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops.
+     */
     public void setHazelcastInstance(HazelcastInstance hazelcastInstance) {
         this.hazelcastInstance = hazelcastInstance;
     }
@@ -130,6 +136,11 @@ public abstract class HazelcastDefaultComponent extends DefaultComponent {
         return hazelcastMode;
     }
 
+    /**
+     * Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode
+     * hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any
+     * value other than node means client.
+     */
     public void setHazelcastMode(String hazelcastMode) {
         this.hazelcastMode = hazelcastMode;
     }

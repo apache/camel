@@ -188,6 +188,12 @@ public class PahoMqtt5Endpoint extends DefaultEndpoint implements EndpointServic
         return client;
     }
 
+    /**
+     * An existing org.eclipse.paho.mqttv5.client.MqttClient, already connected, that the consumer and producer of this
+     * endpoint use instead of creating their own client. Camel does not connect, disconnect or close this client, and
+     * does not apply the connection options to it, such as brokerUrl, clientId, persistence, keepAliveInterval,
+     * automaticReconnect, the will and the security options.
+     */
     public void setClient(MqttClient client) {
         this.client = client;
     }

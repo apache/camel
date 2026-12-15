@@ -27,7 +27,13 @@ import org.web3j.protocol.Web3j;
 @UriParams
 public class Web3jConfiguration implements Cloneable {
 
-    @UriParam(label = "common", defaultValue = "transaction")
+    @UriParam(label = "common", defaultValue = "transaction",
+              description = "Operation to use. The producer needs an operation, set with this option or the "
+                            + "CamelWeb3jOperation header. The consumer needs one of the observable operations: "
+                            + "ETH_LOG_OBSERVABLE, ETH_BLOCK_HASH_OBSERVABLE, "
+                            + "ETH_PENDING_TRANSACTION_HASH_OBSERVABLE, TRANSACTION_OBSERVABLE, "
+                            + "PENDING_TRANSACTION_OBSERVABLE, BLOCK_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE or "
+                            + "REPLAY_TRANSACTIONS_OBSERVABLE.")
     private String operation = Web3jConstants.TRANSACTION.toLowerCase(); // TODO: Make this an enum
 
     @UriParam(label = "common", defaultValue = "latest",
@@ -220,6 +226,10 @@ public class Web3jConfiguration implements Cloneable {
         }
     }
 
+    /**
+     * A comma separated list of the public keys of the Quorum nodes that receive the private transaction that
+     * QUORUM_ETH_SEND_TRANSACTION sends.
+     */
     public void setPrivateFor(String privateFor) {
         this.privateFor = privateFor;
     }
@@ -228,6 +238,10 @@ public class Web3jConfiguration implements Cloneable {
         return quorumAPI;
     }
 
+    /**
+     * Whether the endpoint builds a Quorum client instead of a Web3j client. The QUORUM_ETH_SEND_TRANSACTION,
+     * QUORUM_NODE_INFO and QUORUM_GET_PRIVATE_PAYLOAD operations need it. Not used when the web3j option is set.
+     */
     public void setQuorumAPI(boolean quorumAPI) {
         this.quorumAPI = quorumAPI;
     }
@@ -236,6 +250,11 @@ public class Web3jConfiguration implements Cloneable {
         return web3j;
     }
 
+    /**
+     * The Web3j client to use, instead of the one that the endpoint builds from the node address. When set, the node
+     * address and the quorumAPI option are not used: set a Quorum client for the QUORUM_ETH_SEND_TRANSACTION,
+     * QUORUM_NODE_INFO and QUORUM_GET_PRIVATE_PAYLOAD operations.
+     */
     public void setWeb3j(Web3j web3j) {
         this.web3j = web3j;
     }
@@ -244,6 +263,9 @@ public class Web3jConfiguration implements Cloneable {
         return priority;
     }
 
+    /**
+     * The priority of the Whisper message that SHH_POST sends.
+     */
     public void setPriority(BigInteger priority) {
         this.priority = priority;
     }
@@ -252,6 +274,9 @@ public class Web3jConfiguration implements Cloneable {
         return ttl;
     }
 
+    /**
+     * The time to live in seconds of the Whisper message that SHH_POST sends.
+     */
     public void setTtl(BigInteger ttl) {
         this.ttl = ttl;
     }
@@ -260,6 +285,9 @@ public class Web3jConfiguration implements Cloneable {
         return gasPrice;
     }
 
+    /**
+     * The price in wei of each unit of gas, for ETH_SEND_TRANSACTION and ETH_CALL. When not set, the node chooses it.
+     */
     public void setGasPrice(BigInteger gasPrice) {
         this.gasPrice = gasPrice;
     }
@@ -268,6 +296,10 @@ public class Web3jConfiguration implements Cloneable {
         return gasLimit;
     }
 
+    /**
+     * The maximum amount of gas that the transaction can use, for ETH_SEND_TRANSACTION, ETH_CALL and
+     * QUORUM_ETH_SEND_TRANSACTION. When not set, the node chooses it.
+     */
     public void setGasLimit(BigInteger gasLimit) {
         this.gasLimit = gasLimit;
     }
@@ -276,6 +308,10 @@ public class Web3jConfiguration implements Cloneable {
         return value;
     }
 
+    /**
+     * The amount of wei that the transaction transfers, for ETH_SEND_TRANSACTION, ETH_CALL and
+     * QUORUM_ETH_SEND_TRANSACTION.
+     */
     public void setValue(BigInteger value) {
         this.value = value;
     }
@@ -284,6 +320,12 @@ public class Web3jConfiguration implements Cloneable {
         return data;
     }
 
+    /**
+     * The data, as a hex string. For ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and QUORUM_ETH_SEND_TRANSACTION,
+     * the data of the transaction: the compiled code of a contract to create, or the hash of the method signature and
+     * the encoded parameters of a contract call. For SHH_POST, the payload of the Whisper message. For SHH_NEW_FILTER,
+     * the Whisper identity that the messages are sent to.
+     */
     public void setData(String data) {
         this.data = data;
     }
@@ -292,6 +334,10 @@ public class Web3jConfiguration implements Cloneable {
         return fromAddress;
     }
 
+    /**
+     * The address that the transaction is sent from, for ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and
+     * QUORUM_ETH_SEND_TRANSACTION, or the Whisper identity of the sender for SHH_POST.
+     */
     public void setFromAddress(String fromAddress) {
         this.fromAddress = fromAddress;
     }
@@ -300,6 +346,11 @@ public class Web3jConfiguration implements Cloneable {
         return toAddress;
     }
 
+    /**
+     * The address that the transaction is sent to, for ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and
+     * QUORUM_ETH_SEND_TRANSACTION (not set for a contract creation), or the Whisper identity of the receiver for
+     * SHH_POST.
+     */
     public void setToAddress(String toAddress) {
         this.toAddress = toAddress;
     }
@@ -308,6 +359,9 @@ public class Web3jConfiguration implements Cloneable {
         return clientId;
     }
 
+    /**
+     * A random id of 32 bytes, as a hex string, that identifies the client in ETH_SUBMIT_HASHRATE.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -316,6 +370,9 @@ public class Web3jConfiguration implements Cloneable {
         return hashrate;
     }
 
+    /**
+     * The hash rate that ETH_SUBMIT_HASHRATE reports, as a hex string of 32 bytes.
+     */
     public void setHashrate(String hashrate) {
         this.hashrate = hashrate;
     }
@@ -324,6 +381,9 @@ public class Web3jConfiguration implements Cloneable {
         return mixDigest;
     }
 
+    /**
+     * The mix digest (256 bits), as a hex string, for ETH_SUBMIT_WORK.
+     */
     public void setMixDigest(String mixDigest) {
         this.mixDigest = mixDigest;
     }
@@ -332,6 +392,9 @@ public class Web3jConfiguration implements Cloneable {
         return headerPowHash;
     }
 
+    /**
+     * The proof-of-work hash of the block header (256 bits), as a hex string, for ETH_SUBMIT_WORK.
+     */
     public void setHeaderPowHash(String headerPowHash) {
         this.headerPowHash = headerPowHash;
     }
@@ -340,6 +403,11 @@ public class Web3jConfiguration implements Cloneable {
         return nonce;
     }
 
+    /**
+     * The nonce. For ETH_SEND_TRANSACTION, ETH_CALL and QUORUM_ETH_SEND_TRANSACTION, the nonce of the transaction as a
+     * decimal number; when not set, the node chooses it. For ETH_SUBMIT_WORK, the proof-of-work nonce found (64 bits),
+     * as a hex string.
+     */
     public void setNonce(String nonce) {
         this.nonce = nonce;
     }
@@ -348,6 +416,9 @@ public class Web3jConfiguration implements Cloneable {
         return sourceCode;
     }
 
+    /**
+     * The source code that ETH_COMPILE_LLL, ETH_COMPILE_SOLIDITY or ETH_COMPILE_SERPENT compiles.
+     */
     public void setSourceCode(String sourceCode) {
         this.sourceCode = sourceCode;
     }
@@ -356,6 +427,9 @@ public class Web3jConfiguration implements Cloneable {
         return transactionHash;
     }
 
+    /**
+     * The hash of the transaction, for ETH_GET_TRANSACTION_BY_HASH and ETH_GET_TRANSACTION_RECEIPT.
+     */
     public void setTransactionHash(String transactionHash) {
         this.transactionHash = transactionHash;
     }
@@ -364,6 +438,10 @@ public class Web3jConfiguration implements Cloneable {
         return databaseName;
     }
 
+    /**
+     * The name of the local database of the node, for the DB_PUT_STRING, DB_GET_STRING, DB_PUT_HEX and DB_GET_HEX
+     * operations.
+     */
     public void setDatabaseName(String databaseName) {
         this.databaseName = databaseName;
     }
@@ -372,6 +450,10 @@ public class Web3jConfiguration implements Cloneable {
         return keyName;
     }
 
+    /**
+     * The key in the local database of the node, for the DB_PUT_STRING, DB_GET_STRING, DB_PUT_HEX and DB_GET_HEX
+     * operations.
+     */
     public void setKeyName(String keyName) {
         this.keyName = keyName;
     }
@@ -380,6 +462,10 @@ public class Web3jConfiguration implements Cloneable {
         return filterId;
     }
 
+    /**
+     * The id of the filter, as a decimal number, for ETH_UNINSTALL_FILTER, ETH_GET_FILTER_CHANGES, ETH_GET_FILTER_LOGS,
+     * SHH_UNINSTALL_FILTER, SHH_GET_FILTER_CHANGES and SHH_GET_MESSAGES.
+     */
     public void setFilterId(BigInteger filterId) {
         this.filterId = filterId;
     }
@@ -388,6 +474,11 @@ public class Web3jConfiguration implements Cloneable {
         return index;
     }
 
+    /**
+     * The index of the transaction or the uncle in the block, as a decimal number, for
+     * ETH_GET_TRANSACTION_BY_BLOCK_HASH_AND_INDEX, ETH_GET_TRANSACTION_BY_BLOCK_NUMBER_AND_INDEX,
+     * ETH_GET_UNCLE_BY_BLOCK_HASH_AND_INDEX and ETH_GET_UNCLE_BY_BLOCK_NUMBER_AND_INDEX.
+     */
     public void setIndex(BigInteger index) {
         this.index = index;
     }
@@ -396,6 +487,10 @@ public class Web3jConfiguration implements Cloneable {
         return signedTransactionData;
     }
 
+    /**
+     * The signed transaction that ETH_SEND_RAW_TRANSACTION sends, RLP encoded as a hex string: a message call or a
+     * contract creation.
+     */
     public void setSignedTransactionData(String signedTransactionData) {
         this.signedTransactionData = signedTransactionData;
     }
@@ -404,6 +499,11 @@ public class Web3jConfiguration implements Cloneable {
         return blockHash;
     }
 
+    /**
+     * The hash of the block, for ETH_GET_BLOCK_BY_HASH, ETH_GET_BLOCK_TRANSACTION_COUNT_BY_HASH,
+     * ETH_GET_UNCLE_COUNT_BY_BLOCK_HASH, ETH_GET_TRANSACTION_BY_BLOCK_HASH_AND_INDEX and
+     * ETH_GET_UNCLE_BY_BLOCK_HASH_AND_INDEX.
+     */
     public void setBlockHash(String blockHash) {
         this.blockHash = blockHash;
     }
@@ -412,6 +512,10 @@ public class Web3jConfiguration implements Cloneable {
         return sha3HashOfDataToSign;
     }
 
+    /**
+     * The data that ETH_SIGN signs, as a hex string. The node signs it, with the Ethereum signed message prefix, with
+     * the key of the account in the address option.
+     */
     public void setSha3HashOfDataToSign(String sha3HashOfDataToSign) {
         this.sha3HashOfDataToSign = sha3HashOfDataToSign;
     }
@@ -420,6 +524,9 @@ public class Web3jConfiguration implements Cloneable {
         return position;
     }
 
+    /**
+     * The position (slot) in the storage of the contract that ETH_GET_STORAGE_AT reads, as a decimal number.
+     */
     public void setPosition(BigInteger position) {
         this.position = position;
     }
@@ -428,10 +535,20 @@ public class Web3jConfiguration implements Cloneable {
         return fromBlock;
     }
 
+    /**
+     * The first block of the range: a block number in decimal, or a block tag: earliest, latest, pending, safe,
+     * finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and the
+     * ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.
+     */
     public void setFromBlock(String fromBlock) {
         this.fromBlock = fromBlock;
     }
 
+    /**
+     * The last block of the range: a block number in decimal, or a block tag: earliest, latest, pending, safe,
+     * finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and the
+     * ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.
+     */
     public void setToBlock(String toBlock) {
         this.toBlock = toBlock;
     }
@@ -444,6 +561,13 @@ public class Web3jConfiguration implements Cloneable {
         return atBlock;
     }
 
+    /**
+     * The block that the operation reads the state at: a block number in decimal, or a block tag: earliest, latest,
+     * pending, safe, finalized or accepted. Used by ETH_GET_BALANCE, ETH_GET_STORAGE_AT, ETH_GET_TRANSACTION_COUNT,
+     * ETH_GET_CODE, ETH_CALL, ETH_GET_BLOCK_BY_NUMBER, ETH_GET_BLOCK_TRANSACTION_COUNT_BY_NUMBER,
+     * ETH_GET_UNCLE_COUNT_BY_BLOCK_NUMBER, ETH_GET_TRANSACTION_BY_BLOCK_NUMBER_AND_INDEX and
+     * ETH_GET_UNCLE_BY_BLOCK_NUMBER_AND_INDEX.
+     */
     public void setAtBlock(String atBlock) {
         this.atBlock = atBlock;
     }
@@ -460,6 +584,11 @@ public class Web3jConfiguration implements Cloneable {
         }
     }
 
+    /**
+     * A comma separated list of the contract addresses whose logs the ETH_LOG_OBSERVABLE consumer receives. The
+     * ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer ignore this option: they take the addresses only from
+     * the CamelWeb3jAddresses header, as a List.
+     */
     public void setAddresses(String addresses) {
         this.addresses = addresses;
     }
@@ -476,6 +605,12 @@ public class Web3jConfiguration implements Cloneable {
         }
     }
 
+    /**
+     * A comma separated list of the log topics that the ETH_LOG_OBSERVABLE consumer filters on, matched by position:
+     * the first entry matches the first topic of a log, and so on, and an empty entry matches any topic at its
+     * position. The ETH_NEW_FILTER, ETH_GET_LOGS, SHH_POST and SHH_NEW_FILTER operations of the producer ignore this
+     * option: they take the topics only from the CamelWeb3jTopics header, as a List.
+     */
     public void setTopics(String topics) {
         this.topics = topics;
     }
@@ -484,6 +619,10 @@ public class Web3jConfiguration implements Cloneable {
         return address;
     }
 
+    /**
+     * The address of the account or contract, for ETH_GET_BALANCE, ETH_GET_STORAGE_AT, ETH_GET_TRANSACTION_COUNT,
+     * ETH_GET_CODE and ETH_SIGN, or the Whisper identity for SHH_HAS_IDENTITY and SHH_ADD_TO_GROUP.
+     */
     public void setAddress(String address) {
         this.address = address;
     }
@@ -492,6 +631,11 @@ public class Web3jConfiguration implements Cloneable {
         return fullTransactionObjects;
     }
 
+    /**
+     * Whether a block holds the full transaction objects (true) or only the hashes of its transactions (false). For
+     * ETH_GET_BLOCK_BY_HASH and ETH_GET_BLOCK_BY_NUMBER, and the BLOCK_OBSERVABLE and REPLAY_BLOCKS_OBSERVABLE
+     * operations of the consumer.
+     */
     public void setFullTransactionObjects(boolean fullTransactionObjects) {
         this.fullTransactionObjects = fullTransactionObjects;
     }

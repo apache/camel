@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
@@ -37,14 +38,16 @@ public class WebsocketRoute3WithInitParamTest extends WebsocketCamelRouterWithIn
     private static final String[] EXISTED_USERS = { "Kim", "Pavlo", "Peter" };
     private static String[] broadcastMessageTo = {};
     private static Map<String, String> connectionKeyUserMap = new HashMap<>();
+    private static final AtomicInteger closeEvents = new AtomicInteger();
 
     @Test
     void testWebsocketSingleClientBroadcastMultipleClientsGuaranteeDelivery() throws Exception {
         connectionKeyUserMap.clear();
+        closeEvents.set(0);
 
-        WebsocketTestClient wsclient1 = new WebsocketTestClient("ws://localhost:" + PORT + "/guarantee", 2);
-        WebsocketTestClient wsclient2 = new WebsocketTestClient("ws://localhost:" + PORT + "/guarantee", 2);
-        WebsocketTestClient wsclient3 = new WebsocketTestClient("ws://localhost:" + PORT + "/guarantee", 2);
+        WebsocketTestClient wsclient1 = new WebsocketTestClient("ws://localhost:" + port + "/guarantee", 2);
+        WebsocketTestClient wsclient2 = new WebsocketTestClient("ws://localhost:" + port + "/guarantee", 2);
+        WebsocketTestClient wsclient3 = new WebsocketTestClient("ws://localhost:" + port + "/guarantee", 2);
 
         wsclient1.connect();
         Awaitility.await().atMost(10, TimeUnit.SECONDS)
@@ -60,8 +63,8 @@ public class WebsocketRoute3WithInitParamTest extends WebsocketCamelRouterWithIn
                 .untilAsserted(() -> assertEquals(EXISTED_USERS.length, connectionKeyUserMap.size()));
 
         wsclient2.close();
-        // brief wait for the close event to be processed server-side
-        Thread.sleep(500);
+        // wait for the close event to be processed server-side
+        Awaitility.await().atMost(10, TimeUnit.SECONDS).until(() -> closeEvents.get() >= 1);
 
         broadcastMessageTo = new String[] { EXISTED_USERS[0], EXISTED_USERS[1] };
 
@@ -147,7 +150,8 @@ public class WebsocketRoute3WithInitParamTest extends WebsocketCamelRouterWithIn
     }
 
     private static void removeExternalConnectionRegister() {
-        // remove connectionKey from external store
+        // the connectionKey is deliberately kept in the external store, to exercise the not delivered path
+        closeEvents.incrementAndGet();
     }
 
     private static void createBroadcastMultipleClientsResponse(Exchange exchange) {

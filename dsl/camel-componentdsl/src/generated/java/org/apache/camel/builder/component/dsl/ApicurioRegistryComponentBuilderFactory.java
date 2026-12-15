@@ -266,7 +266,8 @@ public interface ApicurioRegistryComponentBuilderFactory {
         /**
          * To use an existing Vert.x instance for the registry clients. If not
          * set, the component creates one shared Vert.x instance on first use
-         * and closes it when the component stops.
+         * and closes it when the component stops. The component never closes a
+         * Vert.x instance set here.
          * 
          * The option is a: &lt;code&gt;io.vertx.core.Vertx&lt;/code&gt; type.
          * 

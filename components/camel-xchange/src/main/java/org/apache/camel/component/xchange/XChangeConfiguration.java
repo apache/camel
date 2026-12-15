@@ -61,11 +61,20 @@ public class XChangeConfiguration {
         }
     }
 
+    /**
+     * The currency for the currencyMetaData method, as an XChange Currency or as text such as BTC. It replaces the
+     * message body and the currency option. Text with a currency that XChange does not know fails the exchange.
+     */
     @Metadata(description = "The currency for the currencyMetaData method, as an XChange Currency or as text such as BTC. It"
                             + " replaces the message body and the currency option. Text with a currency that XChange does not"
                             + " know fails the exchange.",
               javaType = "org.knowm.xchange.currency.Currency")
     public static final String HEADER_CURRENCY = "Currency";
+    /**
+     * The currency pair for the ticker and currencyPairMetaData methods, as an XChange CurrencyPair or as text such as
+     * BTC/USDT. It replaces the message body and the currencyPair option. Text with a currency that XChange does not
+     * know fails the exchange.
+     */
     @Metadata(description = "The currency pair for the ticker and currencyPairMetaData methods, as an XChange CurrencyPair or"
                             + " as text such as BTC/USDT. It replaces the message body and the currencyPair option. Text with a"
                             + " currency that XChange does not know fails the exchange.",
@@ -109,6 +118,11 @@ public class XChangeConfiguration {
         return name;
     }
 
+    /**
+     * The name of the exchange in XChange, for example binance, for which the component loads the class
+     * org.knowm.xchange.binance.BinanceExchange. The XChange module of the exchange must be on the classpath, and
+     * camel-xchange includes only the one of Binance.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -117,6 +131,10 @@ public class XChangeConfiguration {
         return service;
     }
 
+    /**
+     * The XChange service that the method belongs to. Creating the endpoint fails if the method belongs to another
+     * service.
+     */
     public void setService(XChangeService service) {
         this.service = service;
     }
@@ -125,6 +143,11 @@ public class XChangeConfiguration {
         return method;
     }
 
+    /**
+     * The method to call, and its result is the message body. The account service has balances, fundingHistory and
+     * wallets, the marketdata service has ticker, and the metadata service has currencies, currencyMetaData,
+     * currencyPairs and currencyPairMetaData.
+     */
     public void setMethod(XChangeMethod method) {
         this.method = method;
     }
@@ -133,12 +156,17 @@ public class XChangeConfiguration {
         return currency;
     }
 
+    /**
+     * The currency, such as BTC, for the currencyMetaData method when neither the Currency header nor the message body
+     * gives one. A currency that XChange does not know fails the creation of the endpoint.
+     */
     public void setCurrency(Currency currency) {
         this.currency = currency;
     }
 
     /**
-     * Sets the currency from its code, or null if XChange does not know the currency.
+     * The currency, such as BTC, for the currencyMetaData method when neither the Currency header nor the message body
+     * gives one. A currency that XChange does not know fails the creation of the endpoint.
      *
      * @deprecated Camel does not call this method, the currency option is converted with
      *             {@link XChangeConverters#toCurrency(String)}, which fails for an unknown currency.
@@ -164,6 +192,11 @@ public class XChangeConfiguration {
         return currencyPair;
     }
 
+    /**
+     * The currency pair, such as BTC/USDT, for the ticker and currencyPairMetaData methods when neither the
+     * CurrencyPair header nor the message body gives one. A currency that XChange does not know fails the creation of
+     * the endpoint.
+     */
     public void setCurrencyPair(String currencyPair) {
         this.currencyPair = currencyPair;
     }
@@ -172,6 +205,10 @@ public class XChangeConfiguration {
         return apiKey;
     }
 
+    /**
+     * The API key of the account at the exchange, for the account service. If not set, the exchange module of XChange
+     * decides, for example the one of Binance reads it from the file binance-secret.keys.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -180,6 +217,10 @@ public class XChangeConfiguration {
         return secretKey;
     }
 
+    /**
+     * The secret key of the account at the exchange, for the account service. If not set, the exchange module of
+     * XChange decides, for example the one of Binance reads it from the file binance-secret.keys.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }

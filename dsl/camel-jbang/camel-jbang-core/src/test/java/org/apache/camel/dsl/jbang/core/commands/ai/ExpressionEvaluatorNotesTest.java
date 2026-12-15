@@ -92,4 +92,24 @@ class ExpressionEvaluatorNotesTest {
         assertThat(ExpressionEvaluator.nullNote("simple", "${variable.global:orderId}", null, null))
                 .isEqualTo(ExpressionEvaluator.NULL_NOTE);
     }
+
+    /**
+     * A number added inside ${...} is part of the name. The note said the exchange property is not set, and the model
+     * wrote the expression into its route, where it is still empty (contracts-soap-client step 1 of the local-model
+     * benchmark, qwen4, Dec 2026).
+     */
+    @Test
+    void aNumberAddedInsideAFunctionIsNotASum() {
+        String note = ExpressionEvaluator.evaluate(new ToolContext(), "simple", "${exchangeProperty.CamelLoopIndex + 1001}",
+                null).getString("note");
+        assertThat(note).isEqualTo("simple has no + operator: ${exchangeProperty.CamelLoopIndex + 1001} is a function of"
+                                   + " that name, not a sum. Write ${sum(${exchangeProperty.CamelLoopIndex},1001)}: ++"
+                                   + " adds one, -- takes one away, and ${sum(...)} adds its values (a negative one"
+                                   + " subtracts)");
+        // also when it is part of a longer text
+        assertThat(ExpressionEvaluator.evaluate(new ToolContext(), "simple",
+                "{\"orderId\": \"ORD-100${exchangeProperty.CamelLoopIndex + 1}\"}", null).getString("note"))
+                .startsWith("simple has no + operator: ${exchangeProperty.CamelLoopIndex + 1} is a function of that name,"
+                            + " not a sum. Write ${sum(${exchangeProperty.CamelLoopIndex},1)}:");
+    }
 }

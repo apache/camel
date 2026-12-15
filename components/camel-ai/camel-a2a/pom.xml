@@ -34,6 +34,7 @@
     <description>Camel A2A component for Agent-to-Agent protocol communication</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <firstVersion>4.21.0</firstVersion>
         <label>ai</label>
         <supportLevel>Preview</supportLevel>

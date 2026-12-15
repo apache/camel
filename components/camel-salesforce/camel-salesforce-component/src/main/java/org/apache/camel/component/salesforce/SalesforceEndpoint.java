@@ -275,6 +275,11 @@ public class SalesforceEndpoint extends DefaultEndpoint {
         return topicName;
     }
 
+    /**
+     * Replay id that the subscribe consumer (Streaming API) starts after, for example the CamelSalesforceReplayId
+     * header of the last processed event; -1 for new events only, -2 for all the events Salesforce still retains. Takes
+     * precedence over initialReplayIdMap and defaultReplayId.
+     */
     public void setReplayId(final Long replayId) {
         this.replayId = replayId;
     }
@@ -287,6 +292,10 @@ public class SalesforceEndpoint extends DefaultEndpoint {
         return pubSubReplayId;
     }
 
+    /**
+     * Replay id that the pubSubSubscribe consumer starts after when replayPreset is CUSTOM, which requires it, in the
+     * base64 form of the CamelSalesforcePubSubReplayId header. Not used with the other presets.
+     */
     public void setPubSubReplayId(String pubSubReplayId) {
         this.pubSubReplayId = pubSubReplayId;
     }
@@ -295,6 +304,11 @@ public class SalesforceEndpoint extends DefaultEndpoint {
         return consumerWorkerPoolEnabled;
     }
 
+    /**
+     * Whether the subscribe and pubSubSubscribe consumers process the received events on a thread pool, of
+     * consumerWorkerPoolSize to consumerWorkerPoolMaxSize threads, instead of the thread that received them, so that
+     * events are processed in parallel.
+     */
     public void setConsumerWorkerPoolEnabled(boolean consumerWorkerPoolEnabled) {
         this.consumerWorkerPoolEnabled = consumerWorkerPoolEnabled;
     }
@@ -303,6 +317,10 @@ public class SalesforceEndpoint extends DefaultEndpoint {
         return consumerWorkerPoolExecutorService;
     }
 
+    /**
+     * Custom thread pool on which the subscribe and pubSubSubscribe consumers process the received events, for example
+     * to process them in parallel. When set, it is used even when consumerWorkerPoolEnabled is false.
+     */
     public void setConsumerWorkerPoolExecutorService(ExecutorService consumerWorkerPoolExecutorService) {
         this.consumerWorkerPoolExecutorService = consumerWorkerPoolExecutorService;
     }
@@ -311,6 +329,9 @@ public class SalesforceEndpoint extends DefaultEndpoint {
         return consumerWorkerPoolSize;
     }
 
+    /**
+     * Core number of threads of the thread pool that consumerWorkerPoolEnabled creates.
+     */
     public void setConsumerWorkerPoolSize(int consumerWorkerPoolSize) {
         this.consumerWorkerPoolSize = consumerWorkerPoolSize;
     }
@@ -319,6 +340,9 @@ public class SalesforceEndpoint extends DefaultEndpoint {
         return consumerWorkerPoolMaxSize;
     }
 
+    /**
+     * Maximum number of threads of the thread pool that consumerWorkerPoolEnabled creates.
+     */
     public void setConsumerWorkerPoolMaxSize(int consumerWorkerPoolMaxSize) {
         this.consumerWorkerPoolMaxSize = consumerWorkerPoolMaxSize;
     }

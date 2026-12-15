@@ -31,6 +31,10 @@
     <name>Camel :: AI :: Hugging Face</name>
     <description>Integration with Hugging Face's Model Hub by using the Deep Java Library (DJL) Python bridge</description>
 
+    <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.apache.camel</groupId>

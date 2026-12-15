@@ -72,6 +72,10 @@ public class IoTHubConfiguration implements Cloneable {
         return deviceId;
     }
 
+    /**
+     * The ID of the device that sends the message. It must match the DeviceId of the connection string. The
+     * CamelAzureIoTHubDeviceId header replaces this option.
+     */
     public void setDeviceId(String deviceId) {
         this.deviceId = deviceId;
     }
@@ -80,6 +84,11 @@ public class IoTHubConfiguration implements Cloneable {
         return connectionString;
     }
 
+    /**
+     * The connection string of the device, with its HostName, DeviceId and SharedAccessKey. The producer opens one
+     * device client per hub, device and module of the connection string, and reuses it; an HTTPS endpoint uses a client
+     * of its own. The CamelAzureIoTHubConnectionString header replaces this option.
+     */
     public void setConnectionString(String connectionString) {
         this.connectionString = connectionString;
     }
@@ -88,6 +97,10 @@ public class IoTHubConfiguration implements Cloneable {
         return protocol;
     }
 
+    /**
+     * The protocol of the device client. MQTT_WS and AMQPS_WS are MQTT and AMQPS over WebSocket on port 443. The SDK
+     * supports device twin operations only over MQTT, MQTT_WS, AMQPS and AMQPS_WS.
+     */
     public void setProtocol(IotHubClientProtocol protocol) {
         this.protocol = protocol;
     }
@@ -96,6 +109,10 @@ public class IoTHubConfiguration implements Cloneable {
         return deliveryMode;
     }
 
+    /**
+     * What the producer sends. TELEMETRY sends the body as a device-to-cloud message, TWIN updates the reported
+     * properties of the device twin, and BOTH does both. The CamelAzureIoTHubDeliveryMode header replaces this option.
+     */
     public void setDeliveryMode(IoTHubDeliveryMode deliveryMode) {
         this.deliveryMode = deliveryMode;
     }
@@ -104,6 +121,10 @@ public class IoTHubConfiguration implements Cloneable {
         return contentType;
     }
 
+    /**
+     * The content type of the telemetry message, which IoT Hub message routing needs to query the body. The
+     * contentEncoding option sets the content encoding.
+     */
     public void setContentType(String contentType) {
         this.contentType = contentType;
     }
@@ -112,6 +133,10 @@ public class IoTHubConfiguration implements Cloneable {
         return contentEncoding;
     }
 
+    /**
+     * Content encoding applied to telemetry messages. Set it to an empty value to send telemetry without a content
+     * encoding, for example for a binary body such as Avro or Protobuf.
+     */
     public void setContentEncoding(String contentEncoding) {
         this.contentEncoding = contentEncoding;
     }
@@ -120,6 +145,12 @@ public class IoTHubConfiguration implements Cloneable {
         return sendTimeout;
     }
 
+    /**
+     * How long the producer waits for IoT Hub to acknowledge a telemetry message, and for each device twin request:
+     * getting the twin, updating its reported properties, and the subscription to desired properties when a device
+     * client is created. Opening the device client uses the retry policy of the Azure IoT SDK and is not limited by
+     * this timeout.
+     */
     public void setSendTimeout(Duration sendTimeout) {
         this.sendTimeout = sendTimeout;
     }

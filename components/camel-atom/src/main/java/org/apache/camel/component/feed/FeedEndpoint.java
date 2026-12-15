@@ -148,6 +148,12 @@ public abstract class FeedEndpoint extends DefaultPollingEndpoint {
         return feedUri;
     }
 
+    /**
+     * The URI of the feed to poll. The Atom component reads an http or https URL with the feed reader, and any other
+     * URI as a Camel resource such as file: or classpath: (classpath when there is no prefix). The RSS component opens
+     * the URI as a java.net.URL (such as http, https or file), so it needs a scheme. Query parameters that are not
+     * options of this endpoint are kept in the feed URI.
+     */
     public void setFeedUri(String feedUri) {
         this.feedUri = feedUri;
     }
@@ -156,10 +162,21 @@ public abstract class FeedEndpoint extends DefaultPollingEndpoint {
         return splitEntries;
     }
 
+    /**
+     * Whether to route each entry of the feed as its own message. The body is then the entry: an Item of RSS Reader
+     * (com.apptasticsoftware.rssreader.Item) for Atom, a copy of the ROME SyndFeed that holds only this entry for RSS.
+     * When false, each poll routes one message with the whole feed as body (the List of all the Items for Atom, the
+     * SyndFeed for RSS), and throttleEntries and the idempotent options of Atom do not apply. RSS has no idempotent
+     * check: each read of the feed routes all its entries, also those routed before.
+     */
     public void setSplitEntries(boolean splitEntries) {
         this.splitEntries = splitEntries;
     }
 
+    /**
+     * Whether to set the whole feed in a header of each message: the List of all the entries in the CamelAtomFeed
+     * header for Atom, the ROME SyndFeed in the CamelRssFeed header for RSS.
+     */
     public void setFeedHeader(boolean feedHeader) {
         this.feedHeader = feedHeader;
     }
@@ -168,6 +185,14 @@ public abstract class FeedEndpoint extends DefaultPollingEndpoint {
         return feedHeader;
     }
 
+    /**
+     * Whether to sort the entries of the feed so the oldest comes first. With splitEntries=true the entries are then
+     * routed from the oldest to the newest updated date (the published date for an entry without an updated date).
+     * Without sorting, Atom routes them from the oldest to the newest published date (Atom with idempotent=true and the
+     * default idempotentStrategy always sorts), and RSS routes them from the last entry of the feed document to the
+     * first. With splitEntries=false, Atom sorts the List in the body from the oldest to the newest published date
+     * instead of the newest first, and RSS does not sort.
+     */
     public void setSortEntries(boolean sortEntries) {
         this.sortEntries = sortEntries;
     }
@@ -182,6 +207,12 @@ public abstract class FeedEndpoint extends DefaultPollingEndpoint {
         return true;
     }
 
+    /**
+     * Whether each poll routes at most one entry, when splitEntries=true. The next poll routes the next entry of the
+     * same read of the feed, and the feed is read again only after all its entries were routed; entries that the
+     * idempotent check of Atom skips do not count. When false, each poll reads the feed and routes all its entries (for
+     * Atom, those that pass the idempotent check).
+     */
     public void setThrottleEntries(boolean throttleEntries) {
         this.throttleEntries = throttleEntries;
     }

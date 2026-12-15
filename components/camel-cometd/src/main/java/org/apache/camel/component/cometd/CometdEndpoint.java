@@ -127,7 +127,11 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
                             + " origin, and the filter allows credentials only when every origin is named without a *."
                             + " Used only when crossOriginFilterOn is true.")
     private String allowedOrigins;
-    @UriParam(defaultValue = "websocket,long-polling")
+    @UriParam(defaultValue = "websocket,long-polling",
+              description = "A comma-separated list of transport names allowed by the CometD server (e.g. "
+                            + "websocket, long-polling, callback-polling). callback-polling is the JSONP transport "
+                            + "mechanism. This option applies to the shared CometD server on the host and port; the "
+                            + "first endpoint to configure the server sets this value.")
     private String allowedTransports = "websocket,long-polling";
     @UriParam(description = "The servlet path pattern that the cross-origin filter is mapped to, such as /cometd/*. Used only"
                             + " when crossOriginFilterOn is true; without a value the filter applies to no request.")
@@ -219,6 +223,11 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return baseResource;
     }
 
+    /**
+     * The directory of static web resources that the server serves from the root path, with the prefix file: for the
+     * file system or classpath: for the classpath, such as classpath:webapp. Without a value the server serves no
+     * static resources. The first endpoint that starts the server of the host and port sets it.
+     */
     public void setBaseResource(String baseResource) {
         this.baseResource = baseResource;
     }
@@ -227,6 +236,10 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return timeout;
     }
 
+    /**
+     * The time in milliseconds that the server holds a /meta/connect request (the long poll of a client) while it has
+     * no message to deliver, before it replies. The first endpoint that starts the server of the host and port sets it.
+     */
     public void setTimeout(int timeout) {
         this.timeout = timeout;
     }
@@ -235,6 +248,11 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return interval;
     }
 
+    /**
+     * The time in milliseconds that the server tells the clients to wait after a /meta/connect reply before they send
+     * the next /meta/connect request; 0 means at once. The first endpoint that starts the server of the host and port
+     * sets it.
+     */
     public void setInterval(int interval) {
         this.interval = interval;
     }
@@ -243,6 +261,10 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return maxInterval;
     }
 
+    /**
+     * The time in milliseconds that the server waits for the next /meta/connect request of a client before it removes
+     * the session of that client. The first endpoint that starts the server of the host and port sets it.
+     */
     public void setMaxInterval(int maxInterval) {
         this.maxInterval = maxInterval;
     }
@@ -251,6 +273,10 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return multiFrameInterval;
     }
 
+    /**
+     * Passed to the CometD servlet as the multiFrameInterval parameter, which CometD 9 does not read, so it has no
+     * effect.
+     */
     public void setMultiFrameInterval(int multiFrameInterval) {
         this.multiFrameInterval = multiFrameInterval;
     }
@@ -259,10 +285,18 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return jsonCommented;
     }
 
+    /**
+     * Passed to the CometD servlet as the JSONCommented parameter, which CometD 9 does not read, so it has no effect.
+     */
     public void setJsonCommented(boolean commented) {
         jsonCommented = commented;
     }
 
+    /**
+     * Whether the consumer adds the attributes of the CometD session of the publishing client as headers, one header
+     * per attribute name. Only String, Integer, Long, Double and Boolean values are added; the other attributes are
+     * skipped.
+     */
     public void setSessionHeadersEnabled(boolean enable) {
         this.sessionHeadersEnabled = enable;
     }
@@ -275,6 +309,10 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return logLevel;
     }
 
+    /**
+     * Passed to the CometD servlet as the logLevel parameter, which CometD 9 does not read, so it has no effect. Set
+     * the level of the org.cometd loggers in the logging configuration instead.
+     */
     public void setLogLevel(int logLevel) {
         this.logLevel = logLevel;
     }
@@ -283,6 +321,11 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return allowedOrigins;
     }
 
+    /**
+     * The comma-separated list of origins that the cross-origin filter allows, such as https://app.example.com. A * in
+     * an origin matches any characters, * alone allows every origin, and the filter allows credentials only when every
+     * origin is named without a *. Used only when crossOriginFilterOn is true.
+     */
     public void setAllowedOrigins(String allowedOrigins) {
         this.allowedOrigins = allowedOrigins;
     }
@@ -291,6 +334,11 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return crossOriginFilterOn;
     }
 
+    /**
+     * Whether the server adds the Jetty CrossOriginFilter, which answers the CORS requests of the origins in
+     * allowedOrigins. The filter is mapped to filterPath, so set that option too. The first endpoint that starts the
+     * server of the host and port sets it.
+     */
     public void setCrossOriginFilterOn(boolean crossOriginFilterOn) {
         this.crossOriginFilterOn = crossOriginFilterOn;
     }
@@ -312,6 +360,10 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         this.allowedTransports = allowedTransports;
     }
 
+    /**
+     * The servlet path pattern that the cross-origin filter is mapped to, such as /cometd/*. Used only when
+     * crossOriginFilterOn is true; without a value the filter applies to no request.
+     */
     public void setFilterPath(String filterPath) {
         this.filterPath = filterPath;
     }
@@ -320,6 +372,10 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return disconnectLocalSession;
     }
 
+    /**
+     * Whether the producer disconnects the local session of its CometD service after each message it publishes to the
+     * channel. CometD does not sweep local sessions, so they stay in the server until they are disconnected.
+     */
     public void setDisconnectLocalSession(boolean disconnectLocalSession) {
         this.disconnectLocalSession = disconnectLocalSession;
     }
@@ -328,6 +384,10 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return headerFilterStrategy;
     }
 
+    /**
+     * A custom HeaderFilterStrategy for the headers that are copied between the Camel message and the ext field of the
+     * Bayeux message, in both directions.
+     */
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
     }

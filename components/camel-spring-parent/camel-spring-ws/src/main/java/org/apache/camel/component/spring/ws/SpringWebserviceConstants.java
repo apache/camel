@@ -21,33 +21,60 @@ import org.apache.camel.spi.Metadata;
 
 public final class SpringWebserviceConstants {
 
+    /**
+     * The address that the producer sends the request to. This header replaces the webServiceEndpointUri option, and
+     * the default URI of the WebServiceTemplate of the webServiceTemplate option.
+     */
     @Metadata(label = "producer",
               description = "The address that the producer sends the request to. This header replaces the webServiceEndpointUri"
                             + " option, and the default URI of the WebServiceTemplate of the webServiceTemplate option.",
               javaType = "String")
     public static final String SPRING_WS_ENDPOINT_URI = "CamelSpringWebserviceEndpointUri";
+    /**
+     * The SOAP action of the request that the producer sends. This header replaces the soapAction option.
+     */
     @Metadata(label = "producer",
               description = "The SOAP action of the request that the producer sends. This header replaces the soapAction"
                             + " option.",
               javaType = "String")
     public static final String SPRING_WS_SOAP_ACTION = "CamelSpringWebserviceSoapAction";
+    /**
+     * The SOAP header as XML. The consumer sets it to the SOAP header of the request, as a javax.xml.transform.Source
+     * of the soap:Header element. The producer converts it to a Source and adds the XML to the content of the SOAP
+     * header of the request that it sends. When allowResponseHeaderOverride is true, the producer sets it to the SOAP
+     * header of the response.
+     */
     @Metadata(description = "The SOAP header as XML. The consumer sets it to the SOAP header of the request, as a"
                             + " javax.xml.transform.Source of the soap:Header element. The producer converts it to a Source and"
                             + " adds the XML to the content of the SOAP header of the request that it sends. When"
                             + " allowResponseHeaderOverride is true, the producer sets it to the SOAP header of the response.",
               javaType = "javax.xml.transform.Source")
     public static final String SPRING_WS_SOAP_HEADER = "CamelSpringWebserviceSoapHeader";
+    /**
+     * The WS-Addressing 1.0 Action header of the request that the producer sends. This header replaces the
+     * wsAddressingAction option.
+     */
     @Metadata(label = "producer",
               description = "The WS-Addressing 1.0 Action header of the request that the producer sends. This header replaces"
                             + " the wsAddressingAction option.",
               javaType = "java.net.URI")
     public static final String SPRING_WS_ADDRESSING_ACTION = "CamelSpringWebserviceAddressingAction";
+    /**
+     * The address of the WS-Addressing FaultTo header of the request that the producer sends. Only used when the
+     * wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set. This header replaces the
+     * faultTo option.
+     */
     @Metadata(label = "producer",
               description = "The address of the WS-Addressing FaultTo header of the request that the producer sends. Only used"
                             + " when the wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set."
                             + " This header replaces the faultTo option.",
               javaType = "java.net.URI")
     public static final String SPRING_WS_ADDRESSING_PRODUCER_FAULT_TO = "CamelSpringWebserviceAddressingFaultTo";
+    /**
+     * The address of the WS-Addressing ReplyTo header of the request that the producer sends. Only used when the
+     * wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set. This header replaces the
+     * replyTo option.
+     */
     @Metadata(label = "producer",
               description = "The address of the WS-Addressing ReplyTo header of the request that the producer sends. Only used"
                             + " when the wsAddressingAction option or the CamelSpringWebserviceAddressingAction header is set."
@@ -70,6 +97,10 @@ public final class SpringWebserviceConstants {
      */
     @Deprecated
     public static final String SPRING_WS_ADDRESSING_CONSUMER_FAULT_ACTION = "CamelSpringWebserviceAddressingFaultAction";
+    /**
+     * The breadcrumb id of the request. The consumer sets it to the value of the breadcrumbId transport header of the
+     * request, for example an HTTP header, when breadcrumb is enabled on the CamelContext.
+     */
     @Metadata(label = "consumer",
               description = "The breadcrumb id of the request. The consumer sets it to the value of the breadcrumbId transport"
                             + " header of the request, for example an HTTP header, when breadcrumb is enabled on the"
