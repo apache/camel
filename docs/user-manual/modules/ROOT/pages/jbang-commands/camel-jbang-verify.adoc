@@ -4,7 +4,7 @@
 
 Check routes against crashes, graceful stops and failed calls, without running them (Preview)
 
-NOTE: This command is provided by the `verify` plugin. Install it with `camel plugin add verify`.
+NOTE: This command is provided by the `verify` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add verify` adds it ahead of time.
 
 
 == Usage
