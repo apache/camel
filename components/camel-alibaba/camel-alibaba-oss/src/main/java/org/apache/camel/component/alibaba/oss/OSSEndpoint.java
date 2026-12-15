@@ -64,8 +64,8 @@ import org.apache.camel.util.ObjectHelper;
                                                 + " options and headers"),
            producerOut = @BodyType(value = Carrier.MAP,
                                    byOption = {
-                                           @BodyType.When(option = "operation", value = "getObject", carriers = Carrier.BYTES,
-                                                          javaType = "byte[]"),
+                                           @BodyType.When(option = "operation", value = "getObject",
+                                                          carriers = { Carrier.BYTES, Carrier.STREAM }),
                                            @BodyType.When(option = "operation", value = "listObjects", carriers = Carrier.LIST,
                                                           javaType = "java.util.List<java.util.Map<String, Object>>"),
                                            @BodyType.When(option = "operation", value = "listBuckets", carriers = Carrier.LIST,
@@ -73,7 +73,8 @@ import org.apache.camel.util.ObjectHelper;
                                    description = "A Map of the result for putObject, deleteObject, copyObject and"
                                                  + " headObject, such as the eTag and the status code. getObject gives the"
                                                  + " content of the object as a byte array with its metadata in headers,"
-                                                 + " listObjects and listBuckets a List of a Map per object or bucket"))
+                                                 + " or as a stream with includeBody=false, listObjects and listBuckets a"
+                                                 + " List of a Map per object or bucket"))
 public class OSSEndpoint extends ScheduledPollEndpoint {
 
     @UriPath(description = "The name of the bucket, or of the destination bucket for copyObject. The CamelAlibabaOssBucketName"
@@ -148,11 +149,12 @@ public class OSSEndpoint extends ScheduledPollEndpoint {
               defaultValue = "10", label = "consumer")
     private int maxMessagesPerPoll = 10;
 
-    @UriParam(description = "If true, the content of each consumed object is read into a byte array, which is the body."
-                            + " If false, the body is the stream of the content of the object, which is closed when the"
-                            + " exchange is done. For large objects, also disable stream caching for the route, or let"
-                            + " stream caching spool to disk, so that an object is not read into memory",
-              displayName = "Include Body", defaultValue = "true", label = "consumer")
+    @UriParam(description = "If true, the content of an object is read into a byte array, which is the body. If false, the"
+                            + " body is the stream of the content of the object, which is closed when the exchange is done."
+                            + " The option holds for each consumed object and for the getObject operation. For large"
+                            + " objects, also disable stream caching for the route, or let stream caching spool to disk, so"
+                            + " that an object is not read into memory",
+              displayName = "Include Body", defaultValue = "true")
     private boolean includeBody = true;
 
     @UriParam(description = "To use a custom com.aliyun.sdk.service.oss2.OSSClient. When this option is set or autowired, the"

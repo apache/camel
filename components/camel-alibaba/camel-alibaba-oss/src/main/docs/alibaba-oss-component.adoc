@@ -49,7 +49,7 @@ include::partial$component-endpoint-headers.adoc[]
 - listBuckets
 - listObjects - `bucketName` parameter is *required*
 - putObject - `bucketName` and `objectName` parameters are *required* (a file can go without `objectName`, <<_a_file_without_an_object_name,see below>>)
-- getObject - `bucketName` and `objectName` parameters are *required*
+- getObject - `bucketName` and `objectName` parameters are *required* (the body is a `byte[]`, or <<_the_content_of_an_object_as_a_stream,a stream>>)
 - deleteObject - `bucketName` and `objectName` parameters are *required*
 - copyObject - source and destination bucket/object names are *required*
 - headObject - `bucketName` and `objectName` parameters are *required*
@@ -111,10 +111,27 @@ The batch properties count the listed objects, other than folders and objects th
 The consumer skips an object that no longer exists, or that it fails to get, but counts it in `CamelBatchSize`.
 A skipped object leaves a gap in `CamelBatchIndex`, and if it is last, no exchange of the poll has `CamelBatchComplete=true`.
 
-By default (`includeBody=true`) the consumer reads the content of each object into a `byte[]`, which is the body, so an object needs as much memory as its size.
-With `includeBody=false` the body is the `InputStream` of the content of the object instead, which the consumer closes when the exchange is done.
-Stream caching, which is enabled by default, would still read the stream into memory at the start of the route: to keep large objects out of memory, disable stream caching for the route, as in the example below, or enable the spooling of stream caching to disk.
-When the exchange is done, the consumer aborts the stream before it closes it.
+The body of the exchange of an object is a `byte[]`, or with `includeBody=false` a stream, <<_the_content_of_an_object_as_a_stream,see below>>.
+
+=== The content of an object as a stream
+
+By default (`includeBody=true`), the consumer and `getObject` read the content of an object into a `byte[]`, which is the body.
+So an object needs at least as much memory as its size.
+An object of 2 GiB or more does not fit into a `byte[]`, so its read fails: get such an object with `includeBody=false`.
+
+With `includeBody=false`, the body is the `InputStream` of the content of the object instead.
+The component closes the stream when the exchange is done.
+Stream caching, which is enabled by default, would still read the stream into memory: to keep large objects out of memory, disable stream caching for the route, as in the examples below, or enable the spooling of stream caching to disk.
+Without stream caching, a route can read the stream only once.
+
+An EIP such as `split` or `circuitBreaker` runs the steps of its block on a copy of the exchange.
+The component can then close the stream of a `getObject` in that block before the step after the block, so read the stream inside the block.
+After an `enrich` of the `getObject` endpoint, the steps after the `enrich` can read the stream.
+An `enrich` of a route that calls `getObject` can return a stream that is closed already.
+A call of a `ProducerTemplate` can return a stream that is closed already.
+When the template needs the content, keep the default `includeBody=true`.
+
+When the exchange is done, the component aborts the stream before it closes it.
 So it does not download the rest of an object that the route did not read to its end.
 The SDK drops the connection of such a stream, and does not use it again.
 With the default HTTP client of the SDK, this needs version 0.6.2 or later of `alibabacloud-oss-v2`.
@@ -163,7 +180,7 @@ In YAML, the object name is the `objectName` option, which the producer uses whe
 ----
 ====
 
-The `getObject` operation returns the content of the object as a `byte[]` in the message body, with its metadata in headers. `listObjects` and `listBuckets` return a `List<Map>`, and the other operations return the response metadata as a `Map`.
+The `getObject` operation returns the content of the object as a `byte[]` in the message body, or as a stream with `includeBody=false`, with its metadata in headers. `listObjects` and `listBuckets` return a `List<Map>`, and the other operations return the response metadata as a `Map`.
 
 === Consume objects from a bucket
 
@@ -224,6 +241,45 @@ YAML::
         secretKey: "{{alibaba.secret-key}}"
         includeBody: false
       steps:
+        - to:
+            uri: file:/data/objects
+----
+====
+
+=== Get a large object as a stream
+
+With `includeBody=false` and stream caching disabled for the route, `getObject` gives the stream of the object, and the file producer writes it to a file named after its key, without reading the object into memory:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:download")
+  .streamCache(false)
+  .to("alibaba-oss:my-bucket?operation=getObject&objectName=backup.zip&region=cn-hangzhou&accessKey=xxx&secretKey=yyy&includeBody=false")
+  .to("file:/data/objects");
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    streamCache: false
+    from:
+      uri: direct:download
+      steps:
+        - to:
+            uri: alibaba-oss:my-bucket
+            parameters:
+              operation: getObject
+              objectName: backup.zip
+              region: cn-hangzhou
+              accessKey: "{{alibaba.access-key}}"
+              secretKey: "{{alibaba.secret-key}}"
+              includeBody: false
         - to:
             uri: file:/data/objects
 ----

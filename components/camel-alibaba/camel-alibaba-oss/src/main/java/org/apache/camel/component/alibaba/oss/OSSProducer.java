@@ -296,7 +296,12 @@ public class OSSProducer extends DefaultProducer {
                 .key(clientConfigurations.objectName())
                 .build());
 
-        OSSUtils.mapOssObject(exchange, clientConfigurations.bucketName(), clientConfigurations.objectName(), result);
+        if (endpoint.isIncludeBody()) {
+            OSSUtils.mapOssObject(exchange, clientConfigurations.bucketName(), clientConfigurations.objectName(), result);
+        } else {
+            OSSUtils.mapOssObjectAsStream(exchange, clientConfigurations.bucketName(), clientConfigurations.objectName(),
+                    result);
+        }
     }
 
     private void listBuckets(OSSClient ossClient, Exchange exchange) {
