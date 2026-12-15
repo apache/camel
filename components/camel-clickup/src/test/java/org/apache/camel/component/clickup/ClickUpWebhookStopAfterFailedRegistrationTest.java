@@ -32,12 +32,12 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Verifies that stopping a context whose webhook registration failed does not
- * issue a DELETE request and does not throw an exception (CAMEL-27947).
+ * Verifies that stopping a context whose webhook registration failed does not issue a DELETE request and does not throw
+ * an exception (CAMEL-27947).
  *
- * <p>When {@code createWebhook} returns a non-OAUTH_171 error the endpoint's
- * {@code registeredWebhook} field is never set. A subsequent stop — which
- * BaseService calls internally after a failed start — must therefore be a no-op.
+ * <p>
+ * When {@code createWebhook} returns a non-OAUTH_171 error the endpoint's {@code registeredWebhook} field is never set.
+ * A subsequent stop — which BaseService calls internally after a failed start — must therefore be a no-op.
  */
 class ClickUpWebhookStopAfterFailedRegistrationTest extends ClickUpTestSupport {
 

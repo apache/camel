@@ -33,8 +33,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 /**
- * Verifies that a 404 response from ClickUp on webhook DELETE is treated as
- * "already gone" and does not cause an exception during context stop (CAMEL-27947).
+ * Verifies that a 404 response from ClickUp on webhook DELETE is treated as "already gone" and does not cause an
+ * exception during context stop (CAMEL-27947).
  */
 class ClickUpWebhookDelete404Test extends ClickUpTestSupport {
 

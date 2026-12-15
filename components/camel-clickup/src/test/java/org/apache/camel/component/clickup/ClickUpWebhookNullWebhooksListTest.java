@@ -34,14 +34,13 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Verifies that a null {@code webhooks} list in the ClickUp API response for
- * {@code getWebhooks} is handled without a NullPointerException (CAMEL-27947).
+ * Verifies that a null {@code webhooks} list in the ClickUp API response for {@code getWebhooks} is handled without a
+ * NullPointerException (CAMEL-27947).
  *
- * <p>{@code ClickUpServiceApiImpl.getWebhooks} guards against a null list by
- * returning {@code Set.of()} instead. When the resulting set contains no webhook
- * matching the endpoint URL, {@code ClickUpWebhookService.registerWebhook} throws
- * a {@link RuntimeException} with a readable message rather than propagating a
- * {@link NullPointerException}.
+ * <p>
+ * {@code ClickUpServiceApiImpl.getWebhooks} guards against a null list by returning {@code Set.of()} instead. When the
+ * resulting set contains no webhook matching the endpoint URL, {@code ClickUpWebhookService.registerWebhook} throws a
+ * {@link RuntimeException} with a readable message rather than propagating a {@link NullPointerException}.
  */
 class ClickUpWebhookNullWebhooksListTest extends ClickUpTestSupport {
 
