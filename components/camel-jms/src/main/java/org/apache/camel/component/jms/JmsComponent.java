@@ -176,10 +176,6 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
         this.configuration = configuration;
     }
 
-    /**
-     * Whether to auto-discover ConnectionFactory from the registry, if no connection factory has been configured. If
-     * only one instance of ConnectionFactory is found then it will be used. This is enabled by default.
-     */
     public boolean isAllowAutoWiredConnectionFactory() {
         return allowAutoWiredConnectionFactory;
     }
