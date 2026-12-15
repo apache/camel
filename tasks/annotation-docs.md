@@ -109,12 +109,12 @@ two: check the module itself.
 | camel-aws2-eventbridge | `components/camel-aws/camel-aws2-eventbridge` | 1 | 0 | |
 | camel-aws2-rekognition | `components/camel-aws/camel-aws2-rekognition` | 1 | 0 | |
 | camel-aws2-s3 | `components/camel-aws/camel-aws2-s3` | 1 | 1 | |
-| camel-aws2-s3-vectors | `components/camel-aws/camel-aws2-s3-vectors` | 5 | 0 | |
+| camel-aws2-s3-vectors | `components/camel-aws/camel-aws2-s3-vectors` | 5 | 0 | yes |
 | camel-azure-cosmosdb | `components/camel-azure/camel-azure-cosmosdb` | 0 | 1 | |
 | camel-azure-eventhubs | `components/camel-azure/camel-azure-eventhubs` | 1 | 0 | |
 | camel-azure-functions | `components/camel-azure/camel-azure-functions` | 1 | 0 | |
 | camel-azure-iothub | `components/camel-azure/camel-azure-iothub` | 0 | 2 | |
-| camel-azure-servicebus | `components/camel-azure/camel-azure-servicebus` | 6 | 0 | |
+| camel-azure-servicebus | `components/camel-azure/camel-azure-servicebus` | 6 | 0 | yes |
 | camel-box-component | `components/camel-box/camel-box-component` | 2 | 0 | |
 | camel-cassandraql | `components/camel-cassandraql` | 0 | 1 | |
 | camel-chunk | `components/camel-chunk` | 1 | 3 | |
@@ -125,7 +125,7 @@ two: check the module itself.
 | camel-couchbase | `components/camel-couchbase` | 0 | 2 | |
 | camel-crypto | `components/camel-crypto` | 0 | 13 | |
 | camel-cxf-rest | `components/camel-cxf/camel-cxf-rest` | 3 | 0 | |
-| camel-cxf-soap | `components/camel-cxf/camel-cxf-soap` | 5 | 0 | |
+| camel-cxf-soap | `components/camel-cxf/camel-cxf-soap` | 5 | 0 | yes |
 | camel-cyberark-vault | `components/camel-cyberark-vault` | 2 | 0 | |
 | camel-dapr | `components/camel-dapr` | 0 | 39 | yes |
 | camel-dns | `components/camel-dns` | 2 | 1 | |
@@ -154,7 +154,7 @@ two: check the module itself.
 | camel-hazelcast | `components/camel-hazelcast` | 2 | 0 | |
 | camel-hibernate | `components/camel-hibernate` | 2 | 0 | |
 | camel-hivemq | `components/camel-hivemq` | 2 | 0 | |
-| camel-http | `components/camel-http` | 1 | 5 | |
+| camel-http | `components/camel-http` | 1 | 5 | yes |
 | camel-huggingface | `components/camel-ai/camel-huggingface` | 1 | 0 | |
 | camel-ibm-cos | `components/camel-ibm/camel-ibm-cos` | 1 | 0 | |
 | camel-ibm-secrets-manager | `components/camel-ibm/camel-ibm-secrets-manager` | 1 | 0 | |
@@ -209,11 +209,11 @@ two: check the module itself.
 | camel-sjms | `components/camel-sjms` | 0 | 3 | |
 | camel-slack | `components/camel-slack` | 1 | 1 | |
 | camel-smb | `components/camel-smb` | 0 | 1 | yes |
-| camel-smpp | `components/camel-smpp` | 5 | 1 | |
+| camel-smpp | `components/camel-smpp` | 5 | 1 | yes |
 | camel-snmp | `components/camel-snmp` | 1 | 0 | |
-| camel-spiffe | `components/camel-spiffe` | 5 | 0 | |
+| camel-spiffe | `components/camel-spiffe` | 5 | 0 | yes |
 | camel-splunk-hec | `components/camel-splunk-hec` | 1 | 0 | |
-| camel-spring-ai-chat | `components/camel-spring-parent/camel-spring-ai/camel-spring-ai-chat` | 0 | 6 | |
+| camel-spring-ai-chat | `components/camel-spring-parent/camel-spring-ai/camel-spring-ai-chat` | 0 | 6 | yes |
 | camel-spring-ws | `components/camel-spring-parent/camel-spring-ws` | 6 | 0 | |
 | camel-sql | `components/camel-sql` | 0 | 12 | |
 | camel-tahu | `components/camel-tahu` | 3 | 2 | |
@@ -227,7 +227,7 @@ two: check the module itself.
 | camel-vertx-websocket | `components/camel-vertx/camel-vertx-websocket` | 2 | 2 | |
 | camel-wasm | `components/camel-wasm` | 7 | 0 | |
 | camel-weather | `components/camel-weather` | 0 | 1 | |
-| camel-weaviate | `components/camel-ai/camel-weaviate` | 0 | 6 | |
+| camel-weaviate | `components/camel-ai/camel-weaviate` | 0 | 6 | yes |
 | camel-web3j | `components/camel-web3j` | 1 | 0 | |
 | camel-whatsapp | `components/camel-whatsapp` | 1 | 0 | |
 | camel-xchange | `components/camel-xchange` | 0 | 2 | |

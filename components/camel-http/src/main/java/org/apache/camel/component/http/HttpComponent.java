@@ -956,6 +956,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return httpClientConfigurer;
     }
 
+    /**
+     * The HttpClientConfigurer for the endpoints that have no httpClientConfigurer of their own. It is called with the
+     * HttpClientBuilder of the endpoint before the HttpClient is built, for example to configure authentication.
+     */
     public void setHttpClientConfigurer(HttpClientConfigurer httpClientConfigurer) {
         this.httpClientConfigurer = httpClientConfigurer;
     }
@@ -964,6 +968,12 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return clientConnectionManager;
     }
 
+    /**
+     * A shared HttpClientConnectionManager for all the endpoints of this component, instead of a connection pool per
+     * endpoint. The options for the connection pool, the TLS and the sockets (such as maxTotalConnections,
+     * connectionsPerRoute, connectionTimeToLive, sslContextParameters, x509HostnameVerifier and soTimeout) are then not
+     * applied: configure them on this connection manager. The component closes it when it stops.
+     */
     public void setClientConnectionManager(HttpClientConnectionManager clientConnectionManager) {
         this.clientConnectionManager = clientConnectionManager;
     }
@@ -972,6 +982,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return httpContext;
     }
 
+    /**
+     * A custom HttpContext for the endpoints that have no httpContext of their own. Each request runs in a new context
+     * that has this one as parent: HttpClient reads attributes from it (such as an AuthCache, a CookieStore or a user
+     * token), but the attributes set during a request are not kept in it.
+     */
     public void setHttpContext(HttpContext httpContext) {
         this.httpContext = httpContext;
     }
@@ -980,6 +995,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return sslContextParameters;
     }
 
+    /**
+     * The SSLContextParameters (key store, trust store, protocols and cipher suites) for the TLS connections of the
+     * endpoints that have no sslContextParameters of their own. An endpoint that has SSLContextParameters uses https,
+     * also when its URI starts with http.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -989,6 +1009,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether the https endpoints that have no sslContextParameters (and whose component has none) use the global
+     * SSLContextParameters of the CamelContext.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -998,6 +1022,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return x509HostnameVerifier;
     }
 
+    /**
+     * The HostnameVerifier that checks the host name in the certificate of the server, after the TLS handshake:
+     * DefaultHostnameVerifier (the default) or a custom one. NoopHostnameVerifier turns the check off, which is
+     * insecure. Not used with hostnameVerificationPolicy BUILTIN.
+     */
     public void setX509HostnameVerifier(HostnameVerifier x509HostnameVerifier) {
         this.x509HostnameVerifier = x509HostnameVerifier;
     }
@@ -1006,6 +1035,13 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return hostnameVerificationPolicy;
     }
 
+    /**
+     * How the host name in the certificate of the server is verified. CLIENT (the default) uses only
+     * x509HostnameVerifier, after the TLS handshake, so a NoopHostnameVerifier turns the check off. BUILTIN uses only
+     * the check of the JSSE provider (the JDK), during the handshake, and ignores x509HostnameVerifier. BOTH runs the
+     * JSSE check and then x509HostnameVerifier, so a NoopHostnameVerifier cannot turn the check off. BOTH is the safer
+     * choice when no custom verifier is needed.
+     */
     public void setHostnameVerificationPolicy(HostnameVerificationPolicy hostnameVerificationPolicy) {
         this.hostnameVerificationPolicy = hostnameVerificationPolicy;
     }
@@ -1014,6 +1050,12 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return useSystemProperties;
     }
 
+    /**
+     * Whether HttpClient takes its defaults from the JVM system properties: the proxy (http.proxyHost, https.proxyHost
+     * and http.nonProxyHosts, through the default ProxySelector), the User-Agent (http.agent), connection reuse
+     * (http.keepAlive), the credentials of the default java.net.Authenticator and, without sslContextParameters, the
+     * key store and trust store of the TLS connections (javax.net.ssl.*).
+     */
     public void setUseSystemProperties(boolean useSystemProperties) {
         this.useSystemProperties = useSystemProperties;
     }
@@ -1022,6 +1064,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return maxTotalConnections;
     }
 
+    /**
+     * The maximum number of connections in the connection pool of an endpoint (each endpoint has its own pool, unless
+     * clientConnectionManager is set). A request that finds no free connection waits up to connectionRequestTimeout.
+     */
     public void setMaxTotalConnections(int maxTotalConnections) {
         this.maxTotalConnections = maxTotalConnections;
     }
@@ -1030,6 +1076,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return connectionsPerRoute;
     }
 
+    /**
+     * The maximum number of connections to the same route (the scheme, host and port of the target, and the proxy) in
+     * the connection pool of an endpoint.
+     */
     public void setConnectionsPerRoute(int connectionsPerRoute) {
         this.connectionsPerRoute = connectionsPerRoute;
     }
@@ -1038,6 +1088,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return connectionTimeToLive;
     }
 
+    /**
+     * The maximum lifetime (in millis) of a pooled connection, counted from when it was opened, whether busy or idle:
+     * an older connection is closed instead of being reused. A negative value (the default) means no limit, and zero
+     * means that a connection is never reused.
+     */
     public void setConnectionTimeToLive(long connectionTimeToLive) {
         this.connectionTimeToLive = connectionTimeToLive;
     }
@@ -1076,6 +1131,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return cookieStore;
     }
 
+    /**
+     * A custom CookieStore for the endpoints that have no cookieStore of their own, instead of a BasicCookieStore (in
+     * memory) per endpoint. An endpoint with bridgeEndpoint or a cookieHandler keeps no cookies and does not use it.
+     */
     public void setCookieStore(CookieStore cookieStore) {
         this.cookieStore = cookieStore;
     }
@@ -1084,6 +1143,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return connectionRequestTimeout;
     }
 
+    /**
+     * The time (in millis) to wait for a free connection of the connection pool, when maxTotalConnections or
+     * connectionsPerRoute connections are in use; the request then fails with ConnectionRequestTimeoutException. Zero
+     * does not wait: the request fails at once when no connection is free. It can be set on the endpoint too.
+     */
     public void setConnectionRequestTimeout(long connectionRequestTimeout) {
         this.connectionRequestTimeout = connectionRequestTimeout;
     }
@@ -1092,6 +1156,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return connectTimeout;
     }
 
+    /**
+     * The time (in millis) to wait until a new connection to the server, or to the proxy, is established, including its
+     * TLS handshake. Zero means no timeout. It can be set on the endpoint too.
+     */
     public void setConnectTimeout(long connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -1100,6 +1168,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return soTimeout;
     }
 
+    /**
+     * The socket timeout (SO_TIMEOUT, in millis) of the connections: the maximum time to wait for data on a read, while
+     * waiting for the response and while reading it. Zero means no timeout. When responseTimeout is set, it replaces
+     * this timeout while a request runs. It can be set on the endpoint too.
+     */
     public void setSoTimeout(long soTimeout) {
         this.soTimeout = soTimeout;
     }
@@ -1108,6 +1181,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return responseTimeout;
     }
 
+    /**
+     * The socket timeout (in millis) while a request runs, instead of soTimeout: the maximum time to wait for data on a
+     * read. Zero (the default) means not set, so soTimeout applies. It can be set on the endpoint too.
+     */
     public void setResponseTimeout(long responseTimeout) {
         this.responseTimeout = responseTimeout;
     }
@@ -1116,6 +1193,9 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return proxyHost;
     }
 
+    /**
+     * The host name of the HTTP proxy server. A proxy is used only when both proxyHost and proxyPort are set.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -1124,6 +1204,9 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return proxyPort;
     }
 
+    /**
+     * The port of the HTTP proxy server.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -1132,6 +1215,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return proxyAuthScheme;
     }
 
+    /**
+     * Proxy server connection protocol scheme. Defaults to http regardless of the target endpoint scheme, because most
+     * corporate HTTP proxies expect a plain HTTP connection on their listener port.
+     */
     public void setProxyAuthScheme(String proxyAuthScheme) {
         this.proxyAuthScheme = proxyAuthScheme;
     }
@@ -1140,6 +1227,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return proxyAuthMethod;
     }
 
+    /**
+     * The authentication method for the proxy server: Basic, Digest or NTLM (NTLM is deprecated). camel-http does not
+     * use this option: HttpClient uses the method that the proxy asks for in its 407 response, with NTLM credentials
+     * (NTCredentials) when proxyAuthDomain is set.
+     */
     public void setProxyAuthMethod(String proxyAuthMethod) {
         this.proxyAuthMethod = proxyAuthMethod;
     }
@@ -1148,6 +1240,9 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return proxyAuthUsername;
     }
 
+    /**
+     * The username for authentication with the proxy server, used together with proxyAuthPassword.
+     */
     public void setProxyAuthUsername(String proxyAuthUsername) {
         this.proxyAuthUsername = proxyAuthUsername;
     }
@@ -1156,6 +1251,9 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return proxyAuthPassword;
     }
 
+    /**
+     * The password for authentication with the proxy server, used together with proxyAuthUsername.
+     */
     public void setProxyAuthPassword(String proxyAuthPassword) {
         this.proxyAuthPassword = proxyAuthPassword;
     }
@@ -1165,6 +1263,9 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return proxyAuthHost;
     }
 
+    /**
+     * Deprecated: use proxyHost. The host name of the HTTP proxy server; when set, it takes precedence over proxyHost.
+     */
     @Deprecated
     public void setProxyAuthHost(String proxyAuthHost) {
         this.proxyAuthHost = proxyAuthHost;
@@ -1175,6 +1276,9 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return proxyAuthPort;
     }
 
+    /**
+     * Deprecated: use proxyPort. The port of the HTTP proxy server; when set, it takes precedence over proxyPort.
+     */
     @Deprecated
     public void setProxyAuthPort(Integer proxyAuthPort) {
         this.proxyAuthPort = proxyAuthPort;
@@ -1184,6 +1288,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return proxyAuthDomain;
     }
 
+    /**
+     * The domain for NTLM authentication with the proxy server (NTLM is deprecated). When set, the proxy credentials
+     * are NTLM credentials (NTCredentials).
+     */
     public void setProxyAuthDomain(String proxyAuthDomain) {
         this.proxyAuthDomain = proxyAuthDomain;
     }
@@ -1192,6 +1300,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return proxyAuthNtHost;
     }
 
+    /**
+     * The workstation name for NTLM authentication with the proxy server, used together with proxyAuthDomain (NTLM is
+     * deprecated).
+     */
     public void setProxyAuthNtHost(String proxyAuthNtHost) {
         this.proxyAuthNtHost = proxyAuthNtHost;
     }
@@ -1200,6 +1312,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return responsePayloadStreamingThreshold;
     }
 
+    /**
+     * The maximum size in bytes, by its Content-Length, of a response body that is read into a byte array. A larger
+     * body, or one without Content-Length, is read into a stream cache. Zero or a negative value always uses the stream
+     * cache. With disableStreamCache, the body is always the response stream.
+     */
     public void setResponsePayloadStreamingThreshold(int responsePayloadStreamingThreshold) {
         this.responsePayloadStreamingThreshold = responsePayloadStreamingThreshold;
     }
@@ -1208,6 +1325,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return redirectHandlingDisabled;
     }
 
+    /**
+     * Whether to disable the redirect handling of HttpClient, so that redirects are never followed, even with
+     * followRedirects enabled. Without followRedirects, redirects are not followed anyway.
+     */
     public void setRedirectHandlingDisabled(boolean redirectHandlingDisabled) {
         this.redirectHandlingDisabled = redirectHandlingDisabled;
     }
@@ -1216,6 +1337,12 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return automaticRetriesDisabled;
     }
 
+    /**
+     * Whether to disable the automatic retries of HttpClient. By default HttpClient retries a request once: after some
+     * I/O errors (such as NoHttpResponseException, but not a timeout) when the method is idempotent, and after a 429
+     * (Too Many Requests) or 503 (Service Unavailable) response, waiting as long as its Retry-After header asks (1
+     * second without it). A long Retry-After can make the request appear to hang.
+     */
     public void setAutomaticRetriesDisabled(boolean automaticRetriesDisabled) {
         this.automaticRetriesDisabled = automaticRetriesDisabled;
     }
@@ -1224,6 +1351,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return contentCompressionDisabled;
     }
 
+    /**
+     * Whether to disable the content compression of HttpClient: it then sends no Accept-Encoding header and does not
+     * decompress the response body. The producer still decompresses a gzip body, unless bridgeEndpoint is enabled.
+     */
     public void setContentCompressionDisabled(boolean contentCompressionDisabled) {
         this.contentCompressionDisabled = contentCompressionDisabled;
     }
@@ -1232,6 +1363,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return cookieManagementDisabled;
     }
 
+    /**
+     * Whether to disable the cookie management of HttpClient: it then neither keeps the cookies of the responses nor
+     * sends the cookies of the cookie store, and clearExpiredCookies does nothing. A Cookie message header is still
+     * sent.
+     */
     public void setCookieManagementDisabled(boolean cookieManagementDisabled) {
         this.cookieManagementDisabled = cookieManagementDisabled;
     }
@@ -1240,6 +1376,12 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return authCachingDisabled;
     }
 
+    /**
+     * Whether to disable the authentication cache of HttpClient. After a successful authentication, the cache lets the
+     * next requests to the same host send the credentials without waiting for a 401 challenge. The cache is kept in the
+     * HTTP context of the request, which camel-http creates for each message, so it lasts for one message (its retries
+     * and redirects), unless the httpContext option holds an AuthCache.
+     */
     public void setAuthCachingDisabled(boolean authCachingDisabled) {
         this.authCachingDisabled = authCachingDisabled;
     }
@@ -1248,6 +1390,12 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return connectionStateDisabled;
     }
 
+    /**
+     * Whether to disable the connection state tracking of HttpClient. By default a pooled connection that carries a
+     * user identity (the principal of an NTLM authentication or of a TLS client certificate) is reused only by a
+     * request with the same identity. camel-http starts each message with a new HTTP context, which has no identity, so
+     * such connections are not reused unless this option is enabled.
+     */
     public void setConnectionStateDisabled(boolean connectionStateDisabled) {
         this.connectionStateDisabled = connectionStateDisabled;
     }
@@ -1256,6 +1404,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return defaultUserAgentDisabled;
     }
 
+    /**
+     * Whether HttpClient sends no default User-Agent header (Apache-HttpClient and its version) when the userAgent
+     * option is not set.
+     */
     public void setDefaultUserAgentDisabled(boolean defaultUserAgentDisabled) {
         this.defaultUserAgentDisabled = defaultUserAgentDisabled;
     }
@@ -1264,6 +1416,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return copyHeaders;
     }
 
+    /**
+     * Whether to copy the headers of the request message to the response message, except the HTTP protocol headers such
+     * as Content-Type and Content-Length; a header of the HTTP response with the same name wins. When false, the
+     * response message has only the headers of the HTTP response.
+     */
     public void setCopyHeaders(boolean copyHeaders) {
         this.copyHeaders = copyHeaders;
     }
@@ -1272,6 +1429,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return skipControlHeaders;
     }
 
+    /**
+     * Whether to ignore the Camel control headers of the message: CamelHttpUri, CamelHttpPath, CamelHttpQuery,
+     * CamelHttpRawQuery, CamelRestHttpUri, CamelRestHttpQuery, CamelHttpMethod and CamelHttpProtocolVersion. Such
+     * headers, left by a previous HTTP component, would otherwise change the URI or the method of the request.
+     */
     public void setSkipControlHeaders(boolean skipControlHeaders) {
         this.skipControlHeaders = skipControlHeaders;
     }
@@ -1280,6 +1442,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return skipRequestHeaders;
     }
 
+    /**
+     * Whether to send none of the message headers as HTTP request headers, for an HTTP service that must not receive
+     * custom headers. The Content-Type header is still used for the request body.
+     */
     public void setSkipRequestHeaders(boolean skipRequestHeaders) {
         this.skipRequestHeaders = skipRequestHeaders;
     }
@@ -1288,6 +1454,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return skipResponseHeaders;
     }
 
+    /**
+     * Whether to not map the HTTP response headers to message headers. The CamelHttpResponseCode and
+     * CamelHttpResponseText headers are still set.
+     */
     public void setSkipResponseHeaders(boolean skipResponseHeaders) {
         this.skipResponseHeaders = skipResponseHeaders;
     }
@@ -1296,6 +1466,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return followRedirects;
     }
 
+    /**
+     * Whether HttpClient follows redirect responses (3xx with a Location header) to the new location. By default a
+     * redirect is not followed: the redirect response is the result, which fails with HttpOperationFailedException
+     * (with the redirect location) when throwExceptionOnFailure is enabled.
+     */
     public void setFollowRedirects(boolean followRedirects) {
         this.followRedirects = followRedirects;
     }
@@ -1304,6 +1479,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return userAgent;
     }
 
+    /**
+     * The User-Agent header that HttpClient adds to the requests that do not have one already, for example from a
+     * User-Agent message header.
+     */
     public void setUserAgent(String userAgent) {
         this.userAgent = userAgent;
     }
@@ -1312,6 +1491,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return httpActivityListener;
     }
 
+    /**
+     * A custom HttpActivityListener for the endpoints that have no httpActivityListener of their own. It is called when
+     * a request is sent and when its response is received, for example to log the HTTP traffic.
+     */
     public void setHttpActivityListener(HttpActivityListener httpActivityListener) {
         this.httpActivityListener = httpActivityListener;
     }
@@ -1320,6 +1503,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return logHttpActivity;
     }
 
+    /**
+     * Whether to log each HTTP request and response with a LoggingHttpActivityListener, when no httpActivityListener is
+     * set. To choose what is logged, set a LoggingHttpActivityListener of your own as httpActivityListener.
+     */
     public void setLogHttpActivity(boolean logHttpActivity) {
         this.logHttpActivity = logHttpActivity;
     }
@@ -1328,6 +1515,11 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return contentTypeCharsetEnabled;
     }
 
+    /**
+     * Whether to add the charset of the CamelCharsetName header or exchange property to the Content-Type of a String
+     * message body, when the Content-Type has no charset. The body is encoded with the charset of the Content-Type, or
+     * UTF-8. When false, CamelCharsetName is not used.
+     */
     public void setContentTypeCharsetEnabled(boolean contentTypeCharsetEnabled) {
         this.contentTypeCharsetEnabled = contentTypeCharsetEnabled;
     }
@@ -1336,6 +1528,10 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
         return this.nonProxyHosts;
     }
 
+    /**
+     * Comma-separated list of hosts that should bypass the proxy. Supports wildcards, e.g.,
+     * localhost,*.example.com,192.168.*.
+     */
     public void setNonProxyHosts(String nonProxyHosts) {
         this.nonProxyHosts = nonProxyHosts;
     }

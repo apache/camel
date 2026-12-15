@@ -55,6 +55,10 @@ public class SpringAiChatComponent extends DefaultComponent {
         return chatModel;
     }
 
+    /**
+     * The Spring AI ChatModel for every endpoint of this component. When set, it replaces the chatModel option of each
+     * endpoint.
+     */
     public void setChatModel(ChatModel chatModel) {
         this.chatModel = chatModel;
     }

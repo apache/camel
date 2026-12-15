@@ -119,16 +119,20 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
                             + " which must match the embedding model, for example 1536 for OpenAI text-embedding-3-small."
                             + " The CamelAwsS3VectorsVectorDimensions header replaces it. Only createVectorIndex uses it.")
     private Integer vectorDimensions = 1536;
-    @UriParam(enums = "float32", defaultValue = "float32")
+    @UriParam(enums = "float32", defaultValue = "float32",
+              description = "The data type of the vectors of the index to create. S3 Vectors supports float32 only.")
     private String dataType = "float32";
-    @UriParam(enums = "cosine,euclidean", defaultValue = "cosine")
+    @UriParam(enums = "cosine,euclidean", defaultValue = "cosine",
+              description = "The distance metric of the index to create, which the similarity search uses. Options: "
+                            + "cosine, euclidean")
     private String distanceMetric = "cosine";
     @UriParam(defaultValue = "10",
               description = "The number of nearest vectors that a similarity search returns. It is used by queryVectors,"
                             + " where the CamelAwsS3VectorsTopK header replaces it, and by each poll of the consumer, where"
                             + " a positive maxMessagesPerPoll caps it.")
     private Integer topK = 10;
-    @UriParam
+    @UriParam(description = "(deprecated) Never used: S3 Vectors has no similarity threshold. The consumer sets the "
+                            + "CamelAwsS3VectorsDistance header to the distance of each vector from the query vector.")
     @Metadata(deprecationNote = "S3 Vectors has no similarity threshold, the component never used this option."
                                 + " Filter the results on their CamelAwsS3VectorsDistance header instead.")
     @Deprecated
@@ -156,7 +160,10 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
                             + " consumer skips a value that is not a number, with a warning. If not set, the polls consume"
                             + " nothing.")
     private String consumerQueryVector;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The metadata filter of the similarity search of the consumer, as a JSON object with "
+                            + "the filter operators of S3 Vectors, such as {genre: {$eq: drama}}. Only the vectors "
+                            + "whose metadata match the filter are consumed.")
     private String consumerMetadataFilter;
 
     public String getVectorBucketName() {
@@ -174,6 +181,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return s3VectorsClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.s3vectors.S3VectorsClient, which is autowired when the registry
+     * has a single one. When this option is set, the credentials, region, proxy, endpoint override and
+     * trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired.
+     */
     public void setS3VectorsClient(S3VectorsClient s3VectorsClient) {
         this.s3VectorsClient = s3VectorsClient;
     }
@@ -182,6 +194,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it,
+     * unless s3VectorsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -190,6 +207,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it,
+     * unless s3VectorsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -198,6 +220,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -206,6 +233,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return region;
     }
 
+    /**
+     * The ID of the AWS region of the S3 Vectors service, in lower case, for example eu-west-1 (the value of
+     * Region.EU_WEST_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS_REGION
+     * environment variable.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -214,6 +246,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return useDefaultCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -222,6 +259,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -230,6 +272,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -238,6 +285,10 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }
@@ -246,6 +297,10 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return proxyProtocol;
     }
 
+    /**
+     * The protocol of the proxy that the S3 Vectors client uses. It is used only when the proxyHost and proxyPort
+     * options are both set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -254,6 +309,10 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the S3 Vectors client uses. The client uses a proxy only when the proxyPort
+     * option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -262,6 +321,10 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the S3 Vectors client uses. The client uses a proxy only when the proxyHost option is
+     * set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -270,6 +333,10 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsS3VectorsOperation header replaces this option. If neither
+     * is set, the producer fails.
+     */
     public void setOperation(AWS2S3VectorsOperations operation) {
         this.operation = operation;
     }
@@ -278,6 +345,10 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return overrideEndpoint;
     }
 
+    /**
+     * Whether the S3 Vectors client sends the requests to the URI of the uriEndpointOverride option instead of the S3
+     * Vectors endpoint of the region. It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -286,6 +357,10 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI that the S3 Vectors client sends the requests to, for example http://localhost:4566 for a local emulator.
+     * It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
@@ -294,6 +369,10 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the S3 Vectors client accepts any TLS certificate of the server without checking it. It applies whether
+     * or not the endpoint is overridden. Use it only for tests, for example with a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -302,6 +381,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return vectorIndexName;
     }
 
+    /**
+     * The name of the vector index that the consumer and the producer operations on vectors (putVectors, queryVectors,
+     * getVectors, deleteVectors) and on an index (createVectorIndex, deleteVectorIndex, describeVectorIndex) use. The
+     * CamelAwsS3VectorsVectorIndexName header replaces it for one message of the producer. The consumer requires it.
+     */
     public void setVectorIndexName(String vectorIndexName) {
         this.vectorIndexName = vectorIndexName;
     }
@@ -310,6 +394,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return vectorDimensions;
     }
 
+    /**
+     * The dimension of the index that createVectorIndex creates: the number of values of each vector, which must match
+     * the embedding model, for example 1536 for OpenAI text-embedding-3-small. The CamelAwsS3VectorsVectorDimensions
+     * header replaces it. Only createVectorIndex uses it.
+     */
     public void setVectorDimensions(Integer vectorDimensions) {
         this.vectorDimensions = vectorDimensions;
     }
@@ -340,6 +429,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return topK;
     }
 
+    /**
+     * The number of nearest vectors that a similarity search returns. It is used by queryVectors, where the
+     * CamelAwsS3VectorsTopK header replaces it, and by each poll of the consumer, where a positive maxMessagesPerPoll
+     * caps it.
+     */
     public void setTopK(Integer topK) {
         this.topK = topK;
     }
@@ -367,6 +461,9 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return delay;
     }
 
+    /**
+     * The time between two polls of the consumer, in milliseconds unless the timeUnit option sets another unit.
+     */
     public void setDelay(long delay) {
         this.delay = delay;
     }
@@ -375,6 +472,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of vectors that one poll of the consumer asks for: the similarity search returns at most the
+     * lower of topK and this value. A poll consumes fewer when some of them were consumed before. Set 0 or a negative
+     * value to use topK alone.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -383,6 +485,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return deleteAfterRead;
     }
 
+    /**
+     * Whether the consumer deletes each consumed vector from the index after its exchange completes successfully. A
+     * vector whose exchange fails is not deleted, and a later poll consumes it again. If false, the consumer keeps the
+     * keys of the consumed vectors in memory and does not consume these vectors again until it is restarted.
+     */
     public void setDeleteAfterRead(boolean deleteAfterRead) {
         this.deleteAfterRead = deleteAfterRead;
     }
@@ -391,6 +498,11 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
         return consumerQueryVector;
     }
 
+    /**
+     * The query vector of the similarity search that the consumer runs at each poll, as numbers separated by commas,
+     * such as 0.1,0.2,0.3, as many as the dimension of the index. The consumer skips a value that is not a number, with
+     * a warning. If not set, the polls consume nothing.
+     */
     public void setConsumerQueryVector(String consumerQueryVector) {
         this.consumerQueryVector = consumerQueryVector;
     }
@@ -401,7 +513,7 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
 
     /**
      * The metadata filter of the similarity search of the consumer, as a JSON object with the filter operators of S3
-     * Vectors, such as {"genre": {"$eq": "drama"}}. Only the vectors whose metadata match the filter are consumed.
+     * Vectors, such as {genre: {$eq: drama}}. Only the vectors whose metadata match the filter are consumed.
      */
     public void setConsumerMetadataFilter(String consumerMetadataFilter) {
         this.consumerMetadataFilter = consumerMetadataFilter;
