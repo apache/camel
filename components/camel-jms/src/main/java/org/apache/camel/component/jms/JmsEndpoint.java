@@ -501,7 +501,7 @@ public class JmsEndpoint extends DefaultEndpoint
     }
 
     /**
-     * The kind of destination to use
+     * The kind of destination: queue, topic, temp-queue (a temporary queue) or temp-topic (a temporary topic).
      */
     public void setDestinationType(String destinationType) {
         this.destinationType = destinationType;

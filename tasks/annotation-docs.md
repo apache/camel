@@ -92,7 +92,7 @@ two: check the module itself.
 | camel-ai-guardrail | `components/camel-ai/camel-ai-guardrail` | 0 | 1 | |
 | camel-ai-tool | `components/camel-ai/camel-ai-tool` | 0 | 1 | |
 | camel-alibaba-fc | `components/camel-alibaba/camel-alibaba-fc` | 0 | 1 | |
-| camel-amqp | `components/camel-amqp` | 0 | 1 | |
+| camel-amqp | `components/camel-amqp` | 0 | 1 | yes |
 | camel-apicurio-registry | `components/camel-apicurio-registry` | 0 | 1 | |
 | camel-arangodb | `components/camel-arangodb` | 0 | 1 | |
 | camel-as2-component | `components/camel-as2/camel-as2-component` | 13 | 1 | |
@@ -156,7 +156,7 @@ two: check the module itself.
 | camel-iggy | `components/camel-iggy` | 1 | 3 | |
 | camel-influxdb2 | `components/camel-influxdb2` | 0 | 1 | |
 | camel-jdbc | `components/camel-jdbc` | 0 | 5 | |
-| camel-jms | `components/camel-jms` | 1 | 29 | |
+| camel-jms | `components/camel-jms` | 1 | 29 | yes |
 | camel-jmx | `components/camel-jmx` | 0 | 1 | |
 | camel-jpa | `components/camel-jpa` | 3 | 0 | |
 | camel-jsch | `components/camel-jsch` | 0 | 2 | |
