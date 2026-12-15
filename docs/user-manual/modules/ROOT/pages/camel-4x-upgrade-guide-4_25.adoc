@@ -13,6 +13,19 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== Camel CLI - configuration keys auto-applied from application.properties
+
+Several options that could be set via `camel run --option` are now also read from `application.properties`
+(or the active profile file) and applied to the run request.
+Setting them in the file is equivalent to passing them on the command line; the command-line value wins when the option is given explicitly.
+
+The newly honoured keys are: `camel.jbang.ignoreLoadingError`, `camel.jbang.lazyBean`,
+`camel.jbang.localKameletDir`, `camel.jbang.jfr`, `camel.jbang.jfr-profile`, and `camel.jbang.prompt`.
+
+Note that `camel.jbang.prompt=true` and `camel.jbang.jfr=true` in a file are ignored during `camel export`
+(and other silent runs such as dependency resolution), because those operations do not use an interactive
+console or add JFR instrumentation.
+
 === camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and
@@ -1459,8 +1472,9 @@ recursive route of the `file` component, a file replaced a same-named file of an
 the folders of such a file from its `CamelFileName` header. For that, the body must be a `GenericFile`. The header must
 be a relative path whose last part is the name of the file. Folders that a route sets in the header count too. A route
 from `file:inbox?recursive=true` now stores the file `one/report.csv` of that folder under `one/report.csv`, and no
-longer under `report.csv`. With `preMove`, the body is a `java.io.File`, which keeps its file name. To keep the old
-names, set the `CamelAlibabaOssObjectName` header to the value of the `CamelFileNameOnly` header.
+longer under `report.csv`. With `preMove`, the body is the moved `java.io.File`. So `putObject` stores it under the name
+of the moved file, without its folders. To keep the old names, set the `CamelAlibabaOssObjectName` header to the value
+of the `CamelFileNameOnly` header.
 
 === camel-alibaba-oss - listBuckets returns every bucket, and listObjects uses ListObjectsV2
 
@@ -1521,6 +1535,22 @@ from `CamelAlibabaOssBucketName` must read `CamelAlibabaOssObjectBucket`. A rout
 With `deleteAfterRead=true`, the `alibaba-oss` consumer now also deletes a consumed object whose key is white space.
 Before, it never deleted such an object, and a later poll consumed it again. `OSSUtils` no longer has the public
 `wrapIOException` method, as nothing in Camel called it.
+
+=== camel-alibaba-oss - putObject stores the content type and the metadata from the message headers
+
+`putObject` of `alibaba-oss` now stores the value of the `CamelAlibabaOssContentType` header as the content type of the
+object. It also stores the values of four new headers: `CamelAlibabaOssContentEncoding`,
+`CamelAlibabaOssContentDisposition`, `CamelAlibabaOssCacheControl` and `CamelAlibabaOssMetadata`, a `Map` of the user
+metadata. The consumer and `getObject` set these five headers from the object. For a value that the object does not
+have, the header is an empty text, and the `Map` is empty. So a route from the consumer or `getObject` to `putObject`
+now stores the new object with these values. Before, `putObject` ignored the content type header, and the SDK derived
+the type from the extension of the object name. It still does when the header is empty, blank or not set. Before
+`putObject`, a route that changed the content must set or remove each header that no longer fits. For example, a route
+that decompresses an object must remove the `CamelAlibabaOssContentEncoding` header. A route that stores an object under
+a name with another extension must set or remove the `CamelAlibabaOssContentType` header. The same holds for a route
+that stores other content after it read an object. A `CamelAlibabaOssMetadata` header that is not empty or blank must be
+a `Map`. Each of its entries needs a name and a value, or the put fails. The `Map` of `headObject` has three new keys:
+`contentEncoding`, `contentDisposition` and `cacheControl`.
 
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
@@ -2716,6 +2746,19 @@ when `consumes` names only the other form content type than the one of the reque
 `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes`
 accepts no form with 415 before the body is read, as before; a contract-first API with
 `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
+
+=== camel-odata - response headers CamelODataNextLink, CamelODataCount and CamelODataETag are cleared before each response
+
+The `CamelODataNextLink`, `CamelODataCount` and `CamelODataETag` headers are now removed before reading each OData
+response, so that a pagination loop that reuses the same exchange sees only the headers of the current page and not
+the values carried over from a previous one. Before, `CamelODataNextLink` from page N survived on page N+1 when
+page N+1 had no next link, causing pagination loops to never terminate. Similarly, `CamelODataCount` from the first
+page (which OData servers only include on that page) persisted on subsequent pages.
+
+The removal of `CamelODataETag` before reading the response is a companion to the existing removal that happened
+earlier during request preparation (where it was moved to `If-Match`): a response without an `ETag` header no longer
+carries the stale ETag from the previous response. Code that relied on `CamelODataETag` surviving across requests
+without the server echoing it back must be updated to store the value explicitly.
 
 === camel-rss - the feed is read with timeouts, and the data format writes in the encoding of the feed
 

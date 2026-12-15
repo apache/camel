@@ -35,14 +35,20 @@ import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.CAMEL_VE
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.DATA_DIR;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.EXCLUDES;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.GAV;
+import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.IGNORE_LOADING_ERROR;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.JAVA_VERSION;
+import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.JFR;
+import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.JFR_PROFILE;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.KAMELETS_VERSION;
+import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.LAZY_BEAN;
+import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.LOCAL_KAMELET_DIR;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.MAVEN_APACHE_SNAPSHOTS;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.MAVEN_CENTRAL_ENABLED;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.MAVEN_SETTINGS;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.MAVEN_SETTINGS_SECURITY;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.OPEN_API;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.PACKAGE_SCAN_JARS;
+import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.PROMPT;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.SPRING_BOOT_VERSION;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.STUB;
 
@@ -193,6 +199,25 @@ public final class RunProfileProperties {
         request.dataDir = value(request, "data-dir", properties, DATA_DIR, request.dataDir);
         if (!request.given("exclude")) {
             request.excludes = RuntimeUtil.getCommaSeparatedPropertyAsList(properties, EXCLUDES, request.excludes);
+        }
+        if (!request.given("ignore-loading-error")) {
+            request.ignoreLoadingError = "true".equals(properties.getProperty(IGNORE_LOADING_ERROR,
+                    request.ignoreLoadingError ? "true" : "false"));
+        }
+        if (!request.given("lazy-bean")) {
+            request.lazyBean = "true".equals(properties.getProperty(LAZY_BEAN, request.lazyBean ? "true" : "false"));
+        }
+        if (!request.exportRun && !request.given("prompt")) {
+            request.prompt = "true".equals(properties.getProperty(PROMPT, request.prompt ? "true" : "false"));
+        }
+        request.localKameletDir = value(request, "local-kamelet-dir", properties, LOCAL_KAMELET_DIR,
+                request.localKameletDir);
+        if (!request.exportRun && !request.given("jfr")) {
+            String jfrVal = properties.getProperty(JFR, request.jfr ? "true" : "false");
+            request.jfr = "true".equals(jfrVal) || "jfr".equals(jfrVal);
+        }
+        if (!request.exportRun && !request.given("jfr-profile")) {
+            request.jfrProfile = properties.getProperty(JFR_PROFILE, request.jfrProfile);
         }
     }
 

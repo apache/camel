@@ -62,7 +62,7 @@ class OSSUtilsTest {
 
         assertThatThrownBy(() -> OSSUtils.createClient(endpoint))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("access key");
+                .hasMessage("Authentication parameter 'access key (AK)' not found");
     }
 
     @Test
@@ -73,7 +73,7 @@ class OSSUtilsTest {
 
         assertThatThrownBy(() -> OSSUtils.createClient(endpoint))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("secret key");
+                .hasMessage("Authentication parameter 'secret key (SK)' not found");
     }
 
     @Test

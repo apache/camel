@@ -48,7 +48,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 - listBuckets
 - listObjects - `bucketName` parameter is *required*
-- putObject - `bucketName` and `objectName` parameters are *required* (a file can go without `objectName`, see below)
+- putObject - `bucketName` and `objectName` parameters are *required* (a file can go without `objectName`, <<_a_file_without_an_object_name,see below>>)
 - getObject - `bucketName` and `objectName` parameters are *required*
 - deleteObject - `bucketName` and `objectName` parameters are *required*
 - copyObject - source and destination bucket/object names are *required*
@@ -63,8 +63,33 @@ For that, the header must be a relative path whose last part is the name of the 
 A header with an empty part, or with a part `.` or `..`, does not count.
 So a route from `file:inbox?recursive=true` stores the file `one/report.csv` of that folder under `one/report.csv`.
 To store such a file under its name only, set the `CamelAlibabaOssObjectName` header to the value of the `CamelFileNameOnly` header.
-With the `preMove` option of the `file` component, the body is a `java.io.File`, which keeps its file name.
+With the `preMove` option of the `file` component, the body is the moved `java.io.File`.
+So `putObject` stores it under the name of the moved file, without its folders.
 Each other body needs an object name.
+
+=== The metadata of an object
+
+Five headers describe an object and its content:
+
+- `CamelAlibabaOssContentType`: the content type
+- `CamelAlibabaOssContentEncoding`: the content encoding, for example `gzip`
+- `CamelAlibabaOssContentDisposition`: the content disposition
+- `CamelAlibabaOssCacheControl`: the cache control
+- `CamelAlibabaOssMetadata`: the user metadata, as a `Map` of names and text values
+
+The consumer and `getObject` set them from the object.
+For a value that the object does not have, the header is an empty text, and the `Map` is empty.
+`putObject` stores each of the five values whose header is not empty or blank.
+For the content type, the SDK client otherwise derives it from the extension of the object name by default.
+So a route from the consumer or `getObject` to `putObject` keeps these values.
+Before `putObject`, a route that changed the content of an object sets or removes each header that no longer fits.
+For example, a route that decompresses an object removes the `CamelAlibabaOssContentEncoding` header.
+A route that stores an object under a name with another extension sets or removes the `CamelAlibabaOssContentType` header.
+The same holds for a route that stores other content after it read an object.
+A `CamelAlibabaOssMetadata` header that is not empty or blank must be a `Map`.
+Each of its entries needs a name and a value.
+If not, the put fails, and it sends no request.
+The `Map` of `headObject` has the same five values, under the keys `contentType`, `contentEncoding`, `contentDisposition`, `cacheControl` and `metadata`.
 
 === Listing buckets and objects
 

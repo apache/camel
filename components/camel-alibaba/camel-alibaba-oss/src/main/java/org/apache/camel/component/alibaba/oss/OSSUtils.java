@@ -18,6 +18,7 @@ package org.apache.camel.component.alibaba.oss;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Objects;
 
 import com.aliyun.sdk.service.oss2.OSSClient;
 import com.aliyun.sdk.service.oss2.OSSClientBuilder;
@@ -104,6 +105,9 @@ public final class OSSUtils {
         mapOssObject(exchange, bucketName, objectKey, result, body);
     }
 
+    /**
+     * Sets the given content of the object as the body, with the headers of the object.
+     */
     public static void mapOssObject(
             Exchange exchange, String bucketName, String objectKey, GetObjectResult result,
             byte[] body) {
@@ -130,7 +134,15 @@ public final class OSSUtils {
         message.setHeader(OSSHeaders.OBJECT_KEY, objectKey);
         message.setHeader(OSSHeaders.LAST_MODIFIED, result.lastModified());
         message.setHeader(OSSHeaders.CONTENT_LENGTH, result.contentLength());
-        message.setHeader(OSSHeaders.CONTENT_TYPE, result.contentType());
+        // putObject reads these five headers. None of them is null: for a value that the object does not have, the
+        // header is an empty text, and the Map is empty. So a merge that puts an old header back for a null one, as
+        // the default merge of pollEnrich does, cannot bring back the value of an object that the route read
+        // before. GetObjectResult has no method for the cache control.
+        message.setHeader(OSSHeaders.CONTENT_TYPE, Objects.toString(result.contentType(), ""));
+        message.setHeader(OSSHeaders.CONTENT_ENCODING, Objects.toString(result.contentEncoding(), ""));
+        message.setHeader(OSSHeaders.CONTENT_DISPOSITION, Objects.toString(result.contentDisposition(), ""));
+        message.setHeader(OSSHeaders.CACHE_CONTROL, Objects.toString(result.headers().get("Cache-Control"), ""));
+        message.setHeader(OSSHeaders.METADATA, result.metadata());
         message.setHeader(OSSHeaders.ETAG, result.eTag());
         message.setHeader(OSSHeaders.CONTENT_MD5, result.contentMd5());
         message.setHeader(OSSHeaders.FILE_NAME, objectKey);

@@ -25,7 +25,7 @@ xref:components:others:mcp-server.adoc[MCP Server component] (`camel-mcp-server`
 The quickest way to get started:
 
 1. Install the Camel CLI (one-time, see xref:camel-jbang-installation.adoc[Installation]), which needs only Java:
-`curl -fsSL https://camel.apache.org/install.sh | sh`
+`+curl -fsSL https://camel.apache.org/install.sh | sh+`
 2. Run `camel mcp`
 3. Connect your AI assistant (see <<Setup>> below)
 

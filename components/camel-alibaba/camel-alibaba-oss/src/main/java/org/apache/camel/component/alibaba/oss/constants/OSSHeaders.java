@@ -87,8 +87,34 @@ public final class OSSHeaders {
     public static final String OBJECT_TYPE = "CamelAlibabaOssObjectType";
     @Metadata(label = "common", description = "The size of the object body in bytes", javaType = "Long")
     public static final String CONTENT_LENGTH = "CamelAlibabaOssContentLength";
-    @Metadata(label = "common", description = "The type of content stored in the object", javaType = "String")
+    @Metadata(label = "common", description = "The content type of the object. The consumer sets it for a consumed"
+                                              + " object, and the producer for getObject. putObject stores it as the"
+                                              + " content type of the object. When it is not set, the SDK client"
+                                              + " derives the content type from the extension of the object name by"
+                                              + " default.",
+              javaType = "String")
     public static final String CONTENT_TYPE = "CamelAlibabaOssContentType";
+    @Metadata(label = "common", description = "The content encoding of the object, for example gzip. The consumer"
+                                              + " sets it for a consumed object, and the producer for getObject."
+                                              + " putObject stores it with the object.",
+              javaType = "String")
+    public static final String CONTENT_ENCODING = "CamelAlibabaOssContentEncoding";
+    @Metadata(label = "common", description = "The content disposition of the object, for example attachment. The"
+                                              + " consumer sets it for a consumed object, and the producer for"
+                                              + " getObject. putObject stores it with the object.",
+              javaType = "String")
+    public static final String CONTENT_DISPOSITION = "CamelAlibabaOssContentDisposition";
+    @Metadata(label = "common", description = "The cache control of the object, for example no-cache. The consumer"
+                                              + " sets it for a consumed object, and the producer for getObject."
+                                              + " putObject stores it with the object.",
+              javaType = "String")
+    public static final String CACHE_CONTROL = "CamelAlibabaOssCacheControl";
+    @Metadata(label = "common", description = "The user metadata of the object, as a Map of names and text values. A"
+                                              + " name has no x-oss-meta- prefix. The consumer sets it for a consumed"
+                                              + " object, and the producer for getObject. putObject stores it with the"
+                                              + " object.",
+              javaType = "Map<String, String>")
+    public static final String METADATA = "CamelAlibabaOssMetadata";
     @Metadata(label = "common", description = "The name of the object. The consumer sets it for a consumed object, and the"
                                               + " producer for getObject. Without an object name, putObject can take"
                                               + " the folders of a file of the file component from it.",
