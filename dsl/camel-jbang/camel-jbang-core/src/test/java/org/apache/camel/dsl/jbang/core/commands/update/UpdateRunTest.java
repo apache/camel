@@ -90,6 +90,22 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    void theRecipesAreResolvedBeforeTheCommand() throws Exception {
+        recipes("camel-upgrade-recipes", "4.4.yaml", "org.apache.camel.upgrade.camel44.CamelMigrationRecipe",
+                "latest.yaml", "org.apache.camel.upgrade.CamelMigrationRecipe");
+        UpdateRun command = command("4.18.0", "--extraActiveRecipes=org.example.MyRecipe",
+                "--extraRecipeArtifactCoordinates=org.example:recipes:1.0");
+
+        ResolvedRecipes resolved = new CamelUpdate(command.updateMixin, downloader()).resolve();
+
+        assertThat(resolved.version()).isEqualTo("4.18.0");
+        assertThat(resolved.recipeArtifactCoordinates()).isEqualTo("org.apache.camel.upgrade:camel-upgrade-recipes:4.18.0");
+        assertThat(resolved.recipeJar()).isEqualTo(artifacts.get("camel-upgrade-recipes"));
+        assertThat(resolved.activeRecipes()).containsExactly("org.apache.camel.upgrade.CamelMigrationRecipe");
+        assertThat(resolved.rewriteMavenPluginVersion()).isEqualTo("6.0.4");
+    }
+
+    @Test
     void everyRecipeWithoutALatestOne() throws Exception {
         recipes("camel-upgrade-recipes", "4.4.yaml", "org.apache.camel.upgrade.camel44.CamelMigrationRecipe");
 

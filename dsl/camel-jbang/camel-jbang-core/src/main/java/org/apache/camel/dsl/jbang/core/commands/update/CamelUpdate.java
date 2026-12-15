@@ -26,7 +26,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
@@ -35,7 +34,8 @@ import org.apache.camel.tooling.maven.MavenArtifact;
 
 public final class CamelUpdate implements Update {
 
-    private List<String> commands = new ArrayList<>();
+    static final String RECIPES_GROUP_ID = "org.apache.camel.upgrade";
+
     private CamelUpdateMixin updateMixin;
     private MavenDependencyDownloader downloader;
 
@@ -45,22 +45,38 @@ public final class CamelUpdate implements Update {
     }
 
     /**
-     * Download the jar containing the recipes and extract the recipe name to be used in the maven command
-     *
-     * @return
+     * Resolves the recipes that update the project to the requested version: downloads the jar of the recipes and reads
+     * the recipes to run from it. The Maven command is built from the result.
      */
-    public List<String> activeRecipes() throws CamelUpdateException {
-        List<Recipe> recipes;
-        MavenArtifact mavenArtifact
-                = downloader.downloadArtifact("org.apache.camel.upgrade", getArtifactCoordinates(), updateMixin.version);
+    public ResolvedRecipes resolve() throws CamelUpdateException {
+        String artifactId = getArtifactCoordinates();
+        String version = updateMixin.version;
+        Path jar = downloadRecipes(artifactId, version);
+        return new ResolvedRecipes(
+                version, RECIPES_GROUP_ID + ":" + artifactId + ":" + version, jar, activeRecipes(jar),
+                updateMixin.openRewriteVersion);
+    }
+
+    /**
+     * Downloads the jar of the recipes.
+     */
+    private Path downloadRecipes(String artifactId, String version) throws CamelUpdateException {
+        MavenArtifact mavenArtifact = downloader.downloadArtifact(RECIPES_GROUP_ID, artifactId, version);
         if (mavenArtifact == null) {
             throw new CamelUpdateException(
-                    "Cannot find the Camel upgrade recipes org.apache.camel.upgrade:" + getArtifactCoordinates() + ":"
-                                           + updateMixin.version);
+                    "Cannot find the Camel upgrade recipes " + RECIPES_GROUP_ID + ":" + artifactId + ":" + version);
         }
+        return mavenArtifact.getFile().toPath();
+    }
 
+    /**
+     * The recipes to run in the jar of the recipes: the recipe of {@code latest.yaml}, which contains all the recipes
+     * of the update up to the version of the jar, otherwise the Camel recipe of each file.
+     */
+    private List<String> activeRecipes(Path jar) throws CamelUpdateException {
+        List<Recipe> recipes;
         try {
-            recipes = getRecipesInJar(mavenArtifact.getFile().toPath());
+            recipes = getRecipesInJar(jar);
         } catch (IOException ex) {
             throw new CamelUpdateException(ex);
         }
@@ -125,27 +141,25 @@ public final class CamelUpdate implements Update {
 
     @Override
     public List<String> command() throws CamelUpdateException {
-        commands.addAll(mvnProgramCall());
+        ResolvedRecipes resolved = resolve();
+
+        List<String> commands = new ArrayList<>(mvnProgramCall());
         commands.add(debug());
-        commands.add("org.openrewrite.maven:rewrite-maven-plugin:" + updateMixin.openRewriteVersion + ":"
+        commands.add("org.openrewrite.maven:rewrite-maven-plugin:" + resolved.rewriteMavenPluginVersion() + ":"
                      + runMode());
 
         List<String> coordinates = new ArrayList<>();
-        coordinates.add(String.format("org.apache.camel.upgrade:%s:%s", getArtifactCoordinates(), updateMixin.version));
+        coordinates.add(resolved.recipeArtifactCoordinates());
         if (updateMixin.extraRecipeArtifactCoordinates != null && !updateMixin.extraRecipeArtifactCoordinates.isEmpty()) {
             coordinates.addAll(updateMixin.extraRecipeArtifactCoordinates);
         }
+        commands.add("-Drewrite.recipeArtifactCoordinates=" + String.join(",", coordinates));
 
-        commands.add("-Drewrite.recipeArtifactCoordinates=" +
-                     coordinates.stream().collect(Collectors.joining(",")));
-
-        List<String> recipes = new ArrayList<>();
-        recipes.addAll(activeRecipes());
+        List<String> recipes = new ArrayList<>(resolved.activeRecipes());
         if (updateMixin.extraActiveRecipes != null && !updateMixin.extraActiveRecipes.isEmpty()) {
             recipes.addAll(updateMixin.extraActiveRecipes);
         }
-        commands.add("-Drewrite.activeRecipes=" + recipes
-                .stream().collect(Collectors.joining(",")));
+        commands.add("-Drewrite.activeRecipes=" + String.join(",", recipes));
 
         return commands;
     }
