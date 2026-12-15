@@ -713,8 +713,10 @@ public final class AuthoringTools {
             throw new ToolExecutionException(
                     "No validation for " + file + ": YAML routes, .properties, .java, .xsl and .xml files are validated");
         }
-        boolean springBoot = runtime != null && !runtime.isBlank()
-                ? "spring-boot".equalsIgnoreCase(runtime.trim()) : ctx.isSpringBoot(dir);
+        // only the options of a .properties file differ by runtime: do not read the pom for the other sources
+        boolean springBoot = file.toLowerCase(Locale.ROOT).endsWith(".properties")
+                && (runtime != null && !runtime.isBlank()
+                        ? "spring-boot".equalsIgnoreCase(runtime.trim()) : ctx.isSpringBoot(dir));
         List<String> errors = SourceValidator.validate(file, content, ctx.catalog(), ctx.propertyLineValidator(), dir,
                 null, true, springBoot);
         JsonObject result = new JsonObject();
@@ -793,7 +795,9 @@ public final class AuthoringTools {
 
     /** The routes of a source given as content, with the components and EIPs they use. */
     private static JsonObject describeRoute(ToolContext ctx, String file, String content) {
-        String name = file == null || file.isBlank() ? defaultRouteName(content) : file.trim();
+        // a file without a known extension (file=xml, say) gives no DSL: the content does
+        String name = file == null || file.isBlank() || !file.trim().toLowerCase(Locale.ROOT).matches(".*\\.(ya?ml|xml|java)")
+                ? defaultRouteName(content) : file.trim();
         CamelCatalog catalog = ctx.catalog();
         JsonArray routes = new JsonArray();
         JsonArray steps = null;

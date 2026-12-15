@@ -39,7 +39,9 @@ import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.catalog.EndpointValidationResult;
 import org.apache.camel.catalog.impl.EditDistanceSuggestionStrategy;
 import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
+import org.apache.camel.dsl.jbang.run.catalog.KameletCatalogHelper;
 import org.apache.camel.dsl.jbang.run.catalog.KameletDataTypeModel;
+import org.apache.camel.dsl.jbang.run.catalog.KameletModel;
 import org.apache.camel.tooling.model.ApiReferenceModel;
 import org.apache.camel.tooling.model.BaseModel;
 import org.apache.camel.tooling.model.BaseOptionModel;
@@ -746,6 +748,36 @@ public final class CatalogDocs {
         if (version != null) {
             result.put("kameletsVersion", version);
         }
+        return result;
+    }
+
+    /** As {@link #listKamelets}, from the index in the camel-kamelets JAR; null when there is none. */
+    private static JsonObject listKameletsFromIndex(int max, String kameletsVersion, String type) {
+        String version = KameletDefinitions.catalogVersion(kameletsVersion);
+        List<KameletModel> index = KameletCatalogHelper.loadIndex(version);
+        if (index == null) {
+            return null;
+        }
+        List<KameletModel> all = index.stream()
+                .filter(k -> type == null || type.equalsIgnoreCase(k.type))
+                .sorted((a, b) -> a.name.compareToIgnoreCase(b.name))
+                .toList();
+        JsonObject result = new JsonObject();
+        result.put("total", all.size());
+        JsonArray matches = new JsonArray();
+        all.stream().limit(max).forEach(k -> {
+            JsonObject o = summary("kamelet", k.name, k.name, k.description, null);
+            if (k.type != null) {
+                o.put("type", k.type);
+            }
+            if (k.supportLevel != null) {
+                o.put("supportLevel", k.supportLevel);
+            }
+            o.put("uri", "kamelet:" + k.name);
+            matches.add(o);
+        });
+        result.put("matches", matches);
+        result.put("kameletsVersion", version);
         return result;
     }
 
@@ -1514,10 +1546,13 @@ public final class CatalogDocs {
             kind = "kamelet";
         }
         boolean kameletsOnly = "kamelet".equals(kind);
+        boolean listOnly = term == null || term.isBlank();
         if (kameletsOnly && KameletDefinitions.catalog(kameletsVersion).isEmpty()) {
-            return kameletCatalogNotLoaded(kameletsVersion);
+            // the list needs no download: the camel-kamelets JAR has an index of its Kamelets (CAMEL-27070)
+            JsonObject indexed = listOnly ? listKameletsFromIndex(limit > 0 ? limit : 50, kameletsVersion, kameletType) : null;
+            return indexed != null ? indexed : kameletCatalogNotLoaded(kameletsVersion);
         }
-        if (term == null || term.isBlank()) {
+        if (listOnly) {
             if (kameletsOnly) {
                 return listKamelets(limit > 0 ? limit : 50, kameletsVersion, kameletType);
             }

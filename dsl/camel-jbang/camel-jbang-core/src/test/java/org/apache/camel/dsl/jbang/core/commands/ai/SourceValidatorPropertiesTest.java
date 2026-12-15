@@ -345,4 +345,14 @@ public class SourceValidatorPropertiesTest {
         assertThat(SourceValidator.validatePropertyLine("camel.main.streamCachngEnabled=true", catalog, null, false))
                 .contains("streamCachingEnabled");
     }
+
+    /** A line whose only separator is escaped has no key to check: the report counts it, it does not fail. */
+    @Test
+    void aLineWithOnlyAnEscapedSeparatorIsNotChecked() {
+        SourceValidator.PropertiesReport r
+                = SourceValidator.propertiesReport("my\\=key\ncamel.main.name=demo\n", catalog, null, false);
+        assertThat(r.valid()).isEqualTo(1);
+        assertThat(r.notChecked()).hasSize(1);
+        assertThat(r.notChecked().get(0)).startsWith("Line 1");
+    }
 }

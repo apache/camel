@@ -232,4 +232,17 @@ class ToolArgumentAliasesTest {
         assertThat(ToolArgumentAliases.withNote("{not json", "note")).isEqualTo("{not json");
         assertThat(ToolArgumentAliases.withNote("{\"a\":1}", null)).isEqualTo("{\"a\":1}");
     }
+
+    /** CAMEL-28346: the arguments of the removed tools still reach the tools they were folded into. */
+    @Test
+    void theArgumentsOfTheFoldedToolsAreAliases() {
+        assertThat(resolve("camel_catalog_find", "filter", "jira", "kind", "kamelet").arguments())
+                .containsExactly(entry("term", "jira"), entry("kind", "kamelet"));
+        assertThat(resolve("camel_catalog_doc", "kamelet", "log-sink").arguments())
+                .containsExactly(entry("name", "log-sink"));
+        assertThat(resolve("camel_project_overview", "route", "- from: {}").arguments())
+                .containsExactly(entry("content", "- from: {}"));
+        assertThat(resolve("camel_validate_source", "file", "application.properties", "properties", "a=b").arguments())
+                .containsExactly(entry("file", "application.properties"), entry("content", "a=b"));
+    }
 }

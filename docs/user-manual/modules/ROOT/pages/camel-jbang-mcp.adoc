@@ -685,7 +685,8 @@ only root. A Kamelet that the release does not have is reported with the version
 
 `camel_project_overview` describes a single route when it is given the source as `content`: the routes with their
 steps, and the components and EIPs they use, with their catalog descriptions. `file` names the content, and its
-extension picks the DSL (YAML without it). Without `content` it gives the overview of the project directory.
+extension (`.yaml`, `.xml` or `.java`) picks the DSL; without a known extension the DSL is taken from the content (XML,
+Java, else YAML). Without `content` it gives the overview of the project directory.
 
 === Security Analysis
 

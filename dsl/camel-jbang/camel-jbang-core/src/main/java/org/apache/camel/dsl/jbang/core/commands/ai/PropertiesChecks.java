@@ -546,6 +546,11 @@ final class PropertiesChecks {
                 return;
             }
             int sep = firstSeparator(line);
+            if (sep < 0) {
+                // an escaped separator only (my\=key): no key to check
+                notChecked.add("Line " + number + ": not a key=value line");
+                return;
+            }
             String key = line.substring(0, sep).trim();
             ConfigurationPropertiesValidationResult result;
             try {

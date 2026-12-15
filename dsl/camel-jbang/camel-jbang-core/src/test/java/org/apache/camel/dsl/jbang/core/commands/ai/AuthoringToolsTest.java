@@ -825,6 +825,13 @@ class AuthoringToolsTest {
                 Map.of("content", DESCRIBED_JAVA, "file", "R.java")));
     }
 
+    /** A file with no known extension (the old format value, file=xml) gives no DSL: the content does. */
+    @Test
+    void theDslIsReadFromTheContentWhenTheFileHasNoKnownExtension() {
+        assertDescribed(call("camel_project_overview", new ToolContext(),
+                Map.of("content", DESCRIBED_XML, "file", "xml")));
+    }
+
     @Test
     void theDslIsReadFromTheContentWhenNoFileIsGiven() {
         assertDescribed(call("camel_project_overview", new ToolContext(), Map.of("content", DESCRIBED_XML)));
