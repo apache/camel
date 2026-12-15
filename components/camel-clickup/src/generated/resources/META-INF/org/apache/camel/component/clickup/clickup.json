@@ -5,7 +5,7 @@
     "title": "ClickUp",
     "description": "Receive events from a ClickUp Workspace through a webhook.",
     "deprecated": false,
-    "firstVersion": "4.10.0",
+    "firstVersion": "4.9.0",
     "label": "cloud",
     "javaType": "org.apache.camel.component.clickup.ClickUpComponent",
     "supportLevel": "Preview",

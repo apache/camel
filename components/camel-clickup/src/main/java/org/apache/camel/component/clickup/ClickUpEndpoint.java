@@ -41,7 +41,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Receive events from a ClickUp Workspace through a webhook.
  */
-@UriEndpoint(firstVersion = "4.10.0",
+@UriEndpoint(firstVersion = "4.9.0",
              scheme = "clickup",
              title = "ClickUp",
              syntax = "clickup:workspaceId",

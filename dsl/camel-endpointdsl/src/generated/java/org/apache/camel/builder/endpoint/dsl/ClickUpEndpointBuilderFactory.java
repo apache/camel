@@ -252,7 +252,7 @@ public interface ClickUpEndpointBuilderFactory {
          * Receive events from a ClickUp Workspace through a webhook.
          * 
          * Category: cloud
-         * Since: 4.10
+         * Since: 4.9
          * Maven coordinates: org.apache.camel:camel-clickup
          * 
          * @return the dsl builder for the headers' name.
@@ -265,7 +265,7 @@ public interface ClickUpEndpointBuilderFactory {
          * Receive events from a ClickUp Workspace through a webhook.
          * 
          * Category: cloud
-         * Since: 4.10
+         * Since: 4.9
          * Maven coordinates: org.apache.camel:camel-clickup
          * 
          * Syntax: <code>clickup:workspaceId</code>
@@ -285,7 +285,7 @@ public interface ClickUpEndpointBuilderFactory {
          * Receive events from a ClickUp Workspace through a webhook.
          * 
          * Category: cloud
-         * Since: 4.10
+         * Since: 4.9
          * Maven coordinates: org.apache.camel:camel-clickup
          * 
          * Syntax: <code>clickup:workspaceId</code>
