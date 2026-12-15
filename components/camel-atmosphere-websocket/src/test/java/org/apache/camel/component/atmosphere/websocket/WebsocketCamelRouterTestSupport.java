@@ -27,7 +27,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 public abstract class WebsocketCamelRouterTestSupport extends CamelTestSupport {
     @RegisterExtension
-    protected static AvailablePortFinder.Port PORT = AvailablePortFinder.find();
+    protected AvailablePortFinder.Port port = AvailablePortFinder.find();
 
     // This test needs to run with its own lifecycle management, so we cannot use extensions
     private JettyEmbeddedService service;
@@ -36,7 +36,7 @@ public abstract class WebsocketCamelRouterTestSupport extends CamelTestSupport {
     void setupJetty() {
         final JettyConfiguration jettyConfiguration = JettyConfigurationBuilder
                 .emptyTemplate()
-                .withPort(PORT.getPort())
+                .withPort(port.getPort())
                 .withContextPath(JettyConfiguration.ROOT_CONTEXT_PATH)
                 .withWebSocketConfiguration()
                 .addServletConfiguration(new JettyConfiguration.WebSocketContextHandlerConfiguration.ServletConfiguration<>(
