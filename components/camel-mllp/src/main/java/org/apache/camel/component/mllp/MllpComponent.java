@@ -87,6 +87,10 @@ public class MllpComponent extends DefaultComponent implements SSLContextParamet
         return logPhi;
     }
 
+    /**
+     * Whether to log PHI (protected health information): the content of the HL7 messages and acknowledgements in log
+     * entries and exception messages.
+     */
     public void setLogPhi(Boolean logPhi) {
         this.logPhi = logPhi;
     }
@@ -95,6 +99,9 @@ public class MllpComponent extends DefaultComponent implements SSLContextParamet
         return logPhiMaxBytes;
     }
 
+    /**
+     * The maximum number of bytes of PHI that is logged in a log entry, when logPhi is enabled.
+     */
     public void setLogPhiMaxBytes(Integer logPhiMaxBytes) {
         this.logPhiMaxBytes = logPhiMaxBytes;
     }
@@ -103,6 +110,10 @@ public class MllpComponent extends DefaultComponent implements SSLContextParamet
         return defaultCharset;
     }
 
+    /**
+     * The default of the charsetName option of the endpoints: the charset of an HL7 message that has no MSH-18, or
+     * whose MSH-18 names a charset that is not supported.
+     */
     public void setDefaultCharset(String name) {
         this.defaultCharset = name;
     }
@@ -127,6 +138,10 @@ public class MllpComponent extends DefaultComponent implements SSLContextParamet
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSLContextParameters of the CamelContext for the endpoints that have no
+     * sslContextParameters.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

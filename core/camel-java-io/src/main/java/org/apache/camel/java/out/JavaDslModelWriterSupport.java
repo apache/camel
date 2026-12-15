@@ -73,6 +73,7 @@ import org.apache.camel.model.ThrowExceptionDefinition;
 import org.apache.camel.model.ToDefinition;
 import org.apache.camel.model.ToDynamicDefinition;
 import org.apache.camel.model.ValueDefinition;
+import org.apache.camel.model.chunker.DocumentSplitterDefinition;
 import org.apache.camel.model.config.BatchResequencerConfig;
 import org.apache.camel.model.config.StreamResequencerConfig;
 import org.apache.camel.model.errorhandler.DeadLetterChannelDefinition;
@@ -1090,6 +1091,8 @@ public abstract class JavaDslModelWriterSupport {
                 writeBatchResequencerConfig(sb, brc);
             } else if (value instanceof LangChain4jTokenizerDefinition ltd) {
                 writeTokenizerBuilder(sb, key, ltd);
+            } else if (value instanceof DocumentSplitterDefinition dsd) {
+                writeChunkerBuilder(sb, dsd);
             } else if (value instanceof DataFormatDefinition df) {
                 writeDataFormatBuilder(sb, key, df, writer);
             } else if (value instanceof LoadBalancerDefinition lb) {
@@ -1419,6 +1422,48 @@ public abstract class JavaDslModelWriterSupport {
         handledAttributes.add("maxOverlap");
         handledAttributes.add("tokenizerType");
         handledAttributes.add("modelName");
+    }
+
+    /**
+     * {@code <chunker id="x"><recursive maxSegmentSize="10"/></chunker>}: the step was written as {@code .chunker()}
+     * followed by its own options ({@code .id("x")}); it becomes {@code .chunk(chunker().recursive()...end())},
+     * followed by the same options, which apply to the chunk step as it is the last output.
+     */
+    private void writeChunkerBuilder(StringBuilder sb, DocumentSplitterDefinition def) {
+        String step = ".chunker()";
+        int start = sb.indexOf(step, Math.max(stepStart, 0));
+        String options = "";
+        if (start >= 0) {
+            options = sb.substring(start + step.length());
+            sb.setLength(start);
+        }
+        sb.append(".chunk(chunker().").append(def.splitterName()).append("()");
+        writeChunkerOption(sb, "maxSegmentSize", def.getMaxSegmentSize(), true);
+        writeChunkerOption(sb, "maxOverlap", def.getMaxOverlap(), true);
+        writeChunkerOption(sb, "tokenCountEstimator", def.getTokenCountEstimator(), false);
+        writeChunkerOption(sb, "modelName", def.getModelName(), false);
+        writeChunkerOption(sb, "parser", def.getParser(), false);
+        if ("true".equals(def.getTextSegments())) {
+            sb.append(NL).append(indent()).append("        .textSegments()");
+        } else if ("false".equals(def.getTextSegments())) {
+            sb.append(NL).append(indent()).append("        .textSegments(false)");
+        } else {
+            // a placeholder: the String variant
+            writeChunkerOption(sb, "textSegments", def.getTextSegments(), false);
+        }
+        sb.append(NL).append(indent()).append("        .end())");
+        sb.append(options);
+    }
+
+    private void writeChunkerOption(StringBuilder sb, String name, String value, boolean number) {
+        if (value == null) {
+            return;
+        }
+        // a decimal number as an int (no leading zero, which Java reads as octal), anything else (a placeholder,
+        // 010) with the String variant
+        boolean literal = number && value.matches("-?(0|[1-9]\\d{0,8})");
+        sb.append(NL).append(indent()).append("        .").append(name).append("(")
+                .append(literal ? value : quote(value)).append(")");
     }
 
     protected void writeLoadBalancerType(StringBuilder sb, LoadBalancerDefinition lb) {

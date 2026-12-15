@@ -18,6 +18,7 @@ import org.apache.camel.model.BeanFactoryDefinition;
 import org.apache.camel.model.CacheDefinition;
 import org.apache.camel.model.CatchDefinition;
 import org.apache.camel.model.ChoiceDefinition;
+import org.apache.camel.model.ChunkDefinition;
 import org.apache.camel.model.CircuitBreakerDefinition;
 import org.apache.camel.model.ClaimCheckDefinition;
 import org.apache.camel.model.ContextScanDefinition;
@@ -120,6 +121,12 @@ import org.apache.camel.model.app.BeanPropertiesDefinition;
 import org.apache.camel.model.app.BeanPropertyDefinition;
 import org.apache.camel.model.app.ComponentScanDefinition;
 import org.apache.camel.model.app.SSLContextParametersDefinition;
+import org.apache.camel.model.chunker.CharacterSplitterDefinition;
+import org.apache.camel.model.chunker.LineSplitterDefinition;
+import org.apache.camel.model.chunker.ParagraphSplitterDefinition;
+import org.apache.camel.model.chunker.RecursiveSplitterDefinition;
+import org.apache.camel.model.chunker.SentenceSplitterDefinition;
+import org.apache.camel.model.chunker.WordSplitterDefinition;
 import org.apache.camel.model.config.BatchResequencerConfig;
 import org.apache.camel.model.config.StreamResequencerConfig;
 import org.apache.camel.model.dataformat.ASN1DataFormat;
@@ -1950,6 +1957,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
     }
 
     @YamlType(
+            nodes = "character",
+            types = org.apache.camel.model.chunker.CharacterSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Character Splitter",
+            description = "Splits text into characters and fits as many characters as possible into a segment",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class CharacterSplitterDefinitionDeserializer extends YamlDeserializerBase<CharacterSplitterDefinition> {
+        public CharacterSplitterDefinitionDeserializer() {
+            super(CharacterSplitterDefinition.class);
+        }
+
+        @Override
+        protected CharacterSplitterDefinition newInstance() {
+            return new CharacterSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(CharacterSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
+                    break;
+                }
+                default: {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
             nodes = "choice",
             types = org.apache.camel.model.ChoiceDefinition.class,
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
@@ -1999,6 +2075,104 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 case "when": {
                     java.util.List<org.apache.camel.model.WhenDefinition> val = asFlatList(node, org.apache.camel.model.WhenDefinition.class);
                     target.setWhenClauses(val);
+                    break;
+                }
+                case "id": {
+                    String val = asText(node);
+                    target.setId(val);
+                    break;
+                }
+                case "description": {
+                    String val = asText(node);
+                    target.setDescription(val);
+                    break;
+                }
+                case "note": {
+                    String val = asText(node);
+                    target.setNote(val);
+                    break;
+                }
+                default: {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
+            nodes = "chunker",
+            types = org.apache.camel.model.ChunkDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Chunk",
+            description = "Chunks a text or a document (such as a PDF or an Office file) into an ordered list of segments of bounded size, for embedding and retrieval-augmented generation (RAG), with the document splitters of LangChain4j",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "character", type = "object:org.apache.camel.model.chunker.CharacterSplitterDefinition", required = true, oneOf = "splitter"),
+                    @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
+                    @YamlProperty(name = "disabled", type = "boolean", defaultValue = "false", description = "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.", displayName = "Disabled"),
+                    @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
+                    @YamlProperty(name = "line", type = "object:org.apache.camel.model.chunker.LineSplitterDefinition", required = true, oneOf = "splitter"),
+                    @YamlProperty(name = "note", type = "string", description = "The note for this node", displayName = "Note"),
+                    @YamlProperty(name = "paragraph", type = "object:org.apache.camel.model.chunker.ParagraphSplitterDefinition", required = true, oneOf = "splitter"),
+                    @YamlProperty(name = "recursive", type = "object:org.apache.camel.model.chunker.RecursiveSplitterDefinition", required = true, oneOf = "splitter"),
+                    @YamlProperty(name = "sentence", type = "object:org.apache.camel.model.chunker.SentenceSplitterDefinition", required = true, oneOf = "splitter"),
+                    @YamlProperty(name = "word", type = "object:org.apache.camel.model.chunker.WordSplitterDefinition", required = true, oneOf = "splitter")
+            }
+    )
+    public static class ChunkDefinitionDeserializer extends YamlDeserializerBase<ChunkDefinition> {
+        public ChunkDefinitionDeserializer() {
+            super(ChunkDefinition.class);
+        }
+
+        @Override
+        protected ChunkDefinition newInstance() {
+            return new ChunkDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(ChunkDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "disabled": {
+                    String val = asText(node);
+                    target.setDisabled(val);
+                    break;
+                }
+                case "splitter": {
+                    MappingNode val = asMappingNode(node);
+                    setProperties(target, val);
+                    break;
+                }
+                case "recursive": {
+                    org.apache.camel.model.chunker.RecursiveSplitterDefinition val = asType(node, org.apache.camel.model.chunker.RecursiveSplitterDefinition.class);
+                    target.setSplitter(val);
+                    break;
+                }
+                case "paragraph": {
+                    org.apache.camel.model.chunker.ParagraphSplitterDefinition val = asType(node, org.apache.camel.model.chunker.ParagraphSplitterDefinition.class);
+                    target.setSplitter(val);
+                    break;
+                }
+                case "line": {
+                    org.apache.camel.model.chunker.LineSplitterDefinition val = asType(node, org.apache.camel.model.chunker.LineSplitterDefinition.class);
+                    target.setSplitter(val);
+                    break;
+                }
+                case "sentence": {
+                    org.apache.camel.model.chunker.SentenceSplitterDefinition val = asType(node, org.apache.camel.model.chunker.SentenceSplitterDefinition.class);
+                    target.setSplitter(val);
+                    break;
+                }
+                case "word": {
+                    org.apache.camel.model.chunker.WordSplitterDefinition val = asType(node, org.apache.camel.model.chunker.WordSplitterDefinition.class);
+                    target.setSplitter(val);
+                    break;
+                }
+                case "character": {
+                    org.apache.camel.model.chunker.CharacterSplitterDefinition val = asType(node, org.apache.camel.model.chunker.CharacterSplitterDefinition.class);
+                    target.setSplitter(val);
                     break;
                 }
                 case "id": {
@@ -8695,7 +8869,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "LangChain4J Tokenizer with character splitter",
             description = "Splits text into chunks by character count, using LangChain4j's character tokenizer for AI text processing",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxOverlap", type = "number", required = true, description = "The maximum number of tokens that can overlap in each segment.", displayName = "Max Overlap"),
@@ -8758,7 +8932,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "LangChain4J Tokenizer with line splitter",
             description = "Splits text into chunks line by line, using LangChain4j's line tokenizer for AI text processing",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxOverlap", type = "number", required = true, description = "The maximum number of tokens that can overlap in each segment.", displayName = "Max Overlap"),
@@ -8821,7 +8995,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "LangChain4J Tokenizer with paragraph splitter",
             description = "Splits text into chunks by paragraph boundaries, using LangChain4j's paragraph tokenizer for AI text processing",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxOverlap", type = "number", required = true, description = "The maximum number of tokens that can overlap in each segment.", displayName = "Max Overlap"),
@@ -8884,7 +9058,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "LangChain4J Tokenizer with sentence splitter",
             description = "Splits text into chunks by sentence boundaries, using LangChain4j's sentence tokenizer for AI text processing",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxOverlap", type = "number", required = true, description = "The maximum number of tokens that can overlap in each segment.", displayName = "Max Overlap"),
@@ -9006,7 +9180,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "LangChain4J Tokenizer with word splitter",
             description = "Splits text into chunks by word boundaries, using LangChain4j's word tokenizer for AI text processing",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxOverlap", type = "number", required = true, description = "The maximum number of tokens that can overlap in each segment.", displayName = "Max Overlap"),
@@ -9130,6 +9304,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     } else {
                         return false;
                     }
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
+            nodes = "line",
+            types = org.apache.camel.model.chunker.LineSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Line Splitter",
+            description = "Splits text at line breaks and fits as many lines as possible into a segment; a line that is too long is split by sentences",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class LineSplitterDefinitionDeserializer extends YamlDeserializerBase<LineSplitterDefinition> {
+        public LineSplitterDefinitionDeserializer() {
+            super(LineSplitterDefinition.class);
+        }
+
+        @Override
+        protected LineSplitterDefinition newInstance() {
+            return new LineSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(LineSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
+                    break;
+                }
+                default: {
+                    return false;
                 }
             }
             return true;
@@ -11541,6 +11784,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
     }
 
     @YamlType(
+            nodes = "paragraph",
+            types = org.apache.camel.model.chunker.ParagraphSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Paragraph Splitter",
+            description = "Splits text at blank lines and fits as many paragraphs as possible into a segment; a paragraph that is too long is split by sentences",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class ParagraphSplitterDefinitionDeserializer extends YamlDeserializerBase<ParagraphSplitterDefinition> {
+        public ParagraphSplitterDefinitionDeserializer() {
+            super(ParagraphSplitterDefinition.class);
+        }
+
+        @Override
+        protected ParagraphSplitterDefinition newInstance() {
+            return new ParagraphSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(ParagraphSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
+                    break;
+                }
+                default: {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
             nodes = "param",
             types = org.apache.camel.model.rest.ParamDefinition.class,
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
@@ -13469,6 +13781,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     } else {
                         return false;
                     }
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
+            nodes = "recursive",
+            types = org.apache.camel.model.chunker.RecursiveSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Recursive Splitter",
+            description = "Splits text by paragraphs first and fits as many as possible into a segment; a paragraph that is too long is split by lines, then sentences, words and characters, as LangChain4j's recommended splitter for generic text does",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class RecursiveSplitterDefinitionDeserializer extends YamlDeserializerBase<RecursiveSplitterDefinition> {
+        public RecursiveSplitterDefinitionDeserializer() {
+            super(RecursiveSplitterDefinition.class);
+        }
+
+        @Override
+        protected RecursiveSplitterDefinition newInstance() {
+            return new RecursiveSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(RecursiveSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
+                    break;
+                }
+                default: {
+                    return false;
                 }
             }
             return true;
@@ -16465,6 +16846,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
     }
 
     @YamlType(
+            nodes = "sentence",
+            types = org.apache.camel.model.chunker.SentenceSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Sentence Splitter",
+            description = "Splits text into sentences and fits as many sentences as possible into a segment; a sentence that is too long is split by words",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class SentenceSplitterDefinitionDeserializer extends YamlDeserializerBase<SentenceSplitterDefinition> {
+        public SentenceSplitterDefinitionDeserializer() {
+            super(SentenceSplitterDefinition.class);
+        }
+
+        @Override
+        protected SentenceSplitterDefinition newInstance() {
+            return new SentenceSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(SentenceSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
+                    break;
+                }
+                default: {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
             nodes = "setBody",
             types = org.apache.camel.model.SetBodyDefinition.class,
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
@@ -19060,7 +19510,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "Specialized tokenizer for AI applications",
             description = "Tokenizes the message body for AI processing, splitting text into chunks suitable for embedding or LLM input",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
                     @YamlProperty(name = "disabled", type = "boolean", defaultValue = "false", description = "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.", displayName = "Disabled"),
@@ -21203,6 +21653,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 case "note": {
                     String val = asText(node);
                     target.setNote(val);
+                    break;
+                }
+                default: {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
+            nodes = "word",
+            types = org.apache.camel.model.chunker.WordSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Word Splitter",
+            description = "Splits text at whitespace and fits as many words as possible into a segment; a word that is too long is split by characters",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class WordSplitterDefinitionDeserializer extends YamlDeserializerBase<WordSplitterDefinition> {
+        public WordSplitterDefinitionDeserializer() {
+            super(WordSplitterDefinition.class);
+        }
+
+        @Override
+        protected WordSplitterDefinition newInstance() {
+            return new WordSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(WordSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
                     break;
                 }
                 default: {

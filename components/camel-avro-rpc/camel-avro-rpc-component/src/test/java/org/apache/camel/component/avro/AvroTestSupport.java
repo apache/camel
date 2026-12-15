@@ -31,7 +31,7 @@ public class AvroTestSupport extends CamelTestSupport {
     protected int avroPortReflection;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         avroPort = avroPortHolder.getPort();
         avroPortReflection = avroPortReflectionHolder.getPort();
         System.setProperty("avroport", String.valueOf(avroPort));

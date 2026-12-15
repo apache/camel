@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class GoogleDriveFilesConverterTest extends CamelTestSupport {
 
     @Override
-    protected void doPreSetup() {
+    protected void setupResources() {
         deleteDirectory("target/file-test");
     }
 

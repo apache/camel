@@ -763,7 +763,9 @@ class CatalogTab extends AbstractTableTab {
             Set<String> skipEips = Set.of("when", "otherwise",
                     "langChain4jCharacterTokenizer", "langChain4jLineTokenizer",
                     "langChain4jParagraphTokenizer", "langChain4jSentenceTokenizer",
-                    "langChain4jWordTokenizer");
+                    "langChain4jWordTokenizer",
+                    // the document splitters of the chunker, not steps of their own
+                    "recursive", "paragraph", "line", "sentence", "word", "character");
             for (String name : eipNames) {
                 if (skipEips.contains(name)) {
                     continue;

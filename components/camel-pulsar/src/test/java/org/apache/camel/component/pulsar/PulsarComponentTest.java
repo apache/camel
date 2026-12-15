@@ -37,7 +37,7 @@ public class PulsarComponentTest extends CamelTestSupport {
     private AutoConfiguration autoConfiguration;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         autoConfiguration = mock(AutoConfiguration.class);
     }
 

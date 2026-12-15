@@ -25,11 +25,14 @@ import org.apache.camel.spi.Metadata;
 
 /**
  * Camel AI: Tokenizer for splitting by character.
+ *
+ * @deprecated use the Chunk EIP: {@code chunk(chunker()...)} of camel-langchain4j-chunker
  */
 @Metadata(firstVersion = "4.8.0", label = "eip,transformation,ai", title = "LangChain4J Tokenizer with character splitter",
           description = "Splits text into chunks by character count, using LangChain4j's character tokenizer for AI text processing")
 @XmlRootElement(name = "langChain4jCharacterTokenizer")
 @XmlAccessorType(XmlAccessType.FIELD)
+@Deprecated(since = "4.25.0")
 public class LangChain4jCharacterTokenizerDefinition extends LangChain4jTokenizerDefinition {
 
     public LangChain4jCharacterTokenizerDefinition() {

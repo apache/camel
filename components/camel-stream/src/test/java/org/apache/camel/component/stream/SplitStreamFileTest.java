@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class SplitStreamFileTest extends CamelTestSupport {
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         deleteDirectory("target/stream");
         createDirectory("target/stream");
     }

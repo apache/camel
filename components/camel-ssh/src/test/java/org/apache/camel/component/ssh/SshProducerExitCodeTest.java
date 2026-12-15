@@ -26,8 +26,8 @@ import org.junit.jupiter.api.Test;
 public class SshProducerExitCodeTest extends SshComponentTestSupport {
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         sshd.setCommandFactory(new ExitCodeCommandFactory());
     }
 

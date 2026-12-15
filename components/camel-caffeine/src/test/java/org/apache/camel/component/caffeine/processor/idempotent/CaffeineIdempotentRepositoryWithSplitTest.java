@@ -29,8 +29,8 @@ public class CaffeineIdempotentRepositoryWithSplitTest extends CamelTestSupport 
     private CaffeineIdempotentRepository repo;
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
 
         repo = new CaffeineIdempotentRepository("test");
     }

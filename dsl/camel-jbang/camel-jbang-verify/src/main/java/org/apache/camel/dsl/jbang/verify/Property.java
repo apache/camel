@@ -32,6 +32,11 @@ public enum Property {
     NO_DUPLICATE_EFFECT("NoDuplicateEffect"),
 
     /**
+     * While a request waits for its reply, some step can still run. Checked when a send to seda can wait for its reply.
+     */
+    NO_DEADLOCK("NoDeadlock"),
+
+    /**
      * Every aggregation group that can form is completed, or stays in a repository that survives a restart. Checked
      * when a route aggregates.
      */

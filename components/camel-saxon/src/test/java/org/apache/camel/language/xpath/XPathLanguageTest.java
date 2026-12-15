@@ -48,7 +48,7 @@ public class XPathLanguageTest extends CamelSpringTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (oldPropertyValue != null) {
             System.setProperty(KEY, oldPropertyValue);
         } else {

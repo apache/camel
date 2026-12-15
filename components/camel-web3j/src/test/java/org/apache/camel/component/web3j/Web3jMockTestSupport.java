@@ -69,7 +69,7 @@ public class Web3jMockTestSupport extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         try (AutoCloseable closeable = MockitoAnnotations.openMocks(this)) {
         }
     }

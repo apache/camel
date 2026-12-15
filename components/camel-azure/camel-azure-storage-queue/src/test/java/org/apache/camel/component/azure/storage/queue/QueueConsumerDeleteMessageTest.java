@@ -66,7 +66,7 @@ class QueueConsumerDeleteMessageTest extends CamelTestSupport {
     private final FakeQueue target = new FakeQueue("target", "b");
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         when(serviceClient.getQueueClient("source")).thenReturn(source.client);
         when(serviceClient.getQueueClient("target")).thenReturn(target.client);
         source.add("hello");

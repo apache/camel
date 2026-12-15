@@ -32,7 +32,7 @@ public class FileBatchConsumerMemoryLeakManualTest extends BaseEndpointDslTest {
     private String fileUrl = "target/data/filesorter/";
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         deleteDirectory("target/data/filesorter");
     }
 

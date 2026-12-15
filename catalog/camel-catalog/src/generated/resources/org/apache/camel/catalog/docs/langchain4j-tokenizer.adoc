@@ -1,13 +1,20 @@
-= LangChain4j Tokenizer Component
+= LangChain4j Tokenizer Component (deprecated)
 :doctitle: LangChain4j Tokenizer
 :shortname: langchain4j-tokenizer
 :artifactid: camel-langchain4j-tokenizer
-:description: Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database
+:description: Deprecated: use camel-langchain4j-chunker, which now contains the Tokenizer EIP implementation, and its Chunk EIP
 :since: 4.8
-:supportlevel: Preview
+:supportlevel: Preview-deprecated
+:deprecated: *deprecated*
 :tabs-sync-option:
 
 *Since Camel {since}*
+
+WARNING: This module is deprecated: use the xref:eips:chunker-eip.adoc[Chunk EIP] of
+xref:others:langchain4j-chunker.adoc[camel-langchain4j-chunker] instead. The module now only depends on
+`camel-langchain4j-chunker`, which contains the implementation of the deprecated xref:eips:tokenizer-eip.adoc[Tokenizer
+EIP]: routes that use the Tokenizer EIP keep working with either dependency. See
+<<_migrating_to_the_chunk_eip,Migrating to the Chunk EIP>>.
 
 The LangChain4j tokenizer component provides support to tokenize (chunk) larger blocks of texts into text segments
 that can be used when interacting with LLMs. Tokenization is particularly helpful when used with
@@ -109,11 +116,12 @@ Qwen::
 -------------------------------------------------------
 <dependency>
     <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-dashscope</artifactId>
-    <version>${langchain4j-version}</version>
+    <artifactId>langchain4j-community-dashscope</artifactId>
+    <version>${langchain4j-beta-version}</version>
 </dependency>
 -------------------------------------------------------
 ====
+
 
 
 Starting with Camel 4.12, the code defaults to using segment sizes for determining the maximum number of data to tokenize. To
@@ -136,3 +144,32 @@ from("direct:start")
     .to("mock:result");
 -------------------------------------------------------
 ====
+
+== Migrating to the Chunk EIP
+
+Replace the dependency `camel-langchain4j-tokenizer` with `camel-langchain4j-chunker`, and the Tokenizer EIP with the
+xref:eips:chunker-eip.adoc[Chunk EIP]:
+
+[tabs]
+====
+Java::
++
+[source,java]
+-------------------------------------------------------
+from("direct:start")
+    .chunk(chunker()
+            .paragraph()
+                .maxSegmentSize(1024)
+                .maxOverlap(10)
+                .tokenCountEstimator("open-ai")
+                .modelName("gpt-4o-mini")
+                .end())
+    .split().body()
+    .to("mock:result");
+-------------------------------------------------------
+====
+
+The Chunk EIP gives a `List` instead of an array, packs the parts of the text into segments of at most
+`maxSegmentSize`, and needs a bean for Qwen. Unlike the Tokenizer EIP, which never counts tokens, the Chunk EIP uses the
+token count estimator: a Qwen estimator then sends the text to Alibaba Cloud DashScope. See the migration table of the
+xref:eips:chunker-eip.adoc#_migrating_from_the_tokenizer_eip[Chunk EIP].

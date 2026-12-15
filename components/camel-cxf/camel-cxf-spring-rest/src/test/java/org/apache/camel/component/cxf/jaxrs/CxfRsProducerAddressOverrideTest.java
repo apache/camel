@@ -54,9 +54,9 @@ public class CxfRsProducerAddressOverrideTest extends CamelSpringTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         try {
-            super.doPostTearDown();
+            super.cleanupResources();
         } finally {
             System.clearProperty("CxfRsProducerAddressOverrideTest.port1");
             System.clearProperty("CxfRsProducerAddressOverrideTest.undertow");

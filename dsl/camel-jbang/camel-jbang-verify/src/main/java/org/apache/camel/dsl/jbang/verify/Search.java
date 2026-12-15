@@ -30,20 +30,24 @@ import java.util.TreeSet;
 import org.apache.camel.dsl.jbang.verify.Event.Down;
 import org.apache.camel.dsl.jbang.verify.State.Completion;
 import org.apache.camel.dsl.jbang.verify.State.Exchange;
+import org.apache.camel.dsl.jbang.verify.State.Request;
 
 /**
  * The breadth-first search of every order of the steps of the routes and of the environment, within the bounds.
  * <p>
- * The steps of the routes are the next step of the first exchange of each thread, a read of the input, the completion
- * of a group by its interval or timeout, and the recovery of a completed group. The environment adds a crash of the JVM
- * (the exchanges in flight and what is in memory are lost), a graceful stop, a restart, and failed remote calls.
+ * The steps of the routes are the next step of the first exchange of each thread that does not wait, the end of the
+ * wait of a sender with a timeout, a read of the input, a take from a seda queue by a free consumer thread, the
+ * completion of a group by its interval or timeout, the recovery of a completed group, and the purge of a queue during
+ * a stop. The environment adds a crash of the JVM (the exchanges in flight and what is in memory are lost), a graceful
+ * stop, a restart, and failed remote calls.
  * <p>
  * A graceful stop goes as {@code DefaultShutdownStrategy} does it: the input reads nothing new, and the aggregators
- * complete their groups when their stop options say so; then the stop waits for the exchanges in flight and the groups
- * of an aggregator with {@code completeAllOnStop} and an interval or timeout completion. When that wait is over, the
- * aggregators complete the groups formed during it when their options say so (the second prepare of CAMEL-26603 and
- * CAMEL-28287), and the JVM exits once their exchanges are done. Either way the shutdown timeout may run out first, and
- * then what is in flight is abandoned, which for delivery is a crash part-way through.
+ * complete their groups when their stop options say so; then the stop waits for the exchanges in flight, the queues of
+ * the seda consumers, which defer their stop, and the groups of an aggregator with {@code completeAllOnStop} and an
+ * interval or timeout completion. When that wait is over, the aggregators complete the groups formed during it when
+ * their options say so (the second prepare of CAMEL-26603 and CAMEL-28287), and the seda consumers take nothing more;
+ * the JVM exits once their exchanges are done. Either way the shutdown timeout may run out first, and then what is in
+ * flight is abandoned, which for delivery is a crash part-way through.
  * <p>
  * As the search is breadth-first, the first run found that breaks a property is a shortest one. The successors of a
  * state come in a fixed order, so the search and its runs are the same every time.
@@ -52,9 +56,10 @@ final class Search {
 
     /**
      * The runs found that break each property, how many states were visited, and whether the state limit was reached
-     * before the search was done.
+     * before the search was done; and the shortest run, or null, to a state where only the timeouts of the waits can
+     * run, with those timeouts: NoDeadlock holds only by them.
      */
-    record Explored(Map<Property, Run> runs, int states, boolean limitReached) {
+    record Explored(Map<Property, Run> runs, int states, boolean limitReached, Run timedOut) {
     }
 
     /**
@@ -73,6 +78,8 @@ final class Search {
         private final List<Change> changes = new ArrayList<>();
         private int focus = -1;
         private int steps;
+        private int timeouts;
+        private int firstTimeout;
 
         Successors(Program program, State from, int failedCalls) {
             this.program = program;
@@ -96,6 +103,17 @@ final class Search {
 
         boolean failuresLeft() {
             return from.failures() < failedCalls;
+        }
+
+        /**
+         * The requests in the seda queue.
+         */
+        List<Request> queue(String name) {
+            return from.queues().getOrDefault(name, List.of());
+        }
+
+        int queueSize(String name) {
+            return program.queueSize(name);
         }
 
         /**
@@ -124,6 +142,7 @@ final class Search {
     private final Bounds bounds;
     private final boolean reduce;
     private final Outcome outcome;
+    private Boolean readsBounded;
 
     Search(Program program, Bounds bounds) {
         this(program, bounds, true);
@@ -146,6 +165,7 @@ final class Search {
         ArrayDeque<State> queue = new ArrayDeque<>(List.of(start));
         Map<Property, Run> runs = new EnumMap<>(Property.class);
         Map<Property, Run> timedOutStops = new EnumMap<>(Property.class);
+        Run timedOut = null;
         List<Property> properties = program.properties();
         while (!queue.isEmpty() && runs.size() < properties.size()) {
             State s = queue.poll();
@@ -154,18 +174,44 @@ final class Search {
             if (outcome.atRest(s)) {
                 found(runs, timedOutStops, Property.NO_LOSS, s, outcome.loss(s), parents);
             }
-            for (Change change : expand(s).changes()) {
+            Successors next = expand(s);
+            if (properties.contains(Property.NO_DEADLOCK)) {
+                found(runs, timedOutStops, Property.NO_DEADLOCK, s, outcome.deadlock(s, next.steps()), parents);
+                if (timedOut == null && outcome.waiting(s, next.steps() - next.timeouts) != null) {
+                    timedOut = timedOut(s, next, parents);
+                }
+            }
+            for (Change change : next.changes()) {
                 State state = change.state();
                 if (!parents.containsKey(state)) {
                     if (parents.size() >= bounds.stateLimit()) {
-                        return new Explored(preferred(runs, timedOutStops), parents.size(), true);
+                        return new Explored(preferred(runs, timedOutStops), parents.size(), true, timedOut);
                     }
                     parents.put(state, new Edge(s, List.copyOf(change.events)));
                     queue.add(state);
                 }
             }
         }
-        return new Explored(preferred(runs, timedOutStops), parents.size(), false);
+        return new Explored(preferred(runs, timedOutStops), parents.size(), false, timedOut);
+    }
+
+    /**
+     * The run to the state where only the timeouts of the waits can run, and on through the first timeout of each state
+     * until a step of the routes can run again or nothing waits. Its last state is the one where only the timeouts can
+     * run.
+     */
+    private Run timedOut(State s, Successors next, Map<State, Edge> parents) {
+        List<List<Event>> steps = path(s, parents);
+        Outcome.Violation stuck = outcome.waiting(s, next.steps() - next.timeouts);
+        State last = s;
+        Successors at = next;
+        while (outcome.waiting(last, at.steps() - at.timeouts) != null && at.timeouts > 0) {
+            Change timeout = at.changes().get(at.firstTimeout);
+            steps.add(List.copyOf(timeout.events));
+            last = timeout.state();
+            at = expand(last);
+        }
+        return new Run(steps, s, stuck);
     }
 
     private static List<List<Event>> path(State s, Map<State, Edge> parents) {
@@ -182,7 +228,7 @@ final class Search {
         program.messages().forEach(m -> files.add(m.name()));
         return new State(
                 true, false, false, 0, 0, 0, Collections.unmodifiableSortedSet(files), Map.of(), List.of(), Map.of(),
-                Map.of(), Collections.emptySortedMap(), Collections.emptySortedMap(), List.of());
+                Map.of(), Map.of(), Collections.emptySortedMap(), Collections.emptySortedMap(), List.of(), 0);
     }
 
     /**
@@ -224,19 +270,24 @@ final class Search {
         }
         Set<Integer> busy = new HashSet<>();
         for (Exchange x : s.exchanges()) {
-            if (busy.add(x.thread())) {
+            if (busy.add(x.thread()) && x.waitsFor() == null) {
                 next.focus = x.thread();
                 step(next, x);
             }
         }
         next.focus = -1;
+        next.firstTimeout = next.changes.size();
+        timeouts(next, s);
+        next.timeouts = next.changes.size() - next.firstTimeout;
         if (s.up()) {
             int input = program.inputRoute();
             if (!s.stopping() && !busy.contains(program.route(input).threads().get(0))) {
                 ConsumerModel consumer = program.input();
                 consumer.readable(s, program).forEach(name -> consumer.read(next, input, name));
             }
+            takes(next, s, busy);
             aggregators(next, s);
+            purges(next, s);
         }
         next.steps = next.changes.size();
         environment(next, s);
@@ -245,16 +296,19 @@ final class Search {
 
     /**
      * The reduction of the orders that end the same. When a step of the routes changes only the exchange that takes it,
-     * and changes nothing that another step reads or that the properties read, the search takes that step alone from
-     * the state. No other step can come before such a step and change what it does, or be changed by it, so any order
-     * of the two ends in the same state; and a crash or a stop before it ends as one after it, as what it changes is
-     * lost either way. The search loses no state that differs in what the properties read, and a state where it takes a
-     * step alone is not at rest and has a step to run.
+     * or puts a request in a queue that is not full and that only its thread sends to, and changes nothing that another
+     * step reads or that the properties read, the search takes that step alone from the state. So is the take of a
+     * request that nobody waits for by a free consumer thread, when the stop does not purge the queue and the bounds
+     * cannot fill it, as only they make the input read a message again ({@link #readsBounded}). No other step can come
+     * before such a step and change what it does, or be changed by it, so any order of the two ends in the same state;
+     * and a crash or a stop before it ends as one after it, as what it changes is lost either way. The search loses no
+     * state that differs in what the properties read, and a state where it takes a step alone is not at rest and has a
+     * step to run.
      */
     private boolean reduce(Successors next, State s) {
         Set<Integer> seen = new HashSet<>();
         for (Exchange x : s.exchanges()) {
-            if (seen.add(x.thread())) {
+            if (seen.add(x.thread()) && x.waitsFor() == null) {
                 Successors one = new Successors(program, s, bounds.failedCalls());
                 one.focus = x.thread();
                 step(one, x);
@@ -264,22 +318,107 @@ final class Search {
                 }
             }
         }
+        if (s.drained()) {
+            return false;
+        }
+        for (int r = 0; r < program.routes(); r++) {
+            if (program.route(r).input() instanceof SedaConsumerModel seda && !seda.purgeWhenStopping()) {
+                List<Request> queue = next.queue(seda.endpoint());
+                Integer free = program.route(r).threads().stream().filter(t -> !seen.contains(t)).findFirst()
+                        .orElse(null);
+                if (!queue.isEmpty() && queue.get(0).replyTo() == 0 && free != null && readsBounded()
+                        && program.queueSize(seda.endpoint()) - queue.size() > fillBound()) {
+                    Successors one = new Successors(program, s, bounds.failedCalls());
+                    one.branch().take(r, free);
+                    if (alone(next, s, one)) {
+                        return true;
+                    }
+                }
+            }
+        }
         return false;
     }
 
     /**
      * Whether the step of exchange {@code x} from {@code s} to {@code t} changes no exchange of another thread, and
      * what it does depends on no step of another thread. A step at an idempotent consumer reads its repository, which
-     * another thread may change, so it is not local.
+     * another thread may change, so it is not local. A step at a seda producer is local only when it puts its request
+     * in a queue that is not full, does not wait, and that only this thread sends to and the stop does not purge: a
+     * take by a consumer only makes more room, while a send to a full queue fails, blocks or drops the message
+     * depending on whether a consumer took a request first. Any other step must leave the queues as they are.
      */
     private boolean local(State s, State t, Exchange x) {
+        if (!others(s, x.thread()).equals(others(t, x.thread()))) {
+            return false;
+        }
         Step step = x.pc() < program.size(x.route()) && !x.failed() ? program.instr(x.route(), x.pc()).step() : null;
-        return !(step instanceof IdempotentConsumerModel)
-                && others(s, x.thread()).equals(others(t, x.thread()));
+        if (step instanceof IdempotentConsumerModel) {
+            return false;
+        }
+        if (step instanceof SedaProducerModel seda) {
+            int queued = s.queues().getOrDefault(seda.endpoint(), List.of()).size();
+            return !seda.waits(x.inOut()) && program.oneSender(seda.endpoint()) && !purges(seda.endpoint())
+                    && queued < program.queueSize(seda.endpoint())
+                    && t.queues().getOrDefault(seda.endpoint(), List.of()).size() == queued + 1;
+        }
+        return s.queues().equals(t.queues());
     }
 
     private static List<Exchange> others(State s, int thread) {
         return s.exchanges().stream().filter(x -> x.thread() != thread).toList();
+    }
+
+    private boolean purges(String queue) {
+        int route = program.sedaRoute(queue);
+        return route >= 0 && ((SedaConsumerModel) program.route(route).input()).purgeWhenStopping();
+    }
+
+    /**
+     * More requests than a queue can hold at once within the bounds, when {@link #readsBounded}: each message and
+     * record, read again after each crash, stop and failed call, once on its own and once in a group, and sent by each
+     * seda producer of the routes.
+     */
+    private int fillBound() {
+        int units = program.messages().stream().mapToInt(m -> 1 + m.parts()).sum();
+        int producers = 0;
+        for (int r = 0; r < program.routes(); r++) {
+            producers += (int) program.route(r).instrs().stream().filter(i -> i.step() instanceof SedaProducerModel)
+                    .count();
+        }
+        return 2 * units * producers * (1 + bounds.crashes() + bounds.stops() + bounds.failedCalls());
+    }
+
+    /**
+     * Whether only the bounds make the input read a message again, so that {@link #fillBound} holds. A file consumer
+     * reads a file again after any failure of its exchange, and a seda send fails without a bound in two cases: its
+     * wait for the reply runs out ({@code timeout} above 0), or it finds its queue full, which a queue that holds no
+     * more than the fill bound may be. Each such failure can leave one more request downstream, so with either the
+     * search does not take a request alone.
+     */
+    private boolean readsBounded() {
+        if (readsBounded == null) {
+            boolean bounded = true;
+            if (program.input() instanceof FileConsumerModel) {
+                List<SedaProducerModel> sends = new ArrayList<>();
+                for (int r = 0; r < program.routes(); r++) {
+                    for (Program.Instr instr : program.route(r).instrs()) {
+                        if (instr.step() instanceof SedaProducerModel seda) {
+                            sends.add(seda);
+                        }
+                    }
+                }
+                // an exchange expects a reply only after a send that sends InOut, as a file consumer reads InOnly
+                boolean inOut = sends.stream().anyMatch(SedaProducerModel::sendsInOut);
+                for (SedaProducerModel seda : sends) {
+                    if (seda.waits(inOut) && seda.timeout() > 0
+                            || seda.failsWhenFull() && program.queueSize(seda.endpoint()) <= fillBound()) {
+                        bounded = false;
+                    }
+                }
+            }
+            readsBounded = bounded;
+        }
+        return readsBounded;
     }
 
     /**
@@ -295,7 +434,8 @@ final class Search {
                 && s.crashes() == t.crashes() && s.stops() == t.stops() && s.failures() == t.failures()
                 && s.inbox().equals(t.inbox()) && s.keys().equals(t.keys()) && s.groups().equals(t.groups())
                 && s.completed().equals(t.completed()) && s.effects().equals(t.effects())
-                && s.drops().equals(t.drops()) && s.lost().equals(t.lost()) && completions(s).equals(completions(t))) {
+                && s.drops().equals(t.drops()) && s.lost().equals(t.lost()) && s.waits() == t.waits()
+                && completions(s).equals(completions(t))) {
             next.changes.add(one.changes().get(0));
             return true;
         }
@@ -316,7 +456,7 @@ final class Search {
         State t = one.changes().get(0).state();
         if (s.drained() != t.drained() || s.failures() != t.failures() || !s.keys().equals(t.keys())
                 || !s.groups().equals(t.groups()) || !s.drops().equals(t.drops()) || !s.lost().equals(t.lost())
-                || !t.effects().keySet().containsAll(s.effects().keySet())
+                || s.waits() != t.waits() || !t.effects().keySet().containsAll(s.effects().keySet())
                 || !s.inbox().containsAll(t.inbox())) {
             return false;
         }
@@ -365,11 +505,12 @@ final class Search {
     }
 
     /**
-     * The completions that the exchanges in flight carry, in a fixed order.
+     * The completions that the exchanges in flight and the queued requests carry, in a fixed order.
      */
     private static List<String> completions(State s) {
         List<String> all = new ArrayList<>();
         s.exchanges().forEach(x -> x.completions().forEach(c -> all.add(c.toString())));
+        s.queues().values().forEach(q -> q.forEach(r -> r.completions().forEach(c -> all.add(c.toString()))));
         Collections.sort(all);
         return all;
     }
@@ -388,6 +529,43 @@ final class Search {
         Change change = next.branch();
         change.finish(completion);
         program.owner(completion).complete(change, x, completion);
+    }
+
+    /**
+     * The waits with a timeout may end at any moment, except that of two waits, the one that started first and has a
+     * timeout that is not longer ends first.
+     */
+    private void timeouts(Successors next, State s) {
+        List<Exchange> waiting = s.exchanges().stream().filter(x -> x.waitsFor() != null).toList();
+        for (Exchange x : waiting) {
+            long timeout = x.waitsFor().timeout();
+            boolean first = waiting.stream().noneMatch(o -> o.waitsFor().id() < x.waitsFor().id() && o.waitsFor().timeout() > 0
+                    && o.waitsFor().timeout() <= timeout);
+            if (timeout > 0 && first) {
+                next.branch().timeOut(x.thread());
+            }
+        }
+    }
+
+    /**
+     * A free consumer thread of each seda route takes the first request of its queue, until the stop has waited for
+     * them.
+     */
+    private void takes(Successors next, State s, Set<Integer> busy) {
+        if (s.drained()) {
+            return;
+        }
+        for (int r = 0; r < program.routes(); r++) {
+            if (program.route(r).input() instanceof SedaConsumerModel seda
+                    && !next.queue(seda.endpoint()).isEmpty()) {
+                for (int thread : program.route(r).threads()) {
+                    if (!busy.contains(thread)) {
+                        next.branch().take(r, thread);
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -416,18 +594,34 @@ final class Search {
     }
 
     /**
-     * The keys of the groups of the aggregator that an exchange carries, each as often as it is carried.
+     * The keys of the groups of the aggregator that an exchange or a request carries, each as often as it is carried.
      */
     private List<String> inProgress(State s, int id) {
         int[] at = program.at(id);
         List<String> keys = new ArrayList<>();
         s.exchanges().forEach(x -> keys.addAll(keys(x.completions(), at)));
+        s.queues().values().forEach(q -> q.forEach(r -> keys.addAll(keys(r.completions(), at))));
         return keys;
     }
 
     private static List<String> keys(List<Completion> completions, int[] at) {
         return completions.stream().filter(c -> c.route() == at[0] && c.owner() == at[1] && c.key() != null)
                 .map(Completion::key).toList();
+    }
+
+    /**
+     * During the stop, the seda consumers with purgeWhenStopping empty their queue.
+     */
+    private void purges(Successors next, State s) {
+        if (!s.stopping() || s.drained()) {
+            return;
+        }
+        for (int r = 0; r < program.routes(); r++) {
+            if (program.route(r).input() instanceof SedaConsumerModel seda && seda.purgeWhenStopping()
+                    && !next.queue(seda.endpoint()).isEmpty()) {
+                next.branch().purge(seda.endpoint());
+            }
+        }
     }
 
     private void environment(Successors next, State s) {
@@ -475,11 +669,11 @@ final class Search {
     }
 
     /**
-     * Whether the wait of the stop is over: no exchange in flight that the stop waits for, and no group that an
-     * aggregator with completeAllOnStop and an interval or timeout completion still holds.
+     * Whether the wait of the stop is over: no exchange in flight that the stop waits for, no request in a queue, and
+     * no group that an aggregator with completeAllOnStop and an interval or timeout completion still holds.
      */
     private boolean waitIsOver(State s) {
-        if (s.exchanges().stream().anyMatch(this::waitedFor)) {
+        if (s.exchanges().stream().anyMatch(this::waitedFor) || !s.queues().isEmpty()) {
             return false;
         }
         for (int id : program.aggregators()) {
@@ -497,14 +691,17 @@ final class Search {
 
     /**
      * Whether the stop ends with the JVM exiting before the timeout: the wait is over and the aggregators have nothing
-     * to complete then, or, once they did, no exchange that the stop waits for is in flight: the aggregator waits for
-     * the completion of the groups it completed ({@code doForceCompletionOnStop}).
+     * to complete then, or, once they did, no exchange that the stop waits for is in flight and no queued request
+     * carries a group of an aggregator that waits for the completion of the groups it completed
+     * ({@code doForceCompletionOnStop}).
      */
     private boolean exits(State s) {
         if (!s.drained()) {
             return waitIsOver(s) && !completesWhenWaitEnds(s);
         }
-        return s.exchanges().stream().noneMatch(this::waitedFor);
+        return s.exchanges().stream().noneMatch(this::waitedFor) && s.queues().values().stream().flatMap(List::stream)
+                .flatMap(r -> r.completions().stream())
+                .noneMatch(c -> program.owner(c) instanceof AggregatorModel a && a.completesWhenStopStarts());
     }
 
     /**

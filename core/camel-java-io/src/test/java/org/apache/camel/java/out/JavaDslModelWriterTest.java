@@ -22,6 +22,7 @@ import java.nio.file.Paths;
 
 import org.apache.camel.model.A2ASubTaskDefinition;
 import org.apache.camel.model.ChoiceDefinition;
+import org.apache.camel.model.ChunkDefinition;
 import org.apache.camel.model.FilterDefinition;
 import org.apache.camel.model.FromDefinition;
 import org.apache.camel.model.LogDefinition;
@@ -38,6 +39,8 @@ import org.apache.camel.model.ToDynamicDefinition;
 import org.apache.camel.model.TransformDefinition;
 import org.apache.camel.model.WhenDefinition;
 import org.apache.camel.model.WireTapDefinition;
+import org.apache.camel.model.chunker.RecursiveSplitterDefinition;
+import org.apache.camel.model.chunker.WordSplitterDefinition;
 import org.apache.camel.model.language.ConstantExpression;
 import org.apache.camel.model.language.HeaderExpression;
 import org.apache.camel.model.language.JsonPathExpression;
@@ -271,6 +274,52 @@ public class JavaDslModelWriterTest {
         Assertions.assertTrue(out.contains(".emitAfter(\"After ${body}\")"));
         Assertions.assertTrue(out.contains(".emitOnError(\"Failed ${exception.message}\")"));
         Assertions.assertTrue(out.contains(".failIfNoTaskContext(true)"));
+    }
+
+    @Test
+    public void testChunker() throws Exception {
+        JavaDslModelWriter writer = new JavaDslModelWriter();
+
+        RouteDefinition route = new RouteDefinition();
+        route.setId("myRoute");
+        route.setInput(new FromDefinition("direct:start"));
+
+        RecursiveSplitterDefinition recursive = new RecursiveSplitterDefinition();
+        recursive.setMaxSegmentSize("512");
+        recursive.setMaxOverlap("{{chunk.overlap}}");
+        recursive.setTokenCountEstimator("open-ai");
+        recursive.setModelName("gpt-4o-mini");
+        recursive.setParser("#myParser");
+        recursive.setTextSegments("true");
+        ChunkDefinition chunk = new ChunkDefinition(recursive);
+        chunk.setId("chunk1");
+        chunk.setDisabled("true");
+        route.addOutput(chunk);
+        route.addOutput(new ToDefinition("mock:result"));
+
+        // one line, to compare the chain
+        String out = writer.writeRouteDefinition(route).replaceAll("\\s*\\n\\s*", "");
+        Assertions.assertTrue(out.contains(".chunk(chunker().recursive().maxSegmentSize(512)"
+                                           + ".maxOverlap(\"{{chunk.overlap}}\").tokenCountEstimator(\"open-ai\")"
+                                           + ".modelName(\"gpt-4o-mini\").parser(\"#myParser\").textSegments().end())"
+                                           + ".id(\"chunk1\").disabled(\"true\")"),
+                out);
+        Assertions.assertTrue(out.contains(".to(\"mock:result\")"), out);
+    }
+
+    @Test
+    public void testChunkerSizeWithLeadingZero() throws Exception {
+        // Camel reads 010 as the decimal 10, Java as the octal 8: the String variant keeps it
+        JavaDslModelWriter writer = new JavaDslModelWriter();
+        RouteDefinition route = new RouteDefinition();
+        route.setInput(new FromDefinition("direct:start"));
+        WordSplitterDefinition word = new WordSplitterDefinition();
+        word.setMaxSegmentSize("010");
+        word.setMaxOverlap("0");
+        route.addOutput(new ChunkDefinition(word));
+
+        String out = writer.writeRouteDefinition(route).replaceAll("\\s*\\n\\s*", "");
+        Assertions.assertTrue(out.contains(".chunk(chunker().word().maxSegmentSize(\"010\").maxOverlap(0).end())"), out);
     }
 
     @Test

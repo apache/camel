@@ -28,7 +28,7 @@ public class ConsulEventWatchIT extends ConsulTestSupport {
     private EventClient client;
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         key = generateRandomString();
         client = getConsul().eventClient();
     }

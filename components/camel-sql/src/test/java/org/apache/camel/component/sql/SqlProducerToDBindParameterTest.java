@@ -39,7 +39,7 @@ public class SqlProducerToDBindParameterTest extends CamelTestSupport {
     EmbeddedDatabase db;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         db = new EmbeddedDatabaseBuilder()
                 .setName(getClass().getSimpleName())
                 .setType(EmbeddedDatabaseType.H2)
@@ -47,7 +47,7 @@ public class SqlProducerToDBindParameterTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (db != null) {
             db.shutdown();
         }

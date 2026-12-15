@@ -27,12 +27,13 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * <ul>
  * <li><b>in</b>: what the step takes. A {@link ConsumerModel} reads a message, or takes it from another route; a
  * {@link Step} gets the exchange in {@link Step#process}.</li>
- * <li><b>out</b>: what it passes on, in {@link Step#process}: to the next step, to another route ({@code direct}), or
- * an effect on a remote system.</li>
+ * <li><b>out</b>: what it passes on, in {@link Step#process}: to the next step, to another route ({@code direct},
+ * {@code seda}), or an effect on a remote system.</li>
  * <li><b>ack</b>: when and what it commits, in {@link #complete}, run from a {@link Completion} the exchange registered
  * when the exchange completes or fails.</li>
  * <li><b>drops</b>: where a message may end without its effect on purpose: the idempotent consumer skipping a
- * duplicate, a filter whose predicate is false, and the aggregator discarding a group on its completion timeout.</li>
+ * duplicate, a filter whose predicate is false, the aggregator discarding a group on its completion timeout, and seda
+ * discarding a message.</li>
  * <li><b>crash and stop</b>: what the JVM losing its memory takes away, in {@link #crash}. What is on disk stays. What
  * a graceful stop does before that is in {@link Search}, with the stop options of the aggregator.</li>
  * <li><b>restart</b>: what it does when it starts again. A file consumer reads again the files still in its inbox, and

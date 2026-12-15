@@ -97,7 +97,7 @@ public class TimerRouteBackwardsCompatibleTagTest extends CamelSpringTestSupport
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         endpoint.reset();
     }
 

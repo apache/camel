@@ -76,7 +76,7 @@ public class JpaProducerConnectionLossTest extends CamelTestSupport {
     private LocalContainerEntityManagerFactoryBean entityManagerFactory;
 
     @Override
-    protected void doPreSetup() {
+    protected void setupResources() {
         dataSource = new ConnectionBreakingDataSource(
                 "jdbc:h2:mem:jpa-connection-loss-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
         // the camel persistence unit of META-INF/persistence.xml, with the JPA provider of the maven profile in use
@@ -87,7 +87,7 @@ public class JpaProducerConnectionLossTest extends CamelTestSupport {
     }
 
     @Override
-    protected void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         entityManagerFactory.destroy();
         dataSource.execute("shutdown");
     }

@@ -114,7 +114,7 @@ public class SqlFunctionDataSourceTest extends CamelTestSupport {
 
     /** Initialize the database for the tests. */
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         synchronized (DB_LOCK) {
             if (sharedMariaDb == null) {
                 initSharedMariaDb();
@@ -124,7 +124,7 @@ public class SqlFunctionDataSourceTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         db = null;
     }
 

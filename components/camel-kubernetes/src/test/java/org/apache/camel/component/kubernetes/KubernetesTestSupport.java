@@ -43,7 +43,7 @@ public class KubernetesTestSupport extends CamelTestSupport {
 
     @Override
     @BeforeEach
-    public void doPreSetup() {
+    protected void setupResources() {
         // INSERT credentials and host here
         authToken = System.getProperty("kubernetes.test.auth");
         host = System.getProperty("kubernetes.test.host");

@@ -4,7 +4,7 @@
     "name": "tokenizer",
     "title": "Specialized tokenizer for AI applications",
     "description": "Tokenizes the message body for AI processing, splitting text into chunks suitable for embedding or LLM input",
-    "deprecated": false,
+    "deprecated": true,
     "firstVersion": "4.8.0",
     "label": "eip,transformation,ai",
     "javaType": "org.apache.camel.model.TokenizerDefinition",

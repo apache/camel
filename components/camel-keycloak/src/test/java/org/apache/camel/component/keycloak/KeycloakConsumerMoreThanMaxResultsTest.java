@@ -54,7 +54,7 @@ class KeycloakConsumerMoreThanMaxResultsTest extends CamelTestSupport {
     private final List<AdminEventRepresentation> adminEvents = new ArrayList<>();
 
     @Override
-    protected void doPreSetup() {
+    protected void setupResources() {
         when(keycloakClient.realm(anyString())).thenReturn(realmResource);
         // honour first and max like Keycloak does
         when(realmResource.getEvents(any(), any(), any(), any(), any(), any(), anyInt(), anyInt()))
@@ -218,7 +218,7 @@ class KeycloakConsumerMoreThanMaxResultsTest extends CamelTestSupport {
 
         // that was no answer, not a realm without events: the next poll is still a first poll, which routes the
         // latest maxResults events and not the whole history of the realm
-        doPreSetup();
+        setupResources();
         events.add(0, event(2000, "user-2"));
         events.add(0, event(3000, "user-3"));
         events.add(0, event(4000, "user-4"));

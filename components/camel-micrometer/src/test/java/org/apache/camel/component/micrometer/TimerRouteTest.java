@@ -96,7 +96,7 @@ public class TimerRouteTest extends CamelSpringTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         endpoint.reset();
     }
 
