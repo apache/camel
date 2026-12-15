@@ -367,6 +367,29 @@ class OptionJavadocWriterTest {
     }
 
     @Test
+    void keepsTheLineEndsOfTheFile() {
+        writer.add("org.foo.FooDefinition", Kind.SETTER, "setSize", "The size of the foo.");
+        writer.add("org.foo.FooDefinition", Kind.FIELD, "HEADER", "The name of the foo, which is a header of the message.");
+        String crlf = SOURCE.replace("\n", "\r\n");
+
+        String out = writer.update(crlf);
+
+        assertThat(out).contains("The size of the foo.").doesNotContain("Old single line")
+                .doesNotContainPattern("[^\r]\n");
+        assertThat(out.replace("\r\n", "\n")).isEqualTo(writer.update(SOURCE));
+        assertThat(writer.update(out)).isEqualTo(out);
+    }
+
+    @Test
+    void fileWithNothingToChangeIsLeftAsItIs() {
+        writer.add("org.foo.Other", Kind.SETTER, "setSize", "The size of the foo.");
+        // mixed line ends, nothing to change
+        String mixed = SOURCE.replaceFirst("\n", "\r\n");
+
+        assertThat(writer.update(mixed)).isSameAs(mixed);
+    }
+
+    @Test
     void javadocWithCommentStartInItsText() {
         // a Javadoc that has /* in its text is still found, and not added again on the next run
         String source = """

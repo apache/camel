@@ -58,6 +58,7 @@ public final class OptionDocsReport {
             = Pattern.compile("(^|\\s)@(param|return|throws|exception|see|deprecated|since|author|version)\\b.*",
                     Pattern.DOTALL);
     // inline tags such as {@link Foo#bar label} and {@code text}
+    private static final Pattern ENTITY = Pattern.compile("&(#\\d+|#[xX]\\p{XDigit}+|[a-zA-Z]+);");
     private static final Pattern INLINE_TAG = Pattern.compile("\\{@(link|linkplain|code|literal|value)\\s+([^}]*)}");
 
     private final Map<String, String> javadocOnly = new TreeMap<>();
@@ -204,11 +205,36 @@ public final class OptionDocsReport {
     }
 
     /**
+     * The text with the character entities of Javadoc, such as &amp;amp; or &amp;#64;, replaced by their characters.
+     */
+    static String unescape(String text) {
+        Matcher m = ENTITY.matcher(text);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) {
+            String name = m.group(1);
+            String c = switch (name) {
+                case "amp" -> "&";
+                case "lt" -> "<";
+                case "gt" -> ">";
+                case "quot" -> "\"";
+                case "apos" -> "'";
+                default -> name.startsWith("#x") || name.startsWith("#X")
+                        ? Character.toString(Integer.parseInt(name.substring(2), 16))
+                        : name.startsWith("#") ? Character.toString(Integer.parseInt(name.substring(1))) : m.group();
+            };
+            m.appendReplacement(sb, Matcher.quoteReplacement(c));
+        }
+        m.appendTail(sb);
+        return sb.toString();
+    }
+
+    /**
      * The text without markup, block tags and the final period, so that only differences in wording count.
      */
     static String normalize(String text) {
         String s = BLOCK_TAG.matcher(text).replaceFirst("");
         s = INLINE_TAG.matcher(s).replaceAll(OptionDocsReport::inlineTagText);
+        s = unescape(s);
         s = JavadocHelper.sanitizeDescription(s, false);
         if (s == null) {
             return "";

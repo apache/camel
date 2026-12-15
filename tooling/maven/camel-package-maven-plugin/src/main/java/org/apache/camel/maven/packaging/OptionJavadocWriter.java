@@ -217,6 +217,13 @@ public final class OptionJavadocWriter {
      * Updates the Javadoc of the members of the classes in one source file.
      */
     String update(String source) {
+        if (source.contains("\r\n")) {
+            // the Javadoc is written with \n: a file with \r\n line ends keeps them, and is left as it is when nothing
+            // changes
+            String lf = source.replace("\r\n", "\n");
+            String updated = update(lf);
+            return updated.equals(lf) ? source : updated.replace("\n", "\r\n");
+        }
         Map<Key, String> targets = new LinkedHashMap<>(this.targets);
         conflicts.forEach(targets::remove);
         Map<Key, Set<String>> builderTypes = this.builderParameterTypes;

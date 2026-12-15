@@ -66,6 +66,15 @@ class OptionDocsReportTest {
     }
 
     @Test
+    void characterEntitiesAreNotADifference() {
+        // the Javadoc that the build writes escapes the text of the annotation
+        report.both("org.foo.FooEndpoint", "password", "Special characters (such as ?, /, @, &) and <b>.",
+                "Special characters (such as ?, /, &#64;, &amp;) and &lt;b&gt;.");
+
+        assertThat(report.differentCount()).isZero();
+    }
+
+    @Test
     void annotationWithoutJavadocIsNotReported() {
         report.both("org.foo.FooEndpoint", "name", "The name of the foo.", null);
         report.both("org.foo.FooEndpoint", "size", "The size of the foo.", "");
