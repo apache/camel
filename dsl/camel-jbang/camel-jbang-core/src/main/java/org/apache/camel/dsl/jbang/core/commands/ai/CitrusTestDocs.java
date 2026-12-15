@@ -151,7 +151,7 @@ public final class CitrusTestDocs {
     static final String VERIFY_NOTE
             = "logMessage is a line the integration prints, such as \"Started <routeId>\" (one for each route as it"
               + " starts) or \"(<integration>) started\" (once, when all routes are started). The integration that"
-              + " camel: cli: run starts does not run in dev mode, so the lines of dev mode, such as"
+              + " the camel cli run action of the test starts does not run in dev mode, so the lines of dev mode, such as"
               + " RouteWatcherReloadStrategy and the reload lines, do not come: not every line of the log of an"
               + " integration run with camel run --dev is printed in the test.";
     /** A test with the beans of a jms endpoint, checked against the test schema by the tests. */
