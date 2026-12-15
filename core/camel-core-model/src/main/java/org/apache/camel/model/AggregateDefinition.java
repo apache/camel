@@ -93,7 +93,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     private ExpressionSubElementDefinition completionPredicate;
     @XmlElement(name = "completionTimeoutExpression")
     @Metadata(label = "advanced",
-              description = "Time in millis that an aggregated exchange should be inactive before its complete (timeout),"
+              description = "Time in millis that an aggregated exchange should be inactive before it is complete (timeout),"
                             + " evaluated as an expression allowing dynamic timeout values.")
     private ExpressionSubElementDefinition completionTimeoutExpression;
     @XmlElement(name = "completionSizeExpression")
@@ -120,7 +120,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     @Metadata(label = "advanced", javaType = "java.lang.Boolean", defaultValue = "false",
               description = "When optimistic locking is enabled, retries happen synchronously in the same thread"
                             + " instead of being scheduled on a background thread."
-                            + " This preserves transaction context for repositories that require single-thread transactional guarantees.")
+                            + " This preserves transaction context for repositories that require single-thread transactional guarantees."
+                            + " Only takes effect when optimisticLocking is enabled.")
     private String optimisticLockingSyncRetry;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.util.concurrent.ExecutorService",
@@ -166,8 +167,9 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     private String completionInterval;
     @XmlAttribute
     @Metadata(javaType = "java.time.Duration",
-              description = "Time that an aggregated exchange should be inactive before its complete (timeout)."
-                            + " Cannot be used together with completionInterval.")
+              description = "Time that an aggregated exchange should be inactive before it is complete (timeout)."
+                            + " Cannot be used together with completionInterval."
+                            + " The timeout is an approximation, and there is no guarantee that it triggers exactly after the timeout value.")
     private String completionTimeout;
     @XmlAttribute
     @Metadata(label = "advanced", defaultValue = "1000", javaType = "java.time.Duration",
@@ -177,7 +179,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
               description = "Enables batch completion mode where aggregation completes based on the total number"
-                            + " of exchanges reported by a batch consumer. Cannot be used together with discardOnAggregationFailure.")
+                            + " of exchanges reported by a batch consumer. Cannot be used together with discardOnAggregationFailure."
+                            + " Enable eagerCheckCompletion as well, so the batch completion is detected on each incoming exchange.")
     private String completionFromBatchConsumer;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
@@ -196,7 +199,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     private String ignoreInvalidCorrelationKeys;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Integer",
-              description = "Closes a correlation key when its complete. Late arriving exchanges with a closed"
+              description = "Closes a correlation key when it is complete. Late arriving exchanges with a closed"
                             + " correlation key will throw a ClosedCorrelationKeyException."
                             + " The value is the maximum cache size of closed keys. Use 0 for unbounded.")
     private String closeCorrelationKeyOnCompletion;
@@ -619,8 +622,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     // -------------------------------------------------------------------------
 
     /**
-     * Use eager completion checking which means that the completionPredicate will use the incoming Exchange. As opposed
-     * to without eager completion checking the completionPredicate will use the aggregated Exchange.
+     * If enabled then the completion predicate evaluates against the incoming exchange. Otherwise it evaluates against
+     * the aggregated exchange.
      *
      * @return builder
      */
@@ -630,8 +633,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * If a correlation key cannot be successfully evaluated it will be ignored by logging a DEBUG and then just ignore
-     * the incoming Exchange.
+     * If enabled then a correlation key that cannot be evaluated is logged and ignored, instead of throwing an
+     * exception.
      *
      * @return builder
      */
@@ -641,8 +644,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Closes a correlation key when it's complete. Any <i>late</i> received exchanges which has a correlation key that
-     * has been closed, it will be defined and a ClosedCorrelationKeyException is thrown.
+     * Closes a correlation key when it is complete. Late arriving exchanges with a closed correlation key will throw a
+     * ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded.
      *
      * @param  capacity the maximum capacity of the closed correlation key cache. Use <code>0</code> or negative value
      *                  for unbounded capacity.
@@ -654,8 +657,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Closes a correlation key when it's complete. Any <i>late</i> received exchanges which has a correlation key that
-     * has been closed, it will be defined and a ClosedCorrelationKeyException is thrown.
+     * Closes a correlation key when it is complete. Late arriving exchanges with a closed correlation key will throw a
+     * ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded.
      *
      * @param  capacity the maximum capacity of the closed correlation key cache. Use <code>0</code> or negative value
      *                  for unbounded capacity. Supports property placeholders.
@@ -667,9 +670,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Discards the aggregated message on completion timeout.
-     * <p>
-     * This means on timeout the aggregated message is dropped and not sent out of the aggregator.
+     * If enabled then the aggregated message is discarded (dropped) on completion timeout instead of being sent out of
+     * the aggregator.
      *
      * @return builder
      */
@@ -679,11 +681,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Discards the aggregated message when aggregation failed (an exception was thrown from
-     * {@link AggregationStrategy}). This means the partly aggregated message is dropped and not sent out of the
-     * aggregator.
-     * <p>
-     * This option cannot be used together with completionFromBatchConsumer.
+     * If enabled then the partly aggregated message is discarded when aggregation failed (an exception was thrown from
+     * AggregationStrategy). Cannot be used together with completionFromBatchConsumer.
      *
      * @return builder
      */
@@ -693,15 +692,9 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Enables the batch completion mode where we aggregate from a {@link org.apache.camel.BatchConsumer} and aggregate
-     * the total number of exchanges the {@link org.apache.camel.BatchConsumer} has reported as total by checking the
-     * exchange property {@link org.apache.camel.Exchange#BATCH_COMPLETE} when its complete.
-     * <p>
-     * This option cannot be used together with discardOnAggregationFailure.
-     * <p>
-     * <b>Important:</b> When using this option, you should also enable {@link #eagerCheckCompletion()} to ensure the
-     * aggregator checks for batch completion on each incoming exchange. Without eager checking, the batch completion
-     * signal may not be properly detected.
+     * Enables batch completion mode where aggregation completes based on the total number of exchanges reported by a
+     * batch consumer. Cannot be used together with discardOnAggregationFailure. Enable eagerCheckCompletion as well, so
+     * the batch completion is detected on each incoming exchange.
      *
      * @return builder
      */
@@ -711,10 +704,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Enables completion on all previous groups when a new incoming correlation group. This can for example be used to
-     * complete groups with same correlation keys when they are in consecutive order. Notice when this is enabled then
-     * only 1 correlation group can be in progress as when a new correlation group starts, then the previous groups is
-     * forced completed.
+     * Enables completion on all previous groups when a new incoming correlation group starts. Only one correlation
+     * group can be in progress at a time.
      *
      * @return builder
      */
@@ -724,9 +715,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Number of messages aggregated before the aggregation is complete. This option can be set as either a fixed value
-     * or using an Expression which allows you to evaluate a size dynamically - will use Integer as result. If both are
-     * set Camel will fallback to use the fixed value if the Expression result was null or 0.
+     * Number of messages aggregated before the aggregation is complete. Can also be set as an expression via
+     * completionSizeExpression.
      *
      * @param  completionSize the completion size, must be a an expression evaluating to positive number
      * @return                builder
@@ -737,9 +727,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Number of messages aggregated before the aggregation is complete. This option can be set as either a fixed value
-     * or using an Expression which allows you to evaluate a size dynamically - will use Integer as result. If both are
-     * set Camel will fallback to use the fixed value if the Expression result was null or 0.
+     * Number of messages aggregated before the aggregation is complete. Can also be set as an expression via
+     * completionSizeExpression.
      *
      * @param  completionSize the completion size, must be a positive number
      * @return                builder
@@ -764,9 +753,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * A repeating period in millis by which the aggregator will complete all current aggregated exchanges. Camel has a
-     * background task which is triggered every period. You cannot use this option together with completionTimeout, only
-     * one of them can be used.
+     * A repeating period by which the aggregator will complete all current aggregated exchanges. Cannot be used
+     * together with completionTimeout.
      *
      * @param  completionInterval the interval in millis, must be a positive value
      * @return                    the builder
@@ -777,9 +765,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * A repeating period in millis by which the aggregator will complete all current aggregated exchanges. Camel has a
-     * background task which is triggered every period. You cannot use this option together with completionTimeout, only
-     * one of them can be used.
+     * A repeating period by which the aggregator will complete all current aggregated exchanges. Cannot be used
+     * together with completionTimeout.
      *
      * @param  completionInterval the interval in millis, must be a positive value
      * @return                    the builder
@@ -790,15 +777,9 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Time in millis that an aggregated exchange should be inactive before it's complete (timeout). This option can be
-     * set as either a fixed value or using an Expression which allows you to evaluate a timeout dynamically - will use
-     * Long as result. If both are set Camel will fallback to use the fixed value if the Expression result was null or
-     * 0. You cannot use this option together with completionInterval, only one of the two can be used.
-     * <p>
-     * By default the timeout checker runs every second, you can use the completionTimeoutCheckerInterval option to
-     * configure how frequently to run the checker. The timeout is an approximation and there is no guarantee that a
-     * timeout is triggered exactly after the timeout value. It is not recommended to use very low timeout values or
-     * checker intervals.
+     * Time that an aggregated exchange should be inactive before it is complete (timeout). Cannot be used together with
+     * completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the
+     * timeout value.
      *
      * @param  completionTimeout the timeout in millis, must be a positive value
      * @return                   the builder
@@ -809,15 +790,9 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Time in millis that an aggregated exchange should be inactive before it's complete (timeout). This option can be
-     * set as either a fixed value or using an Expression which allows you to evaluate a timeout dynamically - will use
-     * Long as result. If both are set Camel will fallback to use the fixed value if the Expression result was null or
-     * 0. You cannot use this option together with completionInterval, only one of the two can be used.
-     * <p>
-     * By default the timeout checker runs every second, you can use the completionTimeoutCheckerInterval option to
-     * configure how frequently to run the checker. The timeout is an approximation and there is no guarantee that a
-     * timeout is triggered exactly after the timeout value. It is not recommended to use very low timeout values or
-     * checker intervals.
+     * Time that an aggregated exchange should be inactive before it is complete (timeout). Cannot be used together with
+     * completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the
+     * timeout value.
      *
      * @param  completionTimeout the timeout in millis, must be a positive value
      * @return                   the builder
@@ -847,12 +822,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Interval in millis that is used by the background task that checks for timeouts
-     * ({@link org.apache.camel.TimeoutMap}).
-     * <p>
-     * By default the timeout checker runs every second. The timeout is an approximation and there is no guarantee that
-     * a timeout is triggered exactly after the timeout value. It is not recommended to use very low timeout values or
-     * checker intervals.
+     * Interval in millis for the background task that checks for completion timeouts. Default is 1000 (1 second).
      *
      * @param  completionTimeoutCheckerInterval the interval in millis, must be a positive value
      * @return                                  the builder
@@ -863,11 +833,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * A background task which checks for timeouts (completionTimeout) at a given interval.
-     * <p>
-     * By default the timeout checker runs every second. The timeout is an approximation and there is no guarantee that
-     * a timeout is triggered exactly after the timeout value. It is not recommended to use very low timeout values or
-     * checker intervals.
+     * Interval in millis for the background task that checks for completion timeouts. Default is 1000 (1 second).
      *
      * @param  completionTimeoutCheckerInterval the interval in millis. Supports property placeholders.
      * @return                                  the builder
@@ -899,7 +865,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Sets the aggregate strategy to use
+     * The AggregationStrategy to use. Required. Merges each incoming exchange with the existing already merged
+     * exchanges. At first call the oldExchange parameter is null.
      *
      * @param  aggregationStrategy reference to the strategy to lookup in the registry
      * @return                     the builder
@@ -910,7 +877,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Sets the method name to use when using a bean as {@link AggregationStrategy}.
+     * The method name to use when using a POJO as the AggregationStrategy.
      *
      * @param  methodName the method name to call
      * @return            the builder
@@ -921,7 +888,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Sets allowing null when using a bean as {@link AggregationStrategy}.
+     * If true then null is used as the oldExchange at the very first aggregation, when using POJOs as the
+     * AggregationStrategy.
      *
      * @return the builder
      */
@@ -944,9 +912,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Sets the custom aggregate repository to use.
-     * <p>
-     * Will by default use {@link org.apache.camel.processor.aggregate.MemoryAggregationRepository}
+     * Reference to the AggregationRepository to use. By default uses MemoryAggregationRepository.
      *
      * @param  aggregationRepository reference to the repository to lookup in the registry
      * @return                       the builder
@@ -999,7 +965,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Indicates to complete all current aggregated exchanges when the context is stopped
+     * If enabled then all current aggregated exchanges are completed when the context is stopped.
      */
     public AggregateDefinition forceCompletionOnStop() {
         setForceCompletionOnStop(Boolean.toString(true));
@@ -1007,14 +973,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Indicates to wait to complete all current and partial (pending) aggregated exchanges when the context is stopped.
-     * <p>
-     * This also means that we will wait for all pending exchanges which are stored in the aggregation repository to
-     * complete so the repository is empty before we can stop.
-     * <p>
-     * You may want to enable this when using the memory based aggregation repository that is memory based only, and do
-     * not store data on disk. When this option is enabled, then the aggregator is waiting to complete all those
-     * exchanges before it's stopped, when stopping CamelContext or the route using it.
+     * If enabled then waits to complete all current and partial (pending) aggregated exchanges when the context is
+     * stopped, ensuring the aggregation repository is empty before shutdown.
      */
     public AggregateDefinition completeAllOnStop() {
         setCompleteAllOnStop(Boolean.toString(true));
@@ -1022,9 +982,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * When aggregated are completed they are being send out of the aggregator. This option indicates whether or not
-     * Camel should use a thread pool with multiple threads for concurrency. If no custom thread pool has been specified
-     * then Camel creates a default pool with 10 concurrent threads.
+     * When completed exchanges are sent out of the aggregator, this option indicates whether Camel should use a thread
+     * pool with multiple threads for concurrency.
      */
     public AggregateDefinition parallelProcessing() {
         setParallelProcessing(Boolean.toString(true));
@@ -1032,9 +991,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * When aggregated are completed they are being send out of the aggregator. This option indicates whether or not
-     * Camel should use a thread pool with multiple threads for concurrency. If no custom thread pool has been specified
-     * then Camel creates a default pool with 10 concurrent threads.
+     * When completed exchanges are sent out of the aggregator, this option indicates whether Camel should use a thread
+     * pool with multiple threads for concurrency.
      */
     public AggregateDefinition parallelProcessing(boolean parallelProcessing) {
         setParallelProcessing(Boolean.toString(parallelProcessing));
@@ -1042,8 +1000,8 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * Turns on using optimistic locking, which requires the aggregationRepository being used, is supporting this by
-     * implementing {@link org.apache.camel.spi.OptimisticLockingAggregationRepository}.
+     * Turns on optimistic locking, which requires the aggregation repository to implement
+     * OptimisticLockingAggregationRepository.
      */
     public AggregateDefinition optimisticLocking() {
         setOptimisticLocking(Boolean.toString(true));
@@ -1053,7 +1011,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     /**
      * When optimistic locking is enabled, retries happen synchronously in the same thread instead of being scheduled on
      * a background thread. This preserves transaction context for repositories that require single-thread transactional
-     * guarantees. Only takes effect when {@link #optimisticLocking()} is also enabled.
+     * guarantees. Only takes effect when optimisticLocking is enabled.
      */
     public AggregateDefinition optimisticLockingSyncRetry() {
         setOptimisticLockingSyncRetry(Boolean.toString(true));
@@ -1079,8 +1037,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * If using parallelProcessing you can specify a custom thread pool to be used. In fact also if you are not using
-     * parallelProcessing this custom thread pool is used to send out aggregated exchanges as well.
+     * Reference to a custom thread pool to use for parallel processing and sending out aggregated exchanges.
      */
     @Override
     public AggregateDefinition executorService(String executorService) {
@@ -1099,9 +1056,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * If using either of the completionTimeout, completionTimeoutExpression, or completionInterval options a background
-     * thread is created to check for the completion for every aggregator. Set this option to provide a custom thread
-     * pool to be used rather than creating a new thread for every aggregator.
+     * Reference to a custom thread pool for the background completion timeout checker.
      */
     public AggregateDefinition timeoutCheckerExecutorService(String executorServiceRef) {
         setTimeoutCheckerExecutorService(executorServiceRef);
@@ -1118,8 +1073,7 @@ public class AggregateDefinition extends OutputDefinition<AggregateDefinition>
     }
 
     /**
-     * To use a {@link org.apache.camel.processor.aggregate.AggregateController} to allow external sources to control
-     * this aggregator.
+     * Reference to an AggregateController to allow external sources to control this aggregator.
      */
     public AggregateDefinition aggregateController(String aggregateController) {
         setAggregateController(aggregateController);

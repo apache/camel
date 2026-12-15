@@ -17,12 +17,15 @@
 package org.apache.camel.component.kubernetes;
 
 import java.time.Duration;
+import java.util.Set;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import io.fabric8.kubernetes.api.model.ConfigMap;
 import io.fabric8.kubernetes.api.model.ConfigMapBuilder;
@@ -110,6 +113,28 @@ class KubernetesInformerLoopTest {
         update("my-b");
 
         assertEquals("my-b", updates.poll(20, TimeUnit.SECONDS));
+    }
+
+    /**
+     * The names to watch can grow while the informer runs: a task that reloads the CamelContext also watches the
+     * secrets or config maps that a properties function looked up, which it can do after the informer listed them. The
+     * first update of such a resource is an update, not a new resource.
+     */
+    @Test
+    void testFirstUpdateOfAResourceThatMatchesAfterItWasListedIsAnUpdate() throws Exception {
+        Set<String> names = ConcurrentHashMap.newKeySet();
+        start(name -> name.startsWith("my-") || names.contains(name), updates::add);
+        dispatcher.awaitOpenWatches(1);
+        // The mock server sends the existing resources again when the watch opens, which the API server does not do
+        // for a watch from the resource version of the list. Once this update is reported, the informer has handled
+        // them, as it calls back in the order of the events.
+        update("my-a");
+        assertEquals("my-a", updates.poll(20, TimeUnit.SECONDS));
+
+        names.add("other");
+        update("other");
+
+        assertEquals("other", updates.poll(20, TimeUnit.SECONDS));
     }
 
     @Test
@@ -245,10 +270,14 @@ class KubernetesInformerLoopTest {
     }
 
     private void start(Consumer<String> onUpdate) {
+        start(name -> name.startsWith("my-"), onUpdate);
+    }
+
+    private void start(Predicate<String> nameFilter, Consumer<String> onUpdate) {
         service.start();
         loop = new KubernetesInformerLoop<>(
                 service, "ConfigMaps", ConfigMap.class, client.configMaps(), client.getKubernetesSerialization(),
-                name -> name.startsWith("my-"), c -> onUpdate.accept(c.getMetadata().getName()));
+                nameFilter, c -> onUpdate.accept(c.getMetadata().getName()));
         thread = new Thread(loop::run, "informer-loop");
         thread.start();
     }

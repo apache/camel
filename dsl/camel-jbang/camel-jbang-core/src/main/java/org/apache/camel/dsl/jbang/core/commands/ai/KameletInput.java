@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.run.catalog.KameletDataTypeModel;
 import org.apache.camel.tooling.model.BodyTypeModel;
 import org.apache.camel.tooling.model.TransformerModel;

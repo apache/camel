@@ -468,7 +468,10 @@ so make sure it's the best example you want to let Camel use as mocked response 
 === Binding to POJO classes
 
 _contract-first_ Rest DSL with OpenAPI also supports binding mode to JSON and XML.
-This works the same as _code first_ xref:rest-dsl.adoc[Rest DSL].
+This works the same as _code first_ xref:rest-dsl-binding.adoc[Rest DSL binding].
+
+TIP: For _code first_ Rest DSL, where the `rest` verbs are in your routes and not in an OpenAPI file, the POJO class is
+the `type` of the verb. See xref:rest-dsl-binding.adoc#_the_pojo_type_of_a_rest_verb[The POJO type of a REST verb].
 
 However, we have added the `bindingPackageScan` configuration to make it possible for Camel to automatically discover POJO classes from classpath.
 

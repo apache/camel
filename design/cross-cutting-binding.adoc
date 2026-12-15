@@ -94,8 +94,16 @@ route by `RoutesDefinition.prepareRoute`, which calls `RouteDefinitionHelper.pre
   configuration (CAMEL-25420).
 - After the merge, the outputs of a route are, in this order: `onException`, `interceptSendToEndpoint`,
   `interceptFrom`, `intercept`, `onCompletion`, then the steps of the route _(probe)_.
+- The `transacted` of a route configuration (CAMEL-27580) is not shared: each route gets its own copy
+  (`copyDefinition()`, without the custom id), added at the head of its outputs after the checksum is taken, and then
+  wrapped around the steps of the route like a `transacted` written in the route. The route's own top-level
+  `transacted` wins (one in an `onCompletion`, `onException` or `intercept` does not count), and of several route
+  configurations the last one wins, as for the error handler. Routes of the Rest DSL and of Kamelets are skipped: the
+  route they call, or the route that uses the Kamelet, gets the copy, so the steps are wrapped once. A route
+  configuration has no `saga`: a saga is a business scope rather than a route-wide wrapper, and is a block EIP since
+  4.25 (CAMEL-28262).
 - The route records the ids of the route configurations it used (`Route.getConfigurationId()`, also on JMX).
-- The route as written is not kept: the merge changes the outputs in place, and transacted and saga steps are rewired.
+- The route as written is not kept: the merge changes the outputs in place, and transacted steps are rewired.
   Only the checksum of the route as written is kept (CAMEL-25771), which is taken before the merge, so a change of a
   route configuration does not change the revision of a route.
 - A route is prepared only once (`RouteDefinition.isPrepared`). Preparing it again is not idempotent: the definitions
@@ -258,8 +266,8 @@ statistics of the route are reset, and generated node ids change. It also keeps 
 each route.
 
 Route shapes that need care: routes from route templates and Kamelets (whose child routes inherit the
-`routeConfigurationId`), rest-inlined routes (rewritten after the merge), advised routes, and transacted and saga
-routes (solved by the copy).
+`routeConfigurationId`), rest-inlined routes (rewritten after the merge), advised routes, and transacted routes
+(solved by the copy).
 
 === Small improvement on its own
 

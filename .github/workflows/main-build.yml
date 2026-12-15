@@ -33,6 +33,7 @@ jobs:
   build:
     if: github.repository == 'apache/camel'
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     strategy:
       matrix:
         java: ['25']

@@ -155,6 +155,12 @@ public class ActiveMQEndpoint extends JmsEndpoint implements EndpointServiceLoca
         return destinationOptions;
     }
 
+    /**
+     * Options of the ActiveMQ Classic destination, set in the URI with the destination. prefix, for example
+     * destination.consumer.prefetchSize=10. The component adds them as a query to the destination name, and the
+     * ActiveMQ client sets the options that start with consumer. on the consumer, such as consumer.prefetchSize,
+     * consumer.exclusive or consumer.retroactive. An unknown consumer. option fails the creation of the consumer.
+     */
     public void setDestinationOptions(Map<String, String> destinationOptions) {
         this.destinationOptions = destinationOptions;
     }

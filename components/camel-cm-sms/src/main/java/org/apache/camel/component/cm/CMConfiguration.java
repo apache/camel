@@ -47,8 +47,9 @@ public class CMConfiguration {
     @UriParam(defaultValue = "8", javaType = "int",
               description = "The maximum number of parts of a multipart message, from 1 to 8. A message that fits the"
                             + " GSM 03.38 character set and is longer than 160 characters is split into parts of 153"
-                            + " characters; any other message is sent as unicode (DCS 8) and is split into parts of 67"
-                            + " characters when it is longer than 70 characters. The component sets"
+                            + " characters, where a character of the GSM 03.38 extension table, such as the euro sign or a"
+                            + " square or curly bracket, counts as two; any other message is sent as unicode (DCS 8) and is"
+                            + " split into parts of 67 characters when it is longer than 70 characters. The component sets"
                             + " MAXIMUMNUMBEROFMESSAGEPARTS to the number of parts needed, capped at this value, and"
                             + " MINIMUMNUMBEROFMESSAGEPARTS to 1; it sets neither when one part is enough or when this"
                             + " value is 1. A message that needs more parts can be truncated.")

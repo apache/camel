@@ -96,6 +96,13 @@ public class TaskListOperation implements A2AOperation {
     public void parseResponse(Exchange exchange, Object response) {
         if (response instanceof ListTasksResponse listResponse) {
             exchange.getMessage().setBody(listResponse.tasks());
+            String nextPageToken = listResponse.nextPageToken();
+            if (nextPageToken != null && !nextPageToken.isEmpty()) {
+                exchange.getMessage().setHeader(A2AConstants.LIST_NEXT_PAGE_TOKEN, nextPageToken);
+            } else {
+                // the last page: do not keep the token of a previous call
+                exchange.getMessage().removeHeader(A2AConstants.LIST_NEXT_PAGE_TOKEN);
+            }
         } else {
             exchange.getMessage().setBody(response);
         }

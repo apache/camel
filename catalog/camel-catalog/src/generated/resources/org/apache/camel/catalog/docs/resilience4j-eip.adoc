@@ -153,6 +153,9 @@ YAML::
 
 In this example if calling the downstream service does not return a response within 2 seconds,
 a timeout is triggered, and the exchange will fail with a `TimeoutException`.
+If `recordExceptions` is narrowed, the circuit breaker itself only counts matching exceptions toward opening the circuit,
+so add `java.util.concurrent.TimeoutException` to `recordExceptions` if timeouts should count as failures
+(the fallback still runs on timeouts regardless).
 
 The calls run on a thread pool of the Circuit Breaker, named `CircuitBreaker`, that Camel creates from the
 default thread pool profile (10 threads, up to 20, and a queue of 1000 calls; with virtual threads, up to 1000 calls

@@ -46,7 +46,8 @@ public class SoapDataFormat extends DataFormatDefinition {
     private String encoding;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "org.apache.camel.dataformat.soap.name.ElementNameStrategy",
-              description = "Refers to an element strategy to lookup from the registry.")
+              description = "Refers to an element strategy to lookup from the registry."
+                            + " Out of the box there are QNameStrategy, TypeNameStrategy and ServiceInterfaceStrategy (for stub code generated with cxf-codegen) in the package org.apache.camel.dataformat.soap.name.")
     private String elementNameStrategy;
     @XmlAttribute
     @Metadata(defaultValue = "1.1", enums = "1.1,1.2",
@@ -64,7 +65,8 @@ public class SoapDataFormat extends DataFormatDefinition {
     private String schema;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
-              description = "Whether to ignore headers that were not unmarshalled.")
+              description = "Whether to ignore headers that were not unmarshalled."
+                            + " If false, such headers are stored in the header org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST.")
     private String ignoreUnmarshalledHeaders;
 
     public SoapDataFormat() {
@@ -205,7 +207,7 @@ public class SoapDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To overrule and use a specific encoding
+         * To overrule and use a specific encoding.
          */
         public Builder encoding(String encoding) {
             this.encoding = encoding;
@@ -213,23 +215,9 @@ public class SoapDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Refers to an element strategy to lookup from the registry.
-         * <p>
-         * An element name strategy is used for two purposes. The first is to find an xml element name for a given
-         * object and soap action when marshaling the object into a SOAP message. The second is to find an Exception
-         * class for a given soap fault name.
-         * <p>
-         * The following three element strategy class name is provided out of the box. QNameStrategy - Uses a fixed
-         * qName that is configured on instantiation. Exception lookup is not supported TypeNameStrategy - Uses the name
-         * and namespace from the @XMLType annotation of the given type. If no namespace is set then package-info is
-         * used. Exception lookup is not supported ServiceInterfaceStrategy - Uses information from a webservice
-         * interface to determine the type name and to find the exception class for a SOAP fault
-         * <p>
-         * All three classes are located in the package name org.apache.camel.dataformat.soap.name
-         * <p>
-         * If you have generated the web service stub code with cxf-codegen or a similar tool then you probably will
-         * want to use the ServiceInterfaceStrategy. In the case you have no annotated service interface you should use
-         * QNameStrategy or TypeNameStrategy.
+         * Refers to an element strategy to lookup from the registry. Out of the box there are QNameStrategy,
+         * TypeNameStrategy and ServiceInterfaceStrategy (for stub code generated with cxf-codegen) in the package
+         * org.apache.camel.dataformat.soap.name.
          */
         public Builder elementNameStrategy(String elementNameStrategy) {
             this.elementNameStrategy = elementNameStrategy;
@@ -237,9 +225,7 @@ public class SoapDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * SOAP version should either be 1.1 or 1.2.
-         * <p>
-         * Is by default 1.1
+         * SOAP version should either be 1.1 or 1.2. Is by default 1.1.
          */
         public Builder version(String version) {
             this.version = version;
@@ -271,9 +257,8 @@ public class SoapDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * When marshalling using JAXB or SOAP then the JAXB implementation will automatic assign namespace prefixes,
-         * such as ns2, ns3, ns4 etc. To control this mapping, Camel allows you to refer to a map which contains the
-         * desired mapping.
+         * When marshalling using JAXB or SOAP then the JAXB implementation will automatic assign namespace prefixes. To
+         * control this mapping, Camel allows you to refer to a map which contains the desired mapping.
          */
         public Builder namespacePrefix(String namespacePrefix) {
             this.namespacePrefix = namespacePrefix;
@@ -281,8 +266,8 @@ public class SoapDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To validate against an existing schema. Your can use the prefix classpath:, file:* or *http: to specify how
-         * the resource should be resolved. You can separate multiple schema files by using the ',' character.
+         * To validate against an existing schema. You can use the prefix classpath:, file: or http: to specify how the
+         * resource should be resolved. You can separate multiple schema files by using the ',' character.
          */
         public Builder schema(String schema) {
             this.schema = schema;
@@ -290,18 +275,16 @@ public class SoapDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to ignore headers that was not unmarshalled. By default, headers which could not be unmarshalled is
-         * recorded in the org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST header which allows to inspect any
-         * problematic header.
+         * Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header
+         * org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST.
          */
         public Builder ignoreUnmarshalledHeaders(boolean ignoreUnmarshalledHeaders) {
             return ignoreUnmarshalledHeaders(Boolean.toString(ignoreUnmarshalledHeaders));
         }
 
         /**
-         * Whether to ignore headers that was not unmarshalled. By default, headers which could not be unmarshalled is
-         * recorded in the org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST header which allows to inspect any
-         * problematic header.
+         * Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header
+         * org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST.
          */
         public Builder ignoreUnmarshalledHeaders(String ignoreUnmarshalledHeaders) {
             this.ignoreUnmarshalledHeaders = ignoreUnmarshalledHeaders;

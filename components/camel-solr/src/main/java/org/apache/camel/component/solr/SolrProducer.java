@@ -34,7 +34,8 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.impl.HttpSolrClientBase;
+import org.apache.solr.client.solrj.impl.HttpSolrClient;
+import org.apache.solr.client.solrj.request.HealthCheckRequest;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrPing;
 import org.apache.solr.client.solrj.request.SolrQuery;
@@ -168,10 +169,11 @@ public class SolrProducer extends DefaultAsyncProducer {
         return ((SolrEndpoint) super.getEndpoint()).getSolrClient();
     }
 
+    @SuppressWarnings("deprecation")
     private SolrOperation resolveSolrOperation(Exchange exchange, boolean hasSolrParams) {
         // The operation is, in this order:
-        // a. the operation of a body that is a request of SolrJ, which the route builds (SolrPing, SolrQuery,
-        // QueryRequest, UpdateRequest), or none for another SolrRequest, which is sent as it is;
+        // a. the operation of a body that is a request of SolrJ, which the route builds (HealthCheckRequest, SolrPing,
+        // SolrQuery, QueryRequest, UpdateRequest), or none for another SolrRequest, which is sent as it is;
         // b. the operation of the header, or else of the configuration;
         // c. derived from the body, when neither is set: the query string header searches, a Map or a file inserts, and
         // a collection inserts, or deletes by id when it holds strings. The body is the data of the message, so it never
@@ -183,7 +185,7 @@ public class SolrProducer extends DefaultAsyncProducer {
         if (ObjectHelper.isNotEmpty(body)) {
             LOG.debug("Operation request body: {}", body);
         }
-        if (body instanceof SolrPing) {
+        if (body instanceof SolrPing || body instanceof HealthCheckRequest) {
             return SolrOperation.PING;
         }
         if (body instanceof SolrQuery || body instanceof QueryRequest) {
@@ -258,16 +260,16 @@ public class SolrProducer extends DefaultAsyncProducer {
             ObjectHelper.notNull(solrParams, SolrConstants.PARAM_SOLR_PARAMS);
         }
 
-        public HttpSolrClientBase getAsyncSolrClient() {
-            if (solrClient instanceof HttpSolrClientBase httpSolrClientBase) {
-                return httpSolrClientBase;
+        public HttpSolrClient getAsyncSolrClient() {
+            if (solrClient instanceof HttpSolrClient httpSolrClient) {
+                return httpSolrClient;
             }
             throw new UnsupportedOperationException(getAsyncProcessingErrorDetails(solrClient));
         }
 
         private static String getAsyncProcessingErrorDetails(SolrClient solrClient) {
             return String.format(
-                    "Async processing requires a solr client instance of HttpSolrClientBase. This solr client is of type %s.",
+                    "Async processing requires a solr client instance of HttpSolrClient. This solr client is of type %s.",
                     solrClient.getClass().getCanonicalName());
         }
 

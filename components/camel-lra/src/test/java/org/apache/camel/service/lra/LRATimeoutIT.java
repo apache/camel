@@ -25,6 +25,9 @@ import org.junit.jupiter.api.Test;
 
 public class LRATimeoutIT extends AbstractLRATestSupport {
 
+    // must be large enough for the saga to complete before the timeout even on a loaded machine
+    private static final int SAGA_AUTO_TIMEOUT_MS = 3000;
+
     @Test
     public void testTimeoutCalledCorrectly() throws Exception {
 
@@ -46,7 +49,8 @@ public class LRATimeoutIT extends AbstractLRATestSupport {
 
         MockEndpoint compensate = getMockEndpoint("mock:compensate");
         compensate.expectedMessageCount(1);
-        compensate.setResultWaitTime(500);
+        // wait longer than the saga timeout, to verify that compensation is not triggered once completed
+        compensate.setResultWaitTime(SAGA_AUTO_TIMEOUT_MS + 1000);
 
         MockEndpoint complete = getMockEndpoint("mock:complete");
         complete.expectedMessageCount(1);
@@ -79,7 +83,7 @@ public class LRATimeoutIT extends AbstractLRATestSupport {
 
                 from("direct:timeout-saga-auto")
                         .saga()
-                        .timeout(350, TimeUnit.MILLISECONDS)
+                        .timeout(SAGA_AUTO_TIMEOUT_MS, TimeUnit.MILLISECONDS)
                         .option("id", constant("myid"))
                         .compensation("mock:compensate")
                         .completion("mock:complete")

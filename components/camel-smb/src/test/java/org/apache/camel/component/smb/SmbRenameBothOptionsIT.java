@@ -34,6 +34,7 @@ public class SmbRenameBothOptionsIT extends SmbRenameUsingCopyIT {
     private static final String FILENAME = "renameBothOptionsOnScenario.txt";
     private static final String PATH = "renameBothOptionsOn";
 
+    @Override
     protected String getSmbUrl() {
         return String.format(
                 "smb:%s/%s/%s?username=%s&password=%s&move=.done/${file:name}&renameUsingCopy=true&copyAndDeleteOnRenameFail=true",

@@ -26,6 +26,7 @@ public class TokenizerExpressionReifier extends SingleInputTypedExpressionReifie
         super(camelContext, definition);
     }
 
+    @Override
     protected Object[] createProperties() {
         Object[] properties = new Object[11];
         properties[0] = asResultType();

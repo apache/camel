@@ -229,7 +229,7 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
                             + " with a 403 AccessDenied: allow it on the bucket first, with PutBucketEncryption and"
                             + " BlockedEncryptionTypes set to NONE.")
     private boolean useCustomerKey;
-    @UriParam(label = "common,advanced",
+    @UriParam(label = "common,advanced", security = "secret",
               description = "The customer-provided key of SSE-C, used when useCustomerKey is true: the 256-bit key"
                             + " itself, base64-encoded, not an ID. In an endpoint URI, use RAW() around it, as a base64"
                             + " value can contain + and / characters.")

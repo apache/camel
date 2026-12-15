@@ -239,7 +239,8 @@ public interface DoclingEndpointBuilderFactory {
          * Output format of the SUBMIT_ASYNC_CONVERSION operation; the other
          * operations always use their own format. The html_split_page value is
          * rejected, as docling-serve does not return the split pages; use html
-         * instead.
+         * instead. doclang is DocLang, the native format of Granite-Docling v2.
+         * An unknown value, such as a typo, is rejected as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1017,7 +1018,8 @@ public interface DoclingEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option is a:
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -1034,7 +1036,8 @@ public interface DoclingEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option will be converted to a
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -1049,8 +1052,14 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option is a: <code>java.lang.Object</code> type.
          * 
@@ -1065,8 +1074,14 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option will be converted to a <code>java.lang.Object</code> type.
          * 
@@ -1458,7 +1473,7 @@ public interface DoclingEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -1484,7 +1499,7 @@ public interface DoclingEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -1574,10 +1589,14 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -1592,10 +1611,14 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -1747,6 +1770,77 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * The preset of the chart extraction model of docling-serve
+         * (chart_extraction_preset), with doChartExtraction, such as
+         * granite_vision_v4, or default for the default preset of the server.
+         * The server must allow the preset. When not set, the server default
+         * applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param chartExtractionPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder chartExtractionPreset(String chartExtractionPreset) {
+            doSetProperty("chartExtractionPreset", chartExtractionPreset);
+            return this;
+        }
+        /**
+         * The preset of the model of docling-serve that recognizes code and
+         * formulas (code_formula_preset), with doCodeEnrichment or
+         * doFormulaEnrichment: default for the default preset of the server, or
+         * another preset that the server allows. When not set, the server
+         * default applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param codeFormulaPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder codeFormulaPreset(String codeFormulaPreset) {
+            doSetProperty("codeFormulaPreset", codeFormulaPreset);
+            return this;
+        }
+        /**
+         * Whether docling-serve extracts the data of the bar, pie and line
+         * charts with a vision-language model (do_chart_extraction). When not
+         * set, the server default (false) applies. Used by the docling-serve
+         * conversions only.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param doChartExtraction the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder doChartExtraction(Boolean doChartExtraction) {
+            doSetProperty("doChartExtraction", doChartExtraction);
+            return this;
+        }
+        /**
+         * Whether docling-serve extracts the data of the bar, pie and line
+         * charts with a vision-language model (do_chart_extraction). When not
+         * set, the server default (false) applies. Used by the docling-serve
+         * conversions only.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param doChartExtraction the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder doChartExtraction(String doChartExtraction) {
+            doSetProperty("doChartExtraction", doChartExtraction);
+            return this;
+        }
+        /**
          * The docling CLI command to run: a name found on the PATH, or the path
          * of the executable. Not used with useDoclingServe.
          * 
@@ -1895,6 +1989,44 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether docling-serve infers the levels of the section headers of PDF
+         * and image documents from the bookmarks, the numbering and the font
+         * style of the headings (do_pdf_heading_hierarchy), with the default
+         * settings of the server. When false, every heading has level 1.
+         * Standard pipeline only. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param doPdfHeadingHierarchy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder doPdfHeadingHierarchy(boolean doPdfHeadingHierarchy) {
+            doSetProperty("doPdfHeadingHierarchy", doPdfHeadingHierarchy);
+            return this;
+        }
+        /**
+         * Whether docling-serve infers the levels of the section headers of PDF
+         * and image documents from the bookmarks, the numbering and the font
+         * style of the headings (do_pdf_heading_hierarchy), with the default
+         * settings of the server. When false, every heading has level 1.
+         * Standard pipeline only. Used by the docling-serve conversions only.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param doPdfHeadingHierarchy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder doPdfHeadingHierarchy(String doPdfHeadingHierarchy) {
+            doSetProperty("doPdfHeadingHierarchy", doPdfHeadingHierarchy);
+            return this;
+        }
+        /**
          * Whether docling-serve classifies the pictures of the documents. When
          * not set, the server default applies. Used by the docling-serve
          * conversions only.
@@ -1993,6 +2125,54 @@ public interface DoclingEndpointBuilderFactory {
          */
         default AdvancedDoclingEndpointConsumerBuilder doTableStructure(String doTableStructure) {
             doSetProperty("doTableStructure", doTableStructure);
+            return this;
+        }
+        /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder failOnPartialSuccess(boolean failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
+            return this;
+        }
+        /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder failOnPartialSuccess(String failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
             return this;
         }
         /**
@@ -2110,6 +2290,95 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether docling-serve generates an image of each whole page and
+         * includes it in the output (include_page_images), independently of
+         * includeImages, which covers the pictures only. When not set, the
+         * server default (false) applies. Used by the docling-serve conversions
+         * only.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param includePageImages the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder includePageImages(Boolean includePageImages) {
+            doSetProperty("includePageImages", includePageImages);
+            return this;
+        }
+        /**
+         * Whether docling-serve generates an image of each whole page and
+         * includes it in the output (include_page_images), independently of
+         * includeImages, which covers the pictures only. When not set, the
+         * server default (false) applies. Used by the docling-serve conversions
+         * only.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param includePageImages the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder includePageImages(String includePageImages) {
+            doSetProperty("includePageImages", includePageImages);
+            return this;
+        }
+        /**
+         * The preset of the layout model of docling-serve (layout_preset):
+         * default for the default preset of the server, or another preset that
+         * the server allows. When not set, the server default applies. Used by
+         * the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param layoutPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder layoutPreset(String layoutPreset) {
+            doSetProperty("layoutPreset", layoutPreset);
+            return this;
+        }
+        /**
+         * Whether the tables of the Markdown output of docling-serve are
+         * compact, without padding in the columns (md_compact_tables), which
+         * suits large tables and further processing. When not set, the server
+         * default (false) applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param mdCompactTables the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder mdCompactTables(Boolean mdCompactTables) {
+            doSetProperty("mdCompactTables", mdCompactTables);
+            return this;
+        }
+        /**
+         * Whether the tables of the Markdown output of docling-serve are
+         * compact, without padding in the columns (md_compact_tables), which
+         * suits large tables and further processing. When not set, the server
+         * default (false) applies. Used by the docling-serve conversions only.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param mdCompactTables the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder mdCompactTables(String mdCompactTables) {
+            doSetProperty("mdCompactTables", mdCompactTables);
+            return this;
+        }
+        /**
          * Text that docling-serve puts between the pages of the Markdown
          * output. Used by the docling-serve conversions only.
          * 
@@ -2125,8 +2394,12 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
-         * The OCR engine of docling-serve. When not set, the server default
-         * applies. Used by the docling-serve conversions only.
+         * The OCR engine of docling-serve (ocr_engine). When not set, the
+         * server default applies. Used by the docling-serve conversions only.
+         * Deprecation note: docling-serve deprecates ocr_engine in favour of
+         * ocr_preset: use ocrPreset, with the engine in lower case, such as
+         * ocrPreset=tesseract. ocrPreset wins when both are set. The
+         * --ocr-engine flag of the docling CLI is not deprecated.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2135,8 +2408,45 @@ public interface DoclingEndpointBuilderFactory {
          * @param ocrEngine the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedDoclingEndpointConsumerBuilder ocrEngine(String ocrEngine) {
             doSetProperty("ocrEngine", ocrEngine);
+            return this;
+        }
+        /**
+         * The OCR preset of docling-serve (ocr_preset): an OCR engine such as
+         * auto, easyocr, rapidocr, tesserocr, tesseract or ocrmac, or a custom
+         * OCR preset of the server (docling-serve 1.37.0 or later). Unlike the
+         * other presets, there is no built-in default preset: docling-serve
+         * rejects default unless a custom OCR preset has that name. It replaces
+         * ocrEngine, and wins over it when both are set. When not set, the
+         * server default applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param ocrPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder ocrPreset(String ocrPreset) {
+            doSetProperty("ocrPreset", ocrPreset);
+            return this;
+        }
+        /**
+         * The pages that docling-serve converts (page_range): FIRST-LAST, such
+         * as 2-5, or a single page. The first page is 1. When not set, all the
+         * pages are converted. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param pageRange the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder pageRange(String pageRange) {
+            doSetProperty("pageRange", pageRange);
             return this;
         }
         /**
@@ -2152,6 +2462,43 @@ public interface DoclingEndpointBuilderFactory {
          */
         default AdvancedDoclingEndpointConsumerBuilder pdfBackend(String pdfBackend) {
             doSetProperty("pdfBackend", pdfBackend);
+            return this;
+        }
+        /**
+         * The preset of the picture classification model of docling-serve
+         * (picture_classification_preset), with doPictureClassification:
+         * default for the default preset of the server, or another preset that
+         * the server allows. When not set, the server default applies. Used by
+         * the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param pictureClassificationPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder pictureClassificationPreset(String pictureClassificationPreset) {
+            doSetProperty("pictureClassificationPreset", pictureClassificationPreset);
+            return this;
+        }
+        /**
+         * The preset of the vision-language model that describes the pictures
+         * in docling-serve (picture_description_preset), with
+         * doPictureDescription, such as smolvlm or granite_vision, or default
+         * for the default preset of the server. The server must allow the
+         * preset. When not set, the server default applies. Used by the
+         * docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param pictureDescriptionPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder pictureDescriptionPreset(String pictureDescriptionPreset) {
+            doSetProperty("pictureDescriptionPreset", pictureDescriptionPreset);
             return this;
         }
         /**
@@ -2259,6 +2606,26 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * The preset of the table structure model of docling-serve
+         * (table_structure_preset), such as tableformer_v1_accurate,
+         * tableformer_v1_fast, tableformer_v2, or default for the default
+         * preset of the server. The server must allow the preset. When set,
+         * docling-serve ignores tableMode and tableCellMatching. When not set,
+         * the server default applies. Used by the docling-serve conversions
+         * only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param tableStructurePreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder tableStructurePreset(String tableStructurePreset) {
+            doSetProperty("tableStructurePreset", tableStructurePreset);
+            return this;
+        }
+        /**
          * Whether the conversions use the async API of docling-serve: the task
          * is submitted, its status is polled every asyncPollInterval, and the
          * producer waits for the result up to asyncTimeout. Applies to the
@@ -2296,6 +2663,27 @@ public interface DoclingEndpointBuilderFactory {
          */
         default AdvancedDoclingEndpointConsumerBuilder useAsyncMode(String useAsyncMode) {
             doSetProperty("useAsyncMode", useAsyncMode);
+            return this;
+        }
+        /**
+         * The preset of the VLM pipeline of docling-serve
+         * (vlm_pipeline_preset), sent as it is: default for the default preset
+         * of the server (Granite-Docling v2 granite_docling_v2_500m since
+         * docling-serve 1.41.0), or the ID of a preset such as
+         * granite_docling_v2_2b. The server must allow the preset. When not
+         * set, docling-serve runs the VLM pipeline with the legacy
+         * Granite-Docling model, not with its default preset. Used by the
+         * docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param vlmPipelinePreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointConsumerBuilder vlmPipelinePreset(String vlmPipelinePreset) {
+            doSetProperty("vlmPipelinePreset", vlmPipelinePreset);
             return this;
         }
         /**
@@ -2520,7 +2908,8 @@ public interface DoclingEndpointBuilderFactory {
          * Output format of the SUBMIT_ASYNC_CONVERSION operation; the other
          * operations always use their own format. The html_split_page value is
          * rejected, as docling-serve does not return the split pages; use html
-         * instead.
+         * instead. doclang is DocLang, the native format of Granite-Docling v2.
+         * An unknown value, such as a typo, is rejected as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3389,6 +3778,77 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * The preset of the chart extraction model of docling-serve
+         * (chart_extraction_preset), with doChartExtraction, such as
+         * granite_vision_v4, or default for the default preset of the server.
+         * The server must allow the preset. When not set, the server default
+         * applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param chartExtractionPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder chartExtractionPreset(String chartExtractionPreset) {
+            doSetProperty("chartExtractionPreset", chartExtractionPreset);
+            return this;
+        }
+        /**
+         * The preset of the model of docling-serve that recognizes code and
+         * formulas (code_formula_preset), with doCodeEnrichment or
+         * doFormulaEnrichment: default for the default preset of the server, or
+         * another preset that the server allows. When not set, the server
+         * default applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param codeFormulaPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder codeFormulaPreset(String codeFormulaPreset) {
+            doSetProperty("codeFormulaPreset", codeFormulaPreset);
+            return this;
+        }
+        /**
+         * Whether docling-serve extracts the data of the bar, pie and line
+         * charts with a vision-language model (do_chart_extraction). When not
+         * set, the server default (false) applies. Used by the docling-serve
+         * conversions only.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param doChartExtraction the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder doChartExtraction(Boolean doChartExtraction) {
+            doSetProperty("doChartExtraction", doChartExtraction);
+            return this;
+        }
+        /**
+         * Whether docling-serve extracts the data of the bar, pie and line
+         * charts with a vision-language model (do_chart_extraction). When not
+         * set, the server default (false) applies. Used by the docling-serve
+         * conversions only.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param doChartExtraction the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder doChartExtraction(String doChartExtraction) {
+            doSetProperty("doChartExtraction", doChartExtraction);
+            return this;
+        }
+        /**
          * The docling CLI command to run: a name found on the PATH, or the path
          * of the executable. Not used with useDoclingServe.
          * 
@@ -3537,6 +3997,44 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether docling-serve infers the levels of the section headers of PDF
+         * and image documents from the bookmarks, the numbering and the font
+         * style of the headings (do_pdf_heading_hierarchy), with the default
+         * settings of the server. When false, every heading has level 1.
+         * Standard pipeline only. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param doPdfHeadingHierarchy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder doPdfHeadingHierarchy(boolean doPdfHeadingHierarchy) {
+            doSetProperty("doPdfHeadingHierarchy", doPdfHeadingHierarchy);
+            return this;
+        }
+        /**
+         * Whether docling-serve infers the levels of the section headers of PDF
+         * and image documents from the bookmarks, the numbering and the font
+         * style of the headings (do_pdf_heading_hierarchy), with the default
+         * settings of the server. When false, every heading has level 1.
+         * Standard pipeline only. Used by the docling-serve conversions only.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param doPdfHeadingHierarchy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder doPdfHeadingHierarchy(String doPdfHeadingHierarchy) {
+            doSetProperty("doPdfHeadingHierarchy", doPdfHeadingHierarchy);
+            return this;
+        }
+        /**
          * Whether docling-serve classifies the pictures of the documents. When
          * not set, the server default applies. Used by the docling-serve
          * conversions only.
@@ -3635,6 +4133,54 @@ public interface DoclingEndpointBuilderFactory {
          */
         default AdvancedDoclingEndpointProducerBuilder doTableStructure(String doTableStructure) {
             doSetProperty("doTableStructure", doTableStructure);
+            return this;
+        }
+        /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder failOnPartialSuccess(boolean failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
+            return this;
+        }
+        /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder failOnPartialSuccess(String failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
             return this;
         }
         /**
@@ -3752,6 +4298,95 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether docling-serve generates an image of each whole page and
+         * includes it in the output (include_page_images), independently of
+         * includeImages, which covers the pictures only. When not set, the
+         * server default (false) applies. Used by the docling-serve conversions
+         * only.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param includePageImages the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder includePageImages(Boolean includePageImages) {
+            doSetProperty("includePageImages", includePageImages);
+            return this;
+        }
+        /**
+         * Whether docling-serve generates an image of each whole page and
+         * includes it in the output (include_page_images), independently of
+         * includeImages, which covers the pictures only. When not set, the
+         * server default (false) applies. Used by the docling-serve conversions
+         * only.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param includePageImages the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder includePageImages(String includePageImages) {
+            doSetProperty("includePageImages", includePageImages);
+            return this;
+        }
+        /**
+         * The preset of the layout model of docling-serve (layout_preset):
+         * default for the default preset of the server, or another preset that
+         * the server allows. When not set, the server default applies. Used by
+         * the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param layoutPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder layoutPreset(String layoutPreset) {
+            doSetProperty("layoutPreset", layoutPreset);
+            return this;
+        }
+        /**
+         * Whether the tables of the Markdown output of docling-serve are
+         * compact, without padding in the columns (md_compact_tables), which
+         * suits large tables and further processing. When not set, the server
+         * default (false) applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param mdCompactTables the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder mdCompactTables(Boolean mdCompactTables) {
+            doSetProperty("mdCompactTables", mdCompactTables);
+            return this;
+        }
+        /**
+         * Whether the tables of the Markdown output of docling-serve are
+         * compact, without padding in the columns (md_compact_tables), which
+         * suits large tables and further processing. When not set, the server
+         * default (false) applies. Used by the docling-serve conversions only.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param mdCompactTables the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder mdCompactTables(String mdCompactTables) {
+            doSetProperty("mdCompactTables", mdCompactTables);
+            return this;
+        }
+        /**
          * Text that docling-serve puts between the pages of the Markdown
          * output. Used by the docling-serve conversions only.
          * 
@@ -3767,8 +4402,12 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
-         * The OCR engine of docling-serve. When not set, the server default
-         * applies. Used by the docling-serve conversions only.
+         * The OCR engine of docling-serve (ocr_engine). When not set, the
+         * server default applies. Used by the docling-serve conversions only.
+         * Deprecation note: docling-serve deprecates ocr_engine in favour of
+         * ocr_preset: use ocrPreset, with the engine in lower case, such as
+         * ocrPreset=tesseract. ocrPreset wins when both are set. The
+         * --ocr-engine flag of the docling CLI is not deprecated.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3777,8 +4416,45 @@ public interface DoclingEndpointBuilderFactory {
          * @param ocrEngine the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedDoclingEndpointProducerBuilder ocrEngine(String ocrEngine) {
             doSetProperty("ocrEngine", ocrEngine);
+            return this;
+        }
+        /**
+         * The OCR preset of docling-serve (ocr_preset): an OCR engine such as
+         * auto, easyocr, rapidocr, tesserocr, tesseract or ocrmac, or a custom
+         * OCR preset of the server (docling-serve 1.37.0 or later). Unlike the
+         * other presets, there is no built-in default preset: docling-serve
+         * rejects default unless a custom OCR preset has that name. It replaces
+         * ocrEngine, and wins over it when both are set. When not set, the
+         * server default applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param ocrPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder ocrPreset(String ocrPreset) {
+            doSetProperty("ocrPreset", ocrPreset);
+            return this;
+        }
+        /**
+         * The pages that docling-serve converts (page_range): FIRST-LAST, such
+         * as 2-5, or a single page. The first page is 1. When not set, all the
+         * pages are converted. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param pageRange the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder pageRange(String pageRange) {
+            doSetProperty("pageRange", pageRange);
             return this;
         }
         /**
@@ -3794,6 +4470,43 @@ public interface DoclingEndpointBuilderFactory {
          */
         default AdvancedDoclingEndpointProducerBuilder pdfBackend(String pdfBackend) {
             doSetProperty("pdfBackend", pdfBackend);
+            return this;
+        }
+        /**
+         * The preset of the picture classification model of docling-serve
+         * (picture_classification_preset), with doPictureClassification:
+         * default for the default preset of the server, or another preset that
+         * the server allows. When not set, the server default applies. Used by
+         * the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param pictureClassificationPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder pictureClassificationPreset(String pictureClassificationPreset) {
+            doSetProperty("pictureClassificationPreset", pictureClassificationPreset);
+            return this;
+        }
+        /**
+         * The preset of the vision-language model that describes the pictures
+         * in docling-serve (picture_description_preset), with
+         * doPictureDescription, such as smolvlm or granite_vision, or default
+         * for the default preset of the server. The server must allow the
+         * preset. When not set, the server default applies. Used by the
+         * docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param pictureDescriptionPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder pictureDescriptionPreset(String pictureDescriptionPreset) {
+            doSetProperty("pictureDescriptionPreset", pictureDescriptionPreset);
             return this;
         }
         /**
@@ -3901,6 +4614,26 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * The preset of the table structure model of docling-serve
+         * (table_structure_preset), such as tableformer_v1_accurate,
+         * tableformer_v1_fast, tableformer_v2, or default for the default
+         * preset of the server. The server must allow the preset. When set,
+         * docling-serve ignores tableMode and tableCellMatching. When not set,
+         * the server default applies. Used by the docling-serve conversions
+         * only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param tableStructurePreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder tableStructurePreset(String tableStructurePreset) {
+            doSetProperty("tableStructurePreset", tableStructurePreset);
+            return this;
+        }
+        /**
          * Whether the conversions use the async API of docling-serve: the task
          * is submitted, its status is polled every asyncPollInterval, and the
          * producer waits for the result up to asyncTimeout. Applies to the
@@ -3938,6 +4671,27 @@ public interface DoclingEndpointBuilderFactory {
          */
         default AdvancedDoclingEndpointProducerBuilder useAsyncMode(String useAsyncMode) {
             doSetProperty("useAsyncMode", useAsyncMode);
+            return this;
+        }
+        /**
+         * The preset of the VLM pipeline of docling-serve
+         * (vlm_pipeline_preset), sent as it is: default for the default preset
+         * of the server (Granite-Docling v2 granite_docling_v2_500m since
+         * docling-serve 1.41.0), or the ID of a preset such as
+         * granite_docling_v2_2b. The server must allow the preset. When not
+         * set, docling-serve runs the VLM pipeline with the legacy
+         * Granite-Docling model, not with its default preset. Used by the
+         * docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param vlmPipelinePreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointProducerBuilder vlmPipelinePreset(String vlmPipelinePreset) {
+            doSetProperty("vlmPipelinePreset", vlmPipelinePreset);
             return this;
         }
         /**
@@ -4163,7 +4917,8 @@ public interface DoclingEndpointBuilderFactory {
          * Output format of the SUBMIT_ASYNC_CONVERSION operation; the other
          * operations always use their own format. The html_split_page value is
          * rejected, as docling-serve does not return the split pages; use html
-         * instead.
+         * instead. doclang is DocLang, the native format of Granite-Docling v2.
+         * An unknown value, such as a typo, is rejected as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4989,6 +5744,77 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * The preset of the chart extraction model of docling-serve
+         * (chart_extraction_preset), with doChartExtraction, such as
+         * granite_vision_v4, or default for the default preset of the server.
+         * The server must allow the preset. When not set, the server default
+         * applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param chartExtractionPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder chartExtractionPreset(String chartExtractionPreset) {
+            doSetProperty("chartExtractionPreset", chartExtractionPreset);
+            return this;
+        }
+        /**
+         * The preset of the model of docling-serve that recognizes code and
+         * formulas (code_formula_preset), with doCodeEnrichment or
+         * doFormulaEnrichment: default for the default preset of the server, or
+         * another preset that the server allows. When not set, the server
+         * default applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param codeFormulaPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder codeFormulaPreset(String codeFormulaPreset) {
+            doSetProperty("codeFormulaPreset", codeFormulaPreset);
+            return this;
+        }
+        /**
+         * Whether docling-serve extracts the data of the bar, pie and line
+         * charts with a vision-language model (do_chart_extraction). When not
+         * set, the server default (false) applies. Used by the docling-serve
+         * conversions only.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param doChartExtraction the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder doChartExtraction(Boolean doChartExtraction) {
+            doSetProperty("doChartExtraction", doChartExtraction);
+            return this;
+        }
+        /**
+         * Whether docling-serve extracts the data of the bar, pie and line
+         * charts with a vision-language model (do_chart_extraction). When not
+         * set, the server default (false) applies. Used by the docling-serve
+         * conversions only.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param doChartExtraction the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder doChartExtraction(String doChartExtraction) {
+            doSetProperty("doChartExtraction", doChartExtraction);
+            return this;
+        }
+        /**
          * The docling CLI command to run: a name found on the PATH, or the path
          * of the executable. Not used with useDoclingServe.
          * 
@@ -5137,6 +5963,44 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether docling-serve infers the levels of the section headers of PDF
+         * and image documents from the bookmarks, the numbering and the font
+         * style of the headings (do_pdf_heading_hierarchy), with the default
+         * settings of the server. When false, every heading has level 1.
+         * Standard pipeline only. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param doPdfHeadingHierarchy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder doPdfHeadingHierarchy(boolean doPdfHeadingHierarchy) {
+            doSetProperty("doPdfHeadingHierarchy", doPdfHeadingHierarchy);
+            return this;
+        }
+        /**
+         * Whether docling-serve infers the levels of the section headers of PDF
+         * and image documents from the bookmarks, the numbering and the font
+         * style of the headings (do_pdf_heading_hierarchy), with the default
+         * settings of the server. When false, every heading has level 1.
+         * Standard pipeline only. Used by the docling-serve conversions only.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param doPdfHeadingHierarchy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder doPdfHeadingHierarchy(String doPdfHeadingHierarchy) {
+            doSetProperty("doPdfHeadingHierarchy", doPdfHeadingHierarchy);
+            return this;
+        }
+        /**
          * Whether docling-serve classifies the pictures of the documents. When
          * not set, the server default applies. Used by the docling-serve
          * conversions only.
@@ -5235,6 +6099,54 @@ public interface DoclingEndpointBuilderFactory {
          */
         default AdvancedDoclingEndpointBuilder doTableStructure(String doTableStructure) {
             doSetProperty("doTableStructure", doTableStructure);
+            return this;
+        }
+        /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder failOnPartialSuccess(boolean failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
+            return this;
+        }
+        /**
+         * Whether a document that docling-serve converted only in part (status
+         * partial_success), for example because the documentTimeout ran out,
+         * fails like a document that it could not convert. When false, the
+         * content that was converted is returned, and the
+         * CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers
+         * tell that it is partial. docling-serve chunks only the documents that
+         * it converted completely, so the chunking operations return no chunks
+         * for such a document. Used with docling-serve by the conversion,
+         * chunking and batch operations, by CHECK_CONVERSION_STATUS and by the
+         * consumer.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param failOnPartialSuccess the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder failOnPartialSuccess(String failOnPartialSuccess) {
+            doSetProperty("failOnPartialSuccess", failOnPartialSuccess);
             return this;
         }
         /**
@@ -5352,6 +6264,95 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether docling-serve generates an image of each whole page and
+         * includes it in the output (include_page_images), independently of
+         * includeImages, which covers the pictures only. When not set, the
+         * server default (false) applies. Used by the docling-serve conversions
+         * only.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param includePageImages the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder includePageImages(Boolean includePageImages) {
+            doSetProperty("includePageImages", includePageImages);
+            return this;
+        }
+        /**
+         * Whether docling-serve generates an image of each whole page and
+         * includes it in the output (include_page_images), independently of
+         * includeImages, which covers the pictures only. When not set, the
+         * server default (false) applies. Used by the docling-serve conversions
+         * only.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param includePageImages the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder includePageImages(String includePageImages) {
+            doSetProperty("includePageImages", includePageImages);
+            return this;
+        }
+        /**
+         * The preset of the layout model of docling-serve (layout_preset):
+         * default for the default preset of the server, or another preset that
+         * the server allows. When not set, the server default applies. Used by
+         * the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param layoutPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder layoutPreset(String layoutPreset) {
+            doSetProperty("layoutPreset", layoutPreset);
+            return this;
+        }
+        /**
+         * Whether the tables of the Markdown output of docling-serve are
+         * compact, without padding in the columns (md_compact_tables), which
+         * suits large tables and further processing. When not set, the server
+         * default (false) applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param mdCompactTables the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder mdCompactTables(Boolean mdCompactTables) {
+            doSetProperty("mdCompactTables", mdCompactTables);
+            return this;
+        }
+        /**
+         * Whether the tables of the Markdown output of docling-serve are
+         * compact, without padding in the columns (md_compact_tables), which
+         * suits large tables and further processing. When not set, the server
+         * default (false) applies. Used by the docling-serve conversions only.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * @param mdCompactTables the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder mdCompactTables(String mdCompactTables) {
+            doSetProperty("mdCompactTables", mdCompactTables);
+            return this;
+        }
+        /**
          * Text that docling-serve puts between the pages of the Markdown
          * output. Used by the docling-serve conversions only.
          * 
@@ -5367,8 +6368,12 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
-         * The OCR engine of docling-serve. When not set, the server default
-         * applies. Used by the docling-serve conversions only.
+         * The OCR engine of docling-serve (ocr_engine). When not set, the
+         * server default applies. Used by the docling-serve conversions only.
+         * Deprecation note: docling-serve deprecates ocr_engine in favour of
+         * ocr_preset: use ocrPreset, with the engine in lower case, such as
+         * ocrPreset=tesseract. ocrPreset wins when both are set. The
+         * --ocr-engine flag of the docling CLI is not deprecated.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5377,8 +6382,45 @@ public interface DoclingEndpointBuilderFactory {
          * @param ocrEngine the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedDoclingEndpointBuilder ocrEngine(String ocrEngine) {
             doSetProperty("ocrEngine", ocrEngine);
+            return this;
+        }
+        /**
+         * The OCR preset of docling-serve (ocr_preset): an OCR engine such as
+         * auto, easyocr, rapidocr, tesserocr, tesseract or ocrmac, or a custom
+         * OCR preset of the server (docling-serve 1.37.0 or later). Unlike the
+         * other presets, there is no built-in default preset: docling-serve
+         * rejects default unless a custom OCR preset has that name. It replaces
+         * ocrEngine, and wins over it when both are set. When not set, the
+         * server default applies. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param ocrPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder ocrPreset(String ocrPreset) {
+            doSetProperty("ocrPreset", ocrPreset);
+            return this;
+        }
+        /**
+         * The pages that docling-serve converts (page_range): FIRST-LAST, such
+         * as 2-5, or a single page. The first page is 1. When not set, all the
+         * pages are converted. Used by the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param pageRange the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder pageRange(String pageRange) {
+            doSetProperty("pageRange", pageRange);
             return this;
         }
         /**
@@ -5394,6 +6436,43 @@ public interface DoclingEndpointBuilderFactory {
          */
         default AdvancedDoclingEndpointBuilder pdfBackend(String pdfBackend) {
             doSetProperty("pdfBackend", pdfBackend);
+            return this;
+        }
+        /**
+         * The preset of the picture classification model of docling-serve
+         * (picture_classification_preset), with doPictureClassification:
+         * default for the default preset of the server, or another preset that
+         * the server allows. When not set, the server default applies. Used by
+         * the docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param pictureClassificationPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder pictureClassificationPreset(String pictureClassificationPreset) {
+            doSetProperty("pictureClassificationPreset", pictureClassificationPreset);
+            return this;
+        }
+        /**
+         * The preset of the vision-language model that describes the pictures
+         * in docling-serve (picture_description_preset), with
+         * doPictureDescription, such as smolvlm or granite_vision, or default
+         * for the default preset of the server. The server must allow the
+         * preset. When not set, the server default applies. Used by the
+         * docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param pictureDescriptionPreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder pictureDescriptionPreset(String pictureDescriptionPreset) {
+            doSetProperty("pictureDescriptionPreset", pictureDescriptionPreset);
             return this;
         }
         /**
@@ -5501,6 +6580,26 @@ public interface DoclingEndpointBuilderFactory {
             return this;
         }
         /**
+         * The preset of the table structure model of docling-serve
+         * (table_structure_preset), such as tableformer_v1_accurate,
+         * tableformer_v1_fast, tableformer_v2, or default for the default
+         * preset of the server. The server must allow the preset. When set,
+         * docling-serve ignores tableMode and tableCellMatching. When not set,
+         * the server default applies. Used by the docling-serve conversions
+         * only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param tableStructurePreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder tableStructurePreset(String tableStructurePreset) {
+            doSetProperty("tableStructurePreset", tableStructurePreset);
+            return this;
+        }
+        /**
          * Whether the conversions use the async API of docling-serve: the task
          * is submitted, its status is polled every asyncPollInterval, and the
          * producer waits for the result up to asyncTimeout. Applies to the
@@ -5538,6 +6637,27 @@ public interface DoclingEndpointBuilderFactory {
          */
         default AdvancedDoclingEndpointBuilder useAsyncMode(String useAsyncMode) {
             doSetProperty("useAsyncMode", useAsyncMode);
+            return this;
+        }
+        /**
+         * The preset of the VLM pipeline of docling-serve
+         * (vlm_pipeline_preset), sent as it is: default for the default preset
+         * of the server (Granite-Docling v2 granite_docling_v2_500m since
+         * docling-serve 1.41.0), or the ID of a preset such as
+         * granite_docling_v2_2b. The server must allow the preset. When not
+         * set, docling-serve runs the VLM pipeline with the legacy
+         * Granite-Docling model, not with its default preset. Used by the
+         * docling-serve conversions only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param vlmPipelinePreset the value to set
+         * @return the dsl builder
+         */
+        default AdvancedDoclingEndpointBuilder vlmPipelinePreset(String vlmPipelinePreset) {
+            doSetProperty("vlmPipelinePreset", vlmPipelinePreset);
             return this;
         }
         /**
@@ -6089,6 +7209,39 @@ public interface DoclingEndpointBuilderFactory {
          */
         public String doclingErrorMessage() {
             return "CamelDoclingErrorMessage";
+        }
+        /**
+         * The status that docling-serve reports for the document, when it is
+         * not success: partial_success when it converted only part of it, for
+         * example when the documentTimeout ran out. Set by the operations that
+         * convert or chunk a document with docling-serve, by
+         * CHECK_CONVERSION_STATUS for a completed task, and by the consumer. A
+         * document whose status is failure or skipped fails the exchange
+         * instead. The batch operations give the status of each document in its
+         * BatchConversionResult.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code DoclingDocumentStatus}.
+         */
+        public String doclingDocumentStatus() {
+            return "CamelDoclingDocumentStatus";
+        }
+        /**
+         * The errors that docling-serve reports for the document, such as the
+         * reason why it converted only part of it. Set when the server reports
+         * errors.
+         * 
+         * The option is a: {@code List<String>} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code DoclingDocumentErrors}.
+         */
+        public String doclingDocumentErrors() {
+            return "CamelDoclingDocumentErrors";
         }
     }
     static DoclingEndpointBuilder endpointBuilder(String componentName, String path) {

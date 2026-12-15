@@ -94,7 +94,8 @@ public abstract class TransactionErrorHandlerDefinition extends DefaultErrorHand
     }
 
     /**
-     * References to the transacted policy to use that is configured for either Spring or JTA based transactions.
+     * The transacted policy to use that is configured for either Spring or JTA based transactions. If no policy has
+     * been configured then Camel will attempt to auto-discover.
      */
     public TransactionErrorHandlerDefinition transactedPolicyRef(String transactedPolicyRef) {
         setTransactedPolicyRef(transactedPolicyRef);
@@ -102,9 +103,7 @@ public abstract class TransactionErrorHandlerDefinition extends DefaultErrorHand
     }
 
     /**
-     * Sets the logging level to use for logging transactional rollback.
-     * <p>
-     * This option is default WARN.
+     * The logging level to use for logging transactional rollback. Default is WARN.
      */
     public TransactionErrorHandlerDefinition rollbackLoggingLevel(String rollbackLoggingLevel) {
         setRollbackLoggingLevel(rollbackLoggingLevel);
@@ -112,9 +111,7 @@ public abstract class TransactionErrorHandlerDefinition extends DefaultErrorHand
     }
 
     /**
-     * Sets the logging level to use for logging transactional rollback.
-     * <p>
-     * This option is default WARN.
+     * The logging level to use for logging transactional rollback. Default is WARN.
      */
     public TransactionErrorHandlerDefinition rollbackLoggingLevel(LoggingLevel rollbackLoggingLevel) {
         setRollbackLoggingLevel(rollbackLoggingLevel.name());

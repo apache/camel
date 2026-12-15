@@ -23,7 +23,7 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class TransactionGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "adjustAuthorization", description="The new authorized amount"), @ApiMethod(methodName = "refund", description="The amount to refund; when not set, the full amount of the transaction is refunded"), @ApiMethod(methodName = "submitForPartialSettlement", description="The amount of the partial settlement"), @ApiMethod(methodName = "submitForSettlement", description="The amount to settle, at most the authorized amount; when not set, the authorized amount is settled")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "adjustAuthorization", description="The new authorized amount", optional = true), @ApiMethod(methodName = "refund", description="The amount to refund; when not set, the full amount of the transaction is refunded", optional = true), @ApiMethod(methodName = "submitForPartialSettlement", description="The amount of the partial settlement", optional = true), @ApiMethod(methodName = "submitForSettlement", description="The amount to settle, at most the authorized amount; when not set, the authorized amount is settled", optional = true)})
     private java.math.BigDecimal amount;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "cloneTransaction", description="The request with the amount, the channel and the option to submit the new transaction for settlement")})
@@ -38,16 +38,16 @@ public final class TransactionGatewayEndpointConfiguration extends BraintreeConf
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "search", description="The search query")})
     private com.braintreegateway.TransactionSearchRequest query;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "refund", description="The request with the amount, the order ID and the merchant account ID of the refund")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "refund", description="The request with the amount, the order ID and the merchant account ID of the refund", optional = true)})
     private com.braintreegateway.TransactionRefundRequest refundRequest;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "adjustAuthorization", description="The request with the new authorized amount"), @ApiMethod(methodName = "credit", description="The request with the amount and the payment method of the credit"), @ApiMethod(methodName = "sale", description="The request with the amount, the payment method nonce or token, and the options of the sale"), @ApiMethod(methodName = "submitForPartialSettlement", description="The request with the amount and the other attributes of the partial settlement"), @ApiMethod(methodName = "submitForSettlement", description="The request with the amount and the other attributes of the settlement, such as the order ID"), @ApiMethod(methodName = "updateCustomFields", description="The request with the custom fields to update"), @ApiMethod(methodName = "updateDetails", description="The request with the amount, the order ID and the descriptor to update")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "adjustAuthorization", description="The request with the new authorized amount", optional = true), @ApiMethod(methodName = "credit", description="The request with the amount and the payment method of the credit"), @ApiMethod(methodName = "sale", description="The request with the amount, the payment method nonce or token, and the options of the sale"), @ApiMethod(methodName = "submitForPartialSettlement", description="The request with the amount and the other attributes of the partial settlement", optional = true), @ApiMethod(methodName = "submitForSettlement", description="The request with the amount and the other attributes of the settlement, such as the order ID", optional = true), @ApiMethod(methodName = "updateCustomFields", description="The request with the custom fields to update"), @ApiMethod(methodName = "updateDetails", description="The request with the amount, the order ID and the descriptor to update")})
     private com.braintreegateway.TransactionRequest request;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "reverse", description="The optional request with an API request key, for idempotency")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "reverse", description="The optional request with an API request key, for idempotency", optional = true)})
     private com.braintreegateway.TransactionReverseRequest reverseRequest;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "voidTransaction", description="The optional request with an API request key, for idempotency")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "voidTransaction", description="The optional request with an API request key, for idempotency", optional = true)})
     private com.braintreegateway.TransactionVoidRequest voidRequest;
 
     public java.math.BigDecimal getAmount() {

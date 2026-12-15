@@ -23,6 +23,7 @@ import org.testcontainers.containers.wait.strategy.Wait;
 public class NatsLocalContainerTLSAuthService extends NatsLocalContainerService implements NatsService {
     /*Certificates used for tests with TLS authentication come from:
      *https://github.com/nats-io/jnats/tree/master/src/test/resources */
+    @Override
     protected GenericContainer initContainer(String imageName, String containerName) {
         GenericContainer container = super.initContainer(imageName, containerName);
 

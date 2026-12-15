@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class CamelTestSupportTest extends CamelTestSupport {
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         replaceRouteFromWith("routeId", "direct:start");
     }
 

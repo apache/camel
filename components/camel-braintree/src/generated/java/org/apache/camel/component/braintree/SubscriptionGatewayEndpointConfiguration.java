@@ -23,7 +23,7 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class SubscriptionGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "retryCharge", description="The amount to charge; when not set, the balance of the subscription is charged")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "retryCharge", description="The amount to charge; when not set, the balance of the subscription is charged", optional = true)})
     private java.math.BigDecimal amount;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="Not used: the SDK sends only the ID of the subscription")})
@@ -38,7 +38,7 @@ public final class SubscriptionGatewayEndpointConfiguration extends BraintreeCon
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "search", description="The search query of the subscriptions")})
     private com.braintreegateway.SubscriptionSearchRequest searchRequest;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "retryCharge", description="Whether to submit the transaction for settlement when the retry succeeds")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "retryCharge", description="Whether to submit the transaction for settlement when the retry succeeds", optional = true)})
     private Boolean submitForSettlement;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "retryCharge", description="The ID of the past due subscription")})

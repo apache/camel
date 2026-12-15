@@ -23,10 +23,11 @@ import java.util.TreeMap;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Route;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.Finding;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.Link;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.Overview;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Route;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
 

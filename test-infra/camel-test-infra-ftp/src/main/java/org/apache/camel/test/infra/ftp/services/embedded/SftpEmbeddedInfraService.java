@@ -66,6 +66,8 @@ public class SftpEmbeddedInfraService extends AbstractService implements FtpInfr
     protected int port;
 
     private Path rootDir;
+    // the folder the server resolves relative paths against
+    private Path homeDir;
     private Path knownHosts;
     private final EmbeddedConfiguration embeddedConfiguration;
     protected String testDirectory = "camel-test-infra-test-directory";
@@ -115,9 +117,12 @@ public class SftpEmbeddedInfraService extends AbstractService implements FtpInfr
         if (rootDirMode) {
             final File testDirectory = new File(embeddedConfiguration.getTestDirectory());
 
-            sshd.setFileSystemFactory(new VirtualFileSystemFactory(
-                    testDirectory().resolve(testDirectory.getParentFile().getName())
-                            .toAbsolutePath()));
+            homeDir = testDirectory().resolve(testDirectory.getParentFile().getName()).toAbsolutePath();
+            sshd.setFileSystemFactory(new VirtualFileSystemFactory(homeDir));
+        } else {
+            // the native file system: a relative path is in the working directory of the process (not in rootDir, which
+            // the tests use with absolute paths)
+            homeDir = Path.of("").toAbsolutePath();
         }
         List<NamedFactory<Signature>> signatureFactories = sshd.getSignatureFactories();
         signatureFactories.clear();
@@ -288,6 +293,22 @@ public class SftpEmbeddedInfraService extends AbstractService implements FtpInfr
     @Override
     public Path getFtpRootDir() {
         return rootDir;
+    }
+
+    @Override
+    public String homeDirectory() {
+        return homeDir != null ? homeDir.toString() : null;
+    }
+
+    @Override
+    public String endpointUri() {
+        return String.format("sftp:%s:%d/%s?username=%s&password=RAW(%s)", host(), port(), directoryName(), username(),
+                password());
+    }
+
+    @Override
+    public String connectionBase() {
+        return String.format("sftp:%s:%d", host(), port());
     }
 
     protected void registerProperties(BiConsumer<String, String> store) {

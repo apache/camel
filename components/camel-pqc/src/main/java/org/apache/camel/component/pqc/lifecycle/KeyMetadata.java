@@ -139,8 +139,15 @@ public class KeyMetadata implements Serializable {
                 || (nextRotationAt != null && Instant.now().isAfter(nextRotationAt));
     }
 
+    /**
+     * The exact age of the key, for comparisons with a maximum age. {@link #getAgeInDays()} truncates to whole days.
+     */
+    public Duration getAge() {
+        return Duration.between(createdAt, Instant.now());
+    }
+
     public long getAgeInDays() {
-        return Duration.between(createdAt, Instant.now()).toDays();
+        return getAge().toDays();
     }
 
     @Override

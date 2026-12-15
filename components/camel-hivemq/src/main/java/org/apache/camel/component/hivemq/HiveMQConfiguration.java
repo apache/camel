@@ -30,10 +30,8 @@ public class HiveMQConfiguration implements Cloneable {
               description = "The host name or IP address of the MQTT broker.")
     private String host = HiveMQConstants.DEFAULT_HOST;
 
-    /**
-     * The MQTT protocol version to use when connecting to the broker.
-     */
-    @UriParam(defaultValue = "MQTT_5_0")
+    @UriParam(defaultValue = "MQTT_5_0",
+              description = "The MQTT protocol version to use when connecting to the broker.")
     private MqttVersion mqttVersion = MqttVersion.MQTT_5_0;
 
     @UriParam(defaultValue = "1883",
@@ -59,13 +57,12 @@ public class HiveMQConfiguration implements Cloneable {
                             + " it.")
     private boolean retained;
 
-    /**
-     * Whether to initiate a clean session upon connecting to the broker (called "clean session" in MQTT 3.1.1 and
-     * "clean start" in MQTT 5). The two protocol versions behave differently when this is false: with MQTT 3.1.1 the
-     * broker keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely, while with MQTT 5 the session
-     * still expires on disconnect, since this component does not set a session expiry interval.
-     */
-    @UriParam(defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether to initiate a clean session upon connecting to the broker (called clean session in"
+                            + " MQTT 3.1.1 and clean start in MQTT 5). The two protocol versions behave differently when"
+                            + " this is false: with MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS"
+                            + " 1/2 messages) indefinitely, while with MQTT 5 the session still expires on disconnect,"
+                            + " since this component does not set a session expiry interval.")
     private boolean cleanStart = true;
 
     @UriParam(label = "security", description = "The user name for MQTT simple authentication with the broker.")

@@ -33,7 +33,9 @@ import org.apache.camel.util.ObjectHelper;
 public class HashicorpVaultComponent extends DefaultComponent implements SSLContextParametersAware {
     @Metadata
     private HashicorpVaultConfiguration configuration = new HashicorpVaultConfiguration();
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "Enable usage of global SSL context parameters, for an endpoint that sets neither "
+                            + "sslContextParameters nor trustStore and keyStore.")
     private boolean useGlobalSslContextParameters;
 
     public HashicorpVaultComponent() {

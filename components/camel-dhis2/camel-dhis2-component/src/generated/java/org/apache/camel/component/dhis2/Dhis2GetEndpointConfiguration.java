@@ -26,22 +26,22 @@ public final class Dhis2GetEndpointConfiguration extends Dhis2Configuration {
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "collection", description="The name of the JSON array in the response that holds the items, such as organisationUnits.")})
     private String arrayName;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="The fields to return, in the DHIS2 field filter syntax of the fields query parameter, such as id,name or :all. DHIS2 returns its default fields when not set."), @ApiMethod(methodName = "resource", description="The fields to return, in the DHIS2 field filter syntax of the fields query parameter, such as id,name or :all. DHIS2 returns its default fields when not set.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="The fields to return, in the DHIS2 field filter syntax of the fields query parameter, such as id,name or :all. DHIS2 returns its default fields when not set.", optional = true), @ApiMethod(methodName = "resource", description="The fields to return, in the DHIS2 field filter syntax of the fields query parameter, such as id,name or :all. DHIS2 returns its default fields when not set.", optional = true)})
     private String fields;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="The object filters, each in the DHIS2 syntax property:operator:value of the filter query parameter, such as phoneNumber:!null. Each filter is sent as its own filter parameter."), @ApiMethod(methodName = "resource", description="The object filters, each in the DHIS2 syntax property:operator:value of the filter query parameter, such as phoneNumber:!null. Each filter is sent as its own filter parameter.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="The object filters, each in the DHIS2 syntax property:operator:value of the filter query parameter, such as phoneNumber:!null. Each filter is sent as its own filter parameter.", optional = true), @ApiMethod(methodName = "resource", description="The object filters, each in the DHIS2 syntax property:operator:value of the filter query parameter, such as phoneNumber:!null. Each filter is sent as its own filter parameter.", optional = true)})
     private java.util.List<String> filter;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="Whether to fetch the collection one page at a time, with the page size of DHIS2, requesting the next page when the iterator reaches the end of the current one. By default the whole collection is fetched in one request with paging=false.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="Whether to fetch the collection one page at a time, with the page size of DHIS2, requesting the next page when the iterator reaches the end of the current one. By default the whole collection is fetched in one request with paging=false.", optional = true)})
     private Boolean paging;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "collection", description="The path of the collection, relative to the base API URL, such as organisationUnits."), @ApiMethod(methodName = "resource", description="The path of the resource, relative to the base API URL, such as organisationUnits/O6uvpzGd5pu.")})
     private String path;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value."), @ApiMethod(methodName = "resource", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value.", optional = true), @ApiMethod(methodName = "resource", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value.", optional = true)})
     private java.util.Map<String, Object> queryParams;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="How DHIS2 combines several filters: AND to match all of them, OR to match any of them. When not set, DHIS2 uses AND."), @ApiMethod(methodName = "resource", description="How DHIS2 combines several filters: AND to match all of them, OR to match any of them. When not set, DHIS2 uses AND.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "collection", description="How DHIS2 combines several filters: AND to match all of them, OR to match any of them. When not set, DHIS2 uses AND.", optional = true), @ApiMethod(methodName = "resource", description="How DHIS2 combines several filters: AND to match all of them, OR to match any of them. When not set, DHIS2 uses AND.", optional = true)})
     private org.apache.camel.component.dhis2.api.RootJunctionEnum rootJunction;
 
     public String getArrayName() {

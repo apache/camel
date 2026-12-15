@@ -66,6 +66,14 @@ public class NettyHttpSuspendResumeTest extends BaseNettyTestSupport {
     }
 
     @Override
+    protected boolean isUseSharedEventLoopGroups() {
+        // suspending the consumer must close the connection of the first request (by stopping the event loops of the
+        // server); with the shared event loops the connection stays open and the next request gets a 404 instead of
+        // "Cannot connect"
+        return false;
+    }
+
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override

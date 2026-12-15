@@ -52,12 +52,12 @@ public class ZooKeeperITSupport extends CamelTestSupport {
     protected TestZookeeperClient client;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         client = new TestZookeeperClient(getConnectionString(), getTestClientSessionTimeout());
     }
 
     @Override
-    protected void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         client.shutdown();
     }
 

@@ -16,16 +16,22 @@
  */
 package org.apache.camel.support;
 
+import java.io.Serializable;
 import java.util.Set;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
+import org.apache.camel.RuntimeExchangeException;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.KeyValueRepository;
+import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class KeyValueAggregationRepositoryTest {
 
@@ -252,6 +258,84 @@ class KeyValueAggregationRepositoryTest {
     }
 
     @Test
+    void testExchangesAreStoredAsJsonInAStoreThatIsNotInMemory() throws Exception {
+        // any store other than MemoryKeyValueRepository, which keeps only text and bytes
+        KeyValueAggregationRepository adapter = newAdapter(new NamespacedKeyValueRepository(kvRepository, "persistent"));
+        Exchange exchange = createExchange("Hello World");
+
+        adapter.add(camelContext, "key1", exchange);
+        adapter.remove(camelContext, "key1", exchange);
+
+        // the exchange is JSON text that another application can read, not Java-serialized bytes
+        Object stored = kvRepository.get("persistent:completed:" + exchange.getExchangeId());
+        assertThat(stored).isInstanceOf(String.class);
+        JsonObject json = (JsonObject) Jsoner.deserialize((String) stored);
+        JsonObject body = json.getMap("body");
+        assertThat(body).containsEntry("type", "string").containsEntry("value", "Hello World");
+        assertThat(adapter.recover(camelContext, exchange.getExchangeId()).getIn().getBody(String.class))
+                .isEqualTo("Hello World");
+    }
+
+    @Test
+    void testBodyThatJsonCannotHoldFailsInAStoreThatIsNotInMemory() throws Exception {
+        KeyValueAggregationRepository adapter = newAdapter(new NamespacedKeyValueRepository(kvRepository, "persistent"));
+        Exchange exchange = createExchange(null);
+        exchange.getIn().setBody(new Order("A-1"));
+
+        // the aggregate would otherwise be lost, or need Java serialization to be kept
+        assertThatThrownBy(() -> adapter.add(camelContext, "key1", exchange))
+                .isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining(Order.class.getCanonicalName());
+        assertThat(kvRepository.keys()).isEmpty();
+    }
+
+    @Test
+    void testCompletedExchangeThatCannotBeStoredKeepsTheAggregate() throws Exception {
+        KeyValueAggregationRepository adapter = newAdapter(new NamespacedKeyValueRepository(kvRepository, "persistent"));
+        Exchange exchange = createExchange("A");
+        adapter.add(camelContext, "key1", exchange);
+        // a strategy that changed the aggregate in place, so that it is not stored again before it completes
+        exchange.getIn().setBody(new Order("A-1"));
+
+        assertThatThrownBy(() -> adapter.remove(camelContext, "key1", exchange))
+                .isInstanceOf(RuntimeExchangeException.class);
+        // the group is not lost: it is still the aggregate in progress
+        assertThat(adapter.get(camelContext, "key1").getIn().getBody(String.class)).isEqualTo("A");
+        assertThat(adapter.scan(camelContext)).isEmpty();
+    }
+
+    @Test
+    void testMalformedJsonEntryIsIgnored() throws Exception {
+        KeyValueAggregationRepository adapter = newAdapter(new NamespacedKeyValueRepository(kvRepository, "persistent"));
+        kvRepository.put("persistent:aggregate:key1", "{\"version\":1,\"headers\":{\"h\":\"not a value\"}}");
+
+        assertThat(adapter.get(camelContext, "key1")).isNull();
+    }
+
+    @Test
+    void testMemoryStoreKeepsExchangesWithoutSerialization() {
+        Exchange exchange = new DefaultExchange(camelContext);
+        // a class of the application, which JSON cannot hold
+        exchange.getIn().setBody(new Order("A-1"));
+
+        aggregationRepository.add(camelContext, "key1", exchange);
+
+        // nothing leaves the JVM, so the exchange is kept as it was before Camel 4.25
+        assertThat(kvRepository.get("aggregate:key1")).isInstanceOf(DefaultExchangeHolder.class);
+        assertThat(aggregationRepository.get(camelContext, "key1").getIn().getBody()).isEqualTo(new Order("A-1"));
+    }
+
+    private KeyValueAggregationRepository newAdapter(KeyValueRepository repository) throws Exception {
+        KeyValueAggregationRepository adapter = new KeyValueAggregationRepository(repository);
+        adapter.setCamelContext(camelContext);
+        adapter.start();
+        return adapter;
+    }
+
+    record Order(String id) implements Serializable {
+    }
+
+    @Test
     void testUnexpectedPayloadHandledGracefully() {
         kvRepository.put("aggregate:corruptKey", "plainStringPayload");
         kvRepository.put("completed:corruptExchangeId", "plainStringPayload");
@@ -265,6 +349,10 @@ class KeyValueAggregationRepositoryTest {
 
         Exchange recovered = aggregationRepository.recover(camelContext, "corruptExchangeId");
         assertThat(recovered).isNull();
+
+        // a value that is not JSON text, such as a byte[]
+        kvRepository.put("aggregate:bytesKey", new byte[] { (byte) 0xAC, (byte) 0xED, 0, 5 });
+        assertThat(aggregationRepository.get(camelContext, "bytesKey")).isNull();
     }
 
     private Exchange createExchange(String body) {

@@ -377,7 +377,8 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * To configure security using SSLContextParameters.
+         * To configure security using SSLContextParameters. Used for https://
+         * addresses only: an http:// address is called without TLS.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.support.jsse.SSLContextParameters&lt;/code&gt; type.
@@ -394,7 +395,8 @@ public interface VertxHttpComponentBuilderFactory {
     
         
         /**
-         * Enable usage of global SSL context parameters.
+         * Enable usage of global SSL context parameters. Used for https://
+         * addresses only: an http:// address is called without TLS.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

@@ -58,7 +58,8 @@ public class DefaultJdbcPrepareStatementStrategy implements JdbcPrepareStatement
             final String query, final String preparedQuery, final int expectedParams,
             final Exchange exchange, final Object value)
             throws SQLException {
-        if (hasNamedParameters(query)) {
+        // the :?name text is a named parameter only when prepareQuery replaced it (so not with allowNamedParameters=false)
+        if (hasNamedParameters(query) && !hasNamedParameters(preparedQuery)) {
             Map<?, ?> map = null;
             if (exchange.getIn().hasHeaders()) {
                 if (exchange.getIn().getHeader(JdbcConstants.JDBC_PARAMETERS) instanceof Map<?, ?> parameters) {
@@ -103,7 +104,8 @@ public class DefaultJdbcPrepareStatementStrategy implements JdbcPrepareStatement
                             boolean contains = headerMap != null && headerMap.containsKey(key);
                             if (!contains) {
                                 throw new RuntimeExchangeException(
-                                        "Cannot find key [" + key + "] in message body or headers to use when setting named parameter in query ["
+                                        "Cannot find key [" + key + "] in the " + JdbcConstants.JDBC_PARAMETERS
+                                                                   + " header or the message headers to use when setting named parameter in query ["
                                                                    + query + "]",
                                         exchange);
                             }

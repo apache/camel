@@ -23,7 +23,6 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
 
 import org.apache.camel.ExchangePattern;
-import org.apache.camel.Message;
 import org.apache.camel.builder.EndpointProducerBuilder;
 import org.apache.camel.spi.AsEndpointUri;
 import org.apache.camel.spi.BodyType;
@@ -60,10 +59,12 @@ public class ToDynamicDefinition extends NoOutputDefinition<ToDynamicDefinition>
     @DslArg
     private String uri;
     @XmlAttribute
-    @Metadata(description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.")
+    @Metadata(description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+                            + " The headers of the current message are still used.")
     private String variableSend;
     @XmlAttribute
-    @Metadata(description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.")
+    @Metadata(description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+                            + " The received body is stored only in this variable, and not on the current message.")
     private String variableReceive;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "org.apache.camel.ExchangePattern", enums = "InOnly,InOut",
@@ -133,8 +134,7 @@ public class ToDynamicDefinition extends NoOutputDefinition<ToDynamicDefinition>
     // -------------------------------------------------------------------------
 
     /**
-     * The uri of the endpoint to send to. The uri can be dynamic computed using the
-     * {@code org.apache.camel.language.simple.SimpleLanguage} expression.
+     * The uri of the endpoint to send to. The uri can be dynamic computed using the simple language.
      */
     public ToDynamicDefinition uri(@AsEndpointUri String uri) {
         setUri(uri);
@@ -152,12 +152,9 @@ public class ToDynamicDefinition extends NoOutputDefinition<ToDynamicDefinition>
     }
 
     /**
-     * To use a variable as the source for the message body to send. This makes it handy to use variables for user data
-     * and to easily control what data to use for sending and receiving.
-     *
-     * Important: When using send variable then the message body is taken from this variable instead of the current
-     * {@link Message}, however the headers from the {@link Message} will still be used as well. In other words, the
-     * variable is used instead of the message body, but everything else is as usual.
+     * To use a variable to store the received message body (only body, not headers). This makes it handy to use
+     * variables for user data and to easily control what data to use for sending and receiving. The received body is
+     * stored only in this variable, and not on the current message.
      */
     public ToDynamicDefinition variableReceive(String variableReceive) {
         setVariableReceive(variableReceive);
@@ -166,11 +163,8 @@ public class ToDynamicDefinition extends NoOutputDefinition<ToDynamicDefinition>
 
     /**
      * To use a variable as the source for the message body to send. This makes it handy to use variables for user data
-     * and to easily control what data to use for sending and receiving.
-     *
-     * Important: When using send variable then the message body is taken from this variable instead of the current
-     * message, however the headers from the message will still be used as well. In other words, the variable is used
-     * instead of the message body, but everything else is as usual.
+     * and to easily control what data to use for sending and receiving. The headers of the current message are still
+     * used.
      */
     public ToDynamicDefinition variableSend(String variableSend) {
         setVariableSend(variableSend);
@@ -178,14 +172,14 @@ public class ToDynamicDefinition extends NoOutputDefinition<ToDynamicDefinition>
     }
 
     /**
-     * Sets the optional {@link ExchangePattern} used to invoke this endpoint
+     * Sets the optional ExchangePattern used to invoke this endpoint.
      */
     public ToDynamicDefinition pattern(ExchangePattern pattern) {
         return pattern(pattern.name());
     }
 
     /**
-     * Sets the optional {@link ExchangePattern} used to invoke this endpoint
+     * Sets the optional ExchangePattern used to invoke this endpoint.
      */
     public ToDynamicDefinition pattern(String pattern) {
         setPattern(pattern);
@@ -193,20 +187,8 @@ public class ToDynamicDefinition extends NoOutputDefinition<ToDynamicDefinition>
     }
 
     /**
-     * Sets the maximum size used by the {@link org.apache.camel.spi.ProducerCache} which is used to cache and reuse
-     * producers when using this recipient list, when uris are reused.
-     *
-     * Beware that when using dynamic endpoints then it affects how well the cache can be utilized. If each dynamic
-     * endpoint is unique then it's best to turn off caching by setting this to -1, which allows Camel to not cache both
-     * the producers and endpoints; they are regarded as prototype scoped and will be stopped and discarded after use.
-     * This reduces memory usage as otherwise producers/endpoints are stored in memory in the caches.
-     *
-     * However if there is a high degree of dynamic endpoints that have been used before, then it can benefit to use the
-     * cache to reuse both producers and endpoints and therefore the cache size can be set accordingly or rely on the
-     * default size (1000).
-     *
-     * If there is a mix of unique and used before dynamic endpoints, then setting a reasonable cache size can help
-     * reduce memory usage to avoid storing too many non frequent used producers.
+     * Sets the maximum size used by the ProducerCache which is used to cache and reuse producers when uris are reused.
+     * Use 0 for default cache size, or -1 to turn cache off.
      *
      * @param  cacheSize the cache size, use <code>0</code> for default cache size, or <code>-1</code> to turn cache
      *                   off.
@@ -217,20 +199,8 @@ public class ToDynamicDefinition extends NoOutputDefinition<ToDynamicDefinition>
     }
 
     /**
-     * Sets the maximum size used by the {@link org.apache.camel.spi.ProducerCache} which is used to cache and reuse
-     * producers when using this recipient list, when uris are reused.
-     *
-     * Beware that when using dynamic endpoints then it affects how well the cache can be utilized. If each dynamic
-     * endpoint is unique then it's best to turn off caching by setting this to -1, which allows Camel to not cache both
-     * the producers and endpoints; they are regarded as prototype scoped and will be stopped and discarded after use.
-     * This reduces memory usage as otherwise producers/endpoints are stored in memory in the caches.
-     *
-     * However if there is a high degree of dynamic endpoints that have been used before, then it can benefit to use the
-     * cache to reuse both producers and endpoints and therefore the cache size can be set accordingly or rely on the
-     * default size (1000).
-     *
-     * If there is a mix of unique and used before dynamic endpoints, then setting a reasonable cache size can help
-     * reduce memory usage to avoid storing too many non frequent used producers.
+     * Sets the maximum size used by the ProducerCache which is used to cache and reuse producers when uris are reused.
+     * Use 0 for default cache size, or -1 to turn cache off.
      *
      * @param  cacheSize the cache size, use <code>0</code> for default cache size, or <code>-1</code> to turn cache
      *                   off.
@@ -257,7 +227,7 @@ public class ToDynamicDefinition extends NoOutputDefinition<ToDynamicDefinition>
     }
 
     /**
-     * Whether to allow components to optimise toD if they are {@link org.apache.camel.spi.SendDynamicAware}.
+     * Whether to allow components to optimise toD if they are SendDynamicAware.
      *
      * @return the builder
      */
@@ -266,7 +236,7 @@ public class ToDynamicDefinition extends NoOutputDefinition<ToDynamicDefinition>
     }
 
     /**
-     * Whether to allow components to optimise toD if they are {@link org.apache.camel.spi.SendDynamicAware}.
+     * Whether to allow components to optimise toD if they are SendDynamicAware.
      *
      * @return the builder
      */
@@ -287,8 +257,8 @@ public class ToDynamicDefinition extends NoOutputDefinition<ToDynamicDefinition>
 
     /**
      * Sets an optional comma-separated allow-list of component schemes that the dynamic recipient may resolve to (e.g.
-     * http,https). When set, a dynamic endpoint whose scheme is not in the list is rejected. By default (unset) any
-     * scheme is allowed.
+     * http,https). When set, a dynamic endpoint whose scheme is not in the list is rejected. This is a defence-in-depth
+     * restriction, useful for low-code / Kamelet deployments; by default (unset) any scheme is allowed.
      *
      * @return the builder
      */

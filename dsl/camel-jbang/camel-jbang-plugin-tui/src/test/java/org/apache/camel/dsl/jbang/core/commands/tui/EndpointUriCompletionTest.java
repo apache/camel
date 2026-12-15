@@ -25,6 +25,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.KeyModifiers;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
+import org.apache.camel.dsl.jbang.assist.EndpointUriContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -32,7 +34,8 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tab completion in the endpoint uris of Java and XML route files (CAMEL-25208).
+ * Tab completion in the endpoint uris of Java and XML route files (CAMEL-25208), and in the path of a uri: the Kamelet
+ * of kamelet:, the api and method of an API component (CAMEL-28275).
  */
 class EndpointUriCompletionTest {
 
@@ -126,6 +129,7 @@ class EndpointUriCompletionTest {
         AtomicReference<List<IntegrationInfo>> data = new AtomicReference<>(List.of());
         AtomicReference<List<InfraInfo>> infraData = new AtomicReference<>(List.of());
         SourceEditAssist assist = new SourceEditAssist(new MonitorContext(data, infraData));
+        assist.setRootDir(tempDir);
         SourceViewer viewer = new SourceViewer();
         viewer.completion().setAutocompleteProvider(assist::provideYamlKeyCompletions);
         viewer.completion().setAutocompleteValueProvider(assist::provideYamlValueCompletions);
@@ -226,6 +230,117 @@ class EndpointUriCompletionTest {
         type(viewer, "da");
         viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER, KeyModifiers.NONE));
         assertThat(line(viewer, 3)).isEqualTo("            .to(\"seda:orders\");");
+    }
+
+    @Test
+    void theApiAndMethodOfAnApiComponent() throws Exception {
+        // the path of box: is apiName/methodName (CAMEL-28275)
+        SourceViewer viewer = viewer("""
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("timer:tick")
+                            .to("box:fil");
+                    }
+                }
+                """);
+        cursorAt(viewer, 3, "\");");
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.TAB, KeyModifiers.NONE));
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER, KeyModifiers.NONE));
+        assertThat(line(viewer, 3)).isEqualTo("            .to(\"box:files/\");");
+
+        // the cursor is after the / now: the methods of the api
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.TAB, KeyModifiers.NONE));
+        type(viewer, "getFileI");
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER, KeyModifiers.NONE));
+        assertThat(line(viewer, 3)).isEqualTo("            .to(\"box:files/getFileInfo\");");
+    }
+
+    @Test
+    void theKameletOfAKameletEndpoint() throws Exception {
+        // the project's own Kamelets are offered: a sink for a to, a source for a from (CAMEL-28275)
+        Files.writeString(tempDir.resolve("my-greeting-sink.kamelet.yaml"), kamelet("my-greeting-sink", "sink"));
+        Files.writeString(tempDir.resolve("my-greeting-source.kamelet.yaml"), kamelet("my-greeting-source", "source"));
+        SourceViewer viewer = viewer("routes.xml", """
+                <routes xmlns="http://camel.apache.org/schema/xml-io">
+                    <route>
+                        <from uri="kamelet:my-gr"/>
+                        <to uri="kamelet:my-greeting-so?a=b"/>
+                    </route>
+                </routes>
+                """);
+        viewer.completion().setUriCompletion("xml");
+        cursorAt(viewer, 2, "\"/>");
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.TAB, KeyModifiers.NONE));
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER, KeyModifiers.NONE));
+        assertThat(line(viewer, 2)).isEqualTo("        <from uri=\"kamelet:my-greeting-source\"/>");
+
+        // in the middle of a name: the rest of it is replaced, and the options stay
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.DOWN, KeyModifiers.NONE));
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.END, KeyModifiers.NONE));
+        for (int i = 0; i < "so?a=b\"/>".length(); i++) {
+            viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.LEFT, KeyModifiers.NONE));
+        }
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.TAB, KeyModifiers.NONE));
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER, KeyModifiers.NONE));
+        assertThat(line(viewer, 3)).isEqualTo("        <to uri=\"kamelet:my-greeting-sink?a=b\"/>");
+    }
+
+    @Test
+    void theKameletOfAYamlUri() throws Exception {
+        Files.writeString(tempDir.resolve("my-greeting-sink.kamelet.yaml"), kamelet("my-greeting-sink", "sink"));
+        Path file = tempDir.resolve("route.camel.yaml");
+        Files.writeString(file, """
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to:
+                            uri: kamelet:my-gr
+                """, StandardCharsets.UTF_8);
+        AtomicReference<List<IntegrationInfo>> data = new AtomicReference<>(List.of());
+        AtomicReference<List<InfraInfo>> infraData = new AtomicReference<>(List.of());
+        SourceEditAssist assist = new SourceEditAssist(new MonitorContext(data, infraData));
+        SourceViewer viewer = new SourceViewer();
+        viewer.completion().setAutocompleteProvider(c -> assist.provideYamlKeyCompletions(c, tempDir));
+        viewer.completion().setAutocompleteValueProvider(assist::provideYamlValueCompletions);
+        viewer.loadFile(file);
+        viewer.enterEditMode();
+        cursorAt(viewer, 5, "");
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.TAB, KeyModifiers.NONE));
+        viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER, KeyModifiers.NONE));
+        assertThat(line(viewer, 5)).isEqualTo("            uri: kamelet:my-greeting-sink");
+    }
+
+    @Test
+    void theNameOfTheKameletEip() throws Exception {
+        Files.writeString(tempDir.resolve("my-greeting-sink.kamelet.yaml"), kamelet("my-greeting-sink", "sink"));
+        Files.writeString(tempDir.resolve("my-greeting-source.kamelet.yaml"), kamelet("my-greeting-source", "source"));
+        AtomicReference<List<IntegrationInfo>> data = new AtomicReference<>(List.of());
+        AtomicReference<List<InfraInfo>> infraData = new AtomicReference<>(List.of());
+        SourceEditAssist assist = new SourceEditAssist(new MonitorContext(data, infraData));
+        assist.setRootDir(tempDir);
+        List<String> names = assist.provideYamlValueCompletions("yaml-tree-value:route/from/steps/kamelet:name").stream()
+                .map(CompletionItem::key).toList();
+        assertThat(names).contains("my-greeting-sink").doesNotContain("my-greeting-source");
+    }
+
+    private static String kamelet(String name, String type) {
+        return """
+                apiVersion: camel.apache.org/v1
+                kind: Kamelet
+                metadata:
+                  name: %s
+                  labels:
+                    camel.apache.org/kamelet.type: %s
+                spec:
+                  definition:
+                    title: %s
+                  template:
+                    from:
+                      uri: kamelet:source
+                      steps:
+                        - to: log:greeting
+                """.formatted(name, type, name);
     }
 
     @Test

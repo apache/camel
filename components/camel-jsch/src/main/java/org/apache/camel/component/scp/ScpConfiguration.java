@@ -127,6 +127,12 @@ public class ScpConfiguration extends RemoteFileConfiguration {
         return knownHostsFile;
     }
 
+    /**
+     * The known hosts file that JSch checks the key of the remote host against when the producer connects, in the
+     * OpenSSH known_hosts format. A path on the file system, or with the classpath: prefix a resource on the classpath.
+     * An &#64;cert-authority entry lets the producer accept an OpenSSH host certificate signed by that CA. What happens
+     * with a host that is not in the file, or whose key changed, depends on strictHostKeyChecking.
+     */
     public void setKnownHostsFile(String knownHostsFile) {
         this.knownHostsFile = knownHostsFile;
     }
@@ -135,6 +141,12 @@ public class ScpConfiguration extends RemoteFileConfiguration {
         return useUserKnownHostsFile;
     }
 
+    /**
+     * Whether to use the known hosts file of the user, the .ssh/known_hosts file in the home directory (the user.home
+     * system property, or the HOME environment variable), when knownHostsFile is not set. If that file does not exist,
+     * or if false and knownHostsFile is not set, no host is known, and strictHostKeyChecking decides whether the
+     * producer connects.
+     */
     public void setUseUserKnownHostsFile(boolean useUserKnownHostsFile) {
         this.useUserKnownHostsFile = useUserKnownHostsFile;
     }
@@ -143,6 +155,11 @@ public class ScpConfiguration extends RemoteFileConfiguration {
         return privateKeyFile;
     }
 
+    /**
+     * The private key file for public key authentication. A path on the file system, or with the classpath: prefix a
+     * resource on the classpath. The key must be in a format that JSch reads, such as OpenSSH, PEM or PuTTY. Takes
+     * precedence over privateKeyBytes. Use privateKeyFilePassphrase for an encrypted key.
+     */
     public void setPrivateKeyFile(String privateKeyFile) {
         this.privateKeyFile = privateKeyFile;
     }
@@ -151,6 +168,10 @@ public class ScpConfiguration extends RemoteFileConfiguration {
         return privateKeyBytes;
     }
 
+    /**
+     * The private key as a byte array, for public key authentication. Only used when privateKeyFile is not set. Use
+     * privateKeyFilePassphrase for an encrypted key.
+     */
     public void setPrivateKeyBytes(byte[] privateKeyBytes) {
         this.privateKeyBytes = privateKeyBytes;
     }
@@ -159,6 +180,10 @@ public class ScpConfiguration extends RemoteFileConfiguration {
         return privateKeyFilePassphrase;
     }
 
+    /**
+     * The passphrase of an encrypted private key of privateKeyFile or privateKeyBytes. Not needed for a key that is not
+     * encrypted.
+     */
     public void setPrivateKeyFilePassphrase(String privateKeyFilePassphrase) {
         this.privateKeyFilePassphrase = privateKeyFilePassphrase;
     }
@@ -167,6 +192,12 @@ public class ScpConfiguration extends RemoteFileConfiguration {
         return certFile;
     }
 
+    /**
+     * The OpenSSH user certificate file for certificate-based authentication, for example id_ed25519-cert.pub. A path
+     * on the file system, or with the classpath: prefix a resource on the classpath. Only used together with
+     * privateKeyFile or privateKeyBytes, the private key of the certificate. Takes precedence over certUri and
+     * certBytes.
+     */
     public void setCertFile(String certFile) {
         this.certFile = certFile;
     }
@@ -180,6 +211,10 @@ public class ScpConfiguration extends RemoteFileConfiguration {
     }
 
     /**
+     * The OpenSSH user certificate for certificate-based authentication, loaded the same way as certFile: a path on the
+     * file system, or with the classpath: prefix a resource on the classpath. Only used together with privateKeyFile or
+     * privateKeyBytes, and when certFile is not set. Takes precedence over certBytes.
+     *
      * @deprecated Use certFile, which loads the certificate in the same way and takes precedence.
      */
     @Deprecated
@@ -191,6 +226,10 @@ public class ScpConfiguration extends RemoteFileConfiguration {
         return certBytes;
     }
 
+    /**
+     * The OpenSSH user certificate as a byte array, for certificate-based authentication. Only used together with
+     * privateKeyFile or privateKeyBytes, and when neither certFile nor certUri is set.
+     */
     public void setCertBytes(byte[] certBytes) {
         this.certBytes = certBytes;
     }
@@ -199,6 +238,11 @@ public class ScpConfiguration extends RemoteFileConfiguration {
         return caSignatureAlgorithms;
     }
 
+    /**
+     * A comma-separated list of the signature algorithms that are accepted for the CA signature of an OpenSSH host
+     * certificate, for example ssh-ed25519,rsa-sha2-512. The CA keys are the &#64;cert-authority entries of the known
+     * hosts file. If not set, the JSch default list is used, which does not accept the SHA-1 based ssh-rsa.
+     */
     public void setCaSignatureAlgorithms(String caSignatureAlgorithms) {
         this.caSignatureAlgorithms = caSignatureAlgorithms;
     }
@@ -208,12 +252,18 @@ public class ScpConfiguration extends RemoteFileConfiguration {
     }
 
     /**
-     * Sets whether to use strict host key checking. Possible values are: no, yes
+     * Sets whether to use strict host key checking. Setting this to 'no' (the default) disables host key verification
+     * and makes the connection vulnerable to man-in-the-middle attacks. Use 'yes' in production environments.
      */
     public void setStrictHostKeyChecking(String strictHostKeyChecking) {
         this.strictHostKeyChecking = strictHostKeyChecking;
     }
 
+    /**
+     * The permissions of the file that the producer writes, as three octal digits, for example 644. Any other value is
+     * replaced by 664. The producer sends it in the scp protocol line of the file, and the remote scp uses it when it
+     * creates the file. The directories that the producer creates for a file name with a path get 775.
+     */
     public void setChmod(String chmod) {
         boolean valid = chmod.length() == 3;
         for (int i = 0; valid && i < chmod.length(); i++) {
@@ -231,6 +281,10 @@ public class ScpConfiguration extends RemoteFileConfiguration {
         return chmod;
     }
 
+    /**
+     * A comma-separated list of the ciphers for the SSH connection, in order of preference, for example
+     * aes128-ctr,aes256-ctr. The cipher names are those of JSch. If not set, the JSch default list is used.
+     */
     public void setCiphers(String ciphers) {
         this.ciphers = ciphers;
     }
@@ -239,6 +293,11 @@ public class ScpConfiguration extends RemoteFileConfiguration {
         return ciphers;
     }
 
+    /**
+     * A comma-separated list of the SSH authentication methods to try, in order of preference, for example
+     * publickey,password. JSch supports gssapi-with-mic, publickey, keyboard-interactive and password. If not set, the
+     * JSch default gssapi-with-mic,publickey,keyboard-interactive,password is used.
+     */
     public void setPreferredAuthentications(final String preferredAuthentications) {
         this.preferredAuthentications = preferredAuthentications;
     }

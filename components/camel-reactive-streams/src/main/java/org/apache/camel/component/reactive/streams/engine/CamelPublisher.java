@@ -29,6 +29,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsBackpressureStrategy;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsComponent;
+import org.apache.camel.component.reactive.streams.ReactiveStreamsConstants;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsEndpoint;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsHelper;
 import org.apache.camel.component.reactive.streams.ReactiveStreamsNoActiveSubscriptionsException;
@@ -56,10 +57,31 @@ public class CamelPublisher implements Publisher<Exchange>, AutoCloseable {
 
     private ReactiveStreamsProducer producer;
 
+    /**
+     * @deprecated since 4.25, use {@link #CamelPublisher(ExecutorService, ReactiveStreamsBackpressureStrategy, String)}
+     *             instead.
+     */
+    @Deprecated(since = "4.25")
     public CamelPublisher(ExecutorService workerPool, CamelContext context, String name) {
+        this(workerPool, backpressureStrategyOf(context), name);
+    }
+
+    private static ReactiveStreamsBackpressureStrategy backpressureStrategyOf(CamelContext context) {
+        ReactiveStreamsComponent component
+                = context.getComponent(ReactiveStreamsConstants.SCHEME, ReactiveStreamsComponent.class);
+
+        return component != null
+                ? component.getBackpressureStrategy()
+                : ReactiveStreamsBackpressureStrategy.BUFFER;
+    }
+
+    public CamelPublisher(
+                          ExecutorService workerPool,
+                          ReactiveStreamsBackpressureStrategy backpressureStrategy,
+                          String name) {
+
         this.workerPool = workerPool;
-        this.backpressureStrategy
-                = ((ReactiveStreamsComponent) context.getComponent("reactive-streams")).getBackpressureStrategy();
+        this.backpressureStrategy = Objects.requireNonNull(backpressureStrategy, "backpressureStrategy");
         this.name = name;
     }
 
@@ -140,6 +162,10 @@ public class CamelPublisher implements Publisher<Exchange>, AutoCloseable {
             sub.signalCompletion();
         }
         subscriptions.clear();
+    }
+
+    ReactiveStreamsBackpressureStrategy getBackpressureStrategy() {
+        return backpressureStrategy;
     }
 
     public List<CamelSubscription> getSubscriptions() {

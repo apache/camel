@@ -25,9 +25,10 @@ public final class FreemarkerConstants {
 
     @Metadata(description = "The URI of a template that the producer renders in place of the template of resourceUri, in the"
                             + " same form as resourceUri (a path on the classpath, or a URI with a scheme such as file: or"
-                            + " http:). Only used when allowTemplateFromHeader is true. The producer removes the header and hands"
-                            + " the exchange to the freemarker endpoint of that URI, with the same options as this endpoint,"
-                            + " which renders the text of a CamelFreemarkerTemplate header instead if one is set.",
+                            + " http:). Only used when allowTemplateFromHeader is true. The producer removes the header and renders"
+                            + " that template with the options of this endpoint: the whole value is the name of the template, so"
+                            + " it cannot set endpoint options. A URI with a scheme is read on each exchange, without the content"
+                            + " cache. The text of a CamelFreemarkerTemplate header is rendered instead if one is set.",
               javaType = "String")
     public static final String FREEMARKER_RESOURCE_URI = "CamelFreemarkerResourceUri";
     @Metadata(description = "The text of a FreeMarker template that the producer renders in place of the template of"

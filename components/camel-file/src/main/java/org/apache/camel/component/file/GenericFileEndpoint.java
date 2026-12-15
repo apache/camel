@@ -408,8 +408,7 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
               description = "The interval in millis between the attempts to acquire the read lock, for the read locks "
                             + "that retry (changed, fileLock and rename, and also idempotent-changed and idempotent-rename "
                             + "of the file component). For example, set a higher interval with readLock=changed to cater "
-                            + "for slow writes. The ftp, ftps, sftp, mina-sftp and azure-files components use 5000 by "
-                            + "default. readLockTimeout must be higher than readLockCheckInterval; as a rule of thumb, make "
+                            + "for slow writes. readLockTimeout must be higher than readLockCheckInterval; as a rule of thumb, make "
                             + "the timeout at least 2 or 3 times the interval, so the read lock has enough time to be "
                             + "acquired before the timeout.")
     protected long readLockCheckInterval = 1000;
@@ -417,8 +416,7 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
               description = "The timeout in millis to acquire the read lock. When the lock is not granted within the "
                             + "timeout, the file is skipped and tried again on the next poll. 0 or lower waits forever. "
                             + "Used by the changed, fileLock and rename read locks (and also idempotent-changed and "
-                            + "idempotent-rename of the file component). The ftp, ftps, sftp, mina-sftp and azure-files "
-                            + "components use 20000 by default. readLockTimeout must be higher than readLockCheckInterval; "
+                            + "idempotent-rename of the file component). readLockTimeout must be higher than readLockCheckInterval; "
                             + "as a rule of thumb, make the timeout at least 2 or 3 times the interval, so the read lock "
                             + "has enough time to be acquired before the timeout.")
     protected long readLockTimeout = 10000;
@@ -430,7 +428,8 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     @UriParam(label = "consumer,lock", defaultValue = "true",
               description = "Whether to delete, when the consumer starts, the marker files (.camelLock) left in the "
                             + "directory, for example after the JVM crashed. Used by the markerFile, changed and fileLock "
-                            + "read locks. If false, a file with an orphaned marker file is not picked up; such a marker "
+                            + "read locks; the fileLock read lock only does this when readLockMarkerFile is true. If false, "
+                            + "a file with an orphaned marker file is not picked up; such a marker "
                             + "file may also belong to another node that reads the same shared directory.")
     protected boolean readLockDeleteOrphanLockFiles = true;
     @UriParam(label = "consumer,lock", defaultValue = "DEBUG",
@@ -639,6 +638,12 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return noop;
     }
 
+    /**
+     * If true, the consumer leaves the file in place: it does not move or delete the file after it is processed
+     * (preMove and moveFailed still apply, and delete=true takes precedence over noop). Good for read-only data or ETL.
+     * noop=true also turns on idempotent (unless idempotent is set), so the same files are not consumed over and over
+     * again.
+     */
     public void setNoop(boolean noop) {
         this.noop = noop;
     }
@@ -647,6 +652,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return recursive;
     }
 
+    /**
+     * Whether to also consume the files in all the subdirectories of the starting directory (see minDepth and
+     * maxDepth).
+     */
     public void setRecursive(boolean recursive) {
         this.recursive = recursive;
     }
@@ -655,6 +664,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return include;
     }
 
+    /**
+     * Includes only the files whose name matches this regular expression (matched ignoring the case). It is a regular
+     * expression, not a wildcard: use antInclude for wildcards, or includeExt to include files by extension. When the
+     * expression has characters such as the plus sign, set it with RAW() in an endpoint URI.
+     */
     public void setInclude(String include) {
         this.include = include;
         this.includePattern = compileFileNamePattern("include", include, "antInclude", "includeExt");
@@ -668,6 +682,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return exclude;
     }
 
+    /**
+     * Excludes the files whose name matches this regular expression (matched ignoring the case). Takes precedence over
+     * include. It is a regular expression, not a wildcard: use antExclude for wildcards, or excludeExt to exclude files
+     * by extension. When the expression has characters such as the plus sign, set it with RAW() in an endpoint URI.
+     */
     public void setExclude(String exclude) {
         this.exclude = exclude;
         this.excludePattern = compileFileNamePattern("exclude", exclude, "antExclude", "excludeExt");
@@ -700,6 +719,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return antInclude;
     }
 
+    /**
+     * Includes only the files whose path, relative to the starting directory, matches one of these Ant style patterns,
+     * such as **&#47;*.txt. Separate several patterns with a comma.
+     */
     public void setAntInclude(String antInclude) {
         this.antInclude = antInclude;
     }
@@ -708,6 +731,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return antExclude;
     }
 
+    /**
+     * Excludes the files whose path, relative to the starting directory, matches one of these Ant style patterns, such
+     * as **&#47;*.bak. Separate several patterns with a comma. Takes precedence over antInclude.
+     */
     public void setAntExclude(String antExclude) {
         this.antExclude = antExclude;
     }
@@ -716,6 +743,9 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return antFilterCaseSensitive;
     }
 
+    /**
+     * Whether the antInclude and antExclude patterns are matched case sensitive.
+     */
     public void setAntFilterCaseSensitive(boolean antFilterCaseSensitive) {
         this.antFilterCaseSensitive = antFilterCaseSensitive;
     }
@@ -728,6 +758,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return includeExt;
     }
 
+    /**
+     * Includes only the files with one of these extensions (ignoring the case), separated by comma, for example
+     * includeExt=txt,xml. A file matches when its name ends with a dot and the extension, so both includeExt=gz and
+     * includeExt=tar.gz match mydata.tar.gz. For more flexibility use the include and exclude options.
+     */
     public void setIncludeExt(String includeExt) {
         this.includeExt = includeExt;
     }
@@ -736,6 +771,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return excludeExt;
     }
 
+    /**
+     * Excludes the files with one of these extensions (ignoring the case), separated by comma, for example
+     * excludeExt=bak,dat. A file matches when its name ends with a dot and the extension, so both excludeExt=gz and
+     * excludeExt=tar.gz match mydata.tar.gz. For more flexibility use the include and exclude options.
+     */
     public void setExcludeExt(String excludeExt) {
         this.excludeExt = excludeExt;
     }
@@ -765,6 +805,9 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return delete;
     }
 
+    /**
+     * If true, the file is deleted after it is processed successfully. Cannot be combined with move.
+     */
     public void setDelete(boolean delete) {
         this.delete = delete;
     }
@@ -773,6 +816,12 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return flatten;
     }
 
+    /**
+     * Whether to strip the leading paths from the file name, so only the name of the file is left. The consumer then
+     * sets the CamelFileName header to the name only, and the producer strips the paths from the name it writes (from
+     * the fileName option or the CamelFileName header). For example, files consumed recursively from subdirectories are
+     * then all written in a single directory.
+     */
     public void setFlatten(boolean flatten) {
         this.flatten = flatten;
     }
@@ -790,6 +839,9 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     }
 
     /**
+     * Expression (such as Simple Language) used to dynamically set the filename when moving it after processing. To
+     * move files into a .done subdirectory just enter .done.
+     *
      * @see #setMove(org.apache.camel.Expression)
      */
     public void setMove(String fileLanguageExpression) {
@@ -810,6 +862,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         this.moveFailed = moveFailed;
     }
 
+    /**
+     * Sets the move failure expression based on Simple language. For example, to move files into a .error subdirectory
+     * use: .error. Note: When moving the files to the fail location Camel will handle the error and will not pick up
+     * the file again.
+     */
     public void setMoveFailed(String fileLanguageExpression) {
         String expression = configureMoveOrPreMoveExpression(fileLanguageExpression);
         this.moveFailed = createFileLanguageExpression(expression);
@@ -819,10 +876,20 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return filterDirectory;
     }
 
+    /**
+     * A File Language predicate that filters the subdirectories to scan with recursive=true: only the directories for
+     * which it is true are scanned. For example, to scan only the directory of today: ${file:onlyname} ==
+     * ${date:now:yyyyMMdd}
+     */
     public void setFilterDirectory(Predicate filterDirectory) {
         this.filterDirectory = filterDirectory;
     }
 
+    /**
+     * A File Language predicate that filters the subdirectories to scan with recursive=true: only the directories for
+     * which it is true are scanned. For example, to scan only the directory of today: ${file:onlyname} ==
+     * ${date:now:yyyyMMdd}
+     */
     public void setFilterDirectory(String expression) {
         this.filterDirectory = createFileLanguagePredicate(expression);
     }
@@ -831,10 +898,18 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return filterFile;
     }
 
+    /**
+     * A File Language predicate that filters the files: only the files for which it is true are consumed. For example,
+     * to filter on the file extension: ${file:ext} == 'txt'
+     */
     public void setFilterFile(Predicate filterFile) {
         this.filterFile = filterFile;
     }
 
+    /**
+     * A File Language predicate that filters the files: only the files for which it is true are consumed. For example,
+     * to filter on the file extension: ${file:ext} == 'txt'
+     */
     public void setFilterFile(String expression) {
         this.filterFile = createFileLanguagePredicate(expression);
     }
@@ -851,6 +926,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         this.preMove = preMove;
     }
 
+    /**
+     * Expression (such as File Language) used to dynamically set the filename when moving it before processing. For
+     * example to move in-progress files into the order directory set this value to order.
+     */
     public void setPreMove(String fileLanguageExpression) {
         String expression = configureMoveOrPreMoveExpression(fileLanguageExpression);
         this.preMove = createFileLanguageExpression(expression);
@@ -875,10 +954,21 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return moveExistingFileStrategy;
     }
 
+    /**
+     * A custom FileMoveExistingStrategy that moves the existing file when fileExist=Move is used. By default, the
+     * component uses its own implementation, which moves the file to the name computed by moveExisting.
+     */
     public void setMoveExistingFileStrategy(FileMoveExistingStrategy moveExistingFileStrategy) {
         this.moveExistingFileStrategy = moveExistingFileStrategy;
     }
 
+    /**
+     * Expression (such as File Language) used to compute file name to use when fileExist=Move is configured. To move
+     * files into a backup subdirectory just enter backup. This option only supports the following File Language tokens:
+     * "file:name", "file:name.ext", "file:name.noext", "file:onlyname", "file:onlyname.noext", "file:ext", and
+     * "file:parent". Notice the "file:parent" is not supported by the FTP component, as the FTP component can only move
+     * any existing files to a relative directory based on current dir as base.
+     */
     public void setMoveExisting(String fileLanguageExpression) {
         String expression = configureMoveOrPreMoveExpression(fileLanguageExpression);
         this.moveExisting = createFileLanguageExpression(expression);
@@ -888,6 +978,16 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return fileName;
     }
 
+    /**
+     * The file name, as an expression such as the File Language. Consumer: only the file with exactly this name is
+     * consumed, as the name is not a pattern (use antInclude or include to consume the files that match a pattern); for
+     * example consume the file of today with mydata-${date:now:yyyyMMdd}.txt. Producer: the name of the file to write;
+     * when set, it is used instead of the CamelFileName header, unless that header holds an org.apache.camel.Expression
+     * (a String header is used as it is, not evaluated). A String value of this option is evaluated with the File
+     * Language, and an Expression object as it is. The producer also supports the CamelOverruleFileName header, which
+     * takes precedence over the CamelFileName header and is used only once, so CamelFileName does not have to be stored
+     * and restored around the producer.
+     */
     public void setFileName(Expression fileName) {
         this.fileName = fileName;
         this.staticFileName = null;
@@ -895,6 +995,16 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         this.fileNameUsesFileFunctions = true;
     }
 
+    /**
+     * The file name, as an expression such as the File Language. Consumer: only the file with exactly this name is
+     * consumed, as the name is not a pattern (use antInclude or include to consume the files that match a pattern); for
+     * example consume the file of today with mydata-${date:now:yyyyMMdd}.txt. Producer: the name of the file to write;
+     * when set, it is used instead of the CamelFileName header, unless that header holds an org.apache.camel.Expression
+     * (a String header is used as it is, not evaluated). A String value of this option is evaluated with the File
+     * Language, and an Expression object as it is. The producer also supports the CamelOverruleFileName header, which
+     * takes precedence over the CamelFileName header and is used only once, so CamelFileName does not have to be stored
+     * and restored around the producer.
+     */
     public void setFileName(String fileLanguageExpression) {
         this.fileName = createFileLanguageExpression(fileLanguageExpression);
         // a name without $ is a constant (see createFileLanguageExpression)
@@ -917,6 +1027,13 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return doneFileName;
     }
 
+    /**
+     * The name of the done file, an empty file that marks a file as complete. Producer: after the file is written, the
+     * done file is written in the same directory. Consumer: a file is only consumed when its done file exists in the
+     * same directory, and the done file is deleted once the file is consumed (unless noop=true). The name is either a
+     * fixed name, or uses the placeholders ${file:name} and ${file:name.noext}, which are the only ones supported; the
+     * consumer supports the fixed part of the name either as a prefix or as a suffix, not both.
+     */
     public void setDoneFileName(String doneFileName) {
         this.doneFileName = doneFileName;
     }
@@ -926,6 +1043,9 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return browseLimit;
     }
 
+    /**
+     * Maximum number of messages to keep in memory available for browsing. Use 0 for unlimited.
+     */
     @Override
     public void setBrowseLimit(int browseLimit) {
         this.browseLimit = browseLimit;
@@ -1016,6 +1136,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return charset;
     }
 
+    /**
+     * The charset (encoding) of the file content, such as UTF-8. The consumer uses it when the file content is read as
+     * text, and the producer writes text with this charset. When writing, Camel may have to read the whole message into
+     * memory to convert it to the charset, so do not use it with big messages.
+     */
     public void setCharset(String charset) {
         IOHelper.validateCharset(charset);
         this.charset = charset;
@@ -1044,7 +1169,9 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     }
 
     /**
-     * Sets whether to eagerly add the key to the idempotent repository or wait until the exchange is complete.
+     * Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete.
+     * Does not apply with an idempotent read lock (readLock=idempotent, idempotent-changed or idempotent-rename), which
+     * adds the filename when it acquires the lock.
      */
     public void setIdempotentEager(Boolean idempotentEager) {
         this.idempotentEager = idempotentEager;
@@ -1064,6 +1191,12 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         this.idempotentKey = idempotentKey;
     }
 
+    /**
+     * To use a custom idempotent key. By default the absolute path of the file is used. You can use the File Language,
+     * for example to use the file name and file size, you can do: idempotentKey=${file:name}-${file:size}. It is used
+     * only with idempotent=true (noop=true turns it on), or by an idempotent read lock (readLock=idempotent,
+     * idempotent-changed or idempotent-rename) of the file component.
+     */
     public void setIdempotentKey(String expression) {
         this.idempotentKey = createFileLanguageExpression(expression);
     }
@@ -1099,7 +1232,8 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     }
 
     /**
-     * Pluggable sorter as a java.util.Comparator<org.apache.camel.component.file.GenericFile> class.
+     * Pluggable sorter as a java.util.Comparator class that compares org.apache.camel.component.file.GenericFile
+     * objects.
      */
     public void setSorter(Comparator<GenericFile<T>> sorter) {
         this.sorter = sorter;
@@ -1109,10 +1243,22 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return sortBy;
     }
 
+    /**
+     * Sorts the files with File Language expressions, such as sortBy=file:name. Separate several groups with a
+     * semicolon to sort by the next group when the previous one is equal, such as sortBy=file:modified;file:name.
+     * Prefix a group with reverse: to sort it in reverse order, and with ignoreCase: to compare text ignoring the case
+     * (reverse: comes first when both are used).
+     */
     public void setSortBy(Comparator<Exchange> sortBy) {
         this.sortBy = sortBy;
     }
 
+    /**
+     * Sorts the files with File Language expressions, such as sortBy=file:name. Separate several groups with a
+     * semicolon to sort by the next group when the previous one is equal, such as sortBy=file:modified;file:name.
+     * Prefix a group with reverse: to sort it in reverse order, and with ignoreCase: to compare text ignoring the case
+     * (reverse: comes first when both are used).
+     */
     public void setSortBy(String expression) {
         setSortBy(expression, false);
     }
@@ -1161,6 +1307,12 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         this.tempFileName = tempFileName;
     }
 
+    /**
+     * The same as tempPrefix option but offering a more fine grained control on the naming of the temporary filename as
+     * it uses the File Language. The location for tempFilename is relative to the final file location in the option
+     * 'fileName', not the target directory in the base uri. For example if option fileName includes a directory prefix:
+     * dir/finalFilename then tempFileName is relative to that subdirectory dir.
+     */
     public void setTempFileName(String tempFileNameExpression) {
         this.tempFileName = createFileLanguageExpression(tempFileNameExpression);
     }
@@ -1169,6 +1321,13 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return eagerDeleteTargetFile;
     }
 
+    /**
+     * Whether to delete an existing target file before the temporary file is written, when fileExist=Override is used
+     * with tempFileName or tempPrefix. Set it to false to keep the existing target file while the temporary file is
+     * written, for example when writing big files: the target file is then deleted just before the temporary file is
+     * renamed to it. With fileExist=Move, it also controls what happens when a file already exists at the name given by
+     * moveExisting: true deletes that file before the move, false fails the move with an exception.
+     */
     public void setEagerDeleteTargetFile(boolean eagerDeleteTargetFile) {
         this.eagerDeleteTargetFile = eagerDeleteTargetFile;
     }
@@ -1188,6 +1347,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return exclusiveReadLockStrategy;
     }
 
+    /**
+     * A custom org.apache.camel.component.file.GenericFileExclusiveReadLockStrategy to use as the read lock. When set,
+     * the readLock option is not used.
+     */
     public void setExclusiveReadLockStrategy(GenericFileExclusiveReadLockStrategy<T> exclusiveReadLockStrategy) {
         this.exclusiveReadLockStrategy = exclusiveReadLockStrategy;
     }
@@ -1196,6 +1359,27 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLock;
     }
 
+    /**
+     * Used by the consumer to only pick up a file that is not in progress (being written), by first getting an
+     * exclusive read lock on it. The consumer waits until the lock is granted (see readLockTimeout). The supported read
+     * locks are:&lt;p/&gt; - none - No read lock is used.&lt;p/&gt; - markerFile - Camel creates a marker file (the
+     * file name with the .camelLock extension), and does not pick up a file that already has one.&lt;p/&gt; - changed -
+     * Uses the file length and modification timestamp to detect whether the file is still being written. It takes at
+     * least readLockCheckInterval to decide, so it cannot consume files as fast as the others, but it can be more
+     * reliable, as the JDK IO API cannot always detect whether another process is using a file.&lt;p/&gt; - fileLock -
+     * Uses java.nio.channels.FileLock. Not supported on Windows. Avoid it on a remote file system mounted as a share,
+     * unless that file system supports distributed file locks.&lt;p/&gt; - rename - Tries to rename the file, to test
+     * whether it can get an exclusive read lock.&lt;p/&gt; - idempotent - Uses the idempotentRepository as the read
+     * lock. This supports clustering if the idempotent repository implementation does.&lt;p/&gt; - idempotent-changed -
+     * Combines the idempotentRepository and changed as the read lock. This supports clustering if the idempotent
+     * repository implementation does.&lt;p/&gt; - idempotent-rename - Combines the idempotentRepository and rename as
+     * the read lock. This supports clustering if the idempotent repository implementation does.&lt;p/&gt; Not all read
+     * locks suit a cluster, where consumers on several nodes compete for the same files on a shared file system.
+     * markerFile creates the marker file with a close to atomic operation, but this is not guaranteed to work in a
+     * cluster. fileLock may work better, but the file system must support distributed file locks. The idempotent read
+     * locks support clustering if the idempotent repository does, such as the ones of the Hazelcast or Infinispan
+     * components.
+     */
     public void setReadLock(String readLock) {
         this.readLock = readLock;
     }
@@ -1204,6 +1388,13 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockCheckInterval;
     }
 
+    /**
+     * The interval in millis between the attempts to acquire the read lock, for the read locks that retry (changed,
+     * fileLock and rename, and also idempotent-changed and idempotent-rename of the file component). For example, set a
+     * higher interval with readLock=changed to cater for slow writes. readLockTimeout must be higher than
+     * readLockCheckInterval; as a rule of thumb, make the timeout at least 2 or 3 times the interval, so the read lock
+     * has enough time to be acquired before the timeout.
+     */
     public void setReadLockCheckInterval(long readLockCheckInterval) {
         this.readLockCheckInterval = readLockCheckInterval;
     }
@@ -1212,6 +1403,13 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockTimeout;
     }
 
+    /**
+     * The timeout in millis to acquire the read lock. When the lock is not granted within the timeout, the file is
+     * skipped and tried again on the next poll. 0 or lower waits forever. Used by the changed, fileLock and rename read
+     * locks (and also idempotent-changed and idempotent-rename of the file component). readLockTimeout must be higher
+     * than readLockCheckInterval; as a rule of thumb, make the timeout at least 2 or 3 times the interval, so the read
+     * lock has enough time to be acquired before the timeout.
+     */
     public void setReadLockTimeout(long readLockTimeout) {
         this.readLockTimeout = readLockTimeout;
     }
@@ -1220,6 +1418,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockMarkerFile;
     }
 
+    /**
+     * Whether the changed, fileLock and rename read locks also create a marker file, to keep other processes from
+     * picking up the same files. Set it to false, for example, to not write marker files to the file system. Only used
+     * by the file component.
+     */
     public void setReadLockMarkerFile(boolean readLockMarkerFile) {
         this.readLockMarkerFile = readLockMarkerFile;
     }
@@ -1228,6 +1431,12 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockDeleteOrphanLockFiles;
     }
 
+    /**
+     * Whether to delete, when the consumer starts, the marker files (.camelLock) left in the directory, for example
+     * after the JVM crashed. Used by the markerFile, changed and fileLock read locks; the fileLock read lock only does
+     * this when readLockMarkerFile is true. If false, a file with an orphaned marker file is not picked up; such a
+     * marker file may also belong to another node that reads the same shared directory.
+     */
     public void setReadLockDeleteOrphanLockFiles(boolean readLockDeleteOrphanLockFiles) {
         this.readLockDeleteOrphanLockFiles = readLockDeleteOrphanLockFiles;
     }
@@ -1236,6 +1445,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockLoggingLevel;
     }
 
+    /**
+     * The logging level of the message logged when a read lock cannot be acquired, for example OFF for no logging. Used
+     * by the read locks changed, fileLock, idempotent, idempotent-changed, idempotent-rename and rename.
+     */
     public void setReadLockLoggingLevel(LoggingLevel readLockLoggingLevel) {
         this.readLockLoggingLevel = readLockLoggingLevel;
     }
@@ -1244,6 +1457,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockMinLength;
     }
 
+    /**
+     * The minimum length in bytes a file must have before the changed read lock (readLock=changed or
+     * idempotent-changed) acquires it. The default 1 means an empty file is not consumed; set 0 to consume empty files.
+     */
     public void setReadLockMinLength(long readLockMinLength) {
         this.readLockMinLength = readLockMinLength;
     }
@@ -1252,6 +1469,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockMinAge;
     }
 
+    /**
+     * The minimum age in millis a file must have before the changed read lock (readLock=changed or idempotent-changed)
+     * acquires it, for example readLockMinAge=300s for 5 minutes. When set, the read lock acquires a file as soon as it
+     * is older than this, without waiting for its length and timestamp to stay the same, which can make it faster.
+     */
     public void setReadLockMinAge(long readLockMinAge) {
         this.readLockMinAge = readLockMinAge;
     }
@@ -1260,6 +1482,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockRemoveOnRollback;
     }
 
+    /**
+     * Used by the idempotent read locks (readLock=idempotent, idempotent-changed or idempotent-rename): whether to
+     * remove the key of the file from the idempotent repository when processing the file failed (rollback), so the file
+     * can be picked up again. If false, the key is confirmed instead, as on a commit.
+     */
     public void setReadLockRemoveOnRollback(boolean readLockRemoveOnRollback) {
         this.readLockRemoveOnRollback = readLockRemoveOnRollback;
     }
@@ -1268,6 +1495,13 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockRemoveOnCommit;
     }
 
+    /**
+     * Used by the idempotent read locks (readLock=idempotent, idempotent-changed or idempotent-rename): whether to
+     * remove the key of the file from the idempotent repository when the file was processed successfully (commit). By
+     * default the key is kept (confirmed), so another active node does not pick up the file due to a race condition;
+     * the idempotent repository can evict the key later, if it supports eviction. See also
+     * readLockIdempotentReleaseDelay.
+     */
     public void setReadLockRemoveOnCommit(boolean readLockRemoveOnCommit) {
         this.readLockRemoveOnCommit = readLockRemoveOnCommit;
     }
@@ -1276,6 +1510,14 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockIdempotentReleaseDelay;
     }
 
+    /**
+     * The delay in millis before the read lock of readLock=idempotent or idempotent-changed is released, that is,
+     * before the key of the file is removed from or confirmed in the idempotent repository on commit or rollback. In an
+     * active/active cluster with a shared idempotent repository, the delay widens the time in which the file counts as
+     * locked, so other nodes do not pick up the same file due to a race condition; this matters when the key is
+     * removed, as with readLockRemoveOnCommit=true. The delay blocks the thread, unless readLockIdempotentReleaseAsync
+     * is true or readLockIdempotentReleaseExecutorService is set. 0 (the default) means no delay.
+     */
     public void setReadLockIdempotentReleaseDelay(int readLockIdempotentReleaseDelay) {
         this.readLockIdempotentReleaseDelay = readLockIdempotentReleaseDelay;
     }
@@ -1284,6 +1526,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockIdempotentReleaseAsync;
     }
 
+    /**
+     * Whether the delayed release of readLockIdempotentReleaseDelay runs asynchronously on a scheduled thread pool,
+     * instead of blocking the thread for the delay.
+     */
     public void setReadLockIdempotentReleaseAsync(boolean readLockIdempotentReleaseAsync) {
         this.readLockIdempotentReleaseAsync = readLockIdempotentReleaseAsync;
     }
@@ -1292,6 +1538,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockIdempotentReleaseAsyncPoolSize;
     }
 
+    /**
+     * The number of core threads of the scheduled thread pool that runs the delayed release tasks with
+     * readLockIdempotentReleaseAsync=true. Not used when readLockIdempotentReleaseExecutorService is set. Only raise it
+     * when updating the idempotent repository is slow, or there are a lot of files to process.
+     */
     public void setReadLockIdempotentReleaseAsyncPoolSize(int readLockIdempotentReleaseAsyncPoolSize) {
         this.readLockIdempotentReleaseAsyncPoolSize = readLockIdempotentReleaseAsyncPoolSize;
     }
@@ -1300,6 +1551,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return readLockIdempotentReleaseExecutorService;
     }
 
+    /**
+     * A custom (for example shared) scheduled thread pool that runs the delayed release tasks of
+     * readLockIdempotentReleaseDelay; setting it makes the release asynchronous.
+     */
     public void setReadLockIdempotentReleaseExecutorService(ScheduledExecutorService readLockIdempotentReleaseExecutorService) {
         this.readLockIdempotentReleaseExecutorService = readLockIdempotentReleaseExecutorService;
     }
@@ -1322,6 +1577,15 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return fileExist;
     }
 
+    /**
+     * What to do when a file with the same name already exists:&lt;p/&gt; - Override - replaces the existing file (the
+     * default).&lt;p/&gt; - Append - adds the content to the existing file.&lt;p/&gt; - Fail - fails with a
+     * GenericFileOperationFailedException.&lt;p/&gt; - Ignore - keeps the existing file and writes nothing, without
+     * failing.&lt;p/&gt; - Move - moves the existing file to the name given by the moveExisting option (which must be
+     * set) before writing the file. The eagerDeleteTargetFile option controls what happens when a file already exists
+     * at that name.&lt;p/&gt; - TryRename - only used with tempFileName or tempPrefix: renames the temporary file to
+     * the real name without checking whether a file exists, which can be faster on some file systems and FTP servers.
+     */
     public void setFileExist(GenericFileExist fileExist) {
         this.fileExist = fileExist;
     }
@@ -1355,6 +1619,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return localWorkDirectory;
     }
 
+    /**
+     * A local directory to download the remote files into, so their content is stored in local files instead of in
+     * memory. Useful to save memory when consuming very big files. Not used by the file component.
+     */
     public void setLocalWorkDirectory(String localWorkDirectory) {
         this.localWorkDirectory = localWorkDirectory;
     }
@@ -1363,6 +1631,13 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of files to consume in one poll. 0 or negative (the default) means no limit. Can be used, for
+     * example, to avoid picking up thousands of files at once when the server starts. With eagerMaxMessagesPerPoll=true
+     * (the default) the limit applies while the files are scanned, before any sorting: with 100000 files and
+     * maxMessagesPerPoll=500, the first 500 files found are taken and then sorted. Set eagerMaxMessagesPerPoll=false to
+     * scan and sort all the files first, and then take the limit.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -1373,9 +1648,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
 
     /**
      * Allows for controlling whether the limit from maxMessagesPerPoll is eager or not. If eager then the limit is
-     * during the scanning of files. Where as false would scan all files, and then perform sorting. Setting this option
-     * to false allows for sorting all files first, and then limit the poll. Mind that this requires a higher memory
-     * usage as all file details are in memory to perform the sorting.
+     * during the scanning of files, and the file, sftp, mina-sftp and smb consumers stop reading the directory once the
+     * limit is hit, unless preSort or doneFileName is used, as they need the whole directory. Where as false would scan
+     * all files, and then perform sorting. Setting this option to false allows for sorting all files first, and then
+     * limit the poll. Mind that this requires a higher memory usage as all file details are in memory to perform the
+     * sorting.
      */
     public void setEagerMaxMessagesPerPoll(boolean eagerMaxMessagesPerPoll) {
         this.eagerMaxMessagesPerPoll = eagerMaxMessagesPerPoll;
@@ -1385,6 +1662,10 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return maxDepth;
     }
 
+    /**
+     * The maximum depth to traverse when recursively processing a directory. maxDepth=1 means only the starting
+     * directory.
+     */
     public void setMaxDepth(int maxDepth) {
         this.maxDepth = maxDepth;
     }
@@ -1405,6 +1686,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return inProgressRepository;
     }
 
+    /**
+     * A custom org.apache.camel.spi.IdempotentRepository that keeps track of the files being consumed, so that a later
+     * poll does not pick up a file that is still in progress. By default, a memory based repository (of up to 50000
+     * entries) is used.
+     */
     public void setInProgressRepository(IdempotentRepository inProgressRepository) {
         this.inProgressRepository = inProgressRepository;
     }
@@ -1413,6 +1699,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return keepLastModified;
     }
 
+    /**
+     * Whether to set the last modified timestamp of the written file to the value of the CamelFileLastModified header
+     * (a java.util.Date or a long), for example to keep the timestamp of the source file. Nothing is set when the
+     * header is missing. Only used by the file component.
+     */
     public void setKeepLastModified(boolean keepLastModified) {
         this.keepLastModified = keepLastModified;
     }
@@ -1421,6 +1712,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return allowNullBody;
     }
 
+    /**
+     * Whether a message with a null body can be written. If true, an empty file is written: an existing file is
+     * truncated with fileExist=Override, and left unchanged with fileExist=Append. If false, a null body fails with a
+     * GenericFileOperationFailedException.
+     */
     public void setAllowNullBody(boolean allowNullBody) {
         this.allowNullBody = allowNullBody;
     }
@@ -1432,7 +1728,9 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     /**
      * Used for jailing (restricting) writing files to the starting directory (and sub) only. This is enabled by default
      * to not allow Camel to write files to outside directories (to be more secured out of the box). You can turn this
-     * off to allow writing files to directories outside the starting directory, such as parent or root folders.
+     * off to allow writing files to directories outside the starting directory, such as parent or root folders. For
+     * consumers that use a localWorkDirectory, this also restricts the downloaded files to stay within the configured
+     * localWorkDirectory.
      */
     public void setJailStartingDirectory(boolean jailStartingDirectory) {
         this.jailStartingDirectory = jailStartingDirectory;
@@ -1442,6 +1740,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return appendChars;
     }
 
+    /**
+     * Characters (text) to write after the content of each message, such as a new line or another separator between the
+     * messages. Only used with fileExist=Append. For a new line, carriage return or tab, use \n, \r or \t (a backslash
+     * and the letter).
+     */
     public void setAppendChars(String appendChars) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < appendChars.length(); i++) {
@@ -1475,6 +1778,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return onCompletionExceptionHandler;
     }
 
+    /**
+     * A custom org.apache.camel.spi.ExceptionHandler that handles the exceptions thrown when the consumer completes a
+     * file, by a commit or a rollback (such as moving or deleting the file). By default, the exceptions are logged at
+     * WARN level and ignored.
+     */
     public void setOnCompletionExceptionHandler(ExceptionHandler onCompletionExceptionHandler) {
         this.onCompletionExceptionHandler = onCompletionExceptionHandler;
     }
@@ -1483,6 +1791,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return synchronous;
     }
 
+    /**
+     * Whether the consumer routes each file synchronously, so the poll waits until the route has finished with the
+     * file. By default, the consumer uses the asynchronous routing engine: when the route continues on another thread,
+     * the poll goes on with the next file.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
@@ -1491,6 +1804,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return checksumFileAlgorithm;
     }
 
+    /**
+     * The algorithm of a checksum to calculate from the content of the written file. The checksum is set in the
+     * CamelFileChecksum header (and written to a checksum file, see checksumWriteFile). The name is passed to
+     * java.security.MessageDigest, which accepts names such as MD5, SHA-1, SHA-256 or SHA3-256.
+     */
     public void setChecksumFileAlgorithm(String checksumFileAlgorithm) {
         this.checksumFileAlgorithm = checksumFileAlgorithm;
     }
@@ -1499,6 +1817,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
         return checksumWriteFile;
     }
 
+    /**
+     * Whether to also write the checksum to a file, when checksumFileAlgorithm is set. The checksum file is written in
+     * the same directory as the file, with the algorithm as extension (for example hello.txt.MD5 with
+     * checksumFileAlgorithm=MD5).
+     */
     public void setChecksumWriteFile(boolean checksumWriteFile) {
         this.checksumWriteFile = checksumWriteFile;
     }

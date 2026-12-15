@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.console.DevConsole;
 import org.apache.camel.dsl.yaml.common.YamlDeserializationContext;
@@ -85,6 +86,7 @@ class SemanticAuditTest {
             Object parent = new Object();
             AtomicInteger completions = new AtomicInteger();
             context.getRegistry().bind("telemetry", new SemanticObserver() {
+                @Override
                 public Object captureContext() {
                     return parent;
                 }
@@ -204,6 +206,61 @@ class SemanticAuditTest {
     }
 
     @Test
+    void anEvaluationAfterTheHeadersAreRemovedKeepsTheBreadcrumb() throws Exception {
+        try (var context = new DefaultCamelContext()) {
+            context.setUseBreadcrumb(true);
+            context.getRegistry().bind("security", new FixedSemanticExpert());
+            var audit = SemanticAuditService.get(context);
+            audit.configure("audit", configuration(true, Map.of()));
+            SemanticEvaluations.get(context).replace("definitions", Map.of("check", evaluation("security")));
+            var expression = context.resolveLanguage("semantic").createExpression("ref:check");
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:audit").routeId("audited-route")
+                            .removeHeaders("*")
+                            .process(exchange -> expression.evaluate(exchange, Boolean.class));
+                }
+            });
+            context.start();
+            try (var producer = context.createProducerTemplate()) {
+                Exchange exchange = producer.request("direct:audit", e -> e.getMessage().setBody("one"));
+                assertThat(exchange.getException()).isNull();
+                assertThat(exchange.getMessage().getHeader(Exchange.BREADCRUMB_ID)).isNull();
+                audit.stop();
+                assertThat(records(audit)).singleElement()
+                        .satisfies(record -> assertThat(record.text("breadcrumbId")).isEqualTo(exchange.getExchangeId()));
+            }
+        }
+    }
+
+    @Test
+    void aBreadcrumbKeptOnTheExchangeIsNotConverted() throws Exception {
+        try (var context = new DefaultCamelContext()) {
+            context.setUseBreadcrumb(true);
+            context.getRegistry().bind("security", new FixedSemanticExpert());
+            var audit = SemanticAuditService.get(context);
+            audit.configure("audit", configuration(true, Map.of()));
+            SemanticEvaluations.get(context).replace("definitions", Map.of("check", evaluation("security")));
+            context.start();
+            var expression = context.resolveLanguage("semantic").createExpression("ref:check");
+            Object unsupported = new Object() {
+                @Override
+                public String toString() {
+                    throw new AssertionError("A breadcrumb must not convert arbitrary values");
+                }
+            };
+            var exchange = new DefaultExchange(context);
+            exchange.getMessage().setBody("sample");
+            exchange.setProperty(ExchangePropertyKey.BREADCRUMB_ID, unsupported);
+            assertThat(expression.evaluate(exchange, Boolean.class)).isTrue();
+            audit.stop();
+            assertThat(records(audit)).singleElement()
+                    .satisfies(record -> assertThat(record.toMap()).doesNotContainKey("breadcrumbId"));
+        }
+    }
+
+    @Test
     void invalidBreadcrumbHeadersAreOmittedWithoutConvertingThemOrChangingInference() throws Exception {
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert());
@@ -260,6 +317,7 @@ class SemanticAuditTest {
     void safeSnapshotSurvivesObserverAndSinkFailures() throws Exception {
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert() {
+                @Override
                 public SemanticResult evaluate(SemanticEvaluation evaluation, Object state) {
                     return new SemanticResult(true, 0.9, null, null, Map.of("input", state, "token", "private-token"));
                 }
@@ -338,6 +396,7 @@ class SemanticAuditTest {
         CountDownLatch entered = new CountDownLatch(1);
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert() {
+                @Override
                 public SemanticResult evaluate(SemanticEvaluation evaluation, Object state) {
                     entered.countDown();
                     boolean interrupted = false;
@@ -422,6 +481,7 @@ class SemanticAuditTest {
         CountDownLatch release = new CountDownLatch(1);
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert() {
+                @Override
                 public void validate(SemanticEvaluation evaluation) {
                     entered.countDown();
                     try {
@@ -508,6 +568,7 @@ class SemanticAuditTest {
         AtomicInteger completed = new AtomicInteger();
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert() {
+                @Override
                 public Map<String, SemanticResult> evaluateBatch(Map<String, SemanticEvaluation> evaluations, Object state)
                         throws Exception {
                     assertThat(ambient.get()).isSameAs(parent);
@@ -515,6 +576,7 @@ class SemanticAuditTest {
                 }
             });
             context.getRegistry().bind("observer", new SemanticObserver() {
+                @Override
                 public Object captureContext() {
                     return ambient.get();
                 }
@@ -554,6 +616,7 @@ class SemanticAuditTest {
         try (var context = new DefaultCamelContext()) {
             context.getRegistry().bind("security", new FixedSemanticExpert());
             context.getRegistry().bind("slow", new BrokenSink() {
+                @Override
                 public void append(SemanticAuditRecord record) {
                     entered.countDown();
                     try {

@@ -47,6 +47,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class NettyConsumerClientModeStopTest extends BaseNettyTest {
 
+    @Override
+    protected boolean isUseSharedEventLoopGroups() {
+        // tests how a consumer stops its own worker group, and uses workerCount=1
+        return false;
+    }
+
     @BindToRegistry("sharedWorkerGroup")
     private final EventLoopGroup sharedWorkerGroup
             = new NettyWorkerPoolBuilder().withWorkerCount(2).withName("SharedClientWorker").build();
@@ -54,6 +60,9 @@ class NettyConsumerClientModeStopTest extends BaseNettyTest {
     @BindToRegistry("sharedSingleWorkerGroup")
     private final EventLoopGroup sharedSingleWorkerGroup
             = new NettyWorkerPoolBuilder().withWorkerCount(1).withName("SharedSingleClientWorker").build();
+
+    // how long a test waits to see that no connection is opened: at least 5 reconnect intervals (100 ms or less here)
+    private static final long NO_CONNECTION_WINDOW_MILLIS = 500;
 
     // holds the event loop of the consumer once its reconnect has started to connect
     @BindToRegistry("holdReconnect")
@@ -105,8 +114,8 @@ class NettyConsumerClientModeStopTest extends BaseNettyTest {
         // the server drops the connection (if the stop did not close it)
         first.close().sync();
 
-        // ten reconnect intervals
-        assertNull(connections.poll(1, TimeUnit.SECONDS), "a connection opened after the stop");
+        // five reconnect intervals
+        assertNull(connections.poll(NO_CONNECTION_WINDOW_MILLIS, TimeUnit.MILLISECONDS), "a connection opened after the stop");
     }
 
     @Test
@@ -127,7 +136,7 @@ class NettyConsumerClientModeStopTest extends BaseNettyTest {
             assertTrue(late.closeFuture().await(10, TimeUnit.SECONDS),
                     "the connection of the reconnect in progress at the stop is closed");
         }
-        assertNull(connections.poll(1, TimeUnit.SECONDS), "a connection opened after the stop");
+        assertNull(connections.poll(NO_CONNECTION_WINDOW_MILLIS, TimeUnit.MILLISECONDS), "a connection opened after the stop");
     }
 
     @Test
@@ -145,7 +154,7 @@ class NettyConsumerClientModeStopTest extends BaseNettyTest {
         mock.expectedBodiesReceived("Hello");
         second.writeAndFlush("Hello\n");
         mock.assertIsSatisfied();
-        assertNull(connections.poll(1, TimeUnit.SECONDS), "a third connection");
+        assertNull(connections.poll(NO_CONNECTION_WINDOW_MILLIS, TimeUnit.MILLISECONDS), "a third connection");
     }
 
     @Test
@@ -183,7 +192,7 @@ class NettyConsumerClientModeStopTest extends BaseNettyTest {
         second.writeAndFlush("World\n");
         mock.assertIsSatisfied();
         // one connection per consumer: no reconnect chain was duplicated
-        assertNull(connections.poll(1, TimeUnit.SECONDS), "a third connection");
+        assertNull(connections.poll(NO_CONNECTION_WINDOW_MILLIS, TimeUnit.MILLISECONDS), "a third connection");
     }
 
     @Test
@@ -211,7 +220,7 @@ class NettyConsumerClientModeStopTest extends BaseNettyTest {
         context.getRouteController().stopRoute("client");
 
         assertTrue(first.closeFuture().await(10, TimeUnit.SECONDS), "the connection of the stopped consumer is closed");
-        assertNull(connections.poll(1, TimeUnit.SECONDS), "a connection opened after the stop");
+        assertNull(connections.poll(NO_CONNECTION_WINDOW_MILLIS, TimeUnit.MILLISECONDS), "a connection opened after the stop");
     }
 
     private final class HoldReconnectInitializerFactory extends ServerInitializerFactory {

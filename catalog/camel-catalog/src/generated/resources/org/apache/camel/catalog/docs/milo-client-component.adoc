@@ -301,7 +301,6 @@ Java::
 ----
 from("direct:start")
     .setHeader("CamelMiloNodeIds", constant(Arrays.asList("nsu=urn:org:apache:camel;s=myitem1")))
-    .setHeader("CamelMiloAwait", constant(true)) // CamelMiloAwait: parameter "defaultAwaitWrites"
         .enrich("milo-client:opc.tcp://localhost:4334", new AggregationStrategy() {
 
             @Override
@@ -324,11 +323,6 @@ YAML::
             expression:
               groovy:
                 expression: "['nsu=urn:org:apache:camel;s=myitem1']"
-        - setHeader:
-            name: CamelMiloAwait
-            expression:
-              constant:
-                expression: "true"
         - enrich:
             expression:
               constant:
@@ -338,8 +332,8 @@ YAML::
 ----
 ====
 
-The read is asynchronous. Without the `CamelMiloAwait` header, or `defaultAwaitWrites=true` on the endpoint,
-the route goes on before the values are in the body.
+The read always waits for the result from the server and sets the body to the list of `DataValue` objects,
+even when `defaultAwaitWrites` is `false`.
 
 === Custom data types: accessing the underlying milo OpcUaClient
 

@@ -16,9 +16,21 @@
  */
 package org.apache.camel.impl.console;
 
+import java.util.Map;
+
+import org.apache.camel.Component;
+import org.apache.camel.Consumer;
 import org.apache.camel.ContextTestSupport;
+import org.apache.camel.Endpoint;
+import org.apache.camel.Exchange;
+import org.apache.camel.Processor;
+import org.apache.camel.Producer;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.console.DevConsole;
+import org.apache.camel.spi.EndpointServiceLocation;
+import org.apache.camel.support.DefaultComponent;
+import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -58,5 +70,62 @@ public class ServiceDevConsoleTest extends ContextTestSupport {
 
         JsonArray services = out.getCollection("services");
         Assertions.assertNotNull(services);
+    }
+
+    @Test
+    public void testServiceConsoleTextEndpointIsEndpointUri() throws Exception {
+        context.addComponent("located", new DefaultComponent() {
+            @Override
+            protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) {
+                return new LocatedEndpoint(uri, this);
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:located").routeId("locatedRoute").to("located:foo");
+            }
+        });
+        String endpointUri = context.getEndpoint("located:foo").getEndpointUri();
+
+        DevConsole con = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("service");
+        String out = (String) con.call(DevConsole.MediaType.TEXT);
+
+        // the service line has the remote address, and the endpoint line the Camel endpoint that talks to it
+        Assertions.assertTrue(out.contains("Service: tcp://remote-host:1234"), out);
+        Assertions.assertTrue(out.contains("Endpoint: " + endpointUri), out);
+        Assertions.assertFalse(out.contains("Endpoint: tcp://remote-host:1234"), out);
+    }
+
+    private static final class LocatedEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
+
+        LocatedEndpoint(String uri, Component component) {
+            super(uri, component);
+        }
+
+        @Override
+        public Producer createProducer() {
+            return new DefaultProducer(this) {
+                @Override
+                public void process(Exchange exchange) {
+                    // noop
+                }
+            };
+        }
+
+        @Override
+        public Consumer createConsumer(Processor processor) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public String getServiceUrl() {
+            return "tcp://remote-host:1234";
+        }
+
+        @Override
+        public String getServiceProtocol() {
+            return "tcp";
+        }
     }
 }

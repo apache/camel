@@ -55,7 +55,7 @@ public class StAXXPathSplitChoicePerformanceManualTest extends CamelTestSupport 
     private final Logger log = LoggerFactory.getLogger(getClass());
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         createDataFile(log, size);
     }
 

@@ -45,7 +45,7 @@ public class RssDataFormatTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         feed = RssUtils.createFeed("file:src/test/data/rss20.xml");
         feedXml = RssConverter.feedToXml(feed);
     }

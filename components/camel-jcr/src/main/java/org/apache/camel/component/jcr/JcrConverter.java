@@ -17,6 +17,7 @@
 package org.apache.camel.component.jcr;
 
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.util.Calendar;
 
 import javax.jcr.RepositoryException;
@@ -26,6 +27,9 @@ import org.apache.camel.Converter;
 import org.apache.jackrabbit.value.BinaryValue;
 import org.apache.jackrabbit.value.BooleanValue;
 import org.apache.jackrabbit.value.DateValue;
+import org.apache.jackrabbit.value.DecimalValue;
+import org.apache.jackrabbit.value.DoubleValue;
+import org.apache.jackrabbit.value.LongValue;
 import org.apache.jackrabbit.value.StringValue;
 
 /**
@@ -58,8 +62,43 @@ public final class JcrConverter {
     }
 
     @Converter
+    public static Value toValue(Long value) {
+        return new LongValue(value);
+    }
+
+    @Converter
+    public static Value toValue(Integer value) {
+        return new LongValue(value.longValue());
+    }
+
+    @Converter
+    public static Value toValue(Double value) {
+        return new DoubleValue(value);
+    }
+
+    @Converter
+    public static Value toValue(BigDecimal value) {
+        return new DecimalValue(value);
+    }
+
+    @Converter
     public static Boolean toBoolean(Value value) throws RepositoryException {
         return value.getBoolean();
+    }
+
+    @Converter
+    public static Long toLong(Value value) throws RepositoryException {
+        return value.getLong();
+    }
+
+    @Converter
+    public static Double toDouble(Value value) throws RepositoryException {
+        return value.getDouble();
+    }
+
+    @Converter
+    public static BigDecimal toBigDecimal(Value value) throws RepositoryException {
+        return value.getDecimal();
     }
 
     @Converter

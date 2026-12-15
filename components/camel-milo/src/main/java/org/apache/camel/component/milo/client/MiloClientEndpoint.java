@@ -40,6 +40,8 @@ import static org.apache.camel.component.milo.MiloConstants.SCHEME_CLIENT;
  */
 @UriEndpoint(firstVersion = "2.19.0", scheme = SCHEME_CLIENT, syntax = "milo-client:endpointUri", title = "OPC UA Client",
              category = { Category.IOT }, headersClass = MiloConstants.class)
+// Note: @BodyType.When only supports endpoint options and cannot express header-triggered reads (CamelMiloNodeIds),
+// which always wait and set the body to List<DataValue> even when defaultAwaitWrites is false.
 @BodyTypes(consumerOut = @BodyType(value = Carrier.POJO,
                                    javaType = "org.eclipse.milo.opcua.stack.core.types.builtin.DataValue",
                                    description = "The Milo DataValue of each change of a monitored node: its"
@@ -54,10 +56,11 @@ import static org.apache.camel.component.milo.MiloConstants.SCHEME_CLIENT;
            producerOut = @BodyType(value = Carrier.UNCHANGED,
                                    byOption = @BodyType.When(option = "defaultAwaitWrites", value = "true",
                                                              carriers = { Carrier.POJO, Carrier.LIST }),
-                                   description = "The producer does not wait, unless the CamelMiloAwait header or"
-                                                 + " defaultAwaitWrites says so; it then sets the result: the StatusCode"
-                                                 + " of a write, the CallMethodResult of a method call, or a List of"
-                                                 + " DataValue of the nodes read"))
+                                   description = "For writes and method calls, the producer does not wait unless the"
+                                                 + " CamelMiloAwait header or defaultAwaitWrites says so, in which case it"
+                                                 + " sets the StatusCode of a write or the CallMethodResult of a method"
+                                                 + " call. Reads (with the CamelMiloNodeIds header) always wait and set the"
+                                                 + " List of DataValue of the nodes read"))
 public class MiloClientEndpoint extends DefaultEndpoint {
 
     private final MiloClientConnectionManager connectionManager;
@@ -91,16 +94,14 @@ public class MiloClientEndpoint extends DefaultEndpoint {
     @UriParam(description = "The queue size used for OPC UA subscriptions. If not set, a queue size of 1 is requested.")
     private Integer queueSize;
 
-    /**
-     * The client configuration
-     */
     @UriParam
     private MiloClientConfiguration configuration;
 
-    @UriParam(description = "Whether the producer waits for the outcome of its request and sets it as the body: the"
-                            + " StatusCode of a write, the CallMethodResult of a method call, or the List of DataValue of a"
-                            + " read. If false, the route goes on at once and a failed request is not reported. The"
-                            + " CamelMiloAwait header replaces this option.")
+    @UriParam(description = "Whether the producer waits for the outcome of a write or method call and sets it as the"
+                            + " body: the StatusCode of a write, or the CallMethodResult of a method call. If false, the"
+                            + " route goes on at once and a failed request is not reported. The CamelMiloAwait header"
+                            + " replaces this option. Reads (with the CamelMiloNodeIds header) always wait and set the"
+                            + " List of DataValue of the nodes read.")
     private boolean defaultAwaitWrites;
 
     @UriParam(defaultValue = "true",

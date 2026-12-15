@@ -38,6 +38,7 @@ public class InvokeFunctionFunctionalTest extends CamelTestSupport {
     private static final String PROJECT_ID = "replace_this_with_project_id";
     private static final String REGION = "replace_this_with_region";
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

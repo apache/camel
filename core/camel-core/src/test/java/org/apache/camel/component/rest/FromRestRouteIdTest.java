@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public class FromRestRouteIdTest extends FromRestGetTest {
 
     @Test
+    @Override
     public void testFromRestModel() throws Exception {
         super.testFromRestModel();
         // should have getSayByeRoute

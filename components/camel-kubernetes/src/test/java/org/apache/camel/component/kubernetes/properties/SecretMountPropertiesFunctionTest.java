@@ -16,6 +16,12 @@
  */
 package org.apache.camel.component.kubernetes.properties;
 
+import java.util.Base64;
+import java.util.Set;
+
+import io.fabric8.kubernetes.api.model.SecretBuilder;
+import io.fabric8.kubernetes.client.NamespacedKubernetesClient;
+import io.fabric8.kubernetes.client.server.mock.EnableKubernetesMockClient;
 import org.apache.camel.component.kubernetes.KubernetesTestSupport;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.MethodOrderer;
@@ -23,8 +29,11 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
+@EnableKubernetesMockClient(crud = true)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class SecretMountPropertiesFunctionTest extends KubernetesTestSupport {
+
+    NamespacedKubernetesClient client;
 
     @Test
     @Order(1)
@@ -46,6 +55,28 @@ public class SecretMountPropertiesFunctionTest extends KubernetesTestSupport {
 
             out = cmf.apply("mysecret/mypass.txt");
             Assertions.assertEquals("seCre!t", out);
+        }
+    }
+
+    /**
+     * A secret read from the mount path is not in use: the reload on secret updates watches the API server, and the
+     * kubelet updates a mounted file only some time after the secret is updated. A secret looked up with the client is.
+     */
+    @Test
+    @Order(2)
+    public void secretReadFromTheMountPathIsNotInUse() throws Exception {
+        client.secrets().resource(new SecretBuilder().withNewMetadata().withName("apisecret").endMetadata()
+                .addToData("key", Base64.getEncoder().encodeToString("value".getBytes())).build()).create();
+
+        try (SecretPropertiesFunction cmf = new SecretPropertiesFunction()) {
+            cmf.setMountPathSecrets("src/test/resources/");
+            cmf.setClient(client);
+            cmf.setCamelContext(context);
+            cmf.start();
+
+            Assertions.assertEquals("donald", cmf.apply("mysecret/myuser.txt"));
+            Assertions.assertEquals("value", cmf.apply("apisecret/key"));
+            Assertions.assertEquals(Set.of("apisecret"), cmf.getSecrets());
         }
     }
 

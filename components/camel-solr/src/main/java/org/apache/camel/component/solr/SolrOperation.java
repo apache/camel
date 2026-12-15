@@ -25,6 +25,7 @@ import org.apache.camel.component.solr.converter.SolrRequestConverter;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.ContentStreamUpdateRequest;
+import org.apache.solr.client.solrj.request.HealthCheckRequest;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.SolrPing;
 import org.apache.solr.client.solrj.request.UpdateRequest;
@@ -40,7 +41,7 @@ import org.apache.solr.common.params.CommonParams;
  * <li>DELETE_BY_QUERY - Deletes documents from the solr collection that match the query(queries)</li>
  * <li>INSERT - Updates the solr collection with a file, a solr-document, a bean, a list of solr-documents or a list of
  * beans</li>
- * <li>PING - Pings the solr base url</li>
+ * <li>PING - Checks the health of the solr node</li>
  * <li>SEARCH - Searches for solr documents</li>
  * </ul>
  *
@@ -74,12 +75,15 @@ public enum SolrOperation {
     },
     PING(Map.of()) {
         @Override
+        @SuppressWarnings("deprecation")
         SolrRequest<?> getSolrRequest(SolrProducer.ActionContext ctx) throws InvalidPayloadException {
-            // a ping needs no body
-            if (ctx.exchange().getMessage().getBody() == null) {
-                return new SolrPing();
+            // a ping needs no body: it sends a HealthCheckRequest, as SolrPing is deprecated in SolrJ 10.1, but a body
+            // that is a SolrPing is still sent as it is
+            Object body = ctx.exchange().getMessage().getBody();
+            if (body instanceof SolrPing || body instanceof HealthCheckRequest) {
+                return (SolrRequest<?>) body;
             }
-            return ctx.exchange().getMessage().getMandatoryBody(SolrPing.class);
+            return new HealthCheckRequest();
         }
     },
     SEARCH(Map.of(SolrConstants.OPERATION_QUERY, "")) {

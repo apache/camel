@@ -153,4 +153,12 @@ class PubsubReloadTriggerTaskTest {
         assertThatCode(task::run).doesNotThrowAnyException();
         assertThat(task.getLastCheckTime()).isNotNull();
     }
+
+    @Test
+    void matchSecretTrimsTheConfiguredNamesAndSkipsEmptyOnes() throws Exception {
+        PubsubReloadTriggerTask task = new PubsubReloadTriggerTask();
+        setField(task, "secrets", "alpha,, beta");
+        assertThat(task.matchSecret("beta")).isTrue();
+        assertThat(task.matchSecret("other")).isFalse();
+    }
 }

@@ -99,6 +99,7 @@ public class TestPublisher<T> implements Publisher<T> {
                         }
                     };
                     new Thread() {
+                        @Override
                         public void run() {
                             subscriber.onComplete();
                         }

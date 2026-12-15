@@ -282,9 +282,7 @@ public class YAMLDataFormat extends DataFormatDefinition {
         private String allowRecursiveKeys;
 
         /**
-         * Which yaml library to use.
-         * <p>
-         * By default it is SnakeYAML
+         * Which yaml library to use. By default it is SnakeYAML.
          */
         public Builder library(YAMLLibrary library) {
             this.library = library;
@@ -301,7 +299,7 @@ public class YAMLDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Class name of the java type to use when unmarshalling
+         * Class name of the java type to use when unmarshalling.
          */
         public Builder unmarshalTypeName(String unmarshalTypeName) {
             this.unmarshalTypeName = unmarshalTypeName;
@@ -341,7 +339,7 @@ public class YAMLDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Resolver to detect implicit type
+         * Resolver to detect implicit type.
          */
         public Builder resolver(String resolver) {
             this.resolver = resolver;
@@ -349,7 +347,7 @@ public class YAMLDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Use ApplicationContextClassLoader as custom ClassLoader
+         * Use ApplicationContextClassLoader as custom ClassLoader.
          */
         public Builder useApplicationContextClassLoader(String useApplicationContextClassLoader) {
             this.useApplicationContextClassLoader = useApplicationContextClassLoader;
@@ -357,7 +355,7 @@ public class YAMLDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Use ApplicationContextClassLoader as custom ClassLoader
+         * Use ApplicationContextClassLoader as custom ClassLoader.
          */
         public Builder useApplicationContextClassLoader(boolean useApplicationContextClassLoader) {
             this.useApplicationContextClassLoader = Boolean.toString(useApplicationContextClassLoader);
@@ -381,7 +379,7 @@ public class YAMLDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Allow any class to be un-marshaled
+         * Allow any class to be un-marshaled.
          */
         public Builder allowAnyType(String allowAnyType) {
             this.allowAnyType = allowAnyType;
@@ -389,7 +387,7 @@ public class YAMLDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Allow any class to be un-marshaled
+         * Allow any class to be un-marshaled.
          */
         public Builder allowAnyType(boolean allowAnyType) {
             this.allowAnyType = Boolean.toString(allowAnyType);

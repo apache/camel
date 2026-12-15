@@ -45,7 +45,8 @@ public class StaticEndpointBuilders {
      * end with .json gets the path /.well-known/agent-card.json. The consumer
      * serves the card as its own. The producer calls the URL that the card
      * gives for protocolBinding, or this URL without the well-known path when
-     * the card gives none or when apiKey, bearerToken or oauthProfile is set.
+     * the card gives none or when apiKey, bearerToken, oauthProfile or TLS key
+     * managers are configured.
      * 
      * @param path agentCardSource
      * @return the dsl builder
@@ -72,7 +73,8 @@ public class StaticEndpointBuilders {
      * end with .json gets the path /.well-known/agent-card.json. The consumer
      * serves the card as its own. The producer calls the URL that the card
      * gives for protocolBinding, or this URL without the well-known path when
-     * the card gives none or when apiKey, bearerToken or oauthProfile is set.
+     * the card gives none or when apiKey, bearerToken, oauthProfile or TLS key
+     * managers are configured.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -3752,13 +3754,16 @@ public class StaticEndpointBuilders {
      * Path parameter: methodName (required)
      * The method of the selected API to call, such as sale or find for the
      * transaction API.
-     * There are 31 enums and the value can be one of: accept, addFileEvidence,
-     * addTextEvidence, cancel, cancelRelease, cloneTransaction, create,
-     * createForCurrency, credit, delete, fetchMerchantAccounts, finalize, find,
-     * generate, grant, holdInEscrow, parse, refund, releaseFromEscrow,
-     * removeEvidence, retryCharge, revoke, sale, search,
-     * submitForPartialSettlement, submitForSettlement, transactionLevelFees,
-     * update, updateDetails, verify, voidTransaction
+     * There are 40 enums and the value can be one of: accept, addFileEvidence,
+     * addTextEvidence, adjustAuthorization, all, cancel, cancelRelease,
+     * cloneTransaction, connectUrl, create, createForCurrency,
+     * createTokenFromCode, createTokenFromRefreshToken, credit, delete,
+     * fetchMerchantAccounts, finalize, find, generate, grant, packageTracking,
+     * parse, parseWithoutSignatureVerification, refund, releaseFromEscrow,
+     * removeEvidence, retryCharge, reverse, revoke, revokeAccessToken, sale,
+     * search, submitForPartialSettlement, submitForSettlement,
+     * transactionLevelFees, update, updateCustomFields, updateDetails, verify,
+     * voidTransaction
      * 
      * @param path apiName/methodName
      * @return the dsl builder
@@ -3790,13 +3795,16 @@ public class StaticEndpointBuilders {
      * Path parameter: methodName (required)
      * The method of the selected API to call, such as sale or find for the
      * transaction API.
-     * There are 31 enums and the value can be one of: accept, addFileEvidence,
-     * addTextEvidence, cancel, cancelRelease, cloneTransaction, create,
-     * createForCurrency, credit, delete, fetchMerchantAccounts, finalize, find,
-     * generate, grant, holdInEscrow, parse, refund, releaseFromEscrow,
-     * removeEvidence, retryCharge, revoke, sale, search,
-     * submitForPartialSettlement, submitForSettlement, transactionLevelFees,
-     * update, updateDetails, verify, voidTransaction
+     * There are 40 enums and the value can be one of: accept, addFileEvidence,
+     * addTextEvidence, adjustAuthorization, all, cancel, cancelRelease,
+     * cloneTransaction, connectUrl, create, createForCurrency,
+     * createTokenFromCode, createTokenFromRefreshToken, credit, delete,
+     * fetchMerchantAccounts, finalize, find, generate, grant, packageTracking,
+     * parse, parseWithoutSignatureVerification, refund, releaseFromEscrow,
+     * removeEvidence, retryCharge, reverse, revoke, revokeAccessToken, sale,
+     * search, submitForPartialSettlement, submitForSettlement,
+     * transactionLevelFees, update, updateCustomFields, updateDetails, verify,
+     * voidTransaction
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4122,7 +4130,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -4147,7 +4155,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -7082,7 +7090,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -7108,7 +7116,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -9428,7 +9436,7 @@ public class StaticEndpointBuilders {
      * Recognize celebrities and tag the objects, scenes and concepts in images
      * with Huawei Cloud Image Recognition.
      * 
-     * Category: cloud,messaging
+     * Category: cloud,ai
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-imagerecognition
      * 
@@ -9438,6 +9446,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: celebrityRecognition to
      * recognize the celebrities in the image, or tagRecognition to return tags
      * for the objects, scenes and concepts in the image.
+     * There are 2 enums and the value can be one of: celebrityRecognition,
+     * tagRecognition
      * 
      * @param path operation
      * @return the dsl builder
@@ -9450,7 +9460,7 @@ public class StaticEndpointBuilders {
      * Recognize celebrities and tag the objects, scenes and concepts in images
      * with Huawei Cloud Image Recognition.
      * 
-     * Category: cloud,messaging
+     * Category: cloud,ai
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-imagerecognition
      * 
@@ -9460,6 +9470,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: celebrityRecognition to
      * recognize the celebrities in the image, or tagRecognition to return tags
      * for the objects, scenes and concepts in the image.
+     * There are 2 enums and the value can be one of: celebrityRecognition,
+     * tagRecognition
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -10966,7 +10978,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -10991,7 +11003,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -11116,7 +11128,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -11141,7 +11153,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -11169,7 +11181,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -11195,7 +11207,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -11222,7 +11234,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -11247,7 +11259,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -11344,7 +11356,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -11369,7 +11381,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -13533,9 +13545,10 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>metrics:metricsType:metricsName</code>
      * 
-     * Path parameter: metricsType (required)
+     * Path parameter: metricsType
      * The type of the metric. If the URI gives only a name, as in
      * metrics:myName, the type is meter.
+     * Default value: meter
      * There are 5 enums and the value can be one of: gauge, counter, histogram,
      * meter, timer
      * 
@@ -13560,9 +13573,10 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>metrics:metricsType:metricsName</code>
      * 
-     * Path parameter: metricsType (required)
+     * Path parameter: metricsType
      * The type of the metric. If the URI gives only a name, as in
      * metrics:myName, the type is meter.
+     * Default value: meter
      * There are 5 enums and the value can be one of: gauge, counter, histogram,
      * meter, timer
      * 
@@ -13631,6 +13645,54 @@ public class StaticEndpointBuilders {
      */
     public static MicrometerEndpointBuilderFactory.MicrometerEndpointBuilder micrometer(String componentName, String path) {
         return MicrometerEndpointBuilderFactory.endpointBuilder(componentName, path);
+    }
+    /**
+     * Microsoft Teams (camel-microsoft-teams)
+     * Receive the new messages of a Microsoft Teams channel and post messages
+     * to it.
+     * 
+     * Category: chat
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-microsoft-teams
+     * 
+     * Syntax: <code>microsoft-teams:teamId/channelId</code>
+     * 
+     * Path parameter: teamId (required)
+     * The ID of the team that owns the channel.
+     * 
+     * Path parameter: channelId (required)
+     * The ID of the channel to read messages from and post messages to.
+     * 
+     * @param path teamId/channelId
+     * @return the dsl builder
+     */
+    public static MicrosoftTeamsEndpointBuilderFactory.MicrosoftTeamsEndpointBuilder microsoftTeams(String path) {
+        return microsoftTeams("microsoft-teams", path);
+    }
+    /**
+     * Microsoft Teams (camel-microsoft-teams)
+     * Receive the new messages of a Microsoft Teams channel and post messages
+     * to it.
+     * 
+     * Category: chat
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-microsoft-teams
+     * 
+     * Syntax: <code>microsoft-teams:teamId/channelId</code>
+     * 
+     * Path parameter: teamId (required)
+     * The ID of the team that owns the channel.
+     * 
+     * Path parameter: channelId (required)
+     * The ID of the channel to read messages from and post messages to.
+     * 
+     * @param componentName to use a custom component name for the endpoint
+     * instead of the default name
+     * @param path teamId/channelId
+     * @return the dsl builder
+     */
+    public static MicrosoftTeamsEndpointBuilderFactory.MicrosoftTeamsEndpointBuilder microsoftTeams(String componentName, String path) {
+        return MicrosoftTeamsEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
     /**
      * OPC UA Browser (camel-milo)
@@ -13835,6 +13897,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: protocol (required)
      * The transport protocol: tcp, udp or vm (a pipe within the same JVM).
+     * There are 3 enums and the value can be one of: tcp, udp, vm
      * 
      * Path parameter: host (required)
      * The host name or IP address. A consumer listens on this address (use
@@ -13865,6 +13928,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: protocol (required)
      * The transport protocol: tcp, udp or vm (a pipe within the same JVM).
+     * There are 3 enums and the value can be one of: tcp, udp, vm
      * 
      * Path parameter: host (required)
      * The host name or IP address. A consumer listens on this address (use
@@ -14233,7 +14297,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -14259,7 +14323,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -14286,7 +14350,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -14311,7 +14375,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -16979,7 +17043,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -17005,7 +17069,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -18171,7 +18235,7 @@ public class StaticEndpointBuilders {
      * Solr (camel-solr)
      * Index, search and delete documents in Apache Solr.
      * 
-     * Category: search,monitoring
+     * Category: search
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-solr
      * 
@@ -18202,7 +18266,7 @@ public class StaticEndpointBuilders {
      * Solr (camel-solr)
      * Index, search and delete documents in Apache Solr.
      * 
-     * Category: search,monitoring
+     * Category: search
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-solr
      * 
@@ -19268,7 +19332,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -19294,7 +19358,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -19683,7 +19747,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -19708,7 +19772,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -20220,7 +20284,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.
@@ -20246,7 +20310,7 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: resourceUri (required)
      * Path to the resource. You can prefix with: classpath, file, http, ref, or
-     * bean. classpath, file and http loads the resource using these protocols
+     * bean. classpath, file and http load the resource using these protocols
      * (classpath is default). ref will lookup the resource in the registry.
      * bean will call a method on a bean to be used as the resource. For bean
      * you can specify the method name after dot, eg bean:myBean.myMethod.

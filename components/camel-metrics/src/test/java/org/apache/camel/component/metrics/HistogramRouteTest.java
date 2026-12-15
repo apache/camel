@@ -85,7 +85,7 @@ public class HistogramRouteTest extends CamelSpringTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         endpoint.reset();
         reset(mockRegistry);
     }

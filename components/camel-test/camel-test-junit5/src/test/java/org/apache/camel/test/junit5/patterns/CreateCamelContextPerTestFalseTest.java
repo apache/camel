@@ -56,8 +56,8 @@ public class CreateCamelContextPerTestFalseTest extends CamelTestSupport {
     }
 
     @Override
-    protected void doPostTearDown() throws Exception {
-        LOG.info("doPostTearDown()");
+    protected void cleanupResources() throws Exception {
+        LOG.info("cleanupResources()");
         POST_TEAR_DOWN.incrementAndGet();
     }
 

@@ -84,6 +84,7 @@ public class YamlValidator {
             "dataFormatType", Set.of("marshal", "unmarshal"),
             "errorHandlerType", Set.of("errorHandler"),
             "tokenizerImplementation", Set.of("tokenizer"),
+            "splitter", Set.of("chunker"),
             "resequencerConfig", Set.of("resequence"),
             "loadBalancerType", Set.of("loadBalance"));
 

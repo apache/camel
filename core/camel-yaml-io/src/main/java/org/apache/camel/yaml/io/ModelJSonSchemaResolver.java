@@ -126,8 +126,8 @@ class ModelJSonSchemaResolver implements JSonSchemaResolver {
     public String getModelJSonSchema(String name) {
         try {
             String[] subPackages = new String[] {
-                    "", "cloud/", "config/", "dataformat/", "errorhandler/", "language/", "loadbalancer/", "rest/",
-                    "transformer/", "validator/" };
+                    "", "chunker/", "cloud/", "config/", "dataformat/", "errorhandler/", "language/", "loadbalancer/",
+                    "rest/", "transformer/", "validator/" };
             for (String sub : subPackages) {
                 String path = CamelContextHelper.MODEL_DOCUMENTATION_PREFIX + sub + name + ".json";
                 String data = doLoadResource(path);

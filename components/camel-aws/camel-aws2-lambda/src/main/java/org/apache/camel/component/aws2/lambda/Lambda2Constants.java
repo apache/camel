@@ -44,8 +44,9 @@ public interface Lambda2Constants {
     String S3_OBJECT_VERSION = "CamelAwsLambdaS3ObjectVersion";
     @Metadata(label = "createFunction",
               description = "The path of a local .zip file that is the deployment package of the function. updateFunction"
-                            + " uses it too. It cannot be combined with the S3 headers. Without this header and the S3 headers,"
-                            + " the message body is the .zip file.",
+                            + " uses it too. It is used only when the allowZipFileFromHeader option is true; otherwise a"
+                            + " message with this header fails. It cannot be combined with the S3 headers. Without this"
+                            + " header and the S3 headers, the message body is the .zip file.",
               javaType = "String")
     String ZIP_FILE = "CamelAwsLambdaZipFile";
     @Metadata(label = "createFunction",

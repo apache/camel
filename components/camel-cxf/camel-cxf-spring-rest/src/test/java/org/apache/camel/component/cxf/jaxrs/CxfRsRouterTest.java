@@ -67,9 +67,9 @@ public class CxfRsRouterTest extends CamelSpringTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         try {
-            super.doPostTearDown();
+            super.cleanupResources();
         } finally {
             System.clearProperty(getPortPropertyPrefix() + ".port1");
             System.clearProperty(getPortPropertyPrefix() + ".port2");

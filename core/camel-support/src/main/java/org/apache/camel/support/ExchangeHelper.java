@@ -43,6 +43,7 @@ import org.apache.camel.ExchangePattern;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Message;
 import org.apache.camel.MessageHistory;
+import org.apache.camel.NamedNode;
 import org.apache.camel.NoSuchBeanException;
 import org.apache.camel.NoSuchEndpointException;
 import org.apache.camel.NoSuchHeaderException;
@@ -930,6 +931,59 @@ public final class ExchangeHelper {
     }
 
     /**
+     * Gets the breadcrumb id of the exchange.
+     * <p>
+     * The breadcrumb id is the {@link Exchange#BREADCRUMB_ID} header of the message. When breadcrumbs are enabled
+     * ({@link CamelContext#isUseBreadcrumb()}), Camel also keeps the breadcrumb id on the exchange, as the
+     * {@link ExchangePropertyKey#BREADCRUMB_ID} exchange property. That value is returned when the message has no such
+     * header, for example because the route removed the headers, or because the error handler replaced the message with
+     * the original message.
+     * <p>
+     * A header that is present always wins, so a route can set its own breadcrumb id. This method only reads: the
+     * exchange is not changed.
+     *
+     * @param  exchange the exchange
+     * @return          the breadcrumb id, or <code>null</code> if the exchange has none
+     * @see             #rememberBreadcrumbId(Exchange)
+     */
+    public static String getBreadcrumbId(Exchange exchange) {
+        String answer = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID, String.class);
+        if (answer == null && Boolean.TRUE.equals(exchange.getContext().isUseBreadcrumb())) {
+            answer = exchange.getProperty(ExchangePropertyKey.BREADCRUMB_ID, String.class);
+        }
+        return answer;
+    }
+
+    /**
+     * Lets the exchange remember the breadcrumb id of its message, as the {@link ExchangePropertyKey#BREADCRUMB_ID}
+     * exchange property.
+     * <p>
+     * The unit of work stores the breadcrumb id the exchange starts with. This method is for the places where Camel
+     * itself removes the {@link Exchange#BREADCRUMB_ID} header or replaces the message afterwards, so a breadcrumb id
+     * that the route has set in the meantime is not lost. It does nothing when breadcrumbs are disabled
+     * ({@link CamelContext#isUseBreadcrumb()}), or when the message has no such header. It is best effort and does not
+     * fail: a header that cannot be converted to a String is not remembered.
+     *
+     * @param exchange the exchange
+     * @see            #getBreadcrumbId(Exchange)
+     */
+    public static void rememberBreadcrumbId(Exchange exchange) {
+        CamelContext context = exchange.getContext();
+        if (Boolean.TRUE.equals(context.isUseBreadcrumb())) {
+            Object header = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID);
+            String breadcrumbId = null;
+            if (header instanceof String str) {
+                breadcrumbId = str;
+            } else if (header != null) {
+                breadcrumbId = context.getTypeConverter().tryConvertTo(String.class, exchange, header);
+            }
+            if (breadcrumbId != null) {
+                exchange.setProperty(ExchangePropertyKey.BREADCRUMB_ID, breadcrumbId);
+            }
+        }
+    }
+
+    /**
      * Gets the original IN {@link Message} this Unit of Work was started with.
      * <p>
      * The original message is only returned if the option
@@ -1147,19 +1201,37 @@ public final class ExchangeHelper {
      *
      * @param exchange the exchange that failed
      */
-    @SuppressWarnings("unchecked")
     public static void captureFailureOrigin(Exchange exchange) {
+        captureFailureOrigin(exchange, false);
+    }
+
+    /**
+     * Captures where the Exchange failed, as {@link #captureFailureOrigin(Exchange)} does.
+     *
+     * @param exchange         the exchange that failed
+     * @param failedBeforeNode whether the exchange was already failed when it reached the current node, whose processor
+     *                         therefore did not run (such as a failure in the rest binding or in the input type
+     *                         validation, before the first step of the route, or a consumer failure bridged to the
+     *                         error handler). The last entry of the message history is then the current node, which its
+     *                         channel added before the error handler saw the failure, so the failure is reported at the
+     *                         input of the route instead.
+     */
+    @SuppressWarnings("unchecked")
+    public static void captureFailureOrigin(Exchange exchange, boolean failedBeforeNode) {
         Route rc = getRoute(exchange);
         if (rc != null) {
             exchange.setProperty(ExchangePropertyKey.FAILURE_ROUTE_ID, rc.getRouteId());
         }
         List<MessageHistory> history = exchange.getProperty(ExchangePropertyKey.MESSAGE_HISTORY, List.class);
         if (history != null && !history.isEmpty()) {
-            MessageHistory last = history.get(history.size() - 1);
-            if (last.getNode() != null) {
-                exchange.setProperty(ExchangePropertyKey.FAILURE_NODE_ID, last.getNode().getId());
-                exchange.setProperty(ExchangePropertyKey.FAILURE_LOCATION,
-                        LoggerHelper.getLineNumberLoggerName(last.getNode()));
+            NamedNode node = history.get(history.size() - 1).getNode();
+            if (failedBeforeNode && rc != null && rc.getRoute() != null) {
+                // the route input (its id is the route id, and its location is the line of the from)
+                node = rc.getRoute();
+            }
+            if (node != null) {
+                exchange.setProperty(ExchangePropertyKey.FAILURE_NODE_ID, node.getId());
+                exchange.setProperty(ExchangePropertyKey.FAILURE_LOCATION, LoggerHelper.getLineNumberLoggerName(node));
             }
         }
     }

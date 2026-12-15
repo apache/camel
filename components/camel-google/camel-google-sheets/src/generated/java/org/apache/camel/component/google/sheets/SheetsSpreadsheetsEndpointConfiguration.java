@@ -29,16 +29,16 @@ public final class SheetsSpreadsheetsEndpointConfiguration extends GoogleSheetsC
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The spreadsheet to create, such as its properties with the title and its sheets")})
     private com.google.api.services.sheets.v4.model.Spreadsheet content;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="True if tables should be excluded in the banded ranges")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="True if tables should be excluded in the banded ranges", optional = true)})
     private java.lang.Boolean excludeTablesInBandedRanges;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "getByDataFilter", description="The request with the data filters of the data to return and whether to include the grid data")})
     private com.google.api.services.sheets.v4.model.GetSpreadsheetByDataFilterRequest getSpreadsheetByDataFilterRequest;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="Whether to return the grid data, false by default; ignored when a field mask is set")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="Whether to return the grid data, false by default; ignored when a field mask is set", optional = true)})
     private java.lang.Boolean includeGridData;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="The ranges to retrieve from the spreadsheet, in A1 notation, such as Sheet1!A1:C10")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="The ranges to retrieve from the spreadsheet, in A1 notation, such as Sheet1!A1:C10", optional = true)})
     private java.util.List ranges;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "batchUpdate", description="The spreadsheet to apply the updates to"), @ApiMethod(methodName = "get", description="The spreadsheet to request"), @ApiMethod(methodName = "getByDataFilter", description="The spreadsheet to request")})

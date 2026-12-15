@@ -93,6 +93,11 @@ public class AiToolConfiguration implements Cloneable {
     @Metadata(label = "consumer", supportFileReference = true, largeInput = true, inputLanguage = "json")
     private String outputSchema;
 
+    @Metadata(label = "consumer", defaultValue = "true")
+    @UriParam(defaultValue = "true",
+              description = "Whether to validate tool arguments and structured results against their declared JSON Schemas.")
+    private Boolean schemaValidationEnabled;
+
     @Metadata(label = "consumer")
     @UriParam(description = "The human-readable title of the tool, which MCP clients can show in tools/list instead of"
                             + " the name. The AI producers do not send it to the model. If not set, the tool has no"
@@ -219,6 +224,14 @@ public class AiToolConfiguration implements Cloneable {
         this.outputSchema = outputSchema;
     }
 
+    public Boolean getSchemaValidationEnabled() {
+        return schemaValidationEnabled;
+    }
+
+    public void setSchemaValidationEnabled(Boolean schemaValidationEnabled) {
+        this.schemaValidationEnabled = schemaValidationEnabled;
+    }
+
     public String getTitle() {
         return title;
     }
@@ -326,6 +339,9 @@ public class AiToolConfiguration implements Cloneable {
         }
         if (other.outputSchema != null) {
             outputSchema = other.outputSchema;
+        }
+        if (other.schemaValidationEnabled != null) {
+            schemaValidationEnabled = other.schemaValidationEnabled;
         }
         if (other.title != null) {
             title = other.title;

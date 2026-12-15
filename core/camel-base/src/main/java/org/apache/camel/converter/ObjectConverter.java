@@ -379,4 +379,14 @@ public final class ObjectConverter {
         }
     }
 
+    @Converter(order = 42)
+    public static StringBuffer toStringBuffer(String value) {
+        return new StringBuffer(value);
+    }
+
+    @Converter(order = 43)
+    public static StringBuilder toStringBuilder(String value) {
+        return new StringBuilder(value);
+    }
+
 }

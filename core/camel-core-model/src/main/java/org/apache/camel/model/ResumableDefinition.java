@@ -133,7 +133,7 @@ public class ResumableDefinition extends NoOutputDefinition<ResumableDefinition>
     // -------------------------------------------------------------------------
 
     /**
-     * Sets the resume strategy to use
+     * The resume strategy to use for resuming processing from the last known offset.
      */
     public ResumableDefinition resumeStrategy(String resumeStrategyRef) {
         setResumeStrategy(resumeStrategyRef);
@@ -176,7 +176,7 @@ public class ResumableDefinition extends NoOutputDefinition<ResumableDefinition>
     }
 
     /**
-     * Sets whether the offsets will be intermittently present or whether they must be present in every exchange
+     * Whether the offsets will be intermittently present or whether they must be present in every exchange.
      */
     public ResumableDefinition intermittent(boolean intermittent) {
         setIntermittent(Boolean.toString(intermittent));

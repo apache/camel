@@ -29,10 +29,10 @@ public final class BoxEventLogsManagerEndpointConfiguration extends BoxConfigura
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The date and time before which the events were created; required.")})
     private java.util.Date before;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The stream position to start reading at, such as the next stream position of an earlier read, or null to read all the events between after and before.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The stream position to start reading at, such as the next stream position of an earlier read, or null to read all the events between after and before.", optional = true)})
     private String position;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The event types to return, or null to return the events of all types.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "getEnterpriseEvents", description="The event types to return, or null to return the events of all types.", optional = true)})
     private com.box.sdk.BoxEvent.EventType[] types;
 
     public java.util.Date getAfter() {

@@ -19,6 +19,9 @@ package org.apache.camel.component.kubernetes.properties;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Base64;
+import java.util.Collections;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import io.fabric8.kubernetes.api.model.Secret;
 import org.apache.camel.spi.PropertiesFunction;
@@ -27,6 +30,15 @@ import org.apache.camel.spi.PropertiesFunction;
  * A {@link PropertiesFunction} that can lookup from Kubernetes secrets.
  */
 abstract class BaseSecretPropertiesFunction extends BasePropertiesFunction {
+
+    // this function is shared and invoked concurrently
+    private final Set<String> secrets = ConcurrentHashMap.newKeySet();
+
+    @Override
+    protected void doStop() throws Exception {
+        secrets.clear();
+        super.doStop();
+    }
 
     @Override
     public boolean isSensitive() {
@@ -44,6 +56,9 @@ abstract class BaseSecretPropertiesFunction extends BasePropertiesFunction {
 
     @Override
     String lookup(String name, String key, String defaultValue) {
+        // capture name of secret
+        secrets.add(name);
+
         String answer = null;
         Secret sec = getClient().secrets().withName(name).get();
         if (sec != null) {
@@ -65,5 +80,13 @@ abstract class BaseSecretPropertiesFunction extends BasePropertiesFunction {
         }
 
         return answer;
+    }
+
+    /**
+     * Names of the secrets in use: the ones this function looked up with the Kubernetes client, not the ones it read
+     * from the mount path
+     */
+    public Set<String> getSecrets() {
+        return Collections.unmodifiableSet(secrets);
     }
 }

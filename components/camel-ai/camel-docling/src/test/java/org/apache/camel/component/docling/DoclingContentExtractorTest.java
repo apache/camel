@@ -22,6 +22,7 @@ import ai.docling.serve.api.convert.response.InBodyConvertDocumentResponse;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Tests that {@link DoclingContentExtractor} returns the content matching the requested output format.
@@ -56,6 +57,22 @@ class DoclingContentExtractorTest {
     }
 
     @Test
+    void doclangReturnsTheDoclangContent() throws Exception {
+        // a request for doclang fills doclang_content only, so the markdown branch would return an empty body
+        ConvertDocumentResponse response = responseWith(document().doclangContent("<doclang>text</doclang>").build());
+
+        assertThat(DoclingContentExtractor.extract(response, "doclang")).isEqualTo("<doclang>text</doclang>");
+        assertThat(DoclingContentExtractor.extract(response, "DOCLANG")).isEqualTo("<doclang>text</doclang>");
+    }
+
+    @Test
+    void missingDoclangContentIsAnEmptyBody() throws Exception {
+        ConvertDocumentResponse response = responseWith(document().markdownContent("# text").build());
+
+        assertThat(DoclingContentExtractor.extract(response, "doclang")).isEmpty();
+    }
+
+    @Test
     void otherFormatsStillReturnTheirOwnContent() throws Exception {
         // guard: widening the doctags case must not redirect the formats that were already right
         ConvertDocumentResponse everything = responseWith(document()
@@ -63,12 +80,32 @@ class DoclingContentExtractorTest {
                 .htmlContent("<h1>html</h1>")
                 .textContent("plain")
                 .doctagsContent("<doctag>text</doctag>")
+                .doclangContent("<doclang>text</doclang>")
                 .build());
 
         assertThat(DoclingContentExtractor.extract(everything, "markdown")).isEqualTo("# md");
         assertThat(DoclingContentExtractor.extract(everything, "html")).isEqualTo("<h1>html</h1>");
         assertThat(DoclingContentExtractor.extract(everything, "text")).isEqualTo("plain");
         assertThat(DoclingContentExtractor.extract(everything, "txt")).isEqualTo("plain");
+        assertThat(DoclingContentExtractor.extract(everything, "doctags")).isEqualTo("<doctag>text</doctag>");
+    }
+
+    @Test
+    void anUnknownFormatIsRejectedInsteadOfReturningTheMarkdown() {
+        // CAMEL-28209: an unknown format used to fall back to the markdown content
+        ConvertDocumentResponse response = responseWith(document().markdownContent("# md").build());
+
+        // latex is a format of docling, but docling-serve does not return it in the response body
+        assertThatThrownBy(() -> DoclingContentExtractor.extract(response, "latex"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("latex");
+    }
+
+    @Test
+    void noFormatReturnsTheMarkdown() throws Exception {
+        ConvertDocumentResponse response = responseWith(document().markdownContent("# md").build());
+
+        assertThat(DoclingContentExtractor.extract(response, null)).isEqualTo("# md");
     }
 
     private static DocumentResponse.Builder document() {

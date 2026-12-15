@@ -52,7 +52,6 @@ public interface StepFunctions2EndpointBuilderFactory {
          * The option is a:
          * <code>org.apache.camel.component.aws2.stepfunctions.StepFunctions2Operations</code> type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -69,7 +68,6 @@ public interface StepFunctions2EndpointBuilderFactory {
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.stepfunctions.StepFunctions2Operations</code> type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -150,23 +148,6 @@ public interface StepFunctions2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The name of the profile in the AWS shared credentials and config
-         * files, used when useProfileCredentialsProvider is true. If not set,
-         * the AWS SDK uses its default profile, which the AWS_PROFILE
-         * environment variable can change.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
-         */
-        default StepFunctions2EndpointBuilder profileCredentialsName(String profileCredentialsName) {
-            doSetProperty("profileCredentialsName", profileCredentialsName);
-            return this;
-        }
-        /**
          * The AWS region of Step Functions, as a region ID such as eu-west-1,
          * which is the value of Region.EU_WEST_1.id(). If not set, the AWS SDK
          * takes the region from its default region provider chain, for example
@@ -234,80 +215,6 @@ public interface StepFunctions2EndpointBuilderFactory {
          */
         default StepFunctions2EndpointBuilder uriEndpointOverride(String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
-            return this;
-        }
-        /**
-         * Whether to load the credentials with the default credentials provider
-         * chain of the AWS SDK, which looks in system properties, environment
-         * variables, the shared credentials and config files, and the container
-         * or instance role. It takes precedence over the other credentials
-         * options.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
-         */
-        default StepFunctions2EndpointBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
-            doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
-            return this;
-        }
-        /**
-         * Whether to load the credentials with the default credentials provider
-         * chain of the AWS SDK, which looks in system properties, environment
-         * variables, the shared credentials and config files, and the container
-         * or instance role. It takes precedence over the other credentials
-         * options.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
-         */
-        default StepFunctions2EndpointBuilder useDefaultCredentialsProvider(String useDefaultCredentialsProvider) {
-            doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
-            return this;
-        }
-        /**
-         * Whether to load the credentials from a profile of the AWS shared
-         * credentials and config files, the one of the profileCredentialsName
-         * option. It is not used when useDefaultCredentialsProvider is true,
-         * and it takes precedence over the session and static credentials.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
-         */
-        default StepFunctions2EndpointBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
-            doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
-            return this;
-        }
-        /**
-         * Whether to load the credentials from a profile of the AWS shared
-         * credentials and config files, the one of the profileCredentialsName
-         * option. It is not used when useDefaultCredentialsProvider is true,
-         * and it takes precedence over the session and static credentials.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
-         */
-        default StepFunctions2EndpointBuilder useProfileCredentialsProvider(String useProfileCredentialsProvider) {
-            doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
             return this;
         }
         /**
@@ -411,6 +318,23 @@ public interface StepFunctions2EndpointBuilderFactory {
             return this;
         }
         /**
+         * The name of the profile in the AWS shared credentials and config
+         * files, used when useProfileCredentialsProvider is true. If not set,
+         * the AWS SDK uses its default profile, which the AWS_PROFILE
+         * environment variable can change.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param profileCredentialsName the value to set
+         * @return the dsl builder
+         */
+        default StepFunctions2EndpointBuilder profileCredentialsName(String profileCredentialsName) {
+            doSetProperty("profileCredentialsName", profileCredentialsName);
+            return this;
+        }
+        /**
          * The secret access key of the AWS credentials, used together with the
          * accessKey option. It is required, unless awsSfnClient is set or
          * useDefaultCredentialsProvider or useProfileCredentialsProvider is
@@ -442,6 +366,80 @@ public interface StepFunctions2EndpointBuilderFactory {
          */
         default StepFunctions2EndpointBuilder sessionToken(String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
+            return this;
+        }
+        /**
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useDefaultCredentialsProvider the value to set
+         * @return the dsl builder
+         */
+        default StepFunctions2EndpointBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
+            doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
+            return this;
+        }
+        /**
+         * Whether to load the credentials with the default credentials provider
+         * chain of the AWS SDK, which looks in system properties, environment
+         * variables, the shared credentials and config files, and the container
+         * or instance role. It takes precedence over the other credentials
+         * options.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useDefaultCredentialsProvider the value to set
+         * @return the dsl builder
+         */
+        default StepFunctions2EndpointBuilder useDefaultCredentialsProvider(String useDefaultCredentialsProvider) {
+            doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
+            return this;
+        }
+        /**
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useProfileCredentialsProvider the value to set
+         * @return the dsl builder
+         */
+        default StepFunctions2EndpointBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
+            doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
+            return this;
+        }
+        /**
+         * Whether to load the credentials from a profile of the AWS shared
+         * credentials and config files, the one of the profileCredentialsName
+         * option. It is not used when useDefaultCredentialsProvider is true,
+         * and it takes precedence over the session and static credentials.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useProfileCredentialsProvider the value to set
+         * @return the dsl builder
+         */
+        default StepFunctions2EndpointBuilder useProfileCredentialsProvider(String useProfileCredentialsProvider) {
+            doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
             return this;
         }
         /**
@@ -949,6 +947,23 @@ public interface StepFunctions2EndpointBuilderFactory {
          */
         public String awsStepFunctionsExecutionMaxResults() {
             return "CamelAwsStepFunctionsExecutionMaxResults";
+        }
+        /**
+         * The token of the page to return: the nextToken of the response of the
+         * previous call of the same operation. If not set, the first page is
+         * returned. The producer does not set this header from the response, so
+         * read the nextToken of the response in the body, and remove this
+         * header before calling another operation that reads it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: listStateMachines listActivities listExecutions
+         * getExecutionHistory
+         * 
+         * @return the name of the header {@code AwsStepFunctionsNextToken}.
+         */
+        public String awsStepFunctionsNextToken() {
+            return "CamelAwsStepFunctionsNextToken";
         }
     }
     static StepFunctions2EndpointBuilder endpointBuilder(String componentName, String path) {

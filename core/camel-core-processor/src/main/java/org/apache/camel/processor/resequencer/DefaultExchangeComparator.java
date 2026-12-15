@@ -69,6 +69,39 @@ public class DefaultExchangeComparator implements ExpressionResultComparator {
     }
 
     @Override
+    public void checkValid(Exchange exchange) {
+        if (isValid(exchange)) {
+            return;
+        }
+        // say why the sequence number cannot be used: the expression failed, returned null, or not a number
+        String prefix = "Element cannot be used in comparator: " + this + ": the sequence expression " + expression;
+        Object value;
+        Exception failure;
+        try {
+            value = expression.evaluate(exchange, Object.class);
+            // an expression may set its error on the exchange instead of throwing it
+            failure = value == null ? exchange.getException() : null;
+        } catch (Exception e) {
+            value = null;
+            failure = e;
+        }
+        if (failure != null) {
+            throw new IllegalArgumentException(prefix + " failed: " + failure.getMessage(), failure);
+        }
+        if (value == null) {
+            throw new IllegalArgumentException(prefix + " returned null. The stream resequencer needs a number (long).");
+        }
+        IllegalArgumentException answer = new IllegalArgumentException(
+                prefix + " returned " + value + " (" + value.getClass().getName() + "), which is not a number (long).");
+        try {
+            exchange.getContext().getTypeConverter().mandatoryConvertTo(Long.class, exchange, value);
+        } catch (Exception e) {
+            answer.initCause(e);
+        }
+        throw answer;
+    }
+
+    @Override
     public String toString() {
         return "Comparator[" + expression + "]";
     }

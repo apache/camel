@@ -314,6 +314,14 @@ Helper methods:
 - `isFailed()` - Returns true if conversion failed
 - `isInProgress()` - Returns true if conversion is still processing
 
+docling-serve completes the task also when it could not convert the document. A task of `SUBMIT_ASYNC_CONVERSION`
+whose document docling-serve could not convert is reported as `FAILED`, with the errors of the server in its error
+message. One whose document docling-serve converted only in part is `COMPLETED`, and the `CamelDoclingDocumentStatus`
+header is set to `partial_success`, with the errors, if any, in the `CamelDoclingDocumentErrors` header; with
+`failOnPartialSuccess=true` on the endpoint of `CHECK_CONVERSION_STATUS`, it is reported as `FAILED` instead. A task id
+that the component does not know is checked on the server, which reports the status of the task only. See Document
+status in the xref:ROOT:docling-component.adoc[Docling component] page.
+
 === Parallel Processing with Custom Workflow
 
 [tabs]

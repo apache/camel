@@ -23,11 +23,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Route;
 import org.apache.camel.dsl.jbang.core.commands.ai.IntegrationSummary.AiContent;
 import org.apache.camel.dsl.jbang.core.commands.ai.IntegrationSummary.Capability;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.Link;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.Overview;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Route;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 

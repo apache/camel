@@ -95,9 +95,6 @@ public class DynamicRouterControlEndpoint extends DefaultEndpoint {
     @Metadata(required = true)
     private final String controlAction;
 
-    /**
-     * The component/endpoint configuration.
-     */
     @UriParam
     private final DynamicRouterControlConfiguration configuration;
 
@@ -218,9 +215,11 @@ public class DynamicRouterControlEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * Gets the control action for this endpoint. It will be either "subscribe" or "unsubscribe"
+     * The control action to perform: subscribe adds a subscription, update replaces the subscription with the same
+     * subscriptionId, unsubscribe removes a subscription, list returns the subscriptions of a channel, and statistics
+     * returns their routing statistics. The CamelDynamicRouterControlAction header overrides it.
      *
-     * @return the control action -- either "subscribe" or "unsubscribe"
+     * @return the control action: subscribe, unsubscribe, update, list or statistics
      */
     public String getControlAction() {
         return this.controlAction;

@@ -26,28 +26,28 @@ public final class GmailUsersThreadsEndpointConfiguration extends GoogleMailConf
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "modify", description="The IDs of the labels to add to and to remove from the thread")})
     private com.google.api.services.gmail.model.ModifyThreadRequest content;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="The format to return the messages in: full, metadata or minimal, default full")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="The format to return the messages in: full, metadata or minimal, default full", optional = true)})
     private java.lang.String format;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="ID of the Thread to delete"), @ApiMethod(methodName = "get", description="The ID of the thread to retrieve"), @ApiMethod(methodName = "modify", description="The ID of the thread to modify"), @ApiMethod(methodName = "trash", description="The ID of the thread to Trash"), @ApiMethod(methodName = "untrash", description="The ID of the thread to remove from Trash")})
     private String id;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Include threads from SPAM and TRASH in the results")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Include threads from SPAM and TRASH in the results", optional = true)})
     private java.lang.Boolean includeSpamTrash;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return threads with labels that match all of the specified label IDs")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return threads with labels that match all of the specified label IDs", optional = true)})
     private java.util.List labelIds;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of threads to return, default 100, at most 500")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of threads to return, default 100, at most 500", optional = true)})
     private java.lang.Long maxResults;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="When given and format is METADATA, only include headers specified")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "get", description="When given and format is METADATA, only include headers specified", optional = true)})
     private java.util.List metadataHeaders;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token to retrieve a specific page of results in the list")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token to retrieve a specific page of results in the list", optional = true)})
     private java.lang.String pageToken;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return threads matching the specified query")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Only return threads matching the specified query", optional = true)})
     private java.lang.String q;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "get", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "list", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "modify", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "trash", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "untrash", description="The user's email address, or the special value me for the authenticated user")})

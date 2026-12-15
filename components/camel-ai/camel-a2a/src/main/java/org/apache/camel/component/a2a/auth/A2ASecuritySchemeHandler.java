@@ -24,7 +24,8 @@ import org.apache.camel.component.a2a.model.SecurityScheme;
 /**
  * Pluggable handler for a specific A2A security scheme type. One handler covers both the producer side (applying
  * credentials to outgoing requests) and the consumer side (validating credentials from incoming requests) for a given
- * scheme, since both directions share the same protocol, header names, and token formats.
+ * scheme, since both directions share the same protocol, header names, and token formats. The producer handles mutual
+ * TLS at the transport layer. An {@code mtls} handler is used only for consumer validation.
  * <p>
  * Implementations are discovered from the Camel registry via
  * {@code registry.findByType(A2ASecuritySchemeHandler.class)} at endpoint startup. The component ships default handlers

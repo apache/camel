@@ -23,10 +23,10 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class SettlementBatchSummaryGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "generate", description="The name of a custom field of the transactions to group the summary by")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "generate", description="The name of a custom field of the transactions to group the summary by", optional = true)})
     private String groupByCustomField;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "generate", description="The settlement date; only the date is sent, as yyyy-MM-dd in the time zone of the Calendar"), @ApiMethod(methodName = "generate", description="The settlement date; only the date is sent, as yyyy-MM-dd in the time zone of the Calendar")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "generate", description="The settlement date; only the date is sent, as yyyy-MM-dd in the time zone of the Calendar")})
     private java.util.Calendar settlementDate;
 
     public String getGroupByCustomField() {

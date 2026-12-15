@@ -51,7 +51,7 @@ class LangChain4jEmbeddingsBodyTest extends CamelTestSupport {
     private static final String FILE_DIR = "target/data/langchain4j-embeddings-body";
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         deleteDirectory(FILE_DIR);
     }
 

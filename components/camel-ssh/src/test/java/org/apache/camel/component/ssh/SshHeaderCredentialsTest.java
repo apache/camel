@@ -41,8 +41,8 @@ public class SshHeaderCredentialsTest extends SshComponentTestSupport {
     private final Map<String, String> passwords = new ConcurrentHashMap<>();
 
     @Override
-    public void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         sshd.setPasswordAuthenticator((username, password, session) -> {
             authenticatedUsers.add(username);
             passwords.put(username, password);

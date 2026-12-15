@@ -39,6 +39,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.SynchronousDelegateProducer;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
@@ -100,18 +101,26 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
               javaType = "org.apache.camel.component.netty.http.NettyHttpConfiguration",
               description = "To use a custom configured NettyHttpConfiguration for configuring this endpoint.")
     private Object httpConfiguration; // to include in component docs as NettyHttpConfiguration is a @UriParams class
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "To use a custom org.apache.camel.component.netty.http.NettyHttpBinding for binding "
+                            + "to/from Netty and Camel Message API.")
     private NettyHttpBinding nettyHttpBinding;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter headers.")
     private HeaderFilterStrategy headerFilterStrategy;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "Specifies whether to enable HTTP TRACE for this Netty HTTP consumer. By default TRACE "
+                            + "is turned off.")
     private boolean traceEnabled;
     @UriParam(label = "consumer,advanced",
-              description = "The HTTP methods that the consumer accepts, separated by comma, such as GET,POST. Other"
-                            + " methods are answered with HTTP status code 405 (Method Not Allowed), and OPTIONS with the"
-                            + " methods that are allowed. By default all methods are accepted.")
+              description = "The HTTP methods that the consumer accepts, separated by comma, such as GET,POST. Each"
+                            + " method is trimmed and compared ignoring case. Other methods are answered with HTTP status"
+                            + " code 405 (Method Not Allowed), and OPTIONS with the methods that are allowed. Use all, or"
+                            + " leave the option unset, to accept all methods. A blank value fails the consumer at startup.")
     private String httpMethodRestrict;
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "consumer,advanced",
+              description = "To use a shared Netty HTTP server, so that several applications in one JVM can use the "
+                            + "same port.")
     @Metadata(deprecationNote = "The shared Netty HTTP server was added for OSGi/Karaf, so that several applications"
                                 + " in one JVM could use the same port. Use a netty-http consumer per port, where several routes"
                                 + " can use the same port, or the platform-http component.")
@@ -121,9 +130,12 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
               description = "A NettyServerBootstrapConfiguration bean, such as #myBean, whose options are copied into the"
                             + " configuration of this endpoint. It applies only when it is given in the endpoint URI.")
     private NettyServerBootstrapConfiguration bootstrapConfiguration;
-    @UriParam(label = "consumer,security")
+    @UriParam(label = "consumer,security",
+              description = "Refers to a org.apache.camel.component.netty.http.NettyHttpSecurityConfiguration for "
+                            + "configuring secure web resources.")
     private NettyHttpSecurityConfiguration securityConfiguration;
-    @UriParam(label = "consumer,security", prefix = "securityConfiguration.", multiValue = true)
+    @UriParam(label = "consumer,security", prefix = "securityConfiguration.", multiValue = true,
+              description = "To configure NettyHttpSecurityConfiguration using key/value pairs from the map.")
     private Map<String, Object> securityOptions; // to include in component docs
     @UriParam(label = "consumer,security", displayName = "OAuth Profile",
               description = "OAuth profile name for validating incoming Authorization: Bearer tokens. "
@@ -148,6 +160,7 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
+        HttpMethodRestrictHelper.validate(httpMethodRestrict);
         if (ObjectHelper.isNotEmpty(oauthProfile) && !getConfiguration().isUsingExecutorService()) {
             throw new IllegalArgumentException(
                     "The netty-http oauthProfile option requires usingExecutorService=true so token validation "
@@ -261,6 +274,12 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
         return httpMethodRestrict;
     }
 
+    /**
+     * The HTTP methods that the consumer accepts, separated by comma, such as GET,POST. Each method is trimmed and
+     * compared ignoring case. Other methods are answered with HTTP status code 405 (Method Not Allowed), and OPTIONS
+     * with the methods that are allowed. Use all, or leave the option unset, to accept all methods. A blank value fails
+     * the consumer at startup.
+     */
     public void setHttpMethodRestrict(String httpMethodRestrict) {
         this.httpMethodRestrict = httpMethodRestrict;
     }
@@ -285,10 +304,16 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
         this.nettySharedHttpServer = nettySharedHttpServer;
     }
 
+    @Override
     public NettyServerBootstrapConfiguration getBootstrapConfiguration() {
         return bootstrapConfiguration;
     }
 
+    /**
+     * A NettyServerBootstrapConfiguration bean, such as #myBean, whose options are copied into the configuration of
+     * this endpoint. It applies only when it is given in the endpoint URI.
+     */
+    @Override
     public void setBootstrapConfiguration(NettyServerBootstrapConfiguration bootstrapConfiguration) {
         this.bootstrapConfiguration = bootstrapConfiguration;
     }
@@ -310,7 +335,7 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
     }
 
     /**
-     * To configure NettyHttpSecurityConfiguration using key/value pairs from the map
+     * To configure NettyHttpSecurityConfiguration using key/value pairs from the map.
      */
     public void setSecurityOptions(Map<String, Object> securityOptions) {
         this.securityOptions = securityOptions;
@@ -320,6 +345,12 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
         return oauthProfile;
     }
 
+    /**
+     * OAuth profile name for validating incoming Authorization: Bearer tokens. When set, the request is authenticated
+     * before the route is processed. This requires an OAuthTokenValidationFactory; camel-oauth provides the default
+     * implementation. Requires usingExecutorService=true and sync=true (the defaults), and is not supported with
+     * nettySharedHttpServer.
+     */
     public void setOauthProfile(String oauthProfile) {
         this.oauthProfile = oauthProfile;
     }
@@ -332,6 +363,10 @@ public class NettyHttpEndpoint extends NettyEndpoint implements HeaderFilterStra
         return cookieHandler;
     }
 
+    /**
+     * A cookie handler that keeps the cookies of an HTTP session: the producer stores the cookies of each response, and
+     * sends them with the next requests.
+     */
     public void setCookieHandler(CookieHandler cookieHandler) {
         this.cookieHandler = cookieHandler;
     }

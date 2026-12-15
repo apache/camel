@@ -116,9 +116,9 @@ public class TraceDevConsole extends AbstractDevConsole {
                     sb.append(json).append("\n");
                 }
             } else {
-                if ("true".equals(enabled)) {
+                if ("true".equalsIgnoreCase(enabled)) {
                     tracer.setEnabled(true);
-                } else if ("false".equals(enabled)) {
+                } else if ("false".equalsIgnoreCase(enabled)) {
                     tracer.setEnabled(false);
                 }
                 sb.append("Enabled: ").append(tracer.isEnabled()).append("\n");
@@ -169,9 +169,9 @@ public class TraceDevConsole extends AbstractDevConsole {
                         tracer.isEnabled(), traces, null, null, null, null, null, null, null, null, null, null, null,
                         null, null, null, null);
             } else {
-                if ("true".equals(enabled)) {
+                if ("true".equalsIgnoreCase(enabled)) {
                     tracer.setEnabled(true);
-                } else if ("false".equals(enabled)) {
+                } else if ("false".equalsIgnoreCase(enabled)) {
                     tracer.setEnabled(false);
                 }
                 response = new Response(

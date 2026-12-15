@@ -36,6 +36,8 @@ public class AlibabaOtsProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
+        // the request ID of an earlier call must not stay, also when this one fails
+        exchange.getMessage().removeHeader(AlibabaOtsHeaders.REQUEST_ID);
         AlibabaOtsEndpoint endpoint = getEndpoint();
         ClientConfigurations configuration = AlibabaOtsUtils.createClientConfigurations(endpoint, exchange);
 

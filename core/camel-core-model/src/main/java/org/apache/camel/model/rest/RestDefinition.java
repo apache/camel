@@ -303,7 +303,7 @@ public class RestDefinition extends OptionalIdentifiedDefinition<RestDefinition>
     }
 
     /**
-     * To set the base path of this REST service
+     * Path of the rest service, such as /foo.
      */
     public RestDefinition path(String path) {
         setPath(path);
@@ -311,8 +311,8 @@ public class RestDefinition extends OptionalIdentifiedDefinition<RestDefinition>
     }
 
     /**
-     * Disables this REST service from the route during build time. Once an REST service has been disabled then it
-     * cannot be enabled later at runtime.
+     * Whether to disable this REST service from the route during build time. Once an REST service has been disabled
+     * then it cannot be enabled later at runtime.
      */
     public RestDefinition disabled() {
         disabled("true");
@@ -345,7 +345,7 @@ public class RestDefinition extends OptionalIdentifiedDefinition<RestDefinition>
     }
 
     /**
-     * To set the tag to use of this REST service
+     * To configure a special tag for the operations within this rest definition.
      */
     public RestDefinition tag(String tag) {
         setTag(tag);
@@ -698,9 +698,8 @@ public class RestDefinition extends OptionalIdentifiedDefinition<RestDefinition>
     }
 
     /**
-     * Include or exclude the current Rest Definition in API documentation.
-     * <p>
-     * The default value is true.
+     * Whether to include or exclude this rest operation in API documentation. This option will override what may be
+     * configured on a parent level.
      */
     public RestDefinition apiDocs(Boolean apiDocs) {
         if (getVerbs().isEmpty()) {

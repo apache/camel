@@ -1,0 +1,16 @@
+{
+  "bean": {
+    "kind": "bean",
+    "name": "MongoDbKeyValueRepository",
+    "javaType": "org.apache.camel.component.mongodb.processor.keyvalue.MongoDbKeyValueRepository",
+    "interfaceType": "org.apache.camel.spi.KeyValueRepository",
+    "title": "Mongo Db Key Value Repository",
+    "description": "Key-value repository that stores the entries in a MongoDB collection, one document per entry with the key in the _id field, with an optional time to live per entry.",
+    "deprecated": false,
+    "groupId": "org.apache.camel",
+    "artifactId": "camel-mongodb",
+    "version": "4.25.0-SNAPSHOT",
+    "properties": { "mongoClient": { "index": 0, "kind": "property", "displayName": "Mongo Client", "required": true, "type": "object", "javaType": "com.mongodb.client.MongoClient", "deprecated": false, "autowired": false, "secret": false, "description": "The MongoClient to use for connecting to the MongoDB server" }, "dbName": { "index": 1, "kind": "property", "displayName": "Db Name", "required": true, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "Name of the MongoDB database that holds the collection." }, "collectionName": { "index": 2, "kind": "property", "displayName": "Collection Name", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "defaultValue": "camel_keyvalue", "description": "Name of the MongoDB collection that holds the entries. Do not use the collection for anything else: clear removes all its documents." }, "createTtlIndex": { "index": 3, "kind": "property", "displayName": "Create Ttl Index", "label": "advanced", "required": false, "type": "boolean", "javaType": "boolean", "deprecated": false, "autowired": false, "secret": false, "defaultValue": true, "description": "Whether to create the TTL index on the expiresAt field when the repository starts, if it does not exist. MongoDB uses the index to remove the expired entries. Without it, they are ignored but stay in the collection. Turn it off when the user of the MongoClient may not create an index, and create the index yourself, or when the collection already has an index on expiresAt with other options, as the repository then fails to start." } }
+  }
+}
+

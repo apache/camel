@@ -64,6 +64,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "maxConcurrentTasks": target.getConfiguration().setMaxConcurrentTasks(property(camelContext, int.class, value)); return true;
         case "maxpayloadsize":
         case "maxPayloadSize": target.getConfiguration().setMaxPayloadSize(property(camelContext, long.class, value)); return true;
+        case "maxtaskhistory":
+        case "maxTaskHistory": target.getConfiguration().setMaxTaskHistory(property(camelContext, int.class, value)); return true;
         case "name": target.getConfiguration().setName(property(camelContext, java.lang.String.class, value)); return true;
         case "oauthprofile":
         case "oauthProfile": target.getConfiguration().setOauthProfile(property(camelContext, java.lang.String.class, value)); return true;
@@ -81,6 +83,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "sseHeartbeatInterval": target.getConfiguration().setSseHeartbeatInterval(property(camelContext, long.class, value)); return true;
         case "ssequeuecapacity":
         case "sseQueueCapacity": target.getConfiguration().setSseQueueCapacity(property(camelContext, int.class, value)); return true;
+        case "sslcontextparameters":
+        case "sslContextParameters": target.getConfiguration().setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
         case "streamingreadtimeout":
         case "streamingReadTimeout": target.getConfiguration().setStreamingReadTimeout(property(camelContext, long.class, value)); return true;
         case "taskqueuesize":
@@ -135,6 +139,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "maxConcurrentTasks": return int.class;
         case "maxpayloadsize":
         case "maxPayloadSize": return long.class;
+        case "maxtaskhistory":
+        case "maxTaskHistory": return int.class;
         case "name": return java.lang.String.class;
         case "oauthprofile":
         case "oauthProfile": return java.lang.String.class;
@@ -152,6 +158,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "sseHeartbeatInterval": return long.class;
         case "ssequeuecapacity":
         case "sseQueueCapacity": return int.class;
+        case "sslcontextparameters":
+        case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
         case "streamingreadtimeout":
         case "streamingReadTimeout": return long.class;
         case "taskqueuesize":
@@ -207,6 +215,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "maxConcurrentTasks": return target.getConfiguration().getMaxConcurrentTasks();
         case "maxpayloadsize":
         case "maxPayloadSize": return target.getConfiguration().getMaxPayloadSize();
+        case "maxtaskhistory":
+        case "maxTaskHistory": return target.getConfiguration().getMaxTaskHistory();
         case "name": return target.getConfiguration().getName();
         case "oauthprofile":
         case "oauthProfile": return target.getConfiguration().getOauthProfile();
@@ -224,6 +234,8 @@ public class A2AEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "sseHeartbeatInterval": return target.getConfiguration().getSseHeartbeatInterval();
         case "ssequeuecapacity":
         case "sseQueueCapacity": return target.getConfiguration().getSseQueueCapacity();
+        case "sslcontextparameters":
+        case "sslContextParameters": return target.getConfiguration().getSslContextParameters();
         case "streamingreadtimeout":
         case "streamingReadTimeout": return target.getConfiguration().getStreamingReadTimeout();
         case "taskqueuesize":

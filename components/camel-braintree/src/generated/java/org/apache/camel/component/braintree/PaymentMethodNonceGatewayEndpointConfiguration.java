@@ -26,10 +26,10 @@ public final class PaymentMethodNonceGatewayEndpointConfiguration extends Braint
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "find", description="The payment method nonce to find")})
     private String paymentMethodNonce;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The token of the payment method to create the nonce for")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="The token of the payment method to create the nonce for", optional = true)})
     private String paymentMethodToken;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The request with the payment method token, and optionally the merchant account ID and the authentication insight options")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="The request with the payment method token, and optionally the merchant account ID and the authentication insight options", optional = true)})
     private com.braintreegateway.PaymentMethodNonceRequest request;
 
     public String getPaymentMethodNonce() {

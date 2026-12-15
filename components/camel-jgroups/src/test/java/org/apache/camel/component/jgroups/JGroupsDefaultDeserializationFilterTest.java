@@ -70,8 +70,8 @@ public class JGroupsDefaultDeserializationFilterTest extends CamelTestSupport {
     }
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         // a pre-read control is required for the consumer to start; use the JGroups-native filter property so the
         // Camel post-read check is what is exercised here
         System.setProperty("jgroups.deserialization.filter", "*");
@@ -82,7 +82,7 @@ public class JGroupsDefaultDeserializationFilterTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         System.clearProperty("jgroups.deserialization.filter");
         if (defaultFilterChannel != null) {
             defaultFilterChannel.close();

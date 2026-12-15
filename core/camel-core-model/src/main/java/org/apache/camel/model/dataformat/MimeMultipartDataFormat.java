@@ -136,8 +136,6 @@ public class MimeMultipartDataFormat extends DataFormatDefinition {
 
         /**
          * Specify the subtype of the MIME Multipart.
-         * <p>
-         * Default is mixed.
          */
         public Builder multipartSubType(String multipartSubType) {
             this.multipartSubType = multipartSubType;
@@ -145,10 +143,7 @@ public class MimeMultipartDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Defines whether a message without attachment is also marshaled into a MIME Multipart (with only one body
-         * part).
-         * <p>
-         * Default is false.
+         * Whether a message without attachment is also marshaled into a MIME Multipart (with only one body part).
          */
         public Builder multipartWithoutAttachment(String multipartWithoutAttachment) {
             this.multipartWithoutAttachment = multipartWithoutAttachment;
@@ -156,10 +151,7 @@ public class MimeMultipartDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Defines whether a message without attachment is also marshaled into a MIME Multipart (with only one body
-         * part).
-         * <p>
-         * Default is false.
+         * Whether a message without attachment is also marshaled into a MIME Multipart (with only one body part).
          */
         public Builder multipartWithoutAttachment(boolean multipartWithoutAttachment) {
             this.multipartWithoutAttachment = Boolean.toString(multipartWithoutAttachment);
@@ -167,10 +159,7 @@ public class MimeMultipartDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Defines whether the MIME-Multipart headers are part of the message body (true) or are set as Camel headers
-         * (false).
-         * <p>
-         * Default is false.
+         * Whether the MIME-Multipart headers are part of the message body (true) or are set as Camel headers (false).
          */
         public Builder headersInline(String headersInline) {
             this.headersInline = headersInline;
@@ -178,10 +167,7 @@ public class MimeMultipartDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Defines whether the MIME-Multipart headers are part of the message body (true) or are set as Camel headers
-         * (false).
-         * <p>
-         * Default is false.
+         * Whether the MIME-Multipart headers are part of the message body (true) or are set as Camel headers (false).
          */
         public Builder headersInline(boolean headersInline) {
             this.headersInline = Boolean.toString(headersInline);
@@ -189,10 +175,8 @@ public class MimeMultipartDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * A regex that defines which Camel headers are also included as MIME headers into the MIME multipart. This will
-         * only work if headersInline is set to true.
-         * <p>
-         * Default is to include no headers
+         * A regex that defines which Camel headers are also included as MIME headers into the MIME multipart. This only
+         * works if headersInline is set to true.
          */
         public Builder includeHeaders(String includeHeaders) {
             this.includeHeaders = includeHeaders;
@@ -200,9 +184,7 @@ public class MimeMultipartDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Defines whether the content of binary parts in the MIME multipart is binary (true) or Base-64 encoded (false)
-         * <p>
-         * Default is false.
+         * Whether the content of binary parts in the MIME multipart is binary (true) or Base-64 encoded (false).
          */
         public Builder binaryContent(String binaryContent) {
             this.binaryContent = binaryContent;
@@ -210,9 +192,7 @@ public class MimeMultipartDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Defines whether the content of binary parts in the MIME multipart is binary (true) or Base-64 encoded (false)
-         * <p>
-         * Default is false.
+         * Whether the content of binary parts in the MIME multipart is binary (true) or Base-64 encoded (false).
          */
         public Builder binaryContent(boolean binaryContent) {
             this.binaryContent = Boolean.toString(binaryContent);

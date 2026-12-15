@@ -65,7 +65,7 @@ class NettySharedHttpServerChunkedRequestTest extends BaseNettyTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         nettySharedHttpServer.stop();
     }
 

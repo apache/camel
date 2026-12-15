@@ -185,7 +185,9 @@ public class SwitchDefinition extends NoOutputDefinition<SwitchDefinition> {
         return new CaseBuilder(this, new SwitchCaseDefinition(value, null));
     }
 
-    /** Set the fixed fallback destination. */
+    /**
+     * Fixed fallback URI for null or unmatched selector results. Without a fallback processing continues.
+     */
     public SwitchDefinition otherwise(String uri) {
         SwitchOtherwiseDefinition fallback = null;
         if (uri != null) {

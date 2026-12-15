@@ -28,7 +28,7 @@ import static org.apache.camel.tooling.util.Strings.isNullOrEmpty;
 public final class JavadocHelper {
 
     // a lone < or > is kept, such as in an operator (> 0), as the text between angle brackets is removed before
-    private static final String VALID_CHARS = ".,-='/\\!&%():;#${}?*+[]|<>";
+    private static final String VALID_CHARS = ".,-='/\\!&%():;#${}?*+[]|<>~";
 
     // what the sanitizer removes as a tag: everything between angle brackets
     private static final Pattern TAG = Pattern.compile("<.*?>");

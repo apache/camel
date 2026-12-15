@@ -71,6 +71,7 @@ public class OpenTelemetryConstants {
     public static final String ROUTE_ID_ATTRIBUTE = "routeId";
     public static final String NODE_ID_ATTRIBUTE = "nodeId";
     public static final String FAILED_ATTRIBUTE = "failed";
+    public static final String ERROR_TYPE_ATTRIBUTE = "errorType";
     public static final String EVENT_TYPE_ATTRIBUTE = "eventType";
     public static final String KIND_ATTRIBUTE = "kind";
     public static final String ENDPOINT_NAME_ATTRIBUTE = "endpointName";

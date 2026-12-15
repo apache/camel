@@ -69,7 +69,7 @@ public class NettyRedeliveryTest extends CamelTestSupport {
     private boolean alive = true;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         // Create a server to attempt to connect to
         port = createServerSocket(0);
     }
@@ -99,7 +99,7 @@ public class NettyRedeliveryTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         alive = false;
         listener.shutdown();
     }

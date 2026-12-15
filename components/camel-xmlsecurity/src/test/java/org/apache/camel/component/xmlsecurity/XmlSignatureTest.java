@@ -1003,6 +1003,9 @@ public class XmlSignatureTest extends CamelTestSupport {
         xpaths.add(xpath1);
         xpaths.add(xpath2);
         headers.put(XmlSignatureConstants.HEADER_XPATHS_TO_ID_ATTRIBUTES, xpaths);
+        // the schema header is used only when allowed
+        getDetachedSignerEndpoint().getConfiguration().setAllowSchemaFromHeader(true);
+        getDetachedVerifierEndpoint().getConfiguration().setAllowSchemaFromHeader(true);
         TestSupport.sendBody(this.template, "direct:detached", detachedPayload, headers);
         MockEndpoint.assertIsSatisfied(context);
         Map<String, String> namespaceMap2 = new TreeMap<>();
@@ -1318,6 +1321,12 @@ public class XmlSignatureTest extends CamelTestSupport {
         return endpoint;
     }
 
+    XmlVerifierEndpoint getDetachedVerifierEndpoint() {
+        return context().getEndpoint(
+                "xmlsecurity-verify:detached?keySelector=#keySelectorDefault&schemaResourceUri=org/apache/camel/component/xmlsecurity/Test.xsd",
+                XmlVerifierEndpoint.class);
+    }
+
     private void checkOutputEncoding(
             String inputEncoding, String signerEncoding, String outputEncoding, String signerEndpointUri,
             String verifierEndpointUri, String directStart)
@@ -1482,7 +1491,7 @@ public class XmlSignatureTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         setUpKeys("RSA", 1024);
     }
 

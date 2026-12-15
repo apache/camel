@@ -60,10 +60,14 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
             ConsumerConfig.GROUP_PROTOCOL_CONFIG,
             ConsumerConfig.GROUP_REMOTE_ASSIGNOR_CONFIG);
 
-    @UriPath(label = "common")
+    @UriPath(label = "common",
+             description = "Name of the topic to consume from. Use comma to separate multiple topics. Topic "
+                           + "patterns are not supported by share groups.")
     @Metadata(required = true)
     private String topic;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "The name of the share group. All the consumers that use the same share group name "
+                            + "share the records of the topics: each record is delivered to one of them.")
     @Metadata(required = true)
     private String groupId;
     @UriParam(label = "consumer", defaultValue = "1",
@@ -77,16 +81,29 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
                             + "at once when records are available, and returns no records when the time is up.")
     private Long pollTimeoutMs = 5000L;
     // max.poll.records
-    @UriParam(label = "consumer", defaultValue = "500")
+    @UriParam(label = "consumer", defaultValue = "500",
+              description = "The maximum number of records returned in a single call to poll(). With the "
+                            + "batch_optimized acquire mode, a poll can return more records, to align with the "
+                            + "batches of the topic.")
     private Integer maxPollRecords = 500;
     // share.acquire.mode
-    @UriParam(label = "consumer,advanced", defaultValue = "batch_optimized", enums = "batch_optimized,record_limit")
+    @UriParam(label = "consumer,advanced", defaultValue = "batch_optimized", enums = "batch_optimized,record_limit",
+              description = "How the share consumer acquires records. With record_limit, a poll() returns at most "
+                            + "maxPollRecords records. With batch_optimized, a poll() can return more records than "
+                            + "maxPollRecords, to align with the batches of the topic.")
     private String acquireMode = "batch_optimized";
     // fetch.min.bytes
-    @UriParam(label = "consumer", defaultValue = "1")
+    @UriParam(label = "consumer", defaultValue = "1",
+              description = "The minimum amount of data the server should return for a fetch request. If "
+                            + "insufficient data is available, the request will wait for that much data to accumulate "
+                            + "before answering the request.")
     private Integer fetchMinBytes = 1;
     // fetch.max.bytes
-    @UriParam(label = "consumer", defaultValue = "52428800")
+    @UriParam(label = "consumer", defaultValue = "52428800",
+              description = "The maximum amount of data the server should return for a fetch request. This is not "
+                            + "an absolute maximum: if the first record batch in the first non-empty partition of the "
+                            + "fetch is larger than this value, the record batch will still be returned to ensure "
+                            + "that the consumer can make progress.")
     private Integer fetchMaxBytes = 50 * 1024 * 1024;
     // fetch.max.wait.ms
     @UriParam(label = "consumer", defaultValue = "500",
@@ -108,7 +125,9 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
                             + "shareAutoOffsetReset group configuration with the Admin client.")
     private Integer consumerRequestTimeoutMs = 30000;
     // check.crcs
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Automatically check the CRC32 of the records consumed. This ensures no on-the-wire or "
+                            + "on-disk corruption to the messages occurred.")
     private Boolean checkCrcs = true;
     @UriParam(label = "consumer", defaultValue = "RELEASE", enums = "ACCEPT,RELEASE,REJECT",
               description = "How to acknowledge a record whose exchange failed or was rolled back, unless the route set "
@@ -123,7 +142,9 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
                             + "not wait, and a failure to commit is logged as a WARN. The broker delivers the records "
                             + "again when their acknowledgements are not committed.")
     private KafkaShareCommitMode commitMode = KafkaShareCommitMode.SYNC;
-    @UriParam(label = "consumer", defaultValue = "5000", javaType = "java.time.Duration")
+    @UriParam(label = "consumer", defaultValue = "5000", javaType = "java.time.Duration",
+              description = "The maximum time to wait for the acknowledgements to be committed, when commitMode is "
+                            + "SYNC.")
     private Long commitTimeoutMs = 5000L;
     @UriParam(label = "consumer", defaultValue = "ERROR_HANDLER", enums = "DISCARD,ERROR_HANDLER,RECONNECT,RETRY,STOP",
               description = "What to do when the poll() of the share consumer throws an exception. DISCARD and RETRY "
@@ -135,7 +156,17 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
                             + "stops the consumer thread.")
     private PollOnError pollOnError = PollOnError.ERROR_HANDLER;
     // share.auto.offset.reset (a group config, set with the Admin client)
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Sets the group configuration share.auto.offset.reset of the share group when the "
+                            + "consumer starts, through the Kafka Admin client: earliest, latest, or by_duration: "
+                            + "followed by an ISO-8601 duration (such as by_duration:PT1H). It decides where a "
+                            + "share-partition starts when the group first consumes it, so earliest lets a new share "
+                            + "group read the records already in the topic (a new share group starts at the latest "
+                            + "records). It is a setting of the group, so it applies to all the consumers of the "
+                            + "group, and it does not move a share-partition that the group already consumes. The "
+                            + "principal of the consumer needs the ALTER_CONFIGS permission on the group, and the "
+                            + "consumer fails to start when the configuration cannot be set. When not set, the group "
+                            + "configuration is left as it is.")
     private String shareAutoOffsetReset;
 
     /**
@@ -218,6 +249,11 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return consumersCount;
     }
 
+    /**
+     * The number of share consumers (KafkaShareConsumer of the Kafka client) that the endpoint creates, each on its own
+     * thread. They all join the share group, and the broker shares the records of every partition among the consumers
+     * of the group, so unlike a consumer group, consumers beyond the number of partitions also receive records.
+     */
     public void setConsumersCount(int consumersCount) {
         this.consumersCount = consumersCount;
     }
@@ -226,6 +262,10 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return pollTimeoutMs;
     }
 
+    /**
+     * The maximum time that a poll() of the share consumer waits for records. The poll returns at once when records are
+     * available, and returns no records when the time is up.
+     */
     public void setPollTimeoutMs(Long pollTimeoutMs) {
         this.pollTimeoutMs = pollTimeoutMs;
     }
@@ -283,6 +323,10 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return fetchWaitMaxMs;
     }
 
+    /**
+     * The maximum time in milliseconds that the broker waits before answering a fetch request when it does not have the
+     * fetchMinBytes amount of data yet (fetch.max.wait.ms).
+     */
     public void setFetchWaitMaxMs(Integer fetchWaitMaxMs) {
         this.fetchWaitMaxMs = fetchWaitMaxMs;
     }
@@ -291,6 +335,11 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return maxPartitionFetchBytes;
     }
 
+    /**
+     * The maximum amount of data per partition that the broker returns (max.partition.fetch.bytes). The share consumer
+     * of the Kafka client in use (4.4) reads this setting but does not send it in its fetch requests, so a fetch is
+     * limited by fetchMaxBytes and maxPollRecords only.
+     */
     public void setMaxPartitionFetchBytes(Integer maxPartitionFetchBytes) {
         this.maxPartitionFetchBytes = maxPartitionFetchBytes;
     }
@@ -299,6 +348,11 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return consumerRequestTimeoutMs;
     }
 
+    /**
+     * The maximum time in milliseconds that the share consumer waits for the response of a request to the broker
+     * (request.timeout.ms). When no response arrives in time, the client sends the request again or fails it. It is
+     * also the timeout to set the shareAutoOffsetReset group configuration with the Admin client.
+     */
     public void setConsumerRequestTimeoutMs(Integer consumerRequestTimeoutMs) {
         this.consumerRequestTimeoutMs = consumerRequestTimeoutMs;
     }
@@ -319,6 +373,12 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return onFailure;
     }
 
+    /**
+     * How to acknowledge a record whose exchange failed or was rolled back, unless the route set the
+     * CamelKafkaShareAcknowledge header. RELEASE makes the record available again, to this or another consumer of the
+     * share group, until the delivery count limit of the share group is reached. REJECT discards the record. ACCEPT
+     * marks the record as consumed.
+     */
     public void setOnFailure(KafkaShareAcknowledgeType onFailure) {
         this.onFailure = onFailure;
     }
@@ -327,6 +387,12 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return commitMode;
     }
 
+    /**
+     * How the acknowledgements of the records of a poll are committed to the broker, once all the records of the poll
+     * are processed. SYNC waits for the result, up to commitTimeoutMs, and a failure to commit is reported to the
+     * exception handler of the consumer. ASYNC does not wait, and a failure to commit is logged as a WARN. The broker
+     * delivers the records again when their acknowledgements are not committed.
+     */
     public void setCommitMode(KafkaShareCommitMode commitMode) {
         this.commitMode = commitMode;
     }
@@ -346,6 +412,13 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         return pollOnError;
     }
 
+    /**
+     * What to do when the poll() of the share consumer throws an exception. DISCARD and RETRY log the exception and
+     * poll again: unlike the kafka component, there is no record to skip or to retry, as the poll itself failed, and
+     * the records that fail in the route are acknowledged with onFailure. ERROR_HANDLER logs the exception, passes it
+     * to the error handler of the route, and polls again. RECONNECT closes the share consumer and creates a new one.
+     * STOP stops the consumer thread. An authentication or authorization failure always stops the consumer thread.
+     */
     public void setPollOnError(PollOnError pollOnError) {
         this.pollOnError = pollOnError;
     }

@@ -23,13 +23,13 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class CallEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the TwiML application that handles the call, instead of url or twiml")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the TwiML application that handles the call, instead of url or twiml", optional = true)})
     private String applicationSid;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The caller ID of the call: a phone number or client identifier; a phone number must be a Twilio number or a verified outgoing caller ID of the account")})
     private com.twilio.type.Endpoint from;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client"), @ApiMethod(methodName = "updater", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "updater", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true)})
     private String pathAccountSid;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the call"), @ApiMethod(methodName = "fetcher", description="The SID of the call"), @ApiMethod(methodName = "updater", description="The SID of the call")})
@@ -38,10 +38,10 @@ public final class CallEndpointConfiguration extends TwilioConfiguration {
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The phone number, SIP address or client identifier to call")})
     private com.twilio.type.Endpoint to;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The TwiML instructions of the call, used instead of fetching them from a url")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The TwiML instructions of the call, used instead of fetching them from a url", optional = true)})
     private com.twilio.type.Twiml twiml;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The absolute URL that returns the TwiML instructions of the call")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The absolute URL that returns the TwiML instructions of the call", optional = true)})
     private java.net.URI url;
 
     public String getApplicationSid() {

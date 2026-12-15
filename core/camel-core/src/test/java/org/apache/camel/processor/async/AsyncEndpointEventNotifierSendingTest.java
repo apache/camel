@@ -65,6 +65,7 @@ public class AsyncEndpointEventNotifierSendingTest extends ContextTestSupport {
                 events.add(event);
             }
 
+            @Override
             public boolean isEnabled(CamelEvent event) {
                 return event instanceof ExchangeSendingEvent || event instanceof ExchangeSentEvent;
             }

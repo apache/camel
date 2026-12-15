@@ -98,6 +98,7 @@ class HazelcastRoutePolicyLeadershipTest {
 
         TestPolicy policy = newPolicy(TimeUnit.MINUTES.toMillis(1));
         startContext(policy);
+        awaitLeadershipThread(policy);
 
         // holds the lock that onStart on main waited for after it read the flag, and takes the leadership meanwhile.
         // The fixed onStart does not take this lock, so this checks the ordered case; the race test covers the
@@ -135,6 +136,7 @@ class HazelcastRoutePolicyLeadershipTest {
 
         TestPolicy policy = newPolicy(TimeUnit.MINUTES.toMillis(1));
         startContext(policy);
+        awaitLeadershipThread(policy);
         // a started route: the policy does not start the consumer of a route that is stopped
         context.getRouteController().startRoute("route");
         Route route = context.getRoute("route");
@@ -379,6 +381,16 @@ class HazelcastRoutePolicyLeadershipTest {
             }
         });
         context.start();
+    }
+
+    // markLeader() ignores setLeader(true) until acquireLeadership() has set runningRelease on the policy's thread.
+    // Waits for that, so the first call of setLeader(true) of a test is not ignored on a slow machine.
+    private static void awaitLeadershipThread(TestPolicy policy) {
+        await().alias("the leadership thread of the policy did not start").atMost(20, TimeUnit.SECONDS).until(() -> {
+            policy.setLeader(true);
+            return policy.isLeader();
+        });
+        policy.setLeader(false);
     }
 
     private static void awaitBarrier(CyclicBarrier barrier) {

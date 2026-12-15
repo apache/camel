@@ -33,7 +33,12 @@ public class MllpConfiguration implements Cloneable {
     static final Logger LOG = LoggerFactory.getLogger(MllpConfiguration.class);
 
     // URI Parameters overridden from DefaultEndpoint
-    @UriParam(label = "consumer", defaultValue = "true")
+    @UriParam(label = "consumer", defaultValue = "true",
+              description = "Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions occurred"
+                            + " while the consumer is trying to receive incoming messages, or the likes, will now be processed as a"
+                            + " message and handled by the routing Error Handler. If disabled, the consumer will use the"
+                            + " org.apache.camel.spi.ExceptionHandler to deal with exceptions by logging them at WARN or ERROR level"
+                            + " and ignoring them.")
     boolean bridgeErrorHandler = true;
 
     @UriParam(label = "consumer,advanced", defaultValue = "InOut",
@@ -168,7 +173,10 @@ public class MllpConfiguration implements Cloneable {
                             + " segment.")
     boolean validatePayload;
 
-    @UriParam
+    @UriParam(description = "The charset of an HL7 message that has no MSH-18. The consumer decodes, and the producer encodes, a"
+                            + " message in the charset named in MSH-18 of the message, and in this charset when the message has no"
+                            + " MSH-18, or MSH-18 names a charset that is not supported. The CamelCharsetName header and exchange"
+                            + " property are not used. The default is the defaultCharset of the component (ISO-8859-1).")
     String charsetName;
 
     @UriParam(label = "advanced,producer", defaultValue = "RESET",
@@ -184,10 +192,17 @@ public class MllpConfiguration implements Cloneable {
               description = "Maximum size, in bytes, of the buffer used when receiving or sending data over the wire.")
     int maxBufferSize = 0x40000000;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "Sets the SSLContextParameters for securing TCP connections. If set, the MLLP component will use SSL/TLS"
+                            + " for securing both producer and consumer TCP connections. This allows the configuration of trust stores,"
+                            + " key stores, protocols, and other SSL/TLS settings. If not set, the MLLP component will use plain TCP"
+                            + " communication.")
     private SSLContextParameters sslContextParameters;
 
-    @UriParam(label = "producer,security", defaultValue = "true", security = "insecure:ssl", insecureValue = "false")
+    @UriParam(label = "producer,security", defaultValue = "true", security = "insecure:ssl", insecureValue = "false",
+              description = "Whether the producer checks that the certificate of the server matches the host it connects to, when"
+                            + " SSL/TLS is used. When disabled, any certificate accepted by the trust store is accepted, whatever host"
+                            + " it was issued for.")
     boolean hostnameVerification = true;
 
     public MllpConfiguration() {
@@ -247,12 +262,10 @@ public class MllpConfiguration implements Cloneable {
     }
 
     /**
-     * Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions occurred while the
-     * consumer is trying to receive incoming messages, or the likes, will now be processed as a message and handled by
-     * the routing Error Handler.
-     *
-     * If disabled, the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions by logging
-     * them at WARN or ERROR level and ignored.
+     * Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions occurred while
+     * the consumer is trying to receive incoming messages, or the likes, will now be processed as a message and handled
+     * by the routing Error Handler. If disabled, the consumer will use the org.apache.camel.spi.ExceptionHandler to
+     * deal with exceptions by logging them at WARN or ERROR level and ignoring them.
      */
     public void setBridgeErrorHandler(boolean bridgeErrorHandler) {
         this.bridgeErrorHandler = bridgeErrorHandler;
@@ -262,6 +275,11 @@ public class MllpConfiguration implements Cloneable {
         return exchangePattern;
     }
 
+    /**
+     * The exchange pattern of the endpoint. The consumer always creates InOut exchanges: with autoAck disabled, InOnly
+     * sends no acknowledgement when the route sets none, while InOut reports a missing acknowledgement as an error.
+     * With InOnly, the producer sends the message without waiting for an acknowledgement.
+     */
     public void setExchangePattern(ExchangePattern exchangePattern) {
         this.exchangePattern = exchangePattern;
     }
@@ -292,6 +310,11 @@ public class MllpConfiguration implements Cloneable {
         return backlog;
     }
 
+    /**
+     * The backlog of the server socket of the consumer: the maximum length of the queue of incoming connections that
+     * are not accepted yet. A connection that arrives when the queue is full is refused. A value of 0 or less uses the
+     * default of the JVM (50).
+     */
     public void setBacklog(Integer backlog) {
         this.backlog = backlog;
     }
@@ -300,6 +323,10 @@ public class MllpConfiguration implements Cloneable {
         return bindTimeout;
     }
 
+    /**
+     * How long, in milliseconds, the consumer keeps trying to bind its server socket to the port when it starts.
+     * Without lenientBind, the consumer fails to start when the port is not bound within this time.
+     */
     public void setBindTimeout(int bindTimeout) {
         this.bindTimeout = bindTimeout;
     }
@@ -308,6 +335,10 @@ public class MllpConfiguration implements Cloneable {
         return bindRetryInterval;
     }
 
+    /**
+     * The time, in milliseconds, the consumer waits between two attempts to bind its server socket to the port (see
+     * bindTimeout).
+     */
     public void setBindRetryInterval(int bindRetryInterval) {
         this.bindRetryInterval = bindRetryInterval;
     }
@@ -320,10 +351,20 @@ public class MllpConfiguration implements Cloneable {
         return lenientBind;
     }
 
+    /**
+     * Whether the consumer starts without waiting for its server socket to be bound. When enabled, the consumer binds
+     * the port in a background thread, retrying until bindTimeout, and the route starts even when the port is not
+     * available yet. When disabled, the consumer fails to start when it cannot bind the port within bindTimeout.
+     */
     public void setLenientBind(boolean lenientBind) {
         this.lenientBind = lenientBind;
     }
 
+    /**
+     * The SO_TIMEOUT, in milliseconds, of the server socket of the consumer: how long one accept() call waits for a new
+     * connection before the consumer checks that it is still running and waits again. It is also how long an idle
+     * thread of the consumer is kept.
+     */
     public void setAcceptTimeout(int acceptTimeout) {
         this.acceptTimeout = acceptTimeout;
     }
@@ -332,6 +373,9 @@ public class MllpConfiguration implements Cloneable {
         return connectTimeout;
     }
 
+    /**
+     * The timeout, in milliseconds, for the producer to establish the TCP connection. 0 means no timeout.
+     */
     public void setConnectTimeout(int connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -340,6 +384,11 @@ public class MllpConfiguration implements Cloneable {
         return receiveTimeout;
     }
 
+    /**
+     * The SO_TIMEOUT, in milliseconds, of the first read of a message: how long the producer waits for the
+     * acknowledgement to start arriving, and how long the consumer waits for data on a connection before it checks the
+     * idleTimeout and waits again.
+     */
     public void setReceiveTimeout(int receiveTimeout) {
         this.receiveTimeout = receiveTimeout;
     }
@@ -348,6 +397,10 @@ public class MllpConfiguration implements Cloneable {
         return maxConcurrentConsumers;
     }
 
+    /**
+     * The maximum number of client connections the consumer serves at the same time, each in its own thread. A new
+     * connection that arrives when this number of connections is active is reset.
+     */
     public void setMaxConcurrentConsumers(int maxConcurrentConsumers) {
         this.maxConcurrentConsumers = maxConcurrentConsumers;
     }
@@ -360,6 +413,12 @@ public class MllpConfiguration implements Cloneable {
         return idleTimeout;
     }
 
+    /**
+     * The time, in milliseconds, after which a connection with no activity is ended. The producer closes or resets its
+     * connection, as set by idleTimeoutStrategy, and opens a new one for the next message. The consumer resets a client
+     * connection that has received no message for this time, checked each time the receiveTimeout expires. Not set, or
+     * 0 or less, disables the idle timeout.
+     */
     public void setIdleTimeout(Integer idleTimeout) {
         this.idleTimeout = idleTimeout;
     }
@@ -368,6 +427,11 @@ public class MllpConfiguration implements Cloneable {
         return readTimeout;
     }
 
+    /**
+     * The SO_TIMEOUT, in milliseconds, used once the start of an MLLP frame has been received: how long each further
+     * read waits for the rest of the frame. When it expires, the producer fails the exchange with an
+     * MllpAcknowledgementTimeoutException, and the consumer resets the connection.
+     */
     public void setReadTimeout(int readTimeout) {
         this.readTimeout = readTimeout;
     }
@@ -380,6 +444,9 @@ public class MllpConfiguration implements Cloneable {
         return keepAlive;
     }
 
+    /**
+     * Whether to enable the SO_KEEPALIVE socket option on the TCP connections of the producer and of the consumer.
+     */
     public void setKeepAlive(Boolean keepAlive) {
         this.keepAlive = keepAlive;
     }
@@ -392,6 +459,10 @@ public class MllpConfiguration implements Cloneable {
         return tcpNoDelay;
     }
 
+    /**
+     * Whether to enable the TCP_NODELAY socket option (which disables Nagle's algorithm) on the TCP connections of the
+     * producer and of the consumer.
+     */
     public void setTcpNoDelay(Boolean tcpNoDelay) {
         this.tcpNoDelay = tcpNoDelay;
     }
@@ -404,6 +475,10 @@ public class MllpConfiguration implements Cloneable {
         return reuseAddress;
     }
 
+    /**
+     * Whether to enable the SO_REUSEADDR socket option, on the server socket of the consumer and on the socket of the
+     * producer.
+     */
     public void setReuseAddress(Boolean reuseAddress) {
         this.reuseAddress = reuseAddress;
     }
@@ -416,6 +491,11 @@ public class MllpConfiguration implements Cloneable {
         return receiveBufferSize;
     }
 
+    /**
+     * The SO_RCVBUF socket option, in bytes: the size of the receive buffer of the operating system for the sockets of
+     * the producer and of the consumer. The operating system takes it as a hint. A value of 0 or less keeps the default
+     * of the operating system.
+     */
     public void setReceiveBufferSize(Integer receiveBufferSize) {
         this.receiveBufferSize = receiveBufferSize;
     }
@@ -428,6 +508,11 @@ public class MllpConfiguration implements Cloneable {
         return sendBufferSize;
     }
 
+    /**
+     * The SO_SNDBUF socket option, in bytes: the size of the send buffer of the operating system for the TCP
+     * connections of the producer and of the consumer. The operating system takes it as a hint. A value of 0 or less
+     * keeps the default of the operating system.
+     */
     public void setSendBufferSize(Integer sendBufferSize) {
         this.sendBufferSize = sendBufferSize;
     }
@@ -436,6 +521,12 @@ public class MllpConfiguration implements Cloneable {
         return autoAck;
     }
 
+    /**
+     * Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange completes, AE when it
+     * fails, or the type set in the CamelMllpAcknowledgementType exchange property. An acknowledgement that the route
+     * sets in the CamelMllpAcknowledgement or CamelMllpAcknowledgementString exchange property is sent instead. The
+     * CamelMllpAutoAcknowledge exchange property overrides this option for one exchange.
+     */
     public void setAutoAck(boolean autoAck) {
         this.autoAck = autoAck;
     }
@@ -448,6 +539,10 @@ public class MllpConfiguration implements Cloneable {
         return isHl7Headers();
     }
 
+    /**
+     * Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the received message, such
+     * as CamelMllpMessageType from MSH-9.
+     */
     public void setHl7Headers(boolean hl7Headers) {
         this.hl7Headers = hl7Headers;
     }
@@ -456,6 +551,12 @@ public class MllpConfiguration implements Cloneable {
         return requireEndOfData;
     }
 
+    /**
+     * Whether an MLLP frame must end with END_OF_BLOCK (0x1c) followed by END_OF_DATA (a carriage return, 0x0d), as the
+     * MLLP standard specifies. Some systems do not send the final END_OF_DATA byte: disable this option to accept a
+     * frame that ends with END_OF_BLOCK. Applies to the messages the consumer receives and the acknowledgements the
+     * producer receives.
+     */
     public void setRequireEndOfData(boolean requireEndOfData) {
         this.requireEndOfData = requireEndOfData;
     }
@@ -464,6 +565,11 @@ public class MllpConfiguration implements Cloneable {
         return stringPayload;
     }
 
+    /**
+     * Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of the message, or in
+     * charsetName when the message has no MSH-18 or MSH-18 names a charset that is not supported. When disabled, the
+     * body is the byte array as received, and the CamelCharsetName exchange property holds that charset.
+     */
     public void setStringPayload(boolean stringPayload) {
         this.stringPayload = stringPayload;
     }
@@ -472,6 +578,12 @@ public class MllpConfiguration implements Cloneable {
         return validatePayload;
     }
 
+    /**
+     * Whether to validate the HL7 payloads received (an MSH segment first, a segment delimiter at the end, no MLLP
+     * framing bytes inside). The consumer fails the exchange of an invalid message with an MllpInvalidMessageException.
+     * The producer fails the exchange with an MllpInvalidAcknowledgementException when the acknowledgement is invalid
+     * or has no MSA segment.
+     */
     public void setValidatePayload(boolean validatePayload) {
         this.validatePayload = validatePayload;
     }
@@ -480,6 +592,11 @@ public class MllpConfiguration implements Cloneable {
         return idleTimeoutStrategy;
     }
 
+    /**
+     * What the producer does with a connection that has been idle for idleTimeout: RESET sets SO_LINGER to 0 and closes
+     * the socket, which resets the connection; CLOSE closes the socket gracefully. The consumer always resets an idle
+     * connection.
+     */
     public void setIdleTimeoutStrategy(MllpIdleTimeoutStrategy idleTimeoutStrategy) {
         this.idleTimeoutStrategy = idleTimeoutStrategy;
     }
@@ -488,6 +605,9 @@ public class MllpConfiguration implements Cloneable {
         return minBufferSize;
     }
 
+    /**
+     * Minimum size, in bytes, of the buffer used when receiving or sending data over the wire.
+     */
     public void setMinBufferSize(int minBufferSize) {
         this.minBufferSize = minBufferSize;
     }
@@ -496,28 +616,21 @@ public class MllpConfiguration implements Cloneable {
         return maxBufferSize;
     }
 
+    /**
+     * Maximum size, in bytes, of the buffer used when receiving or sending data over the wire.
+     */
     public void setMaxBufferSize(int maxBufferSize) {
         this.maxBufferSize = maxBufferSize;
     }
 
-    /**
-     * Gets the SSLContextParameters for securing TCP connections.
-     *
-     * Returns the SSLContextParameters that configure SSL/TLS settings for the MLLP component. If null, plain TCP
-     * communication will be used.
-     *
-     * @return the configured SSLContextParameters, or null if not set.
-     */
     public SSLContextParameters getSslContextParameters() {
         return sslContextParameters;
     }
 
     /**
-     * Sets the SSLContextParameters for securing TCP connections.
-     *
-     * If set, the MLLP component will use SSL/TLS for securing both producer and consumer TCP connections. This allows
-     * the configuration of trust stores, key stores, protocols, and other SSL/TLS settings. If not set, the MLLP
-     * component will use plain TCP communication.
+     * Sets the SSLContextParameters for securing TCP connections. If set, the MLLP component will use SSL/TLS for
+     * securing both producer and consumer TCP connections. This allows the configuration of trust stores, key stores,
+     * protocols, and other SSL/TLS settings. If not set, the MLLP component will use plain TCP communication.
      *
      * @param sslContextParameters the SSLContextParameters to use for secure connections.
      */

@@ -173,6 +173,9 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
             } else if (asyncTransport != null) {
                 // before the pending calls are failed: process() fails a call whose client was cleared or replaced
                 thriftClient = null;
+                // before the transport is closed: the selector thread, still running, fails the calls in flight with
+                // a transport error as soon as it sees the closed channel
+                failPendingCallbacks();
                 LOG.debug("Terminating asynchronous transport the remote Thrift server");
                 asyncTransport.close();
                 asyncTransport = null;

@@ -17,15 +17,16 @@
 package org.apache.camel.component.kubernetes.config_maps.vault;
 
 import java.time.Instant;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.TreeSet;
 
 import io.fabric8.kubernetes.api.model.ConfigMap;
 import io.fabric8.kubernetes.client.KubernetesClient;
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.component.kubernetes.KubernetesInformerLoop;
+import org.apache.camel.component.kubernetes.properties.ConfigMapBinaryPropertiesFunction;
 import org.apache.camel.component.kubernetes.properties.ConfigMapPropertiesFunction;
 import org.apache.camel.spi.ContextReloadStrategy;
 import org.apache.camel.spi.Metadata;
@@ -82,14 +83,15 @@ public class ConfigmapsReloadTriggerTask extends ServiceSupport implements Camel
     protected void doStart() throws Exception {
         super.doStart();
 
-        // auto-detect secrets in-use
+        // the config map properties function, whose Kubernetes client watches the config maps (matchSecret reads the
+        // config maps in use when a config map is updated)
         PropertiesComponent pc = camelContext.getPropertiesComponent();
         PropertiesFunction pf = pc.getPropertiesFunction("configmap");
         if (pf instanceof ConfigMapPropertiesFunction configmappropertiesfunction) {
             propertiesFunction = configmappropertiesfunction;
             LOG.info("Auto-detecting configmaps from properties-function: {}", pf.getName());
         }
-        // specific secrets
+        // specific config maps
         configmaps = camelContext.getVaultConfiguration().kubernetesConfigmaps().getConfigmaps();
         if (ObjectHelper.isEmpty(configmaps) && propertiesFunction == null) {
             throw new IllegalArgumentException("Configmaps must be configured on Kubernetes configmaps vault configuration");
@@ -150,9 +152,19 @@ public class ConfigmapsReloadTriggerTask extends ServiceSupport implements Camel
     }
 
     protected boolean matchSecret(String name) {
+        // a config map that a placeholder looked up is matched by its name, not as a pattern that other names contain
+        if (configMapsInUse(camelContext).contains(name)) {
+            LOG.trace("Matching configmap id: {} in use -> true", name);
+            return true;
+        }
+
         Set<String> set = new HashSet<>();
         if (configmaps != null) {
-            Collections.addAll(set, configmaps.split(","));
+            for (String entry : configmaps.split(",")) {
+                if (!entry.isBlank()) {
+                    set.add(entry.trim());
+                }
+            }
         }
 
         for (String part : set) {
@@ -164,5 +176,24 @@ public class ConfigmapsReloadTriggerTask extends ServiceSupport implements Camel
         }
 
         return false;
+    }
+
+    /**
+     * The names of the config maps in use, sorted: the ones that the configmap and configmap-binary properties
+     * functions looked up with the Kubernetes client
+     */
+    static Set<String> configMapsInUse(CamelContext camelContext) {
+        Set<String> answer = new TreeSet<>();
+        PropertiesComponent pc = camelContext.getPropertiesComponent();
+        // only a function that is there already, as getPropertiesFunction creates a missing one
+        if (pc.hasPropertiesFunction("configmap")
+                && pc.getPropertiesFunction("configmap") instanceof ConfigMapPropertiesFunction function) {
+            answer.addAll(function.getConfigMaps());
+        }
+        if (pc.hasPropertiesFunction("configmap-binary")
+                && pc.getPropertiesFunction("configmap-binary") instanceof ConfigMapBinaryPropertiesFunction function) {
+            answer.addAll(function.getConfigMaps());
+        }
+        return answer;
     }
 }

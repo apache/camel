@@ -32,6 +32,10 @@
     <name>Camel :: File</name>
     <description>Camel File component</description>
 
+    <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
+    </properties>
+
     <dependencies>
 
         <dependency>
@@ -52,6 +56,12 @@
         <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-core-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- the file language, for the tests that start a route (the default move to .camel uses it) -->
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-core-languages</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

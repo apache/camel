@@ -21,6 +21,7 @@ import java.util.List;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.CatalogCamelContext;
 import org.apache.camel.Endpoint;
+import org.apache.camel.component.file.remote.RemoteFileEndpoint;
 import org.apache.camel.spi.IdempotentRepository;
 import org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository;
 import org.apache.camel.test.junit6.CamelTestSupport;
@@ -33,6 +34,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -73,5 +75,23 @@ class FilesEndpointReadLockTest extends CamelTestSupport {
 
         assertEquals(new JsonArray(List.of("none", "rename", "changed")), readLock.get("enum"));
         assertEquals("none", readLock.get("defaultValue"));
+    }
+
+    @Test
+    void readLockMetadataOfTheRemoteComponent() throws Exception {
+        // the read locks never create a marker file, so the option is not offered, but a uri that sets it still works;
+        // and the catalog shows the read lock defaults that the endpoint actually uses
+        String json = ((CatalogCamelContext) context).getComponentParameterJsonSchema("azure-files");
+        JsonObject properties = (JsonObject) ((JsonObject) Jsoner.deserialize(json)).get("properties");
+
+        assertNull(properties.get("readLockMarkerFile"));
+        assertNotNull(context.getEndpoint("azure-files://account/share/inbox?readLockMarkerFile=false"));
+        RemoteFileEndpoint<?> endpoint = context.getEndpoint("azure-files://account/share/inbox", RemoteFileEndpoint.class);
+        assertEquals(endpoint.getReadLockCheckInterval(),
+                ((Number) ((JsonObject) properties.get("readLockCheckInterval")).get("defaultValue")).longValue());
+        assertEquals(endpoint.getReadLockTimeout(),
+                ((Number) ((JsonObject) properties.get("readLockTimeout")).get("defaultValue")).longValue());
+        assertEquals(5000L, endpoint.getReadLockCheckInterval());
+        assertEquals(20000L, endpoint.getReadLockTimeout());
     }
 }

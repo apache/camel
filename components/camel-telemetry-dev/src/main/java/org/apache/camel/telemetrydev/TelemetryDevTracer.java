@@ -30,6 +30,11 @@ import org.apache.camel.telemetry.Tracer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * @deprecated use camel-opentelemetry2 instead: <tt>camel run --observe</tt> keeps the spans in memory, and
+ *             <tt>camel cmd span</tt> shows them.
+ */
+@Deprecated(since = "4.25")
 @JdkService("telemetry-dev-tracer")
 @Configurer
 @ManagedResource(description = "TelemetryDevTracer")
@@ -81,7 +86,8 @@ public class TelemetryDevTracer extends Tracer {
                     this.stf = new DevTraceFormatDefault();
                     break;
                 default:
-                    LOG.warn("Unknown {} trace format. Fallback to default.", traceFormat);
+                    LOG.warn("Unknown trace format '{}'. Falling back to default.", traceFormat);
+                    this.stf = new DevTraceFormatDefault();
                     break;
             }
         }

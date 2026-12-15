@@ -1243,18 +1243,18 @@ public interface FtpEndpointBuilderFactory {
         }
         /**
          * The interval in millis between the attempts to acquire the read lock,
-         * for the read locks that retry (changed, fileLock and rename, and also
-         * idempotent-changed and idempotent-rename of the file component). For
-         * example, set a higher interval with readLock=changed to cater for
-         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
-         * components use 5000 by default. readLockTimeout must be higher than
-         * readLockCheckInterval; as a rule of thumb, make the timeout at least
-         * 2 or 3 times the interval, so the read lock has enough time to be
-         * acquired before the timeout.
+         * for the changed and rename read locks. For example, set a higher
+         * interval with readLock=changed to cater for slow writes.
+         * readLockTimeout must be higher than readLockCheckInterval; as a rule
+         * of thumb, make the timeout at least 2 or 3 times the interval, so the
+         * read lock has enough time to be acquired before the timeout. The
+         * azure-files component also uses it as the upper limit of the timeout
+         * of its requests for the metadata of a file, when it is lower than
+         * timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 1000
+         * Default: 5000
          * Group: lock
          * 
          * @param readLockCheckInterval the value to set
@@ -1266,18 +1266,18 @@ public interface FtpEndpointBuilderFactory {
         }
         /**
          * The interval in millis between the attempts to acquire the read lock,
-         * for the read locks that retry (changed, fileLock and rename, and also
-         * idempotent-changed and idempotent-rename of the file component). For
-         * example, set a higher interval with readLock=changed to cater for
-         * slow writes. The ftp, ftps, sftp, mina-sftp and azure-files
-         * components use 5000 by default. readLockTimeout must be higher than
-         * readLockCheckInterval; as a rule of thumb, make the timeout at least
-         * 2 or 3 times the interval, so the read lock has enough time to be
-         * acquired before the timeout.
+         * for the changed and rename read locks. For example, set a higher
+         * interval with readLock=changed to cater for slow writes.
+         * readLockTimeout must be higher than readLockCheckInterval; as a rule
+         * of thumb, make the timeout at least 2 or 3 times the interval, so the
+         * read lock has enough time to be acquired before the timeout. The
+         * azure-files component also uses it as the upper limit of the timeout
+         * of its requests for the metadata of a file, when it is lower than
+         * timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 1000
+         * Default: 5000
          * Group: lock
          * 
          * @param readLockCheckInterval the value to set
@@ -1322,42 +1322,6 @@ public interface FtpEndpointBuilderFactory {
          */
         default FtpEndpointConsumerBuilder readLockLoggingLevel(String readLockLoggingLevel) {
             doSetProperty("readLockLoggingLevel", readLockLoggingLevel);
-            return this;
-        }
-        /**
-         * Whether the changed, fileLock and rename read locks also create a
-         * marker file, to keep other processes from picking up the same files.
-         * Set it to false, for example, to not write marker files to the file
-         * system. Only used by the file component.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: lock
-         * 
-         * @param readLockMarkerFile the value to set
-         * @return the dsl builder
-         */
-        default FtpEndpointConsumerBuilder readLockMarkerFile(boolean readLockMarkerFile) {
-            doSetProperty("readLockMarkerFile", readLockMarkerFile);
-            return this;
-        }
-        /**
-         * Whether the changed, fileLock and rename read locks also create a
-         * marker file, to keep other processes from picking up the same files.
-         * Set it to false, for example, to not write marker files to the file
-         * system. Only used by the file component.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: lock
-         * 
-         * @param readLockMarkerFile the value to set
-         * @return the dsl builder
-         */
-        default FtpEndpointConsumerBuilder readLockMarkerFile(String readLockMarkerFile) {
-            doSetProperty("readLockMarkerFile", readLockMarkerFile);
             return this;
         }
         /**
@@ -1435,19 +1399,17 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in millis to acquire the read lock. When the lock is not
-         * granted within the timeout, the file is skipped and tried again on
-         * the next poll. 0 or lower waits forever. Used by the changed,
-         * fileLock and rename read locks (and also idempotent-changed and
-         * idempotent-rename of the file component). The ftp, ftps, sftp,
-         * mina-sftp and azure-files components use 20000 by default.
-         * readLockTimeout must be higher than readLockCheckInterval; as a rule
-         * of thumb, make the timeout at least 2 or 3 times the interval, so the
-         * read lock has enough time to be acquired before the timeout.
+         * The timeout in millis to acquire the read lock, for the changed and
+         * rename read locks. When the lock is not granted within the timeout,
+         * the file is skipped and tried again on the next poll. 0 or lower
+         * waits forever. readLockTimeout must be higher than
+         * readLockCheckInterval; as a rule of thumb, make the timeout at least
+         * 2 or 3 times the interval, so the read lock has enough time to be
+         * acquired before the timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 10000
+         * Default: 20000
          * Group: lock
          * 
          * @param readLockTimeout the value to set
@@ -1458,19 +1420,17 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in millis to acquire the read lock. When the lock is not
-         * granted within the timeout, the file is skipped and tried again on
-         * the next poll. 0 or lower waits forever. Used by the changed,
-         * fileLock and rename read locks (and also idempotent-changed and
-         * idempotent-rename of the file component). The ftp, ftps, sftp,
-         * mina-sftp and azure-files components use 20000 by default.
-         * readLockTimeout must be higher than readLockCheckInterval; as a rule
-         * of thumb, make the timeout at least 2 or 3 times the interval, so the
-         * read lock has enough time to be acquired before the timeout.
+         * The timeout in millis to acquire the read lock, for the changed and
+         * rename read locks. When the lock is not granted within the timeout,
+         * the file is skipped and tried again on the next poll. 0 or lower
+         * waits forever. readLockTimeout must be higher than
+         * readLockCheckInterval; as a rule of thumb, make the timeout at least
+         * 2 or 3 times the interval, so the read lock has enough time to be
+         * acquired before the timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 10000
+         * Default: 20000
          * Group: lock
          * 
          * @param readLockTimeout the value to set
@@ -1782,7 +1742,8 @@ public interface FtpEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option is a:
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -1799,7 +1760,8 @@ public interface FtpEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option will be converted to a
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -1814,8 +1776,14 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option is a: <code>java.lang.Object</code> type.
          * 
@@ -1830,8 +1798,14 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option will be converted to a <code>java.lang.Object</code> type.
          * 
@@ -2169,11 +2143,25 @@ public interface FtpEndpointBuilderFactory {
          * renaming or deleting a file on the server, such as when the consumer
          * moves or deletes a processed file. This is enabled by default, which
          * allows to silently re-connect if the connection was lost. However if
-         * this causes problems, you can turn this option off, and then a lost
-         * connection may only be found when the next operation fails. For
-         * example a rename or delete after a long-running route then fails if
-         * the server closed the idle connection meanwhile, so the file stays
-         * and is polled again, unless an idempotent repository prevents that.
+         * this causes problems, you can turn this option off, and the consumer
+         * then only checks whether the client still regards itself as
+         * connected, before each poll and before each rename or delete. For ftp
+         * and ftps the client does not notice a connection that the server has
+         * closed, so it is found only when the next operation fails. After a
+         * failure caused by an I/O error, the consumer sends a noop before the
+         * next poll, and connects again if the noop fails. If the server closes
+         * idle connections and the delay between polls is longer than its idle
+         * timeout, every other poll then fails, so keep this option on for such
+         * a consumer. Likewise, when the server closes the idle connection
+         * while a long-running route processes a file, the rename or delete of
+         * that file fails, so the file stays and is polled again, unless an
+         * idempotent repository prevents that. For sftp and mina-sftp the
+         * client notices a closed connection, but not one that dropped
+         * silently. For sftp the noop is a keep-alive message that does not
+         * wait for a reply, so it does not find such a connection either. For
+         * mina-sftp such a connection is then found by the next poll, which
+         * fails before the consumer connects again. Set serverAliveInterval to
+         * let the client close such a connection itself.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2194,11 +2182,25 @@ public interface FtpEndpointBuilderFactory {
          * renaming or deleting a file on the server, such as when the consumer
          * moves or deletes a processed file. This is enabled by default, which
          * allows to silently re-connect if the connection was lost. However if
-         * this causes problems, you can turn this option off, and then a lost
-         * connection may only be found when the next operation fails. For
-         * example a rename or delete after a long-running route then fails if
-         * the server closed the idle connection meanwhile, so the file stays
-         * and is polled again, unless an idempotent repository prevents that.
+         * this causes problems, you can turn this option off, and the consumer
+         * then only checks whether the client still regards itself as
+         * connected, before each poll and before each rename or delete. For ftp
+         * and ftps the client does not notice a connection that the server has
+         * closed, so it is found only when the next operation fails. After a
+         * failure caused by an I/O error, the consumer sends a noop before the
+         * next poll, and connects again if the noop fails. If the server closes
+         * idle connections and the delay between polls is longer than its idle
+         * timeout, every other poll then fails, so keep this option on for such
+         * a consumer. Likewise, when the server closes the idle connection
+         * while a long-running route processes a file, the rename or delete of
+         * that file fails, so the file stays and is polled again, unless an
+         * idempotent repository prevents that. For sftp and mina-sftp the
+         * client notices a closed connection, but not one that dropped
+         * silently. For sftp the noop is a keep-alive message that does not
+         * wait for a reply, so it does not find such a connection either. For
+         * mina-sftp such a connection is then found by the next poll, which
+         * fails before the consumer connects again. Set serverAliveInterval to
+         * let the client close such a connection itself.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2214,7 +2216,7 @@ public interface FtpEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -2240,7 +2242,7 @@ public interface FtpEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -2522,10 +2524,14 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -2540,10 +2546,14 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -2829,7 +2839,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * A custom FTPClient (Apache Commons Net) to use instead of the client
          * that Camel creates; for ftps an FTPSClient. Every consumer and
-         * producer of the endpoint uses this same instance.
+         * producer of the endpoint uses this same instance. Connecting resets
+         * the active mode settings of the client (its active port range and
+         * external addresses), so set them with the option activePortRange and
+         * the parameters ftpClient.activeExternalIPAddress and
+         * ftpClient.reportActiveExternalIPAddress, not on the client.
          * 
          * The option is a: <code>org.apache.commons.net.ftp.FTPClient</code>
          * type.
@@ -2846,7 +2860,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * A custom FTPClient (Apache Commons Net) to use instead of the client
          * that Camel creates; for ftps an FTPSClient. Every consumer and
-         * producer of the endpoint uses this same instance.
+         * producer of the endpoint uses this same instance. Connecting resets
+         * the active mode settings of the client (its active port range and
+         * external addresses), so set them with the option activePortRange and
+         * the parameters ftpClient.activeExternalIPAddress and
+         * ftpClient.reportActiveExternalIPAddress, not on the client.
          * 
          * The option will be converted to a
          * <code>org.apache.commons.net.ftp.FTPClient</code> type.
@@ -2899,9 +2917,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * Properties to set on the FTPClientConfig, by the names of its
          * setters, such as ftpClientConfig.serverLanguageCode=fr or
-         * ftpClientConfig.serverTimeZoneId=Europe/Paris. Without
-         * ftpClientConfig, Camel creates an FTPClientConfig for the UNIX system
-         * type. This is a multi-value option with prefix: ftpClientConfig.
+         * ftpClientConfig.serverTimeZoneId=Europe/Paris. When no
+         * ftpClientConfig bean is set, Camel creates an FTPClientConfig with an
+         * empty system type, so the client still detects the system type of the
+         * server with the SYST command. This is a multi-value option with
+         * prefix: ftpClientConfig.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2922,9 +2942,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * Properties to set on the FTPClientConfig, by the names of its
          * setters, such as ftpClientConfig.serverLanguageCode=fr or
-         * ftpClientConfig.serverTimeZoneId=Europe/Paris. Without
-         * ftpClientConfig, Camel creates an FTPClientConfig for the UNIX system
-         * type. This is a multi-value option with prefix: ftpClientConfig.
+         * ftpClientConfig.serverTimeZoneId=Europe/Paris. When no
+         * ftpClientConfig bean is set, Camel creates an FTPClientConfig with an
+         * empty system type, so the client still detects the system type of the
+         * server with the SYST command. This is a multi-value option with
+         * prefix: ftpClientConfig.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2987,13 +3009,16 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -3004,13 +3029,16 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -3872,11 +3900,25 @@ public interface FtpEndpointBuilderFactory {
          * renaming or deleting a file on the server, such as when the consumer
          * moves or deletes a processed file. This is enabled by default, which
          * allows to silently re-connect if the connection was lost. However if
-         * this causes problems, you can turn this option off, and then a lost
-         * connection may only be found when the next operation fails. For
-         * example a rename or delete after a long-running route then fails if
-         * the server closed the idle connection meanwhile, so the file stays
-         * and is polled again, unless an idempotent repository prevents that.
+         * this causes problems, you can turn this option off, and the consumer
+         * then only checks whether the client still regards itself as
+         * connected, before each poll and before each rename or delete. For ftp
+         * and ftps the client does not notice a connection that the server has
+         * closed, so it is found only when the next operation fails. After a
+         * failure caused by an I/O error, the consumer sends a noop before the
+         * next poll, and connects again if the noop fails. If the server closes
+         * idle connections and the delay between polls is longer than its idle
+         * timeout, every other poll then fails, so keep this option on for such
+         * a consumer. Likewise, when the server closes the idle connection
+         * while a long-running route processes a file, the rename or delete of
+         * that file fails, so the file stays and is polled again, unless an
+         * idempotent repository prevents that. For sftp and mina-sftp the
+         * client notices a closed connection, but not one that dropped
+         * silently. For sftp the noop is a keep-alive message that does not
+         * wait for a reply, so it does not find such a connection either. For
+         * mina-sftp such a connection is then found by the next poll, which
+         * fails before the consumer connects again. Set serverAliveInterval to
+         * let the client close such a connection itself.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3897,11 +3939,25 @@ public interface FtpEndpointBuilderFactory {
          * renaming or deleting a file on the server, such as when the consumer
          * moves or deletes a processed file. This is enabled by default, which
          * allows to silently re-connect if the connection was lost. However if
-         * this causes problems, you can turn this option off, and then a lost
-         * connection may only be found when the next operation fails. For
-         * example a rename or delete after a long-running route then fails if
-         * the server closed the idle connection meanwhile, so the file stays
-         * and is polled again, unless an idempotent repository prevents that.
+         * this causes problems, you can turn this option off, and the consumer
+         * then only checks whether the client still regards itself as
+         * connected, before each poll and before each rename or delete. For ftp
+         * and ftps the client does not notice a connection that the server has
+         * closed, so it is found only when the next operation fails. After a
+         * failure caused by an I/O error, the consumer sends a noop before the
+         * next poll, and connects again if the noop fails. If the server closes
+         * idle connections and the delay between polls is longer than its idle
+         * timeout, every other poll then fails, so keep this option on for such
+         * a consumer. Likewise, when the server closes the idle connection
+         * while a long-running route processes a file, the rename or delete of
+         * that file fails, so the file stays and is polled again, unless an
+         * idempotent repository prevents that. For sftp and mina-sftp the
+         * client notices a closed connection, but not one that dropped
+         * silently. For sftp the noop is a keep-alive message that does not
+         * wait for a reply, so it does not find such a connection either. For
+         * mina-sftp such a connection is then found by the next poll, which
+         * fails before the consumer connects again. Set serverAliveInterval to
+         * let the client close such a connection itself.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4321,7 +4377,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * A custom FTPClient (Apache Commons Net) to use instead of the client
          * that Camel creates; for ftps an FTPSClient. Every consumer and
-         * producer of the endpoint uses this same instance.
+         * producer of the endpoint uses this same instance. Connecting resets
+         * the active mode settings of the client (its active port range and
+         * external addresses), so set them with the option activePortRange and
+         * the parameters ftpClient.activeExternalIPAddress and
+         * ftpClient.reportActiveExternalIPAddress, not on the client.
          * 
          * The option is a: <code>org.apache.commons.net.ftp.FTPClient</code>
          * type.
@@ -4338,7 +4398,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * A custom FTPClient (Apache Commons Net) to use instead of the client
          * that Camel creates; for ftps an FTPSClient. Every consumer and
-         * producer of the endpoint uses this same instance.
+         * producer of the endpoint uses this same instance. Connecting resets
+         * the active mode settings of the client (its active port range and
+         * external addresses), so set them with the option activePortRange and
+         * the parameters ftpClient.activeExternalIPAddress and
+         * ftpClient.reportActiveExternalIPAddress, not on the client.
          * 
          * The option will be converted to a
          * <code>org.apache.commons.net.ftp.FTPClient</code> type.
@@ -4391,9 +4455,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * Properties to set on the FTPClientConfig, by the names of its
          * setters, such as ftpClientConfig.serverLanguageCode=fr or
-         * ftpClientConfig.serverTimeZoneId=Europe/Paris. Without
-         * ftpClientConfig, Camel creates an FTPClientConfig for the UNIX system
-         * type. This is a multi-value option with prefix: ftpClientConfig.
+         * ftpClientConfig.serverTimeZoneId=Europe/Paris. When no
+         * ftpClientConfig bean is set, Camel creates an FTPClientConfig with an
+         * empty system type, so the client still detects the system type of the
+         * server with the SYST command. This is a multi-value option with
+         * prefix: ftpClientConfig.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -4414,9 +4480,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * Properties to set on the FTPClientConfig, by the names of its
          * setters, such as ftpClientConfig.serverLanguageCode=fr or
-         * ftpClientConfig.serverTimeZoneId=Europe/Paris. Without
-         * ftpClientConfig, Camel creates an FTPClientConfig for the UNIX system
-         * type. This is a multi-value option with prefix: ftpClientConfig.
+         * ftpClientConfig.serverTimeZoneId=Europe/Paris. When no
+         * ftpClientConfig bean is set, Camel creates an FTPClientConfig with an
+         * empty system type, so the client still detects the system type of the
+         * server with the SYST command. This is a multi-value option with
+         * prefix: ftpClientConfig.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -4479,13 +4547,16 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -4496,13 +4567,16 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -5163,11 +5237,25 @@ public interface FtpEndpointBuilderFactory {
          * renaming or deleting a file on the server, such as when the consumer
          * moves or deletes a processed file. This is enabled by default, which
          * allows to silently re-connect if the connection was lost. However if
-         * this causes problems, you can turn this option off, and then a lost
-         * connection may only be found when the next operation fails. For
-         * example a rename or delete after a long-running route then fails if
-         * the server closed the idle connection meanwhile, so the file stays
-         * and is polled again, unless an idempotent repository prevents that.
+         * this causes problems, you can turn this option off, and the consumer
+         * then only checks whether the client still regards itself as
+         * connected, before each poll and before each rename or delete. For ftp
+         * and ftps the client does not notice a connection that the server has
+         * closed, so it is found only when the next operation fails. After a
+         * failure caused by an I/O error, the consumer sends a noop before the
+         * next poll, and connects again if the noop fails. If the server closes
+         * idle connections and the delay between polls is longer than its idle
+         * timeout, every other poll then fails, so keep this option on for such
+         * a consumer. Likewise, when the server closes the idle connection
+         * while a long-running route processes a file, the rename or delete of
+         * that file fails, so the file stays and is polled again, unless an
+         * idempotent repository prevents that. For sftp and mina-sftp the
+         * client notices a closed connection, but not one that dropped
+         * silently. For sftp the noop is a keep-alive message that does not
+         * wait for a reply, so it does not find such a connection either. For
+         * mina-sftp such a connection is then found by the next poll, which
+         * fails before the consumer connects again. Set serverAliveInterval to
+         * let the client close such a connection itself.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -5188,11 +5276,25 @@ public interface FtpEndpointBuilderFactory {
          * renaming or deleting a file on the server, such as when the consumer
          * moves or deletes a processed file. This is enabled by default, which
          * allows to silently re-connect if the connection was lost. However if
-         * this causes problems, you can turn this option off, and then a lost
-         * connection may only be found when the next operation fails. For
-         * example a rename or delete after a long-running route then fails if
-         * the server closed the idle connection meanwhile, so the file stays
-         * and is polled again, unless an idempotent repository prevents that.
+         * this causes problems, you can turn this option off, and the consumer
+         * then only checks whether the client still regards itself as
+         * connected, before each poll and before each rename or delete. For ftp
+         * and ftps the client does not notice a connection that the server has
+         * closed, so it is found only when the next operation fails. After a
+         * failure caused by an I/O error, the consumer sends a noop before the
+         * next poll, and connects again if the noop fails. If the server closes
+         * idle connections and the delay between polls is longer than its idle
+         * timeout, every other poll then fails, so keep this option on for such
+         * a consumer. Likewise, when the server closes the idle connection
+         * while a long-running route processes a file, the rename or delete of
+         * that file fails, so the file stays and is polled again, unless an
+         * idempotent repository prevents that. For sftp and mina-sftp the
+         * client notices a closed connection, but not one that dropped
+         * silently. For sftp the noop is a keep-alive message that does not
+         * wait for a reply, so it does not find such a connection either. For
+         * mina-sftp such a connection is then found by the next poll, which
+         * fails before the consumer connects again. Set serverAliveInterval to
+         * let the client close such a connection itself.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -5360,7 +5462,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * A custom FTPClient (Apache Commons Net) to use instead of the client
          * that Camel creates; for ftps an FTPSClient. Every consumer and
-         * producer of the endpoint uses this same instance.
+         * producer of the endpoint uses this same instance. Connecting resets
+         * the active mode settings of the client (its active port range and
+         * external addresses), so set them with the option activePortRange and
+         * the parameters ftpClient.activeExternalIPAddress and
+         * ftpClient.reportActiveExternalIPAddress, not on the client.
          * 
          * The option is a: <code>org.apache.commons.net.ftp.FTPClient</code>
          * type.
@@ -5377,7 +5483,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * A custom FTPClient (Apache Commons Net) to use instead of the client
          * that Camel creates; for ftps an FTPSClient. Every consumer and
-         * producer of the endpoint uses this same instance.
+         * producer of the endpoint uses this same instance. Connecting resets
+         * the active mode settings of the client (its active port range and
+         * external addresses), so set them with the option activePortRange and
+         * the parameters ftpClient.activeExternalIPAddress and
+         * ftpClient.reportActiveExternalIPAddress, not on the client.
          * 
          * The option will be converted to a
          * <code>org.apache.commons.net.ftp.FTPClient</code> type.
@@ -5430,9 +5540,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * Properties to set on the FTPClientConfig, by the names of its
          * setters, such as ftpClientConfig.serverLanguageCode=fr or
-         * ftpClientConfig.serverTimeZoneId=Europe/Paris. Without
-         * ftpClientConfig, Camel creates an FTPClientConfig for the UNIX system
-         * type. This is a multi-value option with prefix: ftpClientConfig.
+         * ftpClientConfig.serverTimeZoneId=Europe/Paris. When no
+         * ftpClientConfig bean is set, Camel creates an FTPClientConfig with an
+         * empty system type, so the client still detects the system type of the
+         * server with the SYST command. This is a multi-value option with
+         * prefix: ftpClientConfig.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -5453,9 +5565,11 @@ public interface FtpEndpointBuilderFactory {
         /**
          * Properties to set on the FTPClientConfig, by the names of its
          * setters, such as ftpClientConfig.serverLanguageCode=fr or
-         * ftpClientConfig.serverTimeZoneId=Europe/Paris. Without
-         * ftpClientConfig, Camel creates an FTPClientConfig for the UNIX system
-         * type. This is a multi-value option with prefix: ftpClientConfig.
+         * ftpClientConfig.serverTimeZoneId=Europe/Paris. When no
+         * ftpClientConfig bean is set, Camel creates an FTPClientConfig with an
+         * empty system type, so the client still detects the system type of the
+         * server with the SYST command. This is a multi-value option with
+         * prefix: ftpClientConfig.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -5518,13 +5632,16 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set
@@ -5535,13 +5652,16 @@ public interface FtpEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of attempts to connect to the remote server each
-         * time a connection is needed, reconnectDelay apart. Default is 3. 0 or
-         * less means a single attempt. A login that the server rejects is not
-         * retried.
+         * The maximum number of attempts to connect again to the remote server,
+         * reconnectDelay apart, after the first attempt failed, each time a
+         * connection is needed. So 3 means up to 4 attempts, and 0 or less
+         * means a single attempt. A login that the server rejects is not
+         * retried. Used by the ftp, ftps, sftp and mina-sftp components; the
+         * azure-files component ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 3
          * Group: advanced
          * 
          * @param maximumReconnectAttempts the value to set

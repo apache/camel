@@ -18,6 +18,7 @@ package org.apache.camel.component.file.remote.mina.sftp;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.Exchange;
@@ -101,7 +102,9 @@ public class SftpBufferSizeOnWireIT extends BaseServerTestSupport {
             }
         });
 
-        MockEndpoint.assertIsSatisfied(context);
+        // a stall of the first SSH connection (connect timeout is 10s) is retried by the next poll,
+        // so give it more than the default 10 seconds when the build machine is loaded
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
 
         int maxRead = service.getMaxReadDataLen();
         assertTrue(maxRead > 0, "Server should have observed at least one read");

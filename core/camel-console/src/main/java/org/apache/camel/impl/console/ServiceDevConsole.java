@@ -65,7 +65,7 @@ public class ServiceDevConsole extends AbstractDevConsole {
             sb.append(String.format("%n    Hosted: %b", es.isHostedService()));
             sb.append(String.format("%n    Protocol: %s", es.getServiceProtocol()));
             sb.append(String.format("%n    Service: %s", es.getServiceUrl()));
-            sb.append(String.format("%n    Endpoint: %s", URISupport.sanitizeUri(es.getServiceUrl())));
+            sb.append(String.format("%n    Endpoint: %s", URISupport.sanitizeUri(es.getEndpointUri())));
             if (es.getRouteId() != null) {
                 sb.append(String.format("%n    Route Id: %s", es.getRouteId()));
             }

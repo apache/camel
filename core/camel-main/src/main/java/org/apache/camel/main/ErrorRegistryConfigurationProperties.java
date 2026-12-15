@@ -28,25 +28,48 @@ public class ErrorRegistryConfigurationProperties implements BootstrapCloseable 
 
     private MainConfigurationProperties parent;
 
-    @Metadata
+    @Metadata(description = "Whether the error registry is enabled to capture errors during message routing.")
     private boolean enabled;
-    @Metadata(defaultValue = "100")
+
+    @Metadata(defaultValue = "100",
+              description = "The maximum number of error entries to keep in the registry. When the limit is exceeded, the"
+                            + " oldest entries are evicted.")
     private int maximumEntries = 100;
-    @Metadata(defaultValue = "3")
+
+    @Metadata(defaultValue = "3",
+              description = "The maximum number of error entries of the same kind (same route, node and exception type) to"
+                            + " keep, so a storm of one failure does not evict all the other errors. The counter of that kind"
+                            + " keeps rising even when its older entries are evicted.")
     private int maximumEntriesPerKind = 3;
-    @Metadata(defaultValue = "0")
+
+    @Metadata(defaultValue = "0",
+              description = "The time-to-live in seconds for error entries. Entries older than this are evicted. The default"
+                            + " value is 0 (disabled).")
     private int timeToLiveSeconds;
-    @Metadata(label = "advanced", defaultValue = "32768")
+
+    @Metadata(label = "advanced", defaultValue = "32768",
+              description = "The maximum number of characters of the message body to keep in the captured error data; a"
+                            + " longer body is clipped. Use 0 for no limit, and a negative value to not capture the body.")
     private int bodyMaxChars = 32 * 1024;
-    @Metadata
+
+    @Metadata(description = "Whether to include the message body of stream based messages. If enabled then beware the stream"
+                            + " may not be re-readable later. See more about Stream Caching.")
     private boolean bodyIncludeStreams;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true",
+              description = "Whether to include the message body of file based messages. The overhead is that the file"
+                            + " content has to be read from the file.")
     private boolean bodyIncludeFiles = true;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true", description = "Whether to include the exchange properties in the captured error data.")
     private boolean includeExchangeProperties = true;
-    @Metadata(defaultValue = "true")
+
+    @Metadata(defaultValue = "true", description = "Whether to include the exchange variables in the captured error data.")
     private boolean includeExchangeVariables = true;
-    @Metadata
+
+    @Metadata(description = "Whether to also capture an exchange cut off by a route stop, a route reload or a CamelContext"
+                            + " stop (RouteStoppingException). Nothing in the route failed, but a consumer that does not roll"
+                            + " back may lose the message, so enable it to see how often stops cut off work.")
     private boolean includeRouteStopping;
 
     public ErrorRegistryConfigurationProperties(MainConfigurationProperties parent) {
@@ -202,7 +225,8 @@ public class ErrorRegistryConfigurationProperties implements BootstrapCloseable 
 
     /**
      * The maximum number of error entries of the same kind (same route, node and exception type) to keep, so a storm of
-     * one failure does not evict all the other errors.
+     * one failure does not evict all the other errors. The counter of that kind keeps rising even when its older
+     * entries are evicted.
      */
     public ErrorRegistryConfigurationProperties withMaximumEntriesPerKind(int maximumEntriesPerKind) {
         this.maximumEntriesPerKind = maximumEntriesPerKind;
@@ -210,7 +234,8 @@ public class ErrorRegistryConfigurationProperties implements BootstrapCloseable 
     }
 
     /**
-     * The time-to-live in seconds for error entries. Entries older than this are evicted.
+     * The time-to-live in seconds for error entries. Entries older than this are evicted. The default value is 0
+     * (disabled).
      */
     public ErrorRegistryConfigurationProperties withTimeToLiveSeconds(int timeToLiveSeconds) {
         this.timeToLiveSeconds = timeToLiveSeconds;

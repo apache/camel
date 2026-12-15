@@ -216,7 +216,8 @@ public class SqlQueryDevConsole extends AbstractDevConsole {
                         rowCount++;
                     }
                     sb.append(String.format("%n%d row(s)%n", rowCount));
-                    if (rowCount >= maxRows) {
+                    // maxRows 0 means no limit, so the result can only be cut off when there is a limit
+                    if (maxRows > 0 && rowCount >= maxRows) {
                         sb.append("(truncated)\n");
                     }
                 }
@@ -367,7 +368,8 @@ public class SqlQueryDevConsole extends AbstractDevConsole {
                 Boolean editable = editableTable ? true : null;
 
                 return new Response(
-                        "success", null, resolvedName, null, elapsed, columns, rows, rowCount, rowCount >= maxRows,
+                        "success", null, resolvedName, null, elapsed, columns, rows, rowCount,
+                        maxRows > 0 && rowCount >= maxRows,
                         null, tableName, primaryKeys, editable);
             } else {
                 int updateCount = stmt.getUpdateCount();

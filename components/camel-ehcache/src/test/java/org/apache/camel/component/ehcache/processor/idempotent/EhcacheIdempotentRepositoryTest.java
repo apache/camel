@@ -34,8 +34,8 @@ public class EhcacheIdempotentRepositoryTest extends EhcacheTestSupport {
     private String key02;
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
 
         repo = new EhcacheIdempotentRepository(cacheManager, IDEMPOTENT_TEST_CACHE_NAME);
 

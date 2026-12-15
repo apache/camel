@@ -319,6 +319,27 @@ class AuthoringToolsTest {
     }
 
     @Test
+    void aFourthIdenticalCatalogCallOfAConnectionIsAToolError() {
+        // a note that is the same text each time did not stop a small model (qwen4, Dec 2026): from the fourth
+        // identical catalog read, the answer is a tool error, which looks different from every answer before it
+        AuthoringTools counted = new AuthoringTools();
+        counted.repeatedCalls = new RepeatedCallSessions();
+        McpConnection agent = connection("agent-1");
+        for (int i = 0; i < 3; i++) {
+            counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null);
+        }
+
+        assertThatThrownBy(
+                () -> counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageStartingWith("Not answered again: you asked camel_catalog_doc this 4 times")
+                .hasMessageContaining("Your next call should be camel_write_file or camel_edit_file");
+        // another question is answered in full
+        assertThat(counted.camel_catalog_doc(agent, "timer", null, null, null, null, null, null, null, null, null)
+                .get("repeated")).isNull();
+    }
+
+    @Test
     void aThirdIdenticalCatalogCallOfAConnectionGetsAShortNote() {
         AuthoringTools counted = new AuthoringTools();
         counted.repeatedCalls = new RepeatedCallSessions();
@@ -399,6 +420,28 @@ class AuthoringToolsTest {
     private static McpConnection connection(String id) {
         return (McpConnection) Proxy.newProxyInstance(McpConnection.class.getClassLoader(),
                 new Class<?>[] { McpConnection.class }, (proxy, method, args) -> "id".equals(method.getName()) ? id : null);
+    }
+
+    @Test
+    void inlineYamlValidationPassesItsFileName() {
+        String content = "- from:\n    uri: timer:inline\n    steps:\n      - to: log:inline\n";
+
+        JsonObject result = tools.camel_validate_source(
+                connection("inline-yaml-with-file"), null, null, "routes.camel.yaml", content, null);
+
+        assertThat(result.getBoolean("valid")).isTrue();
+    }
+
+    @Test
+    void recipesShareTheCatalogSampleMcpWrapper() {
+        JsonObject index = tools.camel_catalog_sample(null, null, null, 10, null);
+        assertThat(index.getString("result")).contains("# Pattern recipes");
+
+        JsonObject detail = tools.camel_catalog_sample(null, "recipe:idempotent-consumer", null, 10, null);
+        assertThat(detail.getString("result")).contains("# Idempotent Consumer", "## Route", "## Next steps");
+
+        JsonObject sample = tools.camel_catalog_sample(null, "idempotentConsumer", null, 1, null);
+        assertThat(sample.getString("recipeHint")).contains("idempotent-consumer");
     }
 
     @Test

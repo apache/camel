@@ -92,7 +92,8 @@ public interface Athena2Constants {
     @Metadata(label = "startQueryExecution",
               description = "The idempotency token of the query, a unique case-sensitive string of 32 to 128 characters. For"
                             + " a token it has seen before, Athena starts no new query and returns the same query execution"
-                            + " ID. It takes precedence over the clientRequestToken option.",
+                            + " ID. Sent unchanged on the first attempt; on retries, a deterministic UUID derived from the"
+                            + " token and the attempt number is used. It takes precedence over the clientRequestToken option.",
               javaType = "String")
     String CLIENT_REQUEST_TOKEN = "CamelAwsAthenaClientRequestToken";
     @Metadata(label = "startQueryExecution",

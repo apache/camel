@@ -160,8 +160,8 @@ public class SecurityConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Comma-separated list of property keys to exclude from security policy checks. Use full property paths to allow
-     * specific properties regardless of the configured policy.
+     * Comma-separated list of property keys to exclude from security policy checks. Use full property paths (e.g.,
+     * camel.component.aws2-s3.trustAllCertificates) to allow specific properties regardless of the configured policy.
      */
     public void setAllowedProperties(String allowedProperties) {
         this.allowedProperties = allowedProperties;

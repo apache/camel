@@ -25,8 +25,8 @@ import java.util.Map;
 import jakarta.enterprise.context.ApplicationScoped;
 
 /**
- * Shared holder for security reference data used by both {@link HardenTools} (MCP Tool) and {@link SecurityResources}
- * (MCP Resources).
+ * Shared holder for security reference data used by both {@link SecurityScanTools} (MCP Tool) and
+ * {@link SecurityResources} (MCP Resources).
  * <p>
  * Contains the registry of security-sensitive Camel components, best practices, per-component security considerations,
  * and risk levels.

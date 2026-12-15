@@ -63,17 +63,17 @@ public class JcrConsumer extends DefaultConsumer {
     }
 
     private void createSessionAndRegisterListener() throws RepositoryException {
-        lock.lock();
+        LOG.trace("createSessionAndRegisterListener START");
+
+        Session newSession;
+        if (ObjectHelper.isEmpty(getJcrEndpoint().getWorkspaceName())) {
+            newSession = getJcrEndpoint().getRepository().login(getJcrEndpoint().getCredentials());
+        } else {
+            newSession = getJcrEndpoint().getRepository().login(getJcrEndpoint().getCredentials(),
+                    getJcrEndpoint().getWorkspaceName());
+        }
+
         try {
-            LOG.trace("createSessionAndRegisterListener START");
-
-            if (ObjectHelper.isEmpty(getJcrEndpoint().getWorkspaceName())) {
-                session = getJcrEndpoint().getRepository().login(getJcrEndpoint().getCredentials());
-            } else {
-                session = getJcrEndpoint().getRepository().login(getJcrEndpoint().getCredentials(),
-                        getJcrEndpoint().getWorkspaceName());
-            }
-
             int eventTypes = getJcrEndpoint().getEventTypes();
             String absPath = getJcrEndpoint().getBase();
 
@@ -84,46 +84,46 @@ public class JcrConsumer extends DefaultConsumer {
             }
 
             boolean isDeep = getJcrEndpoint().isDeep();
-            String[] uuid = null;
-            String uuids = getJcrEndpoint().getUuids();
-
-            if (uuids != null) {
-                uuids = uuids.trim();
-
-                if (!uuids.isEmpty()) {
-                    uuid = uuids.split(",");
-                }
-            }
-
-            String[] nodeTypeName = null;
-            String nodeTypeNames = getJcrEndpoint().getNodeTypeNames();
-
-            if (nodeTypeNames != null) {
-                nodeTypeNames = nodeTypeNames.trim();
-
-                if (!nodeTypeNames.isEmpty()) {
-                    nodeTypeName = nodeTypeNames.split(",");
-                }
-            }
+            String[] uuid = splitAndTrim(getJcrEndpoint().getUuids());
+            String[] nodeTypeName = splitAndTrim(getJcrEndpoint().getNodeTypeNames());
 
             boolean noLocal = getJcrEndpoint().isNoLocal();
 
-            eventListener = new EndpointEventListener(this, getJcrEndpoint(), getProcessor());
+            EventListener newListener = new EndpointEventListener(this, getJcrEndpoint(), getProcessor());
 
             if (LOG.isDebugEnabled()) {
                 LOG.debug(
                         "Adding JCR Event Listener, {}, on {}. eventTypes={}, isDeep={}, uuid={}, nodeTypeName={}, noLocal={}",
-                        eventListener, absPath, eventTypes, isDeep, Arrays.toString(uuid), Arrays.toString(nodeTypeName),
+                        newListener, absPath, eventTypes, isDeep, Arrays.toString(uuid), Arrays.toString(nodeTypeName),
                         noLocal);
             }
 
-            session.getWorkspace().getObservationManager()
-                    .addEventListener(eventListener, eventTypes, absPath, isDeep, uuid, nodeTypeName, noLocal);
+            newSession.getWorkspace().getObservationManager()
+                    .addEventListener(newListener, eventTypes, absPath, isDeep, uuid, nodeTypeName, noLocal);
 
-            LOG.trace("createSessionAndRegisterListener END");
-        } finally {
-            lock.unlock();
+            // A live session alone does not mean that the listener was registered successfully.
+            session = newSession;
+            eventListener = newListener;
+        } catch (RepositoryException | RuntimeException e) {
+            try {
+                newSession.logout();
+            } catch (RuntimeException logoutException) {
+                // A repository may reuse the same exception instance; self-suppression is illegal.
+                if (logoutException != e) {
+                    e.addSuppressed(logoutException);
+                }
+            }
+            throw e;
         }
+        LOG.trace("createSessionAndRegisterListener END");
+    }
+
+    private static String[] splitAndTrim(String value) {
+        if (value == null) {
+            return null;
+        }
+        String[] entries = Arrays.stream(value.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toArray(String[]::new);
+        return entries.length == 0 ? null : entries;
     }
 
     private void unregisterListenerAndLogoutSession() throws RepositoryException {
@@ -181,30 +181,48 @@ public class JcrConsumer extends DefaultConsumer {
         public void run() {
             LOG.debug("JcrConsumerSessionListenerChecker starts.");
 
-            boolean isSessionLive = false;
-
-            lock.lock();
             try {
-                if (JcrConsumer.this.session != null) {
+                // Stopping the consumer shuts down the executor while holding the lifecycle lock.
+                lock.lockInterruptibly();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+            try {
+                if (!isRunAllowed()) {
+                    return;
+                }
+
+                boolean isSessionLive = false;
+                if (session != null) {
                     try {
-                        isSessionLive = JcrConsumer.this.session.isLive();
+                        isSessionLive = session.isLive();
                     } catch (Exception e) {
                         LOG.debug("Exception while checking jcr session", e);
                     }
                 }
+
+                if (!isSessionLive) {
+                    if (session != null) {
+                        try {
+                            session.logout();
+                        } catch (RuntimeException e) {
+                            LOG.debug("Exception while logging out the previous jcr session", e);
+                        } finally {
+                            session = null;
+                            eventListener = null;
+                        }
+                    }
+                    try {
+                        createSessionAndRegisterListener();
+                    } catch (Exception e) {
+                        LOG.error("Failed to create session and register listener", e);
+                    }
+                }
             } finally {
                 lock.unlock();
+                LOG.debug("JcrConsumerSessionListenerChecker stops.");
             }
-
-            if (!isSessionLive) {
-                try {
-                    createSessionAndRegisterListener();
-                } catch (RepositoryException e) {
-                    LOG.error("Failed to create session and register listener", e);
-                }
-            }
-
-            LOG.debug("JcrConsumerSessionListenerChecker stops.");
         }
     }
 

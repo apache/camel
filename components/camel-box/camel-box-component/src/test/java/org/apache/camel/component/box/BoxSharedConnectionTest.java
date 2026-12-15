@@ -47,12 +47,14 @@ class BoxSharedConnectionTest {
             BoxAPIConnection connection = Mockito.mock(BoxAPIConnection.class);
 
             try (MockedStatic<BoxConnectionHelper> helper = Mockito.mockStatic(BoxConnectionHelper.class)) {
-                helper.when(() -> BoxConnectionHelper.createConnection(configuration)).thenReturn(connection);
+                helper.when(() -> BoxConnectionHelper.createConnection(Mockito.any(), Mockito.eq(configuration)))
+                        .thenReturn(connection);
 
                 camelContext.start();
                 BoxEndpoint endpoint = camelContext.getEndpoint(boxUri, BoxEndpoint.class);
 
-                helper.verify(() -> BoxConnectionHelper.createConnection(configuration), Mockito.times(1));
+                helper.verify(() -> BoxConnectionHelper.createConnection(Mockito.any(), Mockito.eq(configuration)),
+                        Mockito.times(1));
 
                 Assertions.assertSame(component.getBoxConnection(), endpoint.getBoxConnection());
             }
@@ -71,13 +73,13 @@ class BoxSharedConnectionTest {
             BoxAPIConnection endpointConnection = Mockito.mock(BoxAPIConnection.class);
 
             try (MockedStatic<BoxConnectionHelper> helper = Mockito.mockStatic(BoxConnectionHelper.class)) {
-                helper.when(() -> BoxConnectionHelper.createConnection(Mockito.isA(BoxConfiguration.class)))
+                helper.when(() -> BoxConnectionHelper.createConnection(Mockito.any(), Mockito.isA(BoxConfiguration.class)))
                         .thenReturn(componentConnection, endpointConnection);
 
                 camelContext.start();
                 BoxEndpoint endpoint = camelContext.getEndpoint(boxUri, BoxEndpoint.class);
 
-                helper.verify(() -> BoxConnectionHelper.createConnection(Mockito.any()), Mockito.times(2));
+                helper.verify(() -> BoxConnectionHelper.createConnection(Mockito.any(), Mockito.any()), Mockito.times(2));
 
                 Assertions.assertSame(componentConnection, component.getBoxConnection());
                 Assertions.assertSame(endpointConnection, endpoint.getBoxConnection());

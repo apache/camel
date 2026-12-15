@@ -180,6 +180,7 @@ public class FunctionsProducerManagementIT extends BaseFunctionsTestSupport {
     }
 
     @RouteFixture
+    @Override
     public void createRouteBuilder(CamelContext context) throws Exception {
         context.addRoutes(createRouteBuilder());
     }

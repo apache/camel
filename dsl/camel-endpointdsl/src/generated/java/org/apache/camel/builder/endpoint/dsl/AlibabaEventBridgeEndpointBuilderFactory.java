@@ -797,7 +797,8 @@ public interface AlibabaEventBridgeEndpointBuilderFactory {
         }
         /**
          * The request ID that EventBridge returns in the response to the
-         * operation. The producer sets it, unless the exchange fails.
+         * operation. The producer removes it before a request, and sets it from
+         * the response.
          * 
          * The option is a: {@code String} type.
          * 

@@ -128,8 +128,7 @@ public class ResponseMessageDefinition {
     }
 
     /**
-     * The response code such as a HTTP status code. Can use <code>general</code>, or other words to indicate general
-     * error responses that do not map to a specific HTTP status code
+     * The response code such as a HTTP status code.
      */
     public ResponseMessageDefinition code(String code) {
         setCode(code);
@@ -137,7 +136,7 @@ public class ResponseMessageDefinition {
     }
 
     /**
-     * The response content-type such as application/json.
+     * The response content type such as application/json.
      */
     public ResponseMessageDefinition contentType(String contentType) {
         setContentType(contentType);
@@ -145,7 +144,7 @@ public class ResponseMessageDefinition {
     }
 
     /**
-     * The response message (description)
+     * The response message (description).
      */
     public ResponseMessageDefinition message(String msg) {
         setMessage(msg);
