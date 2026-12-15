@@ -423,6 +423,28 @@ class AuthoringToolsTest {
     }
 
     @Test
+    void inlineYamlValidationPassesItsFileName() {
+        String content = "- from:\n    uri: timer:inline\n    steps:\n      - to: log:inline\n";
+
+        JsonObject result = tools.camel_validate_source(
+                connection("inline-yaml-with-file"), null, null, "routes.camel.yaml", content, null);
+
+        assertThat(result.getBoolean("valid")).isTrue();
+    }
+
+    @Test
+    void recipesShareTheCatalogSampleMcpWrapper() {
+        JsonObject index = tools.camel_catalog_sample(null, null, null, 10, null);
+        assertThat(index.getString("result")).contains("# Pattern recipes");
+
+        JsonObject detail = tools.camel_catalog_sample(null, "recipe:idempotent-consumer", null, 10, null);
+        assertThat(detail.getString("result")).contains("# Idempotent Consumer", "## Route", "## Next steps");
+
+        JsonObject sample = tools.camel_catalog_sample(null, "idempotentConsumer", null, 1, null);
+        assertThat(sample.getString("recipeHint")).contains("idempotent-consumer");
+    }
+
+    @Test
     void blankArgumentsAreLeftOutSoTheToolDefaultApplies() {
         Map<String, String> args = AuthoringTools.args("name", "timer", "kind", "", "limit", 3, "dev", true, "x", null);
         assertThat(args).containsExactly(Map.entry("name", "timer"), Map.entry("limit", "3"), Map.entry("dev", "true"));

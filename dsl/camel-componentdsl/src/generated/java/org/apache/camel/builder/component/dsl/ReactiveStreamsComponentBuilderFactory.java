@@ -75,17 +75,17 @@ public interface ReactiveStreamsComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The core number of threads of the worker thread pool of the built-in
-         * engine. With 0, the pool starts one thread when there is work, and
-         * more threads, up to threadPoolMaxSize, only when its task queue
-         * (maxQueueSize of the default thread pool profile, 1000 by default) is
-         * full. Not used when reactiveStreamsEngineConfiguration is set, when
-         * the engine is a bean of the registry, or with another engine (see
-         * serviceType).
+         * engine. The pool creates threads up to this number before queuing
+         * additional tasks. It is capped at threadPoolMaxSize. Not used when
+         * reactiveStreamsEngineConfiguration is set, when the engine is a bean
+         * of the registry, or with another engine (see serviceType).
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
+         * Default: 10
          * Group: common
          * 
          * @param threadPoolMinSize the value to set
@@ -121,7 +121,7 @@ public interface ReactiveStreamsComponentBuilderFactory {
         
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component

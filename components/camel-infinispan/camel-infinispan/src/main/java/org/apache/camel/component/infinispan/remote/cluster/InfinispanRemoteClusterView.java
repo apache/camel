@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -143,7 +144,6 @@ public class InfinispanRemoteClusterView extends InfinispanClusterView {
 
     @ClientListener
     private final class LeadershipService extends ServiceSupport {
-        private final int lifespan;
         private final AtomicBoolean running;
         // held while running is set to false on stop and while a run takes the leadership, so that a run still in
         // progress when the service is stopped cannot make the local member the leader again
@@ -153,13 +153,16 @@ public class InfinispanRemoteClusterView extends InfinispanClusterView {
         private volatile Long version;
 
         LeadershipService() {
-            this.lifespan = (int) configuration.getLifespanTimeUnit().toSeconds(configuration.getLifespan());
             this.running = new AtomicBoolean(false);
         }
 
         @Override
         protected void doStart() throws Exception {
             super.doStart();
+
+            if (configuration.getLifespan() <= 0) {
+                throw new IllegalArgumentException("lifespan must be greater than 0");
+            }
 
             this.running.set(true);
             this.executorService = InfinispanUtil.newSingleThreadScheduledExecutor(
@@ -176,11 +179,13 @@ public class InfinispanRemoteClusterView extends InfinispanClusterView {
 
             cache.addClientListener(this);
 
+            long periodMillis = Math.max(1,
+                    configuration.getLifespanTimeUnit().toMillis(configuration.getLifespan()) / 2);
             executorService.scheduleAtFixedRate(
                     this::run,
                     0,
-                    configuration.getLifespan() / 2,
-                    configuration.getLifespanTimeUnit());
+                    periodMillis,
+                    TimeUnit.MILLISECONDS);
         }
 
         @Override
@@ -268,7 +273,9 @@ public class InfinispanRemoteClusterView extends InfinispanClusterView {
                     LOGGER.debug("Lock refresh key={}, id{} with version={}", leaderKey, localId, version);
 
                     // I'm still the leader, so refresh the key so it does not expire.
-                    if (!cache.replaceWithVersion(leaderKey, getClusterService().getId(), version, lifespan)) {
+                    if (!cache.replaceWithVersion(leaderKey, getClusterService().getId(), version,
+                            configuration.getLifespan(), configuration.getLifespanTimeUnit(),
+                            0, TimeUnit.SECONDS)) {
 
                         LOGGER.debug("Failed to refresh the lock key={}, id={}, version={}", leaderKey, localId, version);
 

@@ -19,6 +19,7 @@ package org.apache.camel.component.xmlsecurity.processor;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.Map;
 
 import javax.xml.XMLConstants;
@@ -37,6 +38,7 @@ import org.apache.camel.component.xmlsecurity.api.XmlSignatureException;
 import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.xml.BytesSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,6 +46,11 @@ import org.slf4j.LoggerFactory;
 public abstract class XmlSignatureProcessor implements Processor {
 
     private static final Logger LOG = LoggerFactory.getLogger(XmlSignatureProcessor.class);
+
+    /**
+     * The schemes that the CamelXmlSignatureSchemaResourceUri header may use.
+     */
+    private static final List<String> HEADER_SCHEMES = List.of("classpath", "file", "http", "https");
 
     static {
         try {
@@ -114,7 +121,7 @@ public abstract class XmlSignatureProcessor implements Processor {
     protected Schema getSchema(Message message) throws SAXException, XmlSignatureException, IOException {
 
         String schemaResourceUri = getSchemaResourceUri(message);
-        if (schemaResourceUri == null || schemaResourceUri.isEmpty()) {
+        if (schemaResourceUri == null) {
             return null;
         }
         InputStream is = ResourceHelper.resolveResourceAsInputStream(getCamelContext(),
@@ -144,13 +151,39 @@ public abstract class XmlSignatureProcessor implements Processor {
         return schemaFactory.newSchema(new BytesSource(bytes));
     }
 
-    protected String getSchemaResourceUri(Message message) {
-        String schemaResourceUri = message.getHeader(XmlSignatureConstants.HEADER_SCHEMA_RESOURCE_URI, String.class);
+    /**
+     * The URI of the schema to validate the message body against: the CamelXmlSignatureSchemaResourceUri header when
+     * the allowSchemaFromHeader option is enabled and the header is not blank, otherwise the schemaResourceUri option.
+     *
+     * @return the schema resource URI, or <code>null</code> when no schema is set
+     */
+    protected String getSchemaResourceUri(Message message) throws XmlSignatureException {
+        String schemaResourceUri = null;
+        if (getConfiguration().isAllowSchemaFromHeader()) {
+            String fromHeader = message.getHeader(XmlSignatureConstants.HEADER_SCHEMA_RESOURCE_URI, String.class);
+            if (fromHeader != null && !fromHeader.isBlank()) {
+                checkSchemeOfHeaderValue(fromHeader);
+                schemaResourceUri = fromHeader;
+            }
+        }
         if (schemaResourceUri == null) {
             schemaResourceUri = getConfiguration().getSchemaResourceUri();
         }
-        LOG.debug("schema resource URI: {}", getConfiguration().getSchemaResourceUri());
+        if (schemaResourceUri != null && schemaResourceUri.isBlank()) {
+            schemaResourceUri = null;
+        }
+        LOG.debug("schema resource URI: {}", schemaResourceUri);
         return schemaResourceUri;
+    }
+
+    private static void checkSchemeOfHeaderValue(String schemaResourceUri) throws XmlSignatureException {
+        String scheme = StringHelper.before(schemaResourceUri, ":");
+        if (scheme != null && !HEADER_SCHEMES.contains(scheme)) {
+            throw new XmlSignatureException(
+                    "The " + XmlSignatureConstants.HEADER_SCHEMA_RESOURCE_URI + " header uses the scheme " + scheme
+                                            + ", which is not supported. Use a classpath resource or one of the schemes "
+                                            + HEADER_SCHEMES + ".");
+        }
     }
 
 }

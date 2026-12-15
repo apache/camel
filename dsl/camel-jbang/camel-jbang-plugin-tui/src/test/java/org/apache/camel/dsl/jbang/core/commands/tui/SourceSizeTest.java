@@ -72,15 +72,12 @@ class SourceSizeTest {
             OverviewTab.renderThroughputChart 158
             SendMessagePopup.doSend 156
             SendMessagePopup.handleKeyEvent 220
-            SourceEditAssist.java 2006
             SourceViewer.handleEditKeyEvent 231
             SourceViewer.java 2942
             SourceViewer.renderContent 207
             SourceViewer.renderEditMode 256
             TuiToolDefinitions.addInteractionTools 183
             TuiToolDefinitions.addStructuredDataTools 226
-            XmlCompletionContext.at 152
-            YamlRouteNodeScanner.scanLines 162
             """;
 
     @Test

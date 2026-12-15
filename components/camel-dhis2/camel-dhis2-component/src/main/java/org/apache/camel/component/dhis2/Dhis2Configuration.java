@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.dhis2;
 
+import java.util.Objects;
+
 import org.apache.camel.component.dhis2.internal.Dhis2ApiName;
 import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.Metadata;
@@ -114,5 +116,21 @@ public class Dhis2Configuration {
 
     public void setClient(Dhis2Client dhis2Client) {
         this.client = dhis2Client;
+    }
+
+    /**
+     * Returns true when this configuration connects to the same DHIS2 server as {@code other}: same baseApiUrl,
+     * username, password, personalAccessToken, and client. This is used by {@link Dhis2Component#getClient} to decide
+     * whether a shared client can be reused for a given endpoint configuration.
+     */
+    public boolean sameConnection(Dhis2Configuration other) {
+        if (other == null) {
+            return false;
+        }
+        return Objects.equals(baseApiUrl, other.baseApiUrl)
+                && Objects.equals(username, other.username)
+                && Objects.equals(password, other.password)
+                && Objects.equals(personalAccessToken, other.personalAccessToken)
+                && Objects.equals(client, other.client);
     }
 }

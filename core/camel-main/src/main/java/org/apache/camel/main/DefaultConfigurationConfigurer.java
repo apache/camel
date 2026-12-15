@@ -700,6 +700,11 @@ public final class DefaultConfigurationConfigurer {
             VaultConfiguration vault = camelContext.getVaultConfiguration();
             vault.setCyberArkVaultConfiguration(cyberark);
         }
+        SqlVaultConfiguration sql = getSingleBeanOfType(registry, SqlVaultConfiguration.class);
+        if (sql != null) {
+            VaultConfiguration vault = camelContext.getVaultConfiguration();
+            vault.setSqlVaultConfiguration(sql);
+        }
         configureVaultRefresh(camelContext);
 
         // apply custom configurations if any

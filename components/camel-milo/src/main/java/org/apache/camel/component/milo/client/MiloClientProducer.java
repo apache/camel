@@ -88,10 +88,7 @@ public class MiloClientProducer extends DefaultAsyncProducer {
             final List<String> nodeIds = msg.getHeader(HEADER_NODE_IDS, List.class);
             final List<ExpandedNodeId> expandedNodeIds
                     = nodeIds.stream().map(String.class::cast).map(ExpandedNodeId::parse).collect(Collectors.toList());
-            future = this.connection.readValues(expandedNodeIds).thenApply(nodes -> {
-                exchange.getIn().setBody(nodes);
-                return nodes;
-            });
+            future = this.connection.readValues(expandedNodeIds);
         } else if (this.methodId == null) {
             future = this.connection.writeValue(this.nodeId, value);
         } else {
@@ -100,7 +97,7 @@ public class MiloClientProducer extends DefaultAsyncProducer {
 
         final Boolean await = msg.getHeader(MiloConstants.HEADER_AWAIT, this.defaultAwaitWrites, Boolean.class);
 
-        if (TRUE.equals(await)) {
+        if (read || TRUE.equals(await)) {
             future.whenComplete((result, throwable) -> {
                 if (throwable != null) {
                     msg.getExchange().setException(throwable);

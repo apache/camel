@@ -20,6 +20,8 @@ import java.util.List;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.Diagnostic;
+import org.apache.camel.dsl.jbang.assist.EndpointChecks;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -1374,5 +1376,24 @@ class SourceValidatorEndpointTest {
         // \\myfile is a backslash on purpose: \myfile is not a regex escape, so there is nothing else it can mean
         List<String> literal = SourceValidator.validateYamlEndpoints(yaml.replace(".*\\\\.json$", ".*\\\\myfile.*"), catalog);
         assertThat(literal).noneMatch(e -> e.contains("backslash"));
+    }
+
+    @Test
+    void theDiagnosticsHaveTheRangeOfWhatIsWrong() {
+        String yaml = """
+                - route:
+                    from:
+                      uri: "timer:tick?peroid=1000"
+                      steps:
+                        - to: log:out
+                """;
+        List<Diagnostic> diagnostics = SourceValidator.diagnostics("route.camel.yaml", yaml, catalog, null);
+        assertThat(diagnostics).hasSize(1);
+        Diagnostic d = diagnostics.get(0);
+        assertThat(d.line()).isEqualTo(3);
+        assertThat(d.severity()).isEqualTo(Diagnostic.Severity.ERROR);
+        assertThat(d.code()).isEqualTo(SourceValidator.CODE);
+        assertThat(d.format()).isEqualTo(SourceValidator.validate("route.camel.yaml", yaml, catalog, null).get(0));
+        assertThat(yaml.split("\n")[2].substring(d.column() - 1, d.endColumn() - 1)).isEqualTo("peroid");
     }
 }

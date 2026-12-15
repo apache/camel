@@ -386,7 +386,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Enable or disables stream caching for this route.
+     * Whether stream caching is enabled on this route.
      *
      * @param  streamCache whether to use stream caching
      * @return             the builder
@@ -397,7 +397,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Enable or disables stream caching for this route.
+     * Whether stream caching is enabled on this route.
      *
      * @param  streamCache whether to use stream caching (true or false), the value can be a property placeholder
      * @return             the builder
@@ -445,7 +445,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Enables or disables tracing for this route.
+     * Whether tracing is enabled on this route.
      *
      * @param  trace whether to use tracing (true or false)
      * @return       the builder
@@ -456,7 +456,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Enables or disables tracing for this route.
+     * Whether tracing is enabled on this route.
      *
      * @param  trace whether to use tracing (true or false), the value can be a property placeholder
      * @return       the builder
@@ -467,7 +467,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Enable message history for this route.
+     * Whether message history is enabled on this route.
      *
      * @return the builder
      */
@@ -477,7 +477,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Enable message history for this route.
+     * Whether message history is enabled on this route.
      *
      * @param  messageHistory whether to use message history (true or false)
      * @return                the builder
@@ -488,7 +488,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Enable message history for this route.
+     * Whether message history is enabled on this route.
      *
      * @param  messageHistory whether to use message history (true or false), the value can be a property placeholder
      * @return                the builder
@@ -499,7 +499,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Enable security mask for Logging on this route.
+     * Whether security mask for logging is enabled on this route.
      *
      * @return the builder
      */
@@ -509,7 +509,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Sets whether security mask for logging is enabled on this route.
+     * Whether security mask for logging is enabled on this route.
      *
      * @param  logMask whether to enable security mask for Logging (true or false), the value can be a property
      *                 placeholder
@@ -545,7 +545,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Enable delayer for this route.
+     * Whether to slow down processing messages by a given delay in msec.
      *
      * @param  delay delay in millis
      * @return       the builder
@@ -556,7 +556,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Enable delayer for this route.
+     * Whether to slow down processing messages by a given delay in msec.
      *
      * @param  delay delay in millis. Supports property placeholders.
      * @return       the builder
@@ -567,7 +567,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Installs the given <a href="http://camel.apache.org/error-handler.html">error handler</a> builder.
+     * The error handler to use for this route.
      *
      * @param  ref reference to existing error handler
      * @return     the current builder with the error handler configured
@@ -610,7 +610,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Sets the auto startup property on this route.
+     * Whether to auto start this route.
      *
      * @param  autoStartup whether to auto startup (true or false), the value can be a property placeholder
      * @return             the builder
@@ -621,7 +621,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Sets the auto startup property on this route.
+     * Whether to auto start this route.
      *
      * @param  autoStartup - boolean indicator
      * @return             the builder
@@ -632,8 +632,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Sets the predicate of the precondition in simple language to evaluate in order to determine if this route should
-     * be included or not.
+     * The predicate of the precondition in simple language to evaluate in order to determine if this route should be
+     * included or not.
      *
      * @param  precondition the predicate corresponding to the test to evaluate.
      * @return              the builder
@@ -644,10 +644,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Configures the startup order for this route
-     * <p>
-     * Camel will reorder routes and start them ordered by 0..N where 0 is the lowest number and N the highest number.
-     * Camel will stop routes in reverse order when it's stopping.
+     * To configure the ordering of the routes being started. Routes are started from the lowest number to the highest,
+     * and stopped in reverse order.
      *
      * @param  order the order represented as a number
      * @return       the builder
@@ -683,7 +681,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Configures a route policy for this route
+     * Reference to the route policy to use for this route, by its id in the registry. Multiple references can be
+     * separated by comma.
      *
      * @param  routePolicyRef reference to a {@link RoutePolicy} to lookup and use. You can specify multiple references
      *                        by separating using comma.
@@ -705,7 +704,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Configures a shutdown route option.
+     * To control how to shutdown the route. Default shuts down the route normally. Defer delays the shutdown so that
+     * in-flight and pending messages are allowed to complete before the route is shutdown.
      *
      * @param  shutdownRoute the option to use when shutting down this route
      * @return               the builder
@@ -726,7 +726,9 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Configures a shutdown running task option.
+     * To control how to handle in-flight and pending messages during shutdown. CompleteCurrentTaskOnly (default)
+     * finishes only the current message. CompleteAllTasks finishes all pending messages (e.g. from a batch consumer or
+     * aggregator) before shutting down.
      *
      * @param  shutdownRunningTask the option to use when shutting down and how to act upon running tasks.
      * @return                     the builder
@@ -738,9 +740,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
 
     /**
      * Declare the expected data type of the input message. If the actual message type is different at runtime, camel
-     * look for a required {@link org.apache.camel.spi.Transformer} and apply if exists. The type name consists of two
-     * parts, 'scheme' and 'name' connected with ':'. For Java type 'name' is a fully qualified class name. For example
-     * {@code java:java.lang.String}, {@code json:ABCOrder}.
+     * looks for a required Transformer and applies if exists. The type name is scheme:name, such as
+     * java:java.lang.String or json:ABCOrder.
      *
      * @see        org.apache.camel.spi.Transformer
      * @param  urn input type URN
@@ -798,9 +799,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
 
     /**
      * Declare the expected data type of the output message. If the actual message type is different at runtime, camel
-     * look for a required {@link org.apache.camel.spi.Transformer} and apply if exists. The type name consists of two
-     * parts, 'scheme' and 'name' connected with ':'. For Java type 'name' is a fully qualified class name. For example
-     * {@code java:java.lang.String}, {@code json:ABCOrder}.
+     * looks for a required Transformer and applies if exists. The type name is scheme:name, such as
+     * java:java.lang.String or json:ABCOrder.
      *
      * @see        org.apache.camel.spi.Transformer
      * @param  urn output type URN
@@ -994,6 +994,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     @XmlAttribute
+    @Metadata(description = "The route configuration id or pattern this route should use for configuration. Multiple id/pattern"
+                            + " can be separated by comma.")
     public void setRouteConfigurationId(String routeConfigurationId) {
         this.routeConfigurationId = routeConfigurationId;
     }
@@ -1059,6 +1061,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
         this.group = group;
     }
 
+    @Override
     public String getNodePrefixId() {
         return nodePrefixId;
     }
@@ -1108,7 +1111,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Whether security mask for Logging is enabled on this route.
+     * Whether security mask for logging is enabled on this route.
      */
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
@@ -1163,11 +1166,13 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * To configure the ordering of the routes being started
+     * To configure the ordering of the routes being started. Routes are started from the lowest number to the highest,
+     * and stopped in reverse order.
      */
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Integer",
-              description = "To configure the ordering of the routes being started.")
+              description = "To configure the ordering of the routes being started."
+                            + " Routes are started from the lowest number to the highest, and stopped in reverse order.")
     public void setStartupOrder(Integer startupOrder) {
         this.startupOrder = startupOrder;
     }
@@ -1193,6 +1198,7 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     @XmlElement
+    @Metadata(description = "The error handler to use for this route.")
     public void setErrorHandler(ErrorHandlerDefinition errorHandler) {
         this.errorHandler = errorHandler;
         if (errorHandler != null) {
@@ -1208,6 +1214,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     @XmlAttribute
+    @Metadata(description = "Reference to the route policy to use for this route, by its id in the registry. Multiple references"
+                            + " can be separated by comma.")
     public void setRoutePolicyRef(String routePolicyRef) {
         this.routePolicyRef = routePolicyRef;
     }
@@ -1230,7 +1238,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * To control how to shutdown the route.
+     * To control how to shutdown the route. Default shuts down the route normally. Defer delays the shutdown so that
+     * in-flight and pending messages are allowed to complete before the route is shutdown.
      */
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "org.apache.camel.ShutdownRoute", defaultValue = "Default",
@@ -1245,7 +1254,9 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * To control how to shut down the route.
+     * To control how to handle in-flight and pending messages during shutdown. CompleteCurrentTaskOnly (default)
+     * finishes only the current message. CompleteAllTasks finishes all pending messages (e.g. from a batch consumer or
+     * aggregator) before shutting down.
      */
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "org.apache.camel.ShutdownRunningTask", defaultValue = "CompleteCurrentTaskOnly",
@@ -1331,7 +1342,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
 
     @XmlElementRef(required = false)
     @Metadata(label = "advanced",
-              description = "Declare the expected data type of the input message. If the actual message type is different at runtime, camel looks for a required Transformer and applies if exists.")
+              description = "Declare the expected data type of the input message. If the actual message type is different at runtime, camel looks for a required Transformer and applies if exists."
+                            + " The type name is scheme:name, such as java:java.lang.String or json:ABCOrder.")
     public void setInputType(InputTypeDefinition inputType) {
         this.inputType = inputType;
     }
@@ -1342,7 +1354,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
 
     @XmlElementRef(required = false)
     @Metadata(label = "advanced",
-              description = "Declare the expected data type of the output message. If the actual message type is different at runtime, camel looks for a required Transformer and applies if exists.")
+              description = "Declare the expected data type of the output message. If the actual message type is different at runtime, camel looks for a required Transformer and applies if exists."
+                            + " The type name is scheme:name, such as java:java.lang.String or json:ABCOrder.")
     public void setOutputType(OutputTypeDefinition outputType) {
         this.outputType = outputType;
     }

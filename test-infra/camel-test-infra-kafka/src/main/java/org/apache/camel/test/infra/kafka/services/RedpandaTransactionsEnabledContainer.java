@@ -34,6 +34,7 @@ public class RedpandaTransactionsEnabledContainer extends RedpandaContainer {
                 .asCompatibleSubstituteFor("redpandadata/redpanda"));
     }
 
+    @Override
     protected void containerIsStarting(InspectContainerResponse containerInfo) {
         super.containerIsStarting(containerInfo);
         String command = "#!/bin/bash\n";

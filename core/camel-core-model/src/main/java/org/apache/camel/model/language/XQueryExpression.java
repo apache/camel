@@ -104,9 +104,7 @@ public class XQueryExpression extends NamespaceAwareExpression {
         }
 
         /**
-         * Reference to a saxon configuration instance in the registry to use for xquery (requires camel-saxon). This
-         * may be needed to add custom functions to a saxon configuration, so these custom functions can be used in
-         * xquery expressions.
+         * Reference to a saxon configuration instance in the registry to use for xquery (requires camel-saxon).
          */
         public Builder configurationRef(String configurationRef) {
             this.configurationRef = configurationRef;

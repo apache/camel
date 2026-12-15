@@ -697,7 +697,7 @@
 					{
 						"name": "tail",
 						"in": "query",
-						"description": "Returns only the last N of the browsed messages. Without freshSize only the first limit messages are browsed, so the last N are taken from those",
+						"description": "Returns only the last N messages of the endpoint, and no more than limit of them. All the messages of the endpoint are browsed to find them, as with freshSize",
 						"required": false,
 						"schema": {
 							"type": "integer"
@@ -723,7 +723,7 @@
 													},
 													"queueSize": {
 														"type": "integer",
-														"description": "Number of messages on the endpoint (when messages are dumped without freshSize, it is at most the limit)"
+														"description": "Number of messages on the endpoint (when messages are dumped without freshSize or tail, it is at most the limit)"
 													},
 													"limit": {
 														"type": "integer",
@@ -3154,7 +3154,7 @@
 													"liveness"
 												]
 											},
-											"description": "The readiness checks followed by the liveness checks, as the exposure level selects them"
+											"description": "The readiness checks followed by the liveness checks, as the exposure level selects them; a check that is both is listed once, with its result that is not UP when they differ"
 										}
 									},
 									"required": [
@@ -3530,7 +3530,7 @@
 													},
 													"error": {
 														"type": "string",
-														"description": "The message of the exception the task failed with, empty when none"
+														"description": "The message of the exception the task failed with (only present when the task failed)"
 													}
 												},
 												"required": [
@@ -3993,7 +3993,7 @@
 									"limit": {
 										"type": "integer",
 										"default": 100,
-										"description": "For the stop command: maximum number of sample groups to keep from the recording; 0 keeps all. A recording that stops on its own keeps 100"
+										"description": "Maximum number of sample groups to return, the largest sampled size first (for compare: the comparisons with the highest growth first); 0 returns all"
 									},
 									"minSize": {
 										"type": "integer",
@@ -4159,7 +4159,7 @@
 													"sampledSize"
 												]
 											},
-											"description": "The sample groups, one per class and allocation site (only present when results are available)"
+											"description": "The sample groups, one per class and allocation site, the largest sampled size first (only present when results are available)"
 										},
 										"baseline": {
 											"type": "object",
@@ -4351,14 +4351,14 @@
 											"items": {
 												"type": "string"
 											},
-											"description": "The boot classpath entries (only present when supported)"
+											"description": "The boot classpath entries (only present when supported and showClasspath is enabled)"
 										},
 										"classpath": {
 											"type": "array",
 											"items": {
 												"type": "string"
 											},
-											"description": "The classpath entries"
+											"description": "The classpath entries (only present when showClasspath is enabled)"
 										}
 									}
 								}

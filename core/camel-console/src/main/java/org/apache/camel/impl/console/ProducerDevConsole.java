@@ -26,6 +26,7 @@ import javax.management.ObjectName;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.api.management.mbean.ManagedProducerMBean;
+import org.apache.camel.spi.ManagementAgent;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
@@ -57,7 +58,9 @@ public class ProducerDevConsole extends AbstractDevConsole {
     protected String doCallText(Map<String, Object> options) {
         StringBuilder sb = new StringBuilder();
 
-        MBeanServer mbeanServer = getCamelContext().getManagementStrategy().getManagementAgent().getMBeanServer();
+        // there is no management agent when JMX is disabled or camel-management is absent
+        ManagementAgent agent = getCamelContext().getManagementStrategy().getManagementAgent();
+        MBeanServer mbeanServer = agent != null ? agent.getMBeanServer() : null;
         if (mbeanServer != null) {
             try {
                 String jmxDomain
@@ -97,7 +100,9 @@ public class ProducerDevConsole extends AbstractDevConsole {
     protected Map<String, Object> doCallJson(Map<String, Object> options) {
         final List<ProducerEntry> list = new ArrayList<>();
 
-        MBeanServer mbeanServer = getCamelContext().getManagementStrategy().getManagementAgent().getMBeanServer();
+        // there is no management agent when JMX is disabled or camel-management is absent
+        ManagementAgent agent = getCamelContext().getManagementStrategy().getManagementAgent();
+        MBeanServer mbeanServer = agent != null ? agent.getMBeanServer() : null;
         if (mbeanServer != null) {
             try {
                 String jmxDomain

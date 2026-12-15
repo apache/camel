@@ -73,11 +73,13 @@ public class CBORDataFormat extends DataFormatDefinition {
     private String allowJmsType;
     @XmlAttribute
     @Metadata(label = "advanced",
-              description = "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma.")
+              description = "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma."
+                            + " The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.")
     private String enableFeatures;
     @XmlAttribute
     @Metadata(label = "advanced",
-              description = "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma.")
+              description = "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma."
+                            + " The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.")
     private String disableFeatures;
 
     public CBORDataFormat() {
@@ -261,7 +263,7 @@ public class CBORDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Class name of the java type to use when unmarshalling
+         * Class name of the java type to use when unmarshalling.
          */
         public Builder unmarshalTypeName(String unmarshalTypeName) {
             this.unmarshalTypeName = unmarshalTypeName;
@@ -269,9 +271,7 @@ public class CBORDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To enable pretty printing output nicely formatted.
-         * <p>
-         * Is by default false.
+         * To enable pretty printing output nicely formatted. Is by default false.
          */
         public Builder prettyPrint(String prettyPrint) {
             this.prettyPrint = prettyPrint;
@@ -279,9 +279,7 @@ public class CBORDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To enable pretty printing output nicely formatted.
-         * <p>
-         * Is by default false.
+         * To enable pretty printing output nicely formatted. Is by default false.
          */
         public Builder prettyPrint(boolean prettyPrint) {
             this.prettyPrint = Boolean.toString(prettyPrint);
@@ -315,8 +313,7 @@ public class CBORDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Refers to a custom collection type to lookup in the registry to use. This option should rarely be used, but
-         * allows to use different collection types than java.util.Collection based as default.
+         * Refers to a custom collection type to lookup in the registry to use.
          */
         public Builder collectionTypeName(String collectionTypeName) {
             this.collectionTypeName = collectionTypeName;
@@ -347,8 +344,6 @@ public class CBORDataFormat extends DataFormatDefinition {
         /**
          * If enabled then Jackson CBOR is allowed to attempt to use the CamelCBORUnmarshalType header during the
          * unmarshalling.
-         * <p>
-         * This should only be enabled when desired to be used.
          */
         public Builder allowUnmarshallType(String allowUnmarshallType) {
             this.allowUnmarshallType = allowUnmarshallType;
@@ -358,8 +353,6 @@ public class CBORDataFormat extends DataFormatDefinition {
         /**
          * If enabled then Jackson CBOR is allowed to attempt to use the CamelCBORUnmarshalType header during the
          * unmarshalling.
-         * <p>
-         * This should only be enabled when desired to be used.
          */
         public Builder allowUnmarshallType(boolean allowUnmarshallType) {
             this.allowUnmarshallType = Boolean.toString(allowUnmarshallType);
@@ -367,16 +360,8 @@ public class CBORDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Set of features to enable on the Jackson <code>tools.jackson.databind.ObjectMapper</code>.
-         * <p>
-         * The features should be a name that matches an enum from
-         * <code>tools.jackson.databind.SerializationFeature</code>,
-         * <code>tools.jackson.databind.DeserializationFeature</code>,
-         * <code>tools.jackson.databind.MapperFeature</code>, <code>tools.jackson.databind.cfg.DateTimeFeature</code>,
-         * <code>tools.jackson.databind.cfg.EnumFeature</code>, <code>tools.jackson.databind.cfg.JsonNodeFeature</code>,
-         * <code>tools.jackson.core.StreamReadFeature</code>, or <code>tools.jackson.core.StreamWriteFeature</code>
-         * <p>
-         * Multiple features can be separated by comma
+         * Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The
+         * features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
          */
         public Builder enableFeatures(String enableFeatures) {
             this.enableFeatures = enableFeatures;
@@ -384,16 +369,8 @@ public class CBORDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Set of features to disable on the Jackson <code>tools.jackson.databind.ObjectMapper</code>.
-         * <p>
-         * The features should be a name that matches an enum from
-         * <code>tools.jackson.databind.SerializationFeature</code>,
-         * <code>tools.jackson.databind.DeserializationFeature</code>,
-         * <code>tools.jackson.databind.MapperFeature</code>, <code>tools.jackson.databind.cfg.DateTimeFeature</code>,
-         * <code>tools.jackson.databind.cfg.EnumFeature</code>, <code>tools.jackson.databind.cfg.JsonNodeFeature</code>,
-         * <code>tools.jackson.core.StreamReadFeature</code>, or <code>tools.jackson.core.StreamWriteFeature</code>
-         * <p>
-         * Multiple features can be separated by comma
+         * Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The
+         * features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
          */
         public Builder disableFeatures(String disableFeatures) {
             this.disableFeatures = disableFeatures;

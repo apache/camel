@@ -145,6 +145,8 @@ YAML::
 ----
 ====
 
+The values of `parameter.NAME.enum` are written in the generated JSON Schema as values of the parameter type: `parameter.level=integer` with `parameter.level.enum=1,2,3` allows the numbers 1, 2 and 3. A value that is not of that type, such as `high` on an `integer`, fails the route at startup.
+
 === Complex Parameters with argSchema
 
 Use `argSchema` when the flat `+parameter.*+` syntax is not expressive enough for nested objects, arrays, or other advanced JSON Schema constructs. `argSchema` is mutually exclusive with `+parameter.*+`.
@@ -240,7 +242,7 @@ Flat `+outputParameter.*+` options use the same sub-option syntax as input `+par
 * `outputParameter.NAME=TYPE` — field type (`string`, `integer`, `number`, `boolean`)
 * `outputParameter.NAME.description=TEXT` — field description in the generated JSON Schema
 * `outputParameter.NAME.required=true` — marks the field as required in the output schema
-* `outputParameter.NAME.enum=val1,val2` — restricts allowed values
+* `outputParameter.NAME.enum=val1,val2` — restricts allowed values, written in the schema as values of the field type (`enum=1,2,3` on an `integer` field gives the numbers 1, 2 and 3). A value that is not of that type fails the route at startup.
 
 `outputSchema` supports Camel resource references such as `classpath:schemas/weather-result.json`.
 
@@ -328,7 +330,25 @@ Camel logs a warning for each undeclared argument. Reserved names starting with 
 (case-insensitive) are excluded from both the body and argument headers. Missing required arguments still reject
 an invocation before the tool route runs. Required arguments are checked after reserved names are removed,
 so a required argument with a reserved name rejects the call even if the model supplied it.
-Rename such arguments to use names outside the reserved namespace. This option does not add full JSON Schema validation.
+Rename such arguments to use names outside the reserved namespace.
+
+=== JSON Schema Validation
+
+When `schemaValidationEnabled` is true (the default), Camel validates every tool call against the declared input schema
+before invoking the route, including nested object and array values, types, enums, and formats. A rejected argument is
+reported to the model with its JSON path (for example, `$.address.zip: ...`) so the model can correct the call.
+
+When an `outputSchema` or `outputParameter.*` schema is declared, Camel validates the parsed structured result before
+returning it. A result that does not match the declared schema fails as a tool error; detailed validation paths are
+written to the Camel log, not returned to the model.
+
+When `schemaValidationEnabled` is true (the default), schemas are checked against their JSON Schema meta-schema
+when the route starts. Draft 2020-12 is the default when `$schema` is omitted; a supported dialect declared by
+`$schema` is used otherwise. JSON Schema `format` assertions are enabled.
+
+Set `schemaValidationEnabled=false` on the component or endpoint to skip the startup JSON Schema meta-schema check
+as well as per-call argument/result validation. JSON parsing and typed enum conversion still apply. When used with
+an MCP server, the MCP server can refuse to publish an invalid tool while its Camel route continues running.
 
 === Invocation Identifiers
 

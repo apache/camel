@@ -45,6 +45,8 @@ public class KubernetesConfigMapVaultConfigurationConfigurer extends org.apache.
         case "refreshEnabled": target.setRefreshEnabled(property(camelContext, boolean.class, value)); return true;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": target.setSpringCloudConfigConfiguration(property(camelContext, org.apache.camel.vault.SpringCloudConfigConfiguration.class, value)); return true;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": target.setSqlVaultConfiguration(property(camelContext, org.apache.camel.vault.SqlVaultConfiguration.class, value)); return true;
         default: return false;
         }
     }
@@ -73,6 +75,8 @@ public class KubernetesConfigMapVaultConfigurationConfigurer extends org.apache.
         case "refreshEnabled": return boolean.class;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return org.apache.camel.vault.SpringCloudConfigConfiguration.class;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return org.apache.camel.vault.SqlVaultConfiguration.class;
         default: return null;
         }
     }
@@ -102,6 +106,8 @@ public class KubernetesConfigMapVaultConfigurationConfigurer extends org.apache.
         case "refreshEnabled": return target.isRefreshEnabled();
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return target.getSpringCloudConfigConfiguration();
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return target.getSqlVaultConfiguration();
         default: return null;
         }
     }

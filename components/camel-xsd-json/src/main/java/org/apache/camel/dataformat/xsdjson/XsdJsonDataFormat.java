@@ -23,6 +23,8 @@ import java.io.StringReader;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLOutputFactory;
@@ -32,15 +34,19 @@ import javax.xml.stream.XMLStreamWriter;
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.Exchange;
+import org.apache.camel.Route;
 import org.apache.camel.dataformat.xsdjson.XsdModel.Element;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.DataFormat;
 import org.apache.camel.spi.DataFormatName;
+import org.apache.camel.spi.MaskingFormatter;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Dataformat;
 import org.apache.camel.support.ExchangeHelper;
+import org.apache.camel.support.MessageHelper;
+import org.apache.camel.support.processor.DefaultMaskingFormatter;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.json.DeserializationException;
@@ -68,6 +74,17 @@ public class XsdJsonDataFormat extends ServiceSupport implements DataFormat, Dat
      * overrides the element option.
      */
     public static final String ELEMENT = "CamelXsdJsonElement";
+
+    /**
+     * The most characters of the body in the error for a body that is not JSON.
+     */
+    private static final int BODY_MAX_CHARS = 200;
+
+    /**
+     * The problem in a Jsoner error, such as "The unexpected character (O) was found at position 15. Fix the parsable
+     * string and try again."
+     */
+    private static final Pattern JSON_PROBLEM = Pattern.compile("The (.+?) was found at position (\\d+)\\.");
 
     private CamelContext camelContext;
     @Metadata(required = true,
@@ -260,8 +277,48 @@ public class XsdJsonDataFormat extends ServiceSupport implements DataFormat, Dat
         try {
             return Jsoner.deserialize(text);
         } catch (DeserializationException e) {
-            throw new IllegalArgumentException("The message body is not JSON: " + e.getMessage(), e);
+            // the position alone does not show the mistake, so the message has the start of the body
+            throw new IllegalArgumentException(
+                    "The message body is not JSON (" + jsonProblem(e) + "): " + bodyForError(exchange, text), e);
         }
+    }
+
+    /**
+     * The problem that Jsoner found, such as "the unexpected character (O) at position 15", without its advice to fix
+     * the string.
+     */
+    private static String jsonProblem(DeserializationException e) {
+        Matcher matcher = JSON_PROBLEM.matcher(e.getMessage());
+        if (matcher.lookingAt()) {
+            return "the " + matcher.group(1) + " at position " + matcher.group(2);
+        }
+        return e.getMessage();
+    }
+
+    /**
+     * The start of the body for an error message: masked when log mask is enabled, and cut after
+     * {@link #BODY_MAX_CHARS} characters (or fewer, when the CamelLogDebugBodyMaxChars global option is smaller).
+     */
+    private static String bodyForError(Exchange exchange, String text) {
+        CamelContext context = exchange.getContext();
+        Route route = ExchangeHelper.getRoute(exchange);
+        Boolean mask = route != null ? route.isLogMask() : context.isLogMask();
+        if (Boolean.TRUE.equals(mask)) {
+            MaskingFormatter formatter = context.getRegistry()
+                    .lookupByNameAndType(MaskingFormatter.CUSTOM_LOG_MASK_REF, MaskingFormatter.class);
+            if (formatter == null) {
+                formatter = new DefaultMaskingFormatter(context);
+            }
+            text = formatter.format(text);
+        }
+        int maxChars = BODY_MAX_CHARS;
+        Integer global = context.getTypeConverter()
+                .tryConvertTo(Integer.class, context.getGlobalOption(Exchange.LOG_DEBUG_BODY_MAX_CHARS));
+        if (global != null && global != 0 && global < maxChars) {
+            // a negative value turns off logging of the body
+            maxChars = global;
+        }
+        return MessageHelper.extractValueForLogging(text, exchange.getMessage(), false, false, maxChars);
     }
 
     public String getSchema() {

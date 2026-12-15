@@ -33,16 +33,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import javax.inject.Inject;
-
 import org.apache.maven.artifact.Artifact;
-import org.apache.maven.artifact.factory.ArtifactFactory;
-import org.apache.maven.artifact.resolver.filter.ArtifactFilter;
-import org.apache.maven.artifact.resolver.filter.ExcludesArtifactFilter;
-import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
-import org.apache.maven.artifact.versioning.VersionRange;
-import org.apache.maven.model.Dependency;
-import org.apache.maven.model.Exclusion;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -72,13 +63,6 @@ public class PrepareFatJarMojo extends AbstractMojo {
 
     @Parameter(defaultValue = "${project.build.outputDirectory}")
     private File classesDirectory;
-
-    private final ArtifactFactory artifactFactory;
-
-    @Inject
-    public PrepareFatJarMojo(ArtifactFactory artifactFactory) {
-        this.artifactFactory = artifactFactory;
-    }
 
     @Override
     public void execute() throws MojoFailureException {
@@ -133,7 +117,10 @@ public class PrepareFatJarMojo extends AbstractMojo {
                 readTypeConverters(loaders, url);
             }
         } catch (Exception e) {
-            getLog().warn("Error finding type converters due to " + e.getMessage());
+            getLog().warn("Error finding type converters due to " + e.getMessage() + ", "
+                          + META_INF_SERVICES_UBER_TYPE_CONVERTER_LOADER
+                          + " may be incomplete or not generated",
+                    e);
         }
 
         return loaders;
@@ -187,13 +174,7 @@ public class PrepareFatJarMojo extends AbstractMojo {
                 path.add(mainClasses);
             }
 
-            Set<Artifact> dependencies = project.getArtifacts();
-
-            // system scope dependencies are not returned by maven 2.0. See
-            // MEXEC-17
-            dependencies.addAll(getAllNonTestScopedDependencies());
-
-            for (Artifact classPathElement : dependencies) {
+            for (Artifact classPathElement : project.getArtifacts()) {
                 if (getLog().isDebugEnabled()) {
                     getLog().debug("Adding project dependency artifact: " + classPathElement.getArtifactId()
                                    + " to classpath");
@@ -207,69 +188,6 @@ public class PrepareFatJarMojo extends AbstractMojo {
         } catch (MalformedURLException e) {
             throw new MojoExecutionException("Error during setting up classpath", e);
         }
-    }
-
-    private Collection<Artifact> getAllNonTestScopedDependencies() throws MojoExecutionException {
-        List<Artifact> answer = new ArrayList<>();
-
-        for (Artifact artifact : getAllDependencies()) {
-
-            // do not add test artifacts
-            if (!artifact.getScope().equals(Artifact.SCOPE_TEST)) {
-                answer.add(artifact);
-            }
-        }
-        return answer;
-    }
-
-    // generic method to retrieve all the transitive dependencies
-    private Collection<Artifact> getAllDependencies() throws MojoExecutionException {
-        List<Artifact> artifacts = new ArrayList<>();
-
-        for (Dependency dependency : project.getDependencies()) {
-            String groupId = dependency.getGroupId();
-            String artifactId = dependency.getArtifactId();
-
-            VersionRange versionRange;
-            try {
-                versionRange = VersionRange.createFromVersionSpec(dependency.getVersion());
-            } catch (InvalidVersionSpecificationException e) {
-                throw new MojoExecutionException("unable to parse version", e);
-            }
-
-            String type = dependency.getType();
-            if (type == null) {
-                type = "jar";
-            }
-            String classifier = dependency.getClassifier();
-            boolean optional = dependency.isOptional();
-            String scope = dependency.getScope();
-            if (scope == null) {
-                scope = Artifact.SCOPE_COMPILE;
-            }
-
-            if (this.artifactFactory != null) {
-                Artifact art = this.artifactFactory.createDependencyArtifact(groupId, artifactId, versionRange,
-                        type, classifier, scope, null, optional);
-
-                if (scope.equalsIgnoreCase(Artifact.SCOPE_SYSTEM)) {
-                    art.setFile(new File(dependency.getSystemPath()));
-                }
-
-                List<String> exclusions = new ArrayList<>();
-                for (Exclusion exclusion : dependency.getExclusions()) {
-                    exclusions.add(exclusion.getGroupId() + ":" + exclusion.getArtifactId());
-                }
-
-                ArtifactFilter newFilter = new ExcludesArtifactFilter(exclusions);
-
-                art.setDependencyFilter(newFilter);
-
-                artifacts.add(art);
-            }
-        }
-
-        return artifacts;
     }
 
 }

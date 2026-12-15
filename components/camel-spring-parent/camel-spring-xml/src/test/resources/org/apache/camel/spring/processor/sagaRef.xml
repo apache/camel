@@ -39,14 +39,14 @@
                 <option key="myOptionKey2">
                     <constant>myOptionValue2</constant>
                 </option>
+                <choice>
+                    <when>
+                        <simple>${body} == 'fail'</simple>
+                        <throwException exceptionType="java.lang.RuntimeException" message="fail"/>
+                    </when>
+                </choice>
+                <to uri="mock:end"/>
             </saga>
-            <choice>
-                <when>
-                    <simple>${body} == 'fail'</simple>
-                    <throwException exceptionType="java.lang.RuntimeException" message="fail"/>
-                </when>
-            </choice>
-            <to uri="mock:end"/>
         </route>
 
     </camelContext>

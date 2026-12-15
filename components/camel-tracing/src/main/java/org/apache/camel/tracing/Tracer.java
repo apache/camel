@@ -17,8 +17,12 @@
 package org.apache.camel.tracing;
 
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
+import java.util.Set;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Component;
@@ -55,16 +59,47 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
     private static final Logger LOG = LoggerFactory.getLogger(Tracer.class);
 
     static {
-        ServiceLoader.load(SpanDecorator.class).forEach(d -> {
-            SpanDecorator existing = DECORATORS.get(d.getComponent());
-            // Add span decorator if no existing decorator for the component,
-            // or if derived from the existing decorator's class, allowing
-            // custom decorators to be added if they extend the standard
-            // decorators
-            if (existing == null || existing.getClass().isInstance(d)) {
-                DECORATORS.put(d.getComponent(), d);
+        loadDecorators(DECORATORS);
+    }
+
+    /**
+     * Finds the span decorators with {@link ServiceLoader}.
+     * <p/>
+     * The class loader of this module is used first, so the decorators are found when the thread context class loader
+     * cannot see this module, such as with <tt>camel run</tt> where the jars of <tt>--dep</tt> are in their own class
+     * loader. Then the thread context class loader is used, to also find custom decorators that only it can see.
+     */
+    static void loadDecorators(Map<String, SpanDecorator> decorators) {
+        Set<ClassLoader> classLoaders = new LinkedHashSet<>();
+        classLoaders.add(SpanDecorator.class.getClassLoader());
+        ClassLoader tccl = Thread.currentThread().getContextClassLoader();
+        if (tccl != null) {
+            classLoaders.add(tccl);
+        }
+        for (ClassLoader cl : classLoaders) {
+            Iterator<SpanDecorator> it = ServiceLoader.load(SpanDecorator.class, cl).iterator();
+            while (true) {
+                SpanDecorator d;
+                try {
+                    if (!it.hasNext()) {
+                        break;
+                    }
+                    d = it.next();
+                } catch (ServiceConfigurationError e) {
+                    // such as a decorator from another copy of this module in the thread context class loader
+                    LOG.debug("Cannot load span decorator. This decorator is ignored.", e);
+                    continue;
+                }
+                SpanDecorator existing = decorators.get(d.getComponent());
+                // Add span decorator if no existing decorator for the component,
+                // or if derived from the existing decorator's class, allowing
+                // custom decorators to be added if they extend the standard
+                // decorators
+                if (existing == null || existing.getClass().isInstance(d)) {
+                    decorators.put(d.getComponent(), d);
+                }
             }
-        });
+        }
     }
 
     protected boolean encoding;

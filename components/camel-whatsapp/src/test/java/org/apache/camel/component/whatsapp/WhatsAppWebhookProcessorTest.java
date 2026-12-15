@@ -126,6 +126,72 @@ class WhatsAppWebhookProcessorTest {
 
         assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE)).isEqualTo(403);
         assertThat(exchange.getMessage().getBody()).isNull();
+        assertThat(calls).hasValue(0);
+    }
+
+    @Test
+    void verifyTokenOfAnotherLengthIsRejected() {
+        Exchange exchange = verificationRequest(Exchange.HTTP_QUERY,
+                "hub.mode=subscribe&hub.verify_token=my%20token%26more%26more&hub.challenge=123");
+
+        process(exchange);
+
+        assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE)).isEqualTo(403);
+        assertThat(exchange.getMessage().getBody()).isNull();
+        assertThat(calls).hasValue(0);
+    }
+
+    @Test
+    void verificationWithAnotherModeIsRejectedAndNotRouted() {
+        Exchange exchange = verificationRequest(Exchange.HTTP_QUERY,
+                "hub.mode=unsubscribe&hub.verify_token=my%20token%26more&hub.challenge=123");
+
+        process(exchange);
+
+        assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE)).isEqualTo(403);
+        assertThat(exchange.getMessage().getBody()).isNull();
+        assertThat(calls).hasValue(0);
+    }
+
+    @Test
+    void verificationWithoutVerifyTokenIsBadRequestAndNotRouted() {
+        Exchange exchange = verificationRequest(Exchange.HTTP_QUERY, "hub.mode=subscribe&hub.challenge=123");
+
+        process(exchange);
+
+        assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE)).isEqualTo(400);
+        assertThat(exchange.getMessage().getBody()).isNull();
+        assertThat(calls).hasValue(0);
+    }
+
+    @Test
+    void verificationIsRejectedWhenNoVerifyTokenIsConfigured() {
+        WhatsAppWebhookProcessor withoutVerifyToken = new WhatsAppWebhookProcessor(route, configurationWithSecret());
+        Exchange exchange = verificationRequest(Exchange.HTTP_QUERY,
+                "hub.mode=subscribe&hub.verify_token=&hub.challenge=123");
+
+        withoutVerifyToken.process(exchange, doneSync -> {
+        });
+
+        assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE)).isEqualTo(403);
+        assertThat(exchange.getMessage().getBody()).isNull();
+        assertThat(calls).hasValue(0);
+    }
+
+    @Test
+    void verificationIsRejectedWhenTheConfiguredVerifyTokenIsEmpty() {
+        WhatsAppConfiguration configuration = configurationWithSecret();
+        configuration.setWebhookVerifyToken("");
+        WhatsAppWebhookProcessor withEmptyVerifyToken = new WhatsAppWebhookProcessor(route, configuration);
+        Exchange exchange = verificationRequest(Exchange.HTTP_QUERY,
+                "hub.mode=subscribe&hub.verify_token=&hub.challenge=123");
+
+        withEmptyVerifyToken.process(exchange, doneSync -> {
+        });
+
+        assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE)).isEqualTo(403);
+        assertThat(exchange.getMessage().getBody()).isNull();
+        assertThat(calls).hasValue(0);
     }
 
     @Test

@@ -410,7 +410,7 @@ public interface NatsComponentBuilderFactory {
         
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -777,7 +777,10 @@ public interface NatsComponentBuilderFactory {
     
         /**
          * To use a custom HeaderFilterStrategy to filter the headers that are
-         * sent to and received from NATS.
+         * sent to and received from NATS. The default strategy keeps the Camel
+         * headers (names starting with Camel or camel, in any case) out of NATS
+         * in both directions: they are not sent as NATS headers and are not
+         * taken from incoming NATS messages; all other headers are mapped.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.spi.HeaderFilterStrategy&lt;/code&gt;

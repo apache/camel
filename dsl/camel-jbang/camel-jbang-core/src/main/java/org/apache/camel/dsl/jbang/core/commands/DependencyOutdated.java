@@ -342,7 +342,7 @@ public class DependencyOutdated extends DependencyList {
             lookupError = error.get();
         }
         CamelCatalog catalog = new DefaultCamelCatalog();
-        CamelRelease release = runtime == RuntimeType.quarkus
+        CamelRelease release = exportOptions.runtime == RuntimeType.quarkus
                 ? null
                 : CamelRelease.of(camelVersion, catalog.camelReleases(), LocalDate.now());
         List<DependencyRow> listed = all ? rows : rows.stream().filter(r -> r.outdated(true)).toList();

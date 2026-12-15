@@ -51,23 +51,50 @@ public class Harvester {
         this.identifier = identifier;
         this.httpClient = new OAIPMHHttpClient();
         this.oaipmhResponseHandler = oaipmhResponseHandler;
-
-        if (OAIPMHVerb.valueOf(verb) == OAIPMHVerb.ListMetadataFormats || OAIPMHVerb.valueOf(verb) == OAIPMHVerb.ListSets
-                || OAIPMHVerb.valueOf(verb) == OAIPMHVerb.Identify) {
-            this.metadata = null;
-            this.until = null;
-            this.from = null;
-            this.set = null;
-            this.identifier = null;
-        }
-
     }
 
     private boolean harvest() throws Exception {
         boolean hasNext = false;
         if (!this.empty) {
-            String responseXML = httpClient.doRequest(this.baseURI, this.verb, this.set, this.from, this.until, this.metadata,
-                    this.resumptionToken, this.identifier);
+            // Per OAI-PMH 2.0 section 4: build an argument allowlist for the current verb.
+            // When a resumptionToken is present it must be the only argument (besides verb).
+            String effectiveMetadata = null;
+            String effectiveUntil = null;
+            String effectiveFrom = null;
+            String effectiveSet = null;
+            String effectiveIdentifier = null;
+
+            if (this.resumptionToken == null) {
+                OAIPMHVerb currentVerb = OAIPMHVerb.valueOf(this.verb);
+                switch (currentVerb) {
+                    case ListRecords:
+                    case ListIdentifiers:
+                        // metadataPrefix (required), from, until, set — no identifier
+                        effectiveMetadata = this.metadata;
+                        effectiveFrom = this.from;
+                        effectiveUntil = this.until;
+                        effectiveSet = this.set;
+                        break;
+                    case GetRecord:
+                        // metadataPrefix (required), identifier (required) — no from/until/set
+                        effectiveMetadata = this.metadata;
+                        effectiveIdentifier = this.identifier;
+                        break;
+                    case ListMetadataFormats:
+                        // optional identifier — no metadataPrefix, from, until, set
+                        effectiveIdentifier = this.identifier;
+                        break;
+                    case Identify:
+                    case ListSets:
+                    default:
+                        // no arguments
+                        break;
+                }
+            }
+
+            String responseXML = httpClient.doRequest(this.baseURI, this.verb, effectiveSet, effectiveFrom, effectiveUntil,
+                    effectiveMetadata,
+                    this.resumptionToken, effectiveIdentifier);
             OAIPMHResponse oaipmhResponse = new OAIPMHResponse(responseXML);
             this.oaipmhResponseHandler.process(oaipmhResponse);
             Optional<String> resumptionToken = oaipmhResponse.getResumptionToken();

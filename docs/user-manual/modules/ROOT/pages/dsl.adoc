@@ -1,4 +1,5 @@
 = DSL
+:description: The domain-specific languages for writing Camel routes: Java, XML, Spring XML and YAML, the Rest DSL, and annotations in Java beans.
 
 Camel uses a Java _Domain Specific Language_ or DSL for creating
 xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration

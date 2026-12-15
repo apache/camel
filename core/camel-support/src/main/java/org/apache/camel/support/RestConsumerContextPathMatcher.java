@@ -29,6 +29,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
+
 /**
  * A context path matcher when using rest-dsl that allows components to reuse the same matching logic.
  * <p>
@@ -304,11 +306,7 @@ public final class RestConsumerContextPathMatcher {
      * @return          <code>true</code> if matched, <code>false</code> otherwise
      */
     private static boolean matchRestMethod(String method, String restrict) {
-        if (restrict == null) {
-            return true;
-        }
-
-        return restrict.toLowerCase(Locale.ENGLISH).contains(method.toLowerCase(Locale.ENGLISH));
+        return HttpMethodRestrictHelper.isMethodAllowed(restrict, method);
     }
 
     /**

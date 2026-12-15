@@ -158,7 +158,7 @@ public interface TimerEndpointBuilderFactory {
         }
         /**
          * The time in milliseconds between two fires. A value of 0 or less
-         * fires only once, except with fixedRate, which needs a positive value.
+         * fires only once.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -174,7 +174,7 @@ public interface TimerEndpointBuilderFactory {
         }
         /**
          * The time in milliseconds between two fires. A value of 0 or less
-         * fires only once, except with fixedRate, which needs a positive value.
+         * fires only once.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -271,7 +271,7 @@ public interface TimerEndpointBuilderFactory {
 
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -297,7 +297,7 @@ public interface TimerEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component

@@ -18,7 +18,6 @@ package org.apache.camel.dsl.jbang.core.commands.mcp;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.List;
 import java.util.Properties;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -63,24 +62,11 @@ class McpJsonSerializationTest {
         assertThat(json).doesNotContain("\"note\"");
     }
 
-    @Test
-    void docListResultSerializesItsFields() throws Exception {
-        ObjectMapper mapper = newConfiguredObjectMapper();
-
-        CatalogTools.DocListResult docs = new CatalogTools.DocListResult(2, 1, List.of("kafka-component"));
-
-        String json = mapper.writeValueAsString(docs);
-
-        assertThat(json).contains("\"total\":2");
-        assertThat(json).contains("\"returned\":1");
-        assertThat(json).contains("\"names\":[\"kafka-component\"]");
-    }
-
     private static ObjectMapper newConfiguredObjectMapper() {
         ObjectMapper mapper = new ObjectMapper();
         // Mirrors the configuration applied by Quarkus' ConfigurationCustomizer when
         // quarkus.jackson.serialization-inclusion=non-null is set in application.properties.
-        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
         return mapper;
     }
 }

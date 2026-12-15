@@ -21,6 +21,7 @@ import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,5 +41,24 @@ public class JvmDevConsoleTest extends AbstractDevConsoleTest {
         JsonArray classpath = out.getJsonArray("classpath");
         assertNotNull(classpath);
         assertTrue(classpath.size() > 0);
+    }
+
+    @Test
+    public void testJvmConsoleWithoutClasspath() {
+        JvmDevConsole con = (JvmDevConsole) assertConsoleExists("jvm", "jvm");
+        con.setShowClasspath(false);
+        try {
+            JsonObject out = callJson(con);
+            assertNotNull(out.getString("vmName"));
+            assertFalse(out.containsKey("classpath"));
+            assertFalse(out.containsKey("bootClasspath"));
+
+            String text = callText(con);
+            assertTrue(text.contains("Java Name:"), text);
+            assertFalse(text.contains("Classpath:"), text);
+        } finally {
+            // the console instance is shared by the context
+            con.setShowClasspath(true);
+        }
     }
 }

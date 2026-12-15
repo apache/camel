@@ -62,6 +62,26 @@ class CMGsm0338Test {
         assertEquals(3, message.getMultiparts());
     }
 
+    @Test
+    void extensionCharactersTakeTwoSeptets() {
+        // 150 characters are 160 septets, and 151 characters are 161 septets
+        assertEquals(1, gsmParts("a".repeat(140) + GSM_EXTENSION));
+        assertEquals(2, gsmParts("a".repeat(141) + GSM_EXTENSION));
+    }
+
+    @Test
+    void extensionCharacterIsNotSplitOverTwoParts() {
+        // 306 septets, but the euro sign does not fit in the last septet of the first part
+        assertEquals(3, gsmParts("a".repeat(152) + "€" + "a".repeat(152)));
+    }
+
+    private static int gsmParts(String text) {
+        CMMessage message = new CMMessage("+34612345678", text);
+        message.setUnicodeAndMultipart(CMConstants.DEFAULT_MULTIPARTS);
+        assertFalse(message.isUnicode(), "Should not be unicode");
+        return message.getMultiparts();
+    }
+
     private static String notGsm(String chars) {
         StringBuilder sb = new StringBuilder();
         for (char c : chars.toCharArray()) {

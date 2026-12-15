@@ -99,7 +99,11 @@ class DockerClientFactoryTest extends CamelTestSupport {
                 Arguments.of(DockerConstants.DOCKER_CMD_EXEC_FACTORY, OTHER_CMD_EXEC_FACTORY),
                 Arguments.of(DockerConstants.DOCKER_USERNAME, OTHER_USERNAME),
                 Arguments.of(DockerConstants.DOCKER_PASSWORD, OTHER_PASSWORD),
-                Arguments.of(DockerConstants.DOCKER_SERVER_ADDRESS, OTHER_REGISTRY));
+                Arguments.of(DockerConstants.DOCKER_EMAIL, "header-email@example.com"),
+                Arguments.of(DockerConstants.DOCKER_SERVER_ADDRESS, OTHER_REGISTRY),
+                Arguments.of(DockerConstants.DOCKER_MAX_TOTAL_CONNECTIONS, 200),
+                Arguments.of(DockerConstants.DOCKER_MAX_PER_ROUTE_CONNECTIONS, 200),
+                Arguments.of(DockerConstants.DOCKER_API_REQUEST_TIMEOUT, 30000));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -165,6 +169,9 @@ class DockerClientFactoryTest extends CamelTestSupport {
         assertEquals(OTHER_USERNAME, profile.getUsername());
         assertEquals(OTHER_PASSWORD, profile.getPassword());
         assertEquals(OTHER_REGISTRY, profile.getServerAddress());
+        assertEquals(200, profile.getMaxTotalConnections());
+        assertEquals(200, profile.getMaxPerRouteConnections());
+        assertEquals(30000, profile.getRequestTimeout());
         Mockito.verify(dockerClient).pushImageCmd("camel/demo");
     }
 
@@ -197,6 +204,9 @@ class DockerClientFactoryTest extends CamelTestSupport {
         headers.put(DockerConstants.DOCKER_USERNAME, OTHER_USERNAME);
         headers.put(DockerConstants.DOCKER_PASSWORD, OTHER_PASSWORD);
         headers.put(DockerConstants.DOCKER_SERVER_ADDRESS, OTHER_REGISTRY);
+        headers.put(DockerConstants.DOCKER_MAX_TOTAL_CONNECTIONS, 200);
+        headers.put(DockerConstants.DOCKER_MAX_PER_ROUTE_CONNECTIONS, 200);
+        headers.put(DockerConstants.DOCKER_API_REQUEST_TIMEOUT, 30000);
         return headers;
     }
 

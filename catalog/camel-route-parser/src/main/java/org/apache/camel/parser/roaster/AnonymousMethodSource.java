@@ -32,7 +32,13 @@ import org.jboss.forge.roaster.model.source.TypeVariableSource;
 
 /**
  * In use when we have discovered a RouteBuilder being as anonymous inner class
+ *
+ * @deprecated the Java DSL parser of camel-route-parser is built on Roaster, and is removed in a future release. Use
+ *             {@code org.apache.camel.java.in.LwJavaParser} of camel-java-io instead: it reads the routes of a Java
+ *             source into the Camel model without compiling it. The XML parsers ({@code XmlRouteParser}) are not
+ *             deprecated.
  */
+@Deprecated(since = "4.25.0")
 public class AnonymousMethodSource implements MethodSource<JavaClassSource> {
 
     // this implementation should only implement the needed logic to support the parser

@@ -16,14 +16,25 @@
  */
 package org.apache.camel.processor;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.ContextTestSupport;
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.log.ConsumingAppender;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.converter.stream.InputStreamCache;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.support.MemoryKeyValueRepository;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LoggerContext;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -174,6 +185,127 @@ class CacheProcessorTest extends ContextTestSupport {
         mock.expectedMessageCount(1);
         template.sendBodyAndHeader("direct:cached-clause", "req2", "productId", "X");
         MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    void testStreamBodyIsCachedAsBytes() throws Exception {
+        KeyValueRepository repo = new MemoryKeyValueRepository();
+        byte[] json = "{\"id\":\"C-1\",\"name\":\"Acme\"}".getBytes(StandardCharsets.UTF_8);
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                // the body after an HTTP call: a stream cache, which cannot be stored as it is
+                from("direct:stream")
+                        .cache(simple("${header.customerId}")).keyValueRepository(repo)
+                            .to("mock:stream-service")
+                            .process(e -> e.getMessage().setBody(new InputStreamCache(json)))
+                        .end()
+                        .to("mock:stream-result");
+            }
+        });
+        MockEndpoint service = getMockEndpoint("mock:stream-service");
+        MockEndpoint result = getMockEndpoint("mock:stream-result");
+        service.expectedMessageCount(1);
+        result.expectedMessageCount(3);
+
+        for (int i = 0; i < 3; i++) {
+            template.sendBodyAndHeader("direct:stream", "order-" + i, "customerId", "C-1");
+        }
+
+        // the slow service is called once, and every message gets the whole body
+        MockEndpoint.assertIsSatisfied(context);
+        assertThat(repo.get("C-1")).isInstanceOf(byte[].class).isEqualTo(json);
+        for (Exchange exchange : result.getReceivedExchanges()) {
+            assertThat(exchange.getMessage().getBody(byte[].class)).isEqualTo(json);
+        }
+    }
+
+    @Test
+    void testBodyOfAnotherTypeIsNotCached() throws Exception {
+        KeyValueRepository repo = new MemoryKeyValueRepository();
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:map")
+                        .cache(simple("${header.customerId}")).keyValueRepository(repo)
+                            .to("mock:map-service")
+                            .process(e -> e.getMessage().setBody(Map.of("id", "C-1")))
+                        .end()
+                        .to("mock:map-result");
+            }
+        });
+        MockEndpoint service = getMockEndpoint("mock:map-service");
+        MockEndpoint result = getMockEndpoint("mock:map-result");
+        service.expectedMessageCount(2);
+        result.expectedMessageCount(2);
+
+        template.sendBodyAndHeader("direct:map", "order-1", "customerId", "C-1");
+        template.sendBodyAndHeader("direct:map", "order-2", "customerId", "C-1");
+
+        // a cache that cannot store the body does not fail the exchange: the block runs every time
+        MockEndpoint.assertIsSatisfied(context);
+        assertThat(repo.contains("C-1")).isFalse();
+        assertThat(result.getReceivedExchanges().get(1).getMessage().getBody()).isEqualTo(Map.of("id", "C-1"));
+    }
+
+    @Test
+    void testBodyOfAnotherTypeWarnsOnlyOnce() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:warn")
+                        .cache(simple("${header.customerId}"))
+                            .process(e -> e.getMessage().setBody(Map.of("id", "C-1")))
+                        .end();
+            }
+        });
+        String logger = CacheProcessor.class.getName();
+        Queue<Level> levels = new ConcurrentLinkedQueue<>();
+        ConsumingAppender.newAppender(logger, "CacheProcessorTest", Level.DEBUG, event -> {
+            if (event.getMessage().getFormattedMessage().startsWith("Cache write skipped")) {
+                levels.add(event.getLevel());
+            }
+        });
+        try {
+            template.sendBodyAndHeader("direct:warn", "order-1", "customerId", "C-1");
+            template.sendBodyAndHeader("direct:warn", "order-2", "customerId", "C-2");
+        } finally {
+            LoggerContext ctx = (LoggerContext) LogManager.getContext(false);
+            ctx.getConfiguration().removeLogger(logger);
+            ctx.updateLoggers();
+        }
+
+        // a route that always has such a body must not flood the log with one WARN per message
+        assertThat(levels).containsExactly(Level.WARN, Level.DEBUG);
+    }
+
+    @Test
+    void testStreamThatCannotBeReadFailsTheExchange() throws Exception {
+        KeyValueRepository repo = new MemoryKeyValueRepository();
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                // without stream caching, the cache is the first to read the stream
+                from("direct:broken-stream").streamCache("false")
+                        .cache(simple("${header.customerId}")).keyValueRepository(repo)
+                        .process(e -> e.getMessage().setBody(new InputStream() {
+                            @Override
+                            public int read() throws IOException {
+                                throw new IOException("connection reset");
+                            }
+                        }))
+                        .end()
+                        .to("mock:broken-result");
+            }
+        });
+        getMockEndpoint("mock:broken-result").expectedMessageCount(0);
+
+        Exchange out = template.send("direct:broken-stream", e -> e.getMessage().setHeader("customerId", "C-1"));
+
+        // not a cache error: the route fails, as it would without the cache, and does not go on with a broken body
+        MockEndpoint.assertIsSatisfied(context);
+        assertThat(out.getException()).isNotNull();
+        assertThat(repo.contains("C-1")).isFalse();
     }
 
     @Test

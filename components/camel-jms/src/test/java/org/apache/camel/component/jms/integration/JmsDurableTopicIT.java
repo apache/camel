@@ -33,9 +33,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @Timeout(30)
 public class JmsDurableTopicIT extends AbstractPersistentJMSTest {
 
-    // topic subscriptions take a little longer to register than queue consumers, so keep the longer 200ms threshold
-    private static final long TOPIC_ROUTE_UPTIME_MILLIS = 200;
-
     private MockEndpoint mock;
     private MockEndpoint mock2;
 
@@ -51,7 +48,7 @@ public class JmsDurableTopicIT extends AbstractPersistentJMSTest {
         // The original code only waited for route-2, so route-1's subscriber could
         // still be registering when the message was published, causing mock:result
         // to miss the message intermittently.
-        JmsTestHelper.waitForJmsConsumerRoutes(context, TOPIC_ROUTE_UPTIME_MILLIS, "route-1", "route-2");
+        JmsTestHelper.waitForJmsConsumersRegisteredWithDestination(context, "route-1", "route-2");
     }
 
     @Test

@@ -19,9 +19,11 @@ package org.apache.camel.impl.console;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.apache.camel.health.HealthCheck;
@@ -58,7 +60,7 @@ public class HealthDevConsole extends AbstractDevConsole {
             @Metadata(description = "Whether the overall health status is up") boolean up,
             @Metadata(description = "Whether the readiness checks are up") boolean ready,
             @Metadata(description = "Whether the liveness checks are up") boolean live,
-            @Metadata(description = "The readiness checks followed by the liveness checks, as the exposure level selects them") List<CheckEntry> checks) {
+            @Metadata(description = "The readiness checks followed by the liveness checks, as the exposure level selects them; a check that is both is listed once, with its result that is not UP when they differ") List<CheckEntry> checks) {
     }
 
     public HealthDevConsole() {
@@ -112,7 +114,21 @@ public class HealthDevConsole extends AbstractDevConsole {
         boolean live = HealthCheckHelper.isResultsUp(lives, false);
 
         List<CheckEntry> checks = new ArrayList<>();
+        // a check can be both a readiness and a liveness check (such as the context check), so list each check once, with the
+        // worst of its two results
+        Map<String, HealthCheck.Result> results = new LinkedHashMap<>();
+        Set<String> merged = new HashSet<>();
         Stream.concat(readies.stream(), lives.stream()).forEach(res -> {
+            String key = res.getCheck().getGroup() + "/" + res.getCheck().getId();
+            HealthCheck.Result prev = results.putIfAbsent(key, res);
+            if (prev != null) {
+                merged.add(key);
+                if (severity(res) >= severity(prev)) {
+                    results.put(key, res);
+                }
+            }
+        });
+        results.forEach((key, res) -> {
             boolean ok = res.getState().equals(HealthCheck.State.UP);
 
             String message = null;
@@ -133,6 +149,10 @@ public class HealthDevConsole extends AbstractDevConsole {
                 for (Map.Entry<String, Object> entry : res.getDetails().entrySet()) {
                     details.put(entry.getKey(), entry.getValue().toString());
                 }
+                if (merged.contains(key)) {
+                    // the CLI narrows a check to this kind, and a merged check is both
+                    details.replace(HealthCheck.CHECK_KIND, HealthCheck.Kind.ALL.name());
+                }
             }
 
             checks.add(new CheckEntry(
@@ -143,5 +163,13 @@ public class HealthDevConsole extends AbstractDevConsole {
 
         Response response = new Response(ready && live, ready, live, checks);
         return JsonRecordSupport.toJsonObject(response);
+    }
+
+    private static int severity(HealthCheck.Result result) {
+        return switch (result.getState()) {
+            case UP -> 0;
+            case UNKNOWN -> 1;
+            case DOWN -> 2;
+        };
     }
 }

@@ -41,7 +41,7 @@ The xref:camel-jbang-mcp.adoc[Camel CLI MCP Server] exposes the full Camel catal
 and the xref:camel-jbang-tui.adoc[Camel TUI] provides a visual dashboard in the terminal
 -- useful over SSH, in containers, in CI, or in any environment where a browser is not available.
 
-*300+ connectors, one CLI.*
+*350+ connectors, one CLI.*
 The entire Apache Camel ecosystem -- Kafka, AWS, databases, REST, messaging, files,
 and hundreds more -- is available through a single `camel run` command.
 No dependency management required.
@@ -91,6 +91,22 @@ Run in dev mode with live reload:
 ----
 camel run hello.yaml --dev
 ----
+
+=== Curated pattern recipes
+
+The Camel Catalog includes curated integration-pattern recipes with recommended options, operational pitfalls,
+component requirements and validated YAML route examples. Search or list them from the terminal:
+
+[source,bash]
+----
+camel catalog recipe
+camel catalog recipe kafka
+camel catalog recipe --id=idempotent-consumer
+camel catalog recipe --id=idempotent-consumer --json
+----
+
+The default output is Markdown. Use `--json` for structured recipe data. In the Camel TUI, open the F2 Actions
+menu and choose *Browse Recipes...* to filter the same catalog and preview a complete recipe.
 
 == What Can You Do
 

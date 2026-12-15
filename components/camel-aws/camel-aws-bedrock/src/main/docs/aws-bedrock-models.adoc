@@ -1,4 +1,5 @@
 = AWS Bedrock - Supported Models
+:description: The models the Camel AWS Bedrock component supports (Amazon Titan, AI21 Jurassic-2 and Anthropic Claude), with the JSON schema of each request.
 :tabs-sync-option:
 
 xref:ROOT:aws-bedrock-component.adoc[Back to AWS Bedrock Component]

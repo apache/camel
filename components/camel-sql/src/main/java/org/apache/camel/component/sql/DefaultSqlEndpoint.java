@@ -99,7 +99,8 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
     @UriParam(label = "consumer",
               description = "A query to run once after all the rows of a poll were processed, for example to update them in"
                             + " bulk. The query cannot have parameters. It does not run when the poll ended before all the"
-                            + " rows were routed.")
+                            + " rows were routed, or when the exchange of a row failed or was marked rollback only, as it"
+                            + " cannot tell the rows apart: the next poll consumes the failed rows again.")
     private String onConsumeBatchComplete;
     @UriParam(label = "consumer", defaultValue = "true",
               description = "Whether the consumer routes each row as its own exchange (true), or all the rows of a poll as"
@@ -127,7 +128,8 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
     @UriParam(defaultValue = "false", label = "producer,security", security = "insecure:dev", insecureValue = "true",
               description = "Whether to allow overriding the endpoint-configured SQL query with the CamelSqlQuery header."
                             + " Disabled by default; enable it only when the header source is trusted, since it lets a"
-                            + " message choose the executed SQL.")
+                            + " message choose the executed SQL, and the expression parameters in it (:#${...}) are"
+                            + " evaluated as Simple expressions.")
     private boolean allowQueryFromHeader;
     @UriParam(label = "advanced",
               description = "If enabled then the populateStatement method from org.apache.camel.component.sql.SqlPrepareStatementStrategy is always invoked, "
@@ -167,10 +169,13 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
                             + " does not change the body; the consumer puts each row (or the List of rows) in this header and"
                             + " leaves the body empty.")
     private String outputHeader;
-    @UriParam(label = "producer",
+    @UriParam(label = "producer,security", security = "insecure:dev", insecureValue = "true",
               description = "Whether the producer runs the SQL in the message body instead of the query of the endpoint. The"
                             + " placeholder is not replaced in it, so use ? for a parameter and :?name for a named one; the"
-                            + " parameter values are taken from the CamelSqlParameters header instead of the body.")
+                            + " parameter values are taken from the CamelSqlParameters header instead of the body. The"
+                            + " expression parameters in it (:?${...} and :?in:${...}) are evaluated as Simple expressions,"
+                            + " so enable it only when the message body is trusted, since it lets a message choose the"
+                            + " executed SQL.")
     private boolean useMessageBodyForSql;
     @UriParam(label = "advanced", defaultValue = "#",
               description = "The character that is replaced with ? in the SQL queries, as ? starts the options of the URI."

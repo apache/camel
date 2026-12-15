@@ -64,11 +64,13 @@ public class XPathExpression extends NamespaceAwareExpression {
     private String logNamespaces;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
-              description = "Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as the result type, and the returned set has multiple elements.")
+              description = "Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as the result type, and the returned set has multiple elements."
+                            + " Enable it when the NODESET is processed concurrently, such as in a parallel Splitter, or when using Saxon.")
     private String threadSafety;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean", defaultValue = "true",
-              description = "Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default.")
+              description = "Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default."
+                            + " Turn it off when the application is compiled ahead of time, such as with camel-quarkus, so the XPath factory of the runtime is used.")
     private String preCompile;
 
     public XPathExpression() {
@@ -233,9 +235,7 @@ public class XPathExpression extends NamespaceAwareExpression {
         }
 
         /**
-         * Name of class for document type
-         * <p>
-         * The default value is org.w3c.dom.Document
+         * Name of class for document type. The default value is org.w3c.dom.Document.
          */
         public Builder documentTypeName(String documentTypeName) {
             this.documentTypeName = documentTypeName;
@@ -243,9 +243,7 @@ public class XPathExpression extends NamespaceAwareExpression {
         }
 
         /**
-         * Sets the class name of the result type (type from output)
-         * <p>
-         * The default result type is NodeSet
+         * Sets the output type supported by XPath.
          */
         public Builder resultQName(String resultQName) {
             this.resultQName = resultQName;
@@ -279,7 +277,7 @@ public class XPathExpression extends NamespaceAwareExpression {
         }
 
         /**
-         * References to a custom XPathFactory to lookup in the registry
+         * References to a custom XPathFactory to lookup in the registry.
          */
         public Builder factoryRef(String factoryRef) {
             this.factoryRef = factoryRef;
@@ -287,7 +285,7 @@ public class XPathExpression extends NamespaceAwareExpression {
         }
 
         /**
-         * The XPath object model to use
+         * The XPath object model to use.
          */
         public Builder objectModel(String objectModel) {
             this.objectModel = objectModel;
@@ -295,7 +293,7 @@ public class XPathExpression extends NamespaceAwareExpression {
         }
 
         /**
-         * Whether to log namespaces which can assist during troubleshooting
+         * Whether to log namespaces which can assist during troubleshooting.
          */
         public Builder logNamespaces(String logNamespaces) {
             this.logNamespaces = logNamespaces;
@@ -303,7 +301,7 @@ public class XPathExpression extends NamespaceAwareExpression {
         }
 
         /**
-         * Whether to log namespaces which can assist during troubleshooting
+         * Whether to log namespaces which can assist during troubleshooting.
          */
         public Builder logNamespaces(boolean logNamespaces) {
             this.logNamespaces = Boolean.toString(logNamespaces);
@@ -312,12 +310,8 @@ public class XPathExpression extends NamespaceAwareExpression {
 
         /**
          * Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using
-         * NODESET as the result type, and the returned set has multiple elements. In this situation there can be
-         * thread-safety issues if you process the NODESET concurrently such as from a Camel Splitter EIP in parallel
-         * processing mode. This option prevents concurrency issues by doing defensive copies of the nodes.
-         * <p>
-         * It is recommended to turn this option on if you are using camel-saxon or Saxon in your application. Saxon has
-         * thread-safety issues which can be prevented by turning this option on.
+         * NODESET as the result type, and the returned set has multiple elements. Enable it when the NODESET is
+         * processed concurrently, such as in a parallel Splitter, or when using Saxon.
          */
         public Builder threadSafety(String threadSafety) {
             this.threadSafety = threadSafety;
@@ -326,12 +320,8 @@ public class XPathExpression extends NamespaceAwareExpression {
 
         /**
          * Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using
-         * NODESET as the result type, and the returned set has multiple elements. In this situation there can be
-         * thread-safety issues if you process the NODESET concurrently such as from a Camel Splitter EIP in parallel
-         * processing mode. This option prevents concurrency issues by doing defensive copies of the nodes.
-         * <p>
-         * It is recommended to turn this option on if you are using camel-saxon or Saxon in your application. Saxon has
-         * thread-safety issues which can be prevented by turning this option on.
+         * NODESET as the result type, and the returned set has multiple elements. Enable it when the NODESET is
+         * processed concurrently, such as in a parallel Splitter, or when using Saxon.
          */
         public Builder threadSafety(boolean threadSafety) {
             this.threadSafety = Boolean.toString(threadSafety);
@@ -340,11 +330,8 @@ public class XPathExpression extends NamespaceAwareExpression {
 
         /**
          * Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by
-         * default.
-         * <p>
-         * This can be used to turn off, for example in cases the compilation phase is desired at the starting phase,
-         * such as if the application is ahead of time compiled (for example with camel-quarkus) which would then load
-         * the xpath factory of the built operating system, and not a JVM runtime.
+         * default. Turn it off when the application is compiled ahead of time, such as with camel-quarkus, so the XPath
+         * factory of the runtime is used.
          */
         public Builder preCompile(String preCompile) {
             this.preCompile = preCompile;
@@ -353,11 +340,8 @@ public class XPathExpression extends NamespaceAwareExpression {
 
         /**
          * Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by
-         * default.
-         * <p>
-         * This can be used to turn off, for example in cases the compilation phase is desired at the starting phase,
-         * such as if the application is ahead of time compiled (for example with camel-quarkus) which would then load
-         * the xpath factory of the built operating system, and not a JVM runtime.
+         * default. Turn it off when the application is compiled ahead of time, such as with camel-quarkus, so the XPath
+         * factory of the runtime is used.
          */
         public Builder preCompile(boolean preCompile) {
             this.preCompile = Boolean.toString(preCompile);

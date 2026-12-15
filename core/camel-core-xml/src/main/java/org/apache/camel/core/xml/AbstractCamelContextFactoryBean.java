@@ -84,6 +84,7 @@ import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.model.TemplatedRouteContainer;
 import org.apache.camel.model.TemplatedRouteDefinition;
 import org.apache.camel.model.ThreadPoolProfileDefinition;
+import org.apache.camel.model.TransactedDefinition;
 import org.apache.camel.model.dataformat.DataFormatsDefinition;
 import org.apache.camel.model.errorhandler.RefErrorHandlerDefinition;
 import org.apache.camel.model.rest.RestConfigurationDefinition;
@@ -722,6 +723,7 @@ public abstract class AbstractCamelContextFactoryBean<T extends ModelCamelContex
 
             // merge global and route scoped together
             AtomicReference<ErrorHandlerDefinition> errorHandler = new AtomicReference<>();
+            AtomicReference<TransactedDefinition> transacted = new AtomicReference<>();
             List<OnExceptionDefinition> oe = new ArrayList<>(getOnExceptions());
             List<InterceptDefinition> icp = new ArrayList<>(getIntercepts());
             List<InterceptFromDefinition> ifrom = new ArrayList<>(getInterceptFroms());
@@ -740,13 +742,14 @@ public abstract class AbstractCamelContextFactoryBean<T extends ModelCamelContex
                         globalConfigurations.stream().sorted(OrderedComparator.get())
                                 .filter(routesByIdOrPattern(route, id))
                                 .forEach(getRouteConfigurationDefinitionConsumer(route, errorHandler, oe, icp, ifrom,
-                                        ito, oc));
+                                        ito, oc, transacted));
                     }
                 }
             }
 
             // must prepare the route before we can add it to the routes list
-            RouteDefinitionHelper.prepareRoute(getContext(), route, errorHandler.get(), oe, icp, ifrom, ito, oc);
+            RouteDefinitionHelper.prepareRoute(getContext(), route, errorHandler.get(), oe, icp, ifrom, ito, oc,
+                    transacted.get());
 
             if (LOG.isDebugEnabled() && route.getAppliedRouteConfigurationIds() != null) {
                 LOG.debug("Route: {} is using route configurations ids: {}", route.getId(),

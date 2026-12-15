@@ -37,7 +37,6 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Processor;
-import org.apache.camel.component.alibaba.oss.constants.OSSHeaders;
 import org.apache.camel.spi.Synchronization;
 import org.apache.camel.support.ScheduledBatchPollingConsumer;
 import org.apache.camel.support.SynchronizationAdapter;
@@ -124,7 +123,13 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
         }
 
         Queue<ObjectSummary> listed = takeListedObjects(listing.contents());
-        return processBatch(CastUtils.cast(listed));
+        try {
+            return processBatch(CastUtils.cast(listed));
+        } finally {
+            // the batch ends early when the consumer stops or suspends, or when it fails with an exception or an Error.
+            // A later poll, or the consumer of a restarted route, can take the objects that the batch did not take
+            releaseNotProcessed(listed);
+        }
     }
 
     /**
@@ -156,6 +161,10 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             } catch (Exception e) {
                 failures.put(key, e);
                 exchange = null;
+            } catch (Error e) {
+                // the Error fails the poll, and a later poll can take the object again
+                inProgress.remove(key);
+                throw e;
             }
             if (exchange == null) {
                 // this poll does not consume the object: a later poll can take it
@@ -169,26 +178,25 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             exchange.setProperty(ExchangePropertyKey.BATCH_INDEX, index);
             exchange.setProperty(ExchangePropertyKey.BATCH_COMPLETE, index == total - 1);
 
-            // the object to delete once the exchange is done. It is taken now, as the route may change or remove the
-            // bucket and key headers before it ends (the producer takes the bucket to write to from the bucket header)
-            final String bucketName = exchange.getIn().getHeader(OSSHeaders.BUCKET_NAME, String.class);
-            final String objectKey = exchange.getIn().getHeader(OSSHeaders.OBJECT_KEY, String.class);
+            // the object to delete once the exchange is done. Its key comes from the listing, and its bucket from the
+            // endpoint. The consumer reads neither from a header, as the route may change or remove the headers
+            final String bucketName = endpoint.getBucketName();
             exchange.getExchangeExtension().addOnCompletion(new Synchronization() {
                 @Override
                 public void onComplete(Exchange exchange) {
                     try {
-                        processComplete(exchange, bucketName, objectKey);
+                        processComplete(exchange, bucketName, key);
                     } finally {
-                        inProgress.remove(objectKey);
+                        inProgress.remove(key);
                     }
                 }
 
                 @Override
                 public void onFailure(Exchange exchange) {
                     try {
-                        processFailure(exchange);
+                        processFailure(exchange, bucketName, key);
                     } finally {
-                        inProgress.remove(objectKey);
+                        inProgress.remove(key);
                     }
                 }
             });
@@ -196,8 +204,6 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
             AsyncCallback callback = defaultConsumerCallback(exchange, true);
             getAsyncProcessor().process(exchange, callback);
         }
-        // the consumer is stopping, so it gets none of the remaining listed objects
-        releaseNotProcessed(exchanges);
 
         if (!failures.isEmpty()) {
             String bucketName = endpoint.getBucketName();
@@ -259,12 +265,23 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
 
             if (endpoint.isIncludeBody()) {
                 byte[] body;
-                try (var stream = result.body()) {
+                InputStream stream = result.body();
+                try {
                     body = IOUtils.toByteArray(stream);
+                } catch (Exception | Error e) {
+                    // the read failed part way, also with an Error such as an OutOfMemoryError for an object that does
+                    // not fit in memory: abort the stream before the close, as the close of the HTTP client reads the
+                    // rest of the object
+                    abortAndClose(key, result, stream);
+                    throw e;
+                }
+                // a successful read reached the end of the stream, so the close returns the connection to the pool,
+                // without an abort
+                if (stream != null) {
+                    stream.close();
                 }
 
                 Exchange exchange = createExchange(true);
-                exchange.setPattern(endpoint.getExchangePattern());
                 OSSUtils.mapOssObject(exchange, bucketName, key, result, body);
                 return exchange;
             } else {
@@ -281,25 +298,42 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
     }
 
     /**
-     * Creates the exchange of an object whose body is the stream of its content, which is not read into memory. The
-     * stream is closed when the exchange is done.
+     * Creates the exchange of an object whose body is the stream of its content. The consumer does not read the stream
+     * into memory. When the exchange is done, the consumer aborts the stream and then closes it. It does the same when
+     * the creation of the exchange fails with a RuntimeException or an Error.
      */
     private Exchange createStreamExchange(String bucketName, String key, GetObjectResult result) {
         InputStream stream = result.body();
         try {
             Exchange exchange = createExchange(true);
-            exchange.setPattern(endpoint.getExchangePattern());
             OSSUtils.mapOssObject(exchange, bucketName, key, result, stream);
             exchange.getExchangeExtension().addOnCompletion(new SynchronizationAdapter() {
                 @Override
                 public void onDone(Exchange exchange) {
-                    IOHelper.close(stream);
+                    abortAndClose(key, result, stream);
                 }
             });
             return exchange;
-        } catch (RuntimeException e) {
-            IOHelper.close(stream);
+        } catch (RuntimeException | Error e) {
+            abortAndClose(key, result, stream);
             throw e;
+        }
+    }
+
+    /**
+     * Aborts the stream of an object, and then closes it, also when the abort fails. The SDK drops the connection of a
+     * stream that the consumer aborts before the end of the stream. So the SDK does not read the rest of the object.
+     * With the default HTTP client of the SDK, this needs alibabacloud-oss-v2 0.6.2 or later. An older version reads
+     * the rest of the object on the abort. abort() does nothing to the stream of a small object, which the SDK reads
+     * into memory.
+     */
+    private static void abortAndClose(String key, GetObjectResult result, InputStream stream) {
+        try {
+            result.abort();
+        } catch (RuntimeException e) {
+            LOG.debug("Cannot abort the stream of object {}. Reason: {}", key, e.getMessage(), e);
+        } finally {
+            IOHelper.close(stream);
         }
     }
 
@@ -326,27 +360,21 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
      */
     private void processComplete(Exchange exchange, String bucketName, String objectKey) {
         if (endpoint.isDeleteAfterRead()) {
-            if (ObjectHelper.isNotEmpty(bucketName) && ObjectHelper.isNotEmpty(objectKey)) {
-                try {
-                    ossClient.deleteObject(DeleteObjectRequest.newBuilder()
-                            .bucket(bucketName)
-                            .key(objectKey)
-                            .build());
-                } catch (Exception e) {
-                    getExceptionHandler().handleException("Error deleting object " + objectKey + " from bucket "
-                                                          + bucketName + ". A later poll may consume the object again.",
-                            exchange, e);
-                }
+            try {
+                ossClient.deleteObject(DeleteObjectRequest.newBuilder()
+                        .bucket(bucketName)
+                        .key(objectKey)
+                        .build());
+            } catch (Exception e) {
+                getExceptionHandler().handleException("Error deleting object " + objectKey + " from bucket "
+                                                      + bucketName + ". A later poll may consume the object again.",
+                        exchange, e);
             }
         }
     }
 
-    private void processFailure(Exchange exchange) {
-        Exception exception = exchange.getException();
-        if (exception != null) {
-            LOG.warn("Exchange failed, so rolling back message status: {}", exchange, exception);
-        } else {
-            LOG.warn("Exchange failed, so rolling back message status: {}", exchange);
-        }
+    private void processFailure(Exchange exchange, String bucketName, String objectKey) {
+        LOG.warn("Exchange {} failed. Object {} stays in bucket {}, and a later poll consumes it again.",
+                exchange.getExchangeId(), objectKey, bucketName, exchange.getException());
     }
 }

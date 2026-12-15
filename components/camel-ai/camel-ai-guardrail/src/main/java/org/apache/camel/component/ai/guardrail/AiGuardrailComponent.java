@@ -20,6 +20,7 @@ import java.util.Map;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.util.ObjectHelper;
@@ -32,11 +33,17 @@ import static org.apache.camel.component.ai.guardrail.AiGuardrail.SCHEME;
 @Component(SCHEME)
 public class AiGuardrailComponent extends DefaultComponent {
 
+    @Metadata(description = "The configuration that every endpoint starts from. The endpoint copies it, and the"
+                            + " options of the endpoint URI replace its values.")
+    private AiGuardrailConfiguration configuration;
+
     public AiGuardrailComponent() {
+        this(null);
     }
 
     public AiGuardrailComponent(CamelContext context) {
         super(context);
+        this.configuration = new AiGuardrailConfiguration();
     }
 
     @Override
@@ -45,8 +52,38 @@ public class AiGuardrailComponent extends DefaultComponent {
             throw new IllegalArgumentException(
                     "A guardrail name must be provided: ai-guardrail:<name>?type=input|output&tags=<tags>");
         }
-        AiGuardrailEndpoint endpoint = new AiGuardrailEndpoint(uri, this, remaining);
+        // the configuration bean of the endpoint is taken out of the parameters before the options are bound, so the
+        // options set on the endpoint win over the values of the bean, whatever the order they are given in, and the
+        // values that the bean does not set come from the component
+        AiGuardrailConfiguration endpointConfiguration
+                = resolveAndRemoveReferenceParameter(parameters, "configuration", AiGuardrailConfiguration.class);
+        AiGuardrailConfiguration config = this.configuration.copy();
+        if (endpointConfiguration != null) {
+            config.overrideWith(endpointConfiguration);
+        }
+        AiGuardrailEndpoint endpoint = new AiGuardrailEndpoint(uri, this, remaining, config);
         setProperties(endpoint, parameters);
         return endpoint;
+    }
+
+    public AiGuardrailConfiguration getConfiguration() {
+        return configuration;
+    }
+
+    /**
+     * Sets the component configuration. It merges, it does not replace: the options already set on the component, and a
+     * configuration set before, win over the values of the given configuration (the first bean wins, as in
+     * camel-ai-tool), so the result does not depend on the order they are bound in. The given configuration is copied,
+     * so a shared bean is never modified. A {@code null} configuration changes nothing.
+     */
+    public void setConfiguration(AiGuardrailConfiguration configuration) {
+        if (configuration == null) {
+            return;
+        }
+        AiGuardrailConfiguration copy = configuration.copy();
+        if (this.configuration != null) {
+            copy.overrideWith(this.configuration);
+        }
+        this.configuration = copy;
     }
 }

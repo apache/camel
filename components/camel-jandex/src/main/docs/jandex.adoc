@@ -13,3 +13,14 @@ The Jandex component is class and resource loader that uses the META-INF/jandex.
 for fast classpath scanning.
 
 This allows much quicker classpath scanning of JARs that has been indexed.
+
+== Limitations
+
+The index is read instead of the JARs, so the resolver only finds classes in JARs (and directories) that have a
+`META-INF/jandex.idx` file.
+
+When looking for annotated classes, the classes found are top-level, non-abstract classes (abstract classes, interfaces
+and annotation types are not included), annotated directly, through a meta annotation (one level deep) when that
+annotation type is also in an indexed JAR, or by inheriting an `@Inherited` annotation from a superclass.
+
+When looking for the implementations of a type, the classes found are non-abstract classes, including nested classes.

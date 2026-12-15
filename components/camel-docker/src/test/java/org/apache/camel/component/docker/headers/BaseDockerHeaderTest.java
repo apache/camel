@@ -74,6 +74,7 @@ public abstract class BaseDockerHeaderTest<T> extends CamelTestSupport {
         // the endpoints connect with the settings of the client profile, as they ignore the connection headers by default
         dockerConfiguration.setHost(getHost());
         dockerConfiguration.setPort(getPort());
+        dockerConfiguration.setEmail(getEmail());
         dockerConfiguration.setServerAddress(getServerAddress());
         dockerConfiguration.setUsername(getUsername());
         dockerConfiguration.setSecure(isSecure());

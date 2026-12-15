@@ -101,7 +101,8 @@ public class LoopDefinition extends OutputExpressionNode {
     }
 
     /**
-     * Enables copy mode so a copy of the input Exchange is used for each iteration.
+     * If enabled, a copy of the input Exchange is used for each iteration. That means each iteration will start from a
+     * copy of the same message.
      */
     public LoopDefinition copy() {
         setCopy(Boolean.toString(true));
@@ -121,8 +122,8 @@ public class LoopDefinition extends OutputExpressionNode {
     }
 
     /**
-     * Uses the {@link Processor} when preparing the {@link org.apache.camel.Exchange} for each loop iteration. This can
-     * be used to deep-clone messages, or any custom logic needed before the looping executes.
+     * Uses a processor when preparing the exchange for each loop iteration. This can be used to deep-clone messages, or
+     * any custom logic needed before the looping executes.
      *
      * @param  onPrepare reference to the processor to lookup in the {@link org.apache.camel.spi.Registry}
      * @return           the builder

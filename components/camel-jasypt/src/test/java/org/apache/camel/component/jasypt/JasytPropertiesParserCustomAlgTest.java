@@ -23,6 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 public class JasytPropertiesParserCustomAlgTest extends JasyptPropertiesParserTest {
 
     @BeforeEach
+    @Override
     public void before() {
         knowDecrypted = "tigertigertiger";
         knownEncrypted = "ENC(LuCBTHaY1G6XHRwp63teshi/LbFRzpPtq5j8SNpJgv1yn9D25py+xHNGjXEMnf/J)";

@@ -36,6 +36,7 @@ import com.hierynomus.mssmb2.SMB2ShareAccess;
 import com.hierynomus.mssmb2.SMBApiException;
 import com.hierynomus.protocol.transport.TransportException;
 import com.hierynomus.smbj.SMBClient;
+import com.hierynomus.smbj.SmbConfig;
 import com.hierynomus.smbj.auth.AuthenticationContext;
 import com.hierynomus.smbj.common.SMBRuntimeException;
 import com.hierynomus.smbj.connection.Connection;
@@ -117,6 +118,20 @@ public class SmbOperations implements SmbFileOperations {
                 connection = smbClient.connect(configuration.getHostname(), configuration.getPort());
                 session = connection.authenticate(ac);
 
+                // when encryption was requested, check that the negotiated session is actually encrypted, rather than
+                // continuing over an unencrypted session. A non-null session encryption key is the reliable signal that
+                // encryption is in effect, the same key the SMB library uses to decide whether to encrypt.
+                if (isEncryptionRequested() && session.getSessionContext().getEncryptionKey() == null) {
+                    disconnect();
+                    throw new GenericFileOperationFailedException(
+                            "Cannot connect to: " + configuration.getHostname() + ":" + configuration.getPort()
+                                                                  + " as SMB 3 encryption was requested (encryptData=true) but"
+                                                                  + " the session negotiated with the server is not encrypted."
+                                                                  + " The server may not support SMB 3 encryption, or the login"
+                                                                  + " is a guest login. Use a server and a login that support SMB"
+                                                                  + " 3 encryption, or do not request encryption.");
+                }
+
                 share = (DiskShare) session.connectShare(configuration.getShareName());
 
                 LOG.debug("Connected and logged in to: {}:{}", configuration.getHostname(), configuration.getPort());
@@ -149,6 +164,18 @@ public class SmbOperations implements SmbFileOperations {
                 username,
                 password != null ? password.toCharArray() : new char[0],
                 configuration.getDomain());
+    }
+
+    /**
+     * Whether SMB 3 encryption was requested, with the {@code encryptData} option or with an {@link SmbConfig} bean
+     * built with {@code withEncryptData(true)}.
+     */
+    private boolean isEncryptionRequested() {
+        if (configuration.isEncryptData()) {
+            return true;
+        }
+        SmbConfig smbConfig = configuration.getSmbConfig();
+        return smbConfig != null && smbConfig.isEncryptData();
     }
 
     @Override

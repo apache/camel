@@ -47,7 +47,10 @@ import org.apache.camel.util.StringHelper;
                               + "proxyAuthScheme,proxyAuthMethod,proxyAuthUsername,proxyAuthPassword,proxyAuthHost,proxyAuthPort,proxyAuthDomain,"
                               + "proxyAuthNtHost,proxyAuthScheme,proxyHost,proxyPort,nonProxyHosts,"
                               + "oauth2ClientId,oauth2ClientSecret,oauth2TokenEndpoint,oauth2Scope,oauth2CacheTokens,oauth2CachedTokensDefaultExpirySeconds,"
-                              + "oauth2CachedTokensExpirationMarginSeconds,oauth2ResourceIndicator,oauth2BodyAuthentication,oauthProfile",
+                              + "oauth2CachedTokensExpirationMarginSeconds,oauth2ResourceIndicator,oauth2BodyAuthentication,oauthProfile,"
+                              + "disableStreamCache,transferException,httpBinding,async,chunked,logException,muteException,responseBufferSize,"
+                              + "eagerCheckContentAvailable,mapHttpMessageBody,mapHttpMessageHeaders,mapHttpMessageFormUrlEncodedBody,"
+                              + "optionsEnabled,bridgeEndpoint",
           annotations = {
                   "protocol=http",
           })

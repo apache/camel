@@ -1623,6 +1623,7 @@ public class ModelWriter extends BaseWriter {
         doWriteList(null, "interceptFrom", def.getInterceptFroms(), this::doWriteInterceptFromDefinition);
         doWriteList(null, "intercept", def.getIntercepts(), this::doWriteInterceptDefinition);
         doWriteElement("errorHandler", def.getErrorHandler(), this::doWriteErrorHandlerDefinition);
+        doWriteElement("transacted", def.getTransacted(), this::doWriteTransactedDefinition);
         endElement(name);
     }
     protected void doWriteRouteConfigurationsDefinition(String name, RouteConfigurationsDefinition def) throws IOException {
@@ -2873,6 +2874,10 @@ public class ModelWriter extends BaseWriter {
         doWriteAttribute("allowEmptyDirectory", def.getAllowEmptyDirectory(), null);
         doWriteAttribute("preservePathElements", def.getPreservePathElements(), null);
         doWriteAttribute("maxDecompressedSize", def.getMaxDecompressedSize(), "1073741824");
+        doWriteAttribute("password", def.getPassword(), null);
+        doWriteAttribute("encryptionMethod", def.getEncryptionMethod(), "AES");
+        doWriteAttribute("aesKeyStrength", def.getAesKeyStrength(), "256");
+        doWriteAttribute("allowUnencrypted", def.getAllowUnencrypted(), "false");
         endElement(name);
     }
     protected void doWriteDeadLetterChannelDefinition(String name, DeadLetterChannelDefinition def) throws IOException {

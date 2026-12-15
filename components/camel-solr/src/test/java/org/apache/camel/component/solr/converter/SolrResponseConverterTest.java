@@ -22,6 +22,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.NoTypeConversionAvailableException;
 import org.apache.camel.TypeConverter;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.solr.client.solrj.response.HealthCheckResponse;
 import org.apache.solr.client.solrj.response.SolrPingResponse;
 import org.apache.solr.common.util.NamedList;
 import org.junit.jupiter.api.AfterEach;
@@ -64,6 +65,7 @@ public class SolrResponseConverterTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     public void textIsNotConvertedToSolrPingResponse() {
         assertNull(converter.tryConvertTo(SolrPingResponse.class, "hello"));
         assertThrows(NoTypeConversionAvailableException.class,
@@ -71,6 +73,7 @@ public class SolrResponseConverterTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     public void namedListIsConvertedToMap() throws Exception {
         NamedList<Object> header = new NamedList<>();
         header.add("status", 0);
@@ -85,6 +88,19 @@ public class SolrResponseConverterTest {
         SolrPingResponse ping = converter.mandatoryConvertTo(SolrPingResponse.class, response);
         assertNotNull(ping);
         assertEquals(0, ping.getStatus());
+    }
+
+    @Test
+    public void namedListIsConvertedToHealthCheckResponse() throws Exception {
+        NamedList<Object> response = new NamedList<>();
+        response.add("status", "OK");
+        response.add("message", "healthy");
+
+        HealthCheckResponse health = converter.mandatoryConvertTo(HealthCheckResponse.class, response);
+        assertNotNull(health);
+        assertEquals("OK", health.getNodeStatus());
+        assertEquals("healthy", health.getMessage());
+        assertNull(converter.tryConvertTo(HealthCheckResponse.class, "hello"));
     }
 
     public static class Pojo {

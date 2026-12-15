@@ -45,7 +45,9 @@ import org.apache.camel.main.util.SuggestSimilarHelper;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.util.json.JsonObject;
 
-@CommandDefinition(name = "add", description = "Add new plugin", generateHelp = true,
+@CommandDefinition(name = "add",
+                   description = "Add a plugin, such as kubernetes or tui, which adds its own commands to this CLI",
+                   generateHelp = true,
                    footer = {
                            "Examples:",
                            "  camel plugin add --command=my-cmd --gav=com.foo:bar:1.0" })

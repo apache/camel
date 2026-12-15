@@ -47,6 +47,7 @@ public class TelegramServiceProxyIT extends TelegramTestSupport {
         Assumptions.assumeTrue(proxyType != null, "There is no proxy type defined on this environment");
     }
 
+    @Override
     protected TelegramApiConfig getTelegramApiConfig() {
         return TelegramApiConfig.fromEnv();
     }

@@ -38,6 +38,7 @@ public class WalkOIDTest extends SnmpRespondTestSupport {
         Assertions.assertTrue(msg.matches(pattern), "Expected string matching '" + pattern + "'. Got: " + msg);
     }
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

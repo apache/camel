@@ -35,7 +35,9 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.component.undertow.UndertowBasicAuthHandler;
 import org.junit.jupiter.api.Test;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -102,9 +104,12 @@ class SecurityProviderWebSocketConsumerHandlersWindowTest extends AbstractSecuri
         RecordingListener listener = new RecordingListener();
         connect("/guarded", null, listener);
 
-        // a first broadcast confirms the peer is registered server-side while only the producer serves the path
-        template.sendBody("direct:feed", "before");
-        assertEquals("before", listener.firstText.orTimeout(10, TimeUnit.SECONDS).join());
+        // the server registers the connection shortly after the client has completed the upgrade
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
+            template.sendBody("direct:feed", "before");
+            assertFalse(listener.received.isEmpty());
+        });
+        assertEquals("before", listener.received.get(0));
 
         context.getRouteController().startRoute("guarded");
 
@@ -114,7 +119,7 @@ class SecurityProviderWebSocketConsumerHandlersWindowTest extends AbstractSecuri
 
         // a broadcast after the close does not reach the stale connection
         template.sendBody("direct:feed", "after");
-        assertEquals(List.of("before"), listener.received);
+        assertFalse(listener.received.contains("after"));
         assertEquals(0, routeInvocations.get());
     }
 
@@ -145,7 +150,6 @@ class SecurityProviderWebSocketConsumerHandlersWindowTest extends AbstractSecuri
     private static final class RecordingListener implements WebSocket.Listener {
 
         private final List<String> received = new CopyOnWriteArrayList<>();
-        private final CompletableFuture<String> firstText = new CompletableFuture<>();
         private final CompletableFuture<Integer> closeCode = new CompletableFuture<>();
 
         @Override
@@ -156,7 +160,6 @@ class SecurityProviderWebSocketConsumerHandlersWindowTest extends AbstractSecuri
         @Override
         public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
             received.add(data.toString());
-            firstText.complete(data.toString());
             webSocket.request(1);
             return null;
         }

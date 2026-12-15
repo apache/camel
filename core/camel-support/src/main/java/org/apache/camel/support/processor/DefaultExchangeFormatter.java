@@ -49,7 +49,7 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
         Fixed
     }
 
-    @UriParam(label = "formatting", description = "Show route ID.")
+    @UriParam(label = "formatting", description = "Shows the route id (if exchange is being processed in routes).")
     private boolean showRouteId;
     @UriParam(label = "formatting", description = "Show route Group.")
     private boolean showRouteGroup;
@@ -58,7 +58,8 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     @UriParam(label = "formatting",
               description = "Shows the Message Exchange Pattern (or MEP for short).")
     private boolean showExchangePattern;
-    @UriParam(label = "formatting", description = "Show the exchange properties (only custom).")
+    @UriParam(label = "formatting",
+              description = "Show the exchange properties (only custom). Use showAllProperties to show both internal and custom properties.")
     private boolean showProperties;
     @UriParam(label = "formatting", description = "Show all the exchange properties (both internal and custom).")
     private boolean showAllProperties;
@@ -78,7 +79,7 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
               description = "If the exchange has an exception, show the exception message (no stacktrace)")
     private boolean showException;
     @UriParam(label = "formatting",
-              description = "f the exchange has a caught exception, show the exception message (no stack trace)."
+              description = "If the exchange has a caught exception, show the exception message (no stack trace)."
                             + " A caught exception is stored as a property on the exchange (using the key org.apache.camel.Exchange#EXCEPTION_CAUGHT) and for instance a doCatch can catch exceptions.")
     private boolean showCaughtException;
     @UriParam(label = "formatting",
@@ -297,7 +298,7 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Shows the route id (if exchange is being processed in routes)
+     * Shows the route id (if exchange is being processed in routes).
      */
     public void setShowRouteId(boolean showRouteId) {
         this.showRouteId = showRouteId;
@@ -310,6 +311,9 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
         return showRouteGroup;
     }
 
+    /**
+     * Show route Group.
+     */
     public void setShowRouteGroup(boolean showRouteGroup) {
         this.showRouteGroup = showRouteGroup;
     }
@@ -341,7 +345,7 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Show all of the exchange properties (both internal and custom).
+     * Show all the exchange properties (both internal and custom).
      */
     public void setShowAllProperties(boolean showAllProperties) {
         this.showAllProperties = showAllProperties;
@@ -399,6 +403,9 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     /*
      * Show the message body.
      */
+    /**
+     * Show the message body.
+     */
     public void setShowBody(boolean showBody) {
         this.showBody = showBody;
     }
@@ -443,8 +450,8 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
 
     /**
      * If the exchange has a caught exception, show the exception message (no stack trace). A caught exception is stored
-     * as a property on the exchange (using the key {@link org.apache.camel.Exchange#EXCEPTION_CAUGHT} and for instance
-     * a doCatch can catch exceptions.
+     * as a property on the exchange (using the key org.apache.camel.Exchange#EXCEPTION_CAUGHT) and for instance a
+     * doCatch can catch exceptions.
      */
     public void setShowCaughtException(boolean showCaughtException) {
         this.showCaughtException = showCaughtException;

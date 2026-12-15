@@ -28,25 +28,57 @@ public class FaultToleranceConfigurationProperties implements BootstrapCloseable
 
     private MainConfigurationProperties parent;
 
+    @Metadata(description = "Refers to an existing io.smallrye.faulttolerance.api.TypedGuard instance to lookup and use from"
+                            + " the registry. When using this, then any other TypedGuard circuit breaker options are not in"
+                            + " use.")
     private String typedGuard;
-    @Metadata(defaultValue = "5000")
+
+    @Metadata(defaultValue = "5000",
+              description = "How long, in milliseconds, the circuit breaker stays open before it turns half-open and lets"
+                            + " trial calls through. The default is 5000 (5 seconds).")
     private Long delay;
-    @Metadata(defaultValue = "1")
+
+    @Metadata(defaultValue = "1",
+              description = "The number of successful trial calls in the half-open state that close the circuit breaker"
+                            + " again; a failed trial call opens it again. The default is 1.")
     private Integer successThreshold;
-    @Metadata(defaultValue = "20")
+
+    @Metadata(defaultValue = "20",
+              description = "The size of the rolling window of calls, while the circuit breaker is closed, from which the"
+                            + " failure ratio is computed. The circuit breaker does not open before the window is full. The"
+                            + " default is 20.")
     private Integer requestVolumeThreshold;
-    @Metadata(defaultValue = "50")
+
+    @Metadata(defaultValue = "50",
+              description = "The failure ratio, in percent from 1 to 100, of the calls in the rolling window at which the"
+                            + " circuit breaker opens and starts rejecting calls. The default is 50.")
     private Integer failureRatio;
-    @Metadata(defaultValue = "false")
+
+    @Metadata(defaultValue = "false",
+              description = "Whether a call that takes longer than timeoutDuration fails with a timeout. The default is"
+                            + " false.")
     private Boolean timeoutEnabled;
-    @Metadata(defaultValue = "1000")
+
+    @Metadata(defaultValue = "1000",
+              description = "The timeout of a call, in milliseconds, when timeoutEnabled is true. The default is 1000 (1"
+                            + " second).")
     private Long timeoutDuration;
-    @Metadata(defaultValue = "false")
+
+    @Metadata(defaultValue = "false", description = "Whether to limit the number of concurrent calls with a bulkhead (see"
+                                                    + " bulkheadMaxConcurrentCalls). The default is false.")
     private Boolean bulkheadEnabled;
-    @Metadata(defaultValue = "10")
+
+    @Metadata(defaultValue = "10",
+              description = "Configures the max amount of concurrent calls the bulkhead will support. Default value is 10.")
     private Integer bulkheadMaxConcurrentCalls;
-    @Metadata(defaultValue = "10")
+
+    @Metadata(defaultValue = "10",
+              description = "Configures the task queue size for holding waiting tasks to be processed by the bulkhead."
+                            + " Default value is 10.")
     private Integer bulkheadWaitingTaskQueue;
+
+    @Metadata(description = "The id of a thread pool (an ExecutorService in the registry, or a thread pool profile) that"
+                            + " runs the guarded calls. By default Camel creates a cached thread pool.")
     private String threadOffloadExecutorService;
 
     public FaultToleranceConfigurationProperties(MainConfigurationProperties parent) {

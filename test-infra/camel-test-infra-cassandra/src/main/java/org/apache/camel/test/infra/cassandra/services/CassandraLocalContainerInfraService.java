@@ -24,6 +24,7 @@ import org.apache.camel.test.infra.common.services.ContainerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testcontainers.cassandra.CassandraContainer;
+import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.utility.DockerImageName;
 
 /**
@@ -34,6 +35,14 @@ import org.testcontainers.utility.DockerImageName;
               serviceAlias = { "cassandra" })
 public class CassandraLocalContainerInfraService implements CassandraInfraService, ContainerService<CassandraContainer> {
     private static final Logger LOG = LoggerFactory.getLogger(CassandraLocalContainerInfraService.class);
+
+    /**
+     * The cqlsh of the container, which executes the init script and the readiness query, gives up a statement after 10
+     * seconds by default. On slow hosts (such as the ppc64le CI nodes) a schema change (CREATE TABLE) can take longer,
+     * and cqlsh then reports an "OperationTimedOut" although Cassandra completes the statement.
+     */
+    private static final String CQLSHRC = "[connection]\nrequest_timeout = 120\n";
+    private static final String CQLSHRC_LOCATION = "/root/.cassandra/cqlshrc";
 
     private final CassandraContainer container;
 
@@ -61,6 +70,7 @@ public class CassandraLocalContainerInfraService implements CassandraInfraServic
                 super(DockerImageName.parse(imageName).asCompatibleSubstituteFor("cassandra"));
 
                 ContainerEnvironmentUtil.configurePort(this, fixedPort, 9042);
+                withCopyToContainer(Transferable.of(CQLSHRC), CQLSHRC_LOCATION);
             }
         }
 

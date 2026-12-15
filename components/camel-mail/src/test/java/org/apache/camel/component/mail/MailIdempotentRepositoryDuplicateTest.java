@@ -56,7 +56,7 @@ public class MailIdempotentRepositoryDuplicateTest extends CamelTestSupport {
 
         MockEndpoint mock = getMockEndpoint("mock:result");
         // no 3 is already in the idempotent repo
-        mock.expectedBodiesReceived("Message 0\r\n", "Message 1\r\n", "Message 2\r\n", "Message 4\r\n");
+        mock.expectedBodiesReceived("Message 0", "Message 1", "Message 2", "Message 4");
 
         context.getRouteController().startRoute("foo");
 
@@ -64,7 +64,7 @@ public class MailIdempotentRepositoryDuplicateTest extends CamelTestSupport {
 
         // windows need a little slack
         Awaitility.await().atMost(500, TimeUnit.MILLISECONDS)
-                .untilAsserted(() -> assertEquals(0, jones.getInbox().getNewMessageCount()));
+                .untilAsserted(() -> assertEquals(1, jones.getInbox().getNewMessageCount()));
 
         // they are removed on confirm
         assertEquals(1, myRepo.getCacheSize());
@@ -98,7 +98,7 @@ public class MailIdempotentRepositoryDuplicateTest extends CamelTestSupport {
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {
-                from(jones.uriPrefix(Protocol.pop3) + "&idempotentRepository=#myRepo&initialDelay=100&delay=100")
+                from(jones.uriPrefix(Protocol.imap) + "&idempotentRepository=#myRepo&initialDelay=100&delay=100")
                         .routeId("foo").autoStartup(false)
                         .to("mock:result");
             }

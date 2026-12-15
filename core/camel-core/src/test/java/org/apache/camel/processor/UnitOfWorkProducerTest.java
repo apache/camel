@@ -43,6 +43,7 @@ public class UnitOfWorkProducerTest extends ContextTestSupport {
                 events.add(event);
             }
 
+            @Override
             public boolean isEnabled(CamelEvent event) {
                 return event instanceof ExchangeCompletedEvent;
             }

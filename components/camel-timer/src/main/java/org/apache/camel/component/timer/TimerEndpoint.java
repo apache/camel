@@ -54,8 +54,7 @@ public class TimerEndpoint extends DefaultEndpoint implements MultipleConsumersS
     @Metadata(required = true)
     private String timerName;
     @UriParam(defaultValue = "1000", javaType = "java.time.Duration",
-              description = "The time in milliseconds between two fires. A value of 0 or less fires only once, except"
-                            + " with fixedRate, which needs a positive value.")
+              description = "The time in milliseconds between two fires. A value of 0 or less fires only once.")
     private long period = 1000;
     @UriParam(defaultValue = "1000", javaType = "java.time.Duration",
               description = "The time in milliseconds to wait before the first fire. The time option replaces it. A"

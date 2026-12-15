@@ -79,6 +79,49 @@ How to read it:
   request takes about a minute. Mixture-of-experts models such as `qwen3.6:35b-a3b` are several times
   faster, which is why the TUI recommends them.
 
+### `AskOllamaRecipeBenchmarkTest` (opt-in)
+
+Evaluates the shared authoring tools used by `camel ask` and the MCP server. Unlike the TUI AI-panel benchmark above,
+this test uses the actual `AskTools` system prompt, the complete local-model core tool schema set and
+`AskTools.executeTool` executor.
+It exercises the two distinct recipe-selection paths and validates the generated YAML through the real
+`camel_validate_source` tool.
+
+The test uses Camel's existing `camel-test-infra-ollama` service. It reuses Ollama already running on the host, or
+starts the existing Testcontainers Ollama service and pulls the selected model. It is skipped before creating the
+service unless `CAMEL_TUI_OLLAMA_BENCH` is set, so normal builds do not start Docker or download a model.
+
+Prerequisites:
+
+- Either a native Ollama server, or Docker/Podman available to Testcontainers.
+- A tool-calling model. `granite4:3b` is a small starting point; larger models can be selected for local evaluation.
+
+Run from the Camel repository root (the `-am` flag builds the Test Infra dependency in the reactor):
+
+```bash
+CAMEL_TUI_OLLAMA_BENCH=granite4:3b \
+  ./mvnw -pl dsl/camel-jbang/camel-jbang-plugin-tui -am \
+    -Dtest=AskOllamaRecipeBenchmarkTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+`OLLAMA_HOST` overrides the host URL used for local-server detection (default `http://localhost:11434`). Pull the model
+manually when using a native server (`ollama pull <model>`); Test Infra pulls it automatically when it starts a
+container. For container GPU support, pass `-Dollama.container.enable.gpu=enabled` on a host with supported Docker GPU
+access.
+
+The report includes tool names and arguments, tool-call count, route-validation result, route size, prompt/cache and
+generation tokens, prefill/decode rates, model load time and wall time. The problem-oriented scenario must first call
+`camel_catalog_sample` without `name`, then retrieve
+`name=recipe:file-polling-with-idempotent-repository`. The named-EIP scenario must call
+`camel_catalog_sample name=idempotentConsumer kind=eip` directly, without requesting the recipe index. Both scenarios
+must submit complete route content to `camel_validate_source`, receive `valid=true`, and return a final answer. The
+harness executes only catalog and validation tools; it never writes files or runs unrelated CLI/runtime actions.
+
+`CAMEL_TUI_RECIPE_EVAL_RUNS=3` repeats each scenario. The default minimum pass rate is 0.66; override it with
+`CAMEL_TUI_RECIPE_EVAL_MIN_PASS_RATE` (for example, `1.0` to require every run to pass). Model output is stochastic,
+so multiple runs are recommended when comparing prompt changes. Native Ollama is preferable for hardware performance
+measurements; the container path is primarily a reproducible functional integration test.
+
 ### `ChaosRequestEvalTest` (opt-in)
 
 The eval set of "describe the chaos you want" (`d` on the Chaos screen): 18 loose requests in

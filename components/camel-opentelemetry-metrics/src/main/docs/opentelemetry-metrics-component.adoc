@@ -685,6 +685,12 @@ Camel specific metrics that are available via the `OpenTelemetryExchangeEventNot
 |camel.exchanges.inflight | ObservableLongGauge | Number of in flight messages per route
 |=====================================================
 
+The `camel.exchange.sent` and `camel.exchange.elapsed` metrics have the attributes `camelContext`, `kind`, `eventType`,
+`routeId`, `endpointName` and `failed`. When the exchange failed, they also have the attribute `errorType`:
+the HTTP status code (such as `503`) when the error has an HTTP response, otherwise the fully qualified class name
+of the exception (such as `java.net.SocketTimeoutException`). This follows the OpenTelemetry `error.type` convention.
+The HTTP status code is also found when the HTTP error is the cause of another exception. The Camel wrapper exceptions `RuntimeCamelException` and `CamelExecutionException` are skipped, so a timeout wrapped in a `RuntimeCamelException` gives `java.net.SocketTimeoutException`.
+
 The following options are supported:
 
 [width="100%",options="header"]

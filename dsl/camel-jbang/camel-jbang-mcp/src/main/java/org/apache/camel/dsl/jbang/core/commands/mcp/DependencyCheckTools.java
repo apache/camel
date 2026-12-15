@@ -65,6 +65,7 @@ public class DependencyCheckTools {
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "Check Camel project dependency hygiene. Given a pom.xml (and optionally route definitions), "
+                        + "reports the runtime, Camel version, Java version and Camel dependencies (projectInfo), and "
                         + "detects an outdated Camel version compared to the latest Camel release, "
                         + "missing Maven dependencies for components used in routes (Spring Boot starters and "
                         + "Camel Quarkus extensions count as the component they provide), "
@@ -73,6 +74,8 @@ public class DependencyCheckTools {
                         + "project's Camel version (security: severity, fixed version and, when routes are given, "
                         + "whether the routes use the vulnerable component). "
                         + "Returns actionable recommendations with corrected dependency snippets. "
+                        + "This is the first step of a migration: continue with camel_migration_wildfly_karaf when the "
+                        + "runtime is wildfly or karaf, else with camel_migration_recipes. "
                         + "POM content is automatically sanitized to mask sensitive data (passwords, tokens, API keys) "
                         + "unless sanitizePom is set to false.")
     public DependencyCheckResult camel_dependency_check(
@@ -107,7 +110,7 @@ public class DependencyCheckTools {
 
             // Project info
             ProjectInfo projectInfo = new ProjectInfo(
-                    pom.camelVersion(), pom.runtimeType(), pom.javaVersion(), pom.dependencies().size());
+                    pom.camelVersion(), pom.runtimeType(), pom.javaVersion(), pom.dependencies().size(), pom.dependencies());
 
             // 1. Check for outdated Camel version
             VersionStatus versionStatus = checkVersionStatus(pom, catalog, catalogService.getDefaultCatalog());
@@ -605,7 +608,9 @@ public class DependencyCheckTools {
             String upgradeTo, String advisoryUrl) {
     }
 
-    public record ProjectInfo(String camelVersion, String runtimeType, String javaVersion, int dependencyCount) {
+    public record ProjectInfo(
+            String camelVersion, String runtimeType, String javaVersion, int dependencyCount,
+            List<String> camelComponents) {
     }
 
     /**

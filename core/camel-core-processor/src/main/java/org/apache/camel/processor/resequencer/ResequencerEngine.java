@@ -311,9 +311,7 @@ public class ResequencerEngine<E> {
             Element<E> element = new Element<>(o);
 
             // validate the exchange has no problem
-            if (!sequence.seqComparator().isValid(element)) {
-                throw new IllegalArgumentException("Element cannot be used in comparator: " + sequence.seqComparator());
-            }
+            sequence.seqComparator().checkValid(element);
 
             // validate the exchange shouldn't be 'rejected' (if applicable)
             if (rejectOld != null && rejectOld && beforeLastDelivered(element)) {

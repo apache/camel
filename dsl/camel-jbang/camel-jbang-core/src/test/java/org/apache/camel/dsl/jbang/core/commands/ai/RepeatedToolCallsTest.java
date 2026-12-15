@@ -21,6 +21,7 @@ import java.util.Map;
 
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -373,6 +374,52 @@ class RepeatedToolCallsTest {
         for (int i = 0; i < 3; i++) {
             successfulCall(catalogDoc, Map.of("name", "sql", "optionsFilter", "param" + i));
         }
+    }
+
+    /** A call as the MCP servers make it: the identical call check first, then the same answer check. */
+    private JsonObject call(ToolDescriptor tool, Map<String, ?> args, String answer) {
+        JsonObject note = calls.repeatOf(tool, args);
+        if (note == null) {
+            note = calls.sameAnswerOf(tool, args, answer);
+        }
+        if (note == null) {
+            calls.recordSuccessfulAnswer(tool, args, (JsonObject) Jsoner.deserialize(answer, new JsonObject()));
+        }
+        return note;
+    }
+
+    /**
+     * q4i night (qwen4, Dec 2026): the model read the same doc section 14 times, each time with another argument that
+     * did not change the answer (includeDoc, includeHeaders, includeOptions, a camelVersion, a larger limit). Such a
+     * call counts as the earlier call with the same answer.
+     */
+    @Test
+    void anotherArgumentWithTheSameAnswerIsTheSameQuestion() {
+        String section = "{\"name\":\"rest\",\"section\":\"Rest producer binding\",\"doc\":\"...\"}";
+        Map<String, String> page = Map.of("name", "rest", "docPage", "Rest producer binding");
+        assertThat(call(catalogDoc, page, section)).isNull();
+        assertThat(call(catalogDoc, Map.of("name", "rest", "docPage", "Rest producer binding", "includeDoc", "true"),
+                section)).isNull();
+
+        JsonObject third = call(catalogDoc,
+                Map.of("name", "rest", "docPage", "Rest producer binding", "includeHeaders", "true"), section);
+        assertThat(third.getInteger("timesAsked")).isEqualTo(3);
+        assertThat(third.getString("note")).contains("You asked this 3 times now, with other arguments that give the"
+                                                     + " same answer, and the answer is the same each time");
+        JsonObject fourth = call(catalogDoc, Map.of("name", "rest", "docPage", "Rest producer binding", "limit", "50"),
+                section);
+        assertThat(fourth.getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+        assertThat(fourth.getString("note")).startsWith(
+                "Not answered again: you asked camel_catalog_doc this 4 times, with other arguments that give the same"
+                                                        + " answer");
+        // a call with arguments that gave the same answer before is now refused before it runs
+        assertThat(calls.repeatOf(catalogDoc, Map.of("name", "rest", "docPage", "Rest producer binding", "limit", "50"))
+                .getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+
+        // another answer is another question; and a tool that is not a catalog read is not compared
+        assertThat(call(catalogDoc, Map.of("name", "rest", "docPage", "Rest DSL"), "{\"section\":\"Rest DSL\"}")).isNull();
+        ToolDescriptor eval = ToolRegistry.findTool("camel_eval_expression");
+        assertThat(calls.sameAnswerOf(eval, Map.of("expression", "${body}"), section)).isNull();
     }
 
     @Test

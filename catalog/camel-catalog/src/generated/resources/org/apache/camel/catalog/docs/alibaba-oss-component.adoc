@@ -48,11 +48,48 @@ include::partial$component-endpoint-headers.adoc[]
 
 - listBuckets
 - listObjects - `bucketName` parameter is *required*
-- putObject - `bucketName` and `objectName` parameters are *required* (unless uploading a `File`)
+- putObject - `bucketName` and `objectName` parameters are *required* (a file can go without `objectName`, <<_a_file_without_an_object_name,see below>>)
 - getObject - `bucketName` and `objectName` parameters are *required*
 - deleteObject - `bucketName` and `objectName` parameters are *required*
 - copyObject - source and destination bucket/object names are *required*
 - headObject - `bucketName` and `objectName` parameters are *required*
+
+=== A file without an object name
+
+Without an object name, `putObject` stores a `java.io.File` under its file name.
+It does the same for a file of the `file` component.
+For such a file, the `CamelFileName` header can add its folders in front of that name.
+For that, the header must be a relative path whose last part is the name of the file.
+A header with an empty part, or with a part `.` or `..`, does not count.
+So a route from `file:inbox?recursive=true` stores the file `one/report.csv` of that folder under `one/report.csv`.
+To store such a file under its name only, set the `CamelAlibabaOssObjectName` header to the value of the `CamelFileNameOnly` header.
+With the `preMove` option of the `file` component, the body is the moved `java.io.File`.
+So `putObject` stores it under the name of the moved file, without its folders.
+Each other body needs an object name.
+
+=== The metadata of an object
+
+Five headers describe an object and its content:
+
+- `CamelAlibabaOssContentType`: the content type
+- `CamelAlibabaOssContentEncoding`: the content encoding, for example `gzip`
+- `CamelAlibabaOssContentDisposition`: the content disposition
+- `CamelAlibabaOssCacheControl`: the cache control
+- `CamelAlibabaOssMetadata`: the user metadata, as a `Map` of names and text values
+
+The consumer and `getObject` set them from the object.
+For a value that the object does not have, the header is an empty text, and the `Map` is empty.
+`putObject` stores each of the five values whose header is not empty or blank.
+For the content type, the SDK client otherwise derives it from the extension of the object name by default.
+So a route from the consumer or `getObject` to `putObject` keeps these values.
+Before `putObject`, a route that changed the content of an object sets or removes each header that no longer fits.
+For example, a route that decompresses an object removes the `CamelAlibabaOssContentEncoding` header.
+A route that stores an object under a name with another extension sets or removes the `CamelAlibabaOssContentType` header.
+The same holds for a route that stores other content after it read an object.
+A `CamelAlibabaOssMetadata` header that is not empty or blank must be a `Map`.
+Each of its entries needs a name and a value.
+If not, the put fails, and it sends no request.
+The `Map` of `headObject` has the same five values, under the keys `contentType`, `contentEncoding`, `contentDisposition`, `cacheControl` and `metadata`.
 
 === Listing buckets and objects
 
@@ -60,10 +97,12 @@ include::partial$component-endpoint-headers.adoc[]
 
 === Consumer
 
-The consumer polls objects from a bucket using `listObjectsV2`, downloads each object body, and optionally deletes objects after they have been processed when `deleteAfterRead` is enabled.
-The consumer deletes the object it consumed, whatever the route does with the `CamelAlibabaOssBucketName` and `CamelAlibabaOssObjectKey` headers.
+The consumer polls objects from a bucket using `listObjectsV2`, gets each object, and optionally deletes objects after they have been processed when `deleteAfterRead` is enabled.
+The consumer deletes the object it consumed, whatever the route does with the headers of the message.
 A failed delete goes to the exception handler of the consumer.
-A route can set the bucket name header to write a copy of the object to another bucket.
+The consumer sets the bucket of the object in the `CamelAlibabaOssObjectBucket` header, and its key in the `CamelAlibabaOssObjectKey` header.
+A producer after the consumer uses the bucket of its own endpoint.
+To write to another bucket, a route can also set the `CamelAlibabaOssBucketName` header.
 
 The consumer gets each listed object right before it routes the exchange of the object.
 A consumer that stops during a poll gets no further object of that poll, unless `shutdownRunningTask` is `CompleteAllTasks`.
@@ -75,9 +114,13 @@ A skipped object leaves a gap in `CamelBatchIndex`, and if it is last, no exchan
 By default (`includeBody=true`) the consumer reads the content of each object into a `byte[]`, which is the body, so an object needs as much memory as its size.
 With `includeBody=false` the body is the `InputStream` of the content of the object instead, which the consumer closes when the exchange is done.
 Stream caching, which is enabled by default, would still read the stream into memory at the start of the route: to keep large objects out of memory, disable stream caching for the route, as in the example below, or enable the spooling of stream caching to disk.
-Closing a stream that was not read to its end still reads the rest of the object, without keeping it.
-The HTTP client of the SDK does so to reuse the connection.
-So a route that does not read the body of an object still downloads it.
+When the exchange is done, the consumer aborts the stream before it closes it.
+So it does not download the rest of an object that the route did not read to its end.
+The SDK drops the connection of such a stream, and does not use it again.
+With the default HTTP client of the SDK, this needs version 0.6.2 or later of `alibabacloud-oss-v2`.
+An older version still reads the rest of the object on the abort.
+A route that closes the stream itself before its end still downloads the rest of the object.
+The HTTP client of the SDK reads the rest to reuse the connection.
 
 == Examples
 

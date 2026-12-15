@@ -40,7 +40,8 @@ public class PGPDataFormat extends DataFormatDefinition {
     @Metadata(description = "The user ID of the key in the PGP keyring used during encryption. Can also be only a part of a user ID.")
     private String keyUserid;
     @XmlAttribute
-    @Metadata(description = "User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during decryption).")
+    @Metadata(description = "User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during decryption)."
+                            + " If no User ID is set for the signature verification, then any public key of the public keyring can be used.")
     private String signatureKeyUserid;
     @XmlAttribute
     @Metadata(description = "Password used when opening the private key (not used for encryption).")
@@ -66,7 +67,8 @@ public class PGPDataFormat extends DataFormatDefinition {
               description = "Adds an integrity check/sign into the encryption file.")
     private String integrity;
     @XmlAttribute
-    @Metadata(description = "Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the IAIK JCE provider.")
+    @Metadata(description = "Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the IAIK JCE provider."
+                            + " The Sun JCE provider does not work.")
     private String provider;
     @XmlAttribute
     @Metadata(javaType = "java.lang.Integer", defaultValue = "9",
@@ -84,7 +86,8 @@ public class PGPDataFormat extends DataFormatDefinition {
                             + " for example 8 (= SHA256), 9 (= SHA384), 10 (= SHA512), 11 (= SHA224), 2 (= SHA1). Only relevant for signing.")
     private String hashAlgorithm;
     @XmlAttribute
-    @Metadata(description = "Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore, no_signature_allowed.")
+    @Metadata(description = "Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore, no_signature_allowed."
+                            + " optional verifies the signatures when there are any, required fails without a signature, ignore skips the verification, and no_signature_allowed fails when the message is signed.")
     private String signatureVerificationOption;
     @XmlAttribute
     @Metadata(javaType = "java.lang.Boolean", defaultValue = "true",
@@ -259,7 +262,10 @@ public class PGPDataFormat extends DataFormatDefinition {
     }
 
     /**
-     * Whether a message must be integrity protected in order to be decrypted. Defaults to true.
+     * Whether a message must be integrity protected in order to be decrypted. The legacy symmetrically encrypted data
+     * packet carries no modification detection code, and the packet type is chosen by whoever produced the message, so
+     * accepting it lets the sender decide whether the integrity check applies. Set to false only to interoperate with a
+     * sender that still emits the legacy packet.
      */
     public void setRequireIntegrityProtection(String requireIntegrityProtection) {
         this.requireIntegrityProtection = requireIntegrityProtection;
@@ -289,11 +295,8 @@ public class PGPDataFormat extends DataFormatDefinition {
 
         /**
          * User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during
-         * decryption). During the signature verification process the specified User ID restricts the public keys from
-         * the public keyring which can be used for the verification. If no User ID is specified for the signature
-         * verification then any public key in the public keyring can be used for the verification. Can also be only a
-         * part of a user ID. For example, if the user ID is "Test User &lt;test@camel.com&gt;" then you can use the
-         * part "Test User" or "&lt;test@camel.com&gt;" to address the User ID.
+         * decryption). If no User ID is set for the signature verification, then any public key of the public keyring
+         * can be used.
          */
         public Builder signatureKeyUserid(String signatureKeyUserid) {
             this.signatureKeyUserid = signatureKeyUserid;
@@ -311,7 +314,7 @@ public class PGPDataFormat extends DataFormatDefinition {
         /**
          * Filename of the keyring to use for signing (during encryption) or for signature verification (during
          * decryption); must be accessible as a classpath resource (but you can specify a location in the file system by
-         * using the "file:" prefix).
+         * using the file: prefix).
          */
         public Builder signatureKeyFileName(String signatureKeyFileName) {
             this.signatureKeyFileName = signatureKeyFileName;
@@ -319,7 +322,7 @@ public class PGPDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Keyring used for signing/verifying as byte array. You can not set the signatureKeyFileName and
+         * Keyring used for signing/verifying as byte array. You cannot set the signatureKeyFileName and
          * signatureKeyRing at the same time.
          */
         public Builder signatureKeyRing(String signatureKeyRing) {
@@ -329,8 +332,7 @@ public class PGPDataFormat extends DataFormatDefinition {
 
         /**
          * Signature hash algorithm; possible values are defined in org.bouncycastle.bcpg.HashAlgorithmTags; for example
-         * 8 (= SHA256), 9 (= SHA384), 10 (= SHA512), 11 (= SHA224), 2 (= SHA1). Only relevant for signing. Default is 8
-         * (= SHA256).
+         * 8 (= SHA256), 9 (= SHA384), 10 (= SHA512), 11 (= SHA224), 2 (= SHA1). Only relevant for signing.
          */
         public Builder hashAlgorithm(String hashAlgorithm) {
             this.hashAlgorithm = hashAlgorithm;
@@ -339,8 +341,7 @@ public class PGPDataFormat extends DataFormatDefinition {
 
         /**
          * Signature hash algorithm; possible values are defined in org.bouncycastle.bcpg.HashAlgorithmTags; for example
-         * 8 (= SHA256), 9 (= SHA384), 10 (= SHA512), 11 (= SHA224), 2 (= SHA1). Only relevant for signing. Default is 8
-         * (= SHA256).
+         * 8 (= SHA256), 9 (= SHA384), 10 (= SHA512), 11 (= SHA224), 2 (= SHA1). Only relevant for signing.
          */
         public Builder hashAlgorithm(int hashAlgorithm) {
             this.hashAlgorithm = Integer.toString(hashAlgorithm);
@@ -365,8 +366,6 @@ public class PGPDataFormat extends DataFormatDefinition {
 
         /**
          * Adds an integrity check/sign into the encryption file.
-         * <p>
-         * The default value is true.
          */
         public Builder integrity(String integrity) {
             this.integrity = integrity;
@@ -375,8 +374,6 @@ public class PGPDataFormat extends DataFormatDefinition {
 
         /**
          * Adds an integrity check/sign into the encryption file.
-         * <p>
-         * The default value is true.
          */
         public Builder integrity(boolean integrity) {
             this.integrity = Boolean.toString(integrity);
@@ -385,7 +382,7 @@ public class PGPDataFormat extends DataFormatDefinition {
 
         /**
          * Filename of the keyring; must be accessible as a classpath resource (but you can specify a location in the
-         * file system by using the "file:" prefix).
+         * file system by using the file: prefix).
          */
         public Builder keyFileName(String keyFileName) {
             this.keyFileName = keyFileName;
@@ -393,9 +390,7 @@ public class PGPDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The user ID of the key in the PGP keyring used during encryption. Can also be only a part of a user ID. For
-         * example, if the user ID is "Test User &lt;test@camel.com&gt;" then you can use the part "Test User" or
-         * "&lt;test@camel.com&gt;" to address the user ID.
+         * The user ID of the key in the PGP keyring used during encryption. Can also be only a part of a user ID.
          */
         public Builder keyUserid(String keyUserid) {
             this.keyUserid = keyUserid;
@@ -405,7 +400,7 @@ public class PGPDataFormat extends DataFormatDefinition {
         /**
          * Symmetric key encryption algorithm; possible values are defined in
          * org.bouncycastle.bcpg.SymmetricKeyAlgorithmTags; for example 9 (= AES_256), 8 (= AES_192), 7 (= AES_128), 3
-         * (= CAST5). Only relevant for encrypting. Default is 9 (= AES_256).
+         * (= CAST5). Only relevant for encrypting.
          */
         public Builder algorithm(String algorithm) {
             this.algorithm = algorithm;
@@ -415,7 +410,7 @@ public class PGPDataFormat extends DataFormatDefinition {
         /**
          * Symmetric key encryption algorithm; possible values are defined in
          * org.bouncycastle.bcpg.SymmetricKeyAlgorithmTags; for example 9 (= AES_256), 8 (= AES_192), 7 (= AES_128), 3
-         * (= CAST5). Only relevant for encrypting. Default is 9 (= AES_256).
+         * (= CAST5). Only relevant for encrypting.
          */
         public Builder algorithm(int algorithm) {
             this.algorithm = Integer.toString(algorithm);
@@ -423,8 +418,8 @@ public class PGPDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Compression algorithm; possible values are defined in org.bouncycastle.bcpg.CompressionAlgorithmTags; for
-         * example 0 (= UNCOMPRESSED), 1 (= ZIP), 2 (= ZLIB), 3 (= BZIP2). Only relevant for encrypting.
+         * Compression algorithm; possible values are defined in org.bouncycastle.bcpg.CompressionAlgorithmTags. Only
+         * relevant for encrypting.
          */
         public Builder compressionAlgorithm(String compressionAlgorithm) {
             this.compressionAlgorithm = compressionAlgorithm;
@@ -432,8 +427,8 @@ public class PGPDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Compression algorithm; possible values are defined in org.bouncycastle.bcpg.CompressionAlgorithmTags; for
-         * example 0 (= UNCOMPRESSED), 1 (= ZIP), 2 (= ZLIB), 3 (= BZIP2). Only relevant for encrypting.
+         * Compression algorithm; possible values are defined in org.bouncycastle.bcpg.CompressionAlgorithmTags. Only
+         * relevant for encrypting.
          */
         public Builder compressionAlgorithm(int compressionAlgorithm) {
             this.compressionAlgorithm = Integer.toString(compressionAlgorithm);
@@ -449,9 +444,8 @@ public class PGPDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Java Cryptography Extension (JCE) provider, default is Bouncy Castle ("BC"). Alternatively you can use, for
-         * example, the IAIK JCE provider; in this case the provider must be registered beforehand and the Bouncy Castle
-         * provider must not be registered beforehand. The Sun JCE provider does not work.
+         * Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for
+         * example, the IAIK JCE provider. The Sun JCE provider does not work.
          */
         public Builder provider(String provider) {
             this.provider = provider;
@@ -459,13 +453,9 @@ public class PGPDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Controls the behavior for verifying the signature during unmarshaling. There are 4 values possible:
-         * "optional": The PGP message may or may not contain signatures; if it does contain signatures, then a
-         * signature verification is executed. "required": The PGP message must contain at least one signature; if this
-         * is not the case an exception (PGPException) is thrown. A signature verification is executed. "ignore":
-         * Contained signatures in the PGP message are ignored; no signature verification is executed.
-         * "no_signature_allowed": The PGP message must not contain a signature; otherwise an exception (PGPException)
-         * is thrown.
+         * Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required,
+         * ignore, no_signature_allowed. optional verifies the signatures when there are any, required fails without a
+         * signature, ignore skips the verification, and no_signature_allowed fails when the message is signed.
          */
         public Builder signatureVerificationOption(String signatureVerificationOption) {
             this.signatureVerificationOption = signatureVerificationOption;
@@ -473,7 +463,10 @@ public class PGPDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether a message must be integrity protected in order to be decrypted. Defaults to true.
+         * Whether a message must be integrity protected in order to be decrypted. The legacy symmetrically encrypted
+         * data packet carries no modification detection code, and the packet type is chosen by whoever produced the
+         * message, so accepting it lets the sender decide whether the integrity check applies. Set to false only to
+         * interoperate with a sender that still emits the legacy packet.
          */
         public Builder requireIntegrityProtection(String requireIntegrityProtection) {
             this.requireIntegrityProtection = requireIntegrityProtection;
@@ -481,7 +474,10 @@ public class PGPDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether a message must be integrity protected in order to be decrypted. Defaults to true.
+         * Whether a message must be integrity protected in order to be decrypted. The legacy symmetrically encrypted
+         * data packet carries no modification detection code, and the packet type is chosen by whoever produced the
+         * message, so accepting it lets the sender decide whether the integrity check applies. Set to false only to
+         * interoperate with a sender that still emits the legacy packet.
          */
         public Builder requireIntegrityProtection(boolean requireIntegrityProtection) {
             this.requireIntegrityProtection = Boolean.toString(requireIntegrityProtection);

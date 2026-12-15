@@ -24,6 +24,8 @@ public class XmlVerifierEndpointConfigurer extends PropertyConfigurerSupport imp
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         XmlVerifierEndpoint target = (XmlVerifierEndpoint) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "allowschemafromheader":
+        case "allowSchemaFromHeader": target.getConfiguration().setAllowSchemaFromHeader(property(camelContext, boolean.class, value)); return true;
         case "baseuri":
         case "baseUri": target.getConfiguration().setBaseUri(property(camelContext, java.lang.String.class, value)); return true;
         case "clearheaders":
@@ -65,6 +67,8 @@ public class XmlVerifierEndpointConfigurer extends PropertyConfigurerSupport imp
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "allowschemafromheader":
+        case "allowSchemaFromHeader": return boolean.class;
         case "baseuri":
         case "baseUri": return java.lang.String.class;
         case "clearheaders":
@@ -107,6 +111,8 @@ public class XmlVerifierEndpointConfigurer extends PropertyConfigurerSupport imp
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
         XmlVerifierEndpoint target = (XmlVerifierEndpoint) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "allowschemafromheader":
+        case "allowSchemaFromHeader": return target.getConfiguration().isAllowSchemaFromHeader();
         case "baseuri":
         case "baseUri": return target.getConfiguration().getBaseUri();
         case "clearheaders":

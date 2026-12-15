@@ -20,6 +20,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -42,6 +43,7 @@ import com.aliyun.sdk.service.oss2.models.PutObjectRequest;
 import com.aliyun.sdk.service.oss2.models.PutObjectResult;
 import com.aliyun.sdk.service.oss2.transport.BinaryData;
 import org.apache.camel.Exchange;
+import org.apache.camel.TypeConverter;
 import org.apache.camel.WrappedFile;
 import org.apache.camel.component.alibaba.common.OpenApiClientSupport;
 import org.apache.camel.component.alibaba.oss.constants.OSSHeaders;
@@ -131,6 +133,8 @@ public class OSSProducer extends DefaultProducer {
             throw new IllegalArgumentException("Bucket name is mandatory to put objects into bucket");
         }
 
+        // a GenericFile of the file component names its file in the CamelFileName header
+        boolean genericFile = body instanceof WrappedFile;
         if (body instanceof WrappedFile<?> wf) {
             body = wf.getFile();
         }
@@ -141,41 +145,41 @@ public class OSSProducer extends DefaultProducer {
 
         PutObjectRequest.Builder requestBuilder = PutObjectRequest.newBuilder()
                 .bucket(clientConfigurations.bucketName());
+        setObjectMetadata(requestBuilder, exchange);
 
         if (body instanceof File file) {
-            String objectName = ObjectHelper.isEmpty(clientConfigurations.objectName())
-                    ? file.getName()
-                    : clientConfigurations.objectName();
+            String objectName = clientConfigurations.objectName();
+            if (ObjectHelper.isEmpty(objectName) && genericFile) {
+                objectName = objectNameOf(exchange.getMessage().getHeader(OSSHeaders.FILE_NAME), file.getName(),
+                        File.separatorChar);
+            }
+            if (ObjectHelper.isEmpty(objectName)) {
+                objectName = file.getName();
+            }
             requestBuilder.key(objectName);
             PutObjectResult result = ossClient.putObjectFromFile(requestBuilder.build(), file);
             exchange.getMessage()
                     .setBody(toPutObjectMap(result, clientConfigurations.bucketName(), objectName));
-        } else if (body instanceof String stringBody) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromString(stringBody));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
-        } else if (body instanceof InputStream inputStream) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromStream(inputStream));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
-        } else if (body instanceof byte[] bytes) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromBytes(bytes));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
         } else {
-            InputStream is = exchange.getMessage().getMandatoryBody(InputStream.class);
-            // the stream that is the body of a file belongs to the consumer of the file, which closes it
-            boolean closeStream = !(exchange.getMessage().getBody() instanceof WrappedFile<?> wf && wf.getBody() == is);
+            InputStream is = null;
+            boolean closeStream = false;
             try {
-                requestBuilder.key(clientConfigurations.objectName())
-                        .body(BinaryData.fromStream(is));
-                PutObjectResult result = ossClient.putObject(requestBuilder.build());
+                BinaryData data;
+                if (body instanceof String stringBody) {
+                    data = BinaryData.fromString(stringBody);
+                } else if (body instanceof InputStream inputStream) {
+                    data = BinaryData.fromStream(inputStream);
+                } else if (body instanceof byte[] bytes) {
+                    data = BinaryData.fromBytes(bytes);
+                } else {
+                    is = exchange.getMessage().getMandatoryBody(InputStream.class);
+                    // the stream that is the body of a file belongs to the consumer of the file, which closes it
+                    closeStream = !(exchange.getMessage().getBody() instanceof WrappedFile<?> wf && wf.getBody() == is);
+                    data = BinaryData.fromStream(is);
+                }
+                PutObjectResult result = ossClient.putObject(requestBuilder.key(clientConfigurations.objectName())
+                        .body(data)
+                        .build());
                 exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
                         clientConfigurations.objectName()));
             } finally {
@@ -184,6 +188,87 @@ public class OSSProducer extends DefaultProducer {
                 }
             }
         }
+    }
+
+    /**
+     * Sets on the request what the headers of the message say about the object: the content type, the content encoding,
+     * the content disposition, the cache control and the user metadata. A header that is not set, or that is empty,
+     * sets nothing.
+     */
+    private static void setObjectMetadata(PutObjectRequest.Builder requestBuilder, Exchange exchange) {
+        String contentType = exchange.getMessage().getHeader(OSSHeaders.CONTENT_TYPE, String.class);
+        if (ObjectHelper.isNotEmpty(contentType)) {
+            requestBuilder.contentType(contentType);
+        }
+        String contentEncoding = exchange.getMessage().getHeader(OSSHeaders.CONTENT_ENCODING, String.class);
+        if (ObjectHelper.isNotEmpty(contentEncoding)) {
+            requestBuilder.contentEncoding(contentEncoding);
+        }
+        String contentDisposition = exchange.getMessage().getHeader(OSSHeaders.CONTENT_DISPOSITION, String.class);
+        if (ObjectHelper.isNotEmpty(contentDisposition)) {
+            requestBuilder.contentDisposition(contentDisposition);
+        }
+        String cacheControl = exchange.getMessage().getHeader(OSSHeaders.CACHE_CONTROL, String.class);
+        if (ObjectHelper.isNotEmpty(cacheControl)) {
+            requestBuilder.cacheControl(cacheControl);
+        }
+        Map<String, String> metadata = userMetadataOf(exchange);
+        if (!metadata.isEmpty()) {
+            requestBuilder.metadata(metadata);
+        }
+    }
+
+    /**
+     * Returns the user metadata of the CamelAlibabaOssMetadata header, with each name and each value as a text. Returns
+     * an empty Map when the header is not set or empty. Fails when the header has another value that is no Map, or an
+     * entry without a name or without a value.
+     */
+    private static Map<String, String> userMetadataOf(Exchange exchange) {
+        Object header = exchange.getMessage().getHeader(OSSHeaders.METADATA);
+        if (ObjectHelper.isEmpty(header)) {
+            return Map.of();
+        }
+        if (!(header instanceof Map<?, ?> map)) {
+            throw new IllegalArgumentException(
+                    "The " + OSSHeaders.METADATA + " header must be a Map, but it is a "
+                                               + header.getClass().getTypeName());
+        }
+        TypeConverter typeConverter = exchange.getContext().getTypeConverter();
+        Map<String, String> metadata = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            String name = typeConverter.convertTo(String.class, exchange, entry.getKey());
+            if (ObjectHelper.isEmpty(name)) {
+                throw new IllegalArgumentException("The " + OSSHeaders.METADATA + " header has an entry without a name");
+            }
+            String value = typeConverter.convertTo(String.class, exchange, entry.getValue());
+            if (value == null) {
+                throw new IllegalArgumentException(
+                        "The " + OSSHeaders.METADATA + " header has no value for the name " + name);
+            }
+            metadata.put(name, value);
+        }
+        return metadata;
+    }
+
+    /**
+     * Returns the object name of a file from the CamelFileName header of its GenericFile. Returns null when the header
+     * does not name that file. To name the file, the header must be a text with a relative path. The last part of the
+     * path must be the name of the file. No part may be empty, "." or "..". The object name is that path, with a
+     * forward slash in place of each separator of the file system. On Linux and macOS, the file component can turn a
+     * backslash of a name into a separator in this header. Such a header does not name its file.
+     */
+    static String objectNameOf(Object fileName, String name, char separator) {
+        if (!(fileName instanceof String text) || text.isBlank() || new File(text).isAbsolute()) {
+            return null;
+        }
+        String path = text.replace(separator, '/');
+        String[] parts = path.split("/", -1);
+        for (String part : parts) {
+            if (part.isEmpty() || ".".equals(part) || "..".equals(part)) {
+                return null;
+            }
+        }
+        return name.equals(parts[parts.length - 1]) ? path : null;
     }
 
     private Map<String, Object> toPutObjectMap(PutObjectResult result, String bucketName, String objectName) {
@@ -358,6 +443,9 @@ public class OSSProducer extends DefaultProducer {
         map.put("eTag", result.eTag());
         map.put("contentLength", result.contentLength());
         map.put("contentType", result.contentType());
+        map.put("contentEncoding", result.contentEncoding());
+        map.put("contentDisposition", result.contentDisposition());
+        map.put("cacheControl", result.cacheControl());
         map.put("contentMd5", result.contentMd5());
         map.put("lastModified", result.lastModified());
         map.put("storageClass", result.storageClass());

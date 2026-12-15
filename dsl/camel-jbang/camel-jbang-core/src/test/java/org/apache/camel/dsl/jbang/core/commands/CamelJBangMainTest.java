@@ -34,6 +34,7 @@ class CamelJBangMainTest extends CamelCommandBaseTestSupport {
     private CamelJBangMain main;
 
     @BeforeEach
+    @Override
     public void setup() throws Exception {
         super.setup();
 

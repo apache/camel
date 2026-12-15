@@ -46,13 +46,19 @@ class ChaosReplayTest extends ChaosTestSupport {
     void files() throws Exception {
         FileUtil.removeDir(BASE);
         new File(BASE, "orders").mkdirs();
-        // written under a hidden name, which the routes do not take, and then renamed
+    }
+
+    /**
+     * The routes are started and poll every 50 ms: a test writes the files only after it has set what it expects, as
+     * the mock endpoint forgets the bodies it received before the expectation is set.
+     */
+    private static void writeInbox() throws Exception {
         write("inbox/a.txt", "A");
         write("inbox/b.txt", "B");
-        write("kept/c.txt", "C");
     }
 
     private static void write(String name, String body) throws Exception {
+        // written under a hidden name, which the routes do not take, and then renamed
         File file = new File(BASE, name);
         file.getParentFile().mkdirs();
         File hidden = new File(file.getParentFile(), "." + file.getName());
@@ -79,6 +85,7 @@ class ChaosReplayTest extends ChaosTestSupport {
     void theFilesTheRouteTookArePutBack() throws Exception {
         MockEndpoint inbox = getMockEndpoint("mock:inbox");
         inbox.expectedBodiesReceivedInAnyOrder("A", "B");
+        writeInbox();
         MockEndpoint.assertIsSatisfied(context);
         File done = new File(BASE, "inbox/.camel");
         await().atMost(10, TimeUnit.SECONDS).until(() -> ChaosAdvisor.takenFiles(done).size() == 2);
@@ -108,9 +115,9 @@ class ChaosReplayTest extends ChaosTestSupport {
         assertThat(ChaosAdvisor.feed(context.getRoute("orders")).replay()).isNull();
         assertThatThrownBy(() -> chaos().replayFiles("orders")).hasMessageContaining("has taken no files yet");
 
-        write("orders/1.json", "{}");
         orders.reset();
         orders.expectedMessageCount(1);
+        write("orders/1.json", "{}");
         MockEndpoint.assertIsSatisfied(context);
         File done = new File(BASE, "orders/done");
         await().atMost(10, TimeUnit.SECONDS).until(() -> ChaosAdvisor.takenFiles(done).size() == 1);
@@ -125,6 +132,7 @@ class ChaosReplayTest extends ChaosTestSupport {
     @Test
     void aRouteThatLeavesItsFilesIsNotReplayed() throws Exception {
         getMockEndpoint("mock:kept").expectedBodiesReceived("C");
+        write("kept/c.txt", "C");
         MockEndpoint.assertIsSatisfied(context);
         // noop: the route never takes a file of the same name again
         assertThat(ChaosAdvisor.feed(context.getRoute("kept")).replay()).isNull();
@@ -135,6 +143,7 @@ class ChaosReplayTest extends ChaosTestSupport {
     @Test
     void theSuggestionsSayHowToReplay() throws Exception {
         getMockEndpoint("mock:inbox").expectedMessageCount(2);
+        writeInbox();
         MockEndpoint.assertIsSatisfied(context);
         await().atMost(10, TimeUnit.SECONDS)
                 .until(() -> ChaosAdvisor.takenFiles(new File(BASE, "inbox/.camel")).size() == 2);

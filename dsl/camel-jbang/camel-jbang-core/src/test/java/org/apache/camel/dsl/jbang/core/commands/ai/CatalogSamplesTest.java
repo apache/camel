@@ -24,6 +24,7 @@ import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,27 +33,51 @@ public class CatalogSamplesTest {
 
     /**
      * The q4h night of the local-model benchmark (qwen4, Dec 2026): asked for a recipient list, a model asked for the
-     * sample of the Dynamic Router, and wrote a route that loops. The answer says when to use recipientList instead.
+     * sample of the Dynamic Router, and wrote a route that loops. The answer says when to use toD or recipientList
+     * instead.
      */
     @Test
-    void theDynamicRouterSaysWhenToUseARecipientList() {
+    void theDynamicRouterSaysWhenToUseToDOrARecipientList() {
+        String dynamicRouter = CatalogDocs.DYNAMIC_ROUTER_CHOICE + CatalogDocs.COMPUTED_ENDPOINTS;
         for (String name : List.of("dynamicRouter", "dynamic-router", "Dynamic Router")) {
             JsonObject o = CatalogSamples.sample(new DefaultCamelCatalog(), null, name, 2);
-            assertThat(o.getString("choice")).as(name).isEqualTo(CatalogDocs.DYNAMIC_ROUTER_CHOICE)
-                    .contains("use toD, the simplest, for one endpoint", "recipientList for several");
+            assertThat(o.getString("choice")).as(name).isEqualTo(dynamicRouter)
+                    .contains("use toD for one endpoint, as it is the simplest", "recipientList when there are several");
             JsonObject doc = CatalogDocs.catalogDoc(new DefaultCamelCatalog(), name, null, "eip", null, null, false, false,
                     null);
-            assertThat(doc.getString("choice")).as(name).isEqualTo(CatalogDocs.DYNAMIC_ROUTER_CHOICE);
+            assertThat(doc.getString("choice")).as(name).isEqualTo(dynamicRouter);
         }
         // the dynamic-router component has the name of the EIP: its answer says where the EIP is
         JsonObject component = CatalogDocs.catalogDoc(new DefaultCamelCatalog(), "dynamic-router", null, null, null, null,
                 false, false, null);
         assertThat(component.getString("kind")).isEqualTo("component");
-        assertThat(component.getString("choice")).isEqualTo(CatalogDocs.DYNAMIC_ROUTER_COMPONENT_CHOICE)
+        assertThat(component.getString("choice"))
+                .isEqualTo(CatalogDocs.DYNAMIC_ROUTER_COMPONENT_CHOICE + CatalogDocs.COMPUTED_ENDPOINTS)
                 .contains("name=dynamicRouter kind=eip", "use toD", "recipientList");
-        assertThat(CatalogSamples.sample(new DefaultCamelCatalog(), null, "recipientList", 2).get("choice")).isNull();
         assertThat(CatalogDocs.catalogDoc(new DefaultCamelCatalog(), "split", null, null, null, null, false, false, null)
                 .get("choice")).isNull();
+    }
+
+    /**
+     * The q4i night (qwen4, Dec 2026): asked to send each order "with a recipient list" to two endpoints computed from
+     * it, the model asked only for the Multicast sample in all 5 failed runs, and wrote a multicast of two toD steps.
+     * The Multicast and Recipient List answers say when to use toD (one endpoint) or recipientList (several).
+     */
+    @Test
+    void multicastAndRecipientListSayWhenToUseToD() {
+        for (String name : List.of("multicast", "Multicast")) {
+            String sample = CatalogSamples.sample(new DefaultCamelCatalog(), null, name, 2).getString("choice");
+            assertThat(sample).as(name).isEqualTo(CatalogDocs.MULTICAST_CHOICE + CatalogDocs.COMPUTED_ENDPOINTS)
+                    .contains("a list fixed in the route", "use toD for one endpoint", "recipientList when there are");
+            assertThat(CatalogDocs.catalogDoc(new DefaultCamelCatalog(), name, null, "eip", null, null, false, false, null)
+                    .getString("choice")).isEqualTo(sample);
+        }
+        for (String name : List.of("recipientList", "recipient-list")) {
+            String sample = CatalogSamples.sample(new DefaultCamelCatalog(), null, name, 2).getString("choice");
+            assertThat(sample).as(name).isEqualTo(CatalogDocs.RECIPIENT_LIST_CHOICE + CatalogDocs.COMPUTED_ENDPOINTS);
+            assertThat(CatalogDocs.catalogDoc(new DefaultCamelCatalog(), name, null, null, null, null, false, false, null)
+                    .getString("choice")).isEqualTo(sample);
+        }
     }
 
     @Test
@@ -114,6 +139,37 @@ public class CatalogSamplesTest {
         // each sample declares the repository it uses, so it works on its own
         assertThat(((JsonObject) samples.get(1)).getString("yaml")).contains("skipDuplicate: false")
                 .contains("CamelDuplicateMessage").contains("MemoryIdempotentRepository");
+    }
+
+    @Test
+    void recipePrefixReturnsTheFullMarkdownRecipeAndOmittingNameReturnsTheIndex() throws Exception {
+        CamelCatalog catalog = new DefaultCamelCatalog();
+
+        JsonObject index = CatalogSamples.sample(catalog, null, null, 1);
+        assertThat(index.getString("markdown"))
+                .contains("# Pattern recipes", "file-polling-with-idempotent-repository");
+        JsonObject recipeDocument = (JsonObject) Jsoner.deserialize(catalog.patternRecipesJSon());
+        JsonArray catalogRecipes = (JsonArray) recipeDocument.get("recipes");
+        assertThat((JsonArray) index.get("recipes")).hasSize(catalogRecipes.size());
+
+        JsonObject detail = CatalogSamples.sample(
+                catalog, null, "recipe:file-polling-with-idempotent-repository", 1);
+
+        assertThat(detail.getString("markdown"))
+                .contains("Recipe ID: `file-polling-with-idempotent-repository`",
+                        "```yaml", "## Pitfalls");
+        assertThat(detail.get("error")).isNull();
+    }
+
+    @Test
+    void explicitEipKindTakesPrecedenceOverAnIdMatchingARecipe() {
+        CamelCatalog catalog = new DefaultCamelCatalog();
+        JsonObject answer = CatalogSamples.sample(catalog, "eip", "idempotent-consumer", 1);
+
+        assertThat(answer.getString("name")).isEqualTo("idempotentConsumer");
+        assertThat(answer.get("samples")).isNotNull();
+        assertThat(answer.get("markdown")).isNull();
+        assertThat(answer.get("error")).isNull();
     }
 
     @Test
@@ -274,7 +330,7 @@ public class CatalogSamplesTest {
     void theToolIsOnTheSharedRegistry() {
         ToolDescriptor td = ToolRegistry.authoringTools().stream()
                 .filter(t -> t.name().equals("camel_catalog_sample")).findFirst().orElseThrow();
-        assertThat(td.params()).anyMatch(p -> p.name().equals("name") && p.required());
+        assertThat(td.params()).anyMatch(p -> p.name().equals("name") && !p.required());
         assertThat(td.params()).anyMatch(p -> p.name().equals("limit") && !p.required());
     }
 
@@ -564,4 +620,23 @@ public class CatalogSamplesTest {
                 .contains("write refErrorHandler where they write theirs")
                 .contains("camel_catalog_doc refErrorHandler");
     }
+
+    @Test
+    void onlyPrimaryEipsAdvertiseTheirPatternRecipe() {
+        CamelCatalog catalog = new DefaultCamelCatalog();
+
+        assertThat(PatternRecipes.idsForEip(catalog, "idempotentConsumer"))
+                .containsExactly("idempotent-consumer");
+        assertThat(PatternRecipes.idsForEip(catalog, "circuitBreaker"))
+                .containsExactly("circuit-breaker-with-fallback");
+        assertThat(PatternRecipes.idsForEip(catalog, "saga"))
+                .containsExactly("saga-coordination-with-compensation");
+        assertThat(PatternRecipes.idsForEip(catalog, "throttle"))
+                .containsExactly("throttling-rate-limiting");
+
+        assertThat(PatternRecipes.idsForEip(catalog, "unmarshal")).isEmpty();
+        assertThat(PatternRecipes.idsForEip(catalog, "to")).isEmpty();
+        assertThat(PatternRecipes.idsForEip(catalog, "setBody")).isEmpty();
+    }
+
 }

@@ -21,7 +21,7 @@ For a deeper and better understanding of Apache Camel, an xref:faq:what-is-camel
 == Overview
 
 * xref:getting-started.adoc[Getting Started]
-* xref:book-getting-started.adoc[Longer Getting Started Guide]
+* xref:camel-core:getting-started:index.adoc[Longer Getting Started Guide]
 * xref:faq:index.adoc[FAQ]
 * https://github.com/apache/camel/blob/main/NOTICE.txt[Legal Notice]
 
@@ -45,7 +45,7 @@ For a deeper and better understanding of Apache Camel, an xref:faq:what-is-camel
 === User Guide
 
 * xref:getting-started.adoc[Getting Started]
-* xref:book-getting-started.adoc[Longer Getting Started Guide]
+* xref:camel-core:getting-started:index.adoc[Longer Getting Started Guide]
 * xref:spring.adoc[Working with Camel and Spring]
 * xref:camelcontext-autoconfigure.adoc[Auto Configuration]
 * xref:bean-integration.adoc[Bean Integration]
@@ -123,4 +123,4 @@ For a deeper and better understanding of Apache Camel, an xref:faq:what-is-camel
 
 == Developers
 
-* xref:building.adoc[Building Camel from Source]
+* xref:camel-core:contributing:building.adoc[Building Camel from Source]

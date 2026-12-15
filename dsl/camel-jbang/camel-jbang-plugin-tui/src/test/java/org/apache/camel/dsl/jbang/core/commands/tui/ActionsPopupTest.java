@@ -42,6 +42,7 @@ class ActionsPopupTest {
         assertEquals(ActionsPopup.Action.DOCTOR, ActionsPopup.actionForLabel("Run Doctor"));
         assertEquals(ActionsPopup.Action.DOCTOR, ActionsPopup.actionForLabel("run doctor"));
         assertEquals(ActionsPopup.Action.RUN_EXAMPLE, ActionsPopup.actionForLabel("Run an Example..."));
+        assertEquals(ActionsPopup.Action.BROWSE_RECIPES, ActionsPopup.actionForLabel("Browse Recipes..."));
         assertEquals(ActionsPopup.Action.GOTO_TAB, ActionsPopup.actionForLabel("Go to... (Shift+F2)"));
         assertEquals(ActionsPopup.Action.SWITCH_INTEGRATION, ActionsPopup.actionForLabel("Switch Integration (F3)"));
         assertEquals(ActionsPopup.Action.RUN_INFRA, ActionsPopup.actionForLabel("Run Dev/Infra Service..."));

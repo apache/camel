@@ -56,9 +56,6 @@ public class HiveMQEndpoint extends DefaultEndpoint implements EndpointServiceLo
     @Metadata(required = true)
     private String topic;
 
-    /**
-     * The HiveMQ component configuration options.
-     */
     @UriParam
     @Metadata(description = "To use a custom HiveMQConfiguration")
     private HiveMQConfiguration configuration;

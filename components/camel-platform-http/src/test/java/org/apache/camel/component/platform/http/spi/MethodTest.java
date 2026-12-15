@@ -29,12 +29,19 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class MethodTest {
 
     @Test
-    void parsesNullAndBlankListsAsAllMethods() {
+    void parsesNullAndAllAsAllMethods() {
         assertSame(Method.getAll(), Method.parseList(null));
-        assertSame(Method.getAll(), Method.parseList(""));
-        assertSame(Method.getAll(), Method.parseList(" \t\r\n"));
-        assertSame(Method.getAll(), Method.parseList(",,,"));
-        assertSame(Method.getAll(), Method.parseList(" , , "));
+        assertSame(Method.getAll(), Method.parseList("all"));
+        assertSame(Method.getAll(), Method.parseList(" ALL "));
+        assertSame(Method.getAll(), Method.parseList("GET,all"));
+    }
+
+    @Test
+    void rejectsBlankLists() {
+        assertThrows(IllegalArgumentException.class, () -> Method.parseList(""));
+        assertThrows(IllegalArgumentException.class, () -> Method.parseList(" \t\r\n"));
+        assertThrows(IllegalArgumentException.class, () -> Method.parseList(",,,"));
+        assertThrows(IllegalArgumentException.class, () -> Method.parseList(" , , "));
     }
 
     @Test

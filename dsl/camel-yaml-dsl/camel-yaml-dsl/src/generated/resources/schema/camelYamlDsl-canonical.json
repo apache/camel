@@ -378,7 +378,7 @@
           "closeCorrelationKeyOnCompletion" : {
             "type" : "number",
             "title" : "Close Correlation Key On Completion",
-            "description" : "Closes a correlation key when its complete. Late arriving exchanges with a closed correlation key will throw a ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded."
+            "description" : "Closes a correlation key when it is complete. Late arriving exchanges with a closed correlation key will throw a ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded."
           },
           "completeAllOnStop" : {
             "type" : "boolean",
@@ -389,7 +389,7 @@
           "completionFromBatchConsumer" : {
             "type" : "boolean",
             "title" : "Completion From Batch Consumer",
-            "description" : "Enables batch completion mode where aggregation completes based on the total number of exchanges reported by a batch consumer. Cannot be used together with discardOnAggregationFailure.",
+            "description" : "Enables batch completion mode where aggregation completes based on the total number of exchanges reported by a batch consumer. Cannot be used together with discardOnAggregationFailure. Enable eagerCheckCompletion as well, so the batch completion is detected on each incoming exchange.",
             "default" : false
           },
           "completionInterval" : {
@@ -421,7 +421,7 @@
           "completionTimeout" : {
             "type" : "string",
             "title" : "Completion Timeout",
-            "description" : "Time that an aggregated exchange should be inactive before its complete (timeout). Cannot be used together with completionInterval."
+            "description" : "Time that an aggregated exchange should be inactive before it is complete (timeout). Cannot be used together with completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the timeout value."
           },
           "completionTimeoutCheckerInterval" : {
             "type" : "string",
@@ -431,7 +431,7 @@
           },
           "completionTimeoutExpression" : {
             "title" : "Completion Timeout Expression",
-            "description" : "Time in millis that an aggregated exchange should be inactive before its complete (timeout), evaluated as an expression allowing dynamic timeout values.",
+            "description" : "Time in millis that an aggregated exchange should be inactive before it is complete (timeout), evaluated as an expression allowing dynamic timeout values.",
             "$ref" : "#/items/definitions/org.apache.camel.model.ExpressionSubElementDefinition"
           },
           "correlationExpression" : {
@@ -509,7 +509,7 @@
           "optimisticLockingSyncRetry" : {
             "type" : "boolean",
             "title" : "Optimistic Locking Sync Retry",
-            "description" : "When optimistic locking is enabled, retries happen synchronously in the same thread instead of being scheduled on a background thread. This preserves transaction context for repositories that require single-thread transactional guarantees.",
+            "description" : "When optimistic locking is enabled, retries happen synchronously in the same thread instead of being scheduled on a background thread. This preserves transaction context for repositories that require single-thread transactional guarantees. Only takes effect when optimisticLocking is enabled.",
             "default" : false
           },
           "parallelProcessing" : {
@@ -1323,7 +1323,7 @@
           "variableReceive" : {
             "type" : "string",
             "title" : "Variable Receive",
-            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message."
           },
           "variableSend" : {
             "type" : "string",
@@ -1676,7 +1676,7 @@
           "completionEager" : {
             "type" : "boolean",
             "title" : "Completion Eager",
-            "description" : "Sets whether to complete the idempotent consumer eager or when the exchange is done.",
+            "description" : "Sets whether to complete the idempotent consumer eager or when the exchange is done. If eager, then what happens to the exchange after the idempotent consumer block does not affect the state; otherwise a later failure rolls back the state.",
             "default" : false
           },
           "description" : {
@@ -1725,7 +1725,7 @@
           "skipDuplicate" : {
             "type" : "boolean",
             "title" : "Skip Duplicate",
-            "description" : "Sets whether to skip duplicates or not. The default behavior is to skip duplicates.",
+            "description" : "Sets whether to skip duplicates or not. The default behavior is to skip duplicates. A duplicate message has the exchange property CamelDuplicateMessage set to true.",
             "default" : true
           },
           "steps" : {
@@ -2294,12 +2294,12 @@
           "variableReceive" : {
             "type" : "string",
             "title" : "Variable Receive",
-            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message."
           },
           "variableSend" : {
             "type" : "string",
             "title" : "Variable Send",
-            "description" : "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The headers of the current message are still used."
           },
           "xmlSecurity" : {
             "$ref" : "#/items/definitions/org.apache.camel.model.dataformat.XMLSecurityDataFormat"
@@ -2374,7 +2374,7 @@
           "parallelAggregate" : {
             "type" : "boolean",
             "title" : "Parallel Aggregate",
-            "description" : "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive higher performance when the AggregationStrategy is implemented as thread-safe.",
+            "description" : "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve higher performance when the AggregationStrategy is implemented as thread-safe.",
             "deprecated" : true,
             "default" : false
           },
@@ -2399,7 +2399,7 @@
           "stopOnException" : {
             "type" : "boolean",
             "title" : "Stop On Exception",
-            "description" : "If enabled then stops further multicast processing if an exception or failure occurred during processing of an exchange, and the caused exception will be thrown. The default behavior is to not stop but continue processing till the end.",
+            "description" : "If enabled then stops further multicast processing if an exception or failure occurred during processing of an exchange, and the caused exception will be thrown. It also stops when the exception was handled by the error handler, such as by onException. The default behavior is to not stop but continue processing till the end.",
             "default" : false
           },
           "streaming" : {
@@ -2417,7 +2417,7 @@
           "timeout" : {
             "type" : "string",
             "title" : "Timeout",
-            "description" : "Total timeout in millis when using parallel processing. If the multicast has not been able to process all replies within the given timeframe, then the timeout triggers and the multicast breaks out and continues.",
+            "description" : "Total timeout in millis when using parallel processing. If the multicast has not been able to process all replies within the given timeframe, then the timeout triggers and the multicast breaks out and continues. Tasks that are still running when the timeout is reached may continue to run.",
             "default" : "0"
           }
         }
@@ -2493,7 +2493,7 @@
           "useOriginalMessage" : {
             "type" : "boolean",
             "title" : "Use Original Message",
-            "description" : "Will use the original input message when an Exchange for this on completion. By default this feature is off.",
+            "description" : "Will use the original input message when an Exchange for this on completion. By default this feature is off. The original message is the input of the current unit of work, which typically spans one route, or several routes connected by internal endpoints such as direct or seda.",
             "default" : false
           }
         }
@@ -2855,7 +2855,7 @@
           "untilCheck" : {
             "type" : "string",
             "title" : "Until Check",
-            "description" : "Predicate to evaluate whether the processing can resume. Returns true if consumption can resume, or false otherwise."
+            "description" : "Predicate to evaluate whether the processing can resume. Returns true if consumption can resume, or false otherwise. When the predicate is called depends on the component."
           }
         },
         "required" : [ "consumerListener", "untilCheck" ]
@@ -2980,7 +2980,7 @@
           "variableReceive" : {
             "type" : "string",
             "title" : "Variable Receive",
-            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message."
           }
         },
         "required" : [ "uri" ]
@@ -3069,13 +3069,13 @@
           "timeout" : {
             "type" : "string",
             "title" : "Timeout",
-            "description" : "Timeout in millis when polling from the external service. A negative value waits until a message is available (could block indefinitely). Zero attempts to receive immediately without waiting. A positive value waits up to the given timeout.",
+            "description" : "Timeout in millis when polling from the external service. A negative value waits until a message is available (could block indefinitely). Zero attempts to receive immediately without waiting. A positive value waits up to the given timeout. As the default (-1) can block indefinitely, it is recommended to set a timeout.",
             "default" : "-1"
           },
           "variableReceive" : {
             "type" : "string",
             "title" : "Variable Receive",
-            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message."
           }
         }
       },
@@ -3161,7 +3161,7 @@
           "aggregationStrategy" : {
             "type" : "string",
             "title" : "Aggregation Strategy",
-            "description" : "Sets the AggregationStrategy to be used to assemble the replies from the recipients, into a single outgoing message."
+            "description" : "Sets the AggregationStrategy to be used to assemble the replies from the recipients, into a single outgoing message. By default Camel uses the last reply as the outgoing message."
           },
           "aggregationStrategyMethodAllowNull" : {
             "type" : "boolean",
@@ -3235,7 +3235,7 @@
           "parallelAggregate" : {
             "type" : "boolean",
             "title" : "Parallel Aggregate",
-            "description" : "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive higher performance when the AggregationStrategy is implemented as thread-safe.",
+            "description" : "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve higher performance when the AggregationStrategy is implemented as thread-safe.",
             "deprecated" : true,
             "default" : false
           },
@@ -3254,7 +3254,7 @@
           "stopOnException" : {
             "type" : "boolean",
             "title" : "Stop On Exception",
-            "description" : "Stops further processing if an exception or failure occurred during processing of an exchange and the caused exception will be thrown.",
+            "description" : "Stops further processing if an exception or failure occurred during processing of an exchange and the caused exception will be thrown. It also stops when the exception was handled by the error handler, such as by onException.",
             "default" : false
           },
           "streaming" : {
@@ -3272,7 +3272,7 @@
           "timeout" : {
             "type" : "string",
             "title" : "Timeout",
-            "description" : "Sets a total timeout specified in millis, when using parallel processing. If the Recipient List hasn't been able to send and process all replies within the given timeframe, then the timeout triggers and the Recipient List breaks out and continues.",
+            "description" : "Sets a total timeout specified in millis, when using parallel processing. If the Recipient List hasn't been able to send and process all replies within the given timeframe, then the timeout triggers and the Recipient List breaks out and continues. Tasks that are still running when the timeout is reached may continue to run.",
             "default" : "0"
           }
         }
@@ -4061,6 +4061,9 @@
           },
           "precondition" : {
             "type" : "string"
+          },
+          "transacted" : {
+            "$ref" : "#/items/definitions/org.apache.camel.model.TransactedDefinition"
           }
         }
       },
@@ -4304,7 +4307,7 @@
           "completionMode" : {
             "type" : "string",
             "title" : "Completion Mode",
-            "description" : "Determine how the saga should be considered complete. When set to AUTO, the saga is completed when the exchange is processed successfully, or compensated when it completes exceptionally. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.",
+            "description" : "Determine how the saga should be considered complete. When set to AUTO, a saga started by this block is completed when the block ends successfully, or compensated when a step of the block fails. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.",
             "default" : "AUTO",
             "enum" : [ "AUTO", "MANUAL" ]
           },
@@ -4781,7 +4784,7 @@
           "errorThreshold" : {
             "type" : "number",
             "title" : "Error Threshold",
-            "description" : "Sets the error threshold as a fraction (0.0-1.0) of failed items before aborting the split operation. For example, 0.1 means abort if more than 10% of items fail. When the threshold is exceeded, a org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException . When set, individual item failures are tracked but processing continues until the threshold is exceeded. Note: When combined with parallelProcessing , the failure ratio may vary between runs because parallel items complete in non-deterministic order. For deterministic abort behavior with parallel processing, prefer maxFailedRecords (absolute count) over errorThreshold (ratio)."
+            "description" : "Sets the error threshold as a fraction (0.0-1.0) of failed items before aborting the split operation. For example, 0.1 means abort if more than 10% of items fail. When the threshold is exceeded, a org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. When set, individual item failures are tracked but processing continues until the threshold is exceeded. Note: When combined with parallelProcessing, the failure ratio may vary between runs because parallel items complete in non-deterministic order. For deterministic abort behavior with parallel processing, prefer maxFailedRecords (absolute count) over errorThreshold (ratio)."
           },
           "executorService" : {
             "type" : "string",
@@ -4806,7 +4809,7 @@
           "maxFailedRecords" : {
             "type" : "number",
             "title" : "Max Failed Records",
-            "description" : "Sets the maximum number of failed records before aborting the split operation. When the count is exceeded, a org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException . Can be combined with errorThreshold processing aborts when either threshold is exceeded."
+            "description" : "Sets the maximum number of failed records before aborting the split operation. When the count is exceeded, a org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. Can be combined with errorThreshold: processing aborts when either threshold is exceeded."
           },
           "note" : {
             "type" : "string",
@@ -4821,7 +4824,7 @@
           "parallelAggregate" : {
             "type" : "boolean",
             "title" : "Parallel Aggregate",
-            "description" : "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive higher performance when the AggregationStrategy is implemented as thread-safe.",
+            "description" : "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve higher performance when the AggregationStrategy is implemented as thread-safe.",
             "deprecated" : true,
             "default" : false
           },
@@ -4834,7 +4837,7 @@
           "resumeStrategy" : {
             "type" : "string",
             "title" : "Resume Strategy",
-            "description" : "Sets a ResumeStrategy for resume-from-last-position support. The watermark key must also be configured via watermarkKey(String) ."
+            "description" : "Sets a ResumeStrategy for resume-from-last-position support. The watermark key must also be configured via watermarkKey."
           },
           "shareUnitOfWork" : {
             "type" : "boolean",
@@ -4851,13 +4854,13 @@
           "stopOnException" : {
             "type" : "boolean",
             "title" : "Stop On Exception",
-            "description" : "If enabled then stops further split processing if an exception or failure occurred during processing of a split message, and the caused exception will be thrown. The default behavior is to not stop but continue processing till the end.",
+            "description" : "If enabled then stops further split processing if an exception or failure occurred during processing of a split message, and the caused exception will be thrown. It also stops when the exception was handled by the error handler, such as by onException. The default behavior is to not stop but continue processing till the end.",
             "default" : false
           },
           "streaming" : {
             "type" : "boolean",
             "title" : "Streaming",
-            "description" : "When enabled then the splitter splits the original message on-demand, and each split message is processed one by one. This reduces memory usage as the splitter does not split all messages first.",
+            "description" : "When enabled then the splitter splits the original message on-demand, and each split message is processed one by one. This reduces memory usage as the splitter does not split all messages first. In streaming mode the total size (exchange property CamelSplitSize) is only known on the last split message, and replies are aggregated in the order they come back.",
             "default" : false
           },
           "synchronous" : {
@@ -4869,7 +4872,7 @@
           "timeout" : {
             "type" : "string",
             "title" : "Timeout",
-            "description" : "Total timeout in millis when using parallel processing. If the splitter has not been able to process all replies within the given timeframe, then the timeout triggers and the splitter breaks out and continues.",
+            "description" : "Total timeout in millis when using parallel processing. If the splitter has not been able to process all replies within the given timeframe, then the timeout triggers and the splitter breaks out and continues. Tasks that are still running when the timeout is reached may continue to run.",
             "default" : "0"
           },
           "watermarkExpression" : {
@@ -5182,7 +5185,7 @@
           "callerRunsWhenRejected" : {
             "type" : "boolean",
             "title" : "Caller Runs When Rejected",
-            "description" : "Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when its full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no configured rejection handler.",
+            "description" : "Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when it is full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no configured rejection handler.",
             "default" : true
           },
           "description" : {
@@ -5414,12 +5417,12 @@
           "variableReceive" : {
             "type" : "string",
             "title" : "Variable Receive",
-            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message."
           },
           "variableSend" : {
             "type" : "string",
             "title" : "Variable Send",
-            "description" : "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The headers of the current message are still used."
           }
         },
         "required" : [ "uri" ]
@@ -5496,12 +5499,12 @@
           "variableReceive" : {
             "type" : "string",
             "title" : "Variable Receive",
-            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message."
           },
           "variableSend" : {
             "type" : "string",
             "title" : "Variable Send",
-            "description" : "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The headers of the current message are still used."
           }
         },
         "required" : [ "uri" ]
@@ -5895,12 +5898,12 @@
           "variableReceive" : {
             "type" : "string",
             "title" : "Variable Receive",
-            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message."
           },
           "variableSend" : {
             "type" : "string",
             "title" : "Variable Send",
-            "description" : "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The headers of the current message are still used."
           },
           "xmlSecurity" : {
             "$ref" : "#/items/definitions/org.apache.camel.model.dataformat.XMLSecurityDataFormat"
@@ -5954,7 +5957,7 @@
           "predicateExceptionFactory" : {
             "type" : "string",
             "title" : "Predicate Exception Factory",
-            "description" : "Reference to a custom PredicateExceptionFactory for creating the exception when validation fails."
+            "description" : "Reference to a custom PredicateExceptionFactory for creating the exception when validation fails. By default Camel throws PredicateValidationException."
           }
         }
       },
@@ -6099,12 +6102,12 @@
           "variableReceive" : {
             "type" : "string",
             "title" : "Variable Receive",
-            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message."
           },
           "variableSend" : {
             "type" : "string",
             "title" : "Variable Send",
-            "description" : "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+            "description" : "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The headers of the current message are still used."
           }
         },
         "required" : [ "uri" ]
@@ -6404,12 +6407,12 @@
           "disableFeatures" : {
             "type" : "string",
             "title" : "Disable Features",
-            "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma."
+            "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
           },
           "enableFeatures" : {
             "type" : "string",
             "title" : "Enable Features",
-            "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma."
+            "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
           },
           "id" : {
             "type" : "string",
@@ -6565,7 +6568,7 @@
           "beanReaderErrorHandlerType" : {
             "type" : "string",
             "title" : "Bean Reader Error Handler Type",
-            "description" : "To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the fully qualified class name of the error handler."
+            "description" : "To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the fully qualified class name of the error handler. The options ignoreUnidentifiedRecords, ignoreUnexpectedRecords and ignoreInvalidRecords may not be in use with a custom error handler."
           },
           "encoding" : {
             "type" : "string",
@@ -6688,12 +6691,12 @@
           "disableFeatures" : {
             "type" : "string",
             "title" : "Disable Features",
-            "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma."
+            "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
           },
           "enableFeatures" : {
             "type" : "string",
             "title" : "Enable Features",
-            "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma."
+            "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
           },
           "id" : {
             "type" : "string",
@@ -7238,7 +7241,7 @@
           "omitResourceId" : {
             "type" : "boolean",
             "title" : "Omit Resource Id",
-            "description" : "If set to true (default is false) the ID of any resources being encoded will not be included in the output.",
+            "description" : "If set to true (default is false) the ID of any resources being encoded will not be included in the output. This applies only to root resources, not to contained resources.",
             "default" : false
           },
           "overrideResourceIdWithBundleEntryFullUrl" : {
@@ -7351,7 +7354,7 @@
           "omitResourceId" : {
             "type" : "boolean",
             "title" : "Omit Resource Id",
-            "description" : "If set to true (default is false) the ID of any resources being encoded will not be included in the output.",
+            "description" : "If set to true (default is false) the ID of any resources being encoded will not be included in the output. This applies only to root resources, not to contained resources.",
             "default" : false
           },
           "overrideResourceIdWithBundleEntryFullUrl" : {
@@ -7786,7 +7789,7 @@
           "accessExternalSchemaProtocols" : {
             "type" : "string",
             "title" : "Access External Schema Protocols",
-            "description" : "Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element."
+            "description" : "Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element. Use false or none to deny all access, a protocol such as file to allow only that protocol, or all to allow all protocols."
           },
           "allowPartClassFromHeader" : {
             "type" : "boolean",
@@ -7985,12 +7988,12 @@
           "disableFeatures" : {
             "type" : "string",
             "title" : "Disable Features",
-            "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name."
+            "description" : "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
           },
           "enableFeatures" : {
             "type" : "string",
             "title" : "Enable Features",
-            "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name."
+            "description" : "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature."
           },
           "id" : {
             "type" : "string",
@@ -8053,7 +8056,7 @@
           "timezone" : {
             "type" : "string",
             "title" : "Timezone",
-            "description" : "If set then Jackson will use the Timezone when marshalling/unmarshalling."
+            "description" : "If set then Jackson will use the Timezone when marshalling/unmarshalling. Has no effect on the other JSON libraries, such as Gson and Fastjson."
           },
           "unmarshalType" : {
             "type" : "string",
@@ -8245,7 +8248,7 @@
           "provider" : {
             "type" : "string",
             "title" : "Provider",
-            "description" : "Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the IAIK JCE provider."
+            "description" : "Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the IAIK JCE provider. The Sun JCE provider does not work."
           },
           "requireIntegrityProtection" : {
             "type" : "boolean",
@@ -8266,7 +8269,7 @@
           "signatureKeyUserid" : {
             "type" : "string",
             "title" : "Signature Key Userid",
-            "description" : "User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during decryption)."
+            "description" : "User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during decryption). If no User ID is set for the signature verification, then any public key of the public keyring can be used."
           },
           "signaturePassword" : {
             "type" : "string",
@@ -8276,7 +8279,7 @@
           "signatureVerificationOption" : {
             "type" : "string",
             "title" : "Signature Verification Option",
-            "description" : "Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore, no_signature_allowed."
+            "description" : "Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore, no_signature_allowed. optional verifies the signatures when there are any, required fails without a signature, ignore skips the verification, and no_signature_allowed fails when the message is signed."
           }
         }
       },
@@ -8550,7 +8553,7 @@
           "elementNameStrategy" : {
             "type" : "string",
             "title" : "Element Name Strategy",
-            "description" : "Refers to an element strategy to lookup from the registry."
+            "description" : "Refers to an element strategy to lookup from the registry. Out of the box there are QNameStrategy, TypeNameStrategy and ServiceInterfaceStrategy (for stub code generated with cxf-codegen) in the package org.apache.camel.dataformat.soap.name."
           },
           "encoding" : {
             "type" : "string",
@@ -8565,7 +8568,7 @@
           "ignoreUnmarshalledHeaders" : {
             "type" : "boolean",
             "title" : "Ignore Unmarshalled Headers",
-            "description" : "Whether to ignore headers that were not unmarshalled.",
+            "description" : "Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST.",
             "default" : false
           },
           "namespacePrefix" : {
@@ -9374,11 +9377,31 @@
         "type" : "object",
         "additionalProperties" : false,
         "properties" : {
+          "aesKeyStrength" : {
+            "type" : "string",
+            "title" : "Aes Key Strength",
+            "description" : "The AES key strength in bits, used when encrypting with the AES method (marshal only). When decrypting, the key strength is detected from the zip file. An unsupported value fails at startup.",
+            "default" : "256",
+            "enum" : [ "128", "256" ]
+          },
           "allowEmptyDirectory" : {
             "type" : "boolean",
             "title" : "Allow Empty Directory",
             "description" : "If the zip file has more than one entry, setting this option to true, allows to get the iterator even if the directory is empty.",
             "default" : false
+          },
+          "allowUnencrypted" : {
+            "type" : "boolean",
+            "title" : "Allow Unencrypted",
+            "description" : "When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry fails, so that the password makes sure the content was encrypted with it.",
+            "default" : false
+          },
+          "encryptionMethod" : {
+            "type" : "string",
+            "title" : "Encryption Method",
+            "description" : "The encryption method used to encrypt the zip file when a password is set (marshal only). ZIP_STANDARD (ZipCrypto) is a legacy method with known weaknesses; prefer AES. When decrypting, the method is detected from the zip file. An unsupported value fails at startup.",
+            "default" : "AES",
+            "enum" : [ "AES", "ZIP_STANDARD" ]
           },
           "id" : {
             "type" : "string",
@@ -9390,6 +9413,12 @@
             "title" : "Max Decompressed Size",
             "description" : "Set the maximum decompressed size of a zip file (in bytes). The default value if not specified corresponds to 1 gigabyte. Set to -1 to disable setting a maximum decompressed size.",
             "default" : 1073741824
+          },
+          "password" : {
+            "type" : "string",
+            "title" : "Password",
+            "description" : "Password used to encrypt the zip file (marshal) or to decrypt it (unmarshal). The CamelZipFilePassword header, when present, takes precedence over this option. When neither is set, the zip file is not encrypted, and an encrypted zip file cannot be read. An empty password fails.",
+            "format" : "password"
           },
           "preservePathElements" : {
             "type" : "boolean",
@@ -10402,7 +10431,7 @@
           "scope" : {
             "type" : "string",
             "title" : "Scope",
-            "description" : "Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint.",
+            "description" : "Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint. A singleton bean must be thread-safe. Request scope creates or looks up the bean once per exchange, and prototype scope on every call (a lookup then depends on the bean registry).",
             "default" : "Singleton",
             "enum" : [ "Singleton", "Request", "Prototype" ]
           },
@@ -10935,7 +10964,7 @@
           "preCompile" : {
             "type" : "boolean",
             "title" : "Pre Compile",
-            "description" : "Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default.",
+            "description" : "Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default. Turn it off when the application is compiled ahead of time, such as with camel-quarkus, so the XPath factory of the runtime is used.",
             "default" : true
           },
           "resolveResource" : {
@@ -10970,7 +10999,7 @@
           "threadSafety" : {
             "type" : "boolean",
             "title" : "Thread Safety",
-            "description" : "Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as the result type, and the returned set has multiple elements.",
+            "description" : "Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as the result type, and the returned set has multiple elements. Enable it when the NODESET is processed concurrently, such as in a parallel Splitter, or when using Saxon.",
             "default" : false
           },
           "trim" : {
@@ -11908,7 +11937,7 @@
           "dataFormat" : {
             "type" : "string",
             "title" : "Data Format",
-            "description" : "The data format of the parameter such as binary, date, date-time, or password."
+            "description" : "The data format of the parameter such as binary, date, date-time, or password. The format is usually derived from the dataType alone."
           },
           "dataType" : {
             "type" : "string",
@@ -12417,7 +12446,7 @@
           "dataFormat" : {
             "type" : "string",
             "title" : "Data Format",
-            "description" : "The data format of the header such as binary, date, date-time, or password."
+            "description" : "The data format of the header such as binary, date, date-time, or password. The format is usually derived from the dataType alone."
           },
           "dataType" : {
             "type" : "string",
@@ -12612,7 +12641,7 @@
           "apiVendorExtension" : {
             "type" : "boolean",
             "title" : "Api Vendor Extension",
-            "description" : "Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as vendor extension (eg keys starting with x-) such as route ids, class names etc.",
+            "description" : "Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as vendor extension (eg keys starting with x-) such as route ids, class names etc. Turn it off if the API tooling does not support vendor extensions.",
             "default" : false
           },
           "bindingMode" : {
@@ -12630,13 +12659,13 @@
           "clientRequestValidation" : {
             "type" : "boolean",
             "title" : "Client Request Validation",
-            "description" : "Whether to enable validation of the client request to check whether Content-Type/Accept headers, required parameters, and message body are valid.",
+            "description" : "Whether to enable validation of the client request to check whether Content-Type/Accept headers, required parameters, and message body are valid. A validation error returns HTTP status 415 (Content-Type), 406 (Accept) or 400 (missing required data or an invalid body).",
             "default" : false
           },
           "clientResponseValidation" : {
             "type" : "boolean",
             "title" : "Client Response Validation",
-            "description" : "Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and headers match the Rest DSL response definition.",
+            "description" : "Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and headers match the Rest DSL response definition. A validation error returns HTTP status 500.",
             "default" : false
           },
           "component" : {
@@ -12717,7 +12746,7 @@
           "inlineRoutes" : {
             "type" : "boolean",
             "title" : "Inline Routes",
-            "description" : "Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline this as a single route, however this requires to use direct endpoints, which must be unique per service.",
+            "description" : "Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline this as a single route, however this requires to use direct endpoints, which must be unique per service. A rest service whose route does not start with a direct endpoint is not inlined.",
             "default" : true
           },
           "jsonDataFormat" : {
@@ -12735,7 +12764,7 @@
           "producerApiDoc" : {
             "type" : "string",
             "title" : "Producer Api Doc",
-            "description" : "Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid according to the api document."
+            "description" : "Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid according to the api document. The document is loaded from the classpath by default; use file: or http: to load it from elsewhere."
           },
           "producerComponent" : {
             "type" : "string",

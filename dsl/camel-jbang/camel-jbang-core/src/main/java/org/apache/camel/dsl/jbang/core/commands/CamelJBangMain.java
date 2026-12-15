@@ -43,6 +43,7 @@ import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogDoc;
 import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogKamelet;
 import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogLanguage;
 import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogOther;
+import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogRecipe;
 import org.apache.camel.dsl.jbang.core.commands.catalog.CatalogTransformer;
 import org.apache.camel.dsl.jbang.core.commands.config.ConfigCommand;
 import org.apache.camel.dsl.jbang.core.commands.config.ConfigGet;
@@ -107,13 +108,11 @@ public class CamelJBangMain implements Command<CommandInvocation> {
     /**
      * The aesh metadata of the commands of the CLI, which the aesh annotation processor generates, together with its
      * registry GeneratedCommandMetadataRegistry (the aeshRegistryClass option in the pom). Export is extended by
-     * KubernetesExport, which has options of its own (and its super classes have no metadata, so they are not looked
-     * up).
+     * KubernetesExport, which has options of its own (and its super class has no metadata, so it is not looked up).
      */
     static final CommandMetadataRegistry COMMAND_METADATA = new CommandMetadataRegistry(
             new GeneratedCommandMetadataRegistry(),
             Set.of("org.apache.camel.dsl.jbang.core.commands.Export",
-                    "org.apache.camel.dsl.jbang.core.commands.ExportBaseCommand",
                     "org.apache.camel.dsl.jbang.core.commands.CamelCommand"));
 
     @Option(name = "version", shortName = 'V', hasValue = false, description = "Print version information and exit")
@@ -309,7 +308,8 @@ public class CamelJBangMain implements Command<CommandInvocation> {
                     .addSubcommand("kamelet", CommandTree.lazy(() -> cmd(new CatalogKamelet())))
                     .addSubcommand("transformer", CommandTree.lazy(() -> cmd(new CatalogTransformer())))
                     .addSubcommand("language", CommandTree.lazy(() -> cmd(new CatalogLanguage())))
-                    .addSubcommand("other", CommandTree.lazy(() -> cmd(new CatalogOther()))));
+                    .addSubcommand("other", CommandTree.lazy(() -> cmd(new CatalogOther())))
+                    .addSubcommand("recipe", CommandTree.lazy(() -> cmd(new CatalogRecipe()))));
         }
         if (shouldCreate(only, "cmd")) {
             commandLine.addSubcommand("cmd", new CommandTree(cmd(new CamelAction()))
