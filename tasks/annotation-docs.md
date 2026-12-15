@@ -190,7 +190,7 @@ two: check the module itself.
 | camel-nats | `components/camel-nats` | 2 | 0 | |
 | camel-neo4j | `components/camel-ai/camel-neo4j` | 1 | 1 | |
 | camel-netty | `components/camel-netty` | 0 | 14 | |
-| camel-netty-http | `components/camel-netty-http` | 18 | 0 | |
+| camel-netty-http | `components/camel-netty-http` | 18 | 0 | yes |
 | camel-opa | `components/camel-opa` | 1 | 0 | |
 | camel-openai | `components/camel-ai/camel-openai` | 1 | 0 | |
 | camel-openfga | `components/camel-openfga` | 17 | 1 | |

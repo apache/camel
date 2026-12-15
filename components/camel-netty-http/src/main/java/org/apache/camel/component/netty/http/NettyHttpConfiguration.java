@@ -40,7 +40,8 @@ public class NettyHttpConfiguration extends NettyConfiguration {
                            + " acts as an HTTP proxy server (consumer only).")
     @Metadata(required = true)
     private String protocol;
-    @UriPath
+    @UriPath(description = "The local hostname such as localhost, or 0.0.0.0 when being a consumer. The remote HTTP "
+                           + "server hostname when using producer.")
     @Metadata(required = true)
     private String host;
     @UriPath(name = "port",
@@ -80,11 +81,22 @@ public class NettyHttpConfiguration extends NettyConfiguration {
                             + " exception must be serializable. This is turned off by default. If you enable it, be aware"
                             + " that Java deserializes the data of the response, which can be a potential security risk.")
     private boolean transferException;
-    @UriParam(label = "advanced,security")
+    @UriParam(label = "advanced,security",
+              description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing "
+                            + "Java objects from HTTP responses with Content-Type "
+                            + "application/x-java-serialized-object. This is used when transferException is enabled "
+                            + "and the remote side returns a serialized exception. When not set, the filter "
+                            + "configured via the JVM system property jdk.serialFilter is used when present; "
+                            + "otherwise a conservative default filter denying java.net. and otherwise allowing "
+                            + "java., javax. and org.apache.camel. packages is applied.")
     private String deserializationFilter;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "Whether or not Camel should try to find a target consumer by matching the URI prefix "
+                            + "if no exact match is found.")
     private boolean matchOnUriPrefix;
-    @UriParam(label = "consumer,advanced", defaultValue = "true")
+    @UriParam(label = "consumer,advanced", defaultValue = "true",
+              description = "Whether Netty HTTP server should log a WARN if decoding the HTTP request failed and a "
+                            + "HTTP Status 400 (bad request) is returned.")
     private boolean logWarnOnBadRequest = true;
     @UriParam(description = "Whether the endpoint is used as a bridge between HTTP endpoints, such as in a proxy route."
                             + " The producer then does not send the Host header, nor the message headers that repeat the"
@@ -110,13 +122,33 @@ public class NettyHttpConfiguration extends NettyConfiguration {
                             + " in one piece or in chunks, which the Netty HttpObjectAggregator collects into one message."
                             + " Applies to the requests of the consumer and the responses of the producer.")
     private int chunkedMaxContentLength = 1024 * 1024;
-    @UriParam(label = "advanced", defaultValue = "8192")
+    @UriParam(label = "advanced", defaultValue = "8192",
+              description = "The maximum length of all headers. If the sum of the length of each header exceeds "
+                            + "this value, a io.netty.handler.codec.TooLongFrameException will be raised. Applies to "
+                            + "the requests that the consumer receives and to the responses that the producer "
+                            + "receives. A consumer that uses a shared server applies the limits of the shared server "
+                            + "instead.")
     private int maxHeaderSize = 8192;
-    @UriParam(label = "advanced", defaultValue = "4096")
+    @UriParam(label = "advanced", defaultValue = "4096",
+              description = "The maximum length of the initial line (e.g. GET / HTTP/1.0 or HTTP/1.0 200 OK) If the "
+                            + "length of the initial line exceeds this value, a TooLongFrameException will be raised. "
+                            + "Applies to the requests that the consumer receives and to the responses that the "
+                            + "producer receives. A consumer that uses a shared server applies the limits of the "
+                            + "shared server instead. See io.netty.handler.codec.http.HttpObjectDecoder")
     private int maxInitialLineLength = 4096;
-    @UriParam(label = "advanced", defaultValue = "8192")
+    @UriParam(label = "advanced", defaultValue = "8192",
+              description = "The maximum length of the content or each chunk. If the content length (or the length "
+                            + "of each chunk) exceeds this value, the content or chunk will be split into multiple "
+                            + "io.netty.handler.codec.http.HttpContents whose length is maxChunkSize at maximum. "
+                            + "Applies to the requests that the consumer receives and to the responses that the "
+                            + "producer receives. A consumer that uses a shared server applies the limits of the "
+                            + "shared server instead. See io.netty.handler.codec.http.HttpObjectDecoder")
     private int maxChunkSize = 8192;
-    @UriParam(label = "producer,advanced", defaultValue = "200-299")
+    @UriParam(label = "producer,advanced", defaultValue = "200-299",
+              description = "The status codes which are considered a success response. The values are inclusive. "
+                            + "Multiple ranges can be defined, separated by comma, e.g. 200-204,209,301-304. Each "
+                            + "range must be a single number or from-to with the dash included. The default range is "
+                            + "200-299")
     private String okStatusCodeRange = "200-299";
     @UriParam(label = "producer,advanced", defaultValue = "true",
               description = "Whether the producer sends the request target as the path and query only, such as"
@@ -201,6 +233,10 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return protocol;
     }
 
+    /**
+     * The protocol to use: http, https (which turns on the ssl option), or proxy for a consumer that acts as an HTTP
+     * proxy server (consumer only).
+     */
     @Override
     public void setProtocol(String protocol) {
         this.protocol = protocol;
@@ -238,6 +274,11 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return compression;
     }
 
+    /**
+     * Whether the consumer compresses the response body with the Netty HttpContentCompressor, in an encoding that the
+     * client accepts in its Accept-Encoding header: gzip, deflate or snappy, or brotli and zstd when their libraries
+     * are on the classpath.
+     */
     public void setCompression(boolean compression) {
         this.compression = compression;
     }
@@ -246,6 +287,10 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return throwExceptionOnFailure;
     }
 
+    /**
+     * Whether the producer throws a NettyHttpOperationFailedException when the status code of the response is not in
+     * okStatusCodeRange. Set to false to get every response as the message, whatever its status code.
+     */
     public void setThrowExceptionOnFailure(boolean throwExceptionOnFailure) {
         this.throwExceptionOnFailure = throwExceptionOnFailure;
     }
@@ -254,6 +299,13 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return transferException;
     }
 
+    /**
+     * If enabled and an exchange failed processing on the consumer side, the exception is sent back serialized in the
+     * response, with the content type application/x-java-serialized-object (only when muteException is false). On the
+     * producer side, such a response is deserialized and the exception is thrown as is, instead of the
+     * NettyHttpOperationFailedException. The exception must be serializable. This is turned off by default. If you
+     * enable it, be aware that Java deserializes the data of the response, which can be a potential security risk.
+     */
     public void setTransferException(boolean transferException) {
         this.transferException = transferException;
     }
@@ -277,6 +329,11 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return urlDecodeHeaders;
     }
 
+    /**
+     * Whether the consumer URL decodes the values it maps to message headers, such as %20 to a space: the values of the
+     * HTTP headers and query parameters, and the names and values of the fields of a form POST. The Content-Type header
+     * is not decoded. A custom nettyHttpBinding must apply this option itself.
+     */
     public void setUrlDecodeHeaders(boolean urlDecodeHeaders) {
         this.urlDecodeHeaders = urlDecodeHeaders;
     }
@@ -285,6 +342,12 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return mapHeaders;
     }
 
+    /**
+     * Whether to map the HTTP headers to message headers: those of the request on the consumer, with its query
+     * parameters and form fields, and those of the response on the producer. When disabled, the Camel headers such as
+     * CamelHttpMethod and CamelHttpResponseCode are not set either, and the Netty HttpRequest or HttpResponse is
+     * available from the NettyHttpMessage with getHttpRequest() or getHttpResponse().
+     */
     public void setMapHeaders(boolean mapHeaders) {
         this.mapHeaders = mapHeaders;
     }
@@ -316,6 +379,13 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return bridgeEndpoint;
     }
 
+    /**
+     * Whether the endpoint is used as a bridge between HTTP endpoints, such as in a proxy route. The producer then does
+     * not send the Host header, nor the message headers that repeat the query parameters of the CamelHttpQuery header.
+     * The consumer does not map the fields of a form POST to headers, and sets the exchange properties that tell a
+     * later camel-http producer to skip the gzip and form encoding of the body. Set throwExceptionOnFailure to false as
+     * well, to send back every response as it is.
+     */
     public void setBridgeEndpoint(boolean bridgeEndpoint) {
         this.bridgeEndpoint = bridgeEndpoint;
     }
@@ -324,6 +394,10 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return path;
     }
 
+    /**
+     * The context path of the endpoint, such as /foo. The consumer receives the requests to this path, and the producer
+     * sends its requests to it.
+     */
     public void setPath(String path) {
         this.path = path;
     }
@@ -332,6 +406,12 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return disableStreamCache;
     }
 
+    /**
+     * Whether to keep the body as the raw Netty ByteBuf (or as an InputStream for a chunked message), instead of
+     * reading it into a stream cache (consumer) or a byte array (producer). The raw body can be read only once, and it
+     * is released when the exchange is done. When enabled, an InputStream body is also sent as a chunked request
+     * (producer) or reply (consumer).
+     */
     public void setDisableStreamCache(boolean disableStreamCache) {
         this.disableStreamCache = disableStreamCache;
     }
@@ -340,6 +420,11 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return send503whenSuspended;
     }
 
+    /**
+     * Whether to answer with HTTP status code 503 (Service Unavailable) while the consumer is suspended. If false, the
+     * consumer is removed from the server while it is suspended, and the server stops listening on the port when no
+     * other consumer uses it.
+     */
     public void setSend503whenSuspended(boolean send503whenSuspended) {
         this.send503whenSuspended = send503whenSuspended;
     }
@@ -348,6 +433,11 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return chunkedMaxContentLength;
     }
 
+    /**
+     * The maximum length in bytes of the content of a received HTTP message, whether it is sent in one piece or in
+     * chunks, which the Netty HttpObjectAggregator collects into one message. Applies to the requests of the consumer
+     * and the responses of the producer.
+     */
     public void setChunkedMaxContentLength(int chunkedMaxContentLength) {
         this.chunkedMaxContentLength = chunkedMaxContentLength;
     }
@@ -357,12 +447,10 @@ public class NettyHttpConfiguration extends NettyConfiguration {
     }
 
     /**
-     * The maximum length of the initial line (e.g. {@code "GET / HTTP/1.0"} or {@code "HTTP/1.0 200 OK"}) If the length
-     * of the initial line exceeds this value, a {@link TooLongFrameException} will be raised. Applies to the requests
-     * that the consumer receives and to the responses that the producer receives. A consumer that uses a shared server
-     * applies the limits of the shared server instead.
-     *
-     * See {@link io.netty.handler.codec.http.HttpObjectDecoder}
+     * The maximum length of the initial line (e.g. GET / HTTP/1.0 or HTTP/1.0 200 OK) If the length of the initial line
+     * exceeds this value, a TooLongFrameException will be raised. Applies to the requests that the consumer receives
+     * and to the responses that the producer receives. A consumer that uses a shared server applies the limits of the
+     * shared server instead. See io.netty.handler.codec.http.HttpObjectDecoder
      */
     public void setMaxInitialLineLength(int maxInitialLineLength) {
         this.maxInitialLineLength = maxInitialLineLength;
@@ -374,12 +462,10 @@ public class NettyHttpConfiguration extends NettyConfiguration {
 
     /**
      * The maximum length of the content or each chunk. If the content length (or the length of each chunk) exceeds this
-     * value, the content or chunk will be split into multiple {@link io.netty.handler.codec.http.HttpContent}s whose
-     * length is {@code maxChunkSize} at maximum. Applies to the requests that the consumer receives and to the
-     * responses that the producer receives. A consumer that uses a shared server applies the limits of the shared
-     * server instead.
-     *
-     * See {@link io.netty.handler.codec.http.HttpObjectDecoder}
+     * value, the content or chunk will be split into multiple io.netty.handler.codec.http.HttpContents whose length is
+     * maxChunkSize at maximum. Applies to the requests that the consumer receives and to the responses that the
+     * producer receives. A consumer that uses a shared server applies the limits of the shared server instead. See
+     * io.netty.handler.codec.http.HttpObjectDecoder
      */
     public void setMaxChunkSize(int maxChunkSize) {
         this.maxChunkSize = maxChunkSize;
@@ -391,9 +477,9 @@ public class NettyHttpConfiguration extends NettyConfiguration {
 
     /**
      * The maximum length of all headers. If the sum of the length of each header exceeds this value, a
-     * {@link io.netty.handler.codec.TooLongFrameException} will be raised. Applies to the requests that the consumer
-     * receives and to the responses that the producer receives. A consumer that uses a shared server applies the limits
-     * of the shared server instead.
+     * io.netty.handler.codec.TooLongFrameException will be raised. Applies to the requests that the consumer receives
+     * and to the responses that the producer receives. A consumer that uses a shared server applies the limits of the
+     * shared server instead.
      */
     public void setMaxHeaderSize(int maxHeaderSize) {
         this.maxHeaderSize = maxHeaderSize;
@@ -405,15 +491,17 @@ public class NettyHttpConfiguration extends NettyConfiguration {
 
     /**
      * The status codes which are considered a success response. The values are inclusive. Multiple ranges can be
-     * defined, separated by comma, e.g. <tt>200-204,209,301-304</tt>. Each range must be a single number or from-to
-     * with the dash included.
-     * <p/>
-     * The default range is <tt>200-299</tt>
+     * defined, separated by comma, e.g. 200-204,209,301-304. Each range must be a single number or from-to with the
+     * dash included. The default range is 200-299
      */
     public void setOkStatusCodeRange(String okStatusCodeRange) {
         this.okStatusCodeRange = okStatusCodeRange;
     }
 
+    /**
+     * Whether the producer sends the request target as the path and query only, such as /foo?a=b, instead of the
+     * absolute URL.
+     */
     public void setUseRelativePath(boolean useRelativePath) {
         this.useRelativePath = useRelativePath;
     }
@@ -430,6 +518,10 @@ public class NettyHttpConfiguration extends NettyConfiguration {
         return synchronous;
     }
 
+    /**
+     * Whether the producer processes the exchange synchronously: the calling thread waits for the response, instead of
+     * the routing continuing asynchronously when the response arrives.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
