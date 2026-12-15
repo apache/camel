@@ -145,7 +145,7 @@ two: check the module itself.
 | camel-google-vertexai | `components/camel-google/camel-google-vertexai` | 1 | 1 | |
 | camel-google-vision | `components/camel-google/camel-google-vision` | 1 | 0 | |
 | camel-grpc | `components/camel-grpc` | 1 | 0 | |
-| camel-hashicorp-vault | `components/camel-hashicorp-vault` | 21 | 0 | |
+| camel-hashicorp-vault | `components/camel-hashicorp-vault` | 21 | 0 | yes |
 | camel-hazelcast | `components/camel-hazelcast` | 2 | 0 | |
 | camel-hibernate | `components/camel-hibernate` | 2 | 0 | |
 | camel-hivemq | `components/camel-hivemq` | 2 | 0 | |
