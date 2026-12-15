@@ -127,6 +127,11 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return amazonDynamoDbStreamsClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.dynamodb.streams.DynamoDbStreamsClient, which is autowired when
+     * the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and
+     * trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired.
+     */
     public void setAmazonDynamoDbStreamsClient(DynamoDbStreamsClient amazonDynamoDbStreamsClient) {
         this.amazonDynamoDbStreamsClient = amazonDynamoDbStreamsClient;
     }
@@ -135,6 +140,11 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it,
+     * unless amazonDynamoDbStreamsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true. It is also required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -143,6 +153,11 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it,
+     * unless amazonDynamoDbStreamsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true. It is also required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -151,6 +166,10 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return region;
     }
 
+    /**
+     * The AWS region of Amazon DynamoDB Streams, as a region ID such as eu-west-1, which is the value of
+     * Region.EU_WEST_1.id(). If not set, the default region provider chain of the AWS SDK is used.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -159,6 +178,11 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return maxResultsPerRequest;
     }
 
+    /**
+     * The maximum number of records that a poll reads. A poll sends a GetRecords request to each shard that it reads,
+     * with this number divided by the number of those shards as its Limit, and at least 1. DynamoDB Streams rejects a
+     * Limit above 1000.
+     */
     public void setMaxResultsPerRequest(int maxResultsPerRequest) {
         this.maxResultsPerRequest = maxResultsPerRequest;
     }
@@ -167,6 +191,10 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return tableName;
     }
 
+    /**
+     * The name of the DynamoDB table whose stream the consumer reads. DynamoDB Streams must be enabled on the table:
+     * the consumer reads the first stream that ListStreams returns for it, and the polls fail if there is none.
+     */
     public void setTableName(String tableName) {
         this.tableName = tableName;
     }
@@ -175,6 +203,12 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return streamIteratorType;
     }
 
+    /**
+     * Where the consumer starts to read the stream when it starts. FROM_LATEST reads only the records that are added
+     * after the start (the LATEST shard iterator on the open shards). FROM_START reads from the oldest record that the
+     * stream keeps, of the last 24 hours (the TRIM_HORIZON shard iterator on the oldest shards), which can take a while
+     * to catch up. The consumer keeps its position in memory only, so it starts again at this position after a restart.
+     */
     public void setStreamIteratorType(StreamIteratorType streamIteratorType) {
         this.streamIteratorType = streamIteratorType;
     }
@@ -183,6 +217,10 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP client of Amazon DynamoDB Streams uses to connect to the proxy. It is used only when
+     * the proxyHost and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -191,6 +229,10 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP client of Amazon DynamoDB Streams connects through. The proxy is used
+     * only when the proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -199,6 +241,10 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP client of Amazon DynamoDB Streams connects through. The proxy is used only
+     * when the proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -207,6 +253,10 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client of Amazon DynamoDB Streams trusts every TLS certificate without checking it. It applies
+     * to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -215,6 +265,10 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -223,10 +277,19 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(Boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -239,6 +302,11 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -247,6 +315,10 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }
@@ -255,6 +327,11 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -263,6 +340,11 @@ public class Ddb2StreamConfiguration implements Cloneable, AwsCommonConfiguratio
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }

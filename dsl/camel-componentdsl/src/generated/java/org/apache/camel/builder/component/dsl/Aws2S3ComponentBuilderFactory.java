@@ -1186,8 +1186,9 @@ public interface Aws2S3ComponentBuilderFactory {
          * The access key ID of the AWS credentials, used together with the
          * secretKey option. The endpoint requires it, unless amazonS3Client is
          * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
-         * or useSessionCredentials is true. It is also required when
-         * useSessionCredentials is true.
+         * or useSessionCredentials is true. Session credentials
+         * (useSessionCredentials) use it too, together with the sessionToken
+         * option.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -1223,8 +1224,9 @@ public interface Aws2S3ComponentBuilderFactory {
          * The secret access key of the AWS credentials, used together with the
          * accessKey option. The endpoint requires it, unless amazonS3Client is
          * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
-         * or useSessionCredentials is true. It is also required when
-         * useSessionCredentials is true.
+         * or useSessionCredentials is true. Session credentials
+         * (useSessionCredentials) use it too, together with the sessionToken
+         * option.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

@@ -24,6 +24,10 @@ import org.apache.camel.spi.Metadata;
 public interface BoxConstants {
 
     // prefix for parameters when passed as exchange header properties
+    /**
+     * The prefix of the headers that carry the parameters of the API method: the header CamelBox.fileName holds the
+     * fileName parameter.
+     */
     @Metadata(description = "The prefix of the headers that carry the parameters of the API method: the header"
                             + " CamelBox.fileName holds the fileName parameter.",
               javaType = "Object")

@@ -90,6 +90,12 @@ public class DnsEndpoint extends DefaultEndpoint {
         return dnsType;
     }
 
+    /**
+     * The operation to run: ip resolves the host name in the CamelDnsDomain header to an IP address with the resolver
+     * of the JVM; lookup runs a dnsjava lookup of the CamelDnsName header and returns the records of the answer; dig
+     * sends one query for the CamelDnsName header to a DNS server and returns the whole response. The wikipedia type is
+     * deprecated, as the Wikipedia over DNS service it queries is no longer available.
+     */
     public void setDnsType(DnsType dnsType) {
         this.dnsType = dnsType;
     }

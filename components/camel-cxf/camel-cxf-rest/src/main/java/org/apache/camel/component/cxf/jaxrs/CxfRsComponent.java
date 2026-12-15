@@ -176,6 +176,11 @@ public class CxfRsComponent extends HeaderFilterStrategyComponent implements SSL
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSL context parameters of the CamelContext for each endpoint that the component creates
+     * and that has no sslContextParameters. The producer uses them for the HTTPS requests that it sends. The consumer
+     * does not use them.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -185,6 +190,12 @@ public class CxfRsComponent extends HeaderFilterStrategyComponent implements SSL
         return synchronous;
     }
 
+    /**
+     * Whether to always process the exchange synchronously. If true, the producer sends each request without an
+     * InvocationCallback and waits for the response, and the consumer runs the route without a CXF continuation. The
+     * component sets the value on each endpoint that it creates, including a bean: endpoint, unless the endpoint URI
+     * sets synchronous.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }

@@ -24,7 +24,9 @@ import org.apache.camel.spi.Metadata;
 public final class ChunkConstants {
 
     /**
-     * Header containing a Chunk template location
+     * The URI of the template that the producer uses instead of the resourceUri, in the same format, for example letter
+     * or file:templates/letter.chtml. The producer reads it only when allowTemplateFromHeader is true, and removes it.
+     * It takes precedence over the CamelChunkTemplate header.
      */
     @Metadata(description = "The URI of the template that the producer uses instead of the resourceUri, in the same format, for"
                             + " example letter or file:templates/letter.chtml. The producer reads it only when"
@@ -34,7 +36,8 @@ public final class ChunkConstants {
     public static final String CHUNK_RESOURCE_URI = "CamelChunkResourceUri";
 
     /**
-     * Header containing the Chunk template code
+     * The template text that the producer renders instead of the resourceUri. The producer reads it only when
+     * allowTemplateFromHeader is true, and removes it.
      */
     @Metadata(description = "The template text that the producer renders instead of the resourceUri. The producer reads it only"
                             + " when allowTemplateFromHeader is true, and removes it.",
