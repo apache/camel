@@ -42,9 +42,9 @@ public class WebsocketRoute3WithInitParamTest extends WebsocketCamelRouterWithIn
     void testWebsocketSingleClientBroadcastMultipleClientsGuaranteeDelivery() throws Exception {
         connectionKeyUserMap.clear();
 
-        WebsocketTestClient wsclient1 = new WebsocketTestClient("ws://localhost:" + PORT + "/guarantee", 2);
-        WebsocketTestClient wsclient2 = new WebsocketTestClient("ws://localhost:" + PORT + "/guarantee", 2);
-        WebsocketTestClient wsclient3 = new WebsocketTestClient("ws://localhost:" + PORT + "/guarantee", 2);
+        WebsocketTestClient wsclient1 = new WebsocketTestClient("ws://localhost:" + port + "/guarantee", 2);
+        WebsocketTestClient wsclient2 = new WebsocketTestClient("ws://localhost:" + port + "/guarantee", 2);
+        WebsocketTestClient wsclient3 = new WebsocketTestClient("ws://localhost:" + port + "/guarantee", 2);
 
         wsclient1.connect();
         Awaitility.await().atMost(10, TimeUnit.SECONDS)
