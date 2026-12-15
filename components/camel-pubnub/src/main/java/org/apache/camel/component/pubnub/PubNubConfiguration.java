@@ -34,7 +34,6 @@ public class PubNubConfiguration implements Cloneable {
     @UriParam(label = "security", security = "secret",
               description = "The subscribe key from your PubNub account. Required when the endpoint creates the PubNub"
                             + " client, that is when the pubnub option is not set.")
-    @Metadata(required = true)
     private String subscribeKey;
     @UriParam(label = "security", security = "secret",
               description = "The secret key from your PubNub account. When set, the PubNub client signs its requests"

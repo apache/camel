@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -66,41 +67,35 @@ public class PubNubConfigurationTest extends CamelTestSupport {
     public void startEndpointWithoutUuid() {
         ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
                 () -> context.getEndpoint("pubnub:xxx?subscribeKey=mysubkey", PubNubEndpoint.class));
-        assertTrue(e.getMessage().contains("uuid"));
-    }
-
-    @Test
-    public void startEndpointWithoutUuid() {
-        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
-                () -> context.getEndpoint("pubnub:xxx?subscribeKey=mysubkey", PubNubEndpoint.class));
-        assertTrue(e.getMessage().contains("uuid"));
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertTrue(e.getCause().getMessage().contains("uuid must be specified"));
     }
 
     @Test
     public void startEndpointWithEmptyUuid() {
         ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
                 () -> context.getEndpoint("pubnub:xxx?subscribeKey=mysubkey&uuid=", PubNubEndpoint.class));
-        assertTrue(e.getMessage().contains("uuid"));
-    }
-    public void startEndpointWithoutSubscribeKey() {
-        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
-                () -> context.getEndpoint("pubnub:xxx?uuid=myuuid", PubNubEndpoint.class));
-        assertTrue(e.getMessage().contains("subscribeKey"));
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertTrue(e.getCause().getMessage().contains("uuid must be specified"));
     }
 
     @Test
     public void startEndpointWithoutSubscribeKey() {
         ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
                 () -> context.getEndpoint("pubnub:xxx?uuid=myuuid", PubNubEndpoint.class));
-        assertTrue(e.getMessage().contains("subscribeKey"));
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertTrue(e.getCause().getMessage().contains("subscribeKey must be specified"));
     }
 
     @Test
     public void startEndpointWithEmptySubscribeKey() {
         ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
                 () -> context.getEndpoint("pubnub:xxx?uuid=myuuid&subscribeKey=", PubNubEndpoint.class));
-        assertTrue(e.getMessage().contains("subscribeKey"));
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertTrue(e.getCause().getMessage().contains("subscribeKey must be specified"));
     }
+
+    @Test
     public void startEndpointWithoutOptionalKeys() {
         // the endpoint creates its own client, without publish, secret and auth keys
         PubNubEndpoint endpoint = context.getEndpoint("pubnub:xxx?subscribeKey=mysubkey&uuid=myuuid", PubNubEndpoint.class);

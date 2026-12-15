@@ -84,7 +84,7 @@ from("timer:mytimer")
     .to("pubnub:iot?publishKey=mypublishKey&subscribeKey=mySubscribeKey&uuid=myuuid");
 ----
 
-=== Fire events aka BLOCKS Event Handlers
+=== Fire events (PubNub Functions event handlers)
 
 See the https://www.pubnub.com/docs/admin-api/functions-catalog-introduction[Functions catalog] for all kinds of serverless functions that can be invoked.
 Example of geolocation lookup
