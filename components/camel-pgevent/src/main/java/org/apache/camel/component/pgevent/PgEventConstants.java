@@ -20,6 +20,9 @@ import org.apache.camel.spi.Metadata;
 
 public final class PgEventConstants {
 
+    /**
+     * The name of the channel that the notification was received on, as PostgreSQL reports it.
+     */
     @Metadata(label = "consumer",
               description = "The name of the channel that the notification was received on, as PostgreSQL reports it.",
               javaType = "String")

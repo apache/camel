@@ -172,6 +172,12 @@ public class JCacheConfiguration {
         return cachingProvider;
     }
 
+    /**
+     * The JCache CachingProvider to use: the fully qualified class name of a javax.cache.spi.CachingProvider, or one of
+     * the short names hazelcast, ehcache, caffeine and infinispan-embedded. When not set, the provider named by the
+     * javax.cache.spi.CachingProvider system property is used, or else the only CachingProvider on the classpath (it
+     * fails when there is none or more than one).
+     */
     public void setCachingProvider(String cachingProvider) {
         this.cachingProvider = cachingProvider;
     }
@@ -180,6 +186,11 @@ public class JCacheConfiguration {
         return cacheConfiguration;
     }
 
+    /**
+     * The JCache Configuration to create the cache with, when it does not exist yet (see createCacheIfNotExists). When
+     * set, the options cacheLoaderFactory, cacheWriterFactory, expiryPolicyFactory, readThrough, writeThrough,
+     * storeByValue, statisticsEnabled and managementEnabled are not used.
+     */
     public void setCacheConfiguration(Configuration cacheConfiguration) {
         this.cacheConfiguration = cacheConfiguration;
     }
@@ -188,6 +199,10 @@ public class JCacheConfiguration {
         return cacheConfigurationProperties;
     }
 
+    /**
+     * The provider specific Properties that the CachingProvider gets when it creates the CacheManager. The provider
+     * creates one CacheManager per configurationUri and reuses it, so only the properties of the first use count.
+     */
     public void setCacheConfigurationProperties(Properties cacheConfigurationProperties) {
         this.cacheConfigurationProperties = cacheConfigurationProperties;
     }
@@ -196,6 +211,11 @@ public class JCacheConfiguration {
         return configurationUri;
     }
 
+    /**
+     * The implementation specific URI of the CacheManager to get from the CachingProvider, such as the location of a
+     * configuration file of the provider. Property placeholders are resolved. When not set, the default URI of the
+     * provider is used.
+     */
     public void setConfigurationUri(String configurationUri) {
         this.configurationUri = configurationUri;
     }
@@ -204,6 +224,11 @@ public class JCacheConfiguration {
         return cacheLoaderFactory;
     }
 
+    /**
+     * The Factory of the CacheLoader that loads an entry that is not in the cache, in read-through mode (see
+     * readThrough). Applies only when the endpoint creates the cache (see createCacheIfNotExists) and
+     * cacheConfiguration is not set.
+     */
     public void setCacheLoaderFactory(Factory<CacheLoader> cacheLoaderFactory) {
         this.cacheLoaderFactory = cacheLoaderFactory;
     }
@@ -212,6 +237,11 @@ public class JCacheConfiguration {
         return cacheWriterFactory;
     }
 
+    /**
+     * The Factory of the CacheWriter that the cache passes its puts and removals to, in write-through mode (see
+     * writeThrough). Applies only when the endpoint creates the cache (see createCacheIfNotExists) and
+     * cacheConfiguration is not set.
+     */
     public void setCacheWriterFactory(Factory<CacheWriter> cacheWriterFactory) {
         this.cacheWriterFactory = cacheWriterFactory;
     }
@@ -220,6 +250,11 @@ public class JCacheConfiguration {
         return expiryPolicyFactory;
     }
 
+    /**
+     * The Factory of the ExpiryPolicy that decides when the entries of the cache expire. When not set, the entries
+     * never expire (EternalExpiryPolicy). Applies only when the endpoint creates the cache (see createCacheIfNotExists)
+     * and cacheConfiguration is not set.
+     */
     public void setExpiryPolicyFactory(Factory<ExpiryPolicy> expiryPolicyFactory) {
         this.expiryPolicyFactory = expiryPolicyFactory;
     }
@@ -228,6 +263,11 @@ public class JCacheConfiguration {
         return readThrough;
     }
 
+    /**
+     * Whether the cache is in read-through mode: a get of a key that is not in the cache loads its value with the
+     * CacheLoader of cacheLoaderFactory. Applies only when the endpoint creates the cache (see createCacheIfNotExists)
+     * and cacheConfiguration is not set.
+     */
     public void setReadThrough(boolean readThrough) {
         this.readThrough = readThrough;
     }
@@ -236,6 +276,11 @@ public class JCacheConfiguration {
         return writeThrough;
     }
 
+    /**
+     * Whether the cache is in write-through mode: a put or removal of an entry also calls the CacheWriter of
+     * cacheWriterFactory. Applies only when the endpoint creates the cache (see createCacheIfNotExists) and
+     * cacheConfiguration is not set.
+     */
     public void setWriteThrough(boolean writeThrough) {
         this.writeThrough = writeThrough;
     }
@@ -244,6 +289,12 @@ public class JCacheConfiguration {
         return storeByValue;
     }
 
+    /**
+     * Whether the cache stores a copy of each key and value (store-by-value, usually serialized) instead of a reference
+     * to the objects (store-by-reference). Store-by-reference is an optional JCache feature that not every provider
+     * supports. Applies only when the endpoint creates the cache (see createCacheIfNotExists) and cacheConfiguration is
+     * not set.
+     */
     public void setStoreByValue(boolean storeByValue) {
         this.storeByValue = storeByValue;
     }
@@ -252,6 +303,11 @@ public class JCacheConfiguration {
         return statisticsEnabled;
     }
 
+    /**
+     * Whether the cache collects statistics, which the provider exposes as a CacheStatisticsMXBean in JMX
+     * (javax.cache:type=CacheStatistics). Applies only when the endpoint creates the cache (see createCacheIfNotExists)
+     * and cacheConfiguration is not set.
+     */
     public void setStatisticsEnabled(boolean statisticsEnabled) {
         this.statisticsEnabled = statisticsEnabled;
     }
@@ -260,6 +316,11 @@ public class JCacheConfiguration {
         return managementEnabled;
     }
 
+    /**
+     * Whether management is enabled for the cache, which registers its CacheMXBean in JMX
+     * (javax.cache:type=CacheConfiguration). Applies only when the endpoint creates the cache (see
+     * createCacheIfNotExists) and cacheConfiguration is not set.
+     */
     public void setManagementEnabled(boolean managementEnabled) {
         this.managementEnabled = managementEnabled;
     }
@@ -268,6 +329,10 @@ public class JCacheConfiguration {
         return filteredEvents;
     }
 
+    /**
+     * The cache entry event types that the consumer does not receive, separated by commas. Not used when eventFilters
+     * is set.
+     */
     public void setFilteredEvents(String filteredEvents) {
         this.filteredEvents = filteredEvents;
     }
@@ -276,12 +341,22 @@ public class JCacheConfiguration {
         return eventFilters;
     }
 
+    /**
+     * The CacheEntryEventFilter instances that decide which cache entry events the consumer receives: an event is
+     * received only when every filter accepts it. Given as references to beans in the registry, separated by commas
+     * (such as #myFilter), or a bean that is a List of filters. Takes precedence over filteredEvents.
+     */
     public void setEventFilters(List<CacheEntryEventFilter> eventFilters) {
         if (eventFilters != null) {
             this.eventFilters = new LinkedList<>(eventFilters);
         }
     }
 
+    /**
+     * The CacheEntryEventFilter instances that decide which cache entry events the consumer receives: an event is
+     * received only when every filter accepts it. Given as references to beans in the registry, separated by commas
+     * (such as #myFilter), or a bean that is a List of filters. Takes precedence over filteredEvents.
+     */
     public void setEventFilters(String eventFilter) {
         this.eventFilters
                 = EndpointHelper.resolveReferenceListParameter(camelContext, eventFilter, CacheEntryEventFilter.class);
@@ -291,6 +366,11 @@ public class JCacheConfiguration {
         return oldValueRequired;
     }
 
+    /**
+     * Whether the cache entry listener of the consumer requires the old value: the provider then gives the previous
+     * value of the entry with UPDATED, REMOVED and EXPIRED events, and the consumer puts it in the CamelJCacheOldValue
+     * header. When false, the provider may still give it.
+     */
     public void setOldValueRequired(boolean oldValueRequired) {
         this.oldValueRequired = oldValueRequired;
     }
@@ -299,6 +379,10 @@ public class JCacheConfiguration {
         return synchronous;
     }
 
+    /**
+     * Whether the cache entry listener of the consumer is synchronous: the cache operation that caused an event does
+     * not return until the consumer has routed the event. When false, the provider delivers the events asynchronously.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
@@ -307,6 +391,11 @@ public class JCacheConfiguration {
         return action;
     }
 
+    /**
+     * The default cache operation of the producer: PUT, PUTALL, PUTIFABSENT, GET, GETALL, GETANDREMOVE, GETANDREPLACE,
+     * GETANDPUT, REPLACE, REMOVE, REMOVEALL, INVOKE or CLEAR (case insensitive). The CamelJCacheAction header takes
+     * precedence. A message fails when neither sets an operation.
+     */
     public void setAction(String action) {
         this.action = action;
     }
@@ -315,6 +404,11 @@ public class JCacheConfiguration {
         return createCacheIfNotExists;
     }
 
+    /**
+     * Whether to create the cache when the CacheManager has no cache of this name (and cannot create it from the
+     * configuration of the provider): with cacheConfiguration when set, else with the cache options of the endpoint.
+     * When false and the cache does not exist, the producer or consumer fails to start.
+     */
     public void setCreateCacheIfNotExists(boolean createCacheIfNotExists) {
         this.createCacheIfNotExists = createCacheIfNotExists;
     }
@@ -323,6 +417,10 @@ public class JCacheConfiguration {
         return lookupProviders;
     }
 
+    /**
+     * Not used: the component does not read this option, so it has no effect. The caching provider is chosen by
+     * cachingProvider.
+     */
     public void setLookupProviders(boolean lookupProviders) {
         this.lookupProviders = lookupProviders;
     }

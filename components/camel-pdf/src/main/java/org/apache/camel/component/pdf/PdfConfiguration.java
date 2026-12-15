@@ -126,10 +126,22 @@ public class PdfConfiguration {
         return operation;
     }
 
+    /**
+     * The operation to perform: create writes the text of the message body to a new PDF document; append writes the
+     * text of the message body on new pages at the end of the PDF document of the CamelPdfDocument header; extractText
+     * extracts the text of the PDF document in the message body with the PDFBox PDFTextStripper; merge merges the PDF
+     * files of the CamelPdfFilesToMerge header into one document.
+     */
     public void setOperation(String operation) {
         this.operation = PdfOperation.valueOf(operation);
     }
 
+    /**
+     * The operation to perform: create writes the text of the message body to a new PDF document; append writes the
+     * text of the message body on new pages at the end of the PDF document of the CamelPdfDocument header; extractText
+     * extracts the text of the PDF document in the message body with the PDFBox PDFTextStripper; merge merges the PDF
+     * files of the CamelPdfFilesToMerge header into one document.
+     */
     public void setOperation(PdfOperation operation) {
         this.operation = operation;
     }
@@ -138,6 +150,10 @@ public class PdfConfiguration {
         return marginTop;
     }
 
+    /**
+     * The top margin of each page, in PDF points (1/72 inch), for the create and append operations: the baseline of the
+     * first line of a page is at this distance below the top edge of the page.
+     */
     public void setMarginTop(int marginTop) {
         this.marginTop = marginTop;
     }
@@ -146,6 +162,11 @@ public class PdfConfiguration {
         return marginBottom;
     }
 
+    /**
+     * The bottom margin of each page, in PDF points (1/72 inch), for the create and append operations: the text
+     * continues on a new page when the baseline of the next line would be closer than this distance to the bottom edge
+     * of the page.
+     */
     public void setMarginBottom(int marginBottom) {
         this.marginBottom = marginBottom;
     }
@@ -154,6 +175,10 @@ public class PdfConfiguration {
         return marginLeft;
     }
 
+    /**
+     * The left margin of each page, in PDF points (1/72 inch), for the create and append operations: the lines start at
+     * this distance from the left edge of the page.
+     */
     public void setMarginLeft(int marginLeft) {
         this.marginLeft = marginLeft;
     }
@@ -162,6 +187,12 @@ public class PdfConfiguration {
         return marginRight;
     }
 
+    /**
+     * The right margin of each page, in PDF points (1/72 inch), for the create and append operations. Only
+     * textProcessingFactory=autoFormatting uses it, to wrap the lines within the page width minus the left and right
+     * margins (at least 20 points must remain, or the operation fails); with lineTermination a long line runs past the
+     * right margin.
+     */
     public void setMarginRight(int marginRight) {
         this.marginRight = marginRight;
     }
@@ -170,6 +201,10 @@ public class PdfConfiguration {
         return fontSize;
     }
 
+    /**
+     * The font size, in PDF points (1/72 inch), of the text that the create and append operations write. The space
+     * between lines is twice the height of the bounding box of the font at this size.
+     */
     public void setFontSize(float fontSize) {
         this.fontSize = fontSize;
     }
@@ -178,6 +213,12 @@ public class PdfConfiguration {
         return toPageSize(pageSize);
     }
 
+    /**
+     * The size of the pages that the create and append operations add, in portrait orientation: a PDFBox PDRectangle of
+     * LETTER (8.5 x 11 inch), LEGAL (8.5 x 14 inch) or the ISO sizes A0 to A6. The value is case-insensitive, and the
+     * older names with the PAGE_SIZE_ prefix, such as PAGE_SIZE_A4, are also accepted. An unknown value fails when the
+     * endpoint is created.
+     */
     public void setPageSize(String pageSize) {
         // fail on an unknown value when the endpoint is configured, rather than when the first page is made
         toPageSize(pageSize);
@@ -201,6 +242,14 @@ public class PdfConfiguration {
         return font;
     }
 
+    /**
+     * The font to write the text with, for the create and append operations: one of the 14 standard Type 1 fonts of PDF
+     * (the PDFBox Standard14Fonts), which are not embedded in the document. The value is case-sensitive. All of them
+     * except SYMBOL and ZAPF_DINGBATS use WinAnsiEncoding (Windows-1252), which has the Western European Latin
+     * characters only, not for example Polish, Cyrillic, Greek or Chinese characters; SYMBOL has Greek letters and
+     * mathematical symbols but no Latin letters, and ZAPF_DINGBATS has dingbats. A character that the font does not
+     * have fails the operation: to write it, use the fontFile option, which replaces this option when it is set.
+     */
     public void setFont(String font) {
         this.font = font;
     }
@@ -209,6 +258,14 @@ public class PdfConfiguration {
         return fontFile;
     }
 
+    /**
+     * A TrueType font file to write the text with, for the create and append operations, instead of the standard font
+     * of the font option. Use it to write characters that the standard fonts do not have, such as Cyrillic, Greek or
+     * Chinese. The value is a resource URI, which can be prefixed with classpath: (the default), file:, http: or
+     * https:. The file is loaded once, when the endpoint is created, which fails when the file is missing or is not a
+     * font that PDFBox can load as a PDType0Font, such as an OpenType font with CFF outlines (most .otf files) or a
+     * font collection (.ttc). Only the characters that are written are embedded in the PDF document (a font subset).
+     */
     public void setFontFile(String fontFile) {
         this.fontFile = fontFile;
     }
@@ -229,10 +286,26 @@ public class PdfConfiguration {
         return textProcessingFactory;
     }
 
+    /**
+     * How the create and append operations lay out the text of the message body. lineTermination writes each line of
+     * the text (ending at \r\n, \r or \n) as one line of the page, without wrapping, so a line that is longer than the
+     * page runs past its right edge; a tab is written as four spaces and other control characters are left out.
+     * autoFormatting splits the text into words at whitespace (so the line breaks of the text are not kept), and fills
+     * each line with as many words as fit between the left and right margins; a word that is longer than a line is
+     * broken across lines. Both start a new page when the bottom margin is reached.
+     */
     public void setTextProcessingFactory(TextProcessingFactory textProcessingFactory) {
         this.textProcessingFactory = textProcessingFactory;
     }
 
+    /**
+     * How the create and append operations lay out the text of the message body. lineTermination writes each line of
+     * the text (ending at \r\n, \r or \n) as one line of the page, without wrapping, so a line that is longer than the
+     * page runs past its right edge; a tab is written as four spaces and other control characters are left out.
+     * autoFormatting splits the text into words at whitespace (so the line breaks of the text are not kept), and fills
+     * each line with as many words as fit between the left and right margins; a word that is longer than a line is
+     * broken across lines. Both start a new page when the bottom margin is reached.
+     */
     public void setTextProcessingFactory(String textProcessingFactory) {
         this.textProcessingFactory = TextProcessingFactory.valueOf(textProcessingFactory);
     }

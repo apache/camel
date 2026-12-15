@@ -132,6 +132,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return label;
     }
 
+    /**
+     * A logical name of the endpoint, which you choose freely. The producer does not use it: the job, vocabulary,
+     * filter or model to act on is given in headers.
+     */
     public void setLabel(String label) {
         this.label = label;
     }
@@ -140,6 +144,11 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return transcribeClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.transcribe.TranscribeClient. When this option is set, the
+     * credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does
+     * not close this client, but the component closes a client that is set on the component when the component stops.
+     */
     public void setTranscribeClient(TranscribeClient transcribeClient) {
         this.transcribeClient = transcribeClient;
     }
@@ -148,6 +157,12 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. If not set, the
+     * aws.accessKeyId system property or the AWS_ACCESS_KEY_ID environment variable is used. It is required, unless
+     * transcribeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also
+     * required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -156,6 +171,12 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. If not set, the
+     * aws.secretKey system property or the AWS_SECRET_ACCESS_KEY environment variable is used. It is required, unless
+     * transcribeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also
+     * required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -164,6 +185,11 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -172,6 +198,11 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return region;
     }
 
+    /**
+     * The AWS region of Amazon Transcribe, as a region ID such as eu-west-1, which is the value of
+     * Region.EU_WEST_1.id(). If not set, the aws.region system property or the AWS_REGION environment variable is used,
+     * and else the default region provider chain of the AWS SDK.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -180,6 +211,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -188,6 +223,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
@@ -196,6 +235,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client of Amazon Transcribe trusts every TLS certificate without checking it. It applies to any
+     * endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -204,6 +247,11 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return useDefaultCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -212,6 +260,11 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -220,6 +273,11 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -228,6 +286,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }
@@ -237,6 +299,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return protocol;
     }
 
+    /**
+     * This option has no effect: the Transcribe client uses HTTPS, or the scheme of uriEndpointOverride when
+     * overrideEndpoint is true. For the protocol of the proxy, use proxyProtocol.
+     */
     @Deprecated
     public void setProtocol(Protocol protocol) {
         this.protocol = protocol;
@@ -246,6 +312,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. It is required, as no header replaces it: a producer without an
+     * operation fails the exchange.
+     */
     public void setOperation(Transcribe2Operations operation) {
         this.operation = operation;
     }
@@ -254,6 +324,11 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return pojoRequest;
     }
 
+    /**
+     * Whether the body is the request object of the AWS SDK for the operation, such as a StartTranscriptionJobRequest,
+     * which the producer sends as it is. The headers that give the input of the operation are then not used, and a body
+     * of another type fails the exchange.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -262,6 +337,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP client of Amazon Transcribe connects through. The proxy is used only
+     * when the proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -270,6 +349,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP client of Amazon Transcribe connects through. The proxy is used only when the
+     * proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -278,6 +361,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP client of Amazon Transcribe uses to connect to the proxy. It is used only when the
+     * proxyHost and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -286,6 +373,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return proxyUsername;
     }
 
+    /**
+     * The user name for the proxy. It is not used: the Transcribe client that the component builds does not
+     * authenticate to the proxy.
+     */
     public void setProxyUsername(String proxyUsername) {
         this.proxyUsername = proxyUsername;
     }
@@ -294,6 +385,10 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         return proxyPassword;
     }
 
+    /**
+     * The password for the proxy. It is not used: the Transcribe client that the component builds does not authenticate
+     * to the proxy.
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }

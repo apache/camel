@@ -130,6 +130,11 @@ public class LogComponent extends DefaultComponent {
         return exchangeFormatter;
     }
 
+    /**
+     * A custom org.apache.camel.spi.ExchangeFormatter for all log endpoints of this component. When set, the formatting
+     * options of the endpoints are not used. A bean named logFormatter in the registry takes precedence, and the
+     * exchangeFormatter option of an endpoint replaces both.
+     */
     public void setExchangeFormatter(ExchangeFormatter exchangeFormatter) {
         this.exchangeFormatter = exchangeFormatter;
     }
@@ -138,6 +143,11 @@ public class LogComponent extends DefaultComponent {
         return sourceLocationLoggerName;
     }
 
+    /**
+     * Whether the log endpoints use the source location of the endpoint in the route, the file or class name and the
+     * line number, as the logger name instead of loggerName. The sourceLocationLoggerName option of an endpoint
+     * replaces this option.
+     */
     public void setSourceLocationLoggerName(boolean sourceLocationLoggerName) {
         this.sourceLocationLoggerName = sourceLocationLoggerName;
     }

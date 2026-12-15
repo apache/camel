@@ -64,6 +64,10 @@ public class SpringAiImageConfiguration implements Cloneable {
         return imageModel;
     }
 
+    /**
+     * The Spring AI ImageModel that generates the images, such as OpenAiImageModel. When not set, the single ImageModel
+     * in the registry is used.
+     */
     public void setImageModel(ImageModel imageModel) {
         this.imageModel = imageModel;
     }
@@ -72,6 +76,10 @@ public class SpringAiImageConfiguration implements Cloneable {
         return n;
     }
 
+    /**
+     * The number of images to generate. When the model returns more than one image, the message body is a List of
+     * Image. When not set, the ImageModel uses its default.
+     */
     public void setN(Integer n) {
         this.n = n;
     }
@@ -80,6 +88,10 @@ public class SpringAiImageConfiguration implements Cloneable {
         return width;
     }
 
+    /**
+     * The width of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the width
+     * only together with the height, as the size WIDTHxHEIGHT (such as 1024x1024).
+     */
     public void setWidth(Integer width) {
         this.width = width;
     }
@@ -88,6 +100,10 @@ public class SpringAiImageConfiguration implements Cloneable {
         return height;
     }
 
+    /**
+     * The height of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the
+     * height only together with the width, as the size WIDTHxHEIGHT (such as 1024x1024).
+     */
     public void setHeight(Integer height) {
         this.height = height;
     }
@@ -96,6 +112,10 @@ public class SpringAiImageConfiguration implements Cloneable {
         return model;
     }
 
+    /**
+     * The name of the model of the provider that generates the images, such as dall-e-3. When not set, the model of the
+     * default options of the ImageModel is used.
+     */
     public void setModel(String model) {
         this.model = model;
     }
@@ -104,6 +124,11 @@ public class SpringAiImageConfiguration implements Cloneable {
         return responseFormat;
     }
 
+    /**
+     * The format of the generated image: url (the Image has a URL to download the image from) or b64_json (the Image
+     * has the base64-encoded image data, which converts to byte[]). When not set, the provider default applies. Support
+     * depends on the provider and the model.
+     */
     public void setResponseFormat(String responseFormat) {
         this.responseFormat = responseFormat;
     }
@@ -112,6 +137,10 @@ public class SpringAiImageConfiguration implements Cloneable {
         return style;
     }
 
+    /**
+     * The style of the generated image, such as vivid or natural for the OpenAI dall-e-3 model. The accepted values
+     * depend on the provider and the model.
+     */
     public void setStyle(String style) {
         this.style = style;
     }

@@ -41,7 +41,7 @@ public interface HazelcastMapComponentBuilderFactory {
      * Since: 2.7
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastMapComponentBuilder hazelcastMap() {
         return new HazelcastMapComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface HazelcastMapComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastMapComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -97,8 +97,8 @@ public interface HazelcastMapComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastMapComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -119,8 +119,8 @@ public interface HazelcastMapComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastMapComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -141,8 +141,8 @@ public interface HazelcastMapComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param hazelcastInstance the value to set
-         * @return the dsl builder
+         * &#64;param hazelcastInstance the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastMapComponentBuilder hazelcastInstance(com.hazelcast.core.HazelcastInstance hazelcastInstance) {
             doSetProperty("hazelcastInstance", hazelcastInstance);
@@ -161,8 +161,8 @@ public interface HazelcastMapComponentBuilderFactory {
          * Default: node
          * Group: advanced
          * 
-         * @param hazelcastMode the value to set
-         * @return the dsl builder
+         * &#64;param hazelcastMode the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastMapComponentBuilder hazelcastMode(java.lang.String hazelcastMode) {
             doSetProperty("hazelcastMode", hazelcastMode);

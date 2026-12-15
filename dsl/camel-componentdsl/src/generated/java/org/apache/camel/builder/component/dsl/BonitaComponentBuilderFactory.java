@@ -39,7 +39,7 @@ public interface BonitaComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-bonita
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static BonitaComponentBuilder bonita() {
         return new BonitaComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface BonitaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default BonitaComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface BonitaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default BonitaComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -107,8 +107,8 @@ public interface BonitaComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default BonitaComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

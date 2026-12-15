@@ -91,6 +91,12 @@ public class EventEndpoint extends DefaultEndpoint implements ApplicationContext
         return name;
     }
 
+    /**
+     * The name of the endpoint. When the body is not a Spring ApplicationEvent, the producer wraps it in a CamelEvent
+     * and publishes that. Only the consumers of endpoints with the same name receive a CamelEvent. Any other
+     * ApplicationEvent goes to the consumers of all spring-event endpoints, whatever their name. This includes an
+     * ApplicationEvent that a producer publishes.
+     */
     public void setName(String name) {
         this.name = name;
     }

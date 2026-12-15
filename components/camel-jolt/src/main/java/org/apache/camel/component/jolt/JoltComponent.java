@@ -71,6 +71,11 @@ public class JoltComponent extends DefaultComponent {
         return contentCache;
     }
 
+    /**
+     * Whether the endpoints keep the content of their spec resource in memory after the first read. It is the default
+     * of the contentCache option of each endpoint. Each endpoint builds its JOLT transform from the spec once, at the
+     * first exchange, and keeps it, so false does not make it read a changed spec again.
+     */
     public void setContentCache(boolean contentCache) {
         this.contentCache = contentCache;
     }
@@ -79,6 +84,12 @@ public class JoltComponent extends DefaultComponent {
         return transform;
     }
 
+    /**
+     * A JOLT Transform that all endpoints of the component use in place of the transform that they build from their
+     * spec. When set, the endpoints do not read their spec resource, and transformDsl and the CamelJoltResourceUri
+     * header have no effect. To use the CamelJoltContext header, it must also be a ContextualTransform, such as a
+     * Chainr.
+     */
     public void setTransform(Transform transform) {
         this.transform = transform;
     }
@@ -87,6 +98,10 @@ public class JoltComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the endpoints read the CamelJoltResourceUri and CamelJoltContext headers. It is the default of the
+     * allowTemplateFromHeader option of each endpoint. Enable it only when the headers come from a trusted source.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }

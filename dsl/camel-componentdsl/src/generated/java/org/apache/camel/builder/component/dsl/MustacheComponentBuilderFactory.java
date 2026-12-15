@@ -41,7 +41,7 @@ public interface MustacheComponentBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-mustache
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MustacheComponentBuilder mustache() {
         return new MustacheComponentBuilderImpl();
@@ -57,16 +57,16 @@ public interface MustacheComponentBuilderFactory {
          * Sets whether the context map should allow access to all details. By
          * default only the message body and headers can be accessed. This
          * option can be enabled for full access to the current Exchange and
-         * CamelContext. Doing so impose a potential security risk as this opens
-         * access to the full power of CamelContext API.
+         * CamelContext. Doing so imposes a potential security risk as this
+         * opens access to the full power of CamelContext API.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
          * Default: false
          * Group: producer
          * 
-         * @param allowContextMapAll the value to set
-         * @return the dsl builder
+         * &#64;param allowContextMapAll the value to set
+         * &#64;return the dsl builder
          */
         default MustacheComponentBuilder allowContextMapAll(boolean allowContextMapAll) {
             doSetProperty("allowContextMapAll", allowContextMapAll);
@@ -86,8 +86,8 @@ public interface MustacheComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default MustacheComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -103,8 +103,8 @@ public interface MustacheComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default MustacheComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -128,8 +128,8 @@ public interface MustacheComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MustacheComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -150,8 +150,8 @@ public interface MustacheComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MustacheComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -172,8 +172,8 @@ public interface MustacheComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param mustacheFactory the value to set
-         * @return the dsl builder
+         * &#64;param mustacheFactory the value to set
+         * &#64;return the dsl builder
          */
         default MustacheComponentBuilder mustacheFactory(com.github.mustachejava.MustacheFactory mustacheFactory) {
             doSetProperty("mustacheFactory", mustacheFactory);

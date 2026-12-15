@@ -66,6 +66,10 @@ public class Dhis2Configuration {
         return baseApiUrl;
     }
 
+    /**
+     * The base URL of the DHIS2 Web API, such as https://play.dhis2.org/2.39.1.1/api. The path of each call is resolved
+     * against it. Required unless the client option is set.
+     */
     public void setBaseApiUrl(String baseApiUrl) {
         this.baseApiUrl = baseApiUrl;
     }
@@ -74,6 +78,10 @@ public class Dhis2Configuration {
         return username;
     }
 
+    /**
+     * The username of the DHIS2 user to call the API as, with HTTP Basic authentication together with the password
+     * option. Cannot be combined with personalAccessToken.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -82,6 +90,9 @@ public class Dhis2Configuration {
         return password;
     }
 
+    /**
+     * The password of the DHIS2 user given by the username option, for HTTP Basic authentication.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -90,6 +101,9 @@ public class Dhis2Configuration {
         return apiName;
     }
 
+    /**
+     * The API to call: get, post, put, delete or resourceTables.
+     */
     public void setApiName(Dhis2ApiName apiName) {
         this.apiName = apiName;
     }
@@ -102,10 +116,18 @@ public class Dhis2Configuration {
         return personalAccessToken;
     }
 
+    /**
+     * The personal access token to authenticate with DHIS2, sent as an ApiToken in the Authorization header. Cannot be
+     * combined with username and password.
+     */
     public void setPersonalAccessToken(String personalAccessToken) {
         this.personalAccessToken = personalAccessToken;
     }
 
+    /**
+     * The method of the API to call: resource or collection for get, resource for post, put and delete, and analytics
+     * for resourceTables.
+     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -114,6 +136,11 @@ public class Dhis2Configuration {
         return client;
     }
 
+    /**
+     * A custom org.hisp.dhis.integration.sdk.api.Dhis2Client of the DHIS2 Java SDK to use, instead of one built from
+     * baseApiUrl and the credentials. Cannot be combined with the baseApiUrl, username, password and
+     * personalAccessToken options.
+     */
     public void setClient(Dhis2Client dhis2Client) {
         this.client = dhis2Client;
     }

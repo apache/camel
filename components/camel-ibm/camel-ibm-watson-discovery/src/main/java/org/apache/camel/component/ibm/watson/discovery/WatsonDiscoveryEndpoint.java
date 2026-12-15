@@ -131,6 +131,9 @@ public class WatsonDiscoveryEndpoint extends DefaultEndpoint implements Endpoint
         return label;
     }
 
+    /**
+     * A free-form name of the endpoint, which only identifies it in the endpoint URI. The producer does not use it.
+     */
     public void setLabel(String label) {
         this.label = label;
     }

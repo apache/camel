@@ -43,7 +43,7 @@ public interface HwcloudFrsComponentBuilderFactory {
      * Since: 3.15
      * Maven coordinates: org.apache.camel:camel-huaweicloud-frs
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudFrsComponentBuilder hwcloudFrs() {
         return new HwcloudFrsComponentBuilderImpl();
@@ -71,8 +71,8 @@ public interface HwcloudFrsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HwcloudFrsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -93,8 +93,8 @@ public interface HwcloudFrsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HwcloudFrsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

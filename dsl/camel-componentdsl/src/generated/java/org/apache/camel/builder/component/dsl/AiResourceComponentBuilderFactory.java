@@ -41,7 +41,7 @@ public interface AiResourceComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-ai-resource
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AiResourceComponentBuilder aiResource() {
         return new AiResourceComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface AiResourceComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AiResourceComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -89,8 +89,8 @@ public interface AiResourceComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AiResourceComponentBuilder configuration(org.apache.camel.component.ai.resource.AiResourceConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -106,8 +106,8 @@ public interface AiResourceComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param description the value to set
-         * @return the dsl builder
+         * &#64;param description the value to set
+         * &#64;return the dsl builder
          */
         default AiResourceComponentBuilder description(java.lang.String description) {
             doSetProperty("description", description);
@@ -130,8 +130,8 @@ public interface AiResourceComponentBuilderFactory {
          * Default: text/plain
          * Group: consumer
          * 
-         * @param mimeType the value to set
-         * @return the dsl builder
+         * &#64;param mimeType the value to set
+         * &#64;return the dsl builder
          */
         default AiResourceComponentBuilder mimeType(java.lang.String mimeType) {
             doSetProperty("mimeType", mimeType);
@@ -151,8 +151,8 @@ public interface AiResourceComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param resourceUri the value to set
-         * @return the dsl builder
+         * &#64;param resourceUri the value to set
+         * &#64;return the dsl builder
          */
         default AiResourceComponentBuilder resourceUri(java.lang.String resourceUri) {
             doSetProperty("resourceUri", resourceUri);
@@ -169,8 +169,8 @@ public interface AiResourceComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param tags the value to set
-         * @return the dsl builder
+         * &#64;param tags the value to set
+         * &#64;return the dsl builder
          */
         default AiResourceComponentBuilder tags(java.lang.String tags) {
             doSetProperty("tags", tags);
@@ -186,8 +186,8 @@ public interface AiResourceComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param title the value to set
-         * @return the dsl builder
+         * &#64;param title the value to set
+         * &#64;return the dsl builder
          */
         default AiResourceComponentBuilder title(java.lang.String title) {
             doSetProperty("title", title);
@@ -210,8 +210,8 @@ public interface AiResourceComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param uriTemplate the value to set
-         * @return the dsl builder
+         * &#64;param uriTemplate the value to set
+         * &#64;return the dsl builder
          */
         default AiResourceComponentBuilder uriTemplate(java.lang.String uriTemplate) {
             doSetProperty("uriTemplate", uriTemplate);
@@ -232,8 +232,8 @@ public interface AiResourceComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AiResourceComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

@@ -94,6 +94,10 @@ public class CamundaComponent extends DefaultComponent {
         return clusterId;
     }
 
+    /**
+     * The cluster ID of a Camunda 8 SaaS cluster. When set, the component connects to Camunda SaaS in the given region
+     * with clientId and clientSecret, and ignores grpcAddress, restAddress and oAuthAPI.
+     */
     public void setClusterId(String clusterId) {
         this.clusterId = clusterId;
     }
@@ -102,6 +106,9 @@ public class CamundaComponent extends DefaultComponent {
         return region;
     }
 
+    /**
+     * The region of the Camunda 8 SaaS cluster, such as bru-2. Only used with clusterId.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -110,6 +117,10 @@ public class CamundaComponent extends DefaultComponent {
         return clientId;
     }
 
+    /**
+     * The OAuth client ID. With clusterId, the client ID of the Camunda SaaS API client. Without clusterId, it is used
+     * only together with oAuthAPI; otherwise the client connects without credentials.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -118,6 +129,9 @@ public class CamundaComponent extends DefaultComponent {
         return clientSecret;
     }
 
+    /**
+     * The OAuth client secret of clientId.
+     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -126,6 +140,11 @@ public class CamundaComponent extends DefaultComponent {
         return grpcAddress;
     }
 
+    /**
+     * The gRPC address of the Camunda gateway of a self-managed cluster, such as http://localhost:26500 (https:// for
+     * TLS). Ignored when clusterId is set. By default the Camunda client sends its commands over the REST API
+     * (restAddress) instead. With oAuthAPI, this address is also the audience of the token request.
+     */
     public void setGrpcAddress(String grpcAddress) {
         this.grpcAddress = grpcAddress;
     }
@@ -134,6 +153,11 @@ public class CamundaComponent extends DefaultComponent {
         return restAddress;
     }
 
+    /**
+     * The REST API address of a self-managed cluster, such as http://localhost:8080 (https:// for TLS). Ignored when
+     * clusterId is set. By default the Camunda client sends its commands, and the job activation of the worker, over
+     * the REST API.
+     */
     public void setRestAddress(String restAddress) {
         this.restAddress = restAddress;
     }
@@ -142,6 +166,11 @@ public class CamundaComponent extends DefaultComponent {
         return oAuthAPI;
     }
 
+    /**
+     * The URL of the token endpoint of the OAuth authorization server of a self-managed cluster, such as the token URL
+     * of the Keycloak realm. The client gets access tokens from it with the client credentials grant of clientId and
+     * clientSecret. Only used when clientId is also set and clusterId is not set.
+     */
     public void setOAuthAPI(String oAuthAPI) {
         this.oAuthAPI = oAuthAPI;
     }

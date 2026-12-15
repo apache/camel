@@ -39,7 +39,7 @@ public interface SpringBatchComponentBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-spring-batch
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringBatchComponentBuilder springBatch() {
         return new SpringBatchComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface SpringBatchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param jobLauncher the value to set
-         * @return the dsl builder
+         * &#64;param jobLauncher the value to set
+         * &#64;return the dsl builder
          */
         default SpringBatchComponentBuilder jobLauncher(org.springframework.batch.core.launch.JobLauncher jobLauncher) {
             doSetProperty("jobLauncher", jobLauncher);
@@ -79,8 +79,8 @@ public interface SpringBatchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param jobRegistry the value to set
-         * @return the dsl builder
+         * &#64;param jobRegistry the value to set
+         * &#64;return the dsl builder
          */
         default SpringBatchComponentBuilder jobRegistry(org.springframework.batch.core.configuration.JobRegistry jobRegistry) {
             doSetProperty("jobRegistry", jobRegistry);
@@ -104,8 +104,8 @@ public interface SpringBatchComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SpringBatchComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -126,8 +126,8 @@ public interface SpringBatchComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SpringBatchComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

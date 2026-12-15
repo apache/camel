@@ -41,7 +41,7 @@ public interface Neo4jComponentBuilderFactory {
      * Since: 4.10
      * Maven coordinates: org.apache.camel:camel-neo4j
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Neo4jComponentBuilder neo4j() {
         return new Neo4jComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param alias the value to set
-         * @return the dsl builder
+         * &#64;param alias the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder alias(java.lang.String alias) {
             doSetProperty("alias", alias);
@@ -79,8 +79,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder configuration(org.apache.camel.component.neo4j.Neo4jConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -99,8 +99,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param databaseUrl the value to set
-         * @return the dsl builder
+         * &#64;param databaseUrl the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder databaseUrl(java.lang.String databaseUrl) {
             doSetProperty("databaseUrl", databaseUrl);
@@ -118,8 +118,8 @@ public interface Neo4jComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param detachRelationship the value to set
-         * @return the dsl builder
+         * &#64;param detachRelationship the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder detachRelationship(boolean detachRelationship) {
             doSetProperty("detachRelationship", detachRelationship);
@@ -135,8 +135,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param dimension the value to set
-         * @return the dsl builder
+         * &#64;param dimension the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder dimension(java.lang.Integer dimension) {
             doSetProperty("dimension", dimension);
@@ -154,8 +154,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param label the value to set
-         * @return the dsl builder
+         * &#64;param label the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder label(java.lang.String label) {
             doSetProperty("label", label);
@@ -179,8 +179,8 @@ public interface Neo4jComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -198,8 +198,8 @@ public interface Neo4jComponentBuilderFactory {
          * Default: 3
          * Group: producer
          * 
-         * @param maxResults the value to set
-         * @return the dsl builder
+         * &#64;param maxResults the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder maxResults(int maxResults) {
             doSetProperty("maxResults", maxResults);
@@ -216,8 +216,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param minScore the value to set
-         * @return the dsl builder
+         * &#64;param minScore the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder minScore(double minScore) {
             doSetProperty("minScore", minScore);
@@ -233,8 +233,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder operation(org.apache.camel.component.neo4j.Neo4Operation operation) {
             doSetProperty("operation", operation);
@@ -251,8 +251,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param query the value to set
-         * @return the dsl builder
+         * &#64;param query the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default Neo4jComponentBuilder query(java.lang.String query) {
@@ -272,8 +272,8 @@ public interface Neo4jComponentBuilderFactory {
          * Default: cosine
          * Group: producer
          * 
-         * @param similarityFunction the value to set
-         * @return the dsl builder
+         * &#64;param similarityFunction the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder similarityFunction(org.apache.camel.component.neo4j.Neo4jSimilarityFunction similarityFunction) {
             doSetProperty("similarityFunction", similarityFunction);
@@ -289,8 +289,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param vectorIndexName the value to set
-         * @return the dsl builder
+         * &#64;param vectorIndexName the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder vectorIndexName(java.lang.String vectorIndexName) {
             doSetProperty("vectorIndexName", vectorIndexName);
@@ -311,8 +311,8 @@ public interface Neo4jComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -328,8 +328,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param driver the value to set
-         * @return the dsl builder
+         * &#64;param driver the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder driver(org.neo4j.driver.Driver driver) {
             doSetProperty("driver", driver);
@@ -344,8 +344,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param kerberosAuthTicket the value to set
-         * @return the dsl builder
+         * &#64;param kerberosAuthTicket the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder kerberosAuthTicket(java.lang.String kerberosAuthTicket) {
             doSetProperty("kerberosAuthTicket", kerberosAuthTicket);
@@ -359,8 +359,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -375,8 +375,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param realm the value to set
-         * @return the dsl builder
+         * &#64;param realm the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder realm(java.lang.String realm) {
             doSetProperty("realm", realm);
@@ -391,8 +391,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param token the value to set
-         * @return the dsl builder
+         * &#64;param token the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder token(java.lang.String token) {
             doSetProperty("token", token);
@@ -407,8 +407,8 @@ public interface Neo4jComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default Neo4jComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

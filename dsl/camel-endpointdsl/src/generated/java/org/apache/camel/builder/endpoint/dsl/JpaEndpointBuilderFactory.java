@@ -154,9 +154,9 @@ public interface JpaEndpointBuilderFactory {
         }
         /**
          * The name of a named query to run instead of query, such as one
-         * defined with NamedQuery on an entity class. It takes precedence over
-         * nativeQuery. The producer runs an UPDATE or DELETE named query only
-         * with useExecuteUpdate=true.
+         * defined with &#64;NamedQuery on an entity class. It takes precedence
+         * over nativeQuery. The producer runs an UPDATE or DELETE named query
+         * only with useExecuteUpdate=true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -259,7 +259,8 @@ public interface JpaEndpointBuilderFactory {
         /**
          * Whether the consumer deletes each entity (EntityManager.remove())
          * after it has routed it successfully. Not used when the entity class
-         * has a method annotated with Consumed, or when a deleteHandler is set.
+         * has a method annotated with &#64;Consumed, or when a deleteHandler is
+         * set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -276,7 +277,8 @@ public interface JpaEndpointBuilderFactory {
         /**
          * Whether the consumer deletes each entity (EntityManager.remove())
          * after it has routed it successfully. Not used when the entity class
-         * has a method annotated with Consumed, or when a deleteHandler is set.
+         * has a method annotated with &#64;Consumed, or when a deleteHandler is
+         * set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -327,7 +329,7 @@ public interface JpaEndpointBuilderFactory {
         /**
          * A custom DeleteHandler that the consumer calls for each entity it has
          * routed successfully, instead of deleting it (consumeDelete) or
-         * calling its Consumed method.
+         * calling its &#64;Consumed method.
          * 
          * The option is a:
          * <code>org.apache.camel.component.jpa.DeleteHandler&lt;java.lang.Object&gt;</code> type.
@@ -344,7 +346,7 @@ public interface JpaEndpointBuilderFactory {
         /**
          * A custom DeleteHandler that the consumer calls for each entity it has
          * routed successfully, instead of deleting it (consumeDelete) or
-         * calling its Consumed method.
+         * calling its &#64;Consumed method.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.jpa.DeleteHandler&lt;java.lang.Object&gt;</code> type.
@@ -477,8 +479,8 @@ public interface JpaEndpointBuilderFactory {
         }
         /**
          * A custom DeleteHandler that the consumer calls for each entity after
-         * locking it and before routing it, instead of calling its PreConsumed
-         * method.
+         * locking it and before routing it, instead of calling its
+         * &#64;PreConsumed method.
          * 
          * The option is a:
          * <code>org.apache.camel.component.jpa.DeleteHandler&lt;java.lang.Object&gt;</code> type.
@@ -494,8 +496,8 @@ public interface JpaEndpointBuilderFactory {
         }
         /**
          * A custom DeleteHandler that the consumer calls for each entity after
-         * locking it and before routing it, instead of calling its PreConsumed
-         * method.
+         * locking it and before routing it, instead of calling its
+         * &#64;PreConsumed method.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.jpa.DeleteHandler&lt;java.lang.Object&gt;</code> type.
@@ -1560,9 +1562,9 @@ public interface JpaEndpointBuilderFactory {
         }
         /**
          * The name of a named query to run instead of query, such as one
-         * defined with NamedQuery on an entity class. It takes precedence over
-         * nativeQuery. The producer runs an UPDATE or DELETE named query only
-         * with useExecuteUpdate=true.
+         * defined with &#64;NamedQuery on an entity class. It takes precedence
+         * over nativeQuery. The producer runs an UPDATE or DELETE named query
+         * only with useExecuteUpdate=true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2229,9 +2231,9 @@ public interface JpaEndpointBuilderFactory {
         }
         /**
          * The name of a named query to run instead of query, such as one
-         * defined with NamedQuery on an entity class. It takes precedence over
-         * nativeQuery. The producer runs an UPDATE or DELETE named query only
-         * with useExecuteUpdate=true.
+         * defined with &#64;NamedQuery on an entity class. It takes precedence
+         * over nativeQuery. The producer runs an UPDATE or DELETE named query
+         * only with useExecuteUpdate=true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

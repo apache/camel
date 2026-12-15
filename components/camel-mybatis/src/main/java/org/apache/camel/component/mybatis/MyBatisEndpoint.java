@@ -151,6 +151,11 @@ public class MyBatisEndpoint extends BaseMyBatisEndpoint {
         return statement;
     }
 
+    /**
+     * The ID of the mapped statement to run, as a mapper XML file or a mapper annotation of the MyBatis configuration
+     * declares it, for example selectAllAccounts, or qualified by its namespace. The consumer runs it as a select
+     * without parameter on each poll, and the producer as the statementType option says.
+     */
     public void setStatement(String statement) {
         this.statement = statement;
     }
@@ -159,6 +164,12 @@ public class MyBatisEndpoint extends BaseMyBatisEndpoint {
         return statementType;
     }
 
+    /**
+     * The kind of operation that the producer runs the statement as. The producer requires it. SelectOne fails when the
+     * select returns more than one row. Insert, Update and Delete run the statement once per element when the parameter
+     * is a Collection, an array or an Iterator, while InsertList, UpdateList and DeleteList run it once with the whole
+     * List, for a foreach in the statement.
+     */
     public void setStatementType(StatementType statementType) {
         this.statementType = statementType;
     }
@@ -167,6 +178,11 @@ public class MyBatisEndpoint extends BaseMyBatisEndpoint {
         return transacted;
     }
 
+    /**
+     * Whether the consumer stops processing the other rows of the poll when an exchange fails or is marked rollback
+     * only, and fails the poll with that exception. It does not start a transaction: the select and the onConsume
+     * statements each run in their own MyBatis session.
+     */
     public void setTransacted(boolean transacted) {
         this.transacted = transacted;
     }
@@ -175,6 +191,11 @@ public class MyBatisEndpoint extends BaseMyBatisEndpoint {
         return processingStrategy;
     }
 
+    /**
+     * A custom org.apache.camel.component.mybatis.MyBatisProcessingStrategy that runs the select of a poll and the
+     * onConsume statements. The default runs the select with selectList and each onConsume statement with update, each
+     * in its own SqlSession.
+     */
     public void setProcessingStrategy(MyBatisProcessingStrategy processingStrategy) {
         this.processingStrategy = processingStrategy;
     }
@@ -183,6 +204,11 @@ public class MyBatisEndpoint extends BaseMyBatisEndpoint {
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of exchanges that the consumer processes in one poll. The select still reads all the rows, the
+     * other rows are not routed in that poll, and the next poll runs the select again. A value of 0 or less means no
+     * limit.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -191,6 +217,12 @@ public class MyBatisEndpoint extends BaseMyBatisEndpoint {
         return onConsume;
     }
 
+    /**
+     * The ID of the mapped statement that the consumer runs as an update after an exchange is processed successfully,
+     * with the row (or the List of rows) as parameter, for example to mark the row as processed. Separate several
+     * statements with commas. A failed or rollback only exchange does not run it, so the next poll selects the row
+     * again.
+     */
     public void setOnConsume(String onConsume) {
         this.onConsume = onConsume;
     }
@@ -199,6 +231,10 @@ public class MyBatisEndpoint extends BaseMyBatisEndpoint {
         return useIterator;
     }
 
+    /**
+     * Whether the consumer routes each row of the select in its own exchange. If false, it routes all the rows of a
+     * poll as one List in one exchange.
+     */
     public void setUseIterator(boolean useIterator) {
         this.useIterator = useIterator;
     }
@@ -207,6 +243,10 @@ public class MyBatisEndpoint extends BaseMyBatisEndpoint {
         return routeEmptyResultSet;
     }
 
+    /**
+     * Whether the consumer routes an exchange with an empty List when the select returns no rows. It applies only when
+     * useIterator is false; otherwise no rows means no exchange.
+     */
     public void setRouteEmptyResultSet(boolean routeEmptyResultSet) {
         this.routeEmptyResultSet = routeEmptyResultSet;
     }

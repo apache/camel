@@ -41,7 +41,7 @@ public interface KeycloakComponentBuilderFactory {
      * Since: 4.15
      * Maven coordinates: org.apache.camel:camel-keycloak
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KeycloakComponentBuilder keycloak() {
         return new KeycloakComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -79,8 +79,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param authClient the value to set
-         * @return the dsl builder
+         * &#64;param authClient the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder authClient(java.lang.String authClient) {
             doSetProperty("authClient", authClient);
@@ -95,8 +95,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param authIpAddress the value to set
-         * @return the dsl builder
+         * &#64;param authIpAddress the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder authIpAddress(java.lang.String authIpAddress) {
             doSetProperty("authIpAddress", authIpAddress);
@@ -114,8 +114,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: master
          * Group: common
          * 
-         * @param authRealm the value to set
-         * @return the dsl builder
+         * &#64;param authRealm the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder authRealm(java.lang.String authRealm) {
             doSetProperty("authRealm", authRealm);
@@ -131,8 +131,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param authRealmFilter the value to set
-         * @return the dsl builder
+         * &#64;param authRealmFilter the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder authRealmFilter(java.lang.String authRealmFilter) {
             doSetProperty("authRealmFilter", authRealmFilter);
@@ -147,8 +147,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param authUser the value to set
-         * @return the dsl builder
+         * &#64;param authUser the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder authUser(java.lang.String authUser) {
             doSetProperty("authUser", authUser);
@@ -163,8 +163,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param client the value to set
-         * @return the dsl builder
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder client(java.lang.String client) {
             doSetProperty("client", client);
@@ -182,8 +182,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -197,8 +197,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -213,8 +213,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder configuration(org.apache.camel.component.keycloak.KeycloakConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -230,8 +230,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param dateFrom the value to set
-         * @return the dsl builder
+         * &#64;param dateFrom the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder dateFrom(java.lang.String dateFrom) {
             doSetProperty("dateFrom", dateFrom);
@@ -246,8 +246,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param dateTo the value to set
-         * @return the dsl builder
+         * &#64;param dateTo the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder dateTo(java.lang.String dateTo) {
             doSetProperty("dateTo", dateTo);
@@ -265,8 +265,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: events
          * Group: common
          * 
-         * @param eventType the value to set
-         * @return the dsl builder
+         * &#64;param eventType the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder eventType(java.lang.String eventType) {
             doSetProperty("eventType", eventType);
@@ -282,8 +282,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param first the value to set
-         * @return the dsl builder
+         * &#64;param first the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder first(int first) {
             doSetProperty("first", first);
@@ -301,8 +301,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param introspectionCacheEnabled the value to set
-         * @return the dsl builder
+         * &#64;param introspectionCacheEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder introspectionCacheEnabled(boolean introspectionCacheEnabled) {
             doSetProperty("introspectionCacheEnabled", introspectionCacheEnabled);
@@ -318,8 +318,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: 60
          * Group: common
          * 
-         * @param introspectionCacheTtl the value to set
-         * @return the dsl builder
+         * &#64;param introspectionCacheTtl the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder introspectionCacheTtl(long introspectionCacheTtl) {
             doSetProperty("introspectionCacheTtl", introspectionCacheTtl);
@@ -334,8 +334,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param ipAddress the value to set
-         * @return the dsl builder
+         * &#64;param ipAddress the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder ipAddress(java.lang.String ipAddress) {
             doSetProperty("ipAddress", ipAddress);
@@ -355,8 +355,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param keycloakClient the value to set
-         * @return the dsl builder
+         * &#64;param keycloakClient the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder keycloakClient(org.keycloak.admin.client.Keycloak keycloakClient) {
             doSetProperty("keycloakClient", keycloakClient);
@@ -373,8 +373,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: 100
          * Group: common
          * 
-         * @param maxResults the value to set
-         * @return the dsl builder
+         * &#64;param maxResults the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder maxResults(int maxResults) {
             doSetProperty("maxResults", maxResults);
@@ -392,8 +392,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder operation(org.apache.camel.component.keycloak.KeycloakOperations operation) {
             doSetProperty("operation", operation);
@@ -409,8 +409,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param operationTypes the value to set
-         * @return the dsl builder
+         * &#64;param operationTypes the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder operationTypes(java.lang.String operationTypes) {
             doSetProperty("operationTypes", operationTypes);
@@ -424,8 +424,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -445,8 +445,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -467,8 +467,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: master
          * Group: common
          * 
-         * @param realm the value to set
-         * @return the dsl builder
+         * &#64;param realm the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder realm(java.lang.String realm) {
             doSetProperty("realm", realm);
@@ -483,8 +483,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param resourcePath the value to set
-         * @return the dsl builder
+         * &#64;param resourcePath the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder resourcePath(java.lang.String resourcePath) {
             doSetProperty("resourcePath", resourcePath);
@@ -499,8 +499,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serverUrl the value to set
-         * @return the dsl builder
+         * &#64;param serverUrl the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder serverUrl(java.lang.String serverUrl) {
             doSetProperty("serverUrl", serverUrl);
@@ -515,8 +515,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param types the value to set
-         * @return the dsl builder
+         * &#64;param types the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder types(java.lang.String types) {
             doSetProperty("types", types);
@@ -531,8 +531,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param user the value to set
-         * @return the dsl builder
+         * &#64;param user the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder user(java.lang.String user) {
             doSetProperty("user", user);
@@ -549,8 +549,8 @@ public interface KeycloakComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);
@@ -569,8 +569,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param useTokenIntrospection the value to set
-         * @return the dsl builder
+         * &#64;param useTokenIntrospection the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder useTokenIntrospection(boolean useTokenIntrospection) {
             doSetProperty("useTokenIntrospection", useTokenIntrospection);
@@ -597,8 +597,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -622,8 +622,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -644,8 +644,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -666,8 +666,8 @@ public interface KeycloakComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allowOperationHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowOperationHeader the value to set
+         * &#64;return the dsl builder
          */
         default KeycloakComponentBuilder allowOperationHeader(boolean allowOperationHeader) {
             doSetProperty("allowOperationHeader", allowOperationHeader);

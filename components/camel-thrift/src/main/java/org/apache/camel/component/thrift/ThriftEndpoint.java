@@ -120,6 +120,13 @@ public class ThriftEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return synchronous;
     }
 
+    /**
+     * Whether to use the blocking Thrift client and server instead of the asynchronous ones. The producer then calls
+     * the method with the generated Client over a blocking socket and waits for the reply in the calling thread,
+     * instead of using the AsyncClient over a non-blocking socket. The consumer then implements the Iface interface of
+     * the service and routes the exchange in the server thread, instead of the AsyncIface interface. Required with
+     * negotiationType SSL, and for compressionType ZLIB to apply.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }

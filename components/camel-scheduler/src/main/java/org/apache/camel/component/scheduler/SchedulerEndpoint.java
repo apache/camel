@@ -100,6 +100,11 @@ public class SchedulerEndpoint extends ScheduledPollEndpoint {
         return name;
     }
 
+    /**
+     * The name of the scheduler. The consumers of all endpoints with the same name share one thread pool of the
+     * component, unless the scheduler or scheduledExecutorService option is set. The threads of that pool are named
+     * after it, and with includeMetadata the consumer sets the CamelTimerName exchange property to it.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -108,6 +113,12 @@ public class SchedulerEndpoint extends ScheduledPollEndpoint {
         return includeMetadata;
     }
 
+    /**
+     * Whether the consumer adds the time when the scheduler fired to each message. If true, it sets the CamelTimerName
+     * exchange property to the name, the CamelTimerFiredTime exchange property to that time as a java.util.Date, and
+     * the CamelMessageTimestamp header to that time in milliseconds since the epoch. If false, the message has none of
+     * them.
+     */
     public void setIncludeMetadata(boolean includeMetadata) {
         this.includeMetadata = includeMetadata;
     }
@@ -116,6 +127,11 @@ public class SchedulerEndpoint extends ScheduledPollEndpoint {
         return poolSize;
     }
 
+    /**
+     * The number of core threads of the thread pool that the component creates for the name. The consumer that starts
+     * first with a name creates the pool with its poolSize, and the consumers that start later with the same name share
+     * that pool. Not used when the scheduler or scheduledExecutorService option is set.
+     */
     public void setPoolSize(int poolSize) {
         this.poolSize = poolSize;
     }
@@ -124,6 +140,11 @@ public class SchedulerEndpoint extends ScheduledPollEndpoint {
         return synchronous;
     }
 
+    /**
+     * Whether the consumer waits until each message is fully routed before the scheduler can fire again, also when the
+     * route continues on another thread. If false, the consumer uses the asynchronous routing engine, and the scheduler
+     * can fire again while a message that continues on another thread is still being routed.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }

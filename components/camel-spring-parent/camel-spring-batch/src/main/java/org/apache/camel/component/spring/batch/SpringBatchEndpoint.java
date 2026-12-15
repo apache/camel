@@ -111,6 +111,11 @@ public class SpringBatchEndpoint extends DefaultEndpoint {
         return jobName;
     }
 
+    /**
+     * The name of the Spring Batch job to launch. When the endpoint starts, the job is looked up in the jobRegistry,
+     * when one is set, and else in the Camel registry as a Job bean; the endpoint fails to start when the job is not
+     * found. Not used when jobFromHeader is true.
+     */
     public void setJobName(String jobName) {
         this.jobName = jobName;
     }
@@ -119,10 +124,19 @@ public class SpringBatchEndpoint extends DefaultEndpoint {
         return jobLauncher;
     }
 
+    /**
+     * The JobLauncher that runs the job, instead of the jobLauncher of the component. When neither is set, the endpoint
+     * uses the single JobLauncher of the registry and fails to start when there is none or more than one.
+     */
     public void setJobLauncher(JobLauncher jobLauncher) {
         this.jobLauncher = jobLauncher;
     }
 
+    /**
+     * Whether the producer takes the name of the job to launch from the CamelSpringBatchJobName header of each message
+     * instead of the jobName path, and looks the job up for every message. The exchange fails when the header is
+     * missing. When false, that header is ignored.
+     */
     public void setJobFromHeader(boolean jobFromHeader) {
         this.jobFromHeader = jobFromHeader;
     }
@@ -135,6 +149,10 @@ public class SpringBatchEndpoint extends DefaultEndpoint {
         return jobRegistry;
     }
 
+    /**
+     * The JobRegistry in which the job is looked up by its name, instead of the jobRegistry of the component. A job
+     * that is not in it is looked up in the Camel registry as a Job bean.
+     */
     public void setJobRegistry(JobRegistry jobRegistry) {
         this.jobRegistry = jobRegistry;
     }

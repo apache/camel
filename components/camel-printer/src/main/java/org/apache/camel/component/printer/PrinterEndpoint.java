@@ -48,6 +48,10 @@ import org.apache.camel.support.DefaultEndpoint;
            producerOut = @BodyType(Carrier.UNCHANGED))
 public class PrinterEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
+    /**
+     * The name of the print job, sent to the print service as the JobName attribute. If not set, the job is named
+     * Camel: lpr.
+     */
     @Metadata(label = "producer", description = "The name of the print job, sent to the print service as the JobName"
                                                 + " attribute. If not set, the job is named Camel: lpr.",
               javaType = "String")

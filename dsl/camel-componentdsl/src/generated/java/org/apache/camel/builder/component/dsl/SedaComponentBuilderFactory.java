@@ -41,7 +41,7 @@ public interface SedaComponentBuilderFactory {
      * Since: 1.1
      * Maven coordinates: org.apache.camel:camel-seda
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SedaComponentBuilder seda() {
         return new SedaComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface SedaComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default SedaComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -90,8 +90,8 @@ public interface SedaComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param concurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param concurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default SedaComponentBuilder concurrentConsumers(int concurrentConsumers) {
             doSetProperty("concurrentConsumers", concurrentConsumers);
@@ -109,8 +109,8 @@ public interface SedaComponentBuilderFactory {
          * Default: 1000
          * Group: consumer (advanced)
          * 
-         * @param defaultPollTimeout the value to set
-         * @return the dsl builder
+         * &#64;param defaultPollTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SedaComponentBuilder defaultPollTimeout(int defaultPollTimeout) {
             doSetProperty("defaultPollTimeout", defaultPollTimeout);
@@ -134,8 +134,8 @@ public interface SedaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SedaComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -153,8 +153,8 @@ public interface SedaComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param defaultBlockWhenFull the value to set
-         * @return the dsl builder
+         * &#64;param defaultBlockWhenFull the value to set
+         * &#64;return the dsl builder
          */
         default SedaComponentBuilder defaultBlockWhenFull(boolean defaultBlockWhenFull) {
             doSetProperty("defaultBlockWhenFull", defaultBlockWhenFull);
@@ -172,8 +172,8 @@ public interface SedaComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param defaultDiscardWhenFull the value to set
-         * @return the dsl builder
+         * &#64;param defaultDiscardWhenFull the value to set
+         * &#64;return the dsl builder
          */
         default SedaComponentBuilder defaultDiscardWhenFull(boolean defaultDiscardWhenFull) {
             doSetProperty("defaultDiscardWhenFull", defaultDiscardWhenFull);
@@ -189,8 +189,8 @@ public interface SedaComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param defaultOfferTimeout the value to set
-         * @return the dsl builder
+         * &#64;param defaultOfferTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SedaComponentBuilder defaultOfferTimeout(long defaultOfferTimeout) {
             doSetProperty("defaultOfferTimeout", defaultOfferTimeout);
@@ -211,8 +211,8 @@ public interface SedaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SedaComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -229,8 +229,8 @@ public interface SedaComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param defaultQueueFactory the value to set
-         * @return the dsl builder
+         * &#64;param defaultQueueFactory the value to set
+         * &#64;return the dsl builder
          */
         default SedaComponentBuilder defaultQueueFactory(org.apache.camel.component.seda.BlockingQueueFactory<org.apache.camel.Exchange> defaultQueueFactory) {
             doSetProperty("defaultQueueFactory", defaultQueueFactory);
@@ -250,8 +250,8 @@ public interface SedaComponentBuilderFactory {
          * Default: 1000
          * Group: advanced
          * 
-         * @param queueSize the value to set
-         * @return the dsl builder
+         * &#64;param queueSize the value to set
+         * &#64;return the dsl builder
          */
         default SedaComponentBuilder queueSize(int queueSize) {
             doSetProperty("queueSize", queueSize);

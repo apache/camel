@@ -39,7 +39,7 @@ public interface KubernetesPodsComponentBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesPodsComponentBuilder kubernetesPods() {
         return new KubernetesPodsComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface KubernetesPodsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param kubernetesClient the value to set
-         * @return the dsl builder
+         * &#64;param kubernetesClient the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesPodsComponentBuilder kubernetesClient(io.fabric8.kubernetes.client.KubernetesClient kubernetesClient) {
             doSetProperty("kubernetesClient", kubernetesClient);
@@ -90,8 +90,8 @@ public interface KubernetesPodsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesPodsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -115,8 +115,8 @@ public interface KubernetesPodsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesPodsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -137,8 +137,8 @@ public interface KubernetesPodsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesPodsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

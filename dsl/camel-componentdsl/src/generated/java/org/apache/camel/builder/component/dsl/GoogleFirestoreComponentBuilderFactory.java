@@ -40,7 +40,7 @@ public interface GoogleFirestoreComponentBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-google-firestore
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleFirestoreComponentBuilder googleFirestore() {
         return new GoogleFirestoreComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder configuration(org.apache.camel.component.google.firestore.GoogleFirestoreConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -76,8 +76,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param databaseId the value to set
-         * @return the dsl builder
+         * &#64;param databaseId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder databaseId(java.lang.String databaseId) {
             doSetProperty("databaseId", databaseId);
@@ -95,8 +95,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param firestoreClient the value to set
-         * @return the dsl builder
+         * &#64;param firestoreClient the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder firestoreClient(com.google.cloud.firestore.Firestore firestoreClient) {
             doSetProperty("firestoreClient", firestoreClient);
@@ -112,8 +112,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param projectId the value to set
-         * @return the dsl builder
+         * &#64;param projectId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder projectId(java.lang.String projectId) {
             doSetProperty("projectId", projectId);
@@ -130,8 +130,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceAccountKey the value to set
-         * @return the dsl builder
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
             doSetProperty("serviceAccountKey", serviceAccountKey);
@@ -158,8 +158,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -179,8 +179,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param realtimeUpdates the value to set
-         * @return the dsl builder
+         * &#64;param realtimeUpdates the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder realtimeUpdates(boolean realtimeUpdates) {
             doSetProperty("realtimeUpdates", realtimeUpdates);
@@ -200,8 +200,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param maxPendingChanges the value to set
-         * @return the dsl builder
+         * &#64;param maxPendingChanges the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder maxPendingChanges(int maxPendingChanges) {
             doSetProperty("maxPendingChanges", maxPendingChanges);
@@ -219,8 +219,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param documentId the value to set
-         * @return the dsl builder
+         * &#64;param documentId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder documentId(java.lang.String documentId) {
             doSetProperty("documentId", documentId);
@@ -244,8 +244,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -264,8 +264,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * Default: setDocument
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder operation(org.apache.camel.component.google.firestore.GoogleFirestoreOperations operation) {
             doSetProperty("operation", operation);
@@ -286,8 +286,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -304,8 +304,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -324,8 +324,8 @@ public interface GoogleFirestoreComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleFirestoreComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);

@@ -22,27 +22,47 @@ import org.apache.camel.spi.Metadata;
  * Constants used in Camel AWS Bedrock Agent module SDK v2
  */
 public interface BedrockAgentConstants {
+    /**
+     * The operation that the producer performs. It replaces the operation option.
+     */
     @Metadata(description = "The operation that the producer performs. It replaces the operation option.", javaType = "String",
               label = "producer")
     String OPERATION = "CamelAwsBedrockAgentOperation";
 
+    /**
+     * The ID of the data source for the producer. It replaces the dataSourceId option.
+     */
     @Metadata(description = "The ID of the data source for the producer. It replaces the dataSourceId option.",
               javaType = "String", label = "producer")
     String DATASOURCE_ID = "CamelAwsBedrockAgentDataSourceId";
 
+    /**
+     * The ID of the knowledge base for the producer. It replaces the knowledgeBaseId option.
+     */
     @Metadata(description = "The ID of the knowledge base for the producer. It replaces the knowledgeBaseId option.",
               javaType = "String", label = "producer")
     String KNOWLEDGE_BASE_ID = "CamelAwsBedrockAgentKnowledgeBaseId";
 
+    /**
+     * The ID of the ingestion job for getIngestionJob. It replaces the ingestionJobId option.
+     */
     @Metadata(description = "The ID of the ingestion job for getIngestionJob. It replaces the ingestionJobId option.",
               javaType = "String", label = "producer")
     String INGESTION_JOB_ID = "CamelAwsBedrockAgentIngestionJobId";
 
+    /**
+     * The status of the ingestion job, such as STARTING, IN_PROGRESS, COMPLETE or FAILED. Set by the consumer and by
+     * getIngestionJob.
+     */
     @Metadata(description = "The status of the ingestion job, such as STARTING, IN_PROGRESS, COMPLETE or FAILED. Set by the"
                             + " consumer and by getIngestionJob.",
               javaType = "software.amazon.awssdk.services.bedrockagent.model.IngestionJobStatus", label = "common")
     String INGESTION_JOB_STATUS = "CamelAwsBedrockAgentIngestionJobStatus";
 
+    /**
+     * The failure reasons of the ingestion job, set by the consumer and by the getIngestionJob operation when the job
+     * has failure reasons
+     */
     @Metadata(description = "The failure reasons of the ingestion job, set by the consumer and by the getIngestionJob operation when the job has failure reasons",
               javaType = "List<String>", label = "common")
     String INGESTION_JOB_FAILURE_REASONS = "CamelAwsBedrockAgentIngestionJobFailureReasons";

@@ -253,6 +253,10 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return queueName;
     }
 
+    /**
+     * The name of the queue, or of the topic for a topic endpoint such as alibaba-mns:topic:myTopic. The
+     * CamelAlibabaMnsQueueName exchange property replaces the name of the queue for sendMessage and deleteMessage.
+     */
     public void setQueueName(String queueName) {
         this.queueName = queueName;
     }
@@ -261,6 +265,11 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. If not set, the producer performs publishMessage for a topic endpoint
+     * and sendMessage otherwise. The CamelAlibabaMnsOperation header replaces this option, and an exchange property of
+     * the same name replaces both.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -269,6 +278,9 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return region;
     }
 
+    /**
+     * The region ID of Simple Message Queue, for example cn-hangzhou.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -277,6 +289,10 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return accountEndpoint;
     }
 
+    /**
+     * The endpoint of Simple Message Queue for the Alibaba Cloud account, for example
+     * https://123456.mns.cn-hangzhou.aliyuncs.com. The value must start with http:// or https://.
+     */
     public void setAccountEndpoint(String accountEndpoint) {
         this.accountEndpoint = accountEndpoint;
     }
@@ -285,6 +301,10 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return accessKey;
     }
 
+    /**
+     * The AccessKey ID of the AccessKey pair for Simple Message Queue. If not set, the accessKey of the serviceKeys
+     * option is used.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -293,6 +313,10 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return secretKey;
     }
 
+    /**
+     * The AccessKey secret of the AccessKey pair for Simple Message Queue. If not set, the secretKey of the serviceKeys
+     * option is used.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -301,6 +325,10 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey and its
+     * secretKey are each used when the option of the same name is not set.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -309,6 +337,11 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return topicName;
     }
 
+    /**
+     * The name of the topic for publishMessage. If not set, a topic endpoint takes the name of the topic from its URI.
+     * The CamelAlibabaMnsTopicName header replaces this option, and an exchange property of the same name replaces
+     * both.
+     */
     public void setTopicName(String topicName) {
         this.topicName = topicName;
     }
@@ -317,6 +350,10 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return waitSeconds;
     }
 
+    /**
+     * The long polling wait time in seconds when the consumer receives messages. If 0 or less, the PollingWaitSeconds
+     * of the queue applies. Simple Message Queue accepts a value of at most 30.
+     */
     public void setWaitSeconds(int waitSeconds) {
         this.waitSeconds = waitSeconds;
     }
@@ -325,6 +362,9 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return deleteAfterRead;
     }
 
+    /**
+     * Whether to delete the message from the queue after it is processed successfully.
+     */
     public void setDeleteAfterRead(boolean deleteAfterRead) {
         this.deleteAfterRead = deleteAfterRead;
     }
@@ -333,6 +373,10 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of messages that the consumer receives in one poll. Simple Message Queue accepts a value of at
+     * most 16. The consumer treats a value of 0 or less as 1.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -341,6 +385,11 @@ public class MNSEndpoint extends ScheduledPollEndpoint {
         return mnsClient;
     }
 
+    /**
+     * To use a custom com.aliyun.mns.client.MNSClient. When this option is set or autowired, the region,
+     * accountEndpoint, accessKey, secretKey, and serviceKeys options are not used. The Camel endpoint does not close a
+     * client that is set or autowired.
+     */
     public void setMnsClient(MNSClient mnsClient) {
         lock.lock();
         try {

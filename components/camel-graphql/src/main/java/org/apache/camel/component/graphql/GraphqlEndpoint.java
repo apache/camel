@@ -287,6 +287,11 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return httpUri;
     }
 
+    /**
+     * The URL of the GraphQL endpoint of the server, such as http://example.com/graphql (http or https). Each request
+     * is an HTTP POST with a JSON body that holds the query, operationName and variables. Endpoint parameters that are
+     * not options of this component are added to the query string of this URL.
+     */
     public void setHttpUri(URI httpUri) {
         this.httpUri = httpUri;
     }
@@ -295,6 +300,11 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return proxyHost;
     }
 
+    /**
+     * The HTTP proxy to send the requests through, as hostname:port (the port is required). The connection to the proxy
+     * is plain HTTP, and an https request is tunneled through it with CONNECT. Proxy authentication cannot be
+     * configured with this option.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -303,6 +313,11 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return accessToken;
     }
 
+    /**
+     * The access token sent in the Authorization header of every request to the scheme, host and port of httpUri, as
+     * the jwtAuthorizationType followed by the token. The header is not added when the request already has an
+     * Authorization header, such as one from a header of the message.
+     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -311,6 +326,11 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return username;
     }
 
+    /**
+     * The username for HTTP authentication with the server, used together with password. Apache HttpClient sends the
+     * credentials only after the server answers with a 401 challenge (such as Basic or Digest), and only to the scheme,
+     * host and port of httpUri.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -319,6 +339,11 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return password;
     }
 
+    /**
+     * The password for HTTP authentication with the server, used together with username. Apache HttpClient sends the
+     * credentials only after the server answers with a 401 challenge (such as Basic or Digest), and only to the scheme,
+     * host and port of httpUri.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -338,6 +363,10 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return query;
     }
 
+    /**
+     * The authorization scheme written before the accessToken in the Authorization header. The token does not need to
+     * be a JWT.
+     */
     public void setJwtAuthorizationType(String jwtAuthorizationType) {
         this.jwtAuthorizationType = jwtAuthorizationType;
     }
@@ -346,6 +375,10 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return this.jwtAuthorizationType;
     }
 
+    /**
+     * The GraphQL document to send, with the query or mutation to execute, as the query field of the JSON body. It
+     * takes precedence over queryFile, queryHeader and the message body.
+     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -354,6 +387,11 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return queryFile;
     }
 
+    /**
+     * The resource with the GraphQL document to send, read once on the first message. A name without a prefix is loaded
+     * from the classpath; use the file: prefix for the file system, or another resource prefix such as http:. Not used
+     * when query is set; it takes precedence over queryHeader and the message body.
+     */
     public void setQueryFile(String queryFile) {
         this.queryFile = queryFile;
     }
@@ -362,6 +400,10 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return operationName;
     }
 
+    /**
+     * The name of the operation in the GraphQL document to execute, sent as the operationName field of the JSON body.
+     * GraphQL requires it when the document defines more than one operation.
+     */
     public void setOperationName(String operationName) {
         this.operationName = operationName;
     }
@@ -370,6 +412,11 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return variables;
     }
 
+    /**
+     * The variables of the operation, as a JsonObject (such as a reference to a bean in the registry), sent as the
+     * variables field of the JSON body. It takes precedence over variablesHeader and a Map body. Without variables, an
+     * empty JSON object is sent.
+     */
     public void setVariables(JsonObject variables) {
         this.variables = variables;
     }
@@ -378,6 +425,10 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return variablesHeader;
     }
 
+    /**
+     * The name of a header with the variables of the operation, as a Map such as a JsonObject. Used when variables is
+     * not set, and it takes precedence over a Map body. The header is not sent as an HTTP header.
+     */
     public void setVariablesHeader(String variablesHeader) {
         this.variablesHeader = variablesHeader;
     }
@@ -386,6 +437,10 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return queryHeader;
     }
 
+    /**
+     * The name of a header with the GraphQL document to send, as text. Used when query and queryFile are not set,
+     * instead of the message body. The header is not sent as an HTTP header.
+     */
     public void setQueryHeader(String queryHeader) {
         this.queryHeader = queryHeader;
     }
@@ -394,6 +449,11 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return httpClient;
     }
 
+    /**
+     * A custom Apache HttpClient 5 (classic) to send the requests with, instead of one that the http component creates.
+     * The proxyHost, accessToken, username and password options, and the client settings of the http component, are not
+     * applied to it: configure them on the client itself.
+     */
     public void setHttpClient(HttpClient httpClient) {
         this.httpClient = httpClient;
     }
@@ -402,6 +462,11 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return throwExceptionOnFailure;
     }
 
+    /**
+     * Whether to fail the exchange with an HttpOperationFailedException when the HTTP status code of the response is
+     * not 2xx. Set it to false to get the response body whatever the status code, with the code in the
+     * CamelHttpResponseCode header. GraphQL errors in a 2xx response do not fail the exchange.
+     */
     public void setThrowExceptionOnFailure(boolean throwExceptionOnFailure) {
         this.throwExceptionOnFailure = throwExceptionOnFailure;
     }
@@ -410,6 +475,11 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         return headerFilterStrategy;
     }
 
+    /**
+     * The HeaderFilterStrategy that decides which headers of the message are sent as HTTP request headers, and which
+     * HTTP response headers are set on the message. The default HttpHeaderFilterStrategy filters out the Camel headers
+     * and HTTP headers such as Content-Length and Host.
+     */
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
     }

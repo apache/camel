@@ -121,6 +121,10 @@ public class ReactiveStreamsComponent extends DefaultComponent {
         return reactiveStreamsEngineConfiguration;
     }
 
+    /**
+     * The configuration of the worker thread pool of the built-in engine: its name, core and maximum number of threads.
+     * When set, the threadPoolName, threadPoolMinSize and threadPoolMaxSize options are not used.
+     */
     public void setReactiveStreamsEngineConfiguration(ReactiveStreamsEngineConfiguration reactiveStreamsEngineConfiguration) {
         this.reactiveStreamsEngineConfiguration = reactiveStreamsEngineConfiguration;
     }
@@ -129,6 +133,13 @@ public class ReactiveStreamsComponent extends DefaultComponent {
         return backpressureStrategy;
     }
 
+    /**
+     * The default backpressure strategy of the streams that routes publish to: what the Publisher of a stream does with
+     * the exchanges sent to it while a Subscriber has not requested them yet with request(n). BUFFER keeps all of them,
+     * OLDEST keeps only the oldest one and discards the newer ones, LATEST keeps only the newest one and discards the
+     * older one. A discarded exchange fails with ReactiveStreamsDiscardedException. An endpoint can set its own
+     * strategy.
+     */
     public void setBackpressureStrategy(
             ReactiveStreamsBackpressureStrategy backpressureStrategy) {
         this.backpressureStrategy = Objects.requireNonNull(backpressureStrategy);
@@ -138,6 +149,13 @@ public class ReactiveStreamsComponent extends DefaultComponent {
         return serviceType;
     }
 
+    /**
+     * The name of the reactive streams engine (CamelReactiveStreamsService) to use: a CamelReactiveStreamsService or
+     * CamelReactiveStreamsServiceFactory bean with this name in the registry, or else the factory registered under this
+     * name on the classpath, such as reactor (camel-reactor) or rxjava (camel-rxjava). When not set, the only
+     * CamelReactiveStreamsService or CamelReactiveStreamsServiceFactory bean of the registry is used, or else the
+     * built-in engine (default-service).
+     */
     public void setServiceType(String serviceType) {
         this.serviceType = serviceType;
     }
@@ -146,6 +164,12 @@ public class ReactiveStreamsComponent extends DefaultComponent {
         return threadPoolName;
     }
 
+    /**
+     * The name of the worker thread pool of the built-in engine, used in the names of its threads. The pool calls
+     * onNext, onError and onComplete of the external Subscribers of the streams. Not used when
+     * reactiveStreamsEngineConfiguration is set, when the engine is a bean of the registry, or with another engine (see
+     * serviceType), such as reactor or rxjava.
+     */
     public void setThreadPoolName(String threadPoolName) {
         this.threadPoolName = threadPoolName;
     }
@@ -154,6 +178,12 @@ public class ReactiveStreamsComponent extends DefaultComponent {
         return threadPoolMinSize;
     }
 
+    /**
+     * The core number of threads of the worker thread pool of the built-in engine. The pool creates threads up to this
+     * number before queuing additional tasks. It is capped at threadPoolMaxSize. Not used when
+     * reactiveStreamsEngineConfiguration is set, when the engine is a bean of the registry, or with another engine (see
+     * serviceType).
+     */
     public void setThreadPoolMinSize(int threadPoolMinSize) {
         this.threadPoolMinSize = threadPoolMinSize;
     }
@@ -162,6 +192,13 @@ public class ReactiveStreamsComponent extends DefaultComponent {
         return threadPoolMaxSize;
     }
 
+    /**
+     * The maximum number of threads of the worker thread pool of the built-in engine. It must not be lower than
+     * threadPoolMinSize. Threads above threadPoolMinSize are only started when the task queue of the pool is full. Idle
+     * threads stop after the keep alive time of the default thread pool profile (60 seconds by default). Not used when
+     * reactiveStreamsEngineConfiguration is set, when the engine is a bean of the registry, or with another engine (see
+     * serviceType).
+     */
     public void setThreadPoolMaxSize(int threadPoolMaxSize) {
         this.threadPoolMaxSize = threadPoolMaxSize;
     }

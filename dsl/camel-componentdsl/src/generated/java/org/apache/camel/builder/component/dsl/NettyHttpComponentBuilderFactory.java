@@ -39,7 +39,7 @@ public interface NettyHttpComponentBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-netty-http
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static NettyHttpComponentBuilder nettyHttp() {
         return new NettyHttpComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder configuration(org.apache.camel.component.netty.http.NettyHttpConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -79,8 +79,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param disconnect the value to set
-         * @return the dsl builder
+         * &#64;param disconnect the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder disconnect(boolean disconnect) {
             doSetProperty("disconnect", disconnect);
@@ -100,8 +100,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param keepAlive the value to set
-         * @return the dsl builder
+         * &#64;param keepAlive the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder keepAlive(boolean keepAlive) {
             doSetProperty("keepAlive", keepAlive);
@@ -119,8 +119,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param reuseAddress the value to set
-         * @return the dsl builder
+         * &#64;param reuseAddress the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder reuseAddress(boolean reuseAddress) {
             doSetProperty("reuseAddress", reuseAddress);
@@ -143,8 +143,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param reuseChannel the value to set
-         * @return the dsl builder
+         * &#64;param reuseChannel the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder reuseChannel(boolean reuseChannel) {
             doSetProperty("reuseChannel", reuseChannel);
@@ -164,8 +164,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param sync the value to set
-         * @return the dsl builder
+         * &#64;param sync the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder sync(boolean sync) {
             doSetProperty("sync", sync);
@@ -183,8 +183,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param tcpNoDelay the value to set
-         * @return the dsl builder
+         * &#64;param tcpNoDelay the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder tcpNoDelay(boolean tcpNoDelay) {
             doSetProperty("tcpNoDelay", tcpNoDelay);
@@ -201,8 +201,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: common (advanced)
          * 
-         * @param networkInterface the value to set
-         * @return the dsl builder
+         * &#64;param networkInterface the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder networkInterface(java.lang.String networkInterface) {
             doSetProperty("networkInterface", networkInterface);
@@ -229,8 +229,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -248,8 +248,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param clientMode the value to set
-         * @return the dsl builder
+         * &#64;param clientMode the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder clientMode(boolean clientMode) {
             doSetProperty("clientMode", clientMode);
@@ -267,8 +267,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param muteException the value to set
-         * @return the dsl builder
+         * &#64;param muteException the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder muteException(boolean muteException) {
             doSetProperty("muteException", muteException);
@@ -287,8 +287,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param reconnect the value to set
-         * @return the dsl builder
+         * &#64;param reconnect the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder reconnect(boolean reconnect) {
             doSetProperty("reconnect", reconnect);
@@ -305,8 +305,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: 10000
          * Group: consumer
          * 
-         * @param reconnectInterval the value to set
-         * @return the dsl builder
+         * &#64;param reconnectInterval the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder reconnectInterval(int reconnectInterval) {
             doSetProperty("reconnectInterval", reconnectInterval);
@@ -323,8 +323,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param backlog the value to set
-         * @return the dsl builder
+         * &#64;param backlog the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder backlog(int backlog) {
             doSetProperty("backlog", backlog);
@@ -341,8 +341,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: 1
          * Group: consumer (advanced)
          * 
-         * @param bossCount the value to set
-         * @return the dsl builder
+         * &#64;param bossCount the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder bossCount(int bossCount) {
             doSetProperty("bossCount", bossCount);
@@ -360,8 +360,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param bossGroup the value to set
-         * @return the dsl builder
+         * &#64;param bossGroup the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder bossGroup(io.netty.channel.EventLoopGroup bossGroup) {
             doSetProperty("bossGroup", bossGroup);
@@ -380,8 +380,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param broadcast the value to set
-         * @return the dsl builder
+         * &#64;param broadcast the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder broadcast(boolean broadcast) {
             doSetProperty("broadcast", broadcast);
@@ -399,8 +399,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: consumer (advanced)
          * 
-         * @param disconnectOnNoReply the value to set
-         * @return the dsl builder
+         * &#64;param disconnectOnNoReply the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder disconnectOnNoReply(boolean disconnectOnNoReply) {
             doSetProperty("disconnectOnNoReply", disconnectOnNoReply);
@@ -418,8 +418,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param executorService the value to set
-         * @return the dsl builder
+         * &#64;param executorService the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder executorService(io.netty.util.concurrent.EventExecutorGroup executorService) {
             doSetProperty("executorService", executorService);
@@ -438,8 +438,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param maximumPoolSize the value to set
-         * @return the dsl builder
+         * &#64;param maximumPoolSize the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder maximumPoolSize(int maximumPoolSize) {
             doSetProperty("maximumPoolSize", maximumPoolSize);
@@ -457,8 +457,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param nettyServerBootstrapFactory the value to set
-         * @return the dsl builder
+         * &#64;param nettyServerBootstrapFactory the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder nettyServerBootstrapFactory(org.apache.camel.component.netty.NettyServerBootstrapFactory nettyServerBootstrapFactory) {
             doSetProperty("nettyServerBootstrapFactory", nettyServerBootstrapFactory);
@@ -479,8 +479,9 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: DEBUG
          * Group: consumer (advanced)
          * 
-         * @param serverClosedChannelExceptionCaughtLogLevel the value to set
-         * @return the dsl builder
+         * &#64;param serverClosedChannelExceptionCaughtLogLevel the value to
+         * set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder serverClosedChannelExceptionCaughtLogLevel(org.apache.camel.LoggingLevel serverClosedChannelExceptionCaughtLogLevel) {
             doSetProperty("serverClosedChannelExceptionCaughtLogLevel", serverClosedChannelExceptionCaughtLogLevel);
@@ -499,8 +500,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: WARN
          * Group: consumer (advanced)
          * 
-         * @param serverExceptionCaughtLogLevel the value to set
-         * @return the dsl builder
+         * &#64;param serverExceptionCaughtLogLevel the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder serverExceptionCaughtLogLevel(org.apache.camel.LoggingLevel serverExceptionCaughtLogLevel) {
             doSetProperty("serverExceptionCaughtLogLevel", serverExceptionCaughtLogLevel);
@@ -517,8 +518,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param serverInitializerFactory the value to set
-         * @return the dsl builder
+         * &#64;param serverInitializerFactory the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder serverInitializerFactory(org.apache.camel.component.netty.ServerInitializerFactory serverInitializerFactory) {
             doSetProperty("serverInitializerFactory", serverInitializerFactory);
@@ -538,8 +539,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: consumer (advanced)
          * 
-         * @param usingExecutorService the value to set
-         * @return the dsl builder
+         * &#64;param usingExecutorService the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder usingExecutorService(boolean usingExecutorService) {
             doSetProperty("usingExecutorService", usingExecutorService);
@@ -558,8 +559,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: 10000
          * Group: producer
          * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectTimeout the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder connectTimeout(int connectTimeout) {
             doSetProperty("connectTimeout", connectTimeout);
@@ -583,8 +584,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -602,8 +603,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param requestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder requestTimeout(long requestTimeout) {
             doSetProperty("requestTimeout", requestTimeout);
@@ -620,8 +621,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param clientInitializerFactory the value to set
-         * @return the dsl builder
+         * &#64;param clientInitializerFactory the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder clientInitializerFactory(org.apache.camel.component.netty.ClientInitializerFactory clientInitializerFactory) {
             doSetProperty("clientInitializerFactory", clientInitializerFactory);
@@ -640,8 +641,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param correlationManager the value to set
-         * @return the dsl builder
+         * &#64;param correlationManager the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder correlationManager(org.apache.camel.component.netty.NettyCamelStateCorrelationManager correlationManager) {
             doSetProperty("correlationManager", correlationManager);
@@ -659,8 +660,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: producer (advanced)
          * 
-         * @param lazyChannelCreation the value to set
-         * @return the dsl builder
+         * &#64;param lazyChannelCreation the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder lazyChannelCreation(boolean lazyChannelCreation) {
             doSetProperty("lazyChannelCreation", lazyChannelCreation);
@@ -679,8 +680,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: producer (advanced)
          * 
-         * @param producerPoolBlockWhenExhausted the value to set
-         * @return the dsl builder
+         * &#64;param producerPoolBlockWhenExhausted the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder producerPoolBlockWhenExhausted(boolean producerPoolBlockWhenExhausted) {
             doSetProperty("producerPoolBlockWhenExhausted", producerPoolBlockWhenExhausted);
@@ -701,8 +702,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: producer (advanced)
          * 
-         * @param producerPoolEnabled the value to set
-         * @return the dsl builder
+         * &#64;param producerPoolEnabled the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder producerPoolEnabled(boolean producerPoolEnabled) {
             doSetProperty("producerPoolEnabled", producerPoolEnabled);
@@ -720,8 +721,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: 100
          * Group: producer (advanced)
          * 
-         * @param producerPoolMaxIdle the value to set
-         * @return the dsl builder
+         * &#64;param producerPoolMaxIdle the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder producerPoolMaxIdle(int producerPoolMaxIdle) {
             doSetProperty("producerPoolMaxIdle", producerPoolMaxIdle);
@@ -742,8 +743,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: -1
          * Group: producer (advanced)
          * 
-         * @param producerPoolMaxTotal the value to set
-         * @return the dsl builder
+         * &#64;param producerPoolMaxTotal the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder producerPoolMaxTotal(int producerPoolMaxTotal) {
             doSetProperty("producerPoolMaxTotal", producerPoolMaxTotal);
@@ -763,8 +764,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: -1
          * Group: producer (advanced)
          * 
-         * @param producerPoolMaxWait the value to set
-         * @return the dsl builder
+         * &#64;param producerPoolMaxWait the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder producerPoolMaxWait(long producerPoolMaxWait) {
             doSetProperty("producerPoolMaxWait", producerPoolMaxWait);
@@ -782,8 +783,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: 300000
          * Group: producer (advanced)
          * 
-         * @param producerPoolMinEvictableIdle the value to set
-         * @return the dsl builder
+         * &#64;param producerPoolMinEvictableIdle the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder producerPoolMinEvictableIdle(long producerPoolMinEvictableIdle) {
             doSetProperty("producerPoolMinEvictableIdle", producerPoolMinEvictableIdle);
@@ -799,8 +800,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param producerPoolMinIdle the value to set
-         * @return the dsl builder
+         * &#64;param producerPoolMinIdle the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder producerPoolMinIdle(int producerPoolMinIdle) {
             doSetProperty("producerPoolMinIdle", producerPoolMinIdle);
@@ -818,8 +819,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param udpConnectionlessSending the value to set
-         * @return the dsl builder
+         * &#64;param udpConnectionlessSending the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder udpConnectionlessSending(boolean udpConnectionlessSending) {
             doSetProperty("udpConnectionlessSending", udpConnectionlessSending);
@@ -838,8 +839,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param useByteBuf the value to set
-         * @return the dsl builder
+         * &#64;param useByteBuf the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder useByteBuf(boolean useByteBuf) {
             doSetProperty("useByteBuf", useByteBuf);
@@ -858,8 +859,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param allowSerializedHeaders the value to set
-         * @return the dsl builder
+         * &#64;param allowSerializedHeaders the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder allowSerializedHeaders(boolean allowSerializedHeaders) {
             doSetProperty("allowSerializedHeaders", allowSerializedHeaders);
@@ -880,8 +881,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -898,8 +899,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param channelGroup the value to set
-         * @return the dsl builder
+         * &#64;param channelGroup the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder channelGroup(io.netty.channel.group.ChannelGroup channelGroup) {
             doSetProperty("channelGroup", channelGroup);
@@ -916,8 +917,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -937,8 +938,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param nativeTransport the value to set
-         * @return the dsl builder
+         * &#64;param nativeTransport the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder nativeTransport(boolean nativeTransport) {
             doSetProperty("nativeTransport", nativeTransport);
@@ -955,8 +956,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param nettyHttpBinding the value to set
-         * @return the dsl builder
+         * &#64;param nettyHttpBinding the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder nettyHttpBinding(org.apache.camel.component.netty.http.NettyHttpBinding nettyHttpBinding) {
             doSetProperty("nettyHttpBinding", nettyHttpBinding);
@@ -975,8 +976,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: WARN
          * Group: advanced
          * 
-         * @param noReplyLogLevel the value to set
-         * @return the dsl builder
+         * &#64;param noReplyLogLevel the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder noReplyLogLevel(org.apache.camel.LoggingLevel noReplyLogLevel) {
             doSetProperty("noReplyLogLevel", noReplyLogLevel);
@@ -999,8 +1000,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param options the value to set
-         * @return the dsl builder
+         * &#64;param options the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder options(java.util.Map<java.lang.String, java.lang.Object> options) {
             doSetProperty("options", options);
@@ -1017,8 +1018,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: 65536
          * Group: advanced
          * 
-         * @param receiveBufferSize the value to set
-         * @return the dsl builder
+         * &#64;param receiveBufferSize the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder receiveBufferSize(int receiveBufferSize) {
             doSetProperty("receiveBufferSize", receiveBufferSize);
@@ -1035,8 +1036,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param receiveBufferSizePredictor the value to set
-         * @return the dsl builder
+         * &#64;param receiveBufferSizePredictor the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder receiveBufferSizePredictor(int receiveBufferSizePredictor) {
             doSetProperty("receiveBufferSizePredictor", receiveBufferSizePredictor);
@@ -1053,8 +1054,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: 65536
          * Group: advanced
          * 
-         * @param sendBufferSize the value to set
-         * @return the dsl builder
+         * &#64;param sendBufferSize the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder sendBufferSize(int sendBufferSize) {
             doSetProperty("sendBufferSize", sendBufferSize);
@@ -1072,8 +1073,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: 100
          * Group: advanced
          * 
-         * @param shutdownTimeout the value to set
-         * @return the dsl builder
+         * &#64;param shutdownTimeout the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder shutdownTimeout(int shutdownTimeout) {
             doSetProperty("shutdownTimeout", shutdownTimeout);
@@ -1100,8 +1101,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param transferExchange the value to set
-         * @return the dsl builder
+         * &#64;param transferExchange the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder transferExchange(boolean transferExchange) {
             doSetProperty("transferExchange", transferExchange);
@@ -1119,8 +1120,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param udpByteArrayCodec the value to set
-         * @return the dsl builder
+         * &#64;param udpByteArrayCodec the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder udpByteArrayCodec(boolean udpByteArrayCodec) {
             doSetProperty("udpByteArrayCodec", udpByteArrayCodec);
@@ -1137,8 +1138,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param unixDomainSocketPath the value to set
-         * @return the dsl builder
+         * &#64;param unixDomainSocketPath the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder unixDomainSocketPath(java.lang.String unixDomainSocketPath) {
             doSetProperty("unixDomainSocketPath", unixDomainSocketPath);
@@ -1156,8 +1157,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param workerCount the value to set
-         * @return the dsl builder
+         * &#64;param workerCount the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder workerCount(int workerCount) {
             doSetProperty("workerCount", workerCount);
@@ -1175,8 +1176,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param workerGroup the value to set
-         * @return the dsl builder
+         * &#64;param workerGroup the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder workerGroup(io.netty.channel.EventLoopGroup workerGroup) {
             doSetProperty("workerGroup", workerGroup);
@@ -1194,8 +1195,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: codec
          * 
-         * @param allowDefaultCodec the value to set
-         * @return the dsl builder
+         * &#64;param allowDefaultCodec the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder allowDefaultCodec(boolean allowDefaultCodec) {
             doSetProperty("allowDefaultCodec", allowDefaultCodec);
@@ -1212,8 +1213,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: true
          * Group: codec
          * 
-         * @param autoAppendDelimiter the value to set
-         * @return the dsl builder
+         * &#64;param autoAppendDelimiter the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder autoAppendDelimiter(boolean autoAppendDelimiter) {
             doSetProperty("autoAppendDelimiter", autoAppendDelimiter);
@@ -1231,8 +1232,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: 1024
          * Group: codec
          * 
-         * @param decoderMaxLineLength the value to set
-         * @return the dsl builder
+         * &#64;param decoderMaxLineLength the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder decoderMaxLineLength(int decoderMaxLineLength) {
             doSetProperty("decoderMaxLineLength", decoderMaxLineLength);
@@ -1248,8 +1249,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: codec
          * 
-         * @param decoders the value to set
-         * @return the dsl builder
+         * &#64;param decoders the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder decoders(java.lang.String decoders) {
             doSetProperty("decoders", decoders);
@@ -1267,8 +1268,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: LINE
          * Group: codec
          * 
-         * @param delimiter the value to set
-         * @return the dsl builder
+         * &#64;param delimiter the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder delimiter(org.apache.camel.component.netty.TextLineDelimiter delimiter) {
             doSetProperty("delimiter", delimiter);
@@ -1284,8 +1285,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: codec
          * 
-         * @param encoders the value to set
-         * @return the dsl builder
+         * &#64;param encoders the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder encoders(java.lang.String encoders) {
             doSetProperty("encoders", encoders);
@@ -1302,8 +1303,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: codec
          * 
-         * @param encoding the value to set
-         * @return the dsl builder
+         * &#64;param encoding the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder encoding(java.lang.String encoding) {
             doSetProperty("encoding", encoding);
@@ -1323,8 +1324,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: codec
          * 
-         * @param textline the value to set
-         * @return the dsl builder
+         * &#64;param textline the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder textline(boolean textline) {
             doSetProperty("textline", textline);
@@ -1341,8 +1342,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: TLSv1.2,TLSv1.3
          * Group: security
          * 
-         * @param enabledProtocols the value to set
-         * @return the dsl builder
+         * &#64;param enabledProtocols the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder enabledProtocols(java.lang.String enabledProtocols) {
             doSetProperty("enabledProtocols", enabledProtocols);
@@ -1360,8 +1361,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param hostnameVerification the value to set
-         * @return the dsl builder
+         * &#64;param hostnameVerification the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder hostnameVerification(boolean hostnameVerification) {
             doSetProperty("hostnameVerification", hostnameVerification);
@@ -1376,8 +1377,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param keyStoreFormat the value to set
-         * @return the dsl builder
+         * &#64;param keyStoreFormat the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder keyStoreFormat(java.lang.String keyStoreFormat) {
             doSetProperty("keyStoreFormat", keyStoreFormat);
@@ -1397,8 +1398,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param keyStoreResource the value to set
-         * @return the dsl builder
+         * &#64;param keyStoreResource the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder keyStoreResource(java.lang.String keyStoreResource) {
             doSetProperty("keyStoreResource", keyStoreResource);
@@ -1415,8 +1416,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param needClientAuth the value to set
-         * @return the dsl builder
+         * &#64;param needClientAuth the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder needClientAuth(boolean needClientAuth) {
             doSetProperty("needClientAuth", needClientAuth);
@@ -1431,8 +1432,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param passphrase the value to set
-         * @return the dsl builder
+         * &#64;param passphrase the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder passphrase(java.lang.String passphrase) {
             doSetProperty("passphrase", passphrase);
@@ -1449,8 +1450,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param securityConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param securityConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder securityConfiguration(org.apache.camel.component.netty.http.NettyHttpSecurityConfiguration securityConfiguration) {
             doSetProperty("securityConfiguration", securityConfiguration);
@@ -1465,8 +1466,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param securityProvider the value to set
-         * @return the dsl builder
+         * &#64;param securityProvider the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder securityProvider(java.lang.String securityProvider) {
             doSetProperty("securityProvider", securityProvider);
@@ -1482,8 +1483,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param ssl the value to set
-         * @return the dsl builder
+         * &#64;param ssl the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder ssl(boolean ssl) {
             doSetProperty("ssl", ssl);
@@ -1502,8 +1503,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param sslClientCertHeaders the value to set
-         * @return the dsl builder
+         * &#64;param sslClientCertHeaders the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder sslClientCertHeaders(boolean sslClientCertHeaders) {
             doSetProperty("sslClientCertHeaders", sslClientCertHeaders);
@@ -1518,8 +1519,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -1535,8 +1536,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslHandler the value to set
-         * @return the dsl builder
+         * &#64;param sslHandler the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder sslHandler(io.netty.handler.ssl.SslHandler sslHandler) {
             doSetProperty("sslHandler", sslHandler);
@@ -1556,8 +1557,8 @@ public interface NettyHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param trustStoreResource the value to set
-         * @return the dsl builder
+         * &#64;param trustStoreResource the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder trustStoreResource(java.lang.String trustStoreResource) {
             doSetProperty("trustStoreResource", trustStoreResource);
@@ -1573,8 +1574,8 @@ public interface NettyHttpComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default NettyHttpComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

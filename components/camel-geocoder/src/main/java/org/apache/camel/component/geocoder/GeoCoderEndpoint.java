@@ -161,6 +161,10 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return language;
     }
 
+    /**
+     * The language of the answer (such as the address, the country and the city), as a language code such as en, de or
+     * fr. It is sent as the accept-language parameter to Nominatim and as the language parameter to Google.
+     */
     public void setLanguage(String language) {
         this.language = language;
     }
@@ -169,6 +173,11 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return address;
     }
 
+    /**
+     * The address to look up the latitude and longitude of, such as Paris, France, written after address: in the URI.
+     * With Google, the address current looks up the location of the IP address that the request comes from. The
+     * CamelGeoCoderAddress header replaces this option.
+     */
     public void setAddress(String address) {
         this.address = address;
     }
@@ -177,6 +186,11 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return latlng;
     }
 
+    /**
+     * The latitude and longitude to look up the address of, written after latlng: in the URI as two decimal numbers
+     * separated by a comma, such as 48.8566,2.3522. The CamelGeoCoderLatlng header replaces this option. A latitude and
+     * longitude, from this option or the header, takes precedence over an address.
+     */
     public void setLatlng(String latlng) {
         this.latlng = latlng;
     }
@@ -185,6 +199,11 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return headersOnly;
     }
 
+    /**
+     * Whether to leave the message body as it is and only set the headers. If false, the producer sets the body to the
+     * result: an array of com.google.maps.model.GeocodingResult for Google, or the JSON response of Nominatim as a
+     * String.
+     */
     public void setHeadersOnly(boolean headersOnly) {
         this.headersOnly = headersOnly;
     }
@@ -193,6 +212,11 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return clientId;
     }
 
+    /**
+     * The client ID of the Google Maps Platform Premium Plan. When it is set, the producer signs the requests to Google
+     * with it and clientKey instead of using apiKey. The geolocation of the address current does not accept a client
+     * ID.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -201,6 +225,10 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return clientKey;
     }
 
+    /**
+     * The URL signing secret (cryptographic key) that belongs to clientId, with which the producer signs the requests
+     * to Google.
+     */
     public void setClientKey(String clientKey) {
         this.clientKey = clientKey;
     }
@@ -209,6 +237,10 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return apiKey;
     }
 
+    /**
+     * The API key of the Google Maps Platform, which the producer uses when clientId is not set. Google needs either
+     * this key or clientId and clientKey. It is not used for Nominatim.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -217,6 +249,10 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return proxyHost;
     }
 
+    /**
+     * The host name of the HTTP proxy for the requests to Google. The proxy is used only when proxyPort is also set,
+     * and not for Nominatim.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -225,6 +261,9 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return proxyPort;
     }
 
+    /**
+     * The port of the HTTP proxy for the requests to Google. The proxy is used only when proxyHost is also set.
+     */
     public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -233,6 +272,11 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return proxyAuthMethod;
     }
 
+    /**
+     * The authentication method for the proxy. Only Basic is supported: when it is set, the producer authenticates to
+     * the proxy with proxyAuthUsername and proxyAuthPassword, which are sent Base64 encoded in the Proxy-Authorization
+     * header. Another value, such as Digest, fails when the producer starts.
+     */
     public void setProxyAuthMethod(String proxyAuthMethod) {
         this.proxyAuthMethod = proxyAuthMethod;
     }
@@ -241,6 +285,9 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return proxyAuthUsername;
     }
 
+    /**
+     * The user name for the proxy authentication, used when proxyAuthMethod is set.
+     */
     public void setProxyAuthUsername(String proxyAuthUsername) {
         this.proxyAuthUsername = proxyAuthUsername;
     }
@@ -249,6 +296,9 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return proxyAuthPassword;
     }
 
+    /**
+     * The password for the proxy authentication, used when proxyAuthMethod is set.
+     */
     public void setProxyAuthPassword(String proxyAuthPassword) {
         this.proxyAuthPassword = proxyAuthPassword;
     }
@@ -257,6 +307,10 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return proxyAuthDomain;
     }
 
+    /**
+     * The domain for NTLM proxy authentication. The component does not use this option, as proxyAuthMethod accepts only
+     * Basic.
+     */
     public void setProxyAuthDomain(String proxyAuthDomain) {
         this.proxyAuthDomain = proxyAuthDomain;
     }
@@ -265,6 +319,10 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return proxyAuthHost;
     }
 
+    /**
+     * The host for NTLM proxy authentication. The component does not use this option, as proxyAuthMethod accepts only
+     * Basic.
+     */
     public void setProxyAuthHost(String proxyAuthHost) {
         this.proxyAuthHost = proxyAuthHost;
     }
@@ -276,10 +334,18 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return type;
     }
 
+    /**
+     * The geocoding service: GOOGLE for the Google Geocoding API, or NOMINATIM for the Nominatim server at serverUrl.
+     * If not set, Google is used.
+     */
     public void setType(GeoCoderType type) {
         this.type = type;
     }
 
+    /**
+     * The geocoding service: GOOGLE for the Google Geocoding API, or NOMINATIM for the Nominatim server at serverUrl.
+     * If not set, Google is used.
+     */
     public void setType(String type) {
         this.type = GeoCoderType.fromValue(type);
     }
@@ -288,6 +354,10 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         return serverUrl;
     }
 
+    /**
+     * The base URL of the Nominatim server, such as https://nominatim.openstreetmap.org, to which the producer adds
+     * /search or /reverse. Required when type is NOMINATIM, and not used for Google.
+     */
     public void setServerUrl(String serverUrl) {
         this.serverUrl = serverUrl;
     }

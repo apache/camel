@@ -42,7 +42,7 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
      * Since: 4.3
      * Maven coordinates: org.apache.camel:camel-elasticsearch-rest-client
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ElasticsearchRestClientComponentBuilder elasticsearchRestClient() {
         return new ElasticsearchRestClientComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * Default: 30000
          * Group: producer
          * 
-         * @param connectionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder connectionTimeout(int connectionTimeout) {
             doSetProperty("connectionTimeout", connectionTimeout);
@@ -83,8 +83,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param hostAddressesList the value to set
-         * @return the dsl builder
+         * &#64;param hostAddressesList the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder hostAddressesList(java.lang.String hostAddressesList) {
             doSetProperty("hostAddressesList", hostAddressesList);
@@ -108,8 +108,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -127,8 +127,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * Default: 30000
          * Group: producer
          * 
-         * @param socketTimeout the value to set
-         * @return the dsl builder
+         * &#64;param socketTimeout the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder socketTimeout(int socketTimeout) {
             doSetProperty("socketTimeout", socketTimeout);
@@ -149,8 +149,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -173,8 +173,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param enableSniffer the value to set
-         * @return the dsl builder
+         * &#64;param enableSniffer the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder enableSniffer(boolean enableSniffer) {
             doSetProperty("enableSniffer", enableSniffer);
@@ -192,8 +192,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param restClient the value to set
-         * @return the dsl builder
+         * &#64;param restClient the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder restClient(org.elasticsearch.client.RestClient restClient) {
             doSetProperty("restClient", restClient);
@@ -211,8 +211,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * Default: 60000
          * Group: advanced
          * 
-         * @param sniffAfterFailureDelay the value to set
-         * @return the dsl builder
+         * &#64;param sniffAfterFailureDelay the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder sniffAfterFailureDelay(int sniffAfterFailureDelay) {
             doSetProperty("sniffAfterFailureDelay", sniffAfterFailureDelay);
@@ -229,8 +229,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * Default: 60000
          * Group: advanced
          * 
-         * @param snifferInterval the value to set
-         * @return the dsl builder
+         * &#64;param snifferInterval the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder snifferInterval(int snifferInterval) {
             doSetProperty("snifferInterval", snifferInterval);
@@ -250,8 +250,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param certificatePath the value to set
-         * @return the dsl builder
+         * &#64;param certificatePath the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder certificatePath(java.lang.String certificatePath) {
             doSetProperty("certificatePath", certificatePath);
@@ -266,8 +266,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -284,8 +284,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -301,8 +301,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -317,8 +317,8 @@ public interface ElasticsearchRestClientComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param user the value to set
-         * @return the dsl builder
+         * &#64;param user the value to set
+         * &#64;return the dsl builder
          */
         default ElasticsearchRestClientComponentBuilder user(java.lang.String user) {
             doSetProperty("user", user);

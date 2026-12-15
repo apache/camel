@@ -80,6 +80,11 @@ public class StitchConfiguration implements Cloneable {
         return tableName;
     }
 
+    /**
+     * The name of the destination table that the records are loaded into. The CamelStitchTableName header overrides it,
+     * and it overrides the table_name of a StitchRequestBody or Map body. Table names must be unique in each
+     * destination schema, and Stitch rejects the data when the name is longer than the destination allows.
+     */
     public void setTableName(String tableName) {
         this.tableName = tableName;
     }
@@ -88,6 +93,9 @@ public class StitchConfiguration implements Cloneable {
         return token;
     }
 
+    /**
+     * The access token of the Stitch Import API, sent as a Bearer token. It is required, also when stitchClient is set.
+     */
     public void setToken(String token) {
         this.token = token;
     }
@@ -96,6 +104,10 @@ public class StitchConfiguration implements Cloneable {
         return region;
     }
 
+    /**
+     * The region of the Stitch account, which selects the host of the Import API: EUROPE
+     * (api.eu-central-1.stitchdata.com) or NORTH_AMERICA (api.stitchdata.com). Not used when stitchClient is set.
+     */
     public void setRegion(StitchRegion region) {
         this.region = region;
     }
@@ -104,6 +116,10 @@ public class StitchConfiguration implements Cloneable {
         return stitchSchema;
     }
 
+    /**
+     * The JSON schema that describes the records of the batch; Stitch rejects records that do not conform to it. The
+     * CamelStitchSchema header overrides it, and it overrides the schema of a StitchRequestBody or Map body.
+     */
     public void setStitchSchema(StitchSchema stitchSchema) {
         this.stitchSchema = stitchSchema;
     }
@@ -112,6 +128,12 @@ public class StitchConfiguration implements Cloneable {
         return keyNames;
     }
 
+    /**
+     * The Primary Key fields of the source table, as a comma separated list without spaces. Stitch uses them to
+     * de-duplicate the records when it loads them, and loads the table append-only when there are none. The
+     * CamelStitchKeyNames header overrides it, and the names are added to the key_names of a StitchRequestBody or Map
+     * body.
+     */
     public void setKeyNames(String keyNames) {
         this.keyNames = keyNames;
     }
@@ -120,6 +142,11 @@ public class StitchConfiguration implements Cloneable {
         return httpClient;
     }
 
+    /**
+     * A custom Reactor Netty HttpClient that sends the requests. The endpoint still sets the host of the region and the
+     * Authorization and Content-Type headers on it, and does not use connectionProvider. Not used when stitchClient is
+     * set.
+     */
     public void setHttpClient(HttpClient httpClient) {
         this.httpClient = httpClient;
     }
@@ -128,6 +155,10 @@ public class StitchConfiguration implements Cloneable {
         return connectionProvider;
     }
 
+    /**
+     * A Reactor Netty ConnectionProvider, for example a pool with a maximum number of connections, that the endpoint
+     * creates its HttpClient with. Not used when httpClient or stitchClient is set.
+     */
     public void setConnectionProvider(ConnectionProvider connectionProvider) {
         this.connectionProvider = connectionProvider;
     }
@@ -136,6 +167,11 @@ public class StitchConfiguration implements Cloneable {
         return stitchClient;
     }
 
+    /**
+     * A custom implementation of the org.apache.camel.component.stitch.client.StitchClient interface that sends the
+     * batches. When set, the region, httpClient and connectionProvider options are not used, and the endpoint does not
+     * close the client when it stops.
+     */
     public void setStitchClient(StitchClient stitchClient) {
         this.stitchClient = stitchClient;
     }

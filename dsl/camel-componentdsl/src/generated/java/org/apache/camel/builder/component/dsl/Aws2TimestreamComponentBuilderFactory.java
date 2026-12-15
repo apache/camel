@@ -43,7 +43,7 @@ public interface Aws2TimestreamComponentBuilderFactory {
      * Since: 4.1
      * Maven coordinates: org.apache.camel:camel-aws2-timestream
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2TimestreamComponentBuilder aws2Timestream() {
         return new Aws2TimestreamComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder configuration(org.apache.camel.component.aws2.timestream.Timestream2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -89,8 +89,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -108,8 +108,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder operation(org.apache.camel.component.aws2.timestream.Timestream2Operations operation) {
             doSetProperty("operation", operation);
@@ -127,8 +127,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -148,8 +148,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -166,8 +166,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -186,8 +186,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param queryAllPages the value to set
-         * @return the dsl builder
+         * &#64;param queryAllPages the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder queryAllPages(boolean queryAllPages) {
             doSetProperty("queryAllPages", queryAllPages);
@@ -204,8 +204,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -224,8 +224,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -241,8 +241,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -262,8 +262,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -282,8 +282,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -304,8 +304,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -326,8 +326,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param awsTimestreamQueryClient the value to set
-         * @return the dsl builder
+         * &#64;param awsTimestreamQueryClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder awsTimestreamQueryClient(software.amazon.awssdk.services.timestreamquery.TimestreamQueryClient awsTimestreamQueryClient) {
             doSetProperty("awsTimestreamQueryClient", awsTimestreamQueryClient);
@@ -348,8 +348,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param awsTimestreamWriteClient the value to set
-         * @return the dsl builder
+         * &#64;param awsTimestreamWriteClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder awsTimestreamWriteClient(software.amazon.awssdk.services.timestreamwrite.TimestreamWriteClient awsTimestreamWriteClient) {
             doSetProperty("awsTimestreamWriteClient", awsTimestreamWriteClient);
@@ -366,8 +366,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -386,8 +386,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -403,8 +403,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -419,8 +419,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -439,8 +439,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -458,8 +458,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -477,8 +477,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -495,8 +495,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -516,8 +516,8 @@ public interface Aws2TimestreamComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2TimestreamComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

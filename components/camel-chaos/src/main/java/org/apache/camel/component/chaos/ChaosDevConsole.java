@@ -71,6 +71,9 @@ public class ChaosDevConsole extends AbstractDevConsole {
             @Metadata(description = "The report: verdict, final, seed, seedGiven, seedFrom, lost, reasons, all rules (with their scenario) and the removed and replaced ones, the counts per route, and the recent faults (the last 20, the latest first: timestamp, ago, rule, version, fault, hook, route, endpoint or step, exchangeId) (only when chaos is on)") Map<String, Object> report) {
     }
 
+    /**
+     * Whether to include the report; without it only the rules, as the timeline console reads them each second
+     */
     @Metadata(label = "query",
               description = "Whether to include the report; without it only the rules, as the timeline console reads them each second",
               javaType = "java.lang.Boolean", defaultValue = "true")

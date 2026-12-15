@@ -113,6 +113,11 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return stsClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.sts.StsClient. When this option is set or autowired, the
+     * credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client.
+     * The Camel endpoint does not close a client that is set or autowired.
+     */
     public void setStsClient(StsClient stsClient) {
         this.stsClient = stsClient;
     }
@@ -121,6 +126,11 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. It is not used when
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true; otherwise, unless the stsClient option is
+     * set, both keys are required.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -129,6 +139,11 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. It is not used when
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true; otherwise, unless the stsClient option is
+     * set, both keys are required.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -137,6 +152,11 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs: assumeRole, getSessionToken or getFederationToken. The
+     * CamelAwsStsOperation header replaces this option. STS accepts getSessionToken and getFederationToken only with
+     * the long-term credentials of an IAM user, not with temporary credentials such as those of an assumed role.
+     */
     public void setOperation(STS2Operations operation) {
         this.operation = operation;
     }
@@ -145,6 +165,10 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP client of STS uses to connect to the proxy. It is used only when the proxyHost and
+     * proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -153,6 +177,10 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP client of STS connects through. The proxy is used only when the
+     * proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -161,6 +189,10 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP client of STS connects through. The proxy is used only when the proxyHost
+     * option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -169,6 +201,13 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
+    /**
+     * The AWS region of the STS client, as a region ID such as eu-west-1, which is the value of Region.EU_WEST_1.id().
+     * The default aws-global sends the requests to the global endpoint sts.amazonaws.com, and another region ID to the
+     * regional endpoint of STS in that region, such as sts.eu-west-1.amazonaws.com. For the China and AWS GovCloud (US)
+     * partitions, use a region such as cn-north-1 or us-gov-west-1: the AWS SDK has no valid STS endpoint for
+     * aws-cn-global and aws-us-gov-global.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -177,6 +216,11 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return pojoRequest;
     }
 
+    /**
+     * Whether the body is the request object of the AWS SDK for the operation, such as an AssumeRoleRequest, which the
+     * producer sends as it is. The headers that give the input of the operation are then not used, the producer sets no
+     * headers from the response, and an empty body or a body of another type fails the exchange.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -185,6 +229,10 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client of STS trusts every TLS certificate without checking it. It applies to any endpoint, not
+     * only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -193,6 +241,10 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -201,10 +253,19 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -231,6 +292,11 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return false;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the accessKey and secretKey options.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -239,6 +305,10 @@ public class STS2Configuration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

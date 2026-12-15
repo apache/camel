@@ -41,7 +41,7 @@ public interface SlackComponentBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-slack
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SlackComponentBuilder slack() {
         return new SlackComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface SlackComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default SlackComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -97,8 +97,8 @@ public interface SlackComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SlackComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -119,8 +119,8 @@ public interface SlackComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SlackComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -137,8 +137,8 @@ public interface SlackComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SlackComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -157,8 +157,8 @@ public interface SlackComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SlackComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -176,8 +176,8 @@ public interface SlackComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param token the value to set
-         * @return the dsl builder
+         * &#64;param token the value to set
+         * &#64;return the dsl builder
          */
         default SlackComponentBuilder token(java.lang.String token) {
             doSetProperty("token", token);
@@ -194,8 +194,8 @@ public interface SlackComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param webhookUrl the value to set
-         * @return the dsl builder
+         * &#64;param webhookUrl the value to set
+         * &#64;return the dsl builder
          */
         default SlackComponentBuilder webhookUrl(java.lang.String webhookUrl) {
             doSetProperty("webhookUrl", webhookUrl);

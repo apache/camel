@@ -39,7 +39,7 @@ public interface PubnubComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-pubnub
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PubnubComponentBuilder pubnub() {
         return new PubnubComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface PubnubComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default PubnubComponentBuilder configuration(org.apache.camel.component.pubnub.PubNubConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -77,8 +77,8 @@ public interface PubnubComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param uuid the value to set
-         * @return the dsl builder
+         * &#64;param uuid the value to set
+         * &#64;return the dsl builder
          */
         default PubnubComponentBuilder uuid(java.lang.String uuid) {
             doSetProperty("uuid", uuid);
@@ -105,8 +105,8 @@ public interface PubnubComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default PubnubComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -122,8 +122,8 @@ public interface PubnubComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param withPresence the value to set
-         * @return the dsl builder
+         * &#64;param withPresence the value to set
+         * &#64;return the dsl builder
          */
         default PubnubComponentBuilder withPresence(boolean withPresence) {
             doSetProperty("withPresence", withPresence);
@@ -147,8 +147,8 @@ public interface PubnubComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default PubnubComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -171,8 +171,8 @@ public interface PubnubComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default PubnubComponentBuilder operation(java.lang.String operation) {
             doSetProperty("operation", operation);
@@ -193,8 +193,8 @@ public interface PubnubComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PubnubComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -213,8 +213,8 @@ public interface PubnubComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param authKey the value to set
-         * @return the dsl builder
+         * &#64;param authKey the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default PubnubComponentBuilder authKey(java.lang.String authKey) {
@@ -230,8 +230,8 @@ public interface PubnubComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param publishKey the value to set
-         * @return the dsl builder
+         * &#64;param publishKey the value to set
+         * &#64;return the dsl builder
          */
         default PubnubComponentBuilder publishKey(java.lang.String publishKey) {
             doSetProperty("publishKey", publishKey);
@@ -246,8 +246,8 @@ public interface PubnubComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default PubnubComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -264,8 +264,8 @@ public interface PubnubComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param secure the value to set
-         * @return the dsl builder
+         * &#64;param secure the value to set
+         * &#64;return the dsl builder
          */
         default PubnubComponentBuilder secure(boolean secure) {
             doSetProperty("secure", secure);
@@ -281,8 +281,8 @@ public interface PubnubComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param subscribeKey the value to set
-         * @return the dsl builder
+         * &#64;param subscribeKey the value to set
+         * &#64;return the dsl builder
          */
         default PubnubComponentBuilder subscribeKey(java.lang.String subscribeKey) {
             doSetProperty("subscribeKey", subscribeKey);

@@ -41,7 +41,7 @@ public interface DebeziumPostgresComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-debezium-postgres
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumPostgresComponentBuilder debeziumPostgres() {
         return new DebeziumPostgresComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param additionalProperties the value to set
-         * @return the dsl builder
+         * &#64;param additionalProperties the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder additionalProperties(java.util.Map<java.lang.String, java.lang.Object> additionalProperties) {
             doSetProperty("additionalProperties", additionalProperties);
@@ -92,8 +92,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -110,8 +110,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder configuration(org.apache.camel.component.debezium.postgres.configuration.PostgresConnectorEmbeddedDebeziumConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -130,8 +130,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalKeyConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalKeyConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder internalKeyConverter(java.lang.String internalKeyConverter) {
             doSetProperty("internalKeyConverter", internalKeyConverter);
@@ -150,8 +150,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalValueConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalValueConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder internalValueConverter(java.lang.String internalValueConverter) {
             doSetProperty("internalValueConverter", internalValueConverter);
@@ -168,8 +168,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetCommitPolicy the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitPolicy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder offsetCommitPolicy(java.lang.String offsetCommitPolicy) {
             doSetProperty("offsetCommitPolicy", offsetCommitPolicy);
@@ -188,8 +188,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param offsetCommitTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder offsetCommitTimeoutMs(long offsetCommitTimeoutMs) {
             doSetProperty("offsetCommitTimeoutMs", offsetCommitTimeoutMs);
@@ -207,8 +207,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 60000
          * Group: consumer
          * 
-         * @param offsetFlushIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetFlushIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder offsetFlushIntervalMs(long offsetFlushIntervalMs) {
             doSetProperty("offsetFlushIntervalMs", offsetFlushIntervalMs);
@@ -229,8 +229,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: org.apache.kafka.connect.storage.FileOffsetBackingStore
          * Group: consumer
          * 
-         * @param offsetStorage the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorage the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder offsetStorage(java.lang.String offsetStorage) {
             doSetProperty("offsetStorage", offsetStorage);
@@ -247,8 +247,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageFileName the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageFileName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder offsetStorageFileName(java.lang.String offsetStorageFileName) {
             doSetProperty("offsetStorageFileName", offsetStorageFileName);
@@ -264,8 +264,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStoragePartitions the value to set
-         * @return the dsl builder
+         * &#64;param offsetStoragePartitions the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder offsetStoragePartitions(int offsetStoragePartitions) {
             doSetProperty("offsetStoragePartitions", offsetStoragePartitions);
@@ -281,8 +281,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageReplicationFactor the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageReplicationFactor the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder offsetStorageReplicationFactor(int offsetStorageReplicationFactor) {
             doSetProperty("offsetStorageReplicationFactor", offsetStorageReplicationFactor);
@@ -299,8 +299,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageTopic the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageTopic the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder offsetStorageTopic(java.lang.String offsetStorageTopic) {
             doSetProperty("offsetStorageTopic", offsetStorageTopic);
@@ -321,8 +321,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -343,8 +343,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: bytes
          * Group: postgres
          * 
-         * @param binaryHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param binaryHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder binaryHandlingMode(java.lang.String binaryHandlingMode) {
             doSetProperty("binaryHandlingMode", binaryHandlingMode);
@@ -358,8 +358,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param columnExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param columnExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder columnExcludeList(java.lang.String columnExcludeList) {
             doSetProperty("columnExcludeList", columnExcludeList);
@@ -373,8 +373,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param columnIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param columnIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder columnIncludeList(java.lang.String columnIncludeList) {
             doSetProperty("columnIncludeList", columnIncludeList);
@@ -391,8 +391,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param columnPropagateSourceType the value to set
-         * @return the dsl builder
+         * &#64;param columnPropagateSourceType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder columnPropagateSourceType(java.lang.String columnPropagateSourceType) {
             doSetProperty("columnPropagateSourceType", columnPropagateSourceType);
@@ -409,8 +409,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 1m
          * Group: postgres
          * 
-         * @param connectionValidationTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param connectionValidationTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder connectionValidationTimeoutMs(long connectionValidationTimeoutMs) {
             doSetProperty("connectionValidationTimeoutMs", connectionValidationTimeoutMs);
@@ -427,8 +427,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param converters the value to set
-         * @return the dsl builder
+         * &#64;param converters the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder converters(java.lang.String converters) {
             doSetProperty("converters", converters);
@@ -444,8 +444,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param customMetricTags the value to set
-         * @return the dsl builder
+         * &#64;param customMetricTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder customMetricTags(java.lang.String customMetricTags) {
             doSetProperty("customMetricTags", customMetricTags);
@@ -464,8 +464,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
          * Group: postgres
          * 
-         * @param customSanitizePattern the value to set
-         * @return the dsl builder
+         * &#64;param customSanitizePattern the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder customSanitizePattern(java.lang.String customSanitizePattern) {
             doSetProperty("customSanitizePattern", customSanitizePattern);
@@ -480,8 +480,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databaseDbname the value to set
-         * @return the dsl builder
+         * &#64;param databaseDbname the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseDbname(java.lang.String databaseDbname) {
             doSetProperty("databaseDbname", databaseDbname);
@@ -496,8 +496,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databaseExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseExcludeList(java.lang.String databaseExcludeList) {
             doSetProperty("databaseExcludeList", databaseExcludeList);
@@ -511,8 +511,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databaseHostname the value to set
-         * @return the dsl builder
+         * &#64;param databaseHostname the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseHostname(java.lang.String databaseHostname) {
             doSetProperty("databaseHostname", databaseHostname);
@@ -526,8 +526,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databaseIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseIncludeList(java.lang.String databaseIncludeList) {
             doSetProperty("databaseIncludeList", databaseIncludeList);
@@ -546,8 +546,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databaseInitialStatements the value to set
-         * @return the dsl builder
+         * &#64;param databaseInitialStatements the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseInitialStatements(java.lang.String databaseInitialStatements) {
             doSetProperty("databaseInitialStatements", databaseInitialStatements);
@@ -562,8 +562,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databasePassword the value to set
-         * @return the dsl builder
+         * &#64;param databasePassword the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databasePassword(java.lang.String databasePassword) {
             doSetProperty("databasePassword", databasePassword);
@@ -579,8 +579,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 5432
          * Group: postgres
          * 
-         * @param databasePort the value to set
-         * @return the dsl builder
+         * &#64;param databasePort the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databasePort(int databasePort) {
             doSetProperty("databasePort", databasePort);
@@ -597,8 +597,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 10m
          * Group: postgres
          * 
-         * @param databaseQueryTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param databaseQueryTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseQueryTimeoutMs(int databaseQueryTimeoutMs) {
             doSetProperty("databaseQueryTimeoutMs", databaseQueryTimeoutMs);
@@ -613,8 +613,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databaseSslcert the value to set
-         * @return the dsl builder
+         * &#64;param databaseSslcert the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseSslcert(java.lang.String databaseSslcert) {
             doSetProperty("databaseSslcert", databaseSslcert);
@@ -630,8 +630,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databaseSslfactory the value to set
-         * @return the dsl builder
+         * &#64;param databaseSslfactory the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseSslfactory(java.lang.String databaseSslfactory) {
             doSetProperty("databaseSslfactory", databaseSslfactory);
@@ -646,8 +646,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databaseSslkey the value to set
-         * @return the dsl builder
+         * &#64;param databaseSslkey the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseSslkey(java.lang.String databaseSslkey) {
             doSetProperty("databaseSslkey", databaseSslkey);
@@ -674,8 +674,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: prefer
          * Group: postgres
          * 
-         * @param databaseSslmode the value to set
-         * @return the dsl builder
+         * &#64;param databaseSslmode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseSslmode(java.lang.String databaseSslmode) {
             doSetProperty("databaseSslmode", databaseSslmode);
@@ -690,8 +690,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databaseSslpassword the value to set
-         * @return the dsl builder
+         * &#64;param databaseSslpassword the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseSslpassword(java.lang.String databaseSslpassword) {
             doSetProperty("databaseSslpassword", databaseSslpassword);
@@ -706,8 +706,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databaseSslrootcert the value to set
-         * @return the dsl builder
+         * &#64;param databaseSslrootcert the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseSslrootcert(java.lang.String databaseSslrootcert) {
             doSetProperty("databaseSslrootcert", databaseSslrootcert);
@@ -724,8 +724,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: true
          * Group: postgres
          * 
-         * @param databaseTcpkeepalive the value to set
-         * @return the dsl builder
+         * &#64;param databaseTcpkeepalive the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseTcpkeepalive(boolean databaseTcpkeepalive) {
             doSetProperty("databaseTcpkeepalive", databaseTcpkeepalive);
@@ -739,8 +739,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param databaseUser the value to set
-         * @return the dsl builder
+         * &#64;param databaseUser the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder databaseUser(java.lang.String databaseUser) {
             doSetProperty("databaseUser", databaseUser);
@@ -757,8 +757,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param datatypePropagateSourceType the value to set
-         * @return the dsl builder
+         * &#64;param datatypePropagateSourceType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder datatypePropagateSourceType(java.lang.String datatypePropagateSourceType) {
             doSetProperty("datatypePropagateSourceType", datatypePropagateSourceType);
@@ -781,8 +781,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: precise
          * Group: postgres
          * 
-         * @param decimalHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param decimalHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder decimalHandlingMode(java.lang.String decimalHandlingMode) {
             doSetProperty("decimalHandlingMode", decimalHandlingMode);
@@ -799,8 +799,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: -1
          * Group: postgres
          * 
-         * @param errorsMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param errorsMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder errorsMaxRetries(int errorsMaxRetries) {
             doSetProperty("errorsMaxRetries", errorsMaxRetries);
@@ -823,8 +823,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: warn
          * Group: postgres
          * 
-         * @param eventConvertingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventConvertingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder eventConvertingFailureHandlingMode(java.lang.String eventConvertingFailureHandlingMode) {
             doSetProperty("eventConvertingFailureHandlingMode", eventConvertingFailureHandlingMode);
@@ -845,8 +845,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: fail
          * Group: postgres
          * 
-         * @param eventProcessingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventProcessingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder eventProcessingFailureHandlingMode(java.lang.String eventProcessingFailureHandlingMode) {
             doSetProperty("eventProcessingFailureHandlingMode", eventProcessingFailureHandlingMode);
@@ -863,8 +863,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 4s
          * Group: postgres
          * 
-         * @param executorShutdownTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param executorShutdownTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder executorShutdownTimeoutMs(long executorShutdownTimeoutMs) {
             doSetProperty("executorShutdownTimeoutMs", executorShutdownTimeoutMs);
@@ -882,8 +882,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: true
          * Group: postgres
          * 
-         * @param extendedHeadersEnabled the value to set
-         * @return the dsl builder
+         * &#64;param extendedHeadersEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder extendedHeadersEnabled(boolean extendedHeadersEnabled) {
             doSetProperty("extendedHeadersEnabled", extendedHeadersEnabled);
@@ -905,8 +905,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: none
          * Group: postgres
          * 
-         * @param fieldNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param fieldNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder fieldNameAdjustmentMode(java.lang.String fieldNameAdjustmentMode) {
             doSetProperty("fieldNameAdjustmentMode", fieldNameAdjustmentMode);
@@ -924,8 +924,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: warn
          * Group: postgres
          * 
-         * @param guardrailCollectionsLimitAction the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsLimitAction the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder guardrailCollectionsLimitAction(java.lang.String guardrailCollectionsLimitAction) {
             doSetProperty("guardrailCollectionsLimitAction", guardrailCollectionsLimitAction);
@@ -942,8 +942,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param guardrailCollectionsMax the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsMax the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder guardrailCollectionsMax(int guardrailCollectionsMax) {
             doSetProperty("guardrailCollectionsMax", guardrailCollectionsMax);
@@ -957,8 +957,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param heartbeatActionQuery the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatActionQuery the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder heartbeatActionQuery(java.lang.String heartbeatActionQuery) {
             doSetProperty("heartbeatActionQuery", heartbeatActionQuery);
@@ -976,8 +976,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 0ms
          * Group: postgres
          * 
-         * @param heartbeatIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder heartbeatIntervalMs(int heartbeatIntervalMs) {
             doSetProperty("heartbeatIntervalMs", heartbeatIntervalMs);
@@ -994,8 +994,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: __debezium-heartbeat
          * Group: postgres
          * 
-         * @param heartbeatTopicsPrefix the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatTopicsPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder heartbeatTopicsPrefix(java.lang.String heartbeatTopicsPrefix) {
             doSetProperty("heartbeatTopicsPrefix", heartbeatTopicsPrefix);
@@ -1013,8 +1013,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: json
          * Group: postgres
          * 
-         * @param hstoreHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param hstoreHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder hstoreHandlingMode(java.lang.String hstoreHandlingMode) {
             doSetProperty("hstoreHandlingMode", hstoreHandlingMode);
@@ -1035,8 +1035,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param includeSchemaComments the value to set
-         * @return the dsl builder
+         * &#64;param includeSchemaComments the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder includeSchemaComments(boolean includeSchemaComments) {
             doSetProperty("includeSchemaComments", includeSchemaComments);
@@ -1055,8 +1055,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param includeUnknownDatatypes the value to set
-         * @return the dsl builder
+         * &#64;param includeUnknownDatatypes the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder includeUnknownDatatypes(boolean includeUnknownDatatypes) {
             doSetProperty("includeUnknownDatatypes", includeUnknownDatatypes);
@@ -1079,8 +1079,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param incrementalSnapshotAllowSchemaChanges the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotAllowSchemaChanges the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder incrementalSnapshotAllowSchemaChanges(boolean incrementalSnapshotAllowSchemaChanges) {
             doSetProperty("incrementalSnapshotAllowSchemaChanges", incrementalSnapshotAllowSchemaChanges);
@@ -1097,8 +1097,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 1024
          * Group: postgres
          * 
-         * @param incrementalSnapshotChunkSize the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotChunkSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder incrementalSnapshotChunkSize(int incrementalSnapshotChunkSize) {
             doSetProperty("incrementalSnapshotChunkSize", incrementalSnapshotChunkSize);
@@ -1118,8 +1118,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: INSERT_INSERT
          * Group: postgres
          * 
-         * @param incrementalSnapshotWatermarkingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotWatermarkingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder incrementalSnapshotWatermarkingStrategy(java.lang.String incrementalSnapshotWatermarkingStrategy) {
             doSetProperty("incrementalSnapshotWatermarkingStrategy", incrementalSnapshotWatermarkingStrategy);
@@ -1138,8 +1138,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: numeric
          * Group: postgres
          * 
-         * @param intervalHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param intervalHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder intervalHandlingMode(java.lang.String intervalHandlingMode) {
             doSetProperty("intervalHandlingMode", intervalHandlingMode);
@@ -1158,8 +1158,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param legacySnapshotMaxThreads the value to set
-         * @return the dsl builder
+         * &#64;param legacySnapshotMaxThreads the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder legacySnapshotMaxThreads(boolean legacySnapshotMaxThreads) {
             doSetProperty("legacySnapshotMaxThreads", legacySnapshotMaxThreads);
@@ -1179,8 +1179,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param lsnFlushMode the value to set
-         * @return the dsl builder
+         * &#64;param lsnFlushMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder lsnFlushMode(java.lang.String lsnFlushMode) {
             doSetProperty("lsnFlushMode", lsnFlushMode);
@@ -1199,8 +1199,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: fail
          * Group: postgres
          * 
-         * @param lsnFlushTimeoutAction the value to set
-         * @return the dsl builder
+         * &#64;param lsnFlushTimeoutAction the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder lsnFlushTimeoutAction(java.lang.String lsnFlushTimeoutAction) {
             doSetProperty("lsnFlushTimeoutAction", lsnFlushTimeoutAction);
@@ -1219,8 +1219,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 30s
          * Group: postgres
          * 
-         * @param lsnFlushTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param lsnFlushTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder lsnFlushTimeoutMs(long lsnFlushTimeoutMs) {
             doSetProperty("lsnFlushTimeoutMs", lsnFlushTimeoutMs);
@@ -1236,8 +1236,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 2048
          * Group: postgres
          * 
-         * @param maxBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param maxBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder maxBatchSize(int maxBatchSize) {
             doSetProperty("maxBatchSize", maxBatchSize);
@@ -1255,8 +1255,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 8192
          * Group: postgres
          * 
-         * @param maxQueueSize the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder maxQueueSize(int maxQueueSize) {
             doSetProperty("maxQueueSize", maxQueueSize);
@@ -1272,8 +1272,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param maxQueueSizeInBytes the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSizeInBytes the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder maxQueueSizeInBytes(long maxQueueSizeInBytes) {
             doSetProperty("maxQueueSizeInBytes", maxQueueSizeInBytes);
@@ -1294,8 +1294,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: io.debezium.relational.ConcurrentMapTableMappingStorage
          * Group: postgres
          * 
-         * @param memoryManagementSchemasClass the value to set
-         * @return the dsl builder
+         * &#64;param memoryManagementSchemasClass the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder memoryManagementSchemasClass(java.lang.String memoryManagementSchemasClass) {
             doSetProperty("memoryManagementSchemasClass", memoryManagementSchemasClass);
@@ -1316,8 +1316,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: io.debezium.relational.ConcurrentMapTableMappingStorage
          * Group: postgres
          * 
-         * @param memoryManagementTablesClass the value to set
-         * @return the dsl builder
+         * &#64;param memoryManagementTablesClass the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder memoryManagementTablesClass(java.lang.String memoryManagementTablesClass) {
             doSetProperty("memoryManagementTablesClass", memoryManagementTablesClass);
@@ -1340,8 +1340,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param messageKeyColumns the value to set
-         * @return the dsl builder
+         * &#64;param messageKeyColumns the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder messageKeyColumns(java.lang.String messageKeyColumns) {
             doSetProperty("messageKeyColumns", messageKeyColumns);
@@ -1356,8 +1356,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param messagePrefixExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param messagePrefixExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder messagePrefixExcludeList(java.lang.String messagePrefixExcludeList) {
             doSetProperty("messagePrefixExcludeList", messagePrefixExcludeList);
@@ -1373,8 +1373,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param messagePrefixIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param messagePrefixIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder messagePrefixIncludeList(java.lang.String messagePrefixIncludeList) {
             doSetProperty("messagePrefixIncludeList", messagePrefixIncludeList);
@@ -1388,8 +1388,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param notificationEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param notificationEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder notificationEnabledChannels(java.lang.String notificationEnabledChannels) {
             doSetProperty("notificationEnabledChannels", notificationEnabledChannels);
@@ -1407,8 +1407,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param notificationHttpAllowPrivateNetworks the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpAllowPrivateNetworks the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder notificationHttpAllowPrivateNetworks(boolean notificationHttpAllowPrivateNetworks) {
             doSetProperty("notificationHttpAllowPrivateNetworks", notificationHttpAllowPrivateNetworks);
@@ -1426,8 +1426,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 2
          * Group: postgres
          * 
-         * @param notificationHttpRetries the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder notificationHttpRetries(int notificationHttpRetries) {
             doSetProperty("notificationHttpRetries", notificationHttpRetries);
@@ -1444,8 +1444,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 5s
          * Group: postgres
          * 
-         * @param notificationHttpTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder notificationHttpTimeoutMs(int notificationHttpTimeoutMs) {
             doSetProperty("notificationHttpTimeoutMs", notificationHttpTimeoutMs);
@@ -1460,8 +1460,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param notificationHttpUrl the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpUrl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder notificationHttpUrl(java.lang.String notificationHttpUrl) {
             doSetProperty("notificationHttpUrl", notificationHttpUrl);
@@ -1476,8 +1476,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param notificationSinkTopicName the value to set
-         * @return the dsl builder
+         * &#64;param notificationSinkTopicName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder notificationSinkTopicName(java.lang.String notificationSinkTopicName) {
             doSetProperty("notificationSinkTopicName", notificationSinkTopicName);
@@ -1494,8 +1494,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: ./openlineage.yml
          * Group: postgres
          * 
-         * @param openlineageIntegrationConfigFilePath the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationConfigFilePath the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder openlineageIntegrationConfigFilePath(java.lang.String openlineageIntegrationConfigFilePath) {
             doSetProperty("openlineageIntegrationConfigFilePath", openlineageIntegrationConfigFilePath);
@@ -1509,9 +1509,9 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param openlineageIntegrationDatasetKafkaBootstrapServers the value
-         * to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationDatasetKafkaBootstrapServers the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder openlineageIntegrationDatasetKafkaBootstrapServers(java.lang.String openlineageIntegrationDatasetKafkaBootstrapServers) {
             doSetProperty("openlineageIntegrationDatasetKafkaBootstrapServers", openlineageIntegrationDatasetKafkaBootstrapServers);
@@ -1528,8 +1528,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param openlineageIntegrationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder openlineageIntegrationEnabled(boolean openlineageIntegrationEnabled) {
             doSetProperty("openlineageIntegrationEnabled", openlineageIntegrationEnabled);
@@ -1545,8 +1545,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: Debezium change data capture job
          * Group: postgres
          * 
-         * @param openlineageIntegrationJobDescription the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobDescription the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder openlineageIntegrationJobDescription(java.lang.String openlineageIntegrationJobDescription) {
             doSetProperty("openlineageIntegrationJobDescription", openlineageIntegrationJobDescription);
@@ -1560,8 +1560,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param openlineageIntegrationJobNamespace the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobNamespace the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder openlineageIntegrationJobNamespace(java.lang.String openlineageIntegrationJobNamespace) {
             doSetProperty("openlineageIntegrationJobNamespace", openlineageIntegrationJobNamespace);
@@ -1576,8 +1576,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param openlineageIntegrationJobOwners the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobOwners the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder openlineageIntegrationJobOwners(java.lang.String openlineageIntegrationJobOwners) {
             doSetProperty("openlineageIntegrationJobOwners", openlineageIntegrationJobOwners);
@@ -1592,8 +1592,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param openlineageIntegrationJobTags the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder openlineageIntegrationJobTags(java.lang.String openlineageIntegrationJobTags) {
             doSetProperty("openlineageIntegrationJobTags", openlineageIntegrationJobTags);
@@ -1611,8 +1611,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: decoderbufs
          * Group: postgres
          * 
-         * @param pluginName the value to set
-         * @return the dsl builder
+         * &#64;param pluginName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder pluginName(java.lang.String pluginName) {
             doSetProperty("pluginName", pluginName);
@@ -1630,8 +1630,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 500ms
          * Group: postgres
          * 
-         * @param pollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param pollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder pollIntervalMs(long pollIntervalMs) {
             doSetProperty("pollIntervalMs", pollIntervalMs);
@@ -1647,8 +1647,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param postProcessors the value to set
-         * @return the dsl builder
+         * &#64;param postProcessors the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder postProcessors(java.lang.String postProcessors) {
             doSetProperty("postProcessors", postProcessors);
@@ -1664,8 +1664,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param provideTransactionMetadata the value to set
-         * @return the dsl builder
+         * &#64;param provideTransactionMetadata the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder provideTransactionMetadata(boolean provideTransactionMetadata) {
             doSetProperty("provideTransactionMetadata", provideTransactionMetadata);
@@ -1695,8 +1695,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: all_tables
          * Group: postgres
          * 
-         * @param publicationAutocreateMode the value to set
-         * @return the dsl builder
+         * &#64;param publicationAutocreateMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder publicationAutocreateMode(java.lang.String publicationAutocreateMode) {
             doSetProperty("publicationAutocreateMode", publicationAutocreateMode);
@@ -1713,8 +1713,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: dbz_publication
          * Group: postgres
          * 
-         * @param publicationName the value to set
-         * @return the dsl builder
+         * &#64;param publicationName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder publicationName(java.lang.String publicationName) {
             doSetProperty("publicationName", publicationName);
@@ -1732,8 +1732,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param publishViaPartitionRoot the value to set
-         * @return the dsl builder
+         * &#64;param publishViaPartitionRoot the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder publishViaPartitionRoot(boolean publishViaPartitionRoot) {
             doSetProperty("publishViaPartitionRoot", publishViaPartitionRoot);
@@ -1748,8 +1748,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param queryFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param queryFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder queryFetchSize(int queryFetchSize) {
             doSetProperty("queryFetchSize", queryFetchSize);
@@ -1777,8 +1777,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param replicaIdentityAutosetValues the value to set
-         * @return the dsl builder
+         * &#64;param replicaIdentityAutosetValues the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder replicaIdentityAutosetValues(java.lang.String replicaIdentityAutosetValues) {
             doSetProperty("replicaIdentityAutosetValues", replicaIdentityAutosetValues);
@@ -1795,8 +1795,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 10s
          * Group: postgres
          * 
-         * @param retriableRestartConnectorWaitMs the value to set
-         * @return the dsl builder
+         * &#64;param retriableRestartConnectorWaitMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder retriableRestartConnectorWaitMs(long retriableRestartConnectorWaitMs) {
             doSetProperty("retriableRestartConnectorWaitMs", retriableRestartConnectorWaitMs);
@@ -1810,8 +1810,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param schemaExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param schemaExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder schemaExcludeList(java.lang.String schemaExcludeList) {
             doSetProperty("schemaExcludeList", schemaExcludeList);
@@ -1826,8 +1826,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param schemaHistoryInternalFileFilename the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalFileFilename the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder schemaHistoryInternalFileFilename(java.lang.String schemaHistoryInternalFileFilename) {
             doSetProperty("schemaHistoryInternalFileFilename", schemaHistoryInternalFileFilename);
@@ -1841,8 +1841,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param schemaIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param schemaIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder schemaIncludeList(java.lang.String schemaIncludeList) {
             doSetProperty("schemaIncludeList", schemaIncludeList);
@@ -1864,8 +1864,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: none
          * Group: postgres
          * 
-         * @param schemaNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param schemaNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder schemaNameAdjustmentMode(java.lang.String schemaNameAdjustmentMode) {
             doSetProperty("schemaNameAdjustmentMode", schemaNameAdjustmentMode);
@@ -1892,8 +1892,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: columns_diff
          * Group: postgres
          * 
-         * @param schemaRefreshMode the value to set
-         * @return the dsl builder
+         * &#64;param schemaRefreshMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder schemaRefreshMode(java.lang.String schemaRefreshMode) {
             doSetProperty("schemaRefreshMode", schemaRefreshMode);
@@ -1910,8 +1910,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param signalDataCollection the value to set
-         * @return the dsl builder
+         * &#64;param signalDataCollection the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder signalDataCollection(java.lang.String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
@@ -1928,8 +1928,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 10s
          * Group: postgres
          * 
-         * @param signalEmitFailureBackoffMs the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureBackoffMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder signalEmitFailureBackoffMs(long signalEmitFailureBackoffMs) {
             doSetProperty("signalEmitFailureBackoffMs", signalEmitFailureBackoffMs);
@@ -1945,8 +1945,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param signalEmitFailureMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder signalEmitFailureMaxRetries(int signalEmitFailureMaxRetries) {
             doSetProperty("signalEmitFailureMaxRetries", signalEmitFailureMaxRetries);
@@ -1963,8 +1963,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: source
          * Group: postgres
          * 
-         * @param signalEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param signalEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder signalEnabledChannels(java.lang.String signalEnabledChannels) {
             doSetProperty("signalEnabledChannels", signalEnabledChannels);
@@ -1981,8 +1981,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 5s
          * Group: postgres
          * 
-         * @param signalPollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param signalPollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder signalPollIntervalMs(long signalPollIntervalMs) {
             doSetProperty("signalPollIntervalMs", signalPollIntervalMs);
@@ -2002,8 +2002,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param skipMessagesWithoutChange the value to set
-         * @return the dsl builder
+         * &#64;param skipMessagesWithoutChange the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder skipMessagesWithoutChange(boolean skipMessagesWithoutChange) {
             doSetProperty("skipMessagesWithoutChange", skipMessagesWithoutChange);
@@ -2022,8 +2022,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: t
          * Group: postgres
          * 
-         * @param skippedOperations the value to set
-         * @return the dsl builder
+         * &#64;param skippedOperations the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder skippedOperations(java.lang.String skippedOperations) {
             doSetProperty("skippedOperations", skippedOperations);
@@ -2041,8 +2041,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param slotDropOnStop the value to set
-         * @return the dsl builder
+         * &#64;param slotDropOnStop the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder slotDropOnStop(boolean slotDropOnStop) {
             doSetProperty("slotDropOnStop", slotDropOnStop);
@@ -2061,8 +2061,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param slotFailover the value to set
-         * @return the dsl builder
+         * &#64;param slotFailover the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder slotFailover(boolean slotFailover) {
             doSetProperty("slotFailover", slotFailover);
@@ -2079,8 +2079,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 6
          * Group: postgres
          * 
-         * @param slotMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param slotMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder slotMaxRetries(int slotMaxRetries) {
             doSetProperty("slotMaxRetries", slotMaxRetries);
@@ -2097,8 +2097,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: debezium
          * Group: postgres
          * 
-         * @param slotName the value to set
-         * @return the dsl builder
+         * &#64;param slotName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder slotName(java.lang.String slotName) {
             doSetProperty("slotName", slotName);
@@ -2116,8 +2116,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 10s
          * Group: postgres
          * 
-         * @param slotRetryDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param slotRetryDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder slotRetryDelayMs(long slotRetryDelayMs) {
             doSetProperty("slotRetryDelayMs", slotRetryDelayMs);
@@ -2133,8 +2133,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param slotStreamParams the value to set
-         * @return the dsl builder
+         * &#64;param slotStreamParams the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder slotStreamParams(java.lang.String slotStreamParams) {
             doSetProperty("slotStreamParams", slotStreamParams);
@@ -2151,8 +2151,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 0ms
          * Group: postgres
          * 
-         * @param snapshotDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param snapshotDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotDelayMs(long snapshotDelayMs) {
             doSetProperty("snapshotDelayMs", snapshotDelayMs);
@@ -2167,8 +2167,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param snapshotFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param snapshotFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotFetchSize(int snapshotFetchSize) {
             doSetProperty("snapshotFetchSize", snapshotFetchSize);
@@ -2183,8 +2183,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param snapshotIncludeCollectionList the value to set
-         * @return the dsl builder
+         * &#64;param snapshotIncludeCollectionList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotIncludeCollectionList(java.lang.String snapshotIncludeCollectionList) {
             doSetProperty("snapshotIncludeCollectionList", snapshotIncludeCollectionList);
@@ -2206,8 +2206,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: serializable
          * Group: postgres
          * 
-         * @param snapshotIsolationMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotIsolationMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotIsolationMode(java.lang.String snapshotIsolationMode) {
             doSetProperty("snapshotIsolationMode", snapshotIsolationMode);
@@ -2232,8 +2232,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: none
          * Group: postgres
          * 
-         * @param snapshotLockingMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotLockingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotLockingMode(java.lang.String snapshotLockingMode) {
             doSetProperty("snapshotLockingMode", snapshotLockingMode);
@@ -2251,8 +2251,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param snapshotLockingModeCustomName the value to set
-         * @return the dsl builder
+         * &#64;param snapshotLockingModeCustomName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotLockingModeCustomName(java.lang.String snapshotLockingModeCustomName) {
             doSetProperty("snapshotLockingModeCustomName", snapshotLockingModeCustomName);
@@ -2270,8 +2270,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 10s
          * Group: postgres
          * 
-         * @param snapshotLockTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param snapshotLockTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotLockTimeoutMs(long snapshotLockTimeoutMs) {
             doSetProperty("snapshotLockTimeoutMs", snapshotLockTimeoutMs);
@@ -2288,8 +2288,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 1
          * Group: postgres
          * 
-         * @param snapshotMaxThreads the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMaxThreads the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotMaxThreads(int snapshotMaxThreads) {
             doSetProperty("snapshotMaxThreads", snapshotMaxThreads);
@@ -2310,8 +2310,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 1
          * Group: postgres
          * 
-         * @param snapshotMaxThreadsMultiplier the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMaxThreadsMultiplier the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotMaxThreadsMultiplier(int snapshotMaxThreadsMultiplier) {
             doSetProperty("snapshotMaxThreadsMultiplier", snapshotMaxThreadsMultiplier);
@@ -2344,8 +2344,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: initial
          * Group: postgres
          * 
-         * @param snapshotMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotMode(java.lang.String snapshotMode) {
             doSetProperty("snapshotMode", snapshotMode);
@@ -2362,8 +2362,9 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param snapshotModeConfigurationBasedSnapshotData the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotData the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotModeConfigurationBasedSnapshotData(boolean snapshotModeConfigurationBasedSnapshotData) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotData", snapshotModeConfigurationBasedSnapshotData);
@@ -2381,9 +2382,9 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnDataError the value to
-         * set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnDataError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotModeConfigurationBasedSnapshotOnDataError(boolean snapshotModeConfigurationBasedSnapshotOnDataError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnDataError", snapshotModeConfigurationBasedSnapshotOnDataError);
@@ -2401,9 +2402,9 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnSchemaError the value
-         * to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnSchemaError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotModeConfigurationBasedSnapshotOnSchemaError(boolean snapshotModeConfigurationBasedSnapshotOnSchemaError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnSchemaError", snapshotModeConfigurationBasedSnapshotOnSchemaError);
@@ -2420,8 +2421,9 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param snapshotModeConfigurationBasedSnapshotSchema the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotSchema the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotModeConfigurationBasedSnapshotSchema(boolean snapshotModeConfigurationBasedSnapshotSchema) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotSchema", snapshotModeConfigurationBasedSnapshotSchema);
@@ -2439,8 +2441,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param snapshotModeConfigurationBasedStartStream the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedStartStream the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotModeConfigurationBasedStartStream(boolean snapshotModeConfigurationBasedStartStream) {
             doSetProperty("snapshotModeConfigurationBasedStartStream", snapshotModeConfigurationBasedStartStream);
@@ -2458,8 +2460,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param snapshotModeCustomName the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeCustomName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotModeCustomName(java.lang.String snapshotModeCustomName) {
             doSetProperty("snapshotModeCustomName", snapshotModeCustomName);
@@ -2475,8 +2477,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: select_all
          * Group: postgres
          * 
-         * @param snapshotQueryMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotQueryMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotQueryMode(java.lang.String snapshotQueryMode) {
             doSetProperty("snapshotQueryMode", snapshotQueryMode);
@@ -2494,8 +2496,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param snapshotQueryModeCustomName the value to set
-         * @return the dsl builder
+         * &#64;param snapshotQueryModeCustomName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotQueryModeCustomName(java.lang.String snapshotQueryModeCustomName) {
             doSetProperty("snapshotQueryModeCustomName", snapshotQueryModeCustomName);
@@ -2520,8 +2522,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param snapshotSelectStatementOverrides the value to set
-         * @return the dsl builder
+         * &#64;param snapshotSelectStatementOverrides the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotSelectStatementOverrides(java.lang.String snapshotSelectStatementOverrides) {
             doSetProperty("snapshotSelectStatementOverrides", snapshotSelectStatementOverrides);
@@ -2541,8 +2543,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: disabled
          * Group: postgres
          * 
-         * @param snapshotTablesOrderByRowCount the value to set
-         * @return the dsl builder
+         * &#64;param snapshotTablesOrderByRowCount the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder snapshotTablesOrderByRowCount(java.lang.String snapshotTablesOrderByRowCount) {
             doSetProperty("snapshotTablesOrderByRowCount", snapshotTablesOrderByRowCount);
@@ -2560,8 +2562,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * io.debezium.connector.postgresql.PostgresSourceInfoStructMaker
          * Group: postgres
          * 
-         * @param sourceinfoStructMaker the value to set
-         * @return the dsl builder
+         * &#64;param sourceinfoStructMaker the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder sourceinfoStructMaker(java.lang.String sourceinfoStructMaker) {
             doSetProperty("sourceinfoStructMaker", sourceinfoStructMaker);
@@ -2579,8 +2581,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: true
          * Group: postgres
          * 
-         * @param statisticsMetricsEnabled the value to set
-         * @return the dsl builder
+         * &#64;param statisticsMetricsEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder statisticsMetricsEnabled(boolean statisticsMetricsEnabled) {
             doSetProperty("statisticsMetricsEnabled", statisticsMetricsEnabled);
@@ -2597,8 +2599,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 10s
          * Group: postgres
          * 
-         * @param statusUpdateIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param statusUpdateIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder statusUpdateIntervalMs(int statusUpdateIntervalMs) {
             doSetProperty("statusUpdateIntervalMs", statusUpdateIntervalMs);
@@ -2615,8 +2617,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 0ms
          * Group: postgres
          * 
-         * @param streamingDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param streamingDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder streamingDelayMs(long streamingDelayMs) {
             doSetProperty("streamingDelayMs", streamingDelayMs);
@@ -2631,8 +2633,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param tableExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param tableExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder tableExcludeList(java.lang.String tableExcludeList) {
             doSetProperty("tableExcludeList", tableExcludeList);
@@ -2648,8 +2650,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: true
          * Group: postgres
          * 
-         * @param tableIgnoreBuiltin the value to set
-         * @return the dsl builder
+         * &#64;param tableIgnoreBuiltin the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder tableIgnoreBuiltin(boolean tableIgnoreBuiltin) {
             doSetProperty("tableIgnoreBuiltin", tableIgnoreBuiltin);
@@ -2663,8 +2665,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param tableIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param tableIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder tableIncludeList(java.lang.String tableIncludeList) {
             doSetProperty("tableIncludeList", tableIncludeList);
@@ -2694,8 +2696,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: adaptive
          * Group: postgres
          * 
-         * @param timePrecisionMode the value to set
-         * @return the dsl builder
+         * &#64;param timePrecisionMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder timePrecisionMode(java.lang.String timePrecisionMode) {
             doSetProperty("timePrecisionMode", timePrecisionMode);
@@ -2715,8 +2717,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: false
          * Group: postgres
          * 
-         * @param tombstonesOnDelete the value to set
-         * @return the dsl builder
+         * &#64;param tombstonesOnDelete the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder tombstonesOnDelete(boolean tombstonesOnDelete) {
             doSetProperty("tombstonesOnDelete", tombstonesOnDelete);
@@ -2734,8 +2736,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: io.debezium.schema.SchemaTopicNamingStrategy
          * Group: postgres
          * 
-         * @param topicNamingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param topicNamingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder topicNamingStrategy(java.lang.String topicNamingStrategy) {
             doSetProperty("topicNamingStrategy", topicNamingStrategy);
@@ -2754,8 +2756,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * Group: postgres
          * 
-         * @param topicPrefix the value to set
-         * @return the dsl builder
+         * &#64;param topicPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder topicPrefix(java.lang.String topicPrefix) {
             doSetProperty("topicPrefix", topicPrefix);
@@ -2772,8 +2774,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * io.debezium.pipeline.txmetadata.DefaultTransactionMetadataFactory
          * Group: postgres
          * 
-         * @param transactionMetadataFactory the value to set
-         * @return the dsl builder
+         * &#64;param transactionMetadataFactory the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder transactionMetadataFactory(java.lang.String transactionMetadataFactory) {
             doSetProperty("transactionMetadataFactory", transactionMetadataFactory);
@@ -2792,8 +2794,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: __debezium_unavailable_value
          * Group: postgres
          * 
-         * @param unavailableValuePlaceholder the value to set
-         * @return the dsl builder
+         * &#64;param unavailableValuePlaceholder the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder unavailableValuePlaceholder(java.lang.String unavailableValuePlaceholder) {
             doSetProperty("unavailableValuePlaceholder", unavailableValuePlaceholder);
@@ -2816,8 +2818,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * Default: 0ms
          * Group: postgres
          * 
-         * @param xminFetchIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param xminFetchIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumPostgresComponentBuilder xminFetchIntervalMs(long xminFetchIntervalMs) {
             doSetProperty("xminFetchIntervalMs", xminFetchIntervalMs);

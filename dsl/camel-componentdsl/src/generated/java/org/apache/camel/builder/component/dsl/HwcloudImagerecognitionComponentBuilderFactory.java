@@ -41,7 +41,7 @@ public interface HwcloudImagerecognitionComponentBuilderFactory {
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-imagerecognition
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HwcloudImagerecognitionComponentBuilder hwcloudImagerecognition() {
         return new HwcloudImagerecognitionComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface HwcloudImagerecognitionComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HwcloudImagerecognitionComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface HwcloudImagerecognitionComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HwcloudImagerecognitionComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

@@ -110,6 +110,11 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return amazonMqClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.mq.MqClient. When this option is set or autowired, the
+     * credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The Camel endpoint
+     * does not close a client that is set or autowired.
+     */
     public void setAmazonMqClient(MqClient amazonMqClient) {
         this.amazonMqClient = amazonMqClient;
     }
@@ -118,6 +123,10 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. It is not used when
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -126,6 +135,10 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. It is not used when
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -134,6 +147,10 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -142,6 +159,9 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsMQOperation header replaces this option.
+     */
     public void setOperation(MQ2Operations operation) {
         this.operation = operation;
     }
@@ -150,6 +170,10 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP client of Amazon MQ uses to connect to the proxy. It is used only when the proxyHost
+     * and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -158,6 +182,10 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP client of Amazon MQ connects through. The proxy is used only when the
+     * proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -166,6 +194,10 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP client of Amazon MQ connects through. The proxy is used only when the
+     * proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -174,6 +206,11 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
+    /**
+     * The AWS region of Amazon MQ, as a region ID such as eu-west-1, which is the value of Region.EU_WEST_1.id(). If
+     * not set, the AWS SDK takes the region from its default region provider chain, for example the AWS_REGION
+     * environment variable.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -182,6 +219,11 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return pojoRequest;
     }
 
+    /**
+     * Whether the body is the request object of the AWS SDK for the operation, such as a CreateBrokerRequest, which the
+     * producer sends as it is. The headers that give the input of the operation are then not used, and a body of
+     * another type fails the exchange.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -190,6 +232,10 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client of Amazon MQ trusts every TLS certificate without checking it. It applies to any
+     * endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -198,6 +244,10 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -206,10 +256,19 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -224,6 +283,11 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -232,6 +296,11 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -240,6 +309,10 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

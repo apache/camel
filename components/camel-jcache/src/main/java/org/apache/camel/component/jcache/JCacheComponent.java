@@ -93,6 +93,12 @@ public class JCacheComponent extends DefaultComponent {
         return cachingProvider;
     }
 
+    /**
+     * The default JCache CachingProvider of the endpoints: the fully qualified class name of a
+     * javax.cache.spi.CachingProvider, or one of the short names hazelcast, ehcache, caffeine and infinispan-embedded.
+     * When not set, the provider named by the javax.cache.spi.CachingProvider system property is used, or else the only
+     * CachingProvider on the classpath (it fails when there is none or more than one).
+     */
     public void setCachingProvider(String cachingProvider) {
         this.cachingProvider = cachingProvider;
     }
@@ -101,6 +107,10 @@ public class JCacheComponent extends DefaultComponent {
         return cacheConfiguration;
     }
 
+    /**
+     * The default JCache Configuration of the endpoints, to create a cache with when it does not exist yet. When set,
+     * the cache options of the endpoint (such as readThrough and expiryPolicyFactory) are not used.
+     */
     public void setCacheConfiguration(Configuration cacheConfiguration) {
         this.cacheConfiguration = cacheConfiguration;
     }
@@ -109,6 +119,11 @@ public class JCacheComponent extends DefaultComponent {
         return cacheConfigurationProperties;
     }
 
+    /**
+     * The default provider specific properties of the endpoints, which the CachingProvider gets when it creates the
+     * CacheManager. The provider creates one CacheManager per configurationUri and reuses it, so only the properties of
+     * the first use count. Takes precedence over cacheConfigurationPropertiesRef.
+     */
     public void setCacheConfigurationProperties(Map cacheConfigurationProperties) {
         this.cacheConfigurationProperties = cacheConfigurationProperties;
     }
@@ -117,6 +132,10 @@ public class JCacheComponent extends DefaultComponent {
         return cacheConfigurationPropertiesRef;
     }
 
+    /**
+     * The name of a Map or Properties bean in the registry to use as cacheConfigurationProperties, when that option is
+     * not set.
+     */
     public void setCacheConfigurationPropertiesRef(String cacheConfigurationPropertiesRef) {
         this.cacheConfigurationPropertiesRef = cacheConfigurationPropertiesRef;
     }
@@ -125,6 +144,11 @@ public class JCacheComponent extends DefaultComponent {
         return configurationUri;
     }
 
+    /**
+     * The default implementation specific URI of the CacheManager of the endpoints, such as the location of a
+     * configuration file of the provider. Property placeholders are resolved. When not set, the default URI of the
+     * provider is used.
+     */
     public void setConfigurationUri(String configurationUri) {
         this.configurationUri = configurationUri;
     }

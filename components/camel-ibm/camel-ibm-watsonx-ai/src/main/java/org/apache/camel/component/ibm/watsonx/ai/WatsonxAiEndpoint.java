@@ -466,6 +466,9 @@ public class WatsonxAiEndpoint extends DefaultEndpoint implements EndpointServic
         return label;
     }
 
+    /**
+     * A logical name of your choice for the endpoint. It is not sent to watsonx.ai.
+     */
     public void setLabel(String label) {
         this.label = label;
     }

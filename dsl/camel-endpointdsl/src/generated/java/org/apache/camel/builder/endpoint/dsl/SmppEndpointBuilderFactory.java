@@ -527,7 +527,7 @@ public interface SmppEndpointBuilderFactory {
         /**
          * The system_id with which the consumer or producer binds to the SMSC:
          * the user name that the SMSC authenticates. The user info of the URI,
-         * as in smpp://userhost, sets it too.
+         * as in smpp://user&#64;host, sets it too.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1912,7 +1912,7 @@ public interface SmppEndpointBuilderFactory {
         /**
          * The system_id with which the consumer or producer binds to the SMSC:
          * the user name that the SMSC authenticates. The user info of the URI,
-         * as in smpp://userhost, sets it too.
+         * as in smpp://user&#64;host, sets it too.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2728,7 +2728,7 @@ public interface SmppEndpointBuilderFactory {
         /**
          * The system_id with which the consumer or producer binds to the SMSC:
          * the user name that the SMSC authenticates. The user info of the URI,
-         * as in smpp://userhost, sets it too.
+         * as in smpp://user&#64;host, sets it too.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

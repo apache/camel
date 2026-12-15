@@ -30,6 +30,9 @@ public interface Olingo2Constants {
     // thread profile name for this component
     String THREAD_PROFILE_NAME = "CamelOlingo2";
 
+    /**
+     * The HTTP headers of the response, as a Map of header names to values.
+     */
     @Metadata(label = "producer", description = "The HTTP headers of the response, as a Map of header names to values.",
               javaType = "Map<String, String>")
     String RESPONSE_HTTP_HEADERS = PROPERTY_PREFIX + "responseHttpHeaders";

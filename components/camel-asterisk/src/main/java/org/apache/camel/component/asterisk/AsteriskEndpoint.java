@@ -153,6 +153,10 @@ public class AsteriskEndpoint extends DefaultEndpoint implements EndpointService
         return username;
     }
 
+    /**
+     * The name of the AMI user, as defined in the manager.conf file of the Asterisk server. The consumer and the
+     * producer each log in with it when they start.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -161,6 +165,9 @@ public class AsteriskEndpoint extends DefaultEndpoint implements EndpointService
         return password;
     }
 
+    /**
+     * The secret of the AMI user, as defined in the manager.conf file of the Asterisk server.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -169,6 +176,12 @@ public class AsteriskEndpoint extends DefaultEndpoint implements EndpointService
         return action;
     }
 
+    /**
+     * The AMI action that the producer sends for each message: QUEUE_STATUS for the status of the queues and their
+     * members, SIP_PEERS for the list of SIP peers, or EXTENSION_STATE for the state of the extension in the
+     * CamelAsteriskExtension and CamelAsteriskContext headers. The CamelAsteriskAction header replaces this option for
+     * a message. If neither is set, the producer fails the message.
+     */
     public void setAction(AsteriskAction action) {
         this.action = action;
     }
@@ -177,6 +190,14 @@ public class AsteriskEndpoint extends DefaultEndpoint implements EndpointService
         return ssl;
     }
 
+    /**
+     * Whether to connect to the Asterisk Manager Interface (AMI) over TLS instead of plain TCP, so that the username,
+     * the password, the actions and the events are not sent in clear text. The Asterisk server must accept AMI over TLS
+     * (tlsenable and tlsbindaddr in the manager.conf file), and the port option must be set to its TLS port, usually
+     * 5039, as the default port 5038 is the one of plain TCP. The certificate of the server is checked with the default
+     * SSL socket factory and trust store of the JVM (javax.net.ssl.trustStore). The host name of the server is not
+     * checked against the certificate, and a custom SSLContext is not supported, as asterisk-java does not offer it.
+     */
     public void setSsl(boolean ssl) {
         this.ssl = ssl;
     }
@@ -185,6 +206,10 @@ public class AsteriskEndpoint extends DefaultEndpoint implements EndpointService
         return hostname;
     }
 
+    /**
+     * The host name or IP address of the Asterisk server. The consumer and the producer connect to the Asterisk Manager
+     * Interface (AMI) of this host on the port of the port option.
+     */
     public void setHostname(String hostname) {
         this.hostname = hostname;
     }
@@ -193,6 +218,10 @@ public class AsteriskEndpoint extends DefaultEndpoint implements EndpointService
         return port;
     }
 
+    /**
+     * The port of the Asterisk Manager Interface (AMI) of the Asterisk server, as set in the manager.conf file of the
+     * server.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -201,6 +230,10 @@ public class AsteriskEndpoint extends DefaultEndpoint implements EndpointService
         return name;
     }
 
+    /**
+     * A logical name of the endpoint, for example the name of the Asterisk server. The component does not use it to
+     * connect.
+     */
     public void setName(String name) {
         this.name = name;
     }

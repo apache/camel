@@ -22,21 +22,38 @@ import org.apache.camel.spi.Metadata;
  * Constants used in Camel AWS2 Translate module
  */
 public interface Translate2Constants {
+    /**
+     * The language code of the text to translate, such as en or zh-TW, or auto to let Amazon Translate detect the
+     * language. It is used only when the sourceLanguage option is not set, and not when autodetectSourceLanguage or
+     * pojoRequest is true.
+     */
     @Metadata(description = "The language code of the text to translate, such as en or zh-TW, or auto to let Amazon"
                             + " Translate detect the language. It is used only when the sourceLanguage option is not set,"
                             + " and not when autodetectSourceLanguage or pojoRequest is true.",
               javaType = "String")
     String SOURCE_LANGUAGE = "CamelAwsTranslateSourceLanguage";
+    /**
+     * The language code of the language to translate the text into, such as de or zh-TW. It is used only when the
+     * targetLanguage option is not set, and not when pojoRequest is true.
+     */
     @Metadata(description = "The language code of the language to translate the text into, such as de or zh-TW. It is"
                             + " used only when the targetLanguage option is not set, and not when pojoRequest is true.",
               javaType = "String")
     String TARGET_LANGUAGE = "CamelAwsTranslateTargetLanguage";
+    /**
+     * The names of the custom terminologies that Amazon Translate applies to the translation, as a Collection of
+     * String, a String array, or a String with one name or names separated by commas. Amazon Translate accepts one
+     * custom terminology per request. It is not used when pojoRequest is true.
+     */
     @Metadata(description = "The names of the custom terminologies that Amazon Translate applies to the translation, as"
                             + " a Collection of String, a String array, or a String with one name or names separated by"
                             + " commas. Amazon Translate accepts one custom terminology per request. It is not used"
                             + " when pojoRequest is true.",
               javaType = "Collection<String>")
     String TERMINOLOGY_NAMES = "CamelAwsTranslateTerminologyNames";
+    /**
+     * The operation that the producer performs, which replaces the operation option. The only value is translateText.
+     */
     @Metadata(description = "The operation that the producer performs, which replaces the operation option. The only"
                             + " value is translateText.",
               javaType = "String")

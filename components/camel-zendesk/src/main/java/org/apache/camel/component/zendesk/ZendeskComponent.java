@@ -88,6 +88,11 @@ public class ZendeskComponent extends AbstractApiComponent<ZendeskApiName, Zende
         return zendesk;
     }
 
+    /**
+     * A Zendesk client to share. An endpoint uses it only when its connection settings (serverUrl, username, password,
+     * token, oauthToken) are equal to those of the component configuration; otherwise the endpoint creates its own
+     * client.
+     */
     public void setZendesk(Zendesk zendesk) {
         this.zendesk = zendesk;
     }
@@ -96,6 +101,9 @@ public class ZendeskComponent extends AbstractApiComponent<ZendeskApiName, Zende
         return serverUrl;
     }
 
+    /**
+     * The URL of the Zendesk account, such as https://yourcompany.zendesk.com. The client adds /api/v2 to it.
+     */
     public void setServerUrl(String url) {
         this.serverUrl = url;
     }
@@ -104,6 +112,10 @@ public class ZendeskComponent extends AbstractApiComponent<ZendeskApiName, Zende
         return username;
     }
 
+    /**
+     * The email address of the Zendesk user, sent with password or token in basic authentication. Not used with
+     * oauthToken.
+     */
     public void setUsername(String user) {
         this.username = user;
     }
@@ -112,6 +124,10 @@ public class ZendeskComponent extends AbstractApiComponent<ZendeskApiName, Zende
         return token;
     }
 
+    /**
+     * The Zendesk API token, sent with username as username/token in basic authentication. Not used when password or
+     * oauthToken is set.
+     */
     public void setToken(String token) {
         this.token = token;
     }
@@ -120,6 +136,10 @@ public class ZendeskComponent extends AbstractApiComponent<ZendeskApiName, Zende
         return oauthToken;
     }
 
+    /**
+     * The OAuth access token, sent as a bearer token without username. Not used when password is set; takes precedence
+     * over token.
+     */
     public void setOauthToken(String token) {
         this.oauthToken = token;
     }
@@ -128,6 +148,10 @@ public class ZendeskComponent extends AbstractApiComponent<ZendeskApiName, Zende
         return password;
     }
 
+    /**
+     * The password of the Zendesk user, sent with username in basic authentication. Takes precedence over oauthToken
+     * and token.
+     */
     public void setPassword(String password) {
         this.password = password;
     }

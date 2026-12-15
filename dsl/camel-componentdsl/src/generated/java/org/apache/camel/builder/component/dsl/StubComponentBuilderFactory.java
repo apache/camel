@@ -41,7 +41,7 @@ public interface StubComponentBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-stub
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StubComponentBuilder stub() {
         return new StubComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface StubComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -90,8 +90,8 @@ public interface StubComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param concurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param concurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder concurrentConsumers(int concurrentConsumers) {
             doSetProperty("concurrentConsumers", concurrentConsumers);
@@ -109,8 +109,8 @@ public interface StubComponentBuilderFactory {
          * Default: 1000
          * Group: consumer (advanced)
          * 
-         * @param defaultPollTimeout the value to set
-         * @return the dsl builder
+         * &#64;param defaultPollTimeout the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder defaultPollTimeout(int defaultPollTimeout) {
             doSetProperty("defaultPollTimeout", defaultPollTimeout);
@@ -134,8 +134,8 @@ public interface StubComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -153,8 +153,8 @@ public interface StubComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param defaultBlockWhenFull the value to set
-         * @return the dsl builder
+         * &#64;param defaultBlockWhenFull the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder defaultBlockWhenFull(boolean defaultBlockWhenFull) {
             doSetProperty("defaultBlockWhenFull", defaultBlockWhenFull);
@@ -172,8 +172,8 @@ public interface StubComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param defaultDiscardWhenFull the value to set
-         * @return the dsl builder
+         * &#64;param defaultDiscardWhenFull the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder defaultDiscardWhenFull(boolean defaultDiscardWhenFull) {
             doSetProperty("defaultDiscardWhenFull", defaultDiscardWhenFull);
@@ -189,8 +189,8 @@ public interface StubComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param defaultOfferTimeout the value to set
-         * @return the dsl builder
+         * &#64;param defaultOfferTimeout the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder defaultOfferTimeout(long defaultOfferTimeout) {
             doSetProperty("defaultOfferTimeout", defaultOfferTimeout);
@@ -211,8 +211,8 @@ public interface StubComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -229,8 +229,8 @@ public interface StubComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param defaultQueueFactory the value to set
-         * @return the dsl builder
+         * &#64;param defaultQueueFactory the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder defaultQueueFactory(org.apache.camel.component.seda.BlockingQueueFactory<org.apache.camel.Exchange> defaultQueueFactory) {
             doSetProperty("defaultQueueFactory", defaultQueueFactory);
@@ -250,8 +250,8 @@ public interface StubComponentBuilderFactory {
          * Default: 1000
          * Group: advanced
          * 
-         * @param queueSize the value to set
-         * @return the dsl builder
+         * &#64;param queueSize the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder queueSize(int queueSize) {
             doSetProperty("queueSize", queueSize);
@@ -269,8 +269,8 @@ public interface StubComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param shadow the value to set
-         * @return the dsl builder
+         * &#64;param shadow the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder shadow(boolean shadow) {
             doSetProperty("shadow", shadow);
@@ -288,8 +288,8 @@ public interface StubComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param shadowPattern the value to set
-         * @return the dsl builder
+         * &#64;param shadowPattern the value to set
+         * &#64;return the dsl builder
          */
         default StubComponentBuilder shadowPattern(java.lang.String shadowPattern) {
             doSetProperty("shadowPattern", shadowPattern);

@@ -24,6 +24,10 @@ import org.apache.camel.spi.Metadata;
 public interface Dhis2Constants {
 
     // suffix for parameters when passed as exchange header properties
+    /**
+     * The prefix of the headers that carry the parameters of the API method: the header CamelDhis2.path holds the path
+     * parameter. The name without the dot, such as CamelDhis2Path, works too.
+     */
     @Metadata(label = "producer",
               description = "The prefix of the headers that carry the parameters of the API method: the header CamelDhis2.path holds the path parameter."
                             + " The name without the dot, such as CamelDhis2Path, works too.",

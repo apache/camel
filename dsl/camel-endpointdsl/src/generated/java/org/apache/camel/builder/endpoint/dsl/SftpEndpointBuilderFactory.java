@@ -1964,8 +1964,8 @@ public interface SftpEndpointBuilderFactory {
         /**
          * A comma-separated list of the ciphers that JSch proposes to the
          * server, in order of preference, such as
-         * aes128-gcmopenssh.com,aes256-ctr. The names are those of JSch. If not
-         * set, the default list of JSch is used.
+         * aes128-gcm&#64;openssh.com,aes256-ctr. The names are those of JSch.
+         * If not set, the default list of JSch is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3979,11 +3979,13 @@ public interface SftpEndpointBuilderFactory {
          * Expression (such as File Language) used to compute file name to use
          * when fileExist=Move is configured. To move files into a backup
          * subdirectory just enter backup. This option only supports the
-         * following File Language tokens: file:name, file:name.ext,
-         * file:name.noext, file:onlyname, file:onlyname.noext, file:ext, and
-         * file:parent. Notice the file:parent is not supported by the FTP
-         * component, as the FTP component can only move any existing files to a
-         * relative directory based on current dir as base.
+         * following File Language tokens: &quot;file:name&quot;,
+         * &quot;file:name.ext&quot;, &quot;file:name.noext&quot;,
+         * &quot;file:onlyname&quot;, &quot;file:onlyname.noext&quot;,
+         * &quot;file:ext&quot;, and &quot;file:parent&quot;. Notice the
+         * &quot;file:parent&quot; is not supported by the FTP component, as the
+         * FTP component can only move any existing files to a relative
+         * directory based on current dir as base.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4152,8 +4154,8 @@ public interface SftpEndpointBuilderFactory {
         /**
          * A comma-separated list of the ciphers that JSch proposes to the
          * server, in order of preference, such as
-         * aes128-gcmopenssh.com,aes256-ctr. The names are those of JSch. If not
-         * set, the default list of JSch is used.
+         * aes128-gcm&#64;openssh.com,aes256-ctr. The names are those of JSch.
+         * If not set, the default list of JSch is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5885,8 +5887,8 @@ public interface SftpEndpointBuilderFactory {
         /**
          * A comma-separated list of the ciphers that JSch proposes to the
          * server, in order of preference, such as
-         * aes128-gcmopenssh.com,aes256-ctr. The names are those of JSch. If not
-         * set, the default list of JSch is used.
+         * aes128-gcm&#64;openssh.com,aes256-ctr. The names are those of JSch.
+         * If not set, the default list of JSch is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

@@ -84,6 +84,12 @@ public class AiResourceConfiguration implements Cloneable {
         return resourceUri;
     }
 
+    /**
+     * The fixed URI that clients read the resource by, for example camel:///config/app.json. It must not contain { or
+     * }: use uriTemplate for a URI with variables. Set either resourceUri or uriTemplate, not both. The route fails to
+     * start when another resource has the same URI under one of its tags, or in the default pool when it has no tags.
+     * The MCP server refuses to expose a second resource with a URI it already exposes.
+     */
     public void setResourceUri(String resourceUri) {
         this.resourceUri = resourceUri;
     }
@@ -92,6 +98,14 @@ public class AiResourceConfiguration implements Cloneable {
         return uriTemplate;
     }
 
+    /**
+     * A URI template (RFC 6570 level 1) for a family of resources, for example crm://customers/{id}. It needs a scheme,
+     * a path and at least one variable, and each variable must be a whole path segment; a query or fragment is not
+     * allowed. The route receives the URI that the client read in the CamelAiResourceUri header, and each variable in a
+     * CamelAiResourceTemplateVariable.NAME header. Set either uriTemplate or resourceUri, not both. The route fails to
+     * start when its template can match the same URI as the template of another route with tags. A URI that is also the
+     * resourceUri of a resource is read from that resource.
+     */
     public void setUriTemplate(String uriTemplate) {
         this.uriTemplate = uriTemplate;
     }
@@ -100,6 +114,10 @@ public class AiResourceConfiguration implements Cloneable {
         return tags;
     }
 
+    /**
+     * A comma-separated list of tags to register the resource under. The MCP server exposes the resources whose tags
+     * match its tag patterns. Without tags, the resource goes into a default pool that the MCP server never exposes.
+     */
     public void setTags(String tags) {
         this.tags = tags;
     }
@@ -108,6 +126,10 @@ public class AiResourceConfiguration implements Cloneable {
         return description;
     }
 
+    /**
+     * The description of what the resource contains, which MCP clients see in resources/list, or in
+     * resources/templates/list for a uriTemplate. If not set or blank, the resource name is used.
+     */
     public void setDescription(String description) {
         this.description = description;
     }
@@ -116,6 +138,13 @@ public class AiResourceConfiguration implements Cloneable {
         return mimeType;
     }
 
+    /**
+     * The MIME type of the content, which MCP clients see in the resource listing and in the read result. It also
+     * decides how the message body is converted: a text type (text/*, a +json, +xml or +yaml suffix, or
+     * application/json, xml, yaml, x-yaml, javascript, ecmascript, sql, graphql or x-www-form-urlencoded; parameters
+     * such as charset are ignored) is converted to a String and returned as text, and any other type is converted to a
+     * byte[] and returned as a Base64 blob. A blank value means text/plain.
+     */
     public void setMimeType(String mimeType) {
         this.mimeType = mimeType;
     }
@@ -124,6 +153,10 @@ public class AiResourceConfiguration implements Cloneable {
         return title;
     }
 
+    /**
+     * The human-readable title of the resource, which MCP clients can show in the resource listing instead of the name.
+     * If not set or blank, the resource has no title.
+     */
     public void setTitle(String title) {
         this.title = title;
     }

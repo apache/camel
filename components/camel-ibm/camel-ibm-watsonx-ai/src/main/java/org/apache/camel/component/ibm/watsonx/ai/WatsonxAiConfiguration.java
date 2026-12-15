@@ -410,6 +410,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return apiKey;
     }
 
+    /**
+     * The IBM Cloud API key, exchanged at IBM Cloud IAM for an access token that is sent to watsonx.ai. Required unless
+     * oauthProfile or authenticator is set, or the operation is processToolCalls, which runs locally; when several are
+     * set, authenticator is used first, then oauthProfile.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -418,6 +423,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return oauthProfile;
     }
 
+    /**
+     * OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token
+     * of the configured identity provider is sent to watsonx.ai as a Bearer token instead of an IBM Cloud API key, and
+     * obtained again when it expires. Requires camel-oauth on the classpath.
+     */
     public void setOauthProfile(String oauthProfile) {
         this.oauthProfile = oauthProfile;
     }
@@ -426,6 +436,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return authenticator;
     }
 
+    /**
+     * A custom authenticator of the watsonx.ai SDK (com.ibm.watsonx.ai.core.auth.Authenticator) that gives the token of
+     * every request, such as a CP4DAuthenticator for watsonx.ai software on Cloud Pak for Data. When set, apiKey and
+     * oauthProfile are not used.
+     */
     public void setAuthenticator(Authenticator authenticator) {
         this.authenticator = authenticator;
     }
@@ -434,6 +449,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return baseUrl;
     }
 
+    /**
+     * The watsonx.ai API URL of the region, such as https://us-south.ml.cloud.ibm.com or
+     * https://eu-de.ml.cloud.ibm.com. The endpoint does not start without it, unless its operation is runTool or
+     * listTools, which call the wxUrl instead, or processToolCalls, which runs locally.
+     */
     public void setBaseUrl(String baseUrl) {
         this.baseUrl = baseUrl;
     }
@@ -442,6 +462,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return wxUrl;
     }
 
+    /**
+     * The watsonx.ai platform (WX) API URL of the region, such as https://api.dataplatform.cloud.ibm.com/wx or
+     * https://api.eu-de.dataplatform.cloud.ibm.com/wx, which runTool and listTools call. Required for these two
+     * operations.
+     */
     public void setWxUrl(String wxUrl) {
         this.wxUrl = wxUrl;
     }
@@ -450,6 +475,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return projectId;
     }
 
+    /**
+     * The ID of the watsonx.ai project in which the operations of foundation models (textGeneration, chat, embedding,
+     * rerank, tokenize, forecast and their streaming variants), detection, text extraction and text classification run.
+     * Set projectId or spaceId. deploymentInfo looks the deployment up in this project when no space ID is set.
+     */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
     }
@@ -458,6 +488,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return spaceId;
     }
 
+    /**
+     * The ID of the deployment space, in the place of projectId, in which the same operations run. deploymentInfo looks
+     * the deployment up in this space; there the CamelIBMWatsonxAiSpaceId header overrides it.
+     */
     public void setSpaceId(String spaceId) {
         this.spaceId = spaceId;
     }
@@ -466,6 +500,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return modelId;
     }
 
+    /**
+     * The ID of the foundation model, such as ibm/granite-4-h-small, of textGeneration, chat, embedding, rerank,
+     * tokenize, forecast and their streaming variants. The CamelIBMWatsonxAiModelId header overrides it for chat and
+     * chatStreaming. The deployment operations use the model of the deployment instead.
+     */
     public void setModelId(String modelId) {
         this.modelId = modelId;
     }
@@ -474,6 +513,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return deploymentId;
     }
 
+    /**
+     * The ID of the deployment of deploymentInfo, deploymentGenerate, deploymentChat and deploymentForecast. The
+     * CamelIBMWatsonxAiDeploymentId header overrides it; when neither is set, these operations fail.
+     */
     public void setDeploymentId(String deploymentId) {
         this.deploymentId = deploymentId;
     }
@@ -482,6 +525,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation to perform. The CamelIBMWatsonxAiOperation header overrides it; when neither is set, the exchange
+     * fails.
+     */
     public void setOperation(WatsonxAiOperations operation) {
         this.operation = operation;
     }
@@ -490,6 +537,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return temperature;
     }
 
+    /**
+     * The sampling temperature of text generation and chat (the streaming and deployment operations included), from 0
+     * to 2: higher values give more random text. The CamelIBMWatsonxAiTemperature header overrides it.
+     */
     public void setTemperature(Double temperature) {
         this.temperature = temperature;
     }
@@ -498,6 +549,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return maxNewTokens;
     }
 
+    /**
+     * The maximum number of tokens that textGeneration, textGenerationStreaming and deploymentGenerate generate. Chat
+     * uses maxCompletionTokens instead. The CamelIBMWatsonxAiMaxNewTokens header overrides it.
+     */
     public void setMaxNewTokens(Integer maxNewTokens) {
         this.maxNewTokens = maxNewTokens;
     }
@@ -506,6 +561,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return topP;
     }
 
+    /**
+     * The nucleus sampling of text generation and chat: the model picks the next token from the most likely tokens
+     * whose probabilities add up to this value (0 to 1). The CamelIBMWatsonxAiTopP header overrides it.
+     */
     public void setTopP(Double topP) {
         this.topP = topP;
     }
@@ -514,6 +573,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return topK;
     }
 
+    /**
+     * The top-k sampling of text generation: the model picks the next token from this number of most likely tokens.
+     * Chat does not use it. The CamelIBMWatsonxAiTopK header overrides it.
+     */
     public void setTopK(Integer topK) {
         this.topK = topK;
     }
@@ -522,6 +585,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return repetitionPenalty;
     }
 
+    /**
+     * The penalty of text generation for repeating tokens it already generated: 1 means no penalty, and higher values
+     * repeat less. Chat does not use it (see frequencyPenalty). The CamelIBMWatsonxAiRepetitionPenalty header overrides
+     * it.
+     */
     public void setRepetitionPenalty(Double repetitionPenalty) {
         this.repetitionPenalty = repetitionPenalty;
     }
@@ -530,6 +598,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return maxCompletionTokens;
     }
 
+    /**
+     * The maximum number of tokens of the answer of chat, chatStreaming and deploymentChat. The
+     * CamelIBMWatsonxAiMaxNewTokens header overrides it.
+     */
     public void setMaxCompletionTokens(Integer maxCompletionTokens) {
         this.maxCompletionTokens = maxCompletionTokens;
     }
@@ -538,6 +610,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return frequencyPenalty;
     }
 
+    /**
+     * The penalty of chat for tokens in proportion to how often they already appear, from -2 to 2: positive values make
+     * the answer repeat itself less. There is no header for it.
+     */
     public void setFrequencyPenalty(Double frequencyPenalty) {
         this.frequencyPenalty = frequencyPenalty;
     }
@@ -546,6 +622,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return presencePenalty;
     }
 
+    /**
+     * The penalty of chat for any token that already appeared, from -2 to 2: positive values make the model move on to
+     * new topics. There is no header for it.
+     */
     public void setPresencePenalty(Double presencePenalty) {
         this.presencePenalty = presencePenalty;
     }
@@ -554,6 +634,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return toolChoice;
     }
 
+    /**
+     * How the model chooses the tools of chat: auto (the model decides), required (the model must call a tool), none
+     * (the model must not call a tool), or the name of the tool the model must call
+     */
     public void setToolChoice(String toolChoice) {
         this.toolChoice = toolChoice;
     }
@@ -562,6 +646,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return responseFormat;
     }
 
+    /**
+     * The format of the chat answer: text, or json for a JSON object. Set jsonSchema for an answer that follows a JSON
+     * schema
+     */
     public void setResponseFormat(String responseFormat) {
         this.responseFormat = responseFormat;
     }
@@ -570,6 +658,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return jsonSchema;
     }
 
+    /**
+     * A JSON schema (as JSON text) that the chat answer follows (the json_schema response format)
+     */
     public void setJsonSchema(String jsonSchema) {
         this.jsonSchema = jsonSchema;
     }
@@ -578,6 +669,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return jsonSchemaStrict;
     }
 
+    /**
+     * Whether the chat answer must follow the jsonSchema strictly
+     */
     public void setJsonSchemaStrict(Boolean jsonSchemaStrict) {
         this.jsonSchemaStrict = jsonSchemaStrict;
     }
@@ -586,6 +680,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return guidedChoice;
     }
 
+    /**
+     * Guided decoding of chat: the answer is one of these comma separated choices
+     */
     public void setGuidedChoice(String guidedChoice) {
         this.guidedChoice = guidedChoice;
     }
@@ -594,6 +691,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return guidedRegex;
     }
 
+    /**
+     * Guided decoding of chat: the answer matches this regular expression
+     */
     public void setGuidedRegex(String guidedRegex) {
         this.guidedRegex = guidedRegex;
     }
@@ -602,6 +702,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return guidedGrammar;
     }
 
+    /**
+     * Guided decoding of chat: the answer follows this context free grammar (EBNF)
+     */
     public void setGuidedGrammar(String guidedGrammar) {
         this.guidedGrammar = guidedGrammar;
     }
@@ -610,6 +713,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return seed;
     }
 
+    /**
+     * The random seed of chat sampling, for repeatable answers
+     */
     public void setSeed(Integer seed) {
         this.seed = seed;
     }
@@ -618,6 +724,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return stop;
     }
 
+    /**
+     * Comma separated sequences that stop the generation of the chat answer
+     */
     public void setStop(String stop) {
         this.stop = stop;
     }
@@ -626,6 +735,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return numberOfChoices;
     }
 
+    /**
+     * How many answers chat generates for the request (n). The body is the first one, and the
+     * CamelIBMWatsonxAiAssistantMessages header has them all
+     */
     public void setNumberOfChoices(Integer numberOfChoices) {
         this.numberOfChoices = numberOfChoices;
     }
@@ -634,6 +747,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return thinking;
     }
 
+    /**
+     * Whether the model of chat reasons before it answers, for the models that support it (chat template thinking)
+     */
     public void setThinking(Boolean thinking) {
         this.thinking = thinking;
     }
@@ -642,6 +758,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return includeReasoning;
     }
 
+    /**
+     * Whether watsonx.ai returns the reasoning of the model, in the CamelIBMWatsonxAiReasoningContent header
+     */
     public void setIncludeReasoning(Boolean includeReasoning) {
         this.includeReasoning = includeReasoning;
     }
@@ -650,6 +769,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return reasoningEffort;
     }
 
+    /**
+     * How much the model of chat reasons: low, medium or high, for the models that support it
+     */
     public void setReasoningEffort(String reasoningEffort) {
         this.reasoningEffort = reasoningEffort;
     }
@@ -658,6 +780,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return thinkingTags;
     }
 
+    /**
+     * For models that write their reasoning in the answer between tags: the tag of the reasoning, and optionally the
+     * tag of the answer after a comma, such as think,response. The reasoning goes to the
+     * CamelIBMWatsonxAiReasoningContent header and the answer to the body
+     */
     public void setThinkingTags(String thinkingTags) {
         this.thinkingTags = thinkingTags;
     }
@@ -666,6 +793,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return moderationHap;
     }
 
+    /**
+     * Chat guardrail: whether watsonx.ai checks the input and the answer for hate, abuse and profanity (HAP)
+     */
     public void setModerationHap(Boolean moderationHap) {
         this.moderationHap = moderationHap;
     }
@@ -674,6 +804,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return moderationPii;
     }
 
+    /**
+     * Chat guardrail: whether watsonx.ai checks the input and the answer for personal identifiable information (PII)
+     */
     public void setModerationPii(Boolean moderationPii) {
         this.moderationPii = moderationPii;
     }
@@ -682,6 +815,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return moderationGraniteGuardian;
     }
 
+    /**
+     * Chat guardrail: whether watsonx.ai checks the input with Granite Guardian (watsonx.ai applies it to the input
+     * only)
+     */
     public void setModerationGraniteGuardian(Boolean moderationGraniteGuardian) {
         this.moderationGraniteGuardian = moderationGraniteGuardian;
     }
@@ -690,6 +827,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return moderationThreshold;
     }
 
+    /**
+     * The threshold (0 to 1) of the HAP and Granite Guardian chat guardrails
+     */
     public void setModerationThreshold(Float moderationThreshold) {
         this.moderationThreshold = moderationThreshold;
     }
@@ -698,6 +838,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return streamEndpoint;
     }
 
+    /**
+     * The endpoint URI, such as seda:chunks, that receives each chunk of textGenerationStreaming and chatStreaming as a
+     * message when the CamelIBMWatsonxAiStreamConsumer header is not set. The chunks are sent from the threads of the
+     * watsonx.ai SDK, with the exchange ID of the streaming exchange in the CamelCorrelationId header.
+     */
     public void setStreamEndpoint(String streamEndpoint) {
         this.streamEndpoint = streamEndpoint;
     }
@@ -706,6 +851,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return truncateInputTokens;
     }
 
+    /**
+     * The maximum number of tokens of each input text of embedding: a longer input is truncated from the end, so that
+     * the request does not fail.
+     */
     public void setTruncateInputTokens(Integer truncateInputTokens) {
         this.truncateInputTokens = truncateInputTokens;
     }
@@ -714,6 +863,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return rerankTopN;
     }
 
+    /**
+     * The number of best ranked inputs that rerank returns. The CamelIBMWatsonxAiRerankTopN header overrides it.
+     */
     public void setRerankTopN(Integer rerankTopN) {
         this.rerankTopN = rerankTopN;
     }
@@ -722,6 +874,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return returnDocuments;
     }
 
+    /**
+     * Whether each result of rerank includes its input text, besides its index and score.
+     */
     public void setReturnDocuments(Boolean returnDocuments) {
         this.returnDocuments = returnDocuments;
     }
@@ -730,6 +885,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return predictionLength;
     }
 
+    /**
+     * The number of time steps to forecast (forecast and deploymentForecast). The model forecasts its own default
+     * length when not set
+     */
     public void setPredictionLength(Integer predictionLength) {
         this.predictionLength = predictionLength;
     }
@@ -738,6 +897,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return cosUrl;
     }
 
+    /**
+     * The endpoint URL of the IBM Cloud Object Storage region of the document and result buckets, such as
+     * https://s3.us-south.cloud-object-storage.appdomain.cloud. Required for text extraction and text classification.
+     */
     public void setCosUrl(String cosUrl) {
         this.cosUrl = cosUrl;
     }
@@ -746,6 +909,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return documentConnectionId;
     }
 
+    /**
+     * The ID of the connection asset, in the project or space, that gives watsonx.ai access to the documentBucket.
+     * Required for text extraction and text classification.
+     */
     public void setDocumentConnectionId(String documentConnectionId) {
         this.documentConnectionId = documentConnectionId;
     }
@@ -754,6 +921,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return documentBucket;
     }
 
+    /**
+     * The Cloud Object Storage bucket of the documents of text extraction and text classification: the upload
+     * operations upload into it, and the operations with a file path read the document from it. Required for these
+     * operations.
+     */
     public void setDocumentBucket(String documentBucket) {
         this.documentBucket = documentBucket;
     }
@@ -762,6 +934,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return resultConnectionId;
     }
 
+    /**
+     * The ID of the connection asset, in the project or space, that gives watsonx.ai access to the resultBucket.
+     * Required for text extraction.
+     */
     public void setResultConnectionId(String resultConnectionId) {
         this.resultConnectionId = resultConnectionId;
     }
@@ -770,6 +946,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return resultBucket;
     }
 
+    /**
+     * The Cloud Object Storage bucket where text extraction writes its output files, which textExtractionReadFile and
+     * textExtractionDeleteFile read and delete unless the CamelIBMWatsonxAiBucketName header names another bucket.
+     * Required for text extraction.
+     */
     public void setResultBucket(String resultBucket) {
         this.resultBucket = resultBucket;
     }
@@ -778,6 +959,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return extractionOutputs;
     }
 
+    /**
+     * The outputs of text extraction, comma separated: md (the default), json, html, plain_text, page_images. The
+     * operations that return the text (AndFetch) take one output, but page_images
+     */
     public void setExtractionOutputs(String extractionOutputs) {
         this.extractionOutputs = extractionOutputs;
     }
@@ -786,6 +971,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return extractionMode;
     }
 
+    /**
+     * The quality of text extraction: standard or high_quality
+     */
     public void setExtractionMode(String extractionMode) {
         this.extractionMode = extractionMode;
     }
@@ -794,6 +982,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return ocrMode;
     }
 
+    /**
+     * The optical character recognition of text extraction and classification: auto, disabled, enabled or forced
+     */
     public void setOcrMode(String ocrMode) {
         this.ocrMode = ocrMode;
     }
@@ -802,6 +993,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return documentLanguages;
     }
 
+    /**
+     * The languages of the documents of text extraction and classification, comma separated ISO 639 codes, such as
+     * en,fr
+     */
     public void setDocumentLanguages(String documentLanguages) {
         this.documentLanguages = documentLanguages;
     }
@@ -810,6 +1005,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return autoRotationCorrection;
     }
 
+    /**
+     * Whether text extraction and classification correct the rotation of the pages
+     */
     public void setAutoRotationCorrection(Boolean autoRotationCorrection) {
         this.autoRotationCorrection = autoRotationCorrection;
     }
@@ -818,6 +1016,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return embeddedImages;
     }
 
+    /**
+     * What text extraction does with the images of the document
+     */
     public void setEmbeddedImages(String embeddedImages) {
         this.embeddedImages = embeddedImages;
     }
@@ -826,6 +1027,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return outputDpi;
     }
 
+    /**
+     * The resolution, in dots per inch, of the images that text extraction outputs.
+     */
     public void setOutputDpi(Integer outputDpi) {
         this.outputDpi = outputDpi;
     }
@@ -834,6 +1038,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return outputTokens;
     }
 
+    /**
+     * Whether text extraction gives the tokens of the text, with their positions
+     */
     public void setOutputTokens(Boolean outputTokens) {
         this.outputTokens = outputTokens;
     }
@@ -842,6 +1049,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return kvpMode;
     }
 
+    /**
+     * The key-value pair extraction of text extraction: disabled, invoice, ubill or generic_with_semantic. When not
+     * set, text extraction extracts no key-value pairs.
+     */
     public void setKvpMode(String kvpMode) {
         this.kvpMode = kvpMode;
     }
@@ -850,6 +1061,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return classificationMode;
     }
 
+    /**
+     * How text classification classifies: exact (the document type) or binary (whether it is one)
+     */
     public void setClassificationMode(String classificationMode) {
         this.classificationMode = classificationMode;
     }
@@ -858,6 +1072,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return removeUploadedFile;
     }
 
+    /**
+     * Whether the operations that upload and wait (UploadAndFetch) remove the uploaded document from Cloud Object
+     * Storage once the result is read (asynchronously)
+     */
     public void setRemoveUploadedFile(Boolean removeUploadedFile) {
         this.removeUploadedFile = removeUploadedFile;
     }
@@ -866,6 +1084,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return removeOutputFile;
     }
 
+    /**
+     * Whether the text extraction operations that wait (AndFetch) remove the output file from Cloud Object Storage once
+     * read (asynchronously)
+     */
     public void setRemoveOutputFile(Boolean removeOutputFile) {
         this.removeOutputFile = removeOutputFile;
     }
@@ -874,6 +1096,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return processingTimeout;
     }
 
+    /**
+     * How long the text extraction and classification operations that wait (AndFetch) wait for the result, in
+     * milliseconds. Defaults to the timeout of the endpoint
+     */
     public void setProcessingTimeout(Long processingTimeout) {
         this.processingTimeout = processingTimeout;
     }
@@ -882,6 +1108,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return detectPii;
     }
 
+    /**
+     * Whether detect looks for personal identifiable information (PII), when neither the detectors option nor the
+     * CamelIBMWatsonxAiDetectors header is set. When neither detectPii nor detectHap is set, detect uses both
+     * detectors.
+     */
     public void setDetectPii(Boolean detectPii) {
         this.detectPii = detectPii;
     }
@@ -890,6 +1121,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return detectHap;
     }
 
+    /**
+     * Whether detect looks for hate, abuse and profanity (HAP), when neither the detectors option nor the
+     * CamelIBMWatsonxAiDetectors header is set. When neither detectPii nor detectHap is set, detect uses both
+     * detectors.
+     */
     public void setDetectHap(Boolean detectHap) {
         this.detectHap = detectHap;
     }
@@ -898,6 +1134,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return detectionThreshold;
     }
 
+    /**
+     * The threshold (0 to 1) of the detectors of detect, detectContext and detectGenerated, but the PII detector, which
+     * takes none. The defaults of watsonx.ai apply when not set.
+     */
     public void setDetectionThreshold(Double detectionThreshold) {
         this.detectionThreshold = detectionThreshold;
     }
@@ -906,6 +1146,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return detectors;
     }
 
+    /**
+     * The detectors, comma separated, in the place of detectPii and detectHap: hap, pii and granite_guardian for
+     * detect, context_relevance and faithfulness for detectContext (default context_relevance), answer_relevance for
+     * detectGenerated (default answer_relevance). The detectionThreshold applies to all but pii
+     */
     public void setDetectors(String detectors) {
         this.detectors = detectors;
     }
@@ -914,6 +1159,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return governanceInstanceId;
     }
 
+    /**
+     * The watsonx.governance instance that runs the detectors of detectContext and detectGenerated (and of detect, in
+     * the place of the project or space), which IBM Cloud requires for them
+     */
     public void setGovernanceInstanceId(String governanceInstanceId) {
         this.governanceInstanceId = governanceInstanceId;
     }
@@ -922,6 +1171,11 @@ public class WatsonxAiConfiguration implements Cloneable {
         return timeout;
     }
 
+    /**
+     * The timeout of each HTTP request to watsonx.ai and to IBM Cloud IAM, in milliseconds; the watsonx.ai SDK uses 60
+     * seconds when not set. The streaming operations wait for the end of the stream at most this timeout and 30 seconds
+     * more.
+     */
     public void setTimeout(Long timeout) {
         this.timeout = timeout;
     }
@@ -930,6 +1184,10 @@ public class WatsonxAiConfiguration implements Cloneable {
         return verifySsl;
     }
 
+    /**
+     * Whether the watsonx.ai SDK verifies the TLS certificates of watsonx.ai, IBM Cloud IAM and Cloud Object Storage.
+     * Set it to false only for testing, as the connections then accept any certificate.
+     */
     public void setVerifySsl(Boolean verifySsl) {
         this.verifySsl = verifySsl;
     }
@@ -938,6 +1196,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return logRequests;
     }
 
+    /**
+     * Whether to log HTTP requests to the watsonx.ai API
+     */
     public void setLogRequests(Boolean logRequests) {
         this.logRequests = logRequests;
     }
@@ -946,6 +1207,9 @@ public class WatsonxAiConfiguration implements Cloneable {
         return logResponses;
     }
 
+    /**
+     * Whether to log HTTP responses from the watsonx.ai API
+     */
     public void setLogResponses(Boolean logResponses) {
         this.logResponses = logResponses;
     }

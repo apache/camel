@@ -39,7 +39,7 @@ public interface AzureEventgridComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-azure-eventgrid
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureEventgridComponentBuilder azureEventgrid() {
         return new AzureEventgridComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface AzureEventgridComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventgridComponentBuilder configuration(org.apache.camel.component.azure.eventgrid.EventGridConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -85,8 +85,8 @@ public interface AzureEventgridComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventgridComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -104,8 +104,8 @@ public interface AzureEventgridComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param publisherClient the value to set
-         * @return the dsl builder
+         * &#64;param publisherClient the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventgridComponentBuilder publisherClient(com.azure.messaging.eventgrid.EventGridPublisherClient<com.azure.core.models.CloudEvent> publisherClient) {
             doSetProperty("publisherClient", publisherClient);
@@ -126,8 +126,8 @@ public interface AzureEventgridComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventgridComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -143,8 +143,8 @@ public interface AzureEventgridComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventgridComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -163,8 +163,8 @@ public interface AzureEventgridComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param azureKeyCredential the value to set
-         * @return the dsl builder
+         * &#64;param azureKeyCredential the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventgridComponentBuilder azureKeyCredential(com.azure.core.credential.AzureKeyCredential azureKeyCredential) {
             doSetProperty("azureKeyCredential", azureKeyCredential);
@@ -189,8 +189,8 @@ public interface AzureEventgridComponentBuilderFactory {
          * Default: ACCESS_KEY
          * Group: security
          * 
-         * @param credentialType the value to set
-         * @return the dsl builder
+         * &#64;param credentialType the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventgridComponentBuilder credentialType(org.apache.camel.component.azure.common.CredentialType credentialType) {
             doSetProperty("credentialType", credentialType);
@@ -210,8 +210,8 @@ public interface AzureEventgridComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param tokenCredential the value to set
-         * @return the dsl builder
+         * &#64;param tokenCredential the value to set
+         * &#64;return the dsl builder
          */
         default AzureEventgridComponentBuilder tokenCredential(com.azure.core.credential.TokenCredential tokenCredential) {
             doSetProperty("tokenCredential", tokenCredential);

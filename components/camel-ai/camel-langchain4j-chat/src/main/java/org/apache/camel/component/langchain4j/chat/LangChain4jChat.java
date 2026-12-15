@@ -31,9 +31,15 @@ public class LangChain4jChat {
      */
     @Deprecated(forRemoval = true)
     public static class Headers {
+        /**
+         * The prompt Template.
+         */
         @Metadata(description = "The prompt Template.", javaType = "String")
         public static final String PROMPT_TEMPLATE = "CamelLangChain4jChatPromptTemplate";
 
+        /**
+         * Augmented Data for RAG
+         */
         @Metadata(description = "Augmented Data for RAG", javaType = "String")
         public static final String AUGMENTED_DATA = "CamelLangChain4jChatAugmentedData";
     }

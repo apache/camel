@@ -24,6 +24,11 @@ import org.apache.camel.spi.Metadata;
  */
 public final class KameletConstants {
 
+    /**
+     * The content type of the message that a Kamelet source with an output data type hands to the route that consumes
+     * it. With the binary output data type and a stream body, the component keeps the stream and sets this header to
+     * application/octet-stream; otherwise the transformer of the data type may set it when it converts the body.
+     */
     @Metadata(label = "consumer",
               description = "The content type of the message that a Kamelet source with an output data type hands to the"
                             + " route that consumes it. With the binary output data type and a stream body, the component"

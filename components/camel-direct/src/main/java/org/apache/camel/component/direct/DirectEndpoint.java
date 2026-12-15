@@ -116,6 +116,13 @@ public class DirectEndpoint extends DefaultEndpoint {
         return synchronous;
     }
 
+    /**
+     * Whether the caller thread blocks until the called route has completed the exchange. The route starts on the
+     * caller thread in any case, so this matters only when the route continues on another thread, for example after an
+     * asynchronous component or the Threads EIP. When disabled, the caller thread is then freed, and the caller
+     * continues on the thread that completes the route. Set on a producer endpoint it applies to the calls of that
+     * producer; set on the consumer endpoint (from) it applies to every call of the route.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
@@ -124,6 +131,12 @@ public class DirectEndpoint extends DefaultEndpoint {
         return block;
     }
 
+    /**
+     * Whether the producer waits, for up to the time set by timeout, when no consumer is active on the endpoint,
+     * because no route consumes from it, or its route is not started yet, or is suspended or stopped. The producer
+     * waits on the caller thread, and calls the route as soon as it starts or resumes. When disabled, the producer does
+     * not wait, and failIfNoConsumers decides what happens.
+     */
     public void setBlock(boolean block) {
         this.block = block;
     }
@@ -132,6 +145,11 @@ public class DirectEndpoint extends DefaultEndpoint {
         return timeout;
     }
 
+    /**
+     * The time in milliseconds that the producer waits for an active consumer when block is enabled. When it expires
+     * and there is still no consumer, failIfNoConsumers decides whether the exchange fails or the message is dropped.
+     * Zero or a negative value means that the producer does not wait.
+     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -140,6 +158,11 @@ public class DirectEndpoint extends DefaultEndpoint {
         return failIfNoConsumers;
     }
 
+    /**
+     * Whether the exchange fails with a DirectConsumerNotAvailableException when no consumer is active on the endpoint
+     * (after waiting, when block is enabled). When disabled, the message is dropped: the producer logs it at DEBUG
+     * level, and the exchange continues unchanged without calling a route.
+     */
     public void setFailIfNoConsumers(boolean failIfNoConsumers) {
         this.failIfNoConsumers = failIfNoConsumers;
     }

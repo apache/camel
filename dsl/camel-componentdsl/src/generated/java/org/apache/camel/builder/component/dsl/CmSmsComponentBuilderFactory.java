@@ -39,7 +39,7 @@ public interface CmSmsComponentBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-cm-sms
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CmSmsComponentBuilder cmSms() {
         return new CmSmsComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface CmSmsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default CmSmsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface CmSmsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CmSmsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

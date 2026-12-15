@@ -60,6 +60,10 @@ public class XmlSignerComponent extends DefaultComponent {
         return signerConfiguration;
     }
 
+    /**
+     * A shared XmlSignerConfiguration that the endpoints of the component start from: the component copies it for each
+     * new endpoint and then sets the options of the endpoint URI on the copy.
+     */
     public void setSignerConfiguration(XmlSignerConfiguration signerConfiguration) {
         this.signerConfiguration = signerConfiguration;
     }

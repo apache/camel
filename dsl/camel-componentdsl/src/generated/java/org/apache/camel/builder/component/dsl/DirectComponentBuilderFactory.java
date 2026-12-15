@@ -39,7 +39,7 @@ public interface DirectComponentBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-direct
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DirectComponentBuilder direct() {
         return new DirectComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface DirectComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DirectComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -93,8 +93,8 @@ public interface DirectComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param block the value to set
-         * @return the dsl builder
+         * &#64;param block the value to set
+         * &#64;return the dsl builder
          */
         default DirectComponentBuilder block(boolean block) {
             doSetProperty("block", block);
@@ -118,8 +118,8 @@ public interface DirectComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DirectComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -140,8 +140,8 @@ public interface DirectComponentBuilderFactory {
          * Default: 30000
          * Group: producer
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default DirectComponentBuilder timeout(long timeout) {
             doSetProperty("timeout", timeout);
@@ -162,8 +162,8 @@ public interface DirectComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DirectComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

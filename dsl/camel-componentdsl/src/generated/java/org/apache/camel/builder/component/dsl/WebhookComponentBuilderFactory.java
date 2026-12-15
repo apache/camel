@@ -41,7 +41,7 @@ public interface WebhookComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-webhook
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static WebhookComponentBuilder webhook() {
         return new WebhookComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface WebhookComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default WebhookComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -95,8 +95,8 @@ public interface WebhookComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param webhookAutoRegister the value to set
-         * @return the dsl builder
+         * &#64;param webhookAutoRegister the value to set
+         * &#64;return the dsl builder
          */
         default WebhookComponentBuilder webhookAutoRegister(boolean webhookAutoRegister) {
             doSetProperty("webhookAutoRegister", webhookAutoRegister);
@@ -113,8 +113,8 @@ public interface WebhookComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param webhookBasePath the value to set
-         * @return the dsl builder
+         * &#64;param webhookBasePath the value to set
+         * &#64;return the dsl builder
          */
         default WebhookComponentBuilder webhookBasePath(java.lang.String webhookBasePath) {
             doSetProperty("webhookBasePath", webhookBasePath);
@@ -134,8 +134,8 @@ public interface WebhookComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param webhookComponentName the value to set
-         * @return the dsl builder
+         * &#64;param webhookComponentName the value to set
+         * &#64;return the dsl builder
          */
         default WebhookComponentBuilder webhookComponentName(java.lang.String webhookComponentName) {
             doSetProperty("webhookComponentName", webhookComponentName);
@@ -156,8 +156,8 @@ public interface WebhookComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param webhookExternalUrl the value to set
-         * @return the dsl builder
+         * &#64;param webhookExternalUrl the value to set
+         * &#64;return the dsl builder
          */
         default WebhookComponentBuilder webhookExternalUrl(java.lang.String webhookExternalUrl) {
             doSetProperty("webhookExternalUrl", webhookExternalUrl);
@@ -175,8 +175,8 @@ public interface WebhookComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param webhookPath the value to set
-         * @return the dsl builder
+         * &#64;param webhookPath the value to set
+         * &#64;return the dsl builder
          */
         default WebhookComponentBuilder webhookPath(java.lang.String webhookPath) {
             doSetProperty("webhookPath", webhookPath);
@@ -197,8 +197,8 @@ public interface WebhookComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default WebhookComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -215,8 +215,8 @@ public interface WebhookComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default WebhookComponentBuilder configuration(org.apache.camel.component.webhook.WebhookConfiguration configuration) {
             doSetProperty("configuration", configuration);

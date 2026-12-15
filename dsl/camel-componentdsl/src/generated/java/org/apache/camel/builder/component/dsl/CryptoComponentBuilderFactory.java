@@ -41,7 +41,7 @@ public interface CryptoComponentBuilderFactory {
      * Since: 2.3
      * Maven coordinates: org.apache.camel:camel-crypto
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CryptoComponentBuilder crypto() {
         return new CryptoComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface CryptoComponentBuilderFactory {
          * Default: SHA256withRSA
          * Group: producer
          * 
-         * @param algorithm the value to set
-         * @return the dsl builder
+         * &#64;param algorithm the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder algorithm(java.lang.String algorithm) {
             doSetProperty("algorithm", algorithm);
@@ -82,8 +82,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param alias the value to set
-         * @return the dsl builder
+         * &#64;param alias the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder alias(java.lang.String alias) {
             doSetProperty("alias", alias);
@@ -98,8 +98,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param certificateName the value to set
-         * @return the dsl builder
+         * &#64;param certificateName the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder certificateName(java.lang.String certificateName) {
             doSetProperty("certificateName", certificateName);
@@ -118,8 +118,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keystore the value to set
-         * @return the dsl builder
+         * &#64;param keystore the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder keystore(java.security.KeyStore keystore) {
             doSetProperty("keystore", keystore);
@@ -134,8 +134,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keystoreName the value to set
-         * @return the dsl builder
+         * &#64;param keystoreName the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder keystoreName(java.lang.String keystoreName) {
             doSetProperty("keystoreName", keystoreName);
@@ -159,8 +159,8 @@ public interface CryptoComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -177,8 +177,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param privateKey the value to set
-         * @return the dsl builder
+         * &#64;param privateKey the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder privateKey(java.security.PrivateKey privateKey) {
             doSetProperty("privateKey", privateKey);
@@ -193,8 +193,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param privateKeyName the value to set
-         * @return the dsl builder
+         * &#64;param privateKeyName the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder privateKeyName(java.lang.String privateKeyName) {
             doSetProperty("privateKeyName", privateKeyName);
@@ -211,8 +211,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param provider the value to set
-         * @return the dsl builder
+         * &#64;param provider the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder provider(java.lang.String provider) {
             doSetProperty("provider", provider);
@@ -227,8 +227,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param publicKeyName the value to set
-         * @return the dsl builder
+         * &#64;param publicKeyName the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder publicKeyName(java.lang.String publicKeyName) {
             doSetProperty("publicKeyName", publicKeyName);
@@ -243,8 +243,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param secureRandomName the value to set
-         * @return the dsl builder
+         * &#64;param secureRandomName the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder secureRandomName(java.lang.String secureRandomName) {
             doSetProperty("secureRandomName", secureRandomName);
@@ -260,8 +260,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param signatureHeaderName the value to set
-         * @return the dsl builder
+         * &#64;param signatureHeaderName the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder signatureHeaderName(java.lang.String signatureHeaderName) {
             doSetProperty("signatureHeaderName", signatureHeaderName);
@@ -282,8 +282,8 @@ public interface CryptoComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -300,8 +300,8 @@ public interface CryptoComponentBuilderFactory {
          * Default: 2048
          * Group: advanced
          * 
-         * @param bufferSize the value to set
-         * @return the dsl builder
+         * &#64;param bufferSize the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder bufferSize(java.lang.Integer bufferSize) {
             doSetProperty("bufferSize", bufferSize);
@@ -319,8 +319,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param certificate the value to set
-         * @return the dsl builder
+         * &#64;param certificate the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder certificate(java.security.cert.Certificate certificate) {
             doSetProperty("certificate", certificate);
@@ -341,8 +341,8 @@ public interface CryptoComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param clearHeaders the value to set
-         * @return the dsl builder
+         * &#64;param clearHeaders the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder clearHeaders(boolean clearHeaders) {
             doSetProperty("clearHeaders", clearHeaders);
@@ -359,8 +359,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder configuration(org.apache.camel.component.crypto.DigitalSignatureConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -377,8 +377,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param keyStoreParameters the value to set
-         * @return the dsl builder
+         * &#64;param keyStoreParameters the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder keyStoreParameters(org.apache.camel.support.jsse.KeyStoreParameters keyStoreParameters) {
             doSetProperty("keyStoreParameters", keyStoreParameters);
@@ -395,8 +395,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param publicKey the value to set
-         * @return the dsl builder
+         * &#64;param publicKey the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder publicKey(java.security.PublicKey publicKey) {
             doSetProperty("publicKey", publicKey);
@@ -413,8 +413,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param secureRandom the value to set
-         * @return the dsl builder
+         * &#64;param secureRandom the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder secureRandom(java.security.SecureRandom secureRandom) {
             doSetProperty("secureRandom", secureRandom);
@@ -430,8 +430,8 @@ public interface CryptoComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default CryptoComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);

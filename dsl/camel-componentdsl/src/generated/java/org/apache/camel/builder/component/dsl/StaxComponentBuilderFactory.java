@@ -41,7 +41,7 @@ public interface StaxComponentBuilderFactory {
      * Since: 2.9
      * Maven coordinates: org.apache.camel:camel-stax
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StaxComponentBuilder stax() {
         return new StaxComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface StaxComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default StaxComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface StaxComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default StaxComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

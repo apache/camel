@@ -55,6 +55,10 @@ public class JiraComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints, as an org.apache.camel.component.jira.JiraConfiguration. Each endpoint
+     * starts from a copy of it, and the options of the endpoint override the copy.
+     */
     public void setConfiguration(JiraConfiguration configuration) {
         this.configuration = configuration;
     }

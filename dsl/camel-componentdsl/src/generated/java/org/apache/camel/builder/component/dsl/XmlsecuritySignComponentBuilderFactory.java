@@ -41,7 +41,7 @@ public interface XmlsecuritySignComponentBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-xmlsecurity
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XmlsecuritySignComponentBuilder xmlsecuritySign() {
         return new XmlsecuritySignComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param addKeyInfoReference the value to set
-         * @return the dsl builder
+         * &#64;param addKeyInfoReference the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder addKeyInfoReference(java.lang.Boolean addKeyInfoReference) {
             doSetProperty("addKeyInfoReference", addKeyInfoReference);
@@ -82,8 +82,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param baseUri the value to set
-         * @return the dsl builder
+         * &#64;param baseUri the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder baseUri(java.lang.String baseUri) {
             doSetProperty("baseUri", baseUri);
@@ -105,8 +105,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: http://www.w3.org/TR/2001/REC-xml-c14n-20010315
          * Group: producer
          * 
-         * @param canonicalizationMethod the value to set
-         * @return the dsl builder
+         * &#64;param canonicalizationMethod the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder canonicalizationMethod(javax.xml.crypto.AlgorithmMethod canonicalizationMethod) {
             doSetProperty("canonicalizationMethod", canonicalizationMethod);
@@ -124,8 +124,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param clearHeaders the value to set
-         * @return the dsl builder
+         * &#64;param clearHeaders the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder clearHeaders(java.lang.Boolean clearHeaders) {
             doSetProperty("clearHeaders", clearHeaders);
@@ -143,8 +143,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param contentObjectId the value to set
-         * @return the dsl builder
+         * &#64;param contentObjectId the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder contentObjectId(java.lang.String contentObjectId) {
             doSetProperty("contentObjectId", contentObjectId);
@@ -161,8 +161,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param contentReferenceType the value to set
-         * @return the dsl builder
+         * &#64;param contentReferenceType the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder contentReferenceType(java.lang.String contentReferenceType) {
             doSetProperty("contentReferenceType", contentReferenceType);
@@ -181,8 +181,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param contentReferenceUri the value to set
-         * @return the dsl builder
+         * &#64;param contentReferenceUri the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder contentReferenceUri(java.lang.String contentReferenceUri) {
             doSetProperty("contentReferenceUri", contentReferenceUri);
@@ -203,8 +203,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param cryptoContextProperties the value to set
-         * @return the dsl builder
+         * &#64;param cryptoContextProperties the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder cryptoContextProperties(java.util.Map<java.lang.String, java.lang.Object> cryptoContextProperties) {
             doSetProperty("cryptoContextProperties", cryptoContextProperties);
@@ -222,8 +222,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param digestAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param digestAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder digestAlgorithm(java.lang.String digestAlgorithm) {
             doSetProperty("digestAlgorithm", digestAlgorithm);
@@ -241,8 +241,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param disallowDoctypeDecl the value to set
-         * @return the dsl builder
+         * &#64;param disallowDoctypeDecl the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder disallowDoctypeDecl(java.lang.Boolean disallowDoctypeDecl) {
             doSetProperty("disallowDoctypeDecl", disallowDoctypeDecl);
@@ -261,8 +261,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keyAccessor the value to set
-         * @return the dsl builder
+         * &#64;param keyAccessor the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder keyAccessor(org.apache.camel.component.xmlsecurity.api.KeyAccessor keyAccessor) {
             doSetProperty("keyAccessor", keyAccessor);
@@ -286,8 +286,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -305,8 +305,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param omitXmlDeclaration the value to set
-         * @return the dsl builder
+         * &#64;param omitXmlDeclaration the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder omitXmlDeclaration(java.lang.Boolean omitXmlDeclaration) {
             doSetProperty("omitXmlDeclaration", omitXmlDeclaration);
@@ -322,8 +322,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param outputXmlEncoding the value to set
-         * @return the dsl builder
+         * &#64;param outputXmlEncoding the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder outputXmlEncoding(java.lang.String outputXmlEncoding) {
             doSetProperty("outputXmlEncoding", outputXmlEncoding);
@@ -341,8 +341,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param parentLocalName the value to set
-         * @return the dsl builder
+         * &#64;param parentLocalName the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder parentLocalName(java.lang.String parentLocalName) {
             doSetProperty("parentLocalName", parentLocalName);
@@ -357,8 +357,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param parentNamespace the value to set
-         * @return the dsl builder
+         * &#64;param parentNamespace the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder parentNamespace(java.lang.String parentNamespace) {
             doSetProperty("parentNamespace", parentNamespace);
@@ -378,8 +378,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param parentXpath the value to set
-         * @return the dsl builder
+         * &#64;param parentXpath the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder parentXpath(javax.xml.crypto.dsig.spec.XPathFilterParameterSpec parentXpath) {
             doSetProperty("parentXpath", parentXpath);
@@ -399,8 +399,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param plainText the value to set
-         * @return the dsl builder
+         * &#64;param plainText the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder plainText(java.lang.Boolean plainText) {
             doSetProperty("plainText", plainText);
@@ -418,8 +418,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: UTF-8
          * Group: producer
          * 
-         * @param plainTextEncoding the value to set
-         * @return the dsl builder
+         * &#64;param plainTextEncoding the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder plainTextEncoding(java.lang.String plainTextEncoding) {
             doSetProperty("plainTextEncoding", plainTextEncoding);
@@ -437,8 +437,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: ds
          * Group: producer
          * 
-         * @param prefixForXmlSignatureNamespace the value to set
-         * @return the dsl builder
+         * &#64;param prefixForXmlSignatureNamespace the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder prefixForXmlSignatureNamespace(java.lang.String prefixForXmlSignatureNamespace) {
             doSetProperty("prefixForXmlSignatureNamespace", prefixForXmlSignatureNamespace);
@@ -458,8 +458,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param properties the value to set
-         * @return the dsl builder
+         * &#64;param properties the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder properties(org.apache.camel.component.xmlsecurity.api.XmlSignatureProperties properties) {
             doSetProperty("properties", properties);
@@ -481,8 +481,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param schemaResourceUri the value to set
-         * @return the dsl builder
+         * &#64;param schemaResourceUri the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder schemaResourceUri(java.lang.String schemaResourceUri) {
             doSetProperty("schemaResourceUri", schemaResourceUri);
@@ -502,8 +502,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: http://www.w3.org/2001/04/xmldsig-more#rsa-sha256
          * Group: producer
          * 
-         * @param signatureAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param signatureAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder signatureAlgorithm(java.lang.String signatureAlgorithm) {
             doSetProperty("signatureAlgorithm", signatureAlgorithm);
@@ -521,8 +521,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param signatureId the value to set
-         * @return the dsl builder
+         * &#64;param signatureId the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder signatureId(java.lang.String signatureId) {
             doSetProperty("signatureId", signatureId);
@@ -543,8 +543,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param transformMethods the value to set
-         * @return the dsl builder
+         * &#64;param transformMethods the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder transformMethods(java.util.List<javax.xml.crypto.AlgorithmMethod> transformMethods) {
             doSetProperty("transformMethods", transformMethods);
@@ -567,8 +567,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param xpathsToIdAttributes the value to set
-         * @return the dsl builder
+         * &#64;param xpathsToIdAttributes the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder xpathsToIdAttributes(java.util.List<javax.xml.crypto.dsig.spec.XPathFilterParameterSpec> xpathsToIdAttributes) {
             doSetProperty("xpathsToIdAttributes", xpathsToIdAttributes);
@@ -589,8 +589,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param allowSchemaFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowSchemaFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder allowSchemaFromHeader(boolean allowSchemaFromHeader) {
             doSetProperty("allowSchemaFromHeader", allowSchemaFromHeader);
@@ -611,8 +611,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -629,8 +629,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param signerConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param signerConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder signerConfiguration(org.apache.camel.component.xmlsecurity.processor.XmlSignerConfiguration signerConfiguration) {
             doSetProperty("signerConfiguration", signerConfiguration);
@@ -649,8 +649,8 @@ public interface XmlsecuritySignComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param uriDereferencer the value to set
-         * @return the dsl builder
+         * &#64;param uriDereferencer the value to set
+         * &#64;return the dsl builder
          */
         default XmlsecuritySignComponentBuilder uriDereferencer(javax.xml.crypto.URIDereferencer uriDereferencer) {
             doSetProperty("uriDereferencer", uriDereferencer);

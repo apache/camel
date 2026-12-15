@@ -86,6 +86,13 @@ public class LumberjackEndpoint extends DefaultEndpoint {
         return sslContextParameters;
     }
 
+    /**
+     * The SSL configuration to accept the connections of the Lumberjack clients over TLS: the key store with the server
+     * certificate and, to require client certificates, the trust store and the clientAuthentication of the server
+     * parameters. When not set, the global SSL configuration (if useGlobalSslContextParameters is enabled on the
+     * component) or the sslContextParameters of the component is used; when none is set, the connections are plain TCP
+     * without TLS.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }

@@ -41,7 +41,7 @@ public interface SmooksComponentBuilderFactory {
      * Since: 4.7
      * Maven coordinates: org.apache.camel:camel-smooks
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SmooksComponentBuilder smooks() {
         return new SmooksComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface SmooksComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SmooksComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface SmooksComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SmooksComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -109,8 +109,8 @@ public interface SmooksComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param smooksFactory the value to set
-         * @return the dsl builder
+         * &#64;param smooksFactory the value to set
+         * &#64;return the dsl builder
          */
         default SmooksComponentBuilder smooksFactory(org.smooks.SmooksFactory smooksFactory) {
             doSetProperty("smooksFactory", smooksFactory);

@@ -68,6 +68,10 @@ public class SanitizerDevConsole extends AbstractDevConsole {
             @Metadata(description = "The still pending warnings, the first 1000 as logged (only when the still pending warning of R1 is on, and with the report option)") List<String> stillPendingWarnings) {
     }
 
+    /**
+     * Whether to include the full report of each violation and the still pending warnings; without it only the fields
+     * and the counts, as the table of camel get sanitizer shows them
+     */
     @Metadata(label = "query",
               description = "Whether to include the full report of each violation and the still pending warnings; without it only the fields and the counts, as the table of camel get sanitizer shows them",
               javaType = "java.lang.Boolean", defaultValue = "true")

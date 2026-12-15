@@ -284,6 +284,10 @@ public class JGroupsRaftEndpoint extends DefaultEndpoint {
         return clusterName;
     }
 
+    /**
+     * The name of the JGroups cluster that the channel of the RaftHandle connects to. All the members of the Raft
+     * cluster use the same name.
+     */
     public void setClusterName(String clusterName) {
         this.clusterName = clusterName;
     }
@@ -292,6 +296,11 @@ public class JGroupsRaftEndpoint extends DefaultEndpoint {
         return enableRoleChangeEvents;
     }
 
+    /**
+     * Whether the consumer routes an exchange each time this member becomes the leader or a follower, with LEADER or
+     * FOLLOWER in the CamelJGroupsRaftEventType header. A Learner counts as a follower. If false, the consumer only
+     * connects the channel and routes no exchanges.
+     */
     public void setEnableRoleChangeEvents(boolean enableRoleChangeEvents) {
         this.enableRoleChangeEvents = enableRoleChangeEvents;
     }
@@ -300,6 +309,14 @@ public class JGroupsRaftEndpoint extends DefaultEndpoint {
         return channelProperties;
     }
 
+    /**
+     * The JGroups XML configuration of the JChannel that the endpoint creates, as a file, a URL or a classpath
+     * resource. If not set, the channelProperties of the component is used, else the raft.xml in the camel-jgroups-raft
+     * JAR, and a WARN is logged when the endpoint starts. That raft.xml is a sample for development and tests: it uses
+     * UDP multicast without authentication or encryption, and lists A as the only RAFT member. In production, set your
+     * own configuration, with AUTH and SYM_ENCRYPT or ASYM_ENCRYPT, and the members of the cluster in the members
+     * attribute of RAFT. Not used when the raftHandle option is set.
+     */
     public void setChannelProperties(String channelProperties) {
         this.channelProperties = channelProperties;
     }
@@ -308,6 +325,11 @@ public class JGroupsRaftEndpoint extends DefaultEndpoint {
         return raftId;
     }
 
+    /**
+     * The Raft ID of this member, which also names the JChannel. A member whose ID is not in the members attribute of
+     * RAFT in the channel configuration is a Learner, which does not vote. If not set, the raftId of the component is
+     * used, else the raft_id of the channel configuration. Not used when the raftHandle option is set.
+     */
     public void setRaftId(String raftId) {
         this.raftId = raftId;
     }
@@ -316,6 +338,11 @@ public class JGroupsRaftEndpoint extends DefaultEndpoint {
         return raftHandle;
     }
 
+    /**
+     * To use a custom org.jgroups.raft.RaftHandle for this endpoint instead of the raftHandle of the component. When
+     * set, the raftId, channelProperties and stateMachine options are not used. The component closes its channel and
+     * its log when the component stops.
+     */
     public void setRaftHandle(RaftHandle raftHandle) {
         this.raftHandle = raftHandle;
     }
@@ -324,6 +351,11 @@ public class JGroupsRaftEndpoint extends DefaultEndpoint {
         return stateMachine;
     }
 
+    /**
+     * The org.jgroups.raft.StateMachine that applies the committed log entries, for the RaftHandle that the endpoint
+     * creates. If not set, the stateMachine of the component is used. The default NopStateMachine ignores the entries
+     * and returns an empty byte array. Not used when the raftHandle option is set.
+     */
     public void setStateMachine(StateMachine stateMachine) {
         this.stateMachine = stateMachine;
     }

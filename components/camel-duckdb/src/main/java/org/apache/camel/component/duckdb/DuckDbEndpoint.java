@@ -232,6 +232,11 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return databasePath;
     }
 
+    /**
+     * The database to use: :memory: (the default) for an in-memory database of its own, which is dropped when the
+     * endpoint stops, or the relative or absolute path of a database file, which DuckDB creates when it does not exist.
+     * Not used when jdbcUrl or a DataSource is set.
+     */
     public void setDatabasePath(String databasePath) {
         this.databasePath = databasePath;
     }
@@ -240,6 +245,9 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return table;
     }
 
+    /**
+     * Target table for insert and copy operations. Can be overridden per message with the CamelDuckDbTable header.
+     */
     public void setTable(String table) {
         this.table = table;
     }
@@ -248,6 +256,10 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return jdbcUrl;
     }
 
+    /**
+     * The JDBC URL of the database, such as jdbc:duckdb:/data/analytics.db, used as is instead of the URL built from
+     * databasePath. Not used when a DataSource is set on the component.
+     */
     public void setJdbcUrl(String jdbcUrl) {
         this.jdbcUrl = jdbcUrl;
     }
@@ -256,6 +268,11 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation to perform: EXECUTE runs a statement that returns no rows, QUERY a statement that returns rows,
+     * INSERT inserts the rows of the message body into the table, COPY loads a file into the table, and PING runs
+     * SELECT 1. The CamelDuckDbOperation header overrides it.
+     */
     public void setOperation(DuckDbOperation operation) {
         this.operation = operation;
     }
@@ -264,6 +281,10 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return query;
     }
 
+    /**
+     * Static SQL for the execute and query operations. When set, it is used instead of the message body; the
+     * CamelDuckDbQuery header takes precedence over it.
+     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -272,6 +293,10 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return batchSize;
     }
 
+    /**
+     * The number of rows that the insert operation sends in one JDBC batch. 0 or less sends all the rows of the message
+     * body in one batch.
+     */
     public void setBatchSize(int batchSize) {
         this.batchSize = batchSize;
     }
@@ -280,6 +305,10 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return format;
     }
 
+    /**
+     * File format for copy: csv, parquet, json or auto (inferred from the file extension: .csv, .csv.gz, .parquet,
+     * .json, .json.gz, .jsonl, .jsonl.gz, .ndjson or .ndjson.gz).
+     */
     public void setFormat(String format) {
         this.format = format;
     }
@@ -288,6 +317,10 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return readOnly;
     }
 
+    /**
+     * Whether to open the database in read-only mode. The database file must exist, and an in-memory database cannot be
+     * opened read-only. Not used when a DataSource is set on the component.
+     */
     public void setReadOnly(boolean readOnly) {
         this.readOnly = readOnly;
     }
@@ -296,6 +329,10 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return resultFormat;
     }
 
+    /**
+     * The format of the message body of the query operation: LIST_MAP for a List of Map of the column names and their
+     * values, or JSON for a String with a JSON array of objects.
+     */
     public void setResultFormat(DuckDbResultFormat resultFormat) {
         this.resultFormat = resultFormat;
     }
@@ -304,6 +341,12 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return allowDatabasePathFromHeader;
     }
 
+    /**
+     * Whether to allow overriding the database of the endpoint with the CamelDuckDbDatabasePath header, which opens a
+     * short-lived connection to the DuckDB file at that path (DuckDB creates the file when it does not exist) instead
+     * of using the databasePath, jdbcUrl or DataSource of the endpoint. Disabled by default; enable it only when the
+     * header source is trusted, since it lets a message choose the database file.
+     */
     public void setAllowDatabasePathFromHeader(boolean allowDatabasePathFromHeader) {
         this.allowDatabasePathFromHeader = allowDatabasePathFromHeader;
     }
@@ -312,6 +355,11 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return allowUrlCopySource;
     }
 
+    /**
+     * Whether the copy operation accepts a source that starts with a URL scheme (such as https:// or s3://), which
+     * DuckDB reads as a remote file. Disabled by default, so copy loads a local file only; enable it only when the
+     * source of the message body is trusted.
+     */
     public void setAllowUrlCopySource(boolean allowUrlCopySource) {
         this.allowUrlCopySource = allowUrlCopySource;
     }
@@ -320,6 +368,10 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return allowGlobCopySource;
     }
 
+    /**
+     * Whether the copy operation accepts a source with glob pattern characters (*, ?, [ or {), which DuckDB expands to
+     * all the matching files. Disabled by default, so copy loads a single file.
+     */
     public void setAllowGlobCopySource(boolean allowGlobCopySource) {
         this.allowGlobCopySource = allowGlobCopySource;
     }
@@ -328,6 +380,11 @@ public class DuckDbEndpoint extends DefaultEndpoint {
         return copyBaseDirectory;
     }
 
+    /**
+     * A directory that the local source of the copy operation must be inside, after resolving symbolic links. A
+     * relative source is resolved against this directory. For a glob pattern, the directory before the first glob
+     * character must be inside it. Not set by default, so copy loads a file from any directory.
+     */
     public void setCopyBaseDirectory(String copyBaseDirectory) {
         this.copyBaseDirectory = copyBaseDirectory;
     }

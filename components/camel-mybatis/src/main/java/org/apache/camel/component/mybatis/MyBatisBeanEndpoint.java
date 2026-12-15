@@ -81,6 +81,10 @@ public class MyBatisBeanEndpoint extends BaseMyBatisEndpoint {
         return beanName;
     }
 
+    /**
+     * The mapper interface to call, as a type alias of the MyBatis configuration or a fully qualified class name. It is
+     * not a bean of the Camel registry: the mapper must be registered in the MyBatis configuration.
+     */
     public void setBeanName(String beanName) {
         this.beanName = beanName;
     }
@@ -89,6 +93,10 @@ public class MyBatisBeanEndpoint extends BaseMyBatisEndpoint {
         return methodName;
     }
 
+    /**
+     * The name of the method of the mapper interface to call. The bean binding of Camel selects the method and converts
+     * the parameter to the type that the method declares.
+     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }

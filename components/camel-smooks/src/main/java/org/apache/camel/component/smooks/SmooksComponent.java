@@ -56,6 +56,10 @@ public class SmooksComponent extends DefaultComponent {
         return smooksFactory;
     }
 
+    /**
+     * The SmooksFactory that creates the Smooks instance of each endpoint, to which the configuration file is then
+     * added. When not set, a new Smooks instance with the Smooks defaults is used.
+     */
     public void setSmooksFactory(SmooksFactory smooksFactory) {
         this.smooksFactory = smooksFactory;
     }

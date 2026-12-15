@@ -59,6 +59,9 @@ public class StripeComponent extends DefaultComponent {
         return apiKey;
     }
 
+    /**
+     * The Stripe API key for authentication
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -67,6 +70,9 @@ public class StripeComponent extends DefaultComponent {
         return apiBase;
     }
 
+    /**
+     * Override the default Stripe API base URL (for testing purposes)
+     */
     public void setApiBase(String apiBase) {
         this.apiBase = apiBase;
     }

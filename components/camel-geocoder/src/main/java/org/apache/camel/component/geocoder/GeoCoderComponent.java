@@ -61,6 +61,10 @@ public class GeoCoderComponent extends DefaultComponent {
         return geoApiContext;
     }
 
+    /**
+     * To use a custom com.google.maps.GeoApiContext for the requests to Google. When it is set, the apiKey, clientId,
+     * clientKey and proxy options of the endpoints are not used.
+     */
     public void setGeoApiContext(GeoApiContext geoApiContext) {
         this.geoApiContext = geoApiContext;
     }

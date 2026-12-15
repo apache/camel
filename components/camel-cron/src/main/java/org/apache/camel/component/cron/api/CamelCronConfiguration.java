@@ -43,6 +43,10 @@ public class CamelCronConfiguration {
         return name;
     }
 
+    /**
+     * The name of the trigger, which the cron implementation uses to identify its job. With camel-quartz it is the name
+     * of the Quartz trigger, which must be unique, and a value of the form group/name also sets the trigger group.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -51,6 +55,11 @@ public class CamelCronConfiguration {
         return schedule;
     }
 
+    /**
+     * The cron expression of when to trigger, with five to seven parts separated by spaces: seconds (optional),
+     * minutes, hours, day of month, month, day of week, and year (optional). A five-part expression has no seconds and
+     * follows the Unix cron syntax. camel-spring does not support the year. A + in the value is read as a space.
+     */
     public void setSchedule(String schedule) {
         this.schedule = schedule;
     }

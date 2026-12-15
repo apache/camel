@@ -234,6 +234,10 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAlibabaSlsOperation header replaces this option for a request
+     * that the producer sends. If that header is not set, an exchange property of the same name replaces this option.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -242,6 +246,10 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return region;
     }
 
+    /**
+     * The region ID of Simple Log Service, for example cn-hangzhou. Only used when the endpoint option is not set, to
+     * build the endpoint of Simple Log Service. Not used when the slsClient option is set or autowired.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -250,6 +258,12 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return endpoint;
     }
 
+    /**
+     * The endpoint of Simple Log Service, which is a host name without http:// or https://, for example
+     * cn-hangzhou.log.aliyuncs.com. The producer sends requests over HTTPS to the endpoint, with the name of the
+     * project in front of it. If not set, the region option determines the endpoint, and one of the two is required.
+     * Not used when the slsClient option is set or autowired.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -258,6 +272,11 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return accessKey;
     }
 
+    /**
+     * The AccessKey ID of the AccessKey pair for the requests that the producer sends to Simple Log Service. If not
+     * set, the accessKey of the serviceKeys option is used, and one of the two is required. Not used when the slsClient
+     * option is set or autowired.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -266,6 +285,11 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return secretKey;
     }
 
+    /**
+     * The AccessKey secret of the AccessKey pair for the requests that the producer sends to Simple Log Service. If not
+     * set, the secretKey of the serviceKeys option is used, and one of the two is required. Not used when the slsClient
+     * option is set or autowired.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -274,6 +298,11 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey is the
+     * AccessKey ID and its secretKey is the AccessKey secret. Each of the two is used when the option of the same name
+     * is not set. Not used when the slsClient option is set or autowired.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -282,6 +311,11 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return project;
     }
 
+    /**
+     * The name of the project. The CamelAlibabaSlsProject header replaces this option for a request that the producer
+     * sends. If that header is not set, an exchange property of the same name replaces this option. One of the three is
+     * required.
+     */
     public void setProject(String project) {
         this.project = project;
     }
@@ -290,6 +324,12 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return logStoreName;
     }
 
+    /**
+     * The name of the Logstore for putLogs and getLogs. The producer writes the logs to this Logstore for putLogs, and
+     * queries its logs for getLogs. The CamelAlibabaSlsLogStoreName header replaces this option for a request that the
+     * producer sends. If that header is not set, an exchange property of the same name replaces this option. One of the
+     * three is required for putLogs and getLogs.
+     */
     public void setLogStoreName(String logStoreName) {
         this.logStoreName = logStoreName;
     }
@@ -298,6 +338,11 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return query;
     }
 
+    /**
+     * The search statement or analytic statement for getLogs. The CamelAlibabaSlsQuery header replaces this option for
+     * a request that the producer sends. If that header is not set, an exchange property of the same name replaces this
+     * option. If none of the three is set, the producer adds no search statement or analytic statement to the request.
+     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -306,6 +351,12 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return from;
     }
 
+    /**
+     * The start time for getLogs, as a Unix timestamp in seconds. Simple Log Service requires a start time. The
+     * CamelAlibabaSlsFrom header replaces this option for a request that the producer sends. If that header is not set,
+     * an exchange property of the same name replaces this option. If none of the three is set, the producer adds no
+     * start time to the request.
+     */
     public void setFrom(Integer from) {
         this.from = from;
     }
@@ -314,6 +365,12 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return to;
     }
 
+    /**
+     * The end time for getLogs, as a Unix timestamp in seconds. Simple Log Service requires an end time. The
+     * CamelAlibabaSlsTo header replaces this option for a request that the producer sends. If that header is not set,
+     * an exchange property of the same name replaces this option. If none of the three is set, the producer adds no end
+     * time to the request.
+     */
     public void setTo(Integer to) {
         this.to = to;
     }
@@ -322,6 +379,12 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return line;
     }
 
+    /**
+     * The maximum number of logs to return for getLogs. Simple Log Service accepts a value of at most 100. Simple Log
+     * Service does not use it when query contains an analytic statement. The CamelAlibabaSlsLine header replaces this
+     * option for a request that the producer sends. If that header is not set, an exchange property of the same name
+     * replaces this option. If none of the three is set, the producer adds no maximum number of logs to the request.
+     */
     public void setLine(Long line) {
         this.line = line;
     }
@@ -330,6 +393,12 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return offset;
     }
 
+    /**
+     * The offset of the first log to return for getLogs. Simple Log Service does not use it when query contains an
+     * analytic statement. The CamelAlibabaSlsOffset header replaces this option for a request that the producer sends.
+     * If that header is not set, an exchange property of the same name replaces this option. If none of the three is
+     * set, the producer adds no offset to the request.
+     */
     public void setOffset(Long offset) {
         this.offset = offset;
     }
@@ -338,6 +407,11 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return topic;
     }
 
+    /**
+     * The log topic for getLogs. The CamelAlibabaSlsTopic header replaces this option for a request that the producer
+     * sends. If that header is not set, an exchange property of the same name replaces this option. If none of the
+     * three is set, the producer adds no log topic to the request.
+     */
     public void setTopic(String topic) {
         this.topic = topic;
     }
@@ -346,6 +420,12 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return reverse;
     }
 
+    /**
+     * Whether to return logs in descending order of log timestamps for getLogs. Simple Log Service does not use it when
+     * query contains an analytic statement. The CamelAlibabaSlsReverse header replaces this option for a request that
+     * the producer sends. If that header is not set, an exchange property of the same name replaces this option. If
+     * none of the three is set, the producer adds no sort order to the request.
+     */
     public void setReverse(Boolean reverse) {
         this.reverse = reverse;
     }
@@ -354,6 +434,12 @@ public class AlibabaSlsEndpoint extends DefaultEndpoint {
         return slsClient;
     }
 
+    /**
+     * To use a custom com.aliyun.sls20201230.Client. The producer sends its requests with this client, and the region,
+     * endpoint, accessKey, secretKey and serviceKeys options are not used. If no client is set or autowired, the Camel
+     * endpoint creates a client from these options. It creates this client when the producer processes its first
+     * message.
+     */
     public void setSlsClient(Client slsClient) {
         lock.lock();
         try {

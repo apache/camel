@@ -41,7 +41,7 @@ public interface Sjms2ComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-sjms2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Sjms2ComponentBuilder sjms2() {
         return new Sjms2ComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface Sjms2ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -84,8 +84,8 @@ public interface Sjms2ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param connectionFactory the value to set
-         * @return the dsl builder
+         * &#64;param connectionFactory the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder connectionFactory(jakarta.jms.ConnectionFactory connectionFactory) {
             doSetProperty("connectionFactory", connectionFactory);
@@ -112,8 +112,8 @@ public interface Sjms2ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -137,8 +137,8 @@ public interface Sjms2ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -159,8 +159,8 @@ public interface Sjms2ComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -179,8 +179,8 @@ public interface Sjms2ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param destinationCreationStrategy the value to set
-         * @return the dsl builder
+         * &#64;param destinationCreationStrategy the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder destinationCreationStrategy(org.apache.camel.component.sjms.jms.DestinationCreationStrategy destinationCreationStrategy) {
             doSetProperty("destinationCreationStrategy", destinationCreationStrategy);
@@ -198,8 +198,8 @@ public interface Sjms2ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param exceptionListener the value to set
-         * @return the dsl builder
+         * &#64;param exceptionListener the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder exceptionListener(jakarta.jms.ExceptionListener exceptionListener) {
             doSetProperty("exceptionListener", exceptionListener);
@@ -220,8 +220,8 @@ public interface Sjms2ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param jmsKeyFormatStrategy the value to set
-         * @return the dsl builder
+         * &#64;param jmsKeyFormatStrategy the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder jmsKeyFormatStrategy(org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy jmsKeyFormatStrategy) {
             doSetProperty("jmsKeyFormatStrategy", jmsKeyFormatStrategy);
@@ -238,8 +238,8 @@ public interface Sjms2ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messageCreatedStrategy the value to set
-         * @return the dsl builder
+         * &#64;param messageCreatedStrategy the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder messageCreatedStrategy(org.apache.camel.component.sjms.jms.MessageCreatedStrategy messageCreatedStrategy) {
             doSetProperty("messageCreatedStrategy", messageCreatedStrategy);
@@ -262,8 +262,8 @@ public interface Sjms2ComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param objectMessageEnabled the value to set
-         * @return the dsl builder
+         * &#64;param objectMessageEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder objectMessageEnabled(boolean objectMessageEnabled) {
             doSetProperty("objectMessageEnabled", objectMessageEnabled);
@@ -283,8 +283,8 @@ public interface Sjms2ComponentBuilderFactory {
          * Default: 5000
          * Group: advanced
          * 
-         * @param recoveryInterval the value to set
-         * @return the dsl builder
+         * &#64;param recoveryInterval the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder recoveryInterval(long recoveryInterval) {
             doSetProperty("recoveryInterval", recoveryInterval);
@@ -303,8 +303,8 @@ public interface Sjms2ComponentBuilderFactory {
          * Default: 1
          * Group: advanced
          * 
-         * @param replyToOnTimeoutMaxConcurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param replyToOnTimeoutMaxConcurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder replyToOnTimeoutMaxConcurrentConsumers(int replyToOnTimeoutMaxConcurrentConsumers) {
             doSetProperty("replyToOnTimeoutMaxConcurrentConsumers", replyToOnTimeoutMaxConcurrentConsumers);
@@ -322,8 +322,8 @@ public interface Sjms2ComponentBuilderFactory {
          * Default: 1000
          * Group: advanced
          * 
-         * @param requestTimeoutCheckerInterval the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeoutCheckerInterval the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder requestTimeoutCheckerInterval(long requestTimeoutCheckerInterval) {
             doSetProperty("requestTimeoutCheckerInterval", requestTimeoutCheckerInterval);
@@ -340,8 +340,8 @@ public interface Sjms2ComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -365,8 +365,8 @@ public interface Sjms2ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param deserializationFilter the value to set
-         * @return the dsl builder
+         * &#64;param deserializationFilter the value to set
+         * &#64;return the dsl builder
          */
         default Sjms2ComponentBuilder deserializationFilter(java.lang.String deserializationFilter) {
             doSetProperty("deserializationFilter", deserializationFilter);

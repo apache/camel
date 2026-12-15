@@ -41,7 +41,7 @@ public interface JgroupsRaftComponentBuilderFactory {
      * Since: 2.24
      * Maven coordinates: org.apache.camel:camel-jgroups-raft
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JgroupsRaftComponentBuilder jgroupsRaft() {
         return new JgroupsRaftComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface JgroupsRaftComponentBuilderFactory {
          * Default: raft.xml
          * Group: common
          * 
-         * @param channelProperties the value to set
-         * @return the dsl builder
+         * &#64;param channelProperties the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsRaftComponentBuilder channelProperties(java.lang.String channelProperties) {
             doSetProperty("channelProperties", channelProperties);
@@ -88,8 +88,8 @@ public interface JgroupsRaftComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param raftHandle the value to set
-         * @return the dsl builder
+         * &#64;param raftHandle the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsRaftComponentBuilder raftHandle(org.jgroups.raft.RaftHandle raftHandle) {
             doSetProperty("raftHandle", raftHandle);
@@ -107,8 +107,8 @@ public interface JgroupsRaftComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param raftId the value to set
-         * @return the dsl builder
+         * &#64;param raftId the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsRaftComponentBuilder raftId(java.lang.String raftId) {
             doSetProperty("raftId", raftId);
@@ -128,8 +128,8 @@ public interface JgroupsRaftComponentBuilderFactory {
          * Default: NopStateMachine
          * Group: common
          * 
-         * @param stateMachine the value to set
-         * @return the dsl builder
+         * &#64;param stateMachine the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsRaftComponentBuilder stateMachine(org.jgroups.raft.StateMachine stateMachine) {
             doSetProperty("stateMachine", stateMachine);
@@ -156,8 +156,8 @@ public interface JgroupsRaftComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsRaftComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -181,8 +181,8 @@ public interface JgroupsRaftComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsRaftComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -203,8 +203,8 @@ public interface JgroupsRaftComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsRaftComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

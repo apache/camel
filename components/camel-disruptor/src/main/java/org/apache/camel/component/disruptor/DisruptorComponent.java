@@ -253,6 +253,10 @@ public class DisruptorComponent extends DefaultComponent {
         return defaultConcurrentConsumers;
     }
 
+    /**
+     * The default of the endpoint option concurrentConsumers: the number of threads that process the exchanges of each
+     * consumer.
+     */
     public void setDefaultConcurrentConsumers(final int defaultConcurrentConsumers) {
         this.defaultConcurrentConsumers = defaultConcurrentConsumers;
     }
@@ -261,6 +265,10 @@ public class DisruptorComponent extends DefaultComponent {
         return defaultMultipleConsumers;
     }
 
+    /**
+     * The default of the endpoint option multipleConsumers: whether more than one consumer may consume from the same
+     * endpoint, each one receiving every exchange (publish-subscribe).
+     */
     public void setDefaultMultipleConsumers(final boolean defaultMultipleConsumers) {
         this.defaultMultipleConsumers = defaultMultipleConsumers;
     }
@@ -269,6 +277,10 @@ public class DisruptorComponent extends DefaultComponent {
         return defaultProducerType;
     }
 
+    /**
+     * The default of the endpoint option producerType: the LMAX Disruptor producer type of the ring buffer, Multi (any
+     * number of threads publish) or Single (one thread at a time publishes).
+     */
     public void setDefaultProducerType(final DisruptorProducerType defaultProducerType) {
         this.defaultProducerType = defaultProducerType;
     }
@@ -277,6 +289,10 @@ public class DisruptorComponent extends DefaultComponent {
         return defaultWaitStrategy;
     }
 
+    /**
+     * The default of the endpoint option waitStrategy: the LMAX Disruptor wait strategy the consumer threads use to
+     * wait for new exchanges (Blocking, Sleeping, Yielding or BusySpin).
+     */
     public void setDefaultWaitStrategy(final DisruptorWaitStrategy defaultWaitStrategy) {
         this.defaultWaitStrategy = defaultWaitStrategy;
     }
@@ -285,10 +301,19 @@ public class DisruptorComponent extends DefaultComponent {
         return defaultBlockWhenFull;
     }
 
+    /**
+     * The default of the endpoint option blockWhenFull: whether a producer waits for a free slot when the ring buffer
+     * is full (true), or fails at once (false).
+     */
     public void setDefaultBlockWhenFull(boolean defaultBlockWhenFull) {
         this.defaultBlockWhenFull = defaultBlockWhenFull;
     }
 
+    /**
+     * The number of exchanges the ring buffer of a queue holds when its endpoint does not set the size option, rounded
+     * up to the next power of two as the LMAX Disruptor requires. It applies to the ring buffers created after it is
+     * set.
+     */
     public void setBufferSize(final int size) {
         bufferSize = size;
     }

@@ -64,6 +64,11 @@ public class CMConfiguration {
         return productToken;
     }
 
+    /**
+     * The product token of the CM.com account, a UUID, that authenticates the requests. The component sends it in the
+     * AUTHENTICATION/PRODUCTTOKEN element of the XML body of each request. A value that is not a UUID fails when the
+     * producer is created.
+     */
     public void setProductToken(String productToken) {
         this.productToken = productToken;
     }
@@ -72,6 +77,10 @@ public class CMConfiguration {
         return defaultFrom;
     }
 
+    /**
+     * The sender name (FROM) of the SMS, 1 to 11 characters, used when the SMSMessage has no from of its own. The from
+     * of an SMSMessage must be 1 to 11 letters or digits.
+     */
     public void setDefaultFrom(final String defaultFrom) {
         this.defaultFrom = defaultFrom;
     }
@@ -80,6 +89,15 @@ public class CMConfiguration {
         return defaultMaxNumberOfParts;
     }
 
+    /**
+     * The maximum number of parts of a multipart message, from 1 to 8. A message that fits the GSM 03.38 character set
+     * and is longer than 160 characters is split into parts of 153 characters, where a character of the GSM 03.38
+     * extension table, such as the euro sign or a square or curly bracket, counts as two; any other message is sent as
+     * unicode (DCS 8) and is split into parts of 67 characters when it is longer than 70 characters. The component sets
+     * MAXIMUMNUMBEROFMESSAGEPARTS to the number of parts needed, capped at this value, and MINIMUMNUMBEROFMESSAGEPARTS
+     * to 1; it sets neither when one part is enough or when this value is 1. A message that needs more parts can be
+     * truncated.
+     */
     public void setDefaultMaxNumberOfParts(final int defaultMaxNumberOfParts) {
         this.defaultMaxNumberOfParts = defaultMaxNumberOfParts;
     }
@@ -88,6 +106,11 @@ public class CMConfiguration {
         return testConnectionOnStartup;
     }
 
+    /**
+     * Whether the producer checks on startup that the gateway is reachable, by sending an HTTP HEAD request to the
+     * gateway URL. The startup fails with a HostUnavailableException when the request fails, such as for an unknown
+     * host or a TLS error; any HTTP status code counts as reachable, and the product token is not checked.
+     */
     public void setTestConnectionOnStartup(final boolean testConnectionOnStartup) {
         this.testConnectionOnStartup = testConnectionOnStartup;
     }

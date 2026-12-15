@@ -99,6 +99,11 @@ public class JGroupsComponent extends DefaultComponent {
         return channel;
     }
 
+    /**
+     * A JChannel that the application created, used by all the endpoints of the component instead of a JChannel that
+     * each endpoint creates, so channelProperties is not used. A JChannel joins one cluster: the first endpoint that
+     * connects it chooses the cluster name. Camel connects and disconnects this channel, but does not close it.
+     */
     public void setChannel(JChannel channel) {
         this.channel = channel;
     }
@@ -107,6 +112,15 @@ public class JGroupsComponent extends DefaultComponent {
         return channelProperties;
     }
 
+    /**
+     * The JGroups protocol stack configuration (XML) of the JChannel that each endpoint creates: a file, a URL, or a
+     * classpath resource whose name ends with xml. Not used when the channel option is set. If not set, JGroups uses
+     * its default udp.xml: the UDP transport with IP multicast (group 239.8.8.8, port 45588, unless the
+     * jgroups.udp.mcast_addr and jgroups.udp.mcast_port system properties are set), no AUTH, no encryption (SYM_ENCRYPT
+     * or ASYM_ENCRYPT), and the JGroups diagnostics (probe) enabled without a passcode; the endpoint then logs a WARN
+     * when it starts. That stack is meant for development and tests: in production, set your own protocol stack, with
+     * AUTH and SYM_ENCRYPT or ASYM_ENCRYPT.
+     */
     public void setChannelProperties(String channelProperties) {
         this.channelProperties = channelProperties;
     }
@@ -115,6 +129,11 @@ public class JGroupsComponent extends DefaultComponent {
         return enableViewMessages;
     }
 
+    /**
+     * Whether the consumer also routes an org.jgroups.View, the list of the members of the cluster, each time the view
+     * changes, starting with the view the channel receives when it joins the cluster. By default, the consumer routes
+     * only the objects sent in the messages.
+     */
     public void setEnableViewMessages(boolean enableViewMessages) {
         this.enableViewMessages = enableViewMessages;
     }
@@ -123,6 +142,16 @@ public class JGroupsComponent extends DefaultComponent {
         return deserializationFilter;
     }
 
+    /**
+     * An ObjectInputFilter pattern (the jdk.serialFilter syntax) that the consumer checks against the class of the
+     * message body, the object that JGroups deserialized when it read the message from the network. Only the class of
+     * the body is checked, not the classes of the objects inside it. A refused message is not routed, and goes to the
+     * exception handler of the consumer. If not set, the JVM-wide serial filter is used, or when there is none, a
+     * default filter that rejects java.net.** and allows only java.**, javax.** and org.apache.camel.**. Use * to
+     * accept any class. As this check runs after the deserialization, it cannot stop code that runs during it: for
+     * that, set -Djdk.serialFilter or the jgroups.deserialization.filter system property. Not used when
+     * acceptAllObjects is true.
+     */
     public void setDeserializationFilter(String deserializationFilter) {
         this.deserializationFilter = deserializationFilter;
     }
@@ -131,6 +160,13 @@ public class JGroupsComponent extends DefaultComponent {
         return acceptAllObjects;
     }
 
+    /**
+     * Whether the consumer accepts any object deserialized from the cluster. When false, the consumer does not start
+     * unless a JVM-wide serial filter (-Djdk.serialFilter) is set, the jgroups.deserialization.filter system property
+     * is set, or the protocol stack of the channel has AUTH, SYM_ENCRYPT or ASYM_ENCRYPT; and the class of each message
+     * body is checked with deserializationFilter. When true, the consumer skips both checks and routes any class that
+     * JGroups deserializes, which is insecure.
+     */
     public void setAcceptAllObjects(boolean acceptAllObjects) {
         this.acceptAllObjects = acceptAllObjects;
     }

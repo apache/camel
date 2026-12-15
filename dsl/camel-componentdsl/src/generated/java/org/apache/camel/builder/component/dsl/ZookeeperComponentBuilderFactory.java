@@ -39,7 +39,7 @@ public interface ZookeeperComponentBuilderFactory {
      * Since: 2.9
      * Maven coordinates: org.apache.camel:camel-zookeeper
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ZookeeperComponentBuilder zookeeper() {
         return new ZookeeperComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface ZookeeperComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param listChildren the value to set
-         * @return the dsl builder
+         * &#64;param listChildren the value to set
+         * &#64;return the dsl builder
          */
         default ZookeeperComponentBuilder listChildren(boolean listChildren) {
             doSetProperty("listChildren", listChildren);
@@ -87,8 +87,8 @@ public interface ZookeeperComponentBuilderFactory {
          * Default: 5000
          * Group: common
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default ZookeeperComponentBuilder timeout(int timeout) {
             doSetProperty("timeout", timeout);
@@ -107,8 +107,8 @@ public interface ZookeeperComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param backoff the value to set
-         * @return the dsl builder
+         * &#64;param backoff the value to set
+         * &#64;return the dsl builder
          */
         default ZookeeperComponentBuilder backoff(long backoff) {
             doSetProperty("backoff", backoff);
@@ -135,8 +135,8 @@ public interface ZookeeperComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default ZookeeperComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -157,8 +157,8 @@ public interface ZookeeperComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param repeat the value to set
-         * @return the dsl builder
+         * &#64;param repeat the value to set
+         * &#64;return the dsl builder
          */
         default ZookeeperComponentBuilder repeat(boolean repeat) {
             doSetProperty("repeat", repeat);
@@ -176,8 +176,8 @@ public interface ZookeeperComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param sendEmptyMessageOnDelete the value to set
-         * @return the dsl builder
+         * &#64;param sendEmptyMessageOnDelete the value to set
+         * &#64;return the dsl builder
          */
         default ZookeeperComponentBuilder sendEmptyMessageOnDelete(boolean sendEmptyMessageOnDelete) {
             doSetProperty("sendEmptyMessageOnDelete", sendEmptyMessageOnDelete);
@@ -199,8 +199,8 @@ public interface ZookeeperComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param create the value to set
-         * @return the dsl builder
+         * &#64;param create the value to set
+         * &#64;return the dsl builder
          */
         default ZookeeperComponentBuilder create(boolean create) {
             doSetProperty("create", create);
@@ -221,8 +221,8 @@ public interface ZookeeperComponentBuilderFactory {
          * Default: EPHEMERAL
          * Group: producer
          * 
-         * @param createMode the value to set
-         * @return the dsl builder
+         * &#64;param createMode the value to set
+         * &#64;return the dsl builder
          */
         default ZookeeperComponentBuilder createMode(java.lang.String createMode) {
             doSetProperty("createMode", createMode);
@@ -246,8 +246,8 @@ public interface ZookeeperComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ZookeeperComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -268,8 +268,8 @@ public interface ZookeeperComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ZookeeperComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -285,8 +285,8 @@ public interface ZookeeperComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default ZookeeperComponentBuilder configuration(org.apache.camel.component.zookeeper.ZooKeeperConfiguration configuration) {
             doSetProperty("configuration", configuration);

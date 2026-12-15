@@ -39,7 +39,7 @@ public interface KubernetesJobComponentBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesJobComponentBuilder kubernetesJob() {
         return new KubernetesJobComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface KubernetesJobComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param kubernetesClient the value to set
-         * @return the dsl builder
+         * &#64;param kubernetesClient the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesJobComponentBuilder kubernetesClient(io.fabric8.kubernetes.client.KubernetesClient kubernetesClient) {
             doSetProperty("kubernetesClient", kubernetesClient);
@@ -87,8 +87,8 @@ public interface KubernetesJobComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesJobComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -109,8 +109,8 @@ public interface KubernetesJobComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesJobComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

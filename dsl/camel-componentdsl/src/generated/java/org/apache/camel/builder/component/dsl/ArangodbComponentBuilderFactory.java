@@ -41,7 +41,7 @@ public interface ArangodbComponentBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-arangodb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ArangodbComponentBuilder arangodb() {
         return new ArangodbComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder configuration(org.apache.camel.component.arangodb.ArangoDbConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -78,8 +78,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param documentCollection the value to set
-         * @return the dsl builder
+         * &#64;param documentCollection the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder documentCollection(java.lang.String documentCollection) {
             doSetProperty("documentCollection", documentCollection);
@@ -95,8 +95,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param edgeCollection the value to set
-         * @return the dsl builder
+         * &#64;param edgeCollection the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder edgeCollection(java.lang.String edgeCollection) {
             doSetProperty("edgeCollection", edgeCollection);
@@ -112,8 +112,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param graph the value to set
-         * @return the dsl builder
+         * &#64;param graph the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder graph(java.lang.String graph) {
             doSetProperty("graph", graph);
@@ -129,8 +129,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -154,8 +154,8 @@ public interface ArangodbComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -172,8 +172,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder operation(org.apache.camel.component.arangodb.ArangoDbOperation operation) {
             doSetProperty("operation", operation);
@@ -189,8 +189,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param port the value to set
-         * @return the dsl builder
+         * &#64;param port the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder port(int port) {
             doSetProperty("port", port);
@@ -206,8 +206,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param vertexCollection the value to set
-         * @return the dsl builder
+         * &#64;param vertexCollection the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder vertexCollection(java.lang.String vertexCollection) {
             doSetProperty("vertexCollection", vertexCollection);
@@ -224,8 +224,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param arangoDB the value to set
-         * @return the dsl builder
+         * &#64;param arangoDB the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder arangoDB(com.arangodb.ArangoDB arangoDB) {
             doSetProperty("arangoDB", arangoDB);
@@ -246,8 +246,8 @@ public interface ArangodbComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -264,8 +264,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param vertx the value to set
-         * @return the dsl builder
+         * &#64;param vertx the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder vertx(io.vertx.core.Vertx vertx) {
             doSetProperty("vertx", vertx);
@@ -281,8 +281,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -299,8 +299,8 @@ public interface ArangodbComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param user the value to set
-         * @return the dsl builder
+         * &#64;param user the value to set
+         * &#64;return the dsl builder
          */
         default ArangodbComponentBuilder user(java.lang.String user) {
             doSetProperty("user", user);

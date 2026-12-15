@@ -272,6 +272,11 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs: listBuckets, createBucket, deleteBucket, checkBucketExists,
+     * getBucketMetadata, listObjects, getObject or putObject. The CamelHwCloudObsOperation exchange property replaces
+     * this option. The consumer does not use it.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -280,6 +285,12 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return region;
     }
 
+    /**
+     * The region ID of OBS, for example cn-north-1. When the endpoint option is not set, the client connects to the
+     * endpoint of the region, such as obs.cn-north-1.myhuaweicloud.com. Only these regions are accepted: af-south-1,
+     * ap-southeast-1, ap-southeast-2, ap-southeast-3, cn-east-2, cn-east-3, cn-north-1, cn-south-1, la-south-2,
+     * na-mexico-1, sa-argentina-1, sa-brazil-1, sa-chile-1 and sa-peru-1. For another region, set the endpoint option.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -288,6 +299,10 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return endpoint;
     }
 
+    /**
+     * The endpoint of OBS, as a host name such as obs.cn-north-4.myhuaweicloud.com, optionally with http:// or https://
+     * and a port. Without a scheme, HTTPS is used. When set, the region option is not used.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -296,6 +311,10 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return proxyHost;
     }
 
+    /**
+     * The host name or IP address of the HTTP proxy server. The client uses a proxy only when this option and the
+     * proxyPort option are both set.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -304,6 +323,10 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy server. The client uses a proxy only when this option and the proxyHost option are both
+     * set.
+     */
     public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -312,6 +335,10 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return proxyUser;
     }
 
+    /**
+     * The user name to authenticate with the proxy server, with basic authentication. It is used only when a proxy is
+     * used.
+     */
     public void setProxyUser(String proxyUser) {
         this.proxyUser = proxyUser;
     }
@@ -320,6 +347,9 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return proxyPassword;
     }
 
+    /**
+     * The password to authenticate with the proxy server. It is used only when the proxyUser option is set.
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
@@ -328,6 +358,11 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return ignoreSslVerification;
     }
 
+    /**
+     * Whether to skip the verification of the TLS certificate of OBS, so that the client trusts any certificate. When
+     * false, the certificate is checked against the default trust store of the JVM. Skipping it makes the connection
+     * insecure: use it only for testing.
+     */
     public void setIgnoreSslVerification(boolean ignoreSslVerification) {
         this.ignoreSslVerification = ignoreSslVerification;
     }
@@ -336,6 +371,10 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When set, its accessKey
+     * and secretKey are used instead of the accessKey and secretKey options.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -344,6 +383,9 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return accessKey;
     }
 
+    /**
+     * The access key ID (AK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -352,6 +394,9 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return secretKey;
     }
 
+    /**
+     * The secret access key (SK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -360,6 +405,10 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return bucketName;
     }
 
+    /**
+     * The name of the bucket. The consumer requires it and consumes the objects of this bucket. The producer performs
+     * the bucket and object operations on it, and the CamelHwCloudObsBucketName exchange property replaces it.
+     */
     public void setBucketName(String bucketName) {
         this.bucketName = bucketName;
     }
@@ -368,6 +417,12 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return bucketLocation;
     }
 
+    /**
+     * The location (region ID) of the bucket that the createBucket operation creates, and that putObject creates when
+     * the bucket does not exist. It defaults to cn-north-1 and must be one of the regions that the region option
+     * accepts. The CamelHwCloudObsBucketLocation exchange property replaces this option. createBucket does not use it
+     * when the body holds the request.
+     */
     public void setBucketLocation(String bucketLocation) {
         this.bucketLocation = bucketLocation;
     }
@@ -384,6 +439,11 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return moveAfterRead;
     }
 
+    /**
+     * Whether to copy each consumed object, under the same key, to the bucket of the destinationBucket option once its
+     * exchange is complete. The object is only copied: set deleteAfterRead too, to remove it from the source bucket.
+     * When the exchange fails, the object is not copied.
+     */
     public void setMoveAfterRead(boolean moveAfterRead) {
         this.moveAfterRead = moveAfterRead;
     }
@@ -392,6 +452,11 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return destinationBucket;
     }
 
+    /**
+     * The bucket that moveAfterRead copies the consumed objects to, which is required with moveAfterRead. When the
+     * consumer starts, it creates this bucket in the location of the source bucket if it does not exist, and fails if
+     * it exists in another location.
+     */
     public void setDestinationBucket(String destinationBucket) {
         this.destinationBucket = destinationBucket;
     }
@@ -400,6 +465,11 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return fileName;
     }
 
+    /**
+     * The key of the one object to consume. The consumer then gets this object at each poll instead of listing the
+     * bucket, and does not use the prefix, delimiter and maxMessagesPerPoll options. Without deleteAfterRead, the same
+     * object is consumed again at each poll.
+     */
     public void setFileName(String fileName) {
         this.fileName = fileName;
     }
@@ -408,6 +478,9 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return prefix;
     }
 
+    /**
+     * Consume only the objects whose key starts with this prefix. It is not used when fileName is set.
+     */
     public void setPrefix(String prefix) {
         this.prefix = prefix;
     }
@@ -416,6 +489,11 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return delimiter;
     }
 
+    /**
+     * The delimiter, such as /, that groups the keys when the consumer lists the bucket: the objects whose key contains
+     * the delimiter after the prefix are grouped into common prefixes and are not consumed, so that only the objects
+     * directly under the prefix are consumed. It is not used when fileName is set.
+     */
     public void setDelimiter(String delimiter) {
         this.delimiter = delimiter;
     }
@@ -424,6 +502,10 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return includeFolders;
     }
 
+    /**
+     * Whether to consume the folders too, which are the objects whose key ends with /. When false, the folders are
+     * skipped. The objects in a folder are consumed either way.
+     */
     public void setIncludeFolders(boolean includeFolders) {
         this.includeFolders = includeFolders;
     }
@@ -432,6 +514,10 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return deleteAfterRead;
     }
 
+    /**
+     * Whether to delete each consumed object from the bucket once its exchange is complete. When the exchange fails,
+     * the object is not deleted. When false, the objects stay in the bucket and later polls consume them again.
+     */
     public void setDeleteAfterRead(boolean deleteAfterRead) {
         this.deleteAfterRead = deleteAfterRead;
     }
@@ -440,6 +526,12 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of objects that each poll lists, which the consumer passes to OBS as the max-keys of the
+     * listing. OBS lists at most 1000 objects per request, and 1000 when this option is 0 or less. The folders that
+     * includeFolders=false skips, and the objects that a previous poll is still processing, count too. It is not used
+     * when fileName is set.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -448,6 +540,11 @@ public class OBSEndpoint extends ScheduledPollEndpoint {
         return objectName;
     }
 
+    /**
+     * The name (key) of the object for the getObject and putObject operations. For putObject with a file in the body,
+     * the name of the file is used when this option is not set. The CamelHwCloudObsObjectName exchange property
+     * replaces this option. The consumer does not use it: see fileName.
+     */
     public void setObjectName(String objectName) {
         this.objectName = objectName;
     }

@@ -124,6 +124,11 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
                             + " which the AWS_PROFILE environment variable can change.")
     private String profileCredentialsName;
 
+    /**
+     * To use a custom software.amazon.awssdk.services.firehose.FirehoseClient for all the requests of this endpoint,
+     * which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy,
+     * endpoint override and trustAllCertificates options are not used.
+     */
     public void setAmazonKinesisFirehoseClient(FirehoseClient client) {
         this.amazonKinesisFirehoseClient = client;
     }
@@ -132,6 +137,12 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return amazonKinesisFirehoseClient;
     }
 
+    /**
+     * The name of the Firehose delivery stream that the producer sends the records to: one record with PutRecord, or,
+     * for the sendBatchRecord operation with a List body, the records of the List with PutRecordBatch. The other
+     * operations take the delivery stream from the request in the body, or from the
+     * CamelAwsKinesisFirehoseDeliveryStreamName header.
+     */
     public void setStreamName(String streamName) {
         this.streamName = streamName;
     }
@@ -144,6 +155,11 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it,
+     * unless amazonKinesisFirehoseClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true. It is also required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -152,6 +168,11 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it,
+     * unless amazonKinesisFirehoseClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true. It is also required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -160,6 +181,10 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return region;
     }
 
+    /**
+     * The AWS region of Amazon Data Firehose, as a region ID such as eu-west-1, which is the value of
+     * Region.EU_WEST_1.id(). If not set, the default region provider chain of the AWS SDK is used.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -168,6 +193,10 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP client of Firehose uses to connect to the proxy. It is used only when the proxyHost
+     * and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -176,6 +205,10 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP client of Firehose connects through. The proxy is used only when the
+     * proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -184,6 +217,10 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP client of Firehose connects through. The proxy is used only when the
+     * proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -192,6 +229,12 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return operation;
     }
 
+    /**
+     * The operation to perform. If not set, the producer sends the message body as one record, with PutRecord.
+     * sendBatchRecord sends several records with PutRecordBatch, and createDeliveryStream, deleteDeliveryStream,
+     * describeDeliveryStream and updateDestination call the Firehose API of the same name. The
+     * CamelAwsKinesisFirehoseOperation header overrides it.
+     */
     public void setOperation(KinesisFirehose2Operations operation) {
         this.operation = operation;
     }
@@ -200,6 +243,10 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client of Firehose trusts every TLS certificate without checking it, with or without an endpoint
+     * override. Use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -208,6 +255,12 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return cborEnabled;
     }
 
+    /**
+     * The Firehose client does not use the CBOR format of the AWS SDK: it always uses JSON. When false, the endpoint
+     * only sets the JVM system property aws.cborEnabled to false when it starts, and clears it when it stops. The
+     * property applies to the AWS SDK clients that use CBOR, such as those of Kinesis, created in the JVM while it is
+     * set.
+     */
     public void setCborEnabled(boolean cborEnabled) {
         this.cborEnabled = cborEnabled;
     }
@@ -216,6 +269,10 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -224,6 +281,10 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
@@ -232,6 +293,11 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return useDefaultCredentialsProvider;
     }
 
+    /**
+     * Whether the Firehose client loads the credentials with the default credentials provider chain of the AWS SDK,
+     * which looks in system properties, environment variables, the shared credentials and config files, and the
+     * container or instance role. It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -240,6 +306,11 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether the Firehose client loads the credentials from a profile of the AWS shared credentials and config files,
+     * the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it
+     * takes precedence over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -248,6 +319,10 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }
@@ -256,6 +331,11 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -264,6 +344,11 @@ public class KinesisFirehose2Configuration implements Cloneable, AwsCommonConfig
         return useSessionCredentials;
     }
 
+    /**
+     * Whether the Firehose client uses temporary credentials made of the accessKey, secretKey and sessionToken options,
+     * for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or
+     * useProfileCredentialsProvider is true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }

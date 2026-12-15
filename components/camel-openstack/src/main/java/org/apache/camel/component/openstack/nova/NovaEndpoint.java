@@ -118,6 +118,9 @@ public class NovaEndpoint extends AbstractOpenstackEndpoint {
         return subsystem;
     }
 
+    /**
+     * The kind of Nova resource to manage: flavors, servers or keypairs.
+     */
     public void setSubsystem(String subsystem) {
         this.subsystem = subsystem;
     }
@@ -127,6 +130,9 @@ public class NovaEndpoint extends AbstractOpenstackEndpoint {
         return domain;
     }
 
+    /**
+     * The name of the domain the user belongs to, used to authenticate with Identity API V3 (not used with V2).
+     */
     public void setDomain(String domain) {
         this.domain = domain;
     }
@@ -136,6 +142,9 @@ public class NovaEndpoint extends AbstractOpenstackEndpoint {
         return project;
     }
 
+    /**
+     * The ID of the project to scope the authentication to (the tenant ID with Identity API V2).
+     */
     public void setProject(String project) {
         this.project = project;
     }
@@ -145,6 +154,9 @@ public class NovaEndpoint extends AbstractOpenstackEndpoint {
         return operation;
     }
 
+    /**
+     * The operation to perform: create, get, getAll or delete; servers also support createSnapshot and action.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -154,6 +166,9 @@ public class NovaEndpoint extends AbstractOpenstackEndpoint {
         return username;
     }
 
+    /**
+     * The name of the OpenStack user to authenticate as.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -163,6 +178,9 @@ public class NovaEndpoint extends AbstractOpenstackEndpoint {
         return password;
     }
 
+    /**
+     * The password of the OpenStack user.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -172,6 +190,9 @@ public class NovaEndpoint extends AbstractOpenstackEndpoint {
         return host;
     }
 
+    /**
+     * The URL of the OpenStack Identity service (Keystone) to authenticate with, for example http://controller:5000/v3.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -181,6 +202,10 @@ public class NovaEndpoint extends AbstractOpenstackEndpoint {
         return config;
     }
 
+    /**
+     * The openstack4j client configuration (org.openstack4j.core.transport.Config), for example to set connection and
+     * read timeouts, an SSLContext or a proxy. When not set, the openstack4j defaults are used.
+     */
     public void setConfig(Config config) {
         this.config = config;
     }
@@ -190,6 +215,9 @@ public class NovaEndpoint extends AbstractOpenstackEndpoint {
         return apiVersion;
     }
 
+    /**
+     * The version of the OpenStack Identity API to authenticate with: V3 or V2.
+     */
     public void setApiVersion(String apiVersion) {
         this.apiVersion = apiVersion;
     }

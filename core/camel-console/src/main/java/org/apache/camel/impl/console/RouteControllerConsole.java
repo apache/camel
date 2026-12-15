@@ -42,11 +42,18 @@ import org.apache.camel.util.json.Jsoner;
             description = "Shows the route controller and the status of each route; with the supervising route controller also its backoff settings, and the restart attempts and errors of the routes that failed to start")
 public class RouteControllerConsole extends AbstractDevConsole {
 
+    /**
+     * Whether to include the stack trace of the restart error of a route (supervising route controller only, and only
+     * when error is true)
+     */
     @Metadata(label = "query",
               description = "Whether to include the stack trace of the restart error of a route (supervising route controller only, and only when error is true)",
               javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String STACKTRACE = "stacktrace";
+    /**
+     * Whether to include the message of the restart error of a route (supervising route controller only)
+     */
     @Metadata(label = "query",
               description = "Whether to include the message of the restart error of a route (supervising route controller only)",
               javaType = "java.lang.Boolean",

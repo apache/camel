@@ -44,6 +44,10 @@ public class PineconeVectorDbComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of this component start from: each endpoint gets a copy of it, and its own
+     * options override the copy.
+     */
     public void setConfiguration(PineconeVectorDbConfiguration configuration) {
         this.configuration = configuration;
     }

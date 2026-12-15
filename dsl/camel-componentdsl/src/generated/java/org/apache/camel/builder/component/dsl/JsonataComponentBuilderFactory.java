@@ -39,7 +39,7 @@ public interface JsonataComponentBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-jsonata
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JsonataComponentBuilder jsonata() {
         return new JsonataComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface JsonataComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default JsonataComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -82,8 +82,8 @@ public interface JsonataComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default JsonataComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -107,8 +107,8 @@ public interface JsonataComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JsonataComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -129,8 +129,8 @@ public interface JsonataComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JsonataComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -147,8 +147,8 @@ public interface JsonataComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param frameBinding the value to set
-         * @return the dsl builder
+         * &#64;param frameBinding the value to set
+         * &#64;return the dsl builder
          */
         default JsonataComponentBuilder frameBinding(org.apache.camel.component.jsonata.JsonataFrameBinding frameBinding) {
             doSetProperty("frameBinding", frameBinding);

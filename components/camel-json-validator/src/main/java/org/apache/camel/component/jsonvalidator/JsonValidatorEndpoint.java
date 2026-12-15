@@ -270,6 +270,11 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
         return errorHandler;
     }
 
+    /**
+     * A custom JsonValidatorErrorHandler that receives the schema validation errors, or the exception when the JSON
+     * cannot be read or parsed. The default handler throws a JsonValidationException. A handler that does not throw
+     * lets the message continue.
+     */
     public void setErrorHandler(JsonValidatorErrorHandler errorHandler) {
         this.errorHandler = errorHandler;
     }
@@ -278,6 +283,11 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
         return uriSchemaLoader;
     }
 
+    /**
+     * A custom JsonUriSchemaLoader that creates the schema from the resourceUri, for example to add custom formats or
+     * keywords. The default loader takes the JSON Schema version from the $schema property of the schema, and uses
+     * draft 2019-09 when $schema is missing or unknown.
+     */
     public void setUriSchemaLoader(JsonUriSchemaLoader uriSchemaLoader) {
         this.uriSchemaLoader = uriSchemaLoader;
     }
@@ -286,6 +296,10 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
         return failOnNullBody;
     }
 
+    /**
+     * Whether to fail with a NoJsonBodyValidationException when the message has no body. If false, a message without a
+     * body is not validated and continues unchanged. Not used with headerName, where failOnNullHeader applies instead.
+     */
     public void setFailOnNullBody(boolean failOnNullBody) {
         this.failOnNullBody = failOnNullBody;
     }
@@ -294,6 +308,10 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
         return failOnNullHeader;
     }
 
+    /**
+     * Whether to fail with a NoJsonHeaderValidationException when the header of the headerName option is missing or
+     * null. If false, the message is then not validated and continues unchanged. Only used with headerName.
+     */
     public void setFailOnNullHeader(boolean failOnNullHeader) {
         this.failOnNullHeader = failOnNullHeader;
     }
@@ -302,6 +320,10 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
         return headerName;
     }
 
+    /**
+     * The name of the header that holds the JSON to validate, in place of the message body. If not set, the message
+     * body is validated.
+     */
     public void setHeaderName(String headerName) {
         this.headerName = headerName;
     }
@@ -310,6 +332,11 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
         return enabledDeserializationFeatures;
     }
 
+    /**
+     * Comma-separated list of Jackson 3 DeserializationFeature names, such as FAIL_ON_TRAILING_TOKENS, to enable on a
+     * copy of the ObjectMapper that parses the JSON to validate. An unknown name fails the start of the endpoint. The
+     * schema itself is parsed with a separate mapper.
+     */
     public void setEnabledDeserializationFeatures(String enabledDeserializationFeatures) {
         this.enabledDeserializationFeatures = enabledDeserializationFeatures;
     }
@@ -318,6 +345,11 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
         return disabledDeserializationFeatures;
     }
 
+    /**
+     * Comma-separated list of Jackson 3 DeserializationFeature names to disable on a copy of the ObjectMapper that
+     * parses the JSON to validate. An unknown name fails the start of the endpoint. The schema itself is parsed with a
+     * separate mapper.
+     */
     public void setDisabledDeserializationFeatures(String disabledDeserializationFeatures) {
         this.disabledDeserializationFeatures = disabledDeserializationFeatures;
     }
@@ -326,6 +358,11 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
         return objectMapper;
     }
 
+    /**
+     * The Jackson 3 (tools.jackson) ObjectMapper that parses the JSON to validate. If not set, the objectMapper and
+     * useDefaultObjectMapper options of the component decide, and otherwise the endpoint creates a mapper with the
+     * Jackson 2 defaults.
+     */
     public void setObjectMapper(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }

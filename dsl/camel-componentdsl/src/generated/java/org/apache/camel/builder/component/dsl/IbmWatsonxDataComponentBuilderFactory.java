@@ -41,7 +41,7 @@ public interface IbmWatsonxDataComponentBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-ibm-watsonx-data
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonxDataComponentBuilder ibmWatsonxData() {
         return new IbmWatsonxDataComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface IbmWatsonxDataComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param authInstanceId the value to set
-         * @return the dsl builder
+         * &#64;param authInstanceId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxDataComponentBuilder authInstanceId(java.lang.String authInstanceId) {
             doSetProperty("authInstanceId", authInstanceId);
@@ -80,8 +80,8 @@ public interface IbmWatsonxDataComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceUrl the value to set
-         * @return the dsl builder
+         * &#64;param serviceUrl the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxDataComponentBuilder serviceUrl(java.lang.String serviceUrl) {
             doSetProperty("serviceUrl", serviceUrl);
@@ -98,8 +98,8 @@ public interface IbmWatsonxDataComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param catalogName the value to set
-         * @return the dsl builder
+         * &#64;param catalogName the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxDataComponentBuilder catalogName(java.lang.String catalogName) {
             doSetProperty("catalogName", catalogName);
@@ -115,8 +115,8 @@ public interface IbmWatsonxDataComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxDataComponentBuilder configuration(org.apache.camel.component.ibm.watsonx.data.WatsonxDataConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -133,8 +133,8 @@ public interface IbmWatsonxDataComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param engineId the value to set
-         * @return the dsl builder
+         * &#64;param engineId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxDataComponentBuilder engineId(java.lang.String engineId) {
             doSetProperty("engineId", engineId);
@@ -158,8 +158,8 @@ public interface IbmWatsonxDataComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxDataComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -175,8 +175,8 @@ public interface IbmWatsonxDataComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxDataComponentBuilder operation(org.apache.camel.component.ibm.watsonx.data.WatsonxDataOperations operation) {
             doSetProperty("operation", operation);
@@ -194,8 +194,8 @@ public interface IbmWatsonxDataComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param schemaName the value to set
-         * @return the dsl builder
+         * &#64;param schemaName the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxDataComponentBuilder schemaName(java.lang.String schemaName) {
             doSetProperty("schemaName", schemaName);
@@ -216,8 +216,8 @@ public interface IbmWatsonxDataComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxDataComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -233,8 +233,8 @@ public interface IbmWatsonxDataComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxDataComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);
@@ -252,8 +252,8 @@ public interface IbmWatsonxDataComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthProfile the value to set
-         * @return the dsl builder
+         * &#64;param oauthProfile the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxDataComponentBuilder oauthProfile(java.lang.String oauthProfile) {
             doSetProperty("oauthProfile", oauthProfile);

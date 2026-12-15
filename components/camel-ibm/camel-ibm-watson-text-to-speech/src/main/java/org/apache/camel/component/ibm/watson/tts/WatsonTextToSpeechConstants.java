@@ -23,33 +23,58 @@ import org.apache.camel.spi.Metadata;
  */
 public interface WatsonTextToSpeechConstants {
 
+    /**
+     * The operation that the producer performs. It replaces the operation option.
+     */
     @Metadata(description = "The operation that the producer performs. It replaces the operation option.",
               javaType = "String")
     String OPERATION = "CamelIBMWatsonTTSOperation";
 
     // Synthesis headers
+    /**
+     * The text that synthesize converts to speech, as plain text or SSML, at most 5 KB including the SSML tags. If not
+     * set, the producer reads it from the message body.
+     */
     @Metadata(description = "The text that synthesize converts to speech, as plain text or SSML, at most 5 KB including the"
                             + " SSML tags. If not set, the producer reads it from the message body.",
               javaType = "String")
     String TEXT = "CamelIBMWatsonTTSText";
+    /**
+     * The voice for synthesize and getPronunciation. It replaces the voice option. synthesize sets it on the result to
+     * the voice it used.
+     */
     @Metadata(description = "The voice for synthesize and getPronunciation. It replaces the voice option. synthesize sets"
                             + " it on the result to the voice it used.",
               javaType = "String")
     String VOICE = "CamelIBMWatsonTTSVoice";
+    /**
+     * The audio format (MIME type) that synthesize returns. It replaces the accept option. synthesize sets it on the
+     * result to the format it requested.
+     */
     @Metadata(description = "The audio format (MIME type) that synthesize returns. It replaces the accept option. synthesize"
                             + " sets it on the result to the format it requested.",
               javaType = "String")
     String ACCEPT = "CamelIBMWatsonTTSAccept";
+    /**
+     * The customization ID (a GUID) of the custom model that synthesize uses. It replaces the customizationId option.
+     */
     @Metadata(description = "The customization ID (a GUID) of the custom model that synthesize uses. It replaces the"
                             + " customizationId option.",
               javaType = "String")
     String CUSTOMIZATION_ID = "CamelIBMWatsonTTSCustomizationId";
 
     // Pronunciation headers
+    /**
+     * The word whose pronunciation getPronunciation returns. If not set, the producer reads it from the message body.
+     */
     @Metadata(description = "The word whose pronunciation getPronunciation returns. If not set, the producer reads it from"
                             + " the message body.",
               javaType = "String")
     String WORD = "CamelIBMWatsonTTSWord";
+    /**
+     * The phoneme format of the pronunciation that getPronunciation returns: ipa (International Phonetic Alphabet) or
+     * ibm (IBM Symbolic Phonetic Representation). If not set, the service uses its default format.
+     */
     @Metadata(description = "The phoneme format of the pronunciation that getPronunciation returns: ipa (International"
                             + " Phonetic Alphabet) or ibm (IBM Symbolic Phonetic Representation). If not set, the service"
                             + " uses its default format.",
@@ -57,16 +82,28 @@ public interface WatsonTextToSpeechConstants {
     String FORMAT = "CamelIBMWatsonTTSFormat";
 
     // Custom model headers
+    /**
+     * The language for listCustomModels, for example en-US, to list only the custom models of that language. If not
+     * set, all custom models of the service instance are listed.
+     */
     @Metadata(description = "The language for listCustomModels, for example en-US, to list only the custom models of that"
                             + " language. If not set, all custom models of the service instance are listed.",
               javaType = "String")
     String LANGUAGE = "CamelIBMWatsonTTSLanguage";
+    /**
+     * The customization ID (a GUID) of the custom model that getCustomModel returns. If not set, the producer reads it
+     * from the message body.
+     */
     @Metadata(description = "The customization ID (a GUID) of the custom model that getCustomModel returns. If not set, the"
                             + " producer reads it from the message body.",
               javaType = "String")
     String MODEL_ID = "CamelIBMWatsonTTSModelId";
 
     // Voice info headers
+    /**
+     * The name of the voice that getVoice returns, for example en-US_AllisonV3Voice. If not set, the producer reads it
+     * from the message body.
+     */
     @Metadata(description = "The name of the voice that getVoice returns, for example en-US_AllisonV3Voice. If not set, the"
                             + " producer reads it from the message body.",
               javaType = "String")

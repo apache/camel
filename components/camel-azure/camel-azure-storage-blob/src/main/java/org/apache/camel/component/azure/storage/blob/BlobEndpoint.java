@@ -208,6 +208,10 @@ public class BlobEndpoint extends ScheduledPollEndpoint implements EndpointServi
         return blobServiceClient;
     }
 
+    /**
+     * Not used: when the endpoint starts, it replaces this client with the serviceClient option, or with a client that
+     * it creates from the other options. Use serviceClient to set the client.
+     */
     public void setBlobServiceClient(BlobServiceClient blobServiceClient) {
         this.blobServiceClient = blobServiceClient;
     }

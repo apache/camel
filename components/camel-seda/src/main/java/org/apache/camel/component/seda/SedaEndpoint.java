@@ -418,6 +418,10 @@ public class SedaEndpoint extends DefaultEndpoint
         }
     }
 
+    /**
+     * The name of the queue. All the endpoints with the same name in the CamelContext share one queue, whatever their
+     * options.
+     */
     void setName(String name) {
         this.name = name;
     }
@@ -427,6 +431,10 @@ public class SedaEndpoint extends DefaultEndpoint
         return name;
     }
 
+    /**
+     * A custom BlockingQueue to use as the queue, instead of one that the queue factory creates. Its remaining capacity
+     * becomes the size. It is only used when no queue with this name exists yet; otherwise the existing queue is used.
+     */
     public void setQueue(BlockingQueue<Exchange> queue) {
         this.queue = queue;
         this.size = queue.remainingCapacity();
@@ -437,6 +445,12 @@ public class SedaEndpoint extends DefaultEndpoint
         return size;
     }
 
+    /**
+     * The capacity of the queue: the maximum number of messages it can hold. If not set, the queueSize of the component
+     * is used. The endpoint that creates the queue sets its capacity, and an endpoint with the same name that sets a
+     * different size fails to start. A PriorityBlockingQueue (from PriorityBlockingQueueFactory) is unbounded and uses
+     * it only as its initial capacity.
+     */
     public void setSize(int size) {
         this.size = size;
         this.sizeSet = true;
@@ -469,11 +483,19 @@ public class SedaEndpoint extends DefaultEndpoint
         return browseLimit;
     }
 
+    /**
+     * Not used by this endpoint: browsing it returns all the messages waiting in the queue. The value is only shown as
+     * the browse limit in JMX.
+     */
     @Override
     public void setBrowseLimit(int browseLimit) {
         this.browseLimit = browseLimit;
     }
 
+    /**
+     * Whether a producer that sends to a full queue waits until there is free space (up to offerTimeout), instead of
+     * failing at once with IllegalStateException (Queue full). It cannot be enabled together with discardWhenFull.
+     */
     public void setBlockWhenFull(boolean blockWhenFull) {
         this.blockWhenFull = blockWhenFull;
     }
@@ -483,6 +505,11 @@ public class SedaEndpoint extends DefaultEndpoint
         return blockWhenFull;
     }
 
+    /**
+     * Whether a producer that sends to a full queue drops the message and continues, instead of failing with
+     * IllegalStateException (Queue full). A producer that waits for the reply fails with RejectedExecutionException
+     * instead. It cannot be enabled together with blockWhenFull.
+     */
     public void setDiscardWhenFull(boolean discardWhenFull) {
         this.discardWhenFull = discardWhenFull;
     }
@@ -492,6 +519,11 @@ public class SedaEndpoint extends DefaultEndpoint
         return discardWhenFull;
     }
 
+    /**
+     * The number of threads that poll the queue and process the messages (at most 500, unless limitConcurrentConsumers
+     * is disabled). When virtualThreadPerTask is enabled, it is instead the maximum number of messages processed at the
+     * same time, where 0 means no limit; when not set explicitly, the default of 1 is changed to 0 (no limit).
+     */
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
         this.concurrentConsumersSet = true;
@@ -518,6 +550,10 @@ public class SedaEndpoint extends DefaultEndpoint
         return limitConcurrentConsumers;
     }
 
+    /**
+     * Whether to limit the number of concurrentConsumers to the maximum of 500. By default, an exception will be thrown
+     * if an endpoint is configured with a greater number. You can disable that check by turning this option off.
+     */
     public void setLimitConcurrentConsumers(boolean limitConcurrentConsumers) {
         this.limitConcurrentConsumers = limitConcurrentConsumers;
     }
@@ -526,6 +562,12 @@ public class SedaEndpoint extends DefaultEndpoint
         return waitForTaskToComplete;
     }
 
+    /**
+     * Whether the producer waits until the consumer route has processed the message, and then uses its result as the
+     * reply. Always waits, Never does not wait (the caller continues with its message unchanged), and IfReplyExpected
+     * waits only for a message that expects a reply (exchange pattern InOut). The exchange property CamelAsyncWait
+     * overrides it for one message.
+     */
     public void setWaitForTaskToComplete(WaitForTaskToComplete waitForTaskToComplete) {
         this.waitForTaskToComplete = waitForTaskToComplete;
     }
@@ -535,6 +577,11 @@ public class SedaEndpoint extends DefaultEndpoint
         return timeout;
     }
 
+    /**
+     * The time in milliseconds the producer waits for the consumer route to process the message, when it waits (see
+     * waitForTaskToComplete). On timeout the exchange fails with ExchangeTimedOutException, and the message is removed
+     * from the queue if no consumer has taken it yet. 0 or a negative value waits without a time limit.
+     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -544,6 +591,10 @@ public class SedaEndpoint extends DefaultEndpoint
         return offerTimeout;
     }
 
+    /**
+     * The time in milliseconds a producer waits for free space in a full queue, when blockWhenFull is enabled, before
+     * it fails with IllegalStateException. 0 waits without a time limit.
+     */
     public void setOfferTimeout(long offerTimeout) {
         this.offerTimeout = offerTimeout;
     }
@@ -553,6 +604,11 @@ public class SedaEndpoint extends DefaultEndpoint
         return failIfNoConsumers;
     }
 
+    /**
+     * Whether the producer fails with SedaConsumerNotAvailableException, instead of adding the message to the queue,
+     * when no consumer is active on the queue (no route consumes from it, or its route is suspended or stopped). It
+     * takes precedence over discardIfNoConsumers.
+     */
     public void setFailIfNoConsumers(boolean failIfNoConsumers) {
         this.failIfNoConsumers = failIfNoConsumers;
     }
@@ -562,6 +618,11 @@ public class SedaEndpoint extends DefaultEndpoint
         return discardIfNoConsumers;
     }
 
+    /**
+     * Whether the producer drops the message, instead of adding it to the queue, when no consumer is active on the
+     * queue (no route consumes from it, or its route is suspended or stopped). A producer that waits for the reply
+     * fails with RejectedExecutionException. When failIfNoConsumers is also enabled, it takes precedence.
+     */
     public void setDiscardIfNoConsumers(boolean discardIfNoConsumers) {
         this.discardIfNoConsumers = discardIfNoConsumers;
     }
@@ -571,6 +632,11 @@ public class SedaEndpoint extends DefaultEndpoint
         return multipleConsumers;
     }
 
+    /**
+     * Whether several consumers can consume from the queue, each receiving its own copy of every message
+     * (publish-subscribe). When disabled, each message goes to one consumer only. Enable it on every consumer endpoint
+     * of the queue: a consumer whose setting differs from that of the queue fails to start.
+     */
     public void setMultipleConsumers(boolean multipleConsumers) {
         this.multipleConsumers = multipleConsumers;
     }
@@ -580,6 +646,10 @@ public class SedaEndpoint extends DefaultEndpoint
         return pollTimeout;
     }
 
+    /**
+     * The timeout (in milliseconds) used when polling. When a timeout occurs, the consumer can check whether it is
+     * allowed to continue running. Setting a lower value allows the consumer to react more quickly upon shutdown.
+     */
     public void setPollTimeout(int pollTimeout) {
         this.pollTimeout = pollTimeout;
     }
@@ -589,6 +659,13 @@ public class SedaEndpoint extends DefaultEndpoint
         return virtualThreadPerTask;
     }
 
+    /**
+     * Whether the consumer processes each message in a task of its own, instead of in a fixed pool of
+     * concurrentConsumers threads: one thread polls the queue and hands each message to a new task of a cached thread
+     * pool, and concurrentConsumers becomes the maximum number of tasks at the same time (0 means no limit). The tasks
+     * run on virtual threads when they are enabled with camel.threads.virtual.enabled=true, and on platform threads
+     * otherwise.
+     */
     public void setVirtualThreadPerTask(boolean virtualThreadPerTask) {
         this.virtualThreadPerTask = virtualThreadPerTask;
     }
@@ -598,6 +675,11 @@ public class SedaEndpoint extends DefaultEndpoint
         return purgeWhenStopping;
     }
 
+    /**
+     * Whether to discard the messages waiting in the queue when the consumer stops, so the route stops at once instead
+     * of waiting until they are processed. Each discarded message fails with a RejectedExecutionException, which also
+     * ends the wait of a producer waiting for its reply. Suspending the route keeps the messages.
+     */
     public void setPurgeWhenStopping(boolean purgeWhenStopping) {
         this.purgeWhenStopping = purgeWhenStopping;
     }

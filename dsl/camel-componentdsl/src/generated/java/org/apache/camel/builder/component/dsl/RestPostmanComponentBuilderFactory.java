@@ -41,7 +41,7 @@ public interface RestPostmanComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-rest-postman
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static RestPostmanComponentBuilder restPostman() {
         return new RestPostmanComponentBuilderImpl();
@@ -53,18 +53,19 @@ public interface RestPostmanComponentBuilderFactory {
     interface RestPostmanComponentBuilder extends ComponentBuilder<RestPostmanComponent> {
     
         /**
-         * The base path of the API, for example /v2, in front of the path of
-         * every request, and the path the consumer serves the requests under.
-         * If not set, the context path of the REST configuration is used, or
-         * else the path that the host of the request URL carries, such as /v1
-         * when {{baseUrl}} is https://api.example.com/v1.
+         * The base path of the API, for example &quot;/v2&quot;, in front of
+         * the path of every request, and the path the consumer serves the
+         * requests under. If not set, the context path of the REST
+         * configuration is used, or else the path that the host of the request
+         * URL carries, such as /v1 when {{baseUrl}} is
+         * https://api.example.com/v1.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Group: common
          * 
-         * @param basePath the value to set
-         * @return the dsl builder
+         * &#64;param basePath the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder basePath(java.lang.String basePath) {
             doSetProperty("basePath", basePath);
@@ -82,8 +83,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param collectionSource the value to set
-         * @return the dsl builder
+         * &#64;param collectionSource the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder collectionSource(java.lang.String collectionSource) {
             doSetProperty("collectionSource", collectionSource);
@@ -102,8 +103,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: auto
          * Group: common
          * 
-         * @param collectionSourceType the value to set
-         * @return the dsl builder
+         * &#64;param collectionSourceType the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder collectionSourceType(java.lang.String collectionSourceType) {
             doSetProperty("collectionSourceType", collectionSourceType);
@@ -120,8 +121,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param variables the value to set
-         * @return the dsl builder
+         * &#64;param variables the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder variables(java.util.Map<java.lang.String, java.lang.Object> variables) {
             doSetProperty("variables", variables);
@@ -140,8 +141,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: false
          * Group: common (advanced)
          * 
-         * @param failOnUnresolvedVariable the value to set
-         * @return the dsl builder
+         * &#64;param failOnUnresolvedVariable the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder failOnUnresolvedVariable(boolean failOnUnresolvedVariable) {
             doSetProperty("failOnUnresolvedVariable", failOnUnresolvedVariable);
@@ -158,8 +159,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param apiContextPath the value to set
-         * @return the dsl builder
+         * &#64;param apiContextPath the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder apiContextPath(java.lang.String apiContextPath) {
             doSetProperty("apiContextPath", apiContextPath);
@@ -186,8 +187,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -208,8 +209,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param clientRequestValidation the value to set
-         * @return the dsl builder
+         * &#64;param clientRequestValidation the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder clientRequestValidation(boolean clientRequestValidation) {
             doSetProperty("clientRequestValidation", clientRequestValidation);
@@ -232,8 +233,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: fail
          * Group: consumer
          * 
-         * @param missingRequest the value to set
-         * @return the dsl builder
+         * &#64;param missingRequest the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder missingRequest(java.lang.String missingRequest) {
             doSetProperty("missingRequest", missingRequest);
@@ -250,8 +251,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param consumerComponentName the value to set
-         * @return the dsl builder
+         * &#64;param consumerComponentName the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder consumerComponentName(java.lang.String consumerComponentName) {
             doSetProperty("consumerComponentName", consumerComponentName);
@@ -271,8 +272,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: classpath:camel-mock/**
          * Group: consumer (advanced)
          * 
-         * @param mockIncludePattern the value to set
-         * @return the dsl builder
+         * &#64;param mockIncludePattern the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder mockIncludePattern(java.lang.String mockIncludePattern) {
             doSetProperty("mockIncludePattern", mockIncludePattern);
@@ -290,8 +291,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param requestFilter the value to set
-         * @return the dsl builder
+         * &#64;param requestFilter the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder requestFilter(java.lang.String requestFilter) {
             doSetProperty("requestFilter", requestFilter);
@@ -310,8 +311,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param restPostmanProcessorStrategy the value to set
-         * @return the dsl builder
+         * &#64;param restPostmanProcessorStrategy the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder restPostmanProcessorStrategy(org.apache.camel.component.rest.postman.RestPostmanProcessorStrategy restPostmanProcessorStrategy) {
             doSetProperty("restPostmanProcessorStrategy", restPostmanProcessorStrategy);
@@ -329,8 +330,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -354,8 +355,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -374,8 +375,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param runFailFast the value to set
-         * @return the dsl builder
+         * &#64;param runFailFast the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder runFailFast(boolean runFailFast) {
             doSetProperty("runFailFast", runFailFast);
@@ -394,8 +395,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param componentName the value to set
-         * @return the dsl builder
+         * &#64;param componentName the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder componentName(java.lang.String componentName) {
             doSetProperty("componentName", componentName);
@@ -412,8 +413,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param consumes the value to set
-         * @return the dsl builder
+         * &#64;param consumes the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder consumes(java.lang.String consumes) {
             doSetProperty("consumes", consumes);
@@ -430,8 +431,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param produces the value to set
-         * @return the dsl builder
+         * &#64;param produces the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder produces(java.lang.String produces) {
             doSetProperty("produces", produces);
@@ -450,8 +451,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: placeholder
          * Group: producer (advanced)
          * 
-         * @param queryParameterMode the value to set
-         * @return the dsl builder
+         * &#64;param queryParameterMode the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder queryParameterMode(java.lang.String queryParameterMode) {
             doSetProperty("queryParameterMode", queryParameterMode);
@@ -472,8 +473,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -493,8 +494,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: -1
          * Group: advanced
          * 
-         * @param collectionCacheTtl the value to set
-         * @return the dsl builder
+         * &#64;param collectionCacheTtl the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder collectionCacheTtl(long collectionCacheTtl) {
             doSetProperty("collectionCacheTtl", collectionCacheTtl);
@@ -510,8 +511,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder configuration(org.apache.camel.component.rest.postman.RestPostmanConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -528,8 +529,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: 15000
          * Group: advanced
          * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectTimeout the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder connectTimeout(long connectTimeout) {
             doSetProperty("connectTimeout", connectTimeout);
@@ -546,8 +547,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: 30000
          * Group: advanced
          * 
-         * @param requestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder requestTimeout(long requestTimeout) {
             doSetProperty("requestTimeout", requestTimeout);
@@ -568,8 +569,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: ignore
          * Group: security
          * 
-         * @param collectionAuth the value to set
-         * @return the dsl builder
+         * &#64;param collectionAuth the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder collectionAuth(java.lang.String collectionAuth) {
             doSetProperty("collectionAuth", collectionAuth);
@@ -586,8 +587,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthProfile the value to set
-         * @return the dsl builder
+         * &#64;param oauthProfile the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder oauthProfile(java.lang.String oauthProfile) {
             doSetProperty("oauthProfile", oauthProfile);
@@ -603,8 +604,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param postmanApiKey the value to set
-         * @return the dsl builder
+         * &#64;param postmanApiKey the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder postmanApiKey(java.lang.String postmanApiKey) {
             doSetProperty("postmanApiKey", postmanApiKey);
@@ -621,8 +622,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: X-Api-Key
          * Group: security
          * 
-         * @param postmanApiKeyHeader the value to set
-         * @return the dsl builder
+         * &#64;param postmanApiKeyHeader the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder postmanApiKeyHeader(java.lang.String postmanApiKeyHeader) {
             doSetProperty("postmanApiKeyHeader", postmanApiKeyHeader);
@@ -646,8 +647,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: auto
          * Group: security
          * 
-         * @param resolveVariablesFromProperties the value to set
-         * @return the dsl builder
+         * &#64;param resolveVariablesFromProperties the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder resolveVariablesFromProperties(java.lang.String resolveVariablesFromProperties) {
             doSetProperty("resolveVariablesFromProperties", resolveVariablesFromProperties);
@@ -665,8 +666,8 @@ public interface RestPostmanComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -685,8 +686,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -704,8 +705,8 @@ public interface RestPostmanComponentBuilderFactory {
          * Default: https://api.getpostman.com
          * Group: security (advanced)
          * 
-         * @param postmanApiUrl the value to set
-         * @return the dsl builder
+         * &#64;param postmanApiUrl the value to set
+         * &#64;return the dsl builder
          */
         default RestPostmanComponentBuilder postmanApiUrl(java.lang.String postmanApiUrl) {
             doSetProperty("postmanApiUrl", postmanApiUrl);

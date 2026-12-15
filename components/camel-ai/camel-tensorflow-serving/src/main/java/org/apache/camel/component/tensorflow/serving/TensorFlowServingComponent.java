@@ -51,6 +51,10 @@ public class TensorFlowServingComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints start from. Each endpoint gets a copy of it, and the options of the endpoint
+     * replace its values.
+     */
     public void setConfiguration(TensorFlowServingConfiguration configuration) {
         this.configuration = configuration;
     }

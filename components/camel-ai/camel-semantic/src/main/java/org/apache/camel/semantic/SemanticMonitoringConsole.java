@@ -29,6 +29,9 @@ import org.apache.camel.util.json.JsonObject;
 @DevConsole(name = "semantic-monitoring", displayName = "Semantic Monitoring",
             description = "Shows the latest semantic monitoring measurements and the sampling health of their sources")
 public class SemanticMonitoringConsole extends AbstractDevConsole {
+    /**
+     * Only show the measurements of this source (by its owner or source name); all sources when not set
+     */
     @Metadata(label = "query",
               description = "Only show the measurements of this source (by its owner or source name); all sources when not set",
               javaType = "java.lang.String")

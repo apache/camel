@@ -150,10 +150,20 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return saxonExtensionFunctions;
     }
 
+    /**
+     * Saxon integrated extension functions (net.sf.saxon.lib.ExtensionFunctionDefinition) to register on the Saxon
+     * configuration, so that the stylesheet can call them. Refer to the beans in the registry by name, separated by
+     * commas.
+     */
     public void setSaxonExtensionFunctions(List<Object> extensionFunctions) {
         this.saxonExtensionFunctions = extensionFunctions;
     }
 
+    /**
+     * Saxon integrated extension functions (net.sf.saxon.lib.ExtensionFunctionDefinition) to register on the Saxon
+     * configuration, so that the stylesheet can call them. Refer to the beans in the registry by name, separated by
+     * commas.
+     */
     public void setSaxonExtensionFunctions(String extensionFunctions) {
         this.saxonExtensionFunctions = EndpointHelper.resolveReferenceListParameter(
                 getCamelContext(),
@@ -165,6 +175,11 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return saxonConfiguration;
     }
 
+    /**
+     * A custom Saxon configuration (net.sf.saxon.Configuration) for the Saxon TransformerFactory that the endpoint
+     * creates. The secureProcessing option is applied to this configuration, which Saxon uses by reference, so
+     * endpoints that share the same configuration must use the same secureProcessing value.
+     */
     public void setSaxonConfiguration(Configuration saxonConfiguration) {
         this.saxonConfiguration = saxonConfiguration;
     }
@@ -190,6 +205,12 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return allowStAX;
     }
 
+    /**
+     * Whether the transformer may read the input as a javax.xml.transform.stax.StAXSource. The endpoint converts the
+     * message body to a StAXSource when it can; when false, such a StAXSource is turned into a
+     * javax.xml.transform.sax.SAXSource before the transformation, for a TransformerFactory that does not support
+     * StAXSource.
+     */
     public void setAllowStAX(boolean allowStAX) {
         this.allowStAX = allowStAX;
     }
@@ -198,6 +219,14 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return secureProcessing;
     }
 
+    /**
+     * Whether to enable XML secure processing (javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING) on the Saxon
+     * TransformerFactory, and to parse an input that is still to be parsed without access to external resources. With
+     * secure processing, Saxon does not allow xsl:result-document and calls of Java methods from the stylesheet (the
+     * reflexive extension functions of Saxon-PE and Saxon-EE); the integrated extension functions of
+     * saxonExtensionFunctions remain available. With a saxonConfiguration, the feature is set on that configuration, so
+     * endpoints that share the same configuration must use the same secureProcessing value.
+     */
     public void setSecureProcessing(boolean secureProcessing) {
         this.secureProcessing = secureProcessing;
     }
@@ -206,6 +235,12 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         return useJsonBody;
     }
 
+    /**
+     * Whether the message body is JSON. When enabled, the body is converted to the XML representation of JSON of the
+     * XPath 3.1 function json-to-xml() (map, array, string, number, boolean and null elements in the namespace
+     * http://www.w3.org/2005/xpath-functions), which the stylesheet then transforms. A body that cannot be converted is
+     * read as XML.
+     */
     public void setUseJsonBody(boolean useJsonBody) {
         this.useJsonBody = useJsonBody;
     }

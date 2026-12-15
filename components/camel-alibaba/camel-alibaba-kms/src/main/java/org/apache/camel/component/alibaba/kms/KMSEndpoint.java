@@ -203,6 +203,10 @@ public class KMSEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAlibabaKmsOperation header replaces this option for a request
+     * that the producer sends. If that header is not set, an exchange property of the same name replaces this option.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -211,6 +215,10 @@ public class KMSEndpoint extends DefaultEndpoint {
         return region;
     }
 
+    /**
+     * The region ID of KMS, for example cn-hangzhou. Only used when the endpoint option is not set, to build the
+     * endpoint of KMS. One of the two is required, unless the kmsClient option is set or autowired, which uses neither.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -219,6 +227,11 @@ public class KMSEndpoint extends DefaultEndpoint {
         return endpoint;
     }
 
+    /**
+     * The endpoint of KMS, which is a host name without http:// or https://. The producer sends requests to it over
+     * HTTPS. If not set, the region option determines the endpoint, and one of the two is required. Not used when the
+     * kmsClient option is set or autowired.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -227,6 +240,11 @@ public class KMSEndpoint extends DefaultEndpoint {
         return accessKey;
     }
 
+    /**
+     * The AccessKey ID of the AccessKey pair for the requests that the producer sends to KMS. If not set, the accessKey
+     * of the serviceKeys option is used, and one of the two is required. Not used when the kmsClient option is set or
+     * autowired.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -235,6 +253,11 @@ public class KMSEndpoint extends DefaultEndpoint {
         return secretKey;
     }
 
+    /**
+     * The AccessKey secret of the AccessKey pair for the requests that the producer sends to KMS. If not set, the
+     * secretKey of the serviceKeys option is used, and one of the two is required. Not used when the kmsClient option
+     * is set or autowired.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -243,6 +266,11 @@ public class KMSEndpoint extends DefaultEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey is the
+     * AccessKey ID and its secretKey is the AccessKey secret. Each of the two is used when the option of the same name
+     * is not set. Not used when the kmsClient option is set or autowired.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -251,6 +279,11 @@ public class KMSEndpoint extends DefaultEndpoint {
         return keyId;
     }
 
+    /**
+     * The ID, alias or ARN of the KMS key for encrypt and generateDataKey. The CamelAlibabaKmsKeyId header replaces
+     * this option for a request that the producer sends. If that header is not set, an exchange property of the same
+     * name replaces this option. One of the three is required for encrypt and generateDataKey.
+     */
     public void setKeyId(String keyId) {
         this.keyId = keyId;
     }
@@ -259,6 +292,12 @@ public class KMSEndpoint extends DefaultEndpoint {
         return plaintext;
     }
 
+    /**
+     * The plaintext for encrypt. The producer encodes it in UTF-8 and sends it to KMS in Base64. The
+     * CamelAlibabaKmsPlaintext header replaces this option for a request that the producer sends. If that header is not
+     * set, an exchange property of the same name replaces this option. If none of the three is set, the producer takes
+     * the plaintext from the message body.
+     */
     public void setPlaintext(String plaintext) {
         this.plaintext = plaintext;
     }
@@ -267,6 +306,12 @@ public class KMSEndpoint extends DefaultEndpoint {
         return ciphertextBlob;
     }
 
+    /**
+     * The ciphertext blob for decrypt, for example from the response to encrypt or generateDataKey. The
+     * CamelAlibabaKmsCiphertextBlob header replaces this option for a request that the producer sends. If that header
+     * is not set, an exchange property of the same name replaces this option. If none of the three is set, the producer
+     * takes the ciphertext blob from the message body as text.
+     */
     public void setCiphertextBlob(String ciphertextBlob) {
         this.ciphertextBlob = ciphertextBlob;
     }
@@ -275,6 +320,12 @@ public class KMSEndpoint extends DefaultEndpoint {
         return keySpec;
     }
 
+    /**
+     * The key spec of the data key for generateDataKey. The value must be AES_256 or AES_128. KMS does not use it when
+     * the number of bytes is set as well. The CamelAlibabaKmsKeySpec header replaces this option for a request that the
+     * producer sends. If that header is not set, an exchange property of the same name replaces this option. If none of
+     * the three is set, the producer adds no key spec to the request.
+     */
     public void setKeySpec(String keySpec) {
         this.keySpec = keySpec;
     }
@@ -283,6 +334,12 @@ public class KMSEndpoint extends DefaultEndpoint {
         return numberOfBytes;
     }
 
+    /**
+     * The number of bytes of the data key for generateDataKey. The value must be from 1 to 1024. The
+     * CamelAlibabaKmsNumberOfBytes header replaces this option for a request that the producer sends. If that header is
+     * not set, an exchange property of the same name replaces this option. If none of the three is set, the producer
+     * adds no number of bytes to the request.
+     */
     public void setNumberOfBytes(Integer numberOfBytes) {
         this.numberOfBytes = numberOfBytes;
     }
@@ -291,6 +348,12 @@ public class KMSEndpoint extends DefaultEndpoint {
         return kmsClient;
     }
 
+    /**
+     * To use a custom com.aliyun.kms20160120.Client. The producer sends its requests with this client, and the region,
+     * endpoint, accessKey, secretKey and serviceKeys options are not used. If no client is set or autowired, the Camel
+     * endpoint creates a client from these options. It creates this client when the producer processes its first
+     * message.
+     */
     public void setKmsClient(Client kmsClient) {
         lock.lock();
         try {

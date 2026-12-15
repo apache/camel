@@ -39,7 +39,7 @@ public interface SpringAiVectorStoreComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-spring-ai-vector-store
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringAiVectorStoreComponentBuilder springAiVectorStore() {
         return new SpringAiVectorStoreComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface SpringAiVectorStoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiVectorStoreComponentBuilder configuration(org.apache.camel.component.springai.vectorstore.SpringAiVectorStoreConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -79,8 +79,8 @@ public interface SpringAiVectorStoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param filterExpression the value to set
-         * @return the dsl builder
+         * &#64;param filterExpression the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiVectorStoreComponentBuilder filterExpression(java.lang.String filterExpression) {
             doSetProperty("filterExpression", filterExpression);
@@ -104,8 +104,8 @@ public interface SpringAiVectorStoreComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiVectorStoreComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -127,8 +127,8 @@ public interface SpringAiVectorStoreComponentBuilderFactory {
          * Default: ADD
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiVectorStoreComponentBuilder operation(org.apache.camel.component.springai.vectorstore.SpringAiVectorStoreOperation operation) {
             doSetProperty("operation", operation);
@@ -149,8 +149,8 @@ public interface SpringAiVectorStoreComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param searchByVector the value to set
-         * @return the dsl builder
+         * &#64;param searchByVector the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiVectorStoreComponentBuilder searchByVector(boolean searchByVector) {
             doSetProperty("searchByVector", searchByVector);
@@ -167,8 +167,8 @@ public interface SpringAiVectorStoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param similarityThreshold the value to set
-         * @return the dsl builder
+         * &#64;param similarityThreshold the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiVectorStoreComponentBuilder similarityThreshold(double similarityThreshold) {
             doSetProperty("similarityThreshold", similarityThreshold);
@@ -186,8 +186,8 @@ public interface SpringAiVectorStoreComponentBuilderFactory {
          * Default: 5
          * Group: producer
          * 
-         * @param topK the value to set
-         * @return the dsl builder
+         * &#64;param topK the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiVectorStoreComponentBuilder topK(int topK) {
             doSetProperty("topK", topK);
@@ -205,8 +205,8 @@ public interface SpringAiVectorStoreComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param vectorStore the value to set
-         * @return the dsl builder
+         * &#64;param vectorStore the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiVectorStoreComponentBuilder vectorStore(org.springframework.ai.vectorstore.VectorStore vectorStore) {
             doSetProperty("vectorStore", vectorStore);
@@ -227,8 +227,8 @@ public interface SpringAiVectorStoreComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiVectorStoreComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

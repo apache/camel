@@ -173,6 +173,12 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return bedrockRuntimeClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeClient for the operations that do
+     * not stream: invokeTextModel, invokeImageModel, invokeEmbeddingsModel, converse and applyGuardrail. When this
+     * option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options
+     * are not used for this client. The Camel endpoint does not close a client that is set or autowired.
+     */
     public void setBedrockRuntimeClient(BedrockRuntimeClient bedrockRuntimeClient) {
         this.bedrockRuntimeClient = bedrockRuntimeClient;
     }
@@ -181,6 +187,12 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return bedrockRuntimeAsyncClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeAsyncClient for the streaming
+     * operations: invokeTextModelStreaming, its deprecated variants and converseStream. When it is not set, the
+     * endpoint builds one from the credentials, region, proxy and endpoint override options, also when
+     * bedrockRuntimeClient is set. The Camel endpoint does not close a client that is set or autowired.
+     */
     public void setBedrockRuntimeAsyncClient(
             BedrockRuntimeAsyncClient bedrockRuntimeAsyncClient) {
         this.bedrockRuntimeAsyncClient = bedrockRuntimeAsyncClient;
@@ -190,6 +202,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless
+     * bedrockRuntimeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also
+     * required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -198,6 +215,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless
+     * bedrockRuntimeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also
+     * required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -206,6 +228,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -214,6 +241,12 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsBedrockOperation header replaces this option. The
+     * invokeImageModelStreaming and invokeEmbeddingsModelStreaming operations are deprecated, as the image generation
+     * and embedding models do not stream: use invokeImageModel, invokeEmbeddingsModel or invokeTextModelStreaming
+     * instead.
+     */
     public void setOperation(BedrockOperations operation) {
         this.operation = operation;
     }
@@ -222,6 +255,10 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP clients of Bedrock Runtime use to connect to the proxy. It is used only when the
+     * proxyHost and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -230,6 +267,10 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP clients of Bedrock Runtime connect through. The proxy is used only when
+     * the proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -238,6 +279,10 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP clients of Bedrock Runtime connect through. The proxy is used only when the
+     * proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -246,6 +291,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
+    /**
+     * The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which is the value of Region.US_EAST_1.id().
+     * If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS_REGION
+     * environment variable.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -254,6 +304,12 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return pojoRequest;
     }
 
+    /**
+     * Whether the body is the request object of the AWS SDK for the operation, which the producer sends as it is: an
+     * InvokeModelRequest for the invoke operations, an InvokeModelWithResponseStreamRequest for the streaming ones, or
+     * a ConverseRequest, ConverseStreamRequest or ApplyGuardrailRequest. The options and headers that build the request
+     * are then not used, and a body of another type fails the exchange.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -262,6 +318,10 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP clients of Bedrock Runtime trust every TLS certificate without checking it. It applies to any
+     * endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -270,6 +330,10 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -278,10 +342,19 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(Boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -294,6 +367,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -302,6 +380,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -310,6 +393,10 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }
@@ -318,6 +405,12 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return modelId;
     }
 
+    /**
+     * The ID of the model to invoke, for example anthropic.claude-3-5-sonnet-20241022-v2:0, or of a cross-region
+     * inference profile, such as us.anthropic.claude-3-5-sonnet-20241022-v2:0, or its ARN. invokeTextModel and the
+     * streaming operations read the response in the format of the model family that the ID names. applyGuardrail does
+     * not use it, and with pojoRequest the model of the request is used instead.
+     */
     public void setModelId(String modelId) {
         this.modelId = modelId;
     }
@@ -326,6 +419,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return streamOutputMode;
     }
 
+    /**
+     * How the streaming operations and converseStream give the response: complete gives the whole text as a String, and
+     * chunks gives a List of the text of each chunk. In both modes the producer waits until the model has finished. The
+     * CamelAwsBedrockStreamOutputMode header replaces this option.
+     */
     public void setStreamOutputMode(String streamOutputMode) {
         this.streamOutputMode = streamOutputMode;
     }
@@ -334,6 +432,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return includeStreamingMetadata;
     }
 
+    /**
+     * Whether the streaming operations and converseStream set headers about the response: the chunk count, the
+     * completion reason and the token count for the invoke operations, and the chunk count, stop reason, usage and
+     * guardrail trace for converseStream, each when the model sends it.
+     */
     public void setIncludeStreamingMetadata(boolean includeStreamingMetadata) {
         this.includeStreamingMetadata = includeStreamingMetadata;
     }
@@ -342,6 +445,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return guardrailIdentifier;
     }
 
+    /**
+     * The ID or ARN of the guardrail to apply. converse and converseStream apply it when the
+     * CamelAwsBedrockGuardrailConfig header is not set, and applyGuardrail uses it when the
+     * CamelAwsBedrockGuardrailIdentifier header is not set. Not used with pojoRequest.
+     */
     public void setGuardrailIdentifier(String guardrailIdentifier) {
         this.guardrailIdentifier = guardrailIdentifier;
     }
@@ -350,6 +458,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return guardrailVersion;
     }
 
+    /**
+     * The version of the guardrail, a number such as 1, or DRAFT for its working draft. converse and converseStream use
+     * it together with guardrailIdentifier, and applyGuardrail also with the guardrail of the
+     * CamelAwsBedrockGuardrailIdentifier header.
+     */
     public void setGuardrailVersion(String guardrailVersion) {
         this.guardrailVersion = guardrailVersion;
     }
@@ -358,6 +471,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return guardrailTrace;
     }
 
+    /**
+     * Whether converse and converseStream ask for the trace of the guardrail of the guardrailIdentifier option, which
+     * the producer gives in the CamelAwsBedrockGuardrailTrace header. Not used when the CamelAwsBedrockGuardrailConfig
+     * header is set, and not used by applyGuardrail.
+     */
     public void setGuardrailTrace(boolean guardrailTrace) {
         this.guardrailTrace = guardrailTrace;
     }
@@ -366,6 +484,13 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
         return guardrailStreamProcessingMode;
     }
 
+    /**
+     * How converseStream applies the guardrail of the guardrailIdentifier option to the streamed response. With sync,
+     * Bedrock buffers the chunks and checks them with the guardrail before it sends them. With async, Bedrock sends the
+     * chunks at once and checks them in the background, so chunks that the guardrail would block can be sent before it
+     * blocks the rest, and masking of sensitive information is not supported. Not used when the
+     * CamelAwsBedrockGuardrailConfig header is set.
+     */
     public void setGuardrailStreamProcessingMode(String guardrailStreamProcessingMode) {
         this.guardrailStreamProcessingMode = guardrailStreamProcessingMode;
     }

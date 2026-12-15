@@ -19,21 +19,36 @@ package org.apache.camel.component.asterisk;
 import org.apache.camel.spi.Metadata;
 
 public final class AsteriskConstants {
+    /**
+     * The simple class name of the asterisk-java ManagerEvent in the body, for example NewChannelEvent or HangupEvent.
+     * Set by the consumer for each event.
+     */
     @Metadata(label = "consumer",
               description = "The simple class name of the asterisk-java ManagerEvent in the body, for example NewChannelEvent or"
                             + " HangupEvent. Set by the consumer for each event.",
               javaType = "java.lang.String", important = true)
     public static final String EVENT_NAME = "CamelAsteriskEventName";
+    /**
+     * The extension whose state the producer queries with the EXTENSION_STATE action, for example 100. The other
+     * actions do not use it.
+     */
     @Metadata(label = "producer",
               description = "The extension whose state the producer queries with the EXTENSION_STATE action, for example"
                             + " 100. The other actions do not use it.",
               javaType = "java.lang.String")
     public static final String EXTENSION = "CamelAsteriskExtension";
+    /**
+     * The dialplan context that contains the extension of the CamelAsteriskExtension header, for the EXTENSION_STATE
+     * action. The other actions do not use it.
+     */
     @Metadata(label = "producer",
               description = "The dialplan context that contains the extension of the CamelAsteriskExtension header, for the"
                             + " EXTENSION_STATE action. The other actions do not use it.",
               javaType = "java.lang.String")
     public static final String CONTEXT = "CamelAsteriskContext";
+    /**
+     * The AMI action that the producer sends for this message. Replaces the action option.
+     */
     @Metadata(label = "producer",
               description = "The AMI action that the producer sends for this message. Replaces the action option.",
               javaType = "org.apache.camel.component.asterisk.AsteriskAction")

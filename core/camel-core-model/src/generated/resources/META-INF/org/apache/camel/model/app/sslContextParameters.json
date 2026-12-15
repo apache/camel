@@ -3,7 +3,7 @@
     "kind": "model",
     "name": "sslContextParameters",
     "title": "Ssl Context Parameters",
-    "description": "SSL\/TLS context parameters configuration. This provides a simplified way to configure SSL\/TLS in XML and YAML DSL, with flat attributes instead of the complex nested structure used in Spring XML DSL. Example usage in XML DSL: &lt;sslContextParameters id=mySSL keyStore=server.p12 keystorePassword=changeit trustStore=truststore.p12 trustStorePassword=changeit\/&gt; Example usage in YAML DSL: - sslContextParameters: id: mySSL keyStore: server.p12 keystorePassword: changeit trustStore: truststore.p12 trustStorePassword: changeit",
+    "description": "SSL\/TLS context parameters configuration. This provides a simplified way to configure SSL\/TLS in XML and YAML DSL, with flat attributes instead of the complex nested structure used in Spring XML DSL. Example usage in XML DSL: &lt;sslContextParameters id=\"mySSL\" keyStore=\"server.p12\" keystorePassword=\"changeit\" trustStore=\"truststore.p12\" trustStorePassword=\"changeit\"\/&gt; Example usage in YAML DSL: - sslContextParameters: id: mySSL keyStore: server.p12 keystorePassword: changeit trustStore: truststore.p12 trustStorePassword: changeit",
     "deprecated": false,
     "label": "configuration,security",
     "javaType": "org.apache.camel.model.app.SSLContextParametersDefinition",

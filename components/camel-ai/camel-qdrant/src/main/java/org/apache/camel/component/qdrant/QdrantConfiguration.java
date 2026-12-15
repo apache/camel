@@ -72,6 +72,9 @@ public class QdrantConfiguration implements Cloneable {
         return action;
     }
 
+    /**
+     * The action to perform. The CamelQdrantAction header, when set, wins over this option.
+     */
     public void setAction(QdrantAction action) {
         this.action = action;
     }
@@ -80,6 +83,10 @@ public class QdrantConfiguration implements Cloneable {
         return host;
     }
 
+    /**
+     * The host name or IP address of the Qdrant server. Not used when a QdrantClient is set with
+     * QdrantConfiguration.setClient().
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -88,6 +95,10 @@ public class QdrantConfiguration implements Cloneable {
         return port;
     }
 
+    /**
+     * The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when a QdrantClient is set with
+     * QdrantConfiguration.setClient().
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -96,6 +107,11 @@ public class QdrantConfiguration implements Cloneable {
         return tls;
     }
 
+    /**
+     * Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities of the JVM. If
+     * false, the connection is plaintext, and the API key is sent in clear text. Not used when a QdrantClient is set
+     * with QdrantConfiguration.setClient().
+     */
     public void setTls(boolean tls) {
         this.tls = tls;
     }
@@ -104,6 +120,11 @@ public class QdrantConfiguration implements Cloneable {
         return apiKey;
     }
 
+    /**
+     * The API key that the client sends in the api-key metadata of each gRPC request to authenticate with Qdrant. If
+     * not set, the client sends no credentials. Not used when a QdrantClient is set with
+     * QdrantConfiguration.setClient().
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -112,6 +133,11 @@ public class QdrantConfiguration implements Cloneable {
         return timeout;
     }
 
+    /**
+     * The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request that takes
+     * longer fails with DEADLINE_EXCEEDED. If not set, the requests have no deadline. When a QdrantClient is set with
+     * QdrantConfiguration.setClient(), it applies only to SIMILARITY_SEARCH.
+     */
     public void setTimeout(Duration timeout) {
         this.timeout = timeout;
     }
@@ -131,6 +157,10 @@ public class QdrantConfiguration implements Cloneable {
         return maxResults;
     }
 
+    /**
+     * The maximum number of points that SIMILARITY_SEARCH returns (the limit of the query). The CamelQdrantMaxResults
+     * header, when set, wins over this option.
+     */
     public void setMaxResults(int maxResults) {
         this.maxResults = maxResults;
     }
@@ -139,6 +169,10 @@ public class QdrantConfiguration implements Cloneable {
         return filter;
     }
 
+    /**
+     * The Filter that the points must match in SIMILARITY_SEARCH, such as conditions on payload fields. The other
+     * actions do not use it. If the registry has a single Filter bean, it is used automatically (autowired).
+     */
     public void setFilter(Common.Filter filter) {
         this.filter = filter;
     }

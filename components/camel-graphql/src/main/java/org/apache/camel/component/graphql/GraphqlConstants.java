@@ -24,20 +24,35 @@ import org.apache.camel.spi.Metadata;
  */
 public final class GraphqlConstants {
 
+    /**
+     * The HTTP status code of the response of the GraphQL server, such as 200. It is also set when the exchange fails
+     * with an HttpOperationFailedException for a status code that is not 2xx.
+     */
     @Metadata(label = "producer",
               description = "The HTTP status code of the response of the GraphQL server, such as 200. It is also set when"
                             + " the exchange fails with an HttpOperationFailedException for a status code that is not 2xx.",
               javaType = "int")
     public static final String HTTP_RESPONSE_CODE = Exchange.HTTP_RESPONSE_CODE;
+    /**
+     * The reason phrase of the HTTP response of the GraphQL server, such as OK.
+     */
     @Metadata(label = "producer", description = "The reason phrase of the HTTP response of the GraphQL server, such as OK.",
               javaType = "String")
     public static final String HTTP_RESPONSE_TEXT = Exchange.HTTP_RESPONSE_TEXT;
+    /**
+     * The Content-Type of the HTTP response of the GraphQL server, such as application/json, set after a call that got
+     * a response. The request is always sent as application/json, whatever this header of the message is.
+     */
     @Metadata(label = "producer",
               description = "The Content-Type of the HTTP response of the GraphQL server, such as application/json, set"
                             + " after a call that got a response. The request is always sent as application/json, whatever"
                             + " this header of the message is.",
               javaType = "String")
     public static final String CONTENT_TYPE = Exchange.CONTENT_TYPE;
+    /**
+     * The HTTP Authorization header of the request, such as Bearer followed by a token. When the message has this
+     * header, it is sent as it is and the accessToken option does not add one.
+     */
     @Metadata(label = "producer",
               description = "The HTTP Authorization header of the request, such as Bearer followed by a token. When the"
                             + " message has this header, it is sent as it is and the accessToken option does not add one.",

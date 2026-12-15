@@ -60,6 +60,9 @@ public class ClickUpConfiguration {
         return workspaceId;
     }
 
+    /**
+     * The ID of the ClickUp Workspace whose events are received, called team_id in the ClickUp API.
+     */
     public void setWorkspaceId(Long workspaceId) {
         this.workspaceId = workspaceId;
     }
@@ -68,6 +71,11 @@ public class ClickUpConfiguration {
         return webhookSecret;
     }
 
+    /**
+     * The shared secret of the webhook, which ClickUp returns when the webhook is created. Set it when the webhook is
+     * created outside Camel (webhookAutoRegister=false). When Camel registers the webhook, it uses the secret of the
+     * registration response instead.
+     */
     public void setWebhookSecret(String webhookSecret) {
         this.webhookSecret = webhookSecret;
     }
@@ -76,6 +84,10 @@ public class ClickUpConfiguration {
         return authorizationToken;
     }
 
+    /**
+     * The token that is sent as is in the Authorization header of the ClickUp API calls that register, list and delete
+     * the webhook, for example a personal API token (pk_...). The endpoint cannot be created without it.
+     */
     public void setAuthorizationToken(String authorizationToken) {
         this.authorizationToken = authorizationToken;
     }
@@ -84,6 +96,11 @@ public class ClickUpConfiguration {
         return baseUrl;
     }
 
+    /**
+     * The base URL of the ClickUp API, used to register, list and delete the webhook. If not set,
+     * https://api.clickup.com/api/v2 is used. Set it to use another server, for example a mock of the ClickUp API in
+     * tests.
+     */
     public void setBaseUrl(String baseUrl) {
         this.baseUrl = baseUrl;
     }
@@ -93,6 +110,10 @@ public class ClickUpConfiguration {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * The comma-separated list of the ClickUp events that the webhook subscribes to, without spaces. Only
+     * taskTimeTrackedUpdated is supported: the endpoint cannot be created with any other event.
+     */
     public void setEvents(String events) {
         this.events = events;
     }

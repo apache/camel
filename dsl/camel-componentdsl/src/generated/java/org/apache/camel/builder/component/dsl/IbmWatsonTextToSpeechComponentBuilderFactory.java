@@ -41,7 +41,7 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-ibm-watson-text-to-speech
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonTextToSpeechComponentBuilder ibmWatsonTextToSpeech() {
         return new IbmWatsonTextToSpeechComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceUrl the value to set
-         * @return the dsl builder
+         * &#64;param serviceUrl the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonTextToSpeechComponentBuilder serviceUrl(java.lang.String serviceUrl) {
             doSetProperty("serviceUrl", serviceUrl);
@@ -85,8 +85,8 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
          * Default: audio/wav
          * Group: producer
          * 
-         * @param accept the value to set
-         * @return the dsl builder
+         * &#64;param accept the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonTextToSpeechComponentBuilder accept(java.lang.String accept) {
             doSetProperty("accept", accept);
@@ -102,8 +102,8 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonTextToSpeechComponentBuilder configuration(org.apache.camel.component.ibm.watson.tts.WatsonTextToSpeechConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -122,8 +122,8 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param customizationId the value to set
-         * @return the dsl builder
+         * &#64;param customizationId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonTextToSpeechComponentBuilder customizationId(java.lang.String customizationId) {
             doSetProperty("customizationId", customizationId);
@@ -147,8 +147,8 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonTextToSpeechComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -167,8 +167,8 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonTextToSpeechComponentBuilder operation(org.apache.camel.component.ibm.watson.tts.WatsonTextToSpeechOperations operation) {
             doSetProperty("operation", operation);
@@ -188,8 +188,8 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
          * Default: en-US_MichaelV3Voice
          * Group: producer
          * 
-         * @param voice the value to set
-         * @return the dsl builder
+         * &#64;param voice the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonTextToSpeechComponentBuilder voice(java.lang.String voice) {
             doSetProperty("voice", voice);
@@ -210,8 +210,8 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonTextToSpeechComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -228,8 +228,8 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonTextToSpeechComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -248,8 +248,8 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonTextToSpeechComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -265,8 +265,8 @@ public interface IbmWatsonTextToSpeechComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonTextToSpeechComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);

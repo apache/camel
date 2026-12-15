@@ -95,6 +95,9 @@ public class AiPromptEndpoint extends DefaultEndpoint {
         return configuration;
     }
 
+    /**
+     * Prompt configuration including tags, description, title and argument definitions.
+     */
     public void setConfiguration(AiPromptConfiguration configuration) {
         this.configuration = configuration;
     }

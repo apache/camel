@@ -127,6 +127,9 @@ public class WordpressEndpoint extends DefaultEndpoint implements EndpointServic
         return operation;
     }
 
+    /**
+     * The kind of WordPress entity to work with: post or user.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -135,6 +138,10 @@ public class WordpressEndpoint extends DefaultEndpoint implements EndpointServic
         return operationDetail;
     }
 
+    /**
+     * Set to delete to delete the post or user of the id option, as in wordpress:post:delete. Without it, the producer
+     * creates a new entity, or updates the one of the id option.
+     */
     public void setOperationDetail(String operationDetail) {
         this.operationDetail = operationDetail;
     }

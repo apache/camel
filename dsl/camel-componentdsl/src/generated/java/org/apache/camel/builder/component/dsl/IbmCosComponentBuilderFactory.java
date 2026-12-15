@@ -39,7 +39,7 @@ public interface IbmCosComponentBuilderFactory {
      * Since: 4.16
      * Maven coordinates: org.apache.camel:camel-ibm-cos
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmCosComponentBuilder ibmCos() {
         return new IbmCosComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param autoCreateBucket the value to set
-         * @return the dsl builder
+         * &#64;param autoCreateBucket the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder autoCreateBucket(boolean autoCreateBucket) {
             doSetProperty("autoCreateBucket", autoCreateBucket);
@@ -76,8 +76,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder configuration(org.apache.camel.component.ibm.cos.IBMCOSConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -96,8 +96,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param delimiter the value to set
-         * @return the dsl builder
+         * &#64;param delimiter the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder delimiter(java.lang.String delimiter) {
             doSetProperty("delimiter", delimiter);
@@ -114,8 +114,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param endpointUrl the value to set
-         * @return the dsl builder
+         * &#64;param endpointUrl the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder endpointUrl(java.lang.String endpointUrl) {
             doSetProperty("endpointUrl", endpointUrl);
@@ -132,8 +132,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param location the value to set
-         * @return the dsl builder
+         * &#64;param location the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder location(java.lang.String location) {
             doSetProperty("location", location);
@@ -149,8 +149,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param prefix the value to set
-         * @return the dsl builder
+         * &#64;param prefix the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder prefix(java.lang.String prefix) {
             doSetProperty("prefix", prefix);
@@ -177,8 +177,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -197,8 +197,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param deleteAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param deleteAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder deleteAfterRead(boolean deleteAfterRead) {
             doSetProperty("deleteAfterRead", deleteAfterRead);
@@ -212,8 +212,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationBucket the value to set
-         * @return the dsl builder
+         * &#64;param destinationBucket the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder destinationBucket(java.lang.String destinationBucket) {
             doSetProperty("destinationBucket", destinationBucket);
@@ -228,8 +228,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationBucketPrefix the value to set
-         * @return the dsl builder
+         * &#64;param destinationBucketPrefix the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder destinationBucketPrefix(java.lang.String destinationBucketPrefix) {
             doSetProperty("destinationBucketPrefix", destinationBucketPrefix);
@@ -244,8 +244,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationBucketSuffix the value to set
-         * @return the dsl builder
+         * &#64;param destinationBucketSuffix the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder destinationBucketSuffix(java.lang.String destinationBucketSuffix) {
             doSetProperty("destinationBucketSuffix", destinationBucketSuffix);
@@ -262,8 +262,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param fileName the value to set
-         * @return the dsl builder
+         * &#64;param fileName the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder fileName(java.lang.String fileName) {
             doSetProperty("fileName", fileName);
@@ -281,8 +281,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param includeBody the value to set
-         * @return the dsl builder
+         * &#64;param includeBody the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder includeBody(boolean includeBody) {
             doSetProperty("includeBody", includeBody);
@@ -299,8 +299,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param includeFolders the value to set
-         * @return the dsl builder
+         * &#64;param includeFolders the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder includeFolders(boolean includeFolders) {
             doSetProperty("includeFolders", includeFolders);
@@ -319,8 +319,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param moveAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param moveAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder moveAfterRead(boolean moveAfterRead) {
             doSetProperty("moveAfterRead", moveAfterRead);
@@ -339,8 +339,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: true
          * Group: consumer (advanced)
          * 
-         * @param autocloseBody the value to set
-         * @return the dsl builder
+         * &#64;param autocloseBody the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder autocloseBody(boolean autocloseBody) {
             doSetProperty("autocloseBody", autocloseBody);
@@ -358,8 +358,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param deleteAfterWrite the value to set
-         * @return the dsl builder
+         * &#64;param deleteAfterWrite the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder deleteAfterWrite(boolean deleteAfterWrite) {
             doSetProperty("deleteAfterWrite", deleteAfterWrite);
@@ -375,8 +375,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keyName the value to set
-         * @return the dsl builder
+         * &#64;param keyName the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder keyName(java.lang.String keyName) {
             doSetProperty("keyName", keyName);
@@ -400,8 +400,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -419,8 +419,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param multiPartUpload the value to set
-         * @return the dsl builder
+         * &#64;param multiPartUpload the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder multiPartUpload(boolean multiPartUpload) {
             doSetProperty("multiPartUpload", multiPartUpload);
@@ -436,8 +436,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder operation(org.apache.camel.component.ibm.cos.IBMCOSOperations operation) {
             doSetProperty("operation", operation);
@@ -456,8 +456,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: 26214400
          * Group: producer
          * 
-         * @param partSize the value to set
-         * @return the dsl builder
+         * &#64;param partSize the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder partSize(long partSize) {
             doSetProperty("partSize", partSize);
@@ -472,8 +472,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param storageClass the value to set
-         * @return the dsl builder
+         * &#64;param storageClass the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder storageClass(java.lang.String storageClass) {
             doSetProperty("storageClass", storageClass);
@@ -494,8 +494,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -512,8 +512,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param cosClient the value to set
-         * @return the dsl builder
+         * &#64;param cosClient the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder cosClient(com.ibm.cloud.objectstorage.services.s3.AmazonS3 cosClient) {
             doSetProperty("cosClient", cosClient);
@@ -530,8 +530,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -550,8 +550,8 @@ public interface IbmCosComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -568,8 +568,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);
@@ -586,8 +586,8 @@ public interface IbmCosComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serviceInstanceId the value to set
-         * @return the dsl builder
+         * &#64;param serviceInstanceId the value to set
+         * &#64;return the dsl builder
          */
         default IbmCosComponentBuilder serviceInstanceId(java.lang.String serviceInstanceId) {
             doSetProperty("serviceInstanceId", serviceInstanceId);

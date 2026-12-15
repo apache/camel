@@ -388,8 +388,8 @@ public interface TahuEdgeEndpointBuilderFactory {
         /**
          * To use a custom HeaderFilterStrategy to filter headers used as
          * Sparkplug metrics. Default value notice: Defaults to sending all
-         * Camel Message headers with name prefixes of CamelTahuMetric.,
-         * including those with null values.
+         * Camel Message headers with name prefixes of
+         * &quot;CamelTahuMetric.&quot;, including those with null values.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -406,8 +406,8 @@ public interface TahuEdgeEndpointBuilderFactory {
         /**
          * To use a custom HeaderFilterStrategy to filter headers used as
          * Sparkplug metrics. Default value notice: Defaults to sending all
-         * Camel Message headers with name prefixes of CamelTahuMetric.,
-         * including those with null values.
+         * Camel Message headers with name prefixes of
+         * &quot;CamelTahuMetric.&quot;, including those with null values.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.

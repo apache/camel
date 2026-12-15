@@ -175,6 +175,11 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return resourceUri;
     }
 
+    /**
+     * The XQuery query to run: a resource on the classpath (the default), or with a prefix such as classpath:, file:,
+     * http:, ref: or bean:. The producer loads and compiles it once, when the endpoint starts, and reads it with the
+     * default charset of the JVM.
+     */
     public void setResourceUri(String resourceUri) {
         this.resourceUri = resourceUri;
     }
@@ -183,6 +188,11 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return configuration;
     }
 
+    /**
+     * A custom Saxon Configuration to compile and run the query with. Without it, the producer creates a Configuration
+     * whose ParseOptions apply the stripsAllWhiteSpace option, disallow DOCTYPE declarations and do not load external
+     * entities or DTDs. A Configuration set here is used as it is, without these ParseOptions.
+     */
     public void setConfiguration(Configuration configuration) {
         this.configuration = configuration;
     }
@@ -191,6 +201,11 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return configurationProperties;
     }
 
+    /**
+     * Saxon configuration properties that the producer sets on the Configuration with setConfigurationProperty, as a
+     * map of feature name to value, such as http://saxon.sf.net/feature/allow-external-functions. They are also set on
+     * a custom configuration. When set on the endpoint, they replace the configurationProperties of the component.
+     */
     public void setConfigurationProperties(Map<String, Object> configurationProperties) {
         this.configurationProperties = configurationProperties;
     }
@@ -199,6 +214,11 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return staticQueryContext;
     }
 
+    /**
+     * Not used: the producer always creates the Saxon StaticQueryContext from the Configuration
+     * (Configuration.newStaticQueryContext), so a StaticQueryContext set here is ignored. Use the namespacePrefixes and
+     * moduleURIResolver options instead.
+     */
     public void setStaticQueryContext(StaticQueryContext staticQueryContext) {
         this.staticQueryContext = staticQueryContext;
     }
@@ -207,6 +227,14 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return parameters;
     }
 
+    /**
+     * Additional external variables of the query, as a map of variable name to value, for the variables that the query
+     * declares with declare variable $name external. Besides these, the query gets each exchange property by its name,
+     * each header as in.headers.name, the body as in.body and the Exchange as exchange. The producer sets these
+     * parameters on the DynamicQueryContext after the exchange properties, so they replace an exchange property of the
+     * same name. A String, Boolean, Long, BigInteger, Double or Float value becomes the matching XML Schema atomic
+     * value; any other value, such as an Integer, is passed as an external Java object (ObjectValue).
+     */
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters;
     }
@@ -215,6 +243,10 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return namespacePrefixes;
     }
 
+    /**
+     * The namespaces to declare in the StaticQueryContext of the query, as a map of prefix to namespace URI, so the
+     * query can use these prefixes without declaring them in its prolog. The prefixes xml and xmlns are skipped.
+     */
     public void setNamespacePrefixes(Map<String, String> namespacePrefixes) {
         this.namespacePrefixes = namespacePrefixes;
     }
@@ -223,6 +255,15 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return resultsFormat;
     }
 
+    /**
+     * The type of the result that the producer sets as the message body. DOM: an org.w3c.dom.Document, which fails when
+     * the result is text, a number or more than one element. Bytes: the result serialized by Saxon to a byte[], with
+     * the serialization parameters of the properties option; BytesSource: the same as a BytesSource. String: the string
+     * values of the result items concatenated, which is the text without the XML markup; StringSource: the same as a
+     * StringSource. List: a java.util.List of the result items, with a Saxon NodeInfo for each node and a Java object
+     * for each atomic value. DOMSource gives the same as String. The resultType option takes precedence over this
+     * option.
+     */
     public void setResultsFormat(ResultFormat resultsFormat) {
         this.resultsFormat = resultsFormat;
     }
@@ -231,6 +272,12 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return properties;
     }
 
+    /**
+     * The serialization parameters (output properties) of the result, such as method, indent or omit-xml-declaration
+     * (the names of javax.xml.transform.OutputKeys). They replace the output declarations of the query, and Saxon drops
+     * an invalid one with a warning. Saxon uses them when it writes the result, with the resultsFormat Bytes,
+     * BytesSource and DOM, and not with String, StringSource and List.
+     */
     public void setProperties(Properties properties) {
         this.properties = properties;
     }
@@ -239,6 +286,11 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return resultType;
     }
 
+    /**
+     * The Java type of the result, which takes precedence over the resultsFormat option: java.lang.String gives the
+     * String format, java.util.Collection (or java.lang.Object) the List format and org.w3c.dom.Node the DOM format.
+     * Any other type, such as java.util.List or org.w3c.dom.Document, fails with an IllegalArgumentException.
+     */
     public void setResultType(Class<?> resultType) {
         this.resultType = resultType;
     }
@@ -247,6 +299,12 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return stripsAllWhiteSpace;
     }
 
+    /**
+     * Whether Saxon removes all the whitespace-only text nodes of the input document (AllElementsSpaceStrippingRule).
+     * If false, it removes only the ignorable whitespace, which is the whitespace in element-only content that a DTD or
+     * schema declares (IgnorableSpaceStrippingRule). It applies when the producer builds the Saxon tree of the input,
+     * and not when the configuration option is set.
+     */
     public void setStripsAllWhiteSpace(boolean stripsAllWhiteSpace) {
         this.stripsAllWhiteSpace = stripsAllWhiteSpace;
     }
@@ -255,6 +313,10 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return moduleURIResolver;
     }
 
+    /**
+     * Not used: the endpoint always uses the moduleURIResolver of the component, which replaces a resolver set on the
+     * endpoint. The Saxon ModuleURIResolver loads the library modules of the import module declarations of the query.
+     */
     public void setModuleURIResolver(ModuleURIResolver moduleURIResolver) {
         this.moduleURIResolver = moduleURIResolver;
     }
@@ -263,6 +325,11 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return allowStAX;
     }
 
+    /**
+     * Whether the producer first tries to convert the message body to a javax.xml.transform.stax.StAXSource for Saxon
+     * to read, before SAXSource, StreamSource and DOMSource. It is not used when the body is already a
+     * javax.xml.transform.Source or converts to a Saxon Item.
+     */
     public void setAllowStAX(boolean allowStAX) {
         this.allowStAX = allowStAX;
     }
@@ -271,6 +338,11 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         return source;
     }
 
+    /**
+     * Source to use, instead of message body. You can prefix with variable:, header:, or property: to specify kind of
+     * source. Otherwise, the source is assumed to be a variable. Use empty or null to use default source, which is the
+     * message body.
+     */
     public void setSource(String source) {
         this.source = source;
     }

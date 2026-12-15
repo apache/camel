@@ -41,7 +41,7 @@ public interface SchematronComponentBuilderFactory {
      * Since: 2.15
      * Maven coordinates: org.apache.camel:camel-schematron
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SchematronComponentBuilder schematron() {
         return new SchematronComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface SchematronComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SchematronComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface SchematronComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SchematronComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

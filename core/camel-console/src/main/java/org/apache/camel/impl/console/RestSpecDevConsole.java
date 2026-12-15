@@ -46,6 +46,10 @@ public class RestSpecDevConsole extends AbstractDevConsole {
     public record Response(@Metadata(description = "The OpenAPI specifications") List<SpecificationEntry> specs) {
     }
 
+    /**
+     * Only include the specifications whose URI matches this pattern (exact, wildcard such as petstore* or regular
+     * expression)
+     */
     @Metadata(label = "query",
               description = "Only include the specifications whose URI matches this pattern (exact, wildcard such as petstore* or regular expression)",
               javaType = "java.lang.String")

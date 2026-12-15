@@ -43,7 +43,7 @@ public interface IbmWatsonxAiComponentBuilderFactory {
      * Since: 4.18
      * Maven coordinates: org.apache.camel:camel-ibm-watsonx-ai
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonxAiComponentBuilder ibmWatsonxAi() {
         return new IbmWatsonxAiComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param baseUrl the value to set
-         * @return the dsl builder
+         * &#64;param baseUrl the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder baseUrl(java.lang.String baseUrl) {
             doSetProperty("baseUrl", baseUrl);
@@ -84,8 +84,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param projectId the value to set
-         * @return the dsl builder
+         * &#64;param projectId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder projectId(java.lang.String projectId) {
             doSetProperty("projectId", projectId);
@@ -101,8 +101,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param spaceId the value to set
-         * @return the dsl builder
+         * &#64;param spaceId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder spaceId(java.lang.String spaceId) {
             doSetProperty("spaceId", spaceId);
@@ -119,8 +119,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param wxUrl the value to set
-         * @return the dsl builder
+         * &#64;param wxUrl the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder wxUrl(java.lang.String wxUrl) {
             doSetProperty("wxUrl", wxUrl);
@@ -135,8 +135,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param autoRotationCorrection the value to set
-         * @return the dsl builder
+         * &#64;param autoRotationCorrection the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder autoRotationCorrection(java.lang.Boolean autoRotationCorrection) {
             doSetProperty("autoRotationCorrection", autoRotationCorrection);
@@ -151,8 +151,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param classificationMode the value to set
-         * @return the dsl builder
+         * &#64;param classificationMode the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder classificationMode(java.lang.String classificationMode) {
             doSetProperty("classificationMode", classificationMode);
@@ -168,8 +168,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder configuration(org.apache.camel.component.ibm.watsonx.ai.WatsonxAiConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -186,8 +186,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param cosUrl the value to set
-         * @return the dsl builder
+         * &#64;param cosUrl the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder cosUrl(java.lang.String cosUrl) {
             doSetProperty("cosUrl", cosUrl);
@@ -204,8 +204,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param deploymentId the value to set
-         * @return the dsl builder
+         * &#64;param deploymentId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder deploymentId(java.lang.String deploymentId) {
             doSetProperty("deploymentId", deploymentId);
@@ -222,8 +222,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param detectHap the value to set
-         * @return the dsl builder
+         * &#64;param detectHap the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder detectHap(java.lang.Boolean detectHap) {
             doSetProperty("detectHap", detectHap);
@@ -239,8 +239,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param detectionThreshold the value to set
-         * @return the dsl builder
+         * &#64;param detectionThreshold the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder detectionThreshold(java.lang.Double detectionThreshold) {
             doSetProperty("detectionThreshold", detectionThreshold);
@@ -258,8 +258,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param detectors the value to set
-         * @return the dsl builder
+         * &#64;param detectors the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder detectors(java.lang.String detectors) {
             doSetProperty("detectors", detectors);
@@ -276,8 +276,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param detectPii the value to set
-         * @return the dsl builder
+         * &#64;param detectPii the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder detectPii(java.lang.Boolean detectPii) {
             doSetProperty("detectPii", detectPii);
@@ -294,8 +294,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param documentBucket the value to set
-         * @return the dsl builder
+         * &#64;param documentBucket the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder documentBucket(java.lang.String documentBucket) {
             doSetProperty("documentBucket", documentBucket);
@@ -311,8 +311,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param documentConnectionId the value to set
-         * @return the dsl builder
+         * &#64;param documentConnectionId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder documentConnectionId(java.lang.String documentConnectionId) {
             doSetProperty("documentConnectionId", documentConnectionId);
@@ -327,8 +327,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param documentLanguages the value to set
-         * @return the dsl builder
+         * &#64;param documentLanguages the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder documentLanguages(java.lang.String documentLanguages) {
             doSetProperty("documentLanguages", documentLanguages);
@@ -342,8 +342,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param embeddedImages the value to set
-         * @return the dsl builder
+         * &#64;param embeddedImages the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder embeddedImages(java.lang.String embeddedImages) {
             doSetProperty("embeddedImages", embeddedImages);
@@ -357,8 +357,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param extractionMode the value to set
-         * @return the dsl builder
+         * &#64;param extractionMode the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder extractionMode(java.lang.String extractionMode) {
             doSetProperty("extractionMode", extractionMode);
@@ -374,8 +374,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param extractionOutputs the value to set
-         * @return the dsl builder
+         * &#64;param extractionOutputs the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder extractionOutputs(java.lang.String extractionOutputs) {
             doSetProperty("extractionOutputs", extractionOutputs);
@@ -391,8 +391,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param frequencyPenalty the value to set
-         * @return the dsl builder
+         * &#64;param frequencyPenalty the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder frequencyPenalty(java.lang.Double frequencyPenalty) {
             doSetProperty("frequencyPenalty", frequencyPenalty);
@@ -408,8 +408,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param governanceInstanceId the value to set
-         * @return the dsl builder
+         * &#64;param governanceInstanceId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder governanceInstanceId(java.lang.String governanceInstanceId) {
             doSetProperty("governanceInstanceId", governanceInstanceId);
@@ -424,8 +424,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param guidedChoice the value to set
-         * @return the dsl builder
+         * &#64;param guidedChoice the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder guidedChoice(java.lang.String guidedChoice) {
             doSetProperty("guidedChoice", guidedChoice);
@@ -440,8 +440,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param guidedGrammar the value to set
-         * @return the dsl builder
+         * &#64;param guidedGrammar the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder guidedGrammar(java.lang.String guidedGrammar) {
             doSetProperty("guidedGrammar", guidedGrammar);
@@ -455,8 +455,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param guidedRegex the value to set
-         * @return the dsl builder
+         * &#64;param guidedRegex the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder guidedRegex(java.lang.String guidedRegex) {
             doSetProperty("guidedRegex", guidedRegex);
@@ -471,8 +471,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param includeReasoning the value to set
-         * @return the dsl builder
+         * &#64;param includeReasoning the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder includeReasoning(java.lang.Boolean includeReasoning) {
             doSetProperty("includeReasoning", includeReasoning);
@@ -487,8 +487,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param jsonSchema the value to set
-         * @return the dsl builder
+         * &#64;param jsonSchema the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder jsonSchema(java.lang.String jsonSchema) {
             doSetProperty("jsonSchema", jsonSchema);
@@ -504,8 +504,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param jsonSchemaStrict the value to set
-         * @return the dsl builder
+         * &#64;param jsonSchemaStrict the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder jsonSchemaStrict(java.lang.Boolean jsonSchemaStrict) {
             doSetProperty("jsonSchemaStrict", jsonSchemaStrict);
@@ -521,8 +521,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param kvpMode the value to set
-         * @return the dsl builder
+         * &#64;param kvpMode the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder kvpMode(java.lang.String kvpMode) {
             doSetProperty("kvpMode", kvpMode);
@@ -546,8 +546,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -563,8 +563,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param maxCompletionTokens the value to set
-         * @return the dsl builder
+         * &#64;param maxCompletionTokens the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder maxCompletionTokens(java.lang.Integer maxCompletionTokens) {
             doSetProperty("maxCompletionTokens", maxCompletionTokens);
@@ -581,8 +581,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param maxNewTokens the value to set
-         * @return the dsl builder
+         * &#64;param maxNewTokens the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder maxNewTokens(java.lang.Integer maxNewTokens) {
             doSetProperty("maxNewTokens", maxNewTokens);
@@ -600,8 +600,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param modelId the value to set
-         * @return the dsl builder
+         * &#64;param modelId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder modelId(java.lang.String modelId) {
             doSetProperty("modelId", modelId);
@@ -616,8 +616,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param moderationGraniteGuardian the value to set
-         * @return the dsl builder
+         * &#64;param moderationGraniteGuardian the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder moderationGraniteGuardian(java.lang.Boolean moderationGraniteGuardian) {
             doSetProperty("moderationGraniteGuardian", moderationGraniteGuardian);
@@ -632,8 +632,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param moderationHap the value to set
-         * @return the dsl builder
+         * &#64;param moderationHap the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder moderationHap(java.lang.Boolean moderationHap) {
             doSetProperty("moderationHap", moderationHap);
@@ -648,8 +648,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param moderationPii the value to set
-         * @return the dsl builder
+         * &#64;param moderationPii the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder moderationPii(java.lang.Boolean moderationPii) {
             doSetProperty("moderationPii", moderationPii);
@@ -666,8 +666,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * Default: 0.5
          * Group: producer
          * 
-         * @param moderationThreshold the value to set
-         * @return the dsl builder
+         * &#64;param moderationThreshold the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder moderationThreshold(java.lang.Float moderationThreshold) {
             doSetProperty("moderationThreshold", moderationThreshold);
@@ -683,8 +683,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param numberOfChoices the value to set
-         * @return the dsl builder
+         * &#64;param numberOfChoices the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder numberOfChoices(java.lang.Integer numberOfChoices) {
             doSetProperty("numberOfChoices", numberOfChoices);
@@ -699,8 +699,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param ocrMode the value to set
-         * @return the dsl builder
+         * &#64;param ocrMode the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder ocrMode(java.lang.String ocrMode) {
             doSetProperty("ocrMode", ocrMode);
@@ -716,8 +716,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder operation(org.apache.camel.component.ibm.watsonx.ai.WatsonxAiOperations operation) {
             doSetProperty("operation", operation);
@@ -732,8 +732,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param outputDpi the value to set
-         * @return the dsl builder
+         * &#64;param outputDpi the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder outputDpi(java.lang.Integer outputDpi) {
             doSetProperty("outputDpi", outputDpi);
@@ -748,8 +748,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param outputTokens the value to set
-         * @return the dsl builder
+         * &#64;param outputTokens the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder outputTokens(java.lang.Boolean outputTokens) {
             doSetProperty("outputTokens", outputTokens);
@@ -765,8 +765,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param predictionLength the value to set
-         * @return the dsl builder
+         * &#64;param predictionLength the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder predictionLength(java.lang.Integer predictionLength) {
             doSetProperty("predictionLength", predictionLength);
@@ -782,8 +782,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param presencePenalty the value to set
-         * @return the dsl builder
+         * &#64;param presencePenalty the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder presencePenalty(java.lang.Double presencePenalty) {
             doSetProperty("presencePenalty", presencePenalty);
@@ -799,8 +799,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param processingTimeout the value to set
-         * @return the dsl builder
+         * &#64;param processingTimeout the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder processingTimeout(java.lang.Long processingTimeout) {
             doSetProperty("processingTimeout", processingTimeout);
@@ -815,8 +815,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param reasoningEffort the value to set
-         * @return the dsl builder
+         * &#64;param reasoningEffort the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder reasoningEffort(java.lang.String reasoningEffort) {
             doSetProperty("reasoningEffort", reasoningEffort);
@@ -831,8 +831,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param removeOutputFile the value to set
-         * @return the dsl builder
+         * &#64;param removeOutputFile the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder removeOutputFile(java.lang.Boolean removeOutputFile) {
             doSetProperty("removeOutputFile", removeOutputFile);
@@ -848,8 +848,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param removeUploadedFile the value to set
-         * @return the dsl builder
+         * &#64;param removeUploadedFile the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder removeUploadedFile(java.lang.Boolean removeUploadedFile) {
             doSetProperty("removeUploadedFile", removeUploadedFile);
@@ -866,8 +866,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param repetitionPenalty the value to set
-         * @return the dsl builder
+         * &#64;param repetitionPenalty the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder repetitionPenalty(java.lang.Double repetitionPenalty) {
             doSetProperty("repetitionPenalty", repetitionPenalty);
@@ -882,8 +882,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param rerankTopN the value to set
-         * @return the dsl builder
+         * &#64;param rerankTopN the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder rerankTopN(java.lang.Integer rerankTopN) {
             doSetProperty("rerankTopN", rerankTopN);
@@ -898,8 +898,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param responseFormat the value to set
-         * @return the dsl builder
+         * &#64;param responseFormat the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder responseFormat(java.lang.String responseFormat) {
             doSetProperty("responseFormat", responseFormat);
@@ -917,8 +917,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param resultBucket the value to set
-         * @return the dsl builder
+         * &#64;param resultBucket the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder resultBucket(java.lang.String resultBucket) {
             doSetProperty("resultBucket", resultBucket);
@@ -933,8 +933,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param resultConnectionId the value to set
-         * @return the dsl builder
+         * &#64;param resultConnectionId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder resultConnectionId(java.lang.String resultConnectionId) {
             doSetProperty("resultConnectionId", resultConnectionId);
@@ -949,8 +949,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param returnDocuments the value to set
-         * @return the dsl builder
+         * &#64;param returnDocuments the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder returnDocuments(java.lang.Boolean returnDocuments) {
             doSetProperty("returnDocuments", returnDocuments);
@@ -964,8 +964,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param seed the value to set
-         * @return the dsl builder
+         * &#64;param seed the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder seed(java.lang.Integer seed) {
             doSetProperty("seed", seed);
@@ -980,8 +980,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param stop the value to set
-         * @return the dsl builder
+         * &#64;param stop the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder stop(java.lang.String stop) {
             doSetProperty("stop", stop);
@@ -999,8 +999,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param streamEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param streamEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder streamEndpoint(java.lang.String streamEndpoint) {
             doSetProperty("streamEndpoint", streamEndpoint);
@@ -1017,8 +1017,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param temperature the value to set
-         * @return the dsl builder
+         * &#64;param temperature the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder temperature(java.lang.Double temperature) {
             doSetProperty("temperature", temperature);
@@ -1033,8 +1033,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param thinking the value to set
-         * @return the dsl builder
+         * &#64;param thinking the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder thinking(java.lang.Boolean thinking) {
             doSetProperty("thinking", thinking);
@@ -1051,8 +1051,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param thinkingTags the value to set
-         * @return the dsl builder
+         * &#64;param thinkingTags the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder thinkingTags(java.lang.String thinkingTags) {
             doSetProperty("thinkingTags", thinkingTags);
@@ -1068,8 +1068,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param toolChoice the value to set
-         * @return the dsl builder
+         * &#64;param toolChoice the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder toolChoice(java.lang.String toolChoice) {
             doSetProperty("toolChoice", toolChoice);
@@ -1085,8 +1085,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param topK the value to set
-         * @return the dsl builder
+         * &#64;param topK the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder topK(java.lang.Integer topK) {
             doSetProperty("topK", topK);
@@ -1102,8 +1102,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param topP the value to set
-         * @return the dsl builder
+         * &#64;param topP the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder topP(java.lang.Double topP) {
             doSetProperty("topP", topP);
@@ -1119,8 +1119,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param truncateInputTokens the value to set
-         * @return the dsl builder
+         * &#64;param truncateInputTokens the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder truncateInputTokens(java.lang.Integer truncateInputTokens) {
             doSetProperty("truncateInputTokens", truncateInputTokens);
@@ -1141,8 +1141,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -1158,8 +1158,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param logRequests the value to set
-         * @return the dsl builder
+         * &#64;param logRequests the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder logRequests(java.lang.Boolean logRequests) {
             doSetProperty("logRequests", logRequests);
@@ -1175,8 +1175,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param logResponses the value to set
-         * @return the dsl builder
+         * &#64;param logResponses the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder logResponses(java.lang.Boolean logResponses) {
             doSetProperty("logResponses", logResponses);
@@ -1193,8 +1193,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder timeout(java.lang.Long timeout) {
             doSetProperty("timeout", timeout);
@@ -1212,8 +1212,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);
@@ -1231,8 +1231,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthProfile the value to set
-         * @return the dsl builder
+         * &#64;param oauthProfile the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder oauthProfile(java.lang.String oauthProfile) {
             doSetProperty("oauthProfile", oauthProfile);
@@ -1250,8 +1250,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param verifySsl the value to set
-         * @return the dsl builder
+         * &#64;param verifySsl the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder verifySsl(java.lang.Boolean verifySsl) {
             doSetProperty("verifySsl", verifySsl);
@@ -1270,8 +1270,8 @@ public interface IbmWatsonxAiComponentBuilderFactory {
          * 
          * Group: security (advanced)
          * 
-         * @param authenticator the value to set
-         * @return the dsl builder
+         * &#64;param authenticator the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonxAiComponentBuilder authenticator(com.ibm.watsonx.ai.core.auth.Authenticator authenticator) {
             doSetProperty("authenticator", authenticator);

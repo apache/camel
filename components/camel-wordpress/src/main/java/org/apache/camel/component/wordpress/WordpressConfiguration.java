@@ -65,6 +65,9 @@ public class WordpressConfiguration {
         return uri;
     }
 
+    /**
+     * The URL of the WordPress REST API of your site, for example http://myblog.com/wp-json/
+     */
     public void setUrl(String url) {
         this.url = url;
     }
@@ -73,6 +76,9 @@ public class WordpressConfiguration {
         return apiVersion;
     }
 
+    /**
+     * The version of the WordPress REST API, used in the request paths (wp/v2/posts for version 2).
+     */
     public void setApiVersion(String apiVersion) {
         this.apiVersion = apiVersion;
     }
@@ -81,6 +87,9 @@ public class WordpressConfiguration {
         return password;
     }
 
+    /**
+     * The password of the authorized user.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -89,6 +98,9 @@ public class WordpressConfiguration {
         return user;
     }
 
+    /**
+     * The name of an authorized user, needed to perform write operations.
+     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -97,6 +109,11 @@ public class WordpressConfiguration {
         return id;
     }
 
+    /**
+     * The id of the post or user to work with. With it, the consumer polls only this entity, and the producer updates
+     * it, or deletes it with the delete operation detail. Without it, the consumer polls the search criteria and the
+     * producer creates a new entity.
+     */
     public void setId(Integer id) {
         this.id = id;
     }
@@ -105,6 +122,10 @@ public class WordpressConfiguration {
         return criteria;
     }
 
+    /**
+     * The search parameters of the consumer, with the property names of PostSearchCriteria or UserSearchCriteria, for
+     * example criteria.perPage=10. Not used when searchCriteria or id is set.
+     */
     public void setCriteria(Map<String, Object> criteria) {
         this.criteria = criteria;
     }
@@ -113,6 +134,10 @@ public class WordpressConfiguration {
         return force;
     }
 
+    /**
+     * Whether the delete of a post removes it permanently instead of moving it to the trash. A user is always deleted
+     * permanently.
+     */
     public void setForce(boolean force) {
         this.force = force;
     }
@@ -121,6 +146,10 @@ public class WordpressConfiguration {
         return searchCriteria;
     }
 
+    /**
+     * The search criteria of the consumer: a PostSearchCriteria for post or a UserSearchCriteria for user, of the
+     * org.apache.camel.component.wordpress.api.model package. When set, the criteria options are not used.
+     */
     public void setSearchCriteria(SearchCriteria searchCriteria) {
         this.searchCriteria = searchCriteria;
     }

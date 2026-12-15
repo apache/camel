@@ -39,7 +39,7 @@ public interface AzureKeyVaultComponentBuilderFactory {
      * Since: 3.17
      * Maven coordinates: org.apache.camel:camel-azure-key-vault
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureKeyVaultComponentBuilder azureKeyVault() {
         return new AzureKeyVaultComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface AzureKeyVaultComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AzureKeyVaultComponentBuilder configuration(org.apache.camel.component.azure.key.vault.KeyVaultConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -82,8 +82,8 @@ public interface AzureKeyVaultComponentBuilderFactory {
          * Default: CLIENT_SECRET
          * Group: common
          * 
-         * @param credentialType the value to set
-         * @return the dsl builder
+         * &#64;param credentialType the value to set
+         * &#64;return the dsl builder
          */
         default AzureKeyVaultComponentBuilder credentialType(org.apache.camel.component.azure.common.CredentialType credentialType) {
             doSetProperty("credentialType", credentialType);
@@ -107,8 +107,8 @@ public interface AzureKeyVaultComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AzureKeyVaultComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -128,8 +128,8 @@ public interface AzureKeyVaultComponentBuilderFactory {
          * Default: createSecret
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default AzureKeyVaultComponentBuilder operation(org.apache.camel.component.azure.key.vault.KeyVaultOperation operation) {
             doSetProperty("operation", operation);
@@ -147,8 +147,8 @@ public interface AzureKeyVaultComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param secretClient the value to set
-         * @return the dsl builder
+         * &#64;param secretClient the value to set
+         * &#64;return the dsl builder
          */
         default AzureKeyVaultComponentBuilder secretClient(com.azure.security.keyvault.secrets.SecretClient secretClient) {
             doSetProperty("secretClient", secretClient);
@@ -169,8 +169,8 @@ public interface AzureKeyVaultComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureKeyVaultComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -187,8 +187,8 @@ public interface AzureKeyVaultComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default AzureKeyVaultComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -205,8 +205,8 @@ public interface AzureKeyVaultComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default AzureKeyVaultComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -223,8 +223,8 @@ public interface AzureKeyVaultComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param tenantId the value to set
-         * @return the dsl builder
+         * &#64;param tenantId the value to set
+         * &#64;return the dsl builder
          */
         default AzureKeyVaultComponentBuilder tenantId(java.lang.String tenantId) {
             doSetProperty("tenantId", tenantId);

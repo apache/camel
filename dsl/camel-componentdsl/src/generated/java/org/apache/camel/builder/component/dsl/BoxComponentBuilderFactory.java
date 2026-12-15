@@ -41,7 +41,7 @@ public interface BoxComponentBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-box
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static BoxComponentBuilder box() {
         return new BoxComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -75,8 +75,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder configuration(org.apache.camel.component.box.BoxConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -91,8 +91,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param enterpriseId the value to set
-         * @return the dsl builder
+         * &#64;param enterpriseId the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder enterpriseId(java.lang.String enterpriseId) {
             doSetProperty("enterpriseId", enterpriseId);
@@ -107,8 +107,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param userId the value to set
-         * @return the dsl builder
+         * &#64;param userId the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder userId(java.lang.String userId) {
             doSetProperty("userId", userId);
@@ -135,8 +135,8 @@ public interface BoxComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -160,8 +160,8 @@ public interface BoxComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -182,8 +182,8 @@ public interface BoxComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -202,8 +202,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpParams the value to set
-         * @return the dsl builder
+         * &#64;param httpParams the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder httpParams(java.util.Map<java.lang.String, java.lang.Object> httpParams) {
             doSetProperty("httpParams", httpParams);
@@ -225,8 +225,8 @@ public interface BoxComponentBuilderFactory {
          * Default: APP_USER_AUTHENTICATION
          * Group: authentication
          * 
-         * @param authenticationType the value to set
-         * @return the dsl builder
+         * &#64;param authenticationType the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder authenticationType(java.lang.String authenticationType) {
             doSetProperty("authenticationType", authenticationType);
@@ -243,8 +243,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessTokenCache the value to set
-         * @return the dsl builder
+         * &#64;param accessTokenCache the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder accessTokenCache(com.box.sdk.IAccessTokenCache accessTokenCache) {
             doSetProperty("accessTokenCache", accessTokenCache);
@@ -258,8 +258,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -277,8 +277,8 @@ public interface BoxComponentBuilderFactory {
          * Default: RSA_SHA_256
          * Group: security
          * 
-         * @param encryptionAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param encryptionAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder encryptionAlgorithm(com.box.sdk.EncryptionAlgorithm encryptionAlgorithm) {
             doSetProperty("encryptionAlgorithm", encryptionAlgorithm);
@@ -295,8 +295,8 @@ public interface BoxComponentBuilderFactory {
          * Default: 100
          * Group: security
          * 
-         * @param maxCacheEntries the value to set
-         * @return the dsl builder
+         * &#64;param maxCacheEntries the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder maxCacheEntries(int maxCacheEntries) {
             doSetProperty("maxCacheEntries", maxCacheEntries);
@@ -312,8 +312,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param privateKeyFile the value to set
-         * @return the dsl builder
+         * &#64;param privateKeyFile the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder privateKeyFile(java.lang.String privateKeyFile) {
             doSetProperty("privateKeyFile", privateKeyFile);
@@ -327,8 +327,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param privateKeyPassword the value to set
-         * @return the dsl builder
+         * &#64;param privateKeyPassword the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder privateKeyPassword(java.lang.String privateKeyPassword) {
             doSetProperty("privateKeyPassword", privateKeyPassword);
@@ -344,8 +344,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param publicKeyId the value to set
-         * @return the dsl builder
+         * &#64;param publicKeyId the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder publicKeyId(java.lang.String publicKeyId) {
             doSetProperty("publicKeyId", publicKeyId);
@@ -363,8 +363,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -379,8 +379,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param userName the value to set
-         * @return the dsl builder
+         * &#64;param userName the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder userName(java.lang.String userName) {
             doSetProperty("userName", userName);
@@ -395,8 +395,8 @@ public interface BoxComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param userPassword the value to set
-         * @return the dsl builder
+         * &#64;param userPassword the value to set
+         * &#64;return the dsl builder
          */
         default BoxComponentBuilder userPassword(java.lang.String userPassword) {
             doSetProperty("userPassword", userPassword);

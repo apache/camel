@@ -45,6 +45,10 @@ public class SpringAiVectorStoreComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints start from. Each endpoint uses a copy, so its own options replace the
+     * options of this configuration.
+     */
     public void setConfiguration(SpringAiVectorStoreConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -41,7 +41,7 @@ public interface FreemarkerComponentBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-freemarker
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FreemarkerComponentBuilder freemarker() {
         return new FreemarkerComponentBuilderImpl();
@@ -66,8 +66,8 @@ public interface FreemarkerComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowContextMapAll the value to set
-         * @return the dsl builder
+         * &#64;param allowContextMapAll the value to set
+         * &#64;return the dsl builder
          */
         default FreemarkerComponentBuilder allowContextMapAll(boolean allowContextMapAll) {
             doSetProperty("allowContextMapAll", allowContextMapAll);
@@ -89,8 +89,8 @@ public interface FreemarkerComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default FreemarkerComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -114,8 +114,8 @@ public interface FreemarkerComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default FreemarkerComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -136,8 +136,8 @@ public interface FreemarkerComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param localizedLookup the value to set
-         * @return the dsl builder
+         * &#64;param localizedLookup the value to set
+         * &#64;return the dsl builder
          */
         default FreemarkerComponentBuilder localizedLookup(boolean localizedLookup) {
             doSetProperty("localizedLookup", localizedLookup);
@@ -158,8 +158,8 @@ public interface FreemarkerComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default FreemarkerComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -179,8 +179,8 @@ public interface FreemarkerComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default FreemarkerComponentBuilder configuration(freemarker.template.Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -206,8 +206,8 @@ public interface FreemarkerComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default FreemarkerComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);

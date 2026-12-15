@@ -41,7 +41,7 @@ public interface CoapComponentBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-coap
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CoapComponentBuilder coap() {
         return new CoapComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface CoapComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configurationFile the value to set
-         * @return the dsl builder
+         * &#64;param configurationFile the value to set
+         * &#64;return the dsl builder
          */
         default CoapComponentBuilder configurationFile(java.lang.String configurationFile) {
             doSetProperty("configurationFile", configurationFile);
@@ -93,8 +93,8 @@ public interface CoapComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default CoapComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -118,8 +118,8 @@ public interface CoapComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default CoapComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -140,8 +140,8 @@ public interface CoapComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param client the value to set
-         * @return the dsl builder
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
          */
         default CoapComponentBuilder client(org.eclipse.californium.core.CoapClient client) {
             doSetProperty("client", client);
@@ -162,8 +162,8 @@ public interface CoapComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CoapComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -182,8 +182,8 @@ public interface CoapComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default CoapComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);

@@ -62,6 +62,12 @@ public class ValidatorComponent extends DefaultComponent {
         return resourceResolverFactory;
     }
 
+    /**
+     * The factory that creates the LSResourceResolver of each endpoint that has no resourceResolverFactory of its own.
+     * The resolver loads the schemas that the schema of the endpoint imports or includes. When not set,
+     * DefaultValidatorResourceResolverFactory is used, which resolves them relative to the location of the schema of
+     * the endpoint.
+     */
     public void setResourceResolverFactory(ValidatorResourceResolverFactory resourceResolverFactory) {
         this.resourceResolverFactory = resourceResolverFactory;
     }

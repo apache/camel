@@ -65,6 +65,11 @@ public class DuckDbComponent extends DefaultComponent {
         return dataSource;
     }
 
+    /**
+     * The DataSource that all the endpoints of this component take a connection from for each message, closed after
+     * use. When set, the endpoints do not use databasePath, jdbcUrl or readOnly. Autowired when the registry has a
+     * single DataSource.
+     */
     public void setDataSource(DataSource dataSource) {
         this.dataSource = dataSource;
     }
@@ -73,6 +78,10 @@ public class DuckDbComponent extends DefaultComponent {
         return jdbcUrl;
     }
 
+    /**
+     * The JDBC URL of the database, such as jdbc:duckdb:/data/analytics.db, that the endpoints use instead of the URL
+     * built from databasePath. The jdbcUrl option of an endpoint overrides it.
+     */
     public void setJdbcUrl(String jdbcUrl) {
         this.jdbcUrl = jdbcUrl;
     }
@@ -81,6 +90,10 @@ public class DuckDbComponent extends DefaultComponent {
         return databasePath;
     }
 
+    /**
+     * The database of the endpoints whose URI has no database path: :memory: for an in-memory database, or the path of
+     * a database file. Not used when jdbcUrl or a DataSource is set.
+     */
     public void setDatabasePath(String databasePath) {
         this.databasePath = databasePath;
     }

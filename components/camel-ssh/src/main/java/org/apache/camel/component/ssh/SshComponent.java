@@ -51,6 +51,9 @@ public class SshComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints: each endpoint starts from a copy of it.
+     */
     public void setConfiguration(SshConfiguration configuration) {
         this.configuration = configuration;
     }

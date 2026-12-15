@@ -43,7 +43,7 @@ public interface KserveComponentBuilderFactory {
      * Since: 4.10
      * Maven coordinates: org.apache.camel:camel-kserve
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KserveComponentBuilder kserve() {
         return new KserveComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface KserveComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default KserveComponentBuilder configuration(org.apache.camel.component.kserve.KServeConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -81,8 +81,8 @@ public interface KserveComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param modelName the value to set
-         * @return the dsl builder
+         * &#64;param modelName the value to set
+         * &#64;return the dsl builder
          */
         default KserveComponentBuilder modelName(java.lang.String modelName) {
             doSetProperty("modelName", modelName);
@@ -100,8 +100,8 @@ public interface KserveComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param modelVersion the value to set
-         * @return the dsl builder
+         * &#64;param modelVersion the value to set
+         * &#64;return the dsl builder
          */
         default KserveComponentBuilder modelVersion(java.lang.String modelVersion) {
             doSetProperty("modelVersion", modelVersion);
@@ -119,8 +119,8 @@ public interface KserveComponentBuilderFactory {
          * Default: localhost:8001
          * Group: common
          * 
-         * @param target the value to set
-         * @return the dsl builder
+         * &#64;param target the value to set
+         * &#64;return the dsl builder
          */
         default KserveComponentBuilder target(java.lang.String target) {
             doSetProperty("target", target);
@@ -144,8 +144,8 @@ public interface KserveComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default KserveComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -166,8 +166,8 @@ public interface KserveComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KserveComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -182,8 +182,8 @@ public interface KserveComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param rpcDeadline the value to set
-         * @return the dsl builder
+         * &#64;param rpcDeadline the value to set
+         * &#64;return the dsl builder
          */
         default KserveComponentBuilder rpcDeadline(long rpcDeadline) {
             doSetProperty("rpcDeadline", rpcDeadline);
@@ -200,8 +200,8 @@ public interface KserveComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KserveComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -220,8 +220,8 @@ public interface KserveComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KserveComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -239,8 +239,8 @@ public interface KserveComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param credentials the value to set
-         * @return the dsl builder
+         * &#64;param credentials the value to set
+         * &#64;return the dsl builder
          */
         default KserveComponentBuilder credentials(io.grpc.ChannelCredentials credentials) {
             doSetProperty("credentials", credentials);

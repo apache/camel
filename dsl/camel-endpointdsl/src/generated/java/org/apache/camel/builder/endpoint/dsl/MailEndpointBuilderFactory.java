@@ -2302,7 +2302,7 @@ public interface MailEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: camel@localhost
+         * Default: camel&#64;localhost
          * Group: producer
          * 
          * @param from the value to set

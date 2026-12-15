@@ -195,6 +195,10 @@ public class CitrusEndpoint extends MockEndpoint {
         return name;
     }
 
+    /**
+     * An optional name that makes this a separate endpoint with its own specs and message count, so a test can use
+     * several Citrus endpoints of the same operation, such as citrus:receive/orders and citrus:receive/payments.
+     */
     @Override
     public void setName(String name) {
         this.name = name;
@@ -205,6 +209,14 @@ public class CitrusEndpoint extends MockEndpoint {
         return operation;
     }
 
+    /**
+     * The operation of the endpoint: validate checks the exchanges with the specs of validate() and validateAll(),
+     * receive simulates a service with the specs of when().receive(), whose then().respond() sets the body and headers
+     * of the response on the message. A failed validation of validate is recorded on the endpoint, reported by
+     * assertIsSatisfied() and removed from the exchange, so the route continues. A failed validation of receive stays
+     * on the exchange as its exception, so the error handler and onException of the route handle it, and
+     * assertIsSatisfied() does not report it.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -213,6 +225,15 @@ public class CitrusEndpoint extends MockEndpoint {
         return messageType;
     }
 
+    /**
+     * The Citrus message type of the body, which selects the Citrus message validators: json, xml, yaml, plaintext,
+     * binary, binary_base64 or gzip_base64 (case-insensitive). The binary and binary_base64 types read the body as
+     * bytes; gzip_base64 reads it as bytes and expects gzip-compressed, base64-encoded content; the others read it as
+     * text. When not set, the type is detected from the expected body of the spec (JSON, XML or YAML, else plaintext,
+     * also for a body set with a MessagePayloadBuilder). The binary and binary_base64 types require
+     * citrus-validation-binary; gzip_base64 requires citrus-validation-text. Text types (json, xml, yaml) fall back to
+     * plain-text comparison when citrus-validation-text is present but their type-specific module is absent.
+     */
     public void setMessageType(String messageType) {
         this.messageType = messageType;
     }

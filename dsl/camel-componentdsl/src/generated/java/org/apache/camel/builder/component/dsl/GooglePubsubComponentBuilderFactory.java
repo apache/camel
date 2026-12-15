@@ -41,7 +41,7 @@ public interface GooglePubsubComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-google-pubsub
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GooglePubsubComponentBuilder googlePubsub() {
         return new GooglePubsubComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface GooglePubsubComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param authenticate the value to set
-         * @return the dsl builder
+         * &#64;param authenticate the value to set
+         * &#64;return the dsl builder
          */
         default GooglePubsubComponentBuilder authenticate(boolean authenticate) {
             doSetProperty("authenticate", authenticate);
@@ -81,8 +81,8 @@ public interface GooglePubsubComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param endpoint the value to set
-         * @return the dsl builder
+         * &#64;param endpoint the value to set
+         * &#64;return the dsl builder
          */
         default GooglePubsubComponentBuilder endpoint(java.lang.String endpoint) {
             doSetProperty("endpoint", endpoint);
@@ -101,8 +101,8 @@ public interface GooglePubsubComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceAccountKey the value to set
-         * @return the dsl builder
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
          */
         default GooglePubsubComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
             doSetProperty("serviceAccountKey", serviceAccountKey);
@@ -129,8 +129,8 @@ public interface GooglePubsubComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default GooglePubsubComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -148,8 +148,8 @@ public interface GooglePubsubComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param synchronousPullRetryableCodes the value to set
-         * @return the dsl builder
+         * &#64;param synchronousPullRetryableCodes the value to set
+         * &#64;return the dsl builder
          */
         default GooglePubsubComponentBuilder synchronousPullRetryableCodes(java.lang.String synchronousPullRetryableCodes) {
             doSetProperty("synchronousPullRetryableCodes", synchronousPullRetryableCodes);
@@ -173,8 +173,8 @@ public interface GooglePubsubComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GooglePubsubComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -191,8 +191,8 @@ public interface GooglePubsubComponentBuilderFactory {
          * Default: 100
          * Group: producer
          * 
-         * @param publisherCacheSize the value to set
-         * @return the dsl builder
+         * &#64;param publisherCacheSize the value to set
+         * &#64;return the dsl builder
          */
         default GooglePubsubComponentBuilder publisherCacheSize(int publisherCacheSize) {
             doSetProperty("publisherCacheSize", publisherCacheSize);
@@ -208,8 +208,8 @@ public interface GooglePubsubComponentBuilderFactory {
          * Default: 180000
          * Group: producer
          * 
-         * @param publisherCacheTimeout the value to set
-         * @return the dsl builder
+         * &#64;param publisherCacheTimeout the value to set
+         * &#64;return the dsl builder
          */
         default GooglePubsubComponentBuilder publisherCacheTimeout(int publisherCacheTimeout) {
             doSetProperty("publisherCacheTimeout", publisherCacheTimeout);
@@ -225,8 +225,8 @@ public interface GooglePubsubComponentBuilderFactory {
          * Default: 60000
          * Group: producer (advanced)
          * 
-         * @param publisherTerminationTimeout the value to set
-         * @return the dsl builder
+         * &#64;param publisherTerminationTimeout the value to set
+         * &#64;return the dsl builder
          */
         default GooglePubsubComponentBuilder publisherTerminationTimeout(int publisherTerminationTimeout) {
             doSetProperty("publisherTerminationTimeout", publisherTerminationTimeout);
@@ -247,8 +247,8 @@ public interface GooglePubsubComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GooglePubsubComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -265,8 +265,8 @@ public interface GooglePubsubComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default GooglePubsubComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);

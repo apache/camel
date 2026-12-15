@@ -113,6 +113,12 @@ public class CronComponent extends DefaultComponent {
         return cronService;
     }
 
+    /**
+     * The CamelCronService to use. When set, it is the name of a CamelCronService bean in the registry, or the id of a
+     * classpath cron service (quartz for camel-quartz, spring for camel-spring). The component fails to start when
+     * neither matches. When not set, the only CamelCronService in the registry is used, or else the one from a
+     * classpath module.
+     */
     public void setCronService(String cronService) {
         this.cronService = cronService;
     }

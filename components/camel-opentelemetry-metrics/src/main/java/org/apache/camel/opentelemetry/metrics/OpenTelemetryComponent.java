@@ -84,6 +84,11 @@ public class OpenTelemetryComponent extends DefaultComponent {
         return meter;
     }
 
+    /**
+     * The OpenTelemetry Meter that creates the instruments. If not set, the Meter in the registry is used when there is
+     * exactly one, otherwise the Meter named camel of GlobalOpenTelemetry, which is a no-op Meter when OpenTelemetry is
+     * not set up.
+     */
     public void setMeter(Meter meter) {
         this.meter = meter;
     }

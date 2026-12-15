@@ -41,7 +41,7 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-ibm-watson-speech-to-text
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonSpeechToTextComponentBuilder ibmWatsonSpeechToText() {
         return new IbmWatsonSpeechToTextComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder configuration(org.apache.camel.component.ibm.watson.stt.WatsonSpeechToTextConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -83,8 +83,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * Default: audio/wav
          * Group: producer
          * 
-         * @param contentType the value to set
-         * @return the dsl builder
+         * &#64;param contentType the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder contentType(java.lang.String contentType) {
             doSetProperty("contentType", contentType);
@@ -108,8 +108,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -129,8 +129,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * Default: en-US_BroadbandModel
          * Group: producer
          * 
-         * @param model the value to set
-         * @return the dsl builder
+         * &#64;param model the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder model(java.lang.String model) {
             doSetProperty("model", model);
@@ -149,8 +149,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder operation(org.apache.camel.component.ibm.watson.stt.WatsonSpeechToTextOperations operation) {
             doSetProperty("operation", operation);
@@ -169,8 +169,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param serviceUrl the value to set
-         * @return the dsl builder
+         * &#64;param serviceUrl the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder serviceUrl(java.lang.String serviceUrl) {
             doSetProperty("serviceUrl", serviceUrl);
@@ -189,8 +189,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param speakerLabels the value to set
-         * @return the dsl builder
+         * &#64;param speakerLabels the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder speakerLabels(boolean speakerLabels) {
             doSetProperty("speakerLabels", speakerLabels);
@@ -207,8 +207,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param timestamps the value to set
-         * @return the dsl builder
+         * &#64;param timestamps the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder timestamps(boolean timestamps) {
             doSetProperty("timestamps", timestamps);
@@ -226,8 +226,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param wordConfidence the value to set
-         * @return the dsl builder
+         * &#64;param wordConfidence the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder wordConfidence(boolean wordConfidence) {
             doSetProperty("wordConfidence", wordConfidence);
@@ -248,8 +248,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -266,8 +266,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -286,8 +286,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -303,8 +303,8 @@ public interface IbmWatsonSpeechToTextComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonSpeechToTextComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);

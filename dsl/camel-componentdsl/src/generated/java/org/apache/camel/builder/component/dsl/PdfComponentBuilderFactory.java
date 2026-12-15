@@ -41,7 +41,7 @@ public interface PdfComponentBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-pdf
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PdfComponentBuilder pdf() {
         return new PdfComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface PdfComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default PdfComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface PdfComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PdfComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

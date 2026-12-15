@@ -145,6 +145,9 @@ public class IgniteComputeEndpoint extends AbstractIgniteEndpoint {
         return endpointId;
     }
 
+    /**
+     * An identifier of the endpoint, not used by the component: it only tells endpoints apart.
+     */
     public void setEndpointId(String endpointId) {
         this.endpointId = endpointId;
     }
@@ -153,6 +156,10 @@ public class IgniteComputeEndpoint extends AbstractIgniteEndpoint {
         return clusterGroupExpression;
     }
 
+    /**
+     * A ClusterGroupExpression that returns the ClusterGroup whose nodes run the jobs (Ignite.compute(ClusterGroup)),
+     * such as one of ClusterGroupExpressions. By default the jobs run on the server nodes of the cluster.
+     */
     public void setClusterGroupExpression(ClusterGroupExpression clusterGroupExpression) {
         this.clusterGroupExpression = clusterGroupExpression;
     }
@@ -161,6 +168,13 @@ public class IgniteComputeEndpoint extends AbstractIgniteEndpoint {
         return executionType;
     }
 
+    /**
+     * The compute operation, which decides what the body must be: CALL runs an IgniteCallable or a Collection of them,
+     * RUN an IgniteRunnable or a Collection of them, BROADCAST an IgniteCallable, IgniteRunnable or IgniteClosure on
+     * each node, APPLY an IgniteClosure with the CamelIgniteComputeParameters header, EXECUTE a ComputeTask or its
+     * Class (or the task of taskName), and AFFINITY_CALL and AFFINITY_RUN an IgniteCallable or IgniteRunnable on the
+     * node of an affinity key. The CamelIgniteComputeExecutionType header overrides it.
+     */
     public void setExecutionType(IgniteComputeExecutionType executionType) {
         this.executionType = executionType;
     }
@@ -169,6 +183,11 @@ public class IgniteComputeEndpoint extends AbstractIgniteEndpoint {
         return taskName;
     }
 
+    /**
+     * The name of a ComputeTask deployed in the cluster that EXECUTE runs (IgniteCompute.execute(String, Object)) when
+     * the body is not a ComputeTask or its Class. The body is the argument of the task, or the
+     * CamelIgniteComputeParameters header when there is no body.
+     */
     public void setTaskName(String taskName) {
         this.taskName = taskName;
     }
@@ -177,6 +196,9 @@ public class IgniteComputeEndpoint extends AbstractIgniteEndpoint {
         return computeName;
     }
 
+    /**
+     * The task name that Ignite gives the jobs (IgniteCompute.withName), as in its task events.
+     */
     public void setComputeName(String computeName) {
         this.computeName = computeName;
     }
@@ -185,6 +207,10 @@ public class IgniteComputeEndpoint extends AbstractIgniteEndpoint {
         return timeoutMillis;
     }
 
+    /**
+     * The timeout in milliseconds of the task (IgniteCompute.withTimeout): the task fails when it runs longer. 0 or
+     * unset means no timeout.
+     */
     public void setTimeoutMillis(Long timeoutMillis) {
         this.timeoutMillis = timeoutMillis;
     }

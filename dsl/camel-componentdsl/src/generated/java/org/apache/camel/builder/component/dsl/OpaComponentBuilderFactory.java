@@ -41,7 +41,7 @@ public interface OpaComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-opa
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpaComponentBuilder opa() {
         return new OpaComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface OpaComponentBuilderFactory {
          * Default: allow
          * Group: producer
          * 
-         * @param allowKey the value to set
-         * @return the dsl builder
+         * &#64;param allowKey the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder allowKey(java.lang.String allowKey) {
             doSetProperty("allowKey", allowKey);
@@ -94,8 +94,8 @@ public interface OpaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param batch the value to set
-         * @return the dsl builder
+         * &#64;param batch the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder batch(boolean batch) {
             doSetProperty("batch", batch);
@@ -110,8 +110,8 @@ public interface OpaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder configuration(org.apache.camel.component.opa.OpaConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -128,8 +128,8 @@ public interface OpaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param entrypoint the value to set
-         * @return the dsl builder
+         * &#64;param entrypoint the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder entrypoint(java.lang.String entrypoint) {
             doSetProperty("entrypoint", entrypoint);
@@ -151,8 +151,8 @@ public interface OpaComponentBuilderFactory {
          * Default: rest
          * Group: producer
          * 
-         * @param evaluationMode the value to set
-         * @return the dsl builder
+         * &#64;param evaluationMode the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder evaluationMode(java.lang.String evaluationMode) {
             doSetProperty("evaluationMode", evaluationMode);
@@ -174,8 +174,8 @@ public interface OpaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param includeBody the value to set
-         * @return the dsl builder
+         * &#64;param includeBody the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder includeBody(boolean includeBody) {
             doSetProperty("includeBody", includeBody);
@@ -197,8 +197,8 @@ public interface OpaComponentBuilderFactory {
          * Default: *
          * Group: producer
          * 
-         * @param includeHeaders the value to set
-         * @return the dsl builder
+         * &#64;param includeHeaders the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder includeHeaders(java.lang.String includeHeaders) {
             doSetProperty("includeHeaders", includeHeaders);
@@ -219,8 +219,8 @@ public interface OpaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param includeProperties the value to set
-         * @return the dsl builder
+         * &#64;param includeProperties the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder includeProperties(java.lang.String includeProperties) {
             doSetProperty("includeProperties", includeProperties);
@@ -244,8 +244,8 @@ public interface OpaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -264,8 +264,8 @@ public interface OpaComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param policyBundle the value to set
-         * @return the dsl builder
+         * &#64;param policyBundle the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder policyBundle(java.lang.String policyBundle) {
             doSetProperty("policyBundle", policyBundle);
@@ -284,8 +284,8 @@ public interface OpaComponentBuilderFactory {
          * Default: http://localhost:8181
          * Group: producer
          * 
-         * @param serverUrl the value to set
-         * @return the dsl builder
+         * &#64;param serverUrl the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder serverUrl(java.lang.String serverUrl) {
             doSetProperty("serverUrl", serverUrl);
@@ -306,8 +306,8 @@ public interface OpaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -326,8 +326,8 @@ public interface OpaComponentBuilderFactory {
          * Default: 30000
          * Group: advanced
          * 
-         * @param borrowTimeout the value to set
-         * @return the dsl builder
+         * &#64;param borrowTimeout the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder borrowTimeout(long borrowTimeout) {
             doSetProperty("borrowTimeout", borrowTimeout);
@@ -346,8 +346,8 @@ public interface OpaComponentBuilderFactory {
          * Default: 10000
          * Group: advanced
          * 
-         * @param connectionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder connectionTimeout(long connectionTimeout) {
             doSetProperty("connectionTimeout", connectionTimeout);
@@ -367,8 +367,8 @@ public interface OpaComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param healthCheckBundles the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckBundles the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder healthCheckBundles(boolean healthCheckBundles) {
             doSetProperty("healthCheckBundles", healthCheckBundles);
@@ -391,8 +391,8 @@ public interface OpaComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param inputExpression the value to set
-         * @return the dsl builder
+         * &#64;param inputExpression the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder inputExpression(org.apache.camel.Expression inputExpression) {
             doSetProperty("inputExpression", inputExpression);
@@ -412,8 +412,8 @@ public interface OpaComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param opaClient the value to set
-         * @return the dsl builder
+         * &#64;param opaClient the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder opaClient(com.styra.opa.OPAClient opaClient) {
             doSetProperty("opaClient", opaClient);
@@ -432,8 +432,8 @@ public interface OpaComponentBuilderFactory {
          * Default: 0
          * Group: advanced
          * 
-         * @param policyReloadInterval the value to set
-         * @return the dsl builder
+         * &#64;param policyReloadInterval the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder policyReloadInterval(long policyReloadInterval) {
             doSetProperty("policyReloadInterval", policyReloadInterval);
@@ -452,8 +452,8 @@ public interface OpaComponentBuilderFactory {
          * Default: 8
          * Group: advanced
          * 
-         * @param poolSize the value to set
-         * @return the dsl builder
+         * &#64;param poolSize the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder poolSize(int poolSize) {
             doSetProperty("poolSize", poolSize);
@@ -472,8 +472,8 @@ public interface OpaComponentBuilderFactory {
          * Default: 30000
          * Group: advanced
          * 
-         * @param requestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder requestTimeout(long requestTimeout) {
             doSetProperty("requestTimeout", requestTimeout);
@@ -490,8 +490,8 @@ public interface OpaComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -510,8 +510,8 @@ public interface OpaComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -528,8 +528,8 @@ public interface OpaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param bearerToken the value to set
-         * @return the dsl builder
+         * &#64;param bearerToken the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder bearerToken(java.lang.String bearerToken) {
             doSetProperty("bearerToken", bearerToken);
@@ -557,8 +557,8 @@ public interface OpaComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param failOpen the value to set
-         * @return the dsl builder
+         * &#64;param failOpen the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder failOpen(boolean failOpen) {
             doSetProperty("failOpen", failOpen);
@@ -578,8 +578,8 @@ public interface OpaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -597,8 +597,8 @@ public interface OpaComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default OpaComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

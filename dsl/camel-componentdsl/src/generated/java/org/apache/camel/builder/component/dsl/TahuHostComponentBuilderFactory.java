@@ -41,7 +41,7 @@ public interface TahuHostComponentBuilderFactory {
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-tahu
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TahuHostComponentBuilder tahuHost() {
         return new TahuHostComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface TahuHostComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param checkClientIdLength the value to set
-         * @return the dsl builder
+         * &#64;param checkClientIdLength the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder checkClientIdLength(boolean checkClientIdLength) {
             doSetProperty("checkClientIdLength", checkClientIdLength);
@@ -79,8 +79,8 @@ public interface TahuHostComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -96,8 +96,8 @@ public interface TahuHostComponentBuilderFactory {
          * Default: 30
          * Group: common
          * 
-         * @param keepAliveTimeout the value to set
-         * @return the dsl builder
+         * &#64;param keepAliveTimeout the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder keepAliveTimeout(int keepAliveTimeout) {
             doSetProperty("keepAliveTimeout", keepAliveTimeout);
@@ -115,8 +115,8 @@ public interface TahuHostComponentBuilderFactory {
          * Default: 5000
          * Group: common
          * 
-         * @param rebirthDebounceDelay the value to set
-         * @return the dsl builder
+         * &#64;param rebirthDebounceDelay the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder rebirthDebounceDelay(long rebirthDebounceDelay) {
             doSetProperty("rebirthDebounceDelay", rebirthDebounceDelay);
@@ -134,8 +134,8 @@ public interface TahuHostComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param servers the value to set
-         * @return the dsl builder
+         * &#64;param servers the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder servers(java.lang.String servers) {
             doSetProperty("servers", servers);
@@ -162,8 +162,8 @@ public interface TahuHostComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -184,8 +184,8 @@ public interface TahuHostComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -201,8 +201,8 @@ public interface TahuHostComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder configuration(org.apache.camel.component.tahu.TahuConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -216,8 +216,8 @@ public interface TahuHostComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -235,8 +235,8 @@ public interface TahuHostComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -256,8 +256,8 @@ public interface TahuHostComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -271,8 +271,8 @@ public interface TahuHostComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default TahuHostComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

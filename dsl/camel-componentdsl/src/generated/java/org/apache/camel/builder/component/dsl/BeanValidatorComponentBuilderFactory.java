@@ -41,7 +41,7 @@ public interface BeanValidatorComponentBuilderFactory {
      * Since: 2.3
      * Maven coordinates: org.apache.camel:camel-bean-validator
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static BeanValidatorComponentBuilder beanValidator() {
         return new BeanValidatorComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface BeanValidatorComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param ignoreXmlConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param ignoreXmlConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default BeanValidatorComponentBuilder ignoreXmlConfiguration(boolean ignoreXmlConfiguration) {
             doSetProperty("ignoreXmlConfiguration", ignoreXmlConfiguration);
@@ -90,8 +90,8 @@ public interface BeanValidatorComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default BeanValidatorComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -112,8 +112,8 @@ public interface BeanValidatorComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default BeanValidatorComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -132,8 +132,8 @@ public interface BeanValidatorComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param constraintValidatorFactory the value to set
-         * @return the dsl builder
+         * &#64;param constraintValidatorFactory the value to set
+         * &#64;return the dsl builder
          */
         default BeanValidatorComponentBuilder constraintValidatorFactory(jakarta.validation.ConstraintValidatorFactory constraintValidatorFactory) {
             doSetProperty("constraintValidatorFactory", constraintValidatorFactory);
@@ -153,8 +153,8 @@ public interface BeanValidatorComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messageInterpolator the value to set
-         * @return the dsl builder
+         * &#64;param messageInterpolator the value to set
+         * &#64;return the dsl builder
          */
         default BeanValidatorComponentBuilder messageInterpolator(jakarta.validation.MessageInterpolator messageInterpolator) {
             doSetProperty("messageInterpolator", messageInterpolator);
@@ -174,8 +174,8 @@ public interface BeanValidatorComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param traversableResolver the value to set
-         * @return the dsl builder
+         * &#64;param traversableResolver the value to set
+         * &#64;return the dsl builder
          */
         default BeanValidatorComponentBuilder traversableResolver(jakarta.validation.TraversableResolver traversableResolver) {
             doSetProperty("traversableResolver", traversableResolver);
@@ -196,8 +196,8 @@ public interface BeanValidatorComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param validationProviderResolver the value to set
-         * @return the dsl builder
+         * &#64;param validationProviderResolver the value to set
+         * &#64;return the dsl builder
          */
         default BeanValidatorComponentBuilder validationProviderResolver(jakarta.validation.ValidationProviderResolver validationProviderResolver) {
             doSetProperty("validationProviderResolver", validationProviderResolver);
@@ -218,8 +218,8 @@ public interface BeanValidatorComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param validatorFactory the value to set
-         * @return the dsl builder
+         * &#64;param validatorFactory the value to set
+         * &#64;return the dsl builder
          */
         default BeanValidatorComponentBuilder validatorFactory(jakarta.validation.ValidatorFactory validatorFactory) {
             doSetProperty("validatorFactory", validatorFactory);

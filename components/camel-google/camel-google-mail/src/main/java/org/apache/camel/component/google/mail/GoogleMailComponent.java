@@ -101,6 +101,9 @@ public class GoogleMailComponent
         return clientFactory;
     }
 
+    /**
+     * The shared configuration of the component, whose options are the defaults of the options of each endpoint.
+     */
     @Override
     public void setConfiguration(GoogleMailConfiguration configuration) {
         super.setConfiguration(configuration);
@@ -114,6 +117,10 @@ public class GoogleMailComponent
         return super.getConfiguration();
     }
 
+    /**
+     * To use a custom GoogleMailClientFactory as factory for creating the client. The default is
+     * BatchGoogleMailClientFactory.
+     */
     public void setClientFactory(GoogleMailClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

@@ -63,6 +63,11 @@ public class JooqConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. NONE stores the record of the entityType in the message body (an insert
+     * or an update), EXECUTE runs a query, and FETCH runs a select query and sets its org.jooq.Result as the message
+     * body.
+     */
     public void setOperation(JooqOperation operation) {
         this.operation = operation;
     }
@@ -71,6 +76,10 @@ public class JooqConfiguration implements Cloneable {
         return databaseConfiguration;
     }
 
+    /**
+     * The org.jooq.Configuration that the consumer and the producer use to run their queries. It holds the connection
+     * to the database (a connection provider or a data source) and the SQL dialect.
+     */
     public void setDatabaseConfiguration(Configuration databaseConfiguration) {
         this.databaseConfiguration = databaseConfiguration;
     }
@@ -79,6 +88,11 @@ public class JooqConfiguration implements Cloneable {
         return entityType;
     }
 
+    /**
+     * The fully qualified name of the jOOQ generated record class (an org.jooq.UpdatableRecord) of the table. The
+     * consumer reads the rows of its table, and the producer stores records of this class for the NONE operation. The
+     * operation can follow after a slash, for example jooq:com.foo.BookRecord/fetch.
+     */
     public void setEntityType(Class<?> entityType) {
         this.entityType = entityType;
     }
@@ -87,6 +101,11 @@ public class JooqConfiguration implements Cloneable {
         return consumeDelete;
     }
 
+    /**
+     * Whether the consumer deletes a row from the table after its exchange is processed successfully. A row whose
+     * exchange failed or was marked rollback only is not deleted and is consumed again in the next poll. If false,
+     * every poll consumes all the rows of the table again.
+     */
     public void setConsumeDelete(boolean consumeDelete) {
         this.consumeDelete = consumeDelete;
     }
@@ -95,6 +114,10 @@ public class JooqConfiguration implements Cloneable {
         return query;
     }
 
+    /**
+     * A plain SQL statement that the producer runs for the EXECUTE and FETCH operations. When set, the message body is
+     * not read. The NONE operation does not use it.
+     */
     public void setQuery(String query) {
         this.query = query;
     }

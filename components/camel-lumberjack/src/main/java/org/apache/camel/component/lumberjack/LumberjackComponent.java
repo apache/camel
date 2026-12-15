@@ -82,6 +82,13 @@ public class LumberjackComponent extends DefaultComponent implements SSLContextP
         return sslContextParameters;
     }
 
+    /**
+     * The SSL configuration to accept the connections of the Lumberjack clients over TLS: the key store with the server
+     * certificate and, to require client certificates, the trust store and the clientAuthentication of the server
+     * parameters. It applies to the endpoints that do not set their own sslContextParameters, unless
+     * useGlobalSslContextParameters is enabled and the CamelContext has a global SSL configuration, which then takes
+     * precedence.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -91,6 +98,11 @@ public class LumberjackComponent extends DefaultComponent implements SSLContextP
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSL configuration of the CamelContext for the endpoints that do not set their own
+     * sslContextParameters. When the CamelContext has a global SSL configuration, it takes precedence over the
+     * sslContextParameters of this component.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

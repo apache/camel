@@ -39,7 +39,7 @@ public interface JettyComponentBuilderFactory {
      * Since: 1.2
      * Maven coordinates: org.apache.camel:camel-jetty
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JettyComponentBuilder jetty() {
         return new JettyComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface JettyComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -92,8 +92,8 @@ public interface JettyComponentBuilderFactory {
          * Default: 30000
          * Group: consumer
          * 
-         * @param continuationTimeout the value to set
-         * @return the dsl builder
+         * &#64;param continuationTimeout the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder continuationTimeout(java.lang.Long continuationTimeout) {
             doSetProperty("continuationTimeout", continuationTimeout);
@@ -112,8 +112,8 @@ public interface JettyComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param enableJmx the value to set
-         * @return the dsl builder
+         * &#64;param enableJmx the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder enableJmx(boolean enableJmx) {
             doSetProperty("enableJmx", enableJmx);
@@ -130,8 +130,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param maxThreads the value to set
-         * @return the dsl builder
+         * &#64;param maxThreads the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder maxThreads(java.lang.Integer maxThreads) {
             doSetProperty("maxThreads", maxThreads);
@@ -148,8 +148,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param minThreads the value to set
-         * @return the dsl builder
+         * &#64;param minThreads the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder minThreads(java.lang.Integer minThreads) {
             doSetProperty("minThreads", minThreads);
@@ -168,8 +168,8 @@ public interface JettyComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param muteException the value to set
-         * @return the dsl builder
+         * &#64;param muteException the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder muteException(boolean muteException) {
             doSetProperty("muteException", muteException);
@@ -184,8 +184,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param requestBufferSize the value to set
-         * @return the dsl builder
+         * &#64;param requestBufferSize the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder requestBufferSize(java.lang.Integer requestBufferSize) {
             doSetProperty("requestBufferSize", requestBufferSize);
@@ -202,8 +202,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param requestHeaderSize the value to set
-         * @return the dsl builder
+         * &#64;param requestHeaderSize the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder requestHeaderSize(java.lang.Integer requestHeaderSize) {
             doSetProperty("requestHeaderSize", requestHeaderSize);
@@ -219,8 +219,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param responseBufferSize the value to set
-         * @return the dsl builder
+         * &#64;param responseBufferSize the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder responseBufferSize(java.lang.Integer responseBufferSize) {
             doSetProperty("responseBufferSize", responseBufferSize);
@@ -236,8 +236,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param responseHeaderSize the value to set
-         * @return the dsl builder
+         * &#64;param responseHeaderSize the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder responseHeaderSize(java.lang.Integer responseHeaderSize) {
             doSetProperty("responseHeaderSize", responseHeaderSize);
@@ -257,8 +257,8 @@ public interface JettyComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param sendServerVersion the value to set
-         * @return the dsl builder
+         * &#64;param sendServerVersion the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder sendServerVersion(boolean sendServerVersion) {
             doSetProperty("sendServerVersion", sendServerVersion);
@@ -277,8 +277,8 @@ public interface JettyComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param useContinuation the value to set
-         * @return the dsl builder
+         * &#64;param useContinuation the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder useContinuation(boolean useContinuation) {
             doSetProperty("useContinuation", useContinuation);
@@ -299,8 +299,8 @@ public interface JettyComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param useXForwardedForHeader the value to set
-         * @return the dsl builder
+         * &#64;param useXForwardedForHeader the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder useXForwardedForHeader(boolean useXForwardedForHeader) {
             doSetProperty("useXForwardedForHeader", useXForwardedForHeader);
@@ -317,8 +317,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param fileSizeThreshold the value to set
-         * @return the dsl builder
+         * &#64;param fileSizeThreshold the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder fileSizeThreshold(int fileSizeThreshold) {
             doSetProperty("fileSizeThreshold", fileSizeThreshold);
@@ -334,8 +334,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param filesLocation the value to set
-         * @return the dsl builder
+         * &#64;param filesLocation the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder filesLocation(java.lang.String filesLocation) {
             doSetProperty("filesLocation", filesLocation);
@@ -353,8 +353,8 @@ public interface JettyComponentBuilderFactory {
          * Default: -1
          * Group: consumer (advanced)
          * 
-         * @param maxFileSize the value to set
-         * @return the dsl builder
+         * &#64;param maxFileSize the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder maxFileSize(long maxFileSize) {
             doSetProperty("maxFileSize", maxFileSize);
@@ -371,8 +371,8 @@ public interface JettyComponentBuilderFactory {
          * Default: -1
          * Group: consumer (advanced)
          * 
-         * @param maxRequestSize the value to set
-         * @return the dsl builder
+         * &#64;param maxRequestSize the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder maxRequestSize(long maxRequestSize) {
             doSetProperty("maxRequestSize", maxRequestSize);
@@ -390,8 +390,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param threadPool the value to set
-         * @return the dsl builder
+         * &#64;param threadPool the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder threadPool(org.eclipse.jetty.util.thread.ThreadPool threadPool) {
             doSetProperty("threadPool", threadPool);
@@ -414,8 +414,8 @@ public interface JettyComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param allowJavaSerializedObject the value to set
-         * @return the dsl builder
+         * &#64;param allowJavaSerializedObject the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder allowJavaSerializedObject(boolean allowJavaSerializedObject) {
             doSetProperty("allowJavaSerializedObject", allowJavaSerializedObject);
@@ -436,8 +436,8 @@ public interface JettyComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -456,8 +456,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param errorHandler the value to set
-         * @return the dsl builder
+         * &#64;param errorHandler the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder errorHandler(org.eclipse.jetty.server.handler.ErrorHandler errorHandler) {
             doSetProperty("errorHandler", errorHandler);
@@ -474,8 +474,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpBinding the value to set
-         * @return the dsl builder
+         * &#64;param httpBinding the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder httpBinding(org.apache.camel.http.common.HttpBinding httpBinding) {
             doSetProperty("httpBinding", httpBinding);
@@ -492,8 +492,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param httpConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder httpConfiguration(org.apache.camel.http.common.HttpConfiguration httpConfiguration) {
             doSetProperty("httpConfiguration", httpConfiguration);
@@ -510,8 +510,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param mbContainer the value to set
-         * @return the dsl builder
+         * &#64;param mbContainer the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder mbContainer(org.eclipse.jetty.jmx.MBeanContainer mbContainer) {
             doSetProperty("mbContainer", mbContainer);
@@ -527,8 +527,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param requestLog the value to set
-         * @return the dsl builder
+         * &#64;param requestLog the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder requestLog(org.eclipse.jetty.server.RequestLog requestLog) {
             doSetProperty("requestLog", requestLog);
@@ -546,8 +546,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param secureRequestCustomizer the value to set
-         * @return the dsl builder
+         * &#64;param secureRequestCustomizer the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder secureRequestCustomizer(org.eclipse.jetty.server.SecureRequestCustomizer secureRequestCustomizer) {
             doSetProperty("secureRequestCustomizer", secureRequestCustomizer);
@@ -564,8 +564,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -580,8 +580,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -597,8 +597,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -618,8 +618,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param deserializationFilter the value to set
-         * @return the dsl builder
+         * &#64;param deserializationFilter the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder deserializationFilter(java.lang.String deserializationFilter) {
             doSetProperty("deserializationFilter", deserializationFilter);
@@ -636,8 +636,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param keystore the value to set
-         * @return the dsl builder
+         * &#64;param keystore the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder keystore(java.lang.String keystore) {
             doSetProperty("keystore", keystore);
@@ -653,8 +653,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param socketConnectorProperties the value to set
-         * @return the dsl builder
+         * &#64;param socketConnectorProperties the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder socketConnectorProperties(java.util.Map<java.lang.String, java.lang.Object> socketConnectorProperties) {
             doSetProperty("socketConnectorProperties", socketConnectorProperties);
@@ -672,8 +672,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param socketConnectors the value to set
-         * @return the dsl builder
+         * &#64;param socketConnectors the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder socketConnectors(java.util.Map<java.lang.Integer, org.eclipse.jetty.server.ServerConnector> socketConnectors) {
             doSetProperty("socketConnectors", socketConnectors);
@@ -690,8 +690,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -710,8 +710,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslKeyPassword the value to set
-         * @return the dsl builder
+         * &#64;param sslKeyPassword the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder sslKeyPassword(java.lang.String sslKeyPassword) {
             doSetProperty("sslKeyPassword", sslKeyPassword);
@@ -728,8 +728,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslPassword the value to set
-         * @return the dsl builder
+         * &#64;param sslPassword the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder sslPassword(java.lang.String sslPassword) {
             doSetProperty("sslPassword", sslPassword);
@@ -747,8 +747,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslSocketConnectorProperties the value to set
-         * @return the dsl builder
+         * &#64;param sslSocketConnectorProperties the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder sslSocketConnectorProperties(java.util.Map<java.lang.String, java.lang.Object> sslSocketConnectorProperties) {
             doSetProperty("sslSocketConnectorProperties", sslSocketConnectorProperties);
@@ -766,8 +766,8 @@ public interface JettyComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslSocketConnectors the value to set
-         * @return the dsl builder
+         * &#64;param sslSocketConnectors the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder sslSocketConnectors(java.util.Map<java.lang.Integer, org.eclipse.jetty.server.ServerConnector> sslSocketConnectors) {
             doSetProperty("sslSocketConnectors", sslSocketConnectors);
@@ -785,8 +785,8 @@ public interface JettyComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default JettyComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

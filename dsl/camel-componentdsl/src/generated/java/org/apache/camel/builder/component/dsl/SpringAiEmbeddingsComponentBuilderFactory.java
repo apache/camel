@@ -39,7 +39,7 @@ public interface SpringAiEmbeddingsComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-spring-ai-embeddings
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringAiEmbeddingsComponentBuilder springAiEmbeddings() {
         return new SpringAiEmbeddingsComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface SpringAiEmbeddingsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiEmbeddingsComponentBuilder configuration(org.apache.camel.component.springai.embeddings.SpringAiEmbeddingsConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -79,8 +79,8 @@ public interface SpringAiEmbeddingsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param embeddingModel the value to set
-         * @return the dsl builder
+         * &#64;param embeddingModel the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiEmbeddingsComponentBuilder embeddingModel(org.springframework.ai.embedding.EmbeddingModel embeddingModel) {
             doSetProperty("embeddingModel", embeddingModel);
@@ -104,8 +104,8 @@ public interface SpringAiEmbeddingsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiEmbeddingsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -126,8 +126,8 @@ public interface SpringAiEmbeddingsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiEmbeddingsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

@@ -41,7 +41,7 @@ public interface SpringLdapComponentBuilderFactory {
      * Since: 2.11
      * Maven coordinates: org.apache.camel:camel-spring-ldap
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringLdapComponentBuilder springLdap() {
         return new SpringLdapComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface SpringLdapComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SpringLdapComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface SpringLdapComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SpringLdapComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

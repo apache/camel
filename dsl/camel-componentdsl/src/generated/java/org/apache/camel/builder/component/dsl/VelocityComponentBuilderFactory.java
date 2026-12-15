@@ -41,7 +41,7 @@ public interface VelocityComponentBuilderFactory {
      * Since: 1.2
      * Maven coordinates: org.apache.camel:camel-velocity
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static VelocityComponentBuilder velocity() {
         return new VelocityComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface VelocityComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowContextMapAll the value to set
-         * @return the dsl builder
+         * &#64;param allowContextMapAll the value to set
+         * &#64;return the dsl builder
          */
         default VelocityComponentBuilder allowContextMapAll(boolean allowContextMapAll) {
             doSetProperty("allowContextMapAll", allowContextMapAll);
@@ -86,8 +86,8 @@ public interface VelocityComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default VelocityComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -103,8 +103,8 @@ public interface VelocityComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default VelocityComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -128,8 +128,8 @@ public interface VelocityComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default VelocityComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -150,8 +150,8 @@ public interface VelocityComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default VelocityComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -170,8 +170,8 @@ public interface VelocityComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param velocityEngine the value to set
-         * @return the dsl builder
+         * &#64;param velocityEngine the value to set
+         * &#64;return the dsl builder
          */
         default VelocityComponentBuilder velocityEngine(org.apache.velocity.app.VelocityEngine velocityEngine) {
             doSetProperty("velocityEngine", velocityEngine);

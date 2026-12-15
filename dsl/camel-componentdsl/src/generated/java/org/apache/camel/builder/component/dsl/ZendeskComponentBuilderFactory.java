@@ -41,7 +41,7 @@ public interface ZendeskComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-zendesk
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ZendeskComponentBuilder zendesk() {
         return new ZendeskComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface ZendeskComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serverUrl the value to set
-         * @return the dsl builder
+         * &#64;param serverUrl the value to set
+         * &#64;return the dsl builder
          */
         default ZendeskComponentBuilder serverUrl(java.lang.String serverUrl) {
             doSetProperty("serverUrl", serverUrl);
@@ -88,8 +88,8 @@ public interface ZendeskComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default ZendeskComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -113,8 +113,8 @@ public interface ZendeskComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ZendeskComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -135,8 +135,8 @@ public interface ZendeskComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ZendeskComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -151,8 +151,8 @@ public interface ZendeskComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default ZendeskComponentBuilder configuration(org.apache.camel.component.zendesk.ZendeskConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -170,8 +170,8 @@ public interface ZendeskComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param zendesk the value to set
-         * @return the dsl builder
+         * &#64;param zendesk the value to set
+         * &#64;return the dsl builder
          */
         default ZendeskComponentBuilder zendesk(org.zendesk.client.v2.Zendesk zendesk) {
             doSetProperty("zendesk", zendesk);
@@ -186,8 +186,8 @@ public interface ZendeskComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthToken the value to set
-         * @return the dsl builder
+         * &#64;param oauthToken the value to set
+         * &#64;return the dsl builder
          */
         default ZendeskComponentBuilder oauthToken(java.lang.String oauthToken) {
             doSetProperty("oauthToken", oauthToken);
@@ -202,8 +202,8 @@ public interface ZendeskComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default ZendeskComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -218,8 +218,8 @@ public interface ZendeskComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param token the value to set
-         * @return the dsl builder
+         * &#64;param token the value to set
+         * &#64;return the dsl builder
          */
         default ZendeskComponentBuilder token(java.lang.String token) {
             doSetProperty("token", token);
@@ -234,8 +234,8 @@ public interface ZendeskComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default ZendeskComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

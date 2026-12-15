@@ -41,7 +41,7 @@ public interface CxfComponentBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-cxf-soap
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CxfComponentBuilder cxf() {
         return new CxfComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface CxfComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default CxfComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -97,8 +97,8 @@ public interface CxfComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default CxfComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -120,8 +120,8 @@ public interface CxfComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param allowStreaming the value to set
-         * @return the dsl builder
+         * &#64;param allowStreaming the value to set
+         * &#64;return the dsl builder
          */
         default CxfComponentBuilder allowStreaming(java.lang.Boolean allowStreaming) {
             doSetProperty("allowStreaming", allowStreaming);
@@ -142,8 +142,8 @@ public interface CxfComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CxfComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -164,8 +164,8 @@ public interface CxfComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param synchronous the value to set
-         * @return the dsl builder
+         * &#64;param synchronous the value to set
+         * &#64;return the dsl builder
          */
         default CxfComponentBuilder synchronous(boolean synchronous) {
             doSetProperty("synchronous", synchronous);
@@ -182,8 +182,8 @@ public interface CxfComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default CxfComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -202,8 +202,8 @@ public interface CxfComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default CxfComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

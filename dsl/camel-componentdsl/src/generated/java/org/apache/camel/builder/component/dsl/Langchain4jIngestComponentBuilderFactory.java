@@ -43,7 +43,7 @@ public interface Langchain4jIngestComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-langchain4j-ingest
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jIngestComponentBuilder langchain4jIngest() {
         return new Langchain4jIngestComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder configuration(org.apache.camel.component.langchain4j.ingest.LangChain4jIngestConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -90,8 +90,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param contentType the value to set
-         * @return the dsl builder
+         * &#64;param contentType the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder contentType(java.lang.String contentType) {
             doSetProperty("contentType", contentType);
@@ -112,8 +112,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * Default: CamelLangChain4jIngestDocumentId
          * Group: producer
          * 
-         * @param documentIdHeader the value to set
-         * @return the dsl builder
+         * &#64;param documentIdHeader the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder documentIdHeader(java.lang.String documentIdHeader) {
             doSetProperty("documentIdHeader", documentIdHeader);
@@ -136,8 +136,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * Default: 32
          * Group: producer
          * 
-         * @param embeddingBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param embeddingBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder embeddingBatchSize(int embeddingBatchSize) {
             doSetProperty("embeddingBatchSize", embeddingBatchSize);
@@ -155,8 +155,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param embeddingModel the value to set
-         * @return the dsl builder
+         * &#64;param embeddingModel the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder embeddingModel(dev.langchain4j.model.embedding.EmbeddingModel embeddingModel) {
             doSetProperty("embeddingModel", embeddingModel);
@@ -174,8 +174,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param embeddingStore the value to set
-         * @return the dsl builder
+         * &#64;param embeddingStore the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder embeddingStore(dev.langchain4j.store.embedding.EmbeddingStore<dev.langchain4j.data.segment.TextSegment> embeddingStore) {
             doSetProperty("embeddingStore", embeddingStore);
@@ -199,8 +199,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -221,8 +221,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * Default: 50
          * Group: producer
          * 
-         * @param maxOverlapSize the value to set
-         * @return the dsl builder
+         * &#64;param maxOverlapSize the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder maxOverlapSize(int maxOverlapSize) {
             doSetProperty("maxOverlapSize", maxOverlapSize);
@@ -242,8 +242,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * Default: 500
          * Group: producer
          * 
-         * @param maxSegmentSize the value to set
-         * @return the dsl builder
+         * &#64;param maxSegmentSize the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder maxSegmentSize(int maxSegmentSize) {
             doSetProperty("maxSegmentSize", maxSegmentSize);
@@ -268,8 +268,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * Default: TEXT
          * Group: producer
          * 
-         * @param modality the value to set
-         * @return the dsl builder
+         * &#64;param modality the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder modality(org.apache.camel.component.langchain4j.ingest.IngestModality modality) {
             doSetProperty("modality", modality);
@@ -290,8 +290,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -313,8 +313,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param documentSplitter the value to set
-         * @return the dsl builder
+         * &#64;param documentSplitter the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder documentSplitter(dev.langchain4j.data.document.DocumentSplitter documentSplitter) {
             doSetProperty("documentSplitter", documentSplitter);
@@ -344,8 +344,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param idempotentRepository the value to set
-         * @return the dsl builder
+         * &#64;param idempotentRepository the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder idempotentRepository(org.apache.camel.spi.IdempotentRepository idempotentRepository) {
             doSetProperty("idempotentRepository", idempotentRepository);
@@ -367,8 +367,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param maxDocumentSize the value to set
-         * @return the dsl builder
+         * &#64;param maxDocumentSize the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder maxDocumentSize(int maxDocumentSize) {
             doSetProperty("maxDocumentSize", maxDocumentSize);
@@ -390,8 +390,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param documentFilter the value to set
-         * @return the dsl builder
+         * &#64;param documentFilter the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder documentFilter(org.apache.camel.Predicate documentFilter) {
             doSetProperty("documentFilter", documentFilter);
@@ -410,8 +410,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param excludeId the value to set
-         * @return the dsl builder
+         * &#64;param excludeId the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder excludeId(java.lang.String excludeId) {
             doSetProperty("excludeId", excludeId);
@@ -431,8 +431,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param includeId the value to set
-         * @return the dsl builder
+         * &#64;param includeId the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder includeId(java.lang.String includeId) {
             doSetProperty("includeId", includeId);
@@ -450,8 +450,8 @@ public interface Langchain4jIngestComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param minDocumentSize the value to set
-         * @return the dsl builder
+         * &#64;param minDocumentSize the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jIngestComponentBuilder minDocumentSize(int minDocumentSize) {
             doSetProperty("minDocumentSize", minDocumentSize);

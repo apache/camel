@@ -43,7 +43,7 @@ public interface LlmComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-openai
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LlmComponentBuilder llm() {
         return new LlmComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface LlmComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default LlmComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);
@@ -81,8 +81,8 @@ public interface LlmComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param audioModel the value to set
-         * @return the dsl builder
+         * &#64;param audioModel the value to set
+         * &#64;return the dsl builder
          */
         default LlmComponentBuilder audioModel(java.lang.String audioModel) {
             doSetProperty("audioModel", audioModel);
@@ -99,8 +99,8 @@ public interface LlmComponentBuilderFactory {
          * Default: https://api.openai.com/v1
          * Group: common
          * 
-         * @param baseUrl the value to set
-         * @return the dsl builder
+         * &#64;param baseUrl the value to set
+         * &#64;return the dsl builder
          */
         default LlmComponentBuilder baseUrl(java.lang.String baseUrl) {
             doSetProperty("baseUrl", baseUrl);
@@ -115,8 +115,8 @@ public interface LlmComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param embeddingModel the value to set
-         * @return the dsl builder
+         * &#64;param embeddingModel the value to set
+         * &#64;return the dsl builder
          */
         default LlmComponentBuilder embeddingModel(java.lang.String embeddingModel) {
             doSetProperty("embeddingModel", embeddingModel);
@@ -131,8 +131,8 @@ public interface LlmComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param model the value to set
-         * @return the dsl builder
+         * &#64;param model the value to set
+         * &#64;return the dsl builder
          */
         default LlmComponentBuilder model(java.lang.String model) {
             doSetProperty("model", model);
@@ -159,8 +159,8 @@ public interface LlmComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default LlmComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -184,8 +184,8 @@ public interface LlmComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default LlmComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -206,8 +206,8 @@ public interface LlmComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default LlmComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -223,8 +223,8 @@ public interface LlmComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default LlmComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

@@ -97,6 +97,9 @@ public class MilvusConfiguration implements Cloneable {
         return action;
     }
 
+    /**
+     * The action to perform. The CamelMilvusAction header, when set, wins over this option.
+     */
     public void setAction(MilvusAction action) {
         this.action = action;
     }
@@ -105,6 +108,10 @@ public class MilvusConfiguration implements Cloneable {
         return host;
     }
 
+    /**
+     * The host name or IP address of the Milvus server. Not used when a MilvusClient is set with
+     * MilvusConfiguration.setClient().
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -113,6 +120,9 @@ public class MilvusConfiguration implements Cloneable {
         return port;
     }
 
+    /**
+     * The gRPC port of the Milvus server. Not used when a MilvusClient is set with MilvusConfiguration.setClient().
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -121,6 +131,11 @@ public class MilvusConfiguration implements Cloneable {
         return token;
     }
 
+    /**
+     * The token that the client sends to authenticate with Milvus: a user name and password joined by a colon, or an
+     * API key of Zilliz Cloud. If not set, the client sends no credentials. Not used when a MilvusClient is set with
+     * MilvusConfiguration.setClient().
+     */
     public void setToken(String token) {
         this.token = token;
     }
@@ -129,6 +144,11 @@ public class MilvusConfiguration implements Cloneable {
         return timeout;
     }
 
+    /**
+     * The timeout in milliseconds for connecting to the Milvus server, 10000 if not set. The value must be greater than
+     * 0. It is not a timeout of each request: the requests have no deadline. Not used when a MilvusClient is set with
+     * MilvusConfiguration.setClient().
+     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -137,6 +157,12 @@ public class MilvusConfiguration implements Cloneable {
         return secure;
     }
 
+    /**
+     * Whether to connect to the Milvus server with TLS. If not set, the connection is plaintext, and the token is sent
+     * in clear text, unless serverPemPath, or caPemPath with clientPemPath and clientKeyPath, is set. Without these
+     * options, the client trusts the certificate authorities of the JVM. Not used when a MilvusClient is set with
+     * MilvusConfiguration.setClient().
+     */
     public void setSecure(boolean secure) {
         this.secure = secure;
     }
@@ -145,6 +171,11 @@ public class MilvusConfiguration implements Cloneable {
         return serverPemPath;
     }
 
+    /**
+     * The path of a PEM file with the certificate of the Milvus server, or of the certificate authority that signed it,
+     * that the client trusts for one-way TLS. Setting it connects with TLS. Not used when a MilvusClient is set with
+     * MilvusConfiguration.setClient().
+     */
     public void setServerPemPath(String serverPemPath) {
         this.serverPemPath = serverPemPath;
     }
@@ -153,6 +184,11 @@ public class MilvusConfiguration implements Cloneable {
         return serverName;
     }
 
+    /**
+     * The name that the client expects in the certificate of the Milvus server (the authority of the gRPC channel),
+     * when it differs from the host. Only used with serverPemPath, where the host is used if not set, or with mutual
+     * TLS. Not used when a MilvusClient is set with MilvusConfiguration.setClient().
+     */
     public void setServerName(String serverName) {
         this.serverName = serverName;
     }
@@ -161,6 +197,11 @@ public class MilvusConfiguration implements Cloneable {
         return caPemPath;
     }
 
+    /**
+     * The path of a PEM file with the certificate authority that the client trusts for mutual TLS. Set it together with
+     * clientPemPath and clientKeyPath; for one-way TLS use serverPemPath instead. Not used when a MilvusClient is set
+     * with MilvusConfiguration.setClient().
+     */
     public void setCaPemPath(String caPemPath) {
         this.caPemPath = caPemPath;
     }
@@ -169,6 +210,10 @@ public class MilvusConfiguration implements Cloneable {
         return clientPemPath;
     }
 
+    /**
+     * The path of a PEM file with the certificate of the client for mutual TLS. Set it together with caPemPath and
+     * clientKeyPath. Not used when a MilvusClient is set with MilvusConfiguration.setClient().
+     */
     public void setClientPemPath(String clientPemPath) {
         this.clientPemPath = clientPemPath;
     }
@@ -177,6 +222,10 @@ public class MilvusConfiguration implements Cloneable {
         return clientKeyPath;
     }
 
+    /**
+     * The path of a PEM file with the private key (PKCS#8) of the client for mutual TLS. Set it together with caPemPath
+     * and clientPemPath. Not used when a MilvusClient is set with MilvusConfiguration.setClient().
+     */
     public void setClientKeyPath(String clientKeyPath) {
         this.clientKeyPath = clientKeyPath;
     }

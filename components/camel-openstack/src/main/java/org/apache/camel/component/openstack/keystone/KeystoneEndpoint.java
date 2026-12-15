@@ -124,6 +124,9 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return subsystem;
     }
 
+    /**
+     * The kind of Keystone resource to manage: regions, domains, projects, users or groups.
+     */
     public void setSubsystem(String subsystem) {
         this.subsystem = subsystem;
     }
@@ -133,6 +136,9 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return domain;
     }
 
+    /**
+     * The name of the domain the user belongs to, used to authenticate with Identity API V3.
+     */
     public void setDomain(String domain) {
         this.domain = domain;
     }
@@ -142,6 +148,9 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return project;
     }
 
+    /**
+     * The ID of the project to scope the authentication to.
+     */
     public void setProject(String project) {
         this.project = project;
     }
@@ -151,6 +160,10 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return operation;
     }
 
+    /**
+     * The operation to perform: create, get, getAll, update or delete, and for groups also addUserToGroup,
+     * checkUserGroup and removeUserFromGroup.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -160,6 +173,9 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return username;
     }
 
+    /**
+     * The name of the OpenStack user to authenticate as.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -169,6 +185,9 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return password;
     }
 
+    /**
+     * The password of the OpenStack user.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -178,6 +197,9 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return host;
     }
 
+    /**
+     * The URL of the OpenStack Identity service (Keystone) to authenticate with, for example http://controller:5000/v3.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -187,6 +209,10 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return config;
     }
 
+    /**
+     * The openstack4j client configuration (org.openstack4j.core.transport.Config), for example to set connection and
+     * read timeouts, an SSLContext or a proxy. When not set, the openstack4j defaults are used.
+     */
     public void setConfig(Config config) {
         this.config = config;
     }

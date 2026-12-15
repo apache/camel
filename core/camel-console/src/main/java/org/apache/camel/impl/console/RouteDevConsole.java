@@ -118,19 +118,34 @@ public class RouteDevConsole extends AbstractDevConsole {
             @Metadata(description = "The routes (only present when no action was requested)") List<RouteEntry> routes) {
     }
 
+    /**
+     * Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern
+     * (exact, wildcard such as foo* or regular expression), or group:&lt;pattern&gt; to match the route group. With
+     * action, a comma-separated list of patterns of route ids (or group:&lt;pattern&gt;) to act on, all routes when not
+     * given
+     */
     @Metadata(label = "query",
               description = "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression), or group:<pattern> to match the route group. With action, a comma-separated list of patterns of route ids (or group:<pattern>) to act on, all routes when not given",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Maximum number of routes to show
+     */
     @Metadata(label = "query", description = "Maximum number of routes to show", javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
+    /**
+     * Whether to include the processors of each route, with their statistics
+     */
     @Metadata(label = "query", description = "Whether to include the processors of each route, with their statistics",
               javaType = "java.lang.Boolean",
               defaultValue = "false")
     public static final String PROCESSORS = "processors";
 
+    /**
+     * Starts, stops, suspends or resumes the routes that match filter (all routes when no filter is given)
+     */
     @Metadata(label = "query",
               description = "Starts, stops, suspends or resumes the routes that match filter (all routes when no filter is given)",
               javaType = "java.lang.String", enums = "start,stop,suspend,resume")

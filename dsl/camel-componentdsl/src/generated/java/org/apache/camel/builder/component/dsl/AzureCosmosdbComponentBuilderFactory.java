@@ -41,7 +41,7 @@ public interface AzureCosmosdbComponentBuilderFactory {
      * Since: 3.10
      * Maven coordinates: org.apache.camel:camel-azure-cosmosdb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AzureCosmosdbComponentBuilder azureCosmosdb() {
         return new AzureCosmosdbComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param clientTelemetryEnabled the value to set
-         * @return the dsl builder
+         * &#64;param clientTelemetryEnabled the value to set
+         * &#64;return the dsl builder
          */
         @Deprecated
         default AzureCosmosdbComponentBuilder clientTelemetryEnabled(boolean clientTelemetryEnabled) {
@@ -82,8 +82,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder configuration(org.apache.camel.component.azure.cosmosdb.CosmosDbConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -104,8 +104,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: DIRECT
          * Group: common
          * 
-         * @param connectionMode the value to set
-         * @return the dsl builder
+         * &#64;param connectionMode the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder connectionMode(com.azure.cosmos.ConnectionMode connectionMode) {
             doSetProperty("connectionMode", connectionMode);
@@ -125,8 +125,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param connectionSharingAcrossClientsEnabled the value to set
-         * @return the dsl builder
+         * &#64;param connectionSharingAcrossClientsEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder connectionSharingAcrossClientsEnabled(boolean connectionSharingAcrossClientsEnabled) {
             doSetProperty("connectionSharingAcrossClientsEnabled", connectionSharingAcrossClientsEnabled);
@@ -146,8 +146,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: Session
          * Group: common
          * 
-         * @param consistencyLevel the value to set
-         * @return the dsl builder
+         * &#64;param consistencyLevel the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder consistencyLevel(com.azure.cosmos.ConsistencyLevel consistencyLevel) {
             doSetProperty("consistencyLevel", consistencyLevel);
@@ -165,8 +165,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param containerPartitionKeyPath the value to set
-         * @return the dsl builder
+         * &#64;param containerPartitionKeyPath the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder containerPartitionKeyPath(java.lang.String containerPartitionKeyPath) {
             doSetProperty("containerPartitionKeyPath", containerPartitionKeyPath);
@@ -186,8 +186,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param contentResponseOnWriteEnabled the value to set
-         * @return the dsl builder
+         * &#64;param contentResponseOnWriteEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder contentResponseOnWriteEnabled(boolean contentResponseOnWriteEnabled) {
             doSetProperty("contentResponseOnWriteEnabled", contentResponseOnWriteEnabled);
@@ -209,8 +209,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param cosmosAsyncClient the value to set
-         * @return the dsl builder
+         * &#64;param cosmosAsyncClient the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder cosmosAsyncClient(com.azure.cosmos.CosmosAsyncClient cosmosAsyncClient) {
             doSetProperty("cosmosAsyncClient", cosmosAsyncClient);
@@ -232,8 +232,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param createContainerIfNotExists the value to set
-         * @return the dsl builder
+         * &#64;param createContainerIfNotExists the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder createContainerIfNotExists(boolean createContainerIfNotExists) {
             doSetProperty("createContainerIfNotExists", createContainerIfNotExists);
@@ -254,8 +254,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param createDatabaseIfNotExists the value to set
-         * @return the dsl builder
+         * &#64;param createDatabaseIfNotExists the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder createDatabaseIfNotExists(boolean createDatabaseIfNotExists) {
             doSetProperty("createDatabaseIfNotExists", createDatabaseIfNotExists);
@@ -271,8 +271,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param databaseEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param databaseEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder databaseEndpoint(java.lang.String databaseEndpoint) {
             doSetProperty("databaseEndpoint", databaseEndpoint);
@@ -290,8 +290,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param multipleWriteRegionsEnabled the value to set
-         * @return the dsl builder
+         * &#64;param multipleWriteRegionsEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder multipleWriteRegionsEnabled(boolean multipleWriteRegionsEnabled) {
             doSetProperty("multipleWriteRegionsEnabled", multipleWriteRegionsEnabled);
@@ -307,8 +307,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param preferredRegions the value to set
-         * @return the dsl builder
+         * &#64;param preferredRegions the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder preferredRegions(java.lang.String preferredRegions) {
             doSetProperty("preferredRegions", preferredRegions);
@@ -326,8 +326,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param readRequestsFallbackEnabled the value to set
-         * @return the dsl builder
+         * &#64;param readRequestsFallbackEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder readRequestsFallbackEnabled(boolean readRequestsFallbackEnabled) {
             doSetProperty("readRequestsFallbackEnabled", readRequestsFallbackEnabled);
@@ -348,8 +348,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param throughputProperties the value to set
-         * @return the dsl builder
+         * &#64;param throughputProperties the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder throughputProperties(com.azure.cosmos.models.ThroughputProperties throughputProperties) {
             doSetProperty("throughputProperties", throughputProperties);
@@ -376,8 +376,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -398,8 +398,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param changeFeedProcessorOptions the value to set
-         * @return the dsl builder
+         * &#64;param changeFeedProcessorOptions the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder changeFeedProcessorOptions(com.azure.cosmos.models.ChangeFeedProcessorOptions changeFeedProcessorOptions) {
             doSetProperty("changeFeedProcessorOptions", changeFeedProcessorOptions);
@@ -417,8 +417,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param createLeaseContainerIfNotExists the value to set
-         * @return the dsl builder
+         * &#64;param createLeaseContainerIfNotExists the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder createLeaseContainerIfNotExists(boolean createLeaseContainerIfNotExists) {
             doSetProperty("createLeaseContainerIfNotExists", createLeaseContainerIfNotExists);
@@ -435,8 +435,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param createLeaseDatabaseIfNotExists the value to set
-         * @return the dsl builder
+         * &#64;param createLeaseDatabaseIfNotExists the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder createLeaseDatabaseIfNotExists(boolean createLeaseDatabaseIfNotExists) {
             doSetProperty("createLeaseDatabaseIfNotExists", createLeaseDatabaseIfNotExists);
@@ -453,8 +453,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param hostName the value to set
-         * @return the dsl builder
+         * &#64;param hostName the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder hostName(java.lang.String hostName) {
             doSetProperty("hostName", hostName);
@@ -474,8 +474,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: camel-lease
          * Group: consumer
          * 
-         * @param leaseContainerName the value to set
-         * @return the dsl builder
+         * &#64;param leaseContainerName the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder leaseContainerName(java.lang.String leaseContainerName) {
             doSetProperty("leaseContainerName", leaseContainerName);
@@ -490,8 +490,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param leaseDatabaseName the value to set
-         * @return the dsl builder
+         * &#64;param leaseDatabaseName the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder leaseDatabaseName(java.lang.String leaseDatabaseName) {
             doSetProperty("leaseDatabaseName", leaseDatabaseName);
@@ -506,8 +506,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param itemId the value to set
-         * @return the dsl builder
+         * &#64;param itemId the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder itemId(java.lang.String itemId) {
             doSetProperty("itemId", itemId);
@@ -525,8 +525,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param itemPartitionKey the value to set
-         * @return the dsl builder
+         * &#64;param itemPartitionKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder itemPartitionKey(java.lang.String itemPartitionKey) {
             doSetProperty("itemPartitionKey", itemPartitionKey);
@@ -550,8 +550,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -571,8 +571,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: listDatabases
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder operation(org.apache.camel.component.azure.cosmosdb.CosmosDbOperationsDefinition operation) {
             doSetProperty("operation", operation);
@@ -588,8 +588,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param query the value to set
-         * @return the dsl builder
+         * &#64;param query the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder query(java.lang.String query) {
             doSetProperty("query", query);
@@ -607,8 +607,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param queryRequestOptions the value to set
-         * @return the dsl builder
+         * &#64;param queryRequestOptions the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder queryRequestOptions(com.azure.cosmos.models.CosmosQueryRequestOptions queryRequestOptions) {
             doSetProperty("queryRequestOptions", queryRequestOptions);
@@ -628,8 +628,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param indexingPolicy the value to set
-         * @return the dsl builder
+         * &#64;param indexingPolicy the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder indexingPolicy(com.azure.cosmos.models.IndexingPolicy indexingPolicy) {
             doSetProperty("indexingPolicy", indexingPolicy);
@@ -650,8 +650,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -668,8 +668,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accountKey the value to set
-         * @return the dsl builder
+         * &#64;param accountKey the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder accountKey(java.lang.String accountKey) {
             doSetProperty("accountKey", accountKey);
@@ -690,8 +690,8 @@ public interface AzureCosmosdbComponentBuilderFactory {
          * Default: SHARED_ACCOUNT_KEY
          * Group: security
          * 
-         * @param credentialType the value to set
-         * @return the dsl builder
+         * &#64;param credentialType the value to set
+         * &#64;return the dsl builder
          */
         default AzureCosmosdbComponentBuilder credentialType(org.apache.camel.component.azure.common.CredentialType credentialType) {
             doSetProperty("credentialType", credentialType);

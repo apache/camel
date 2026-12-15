@@ -60,6 +60,10 @@ public class MinioComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of this component start from. The options set on an endpoint replace its
+     * values.
+     */
     public void setConfiguration(MinioConfiguration configuration) {
         this.configuration = configuration;
     }

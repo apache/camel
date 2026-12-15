@@ -494,10 +494,10 @@ public interface PgVectorEndpointBuilderFactory {
          * The values of the ? placeholders of the CamelPgVectorFilter header of
          * SIMILARITY_SEARCH, or of the deleteFilter option of DELETE_BY_FILTER,
          * in order. For example the filter text_content LIKE ? AND
-         * metadata::jsonb-&gt;&gt;'category' = ? with the List [%hello%,
-         * science]. SIMILARITY_SEARCH binds it only when the
-         * CamelPgVectorFilter header is set. DELETE_BY_FILTER fails when it is
-         * not a List or an array.
+         * metadata::jsonb-&gt;&gt;'category' = ? with the List
+         * [&quot;%hello%&quot;, &quot;science&quot;]. SIMILARITY_SEARCH binds
+         * it only when the CamelPgVectorFilter header is set. DELETE_BY_FILTER
+         * fails when it is not a List or an array.
          * 
          * The option is a: {@code java.util.List} type.
          * 

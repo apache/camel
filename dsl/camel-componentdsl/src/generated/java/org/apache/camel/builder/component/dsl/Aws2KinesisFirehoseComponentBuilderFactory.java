@@ -39,7 +39,7 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
      * Since: 3.2
      * Maven coordinates: org.apache.camel:camel-aws2-kinesis
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2KinesisFirehoseComponentBuilder aws2KinesisFirehose() {
         return new Aws2KinesisFirehoseComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param cborEnabled the value to set
-         * @return the dsl builder
+         * &#64;param cborEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder cborEnabled(boolean cborEnabled) {
             doSetProperty("cborEnabled", cborEnabled);
@@ -81,8 +81,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder configuration(org.apache.camel.component.aws2.firehose.KinesisFirehose2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -100,8 +100,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -125,8 +125,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -146,8 +146,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder operation(org.apache.camel.component.aws2.firehose.KinesisFirehose2Operations operation) {
             doSetProperty("operation", operation);
@@ -163,8 +163,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -180,8 +180,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -201,8 +201,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -221,8 +221,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param amazonKinesisFirehoseClient the value to set
-         * @return the dsl builder
+         * &#64;param amazonKinesisFirehoseClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder amazonKinesisFirehoseClient(software.amazon.awssdk.services.firehose.FirehoseClient amazonKinesisFirehoseClient) {
             doSetProperty("amazonKinesisFirehoseClient", amazonKinesisFirehoseClient);
@@ -243,8 +243,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -259,8 +259,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -275,8 +275,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -295,8 +295,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -314,8 +314,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -332,8 +332,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -351,8 +351,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -369,8 +369,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -388,8 +388,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -409,8 +409,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -430,8 +430,8 @@ public interface Aws2KinesisFirehoseComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2KinesisFirehoseComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

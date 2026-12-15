@@ -42,6 +42,10 @@ public final class DebeziumPostgresComponent extends DebeziumComponent<PostgresC
         return configuration;
     }
 
+    /**
+     * A shared configuration with the default connector options of all the endpoints of this component. Each endpoint
+     * uses a copy, which its own options override.
+     */
     @Override
     public void setConfiguration(PostgresConnectorEmbeddedDebeziumConfiguration configuration) {
         this.configuration = configuration;

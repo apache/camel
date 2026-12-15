@@ -41,7 +41,7 @@ public interface ClickhouseComponentBuilderFactory {
      * Since: 4.22
      * Maven coordinates: org.apache.camel:camel-clickhouse
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ClickhouseComponentBuilder clickhouse() {
         return new ClickhouseComponentBuilderImpl();
@@ -66,8 +66,8 @@ public interface ClickhouseComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param client the value to set
-         * @return the dsl builder
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
          */
         default ClickhouseComponentBuilder client(com.clickhouse.client.api.Client client) {
             doSetProperty("client", client);
@@ -86,8 +86,8 @@ public interface ClickhouseComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param compression the value to set
-         * @return the dsl builder
+         * &#64;param compression the value to set
+         * &#64;return the dsl builder
          */
         default ClickhouseComponentBuilder compression(boolean compression) {
             doSetProperty("compression", compression);
@@ -111,8 +111,8 @@ public interface ClickhouseComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ClickhouseComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -129,8 +129,8 @@ public interface ClickhouseComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param serverUrl the value to set
-         * @return the dsl builder
+         * &#64;param serverUrl the value to set
+         * &#64;return the dsl builder
          */
         default ClickhouseComponentBuilder serverUrl(java.lang.String serverUrl) {
             doSetProperty("serverUrl", serverUrl);
@@ -151,8 +151,8 @@ public interface ClickhouseComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ClickhouseComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -167,8 +167,8 @@ public interface ClickhouseComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default ClickhouseComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -190,8 +190,8 @@ public interface ClickhouseComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param ssl the value to set
-         * @return the dsl builder
+         * &#64;param ssl the value to set
+         * &#64;return the dsl builder
          */
         default ClickhouseComponentBuilder ssl(boolean ssl) {
             doSetProperty("ssl", ssl);
@@ -209,8 +209,8 @@ public interface ClickhouseComponentBuilderFactory {
          * Default: default
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default ClickhouseComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

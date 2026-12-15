@@ -41,7 +41,7 @@ public interface TahuEdgeComponentBuilderFactory {
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-tahu
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TahuEdgeComponentBuilder tahuEdge() {
         return new TahuEdgeComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param checkClientIdLength the value to set
-         * @return the dsl builder
+         * &#64;param checkClientIdLength the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder checkClientIdLength(boolean checkClientIdLength) {
             doSetProperty("checkClientIdLength", checkClientIdLength);
@@ -79,8 +79,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -96,8 +96,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * Default: 30
          * Group: common
          * 
-         * @param keepAliveTimeout the value to set
-         * @return the dsl builder
+         * &#64;param keepAliveTimeout the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder keepAliveTimeout(int keepAliveTimeout) {
             doSetProperty("keepAliveTimeout", keepAliveTimeout);
@@ -115,8 +115,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * Default: 5000
          * Group: common
          * 
-         * @param rebirthDebounceDelay the value to set
-         * @return the dsl builder
+         * &#64;param rebirthDebounceDelay the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder rebirthDebounceDelay(long rebirthDebounceDelay) {
             doSetProperty("rebirthDebounceDelay", rebirthDebounceDelay);
@@ -134,8 +134,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param servers the value to set
-         * @return the dsl builder
+         * &#64;param servers the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder servers(java.lang.String servers) {
             doSetProperty("servers", servers);
@@ -159,8 +159,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -181,8 +181,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -198,8 +198,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder configuration(org.apache.camel.component.tahu.TahuConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -213,8 +213,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -232,8 +232,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -253,8 +253,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -268,8 +268,8 @@ public interface TahuEdgeComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default TahuEdgeComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

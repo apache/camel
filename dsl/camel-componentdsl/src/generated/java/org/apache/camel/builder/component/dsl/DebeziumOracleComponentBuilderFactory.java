@@ -41,7 +41,7 @@ public interface DebeziumOracleComponentBuilderFactory {
      * Since: 3.17
      * Maven coordinates: org.apache.camel:camel-debezium-oracle
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumOracleComponentBuilder debeziumOracle() {
         return new DebeziumOracleComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param additionalProperties the value to set
-         * @return the dsl builder
+         * &#64;param additionalProperties the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder additionalProperties(java.util.Map<java.lang.String, java.lang.Object> additionalProperties) {
             doSetProperty("additionalProperties", additionalProperties);
@@ -92,8 +92,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -110,8 +110,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder configuration(org.apache.camel.component.debezium.oracle.configuration.OracleConnectorEmbeddedDebeziumConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -130,8 +130,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalKeyConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalKeyConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder internalKeyConverter(java.lang.String internalKeyConverter) {
             doSetProperty("internalKeyConverter", internalKeyConverter);
@@ -150,8 +150,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalValueConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalValueConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder internalValueConverter(java.lang.String internalValueConverter) {
             doSetProperty("internalValueConverter", internalValueConverter);
@@ -168,8 +168,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetCommitPolicy the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitPolicy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder offsetCommitPolicy(java.lang.String offsetCommitPolicy) {
             doSetProperty("offsetCommitPolicy", offsetCommitPolicy);
@@ -188,8 +188,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param offsetCommitTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder offsetCommitTimeoutMs(long offsetCommitTimeoutMs) {
             doSetProperty("offsetCommitTimeoutMs", offsetCommitTimeoutMs);
@@ -207,8 +207,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 60000
          * Group: consumer
          * 
-         * @param offsetFlushIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetFlushIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder offsetFlushIntervalMs(long offsetFlushIntervalMs) {
             doSetProperty("offsetFlushIntervalMs", offsetFlushIntervalMs);
@@ -229,8 +229,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: org.apache.kafka.connect.storage.FileOffsetBackingStore
          * Group: consumer
          * 
-         * @param offsetStorage the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorage the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder offsetStorage(java.lang.String offsetStorage) {
             doSetProperty("offsetStorage", offsetStorage);
@@ -247,8 +247,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageFileName the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageFileName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder offsetStorageFileName(java.lang.String offsetStorageFileName) {
             doSetProperty("offsetStorageFileName", offsetStorageFileName);
@@ -264,8 +264,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStoragePartitions the value to set
-         * @return the dsl builder
+         * &#64;param offsetStoragePartitions the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder offsetStoragePartitions(int offsetStoragePartitions) {
             doSetProperty("offsetStoragePartitions", offsetStoragePartitions);
@@ -281,8 +281,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageReplicationFactor the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageReplicationFactor the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder offsetStorageReplicationFactor(int offsetStorageReplicationFactor) {
             doSetProperty("offsetStorageReplicationFactor", offsetStorageReplicationFactor);
@@ -299,8 +299,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageTopic the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageTopic the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder offsetStorageTopic(java.lang.String offsetStorageTopic) {
             doSetProperty("offsetStorageTopic", offsetStorageTopic);
@@ -321,8 +321,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -338,8 +338,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param archiveDestinationName the value to set
-         * @return the dsl builder
+         * &#64;param archiveDestinationName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder archiveDestinationName(java.lang.String archiveDestinationName) {
             doSetProperty("archiveDestinationName", archiveDestinationName);
@@ -354,8 +354,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param archiveLogHours the value to set
-         * @return the dsl builder
+         * &#64;param archiveLogHours the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder archiveLogHours(long archiveLogHours) {
             doSetProperty("archiveLogHours", archiveLogHours);
@@ -376,8 +376,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: bytes
          * Group: oracle
          * 
-         * @param binaryHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param binaryHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder binaryHandlingMode(java.lang.String binaryHandlingMode) {
             doSetProperty("binaryHandlingMode", binaryHandlingMode);
@@ -398,8 +398,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: primary
          * Group: oracle
          * 
-         * @param captureMode the value to set
-         * @return the dsl builder
+         * &#64;param captureMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder captureMode(java.lang.String captureMode) {
             doSetProperty("captureMode", captureMode);
@@ -413,8 +413,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param columnExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param columnExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder columnExcludeList(java.lang.String columnExcludeList) {
             doSetProperty("columnExcludeList", columnExcludeList);
@@ -428,8 +428,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param columnIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param columnIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder columnIncludeList(java.lang.String columnIncludeList) {
             doSetProperty("columnIncludeList", columnIncludeList);
@@ -446,8 +446,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param columnPropagateSourceType the value to set
-         * @return the dsl builder
+         * &#64;param columnPropagateSourceType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder columnPropagateSourceType(java.lang.String columnPropagateSourceType) {
             doSetProperty("columnPropagateSourceType", columnPropagateSourceType);
@@ -464,8 +464,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 1m
          * Group: oracle
          * 
-         * @param connectionValidationTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param connectionValidationTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder connectionValidationTimeoutMs(long connectionValidationTimeoutMs) {
             doSetProperty("connectionValidationTimeoutMs", connectionValidationTimeoutMs);
@@ -482,8 +482,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param converters the value to set
-         * @return the dsl builder
+         * &#64;param converters the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder converters(java.lang.String converters) {
             doSetProperty("converters", converters);
@@ -499,8 +499,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param customMetricTags the value to set
-         * @return the dsl builder
+         * &#64;param customMetricTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder customMetricTags(java.lang.String customMetricTags) {
             doSetProperty("customMetricTags", customMetricTags);
@@ -519,8 +519,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
          * Group: oracle
          * 
-         * @param customSanitizePattern the value to set
-         * @return the dsl builder
+         * &#64;param customSanitizePattern the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder customSanitizePattern(java.lang.String customSanitizePattern) {
             doSetProperty("customSanitizePattern", customSanitizePattern);
@@ -541,8 +541,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: LogMiner
          * Group: oracle
          * 
-         * @param databaseConnectionAdapter the value to set
-         * @return the dsl builder
+         * &#64;param databaseConnectionAdapter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder databaseConnectionAdapter(java.lang.String databaseConnectionAdapter) {
             doSetProperty("databaseConnectionAdapter", databaseConnectionAdapter);
@@ -557,8 +557,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param databaseDbname the value to set
-         * @return the dsl builder
+         * &#64;param databaseDbname the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder databaseDbname(java.lang.String databaseDbname) {
             doSetProperty("databaseDbname", databaseDbname);
@@ -573,8 +573,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param databaseExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder databaseExcludeList(java.lang.String databaseExcludeList) {
             doSetProperty("databaseExcludeList", databaseExcludeList);
@@ -588,8 +588,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param databaseHostname the value to set
-         * @return the dsl builder
+         * &#64;param databaseHostname the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder databaseHostname(java.lang.String databaseHostname) {
             doSetProperty("databaseHostname", databaseHostname);
@@ -603,8 +603,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param databaseIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder databaseIncludeList(java.lang.String databaseIncludeList) {
             doSetProperty("databaseIncludeList", databaseIncludeList);
@@ -619,8 +619,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param databasePassword the value to set
-         * @return the dsl builder
+         * &#64;param databasePassword the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder databasePassword(java.lang.String databasePassword) {
             doSetProperty("databasePassword", databasePassword);
@@ -635,8 +635,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param databasePdbName the value to set
-         * @return the dsl builder
+         * &#64;param databasePdbName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder databasePdbName(java.lang.String databasePdbName) {
             doSetProperty("databasePdbName", databasePdbName);
@@ -652,8 +652,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 1528
          * Group: oracle
          * 
-         * @param databasePort the value to set
-         * @return the dsl builder
+         * &#64;param databasePort the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder databasePort(int databasePort) {
             doSetProperty("databasePort", databasePort);
@@ -670,8 +670,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 10m
          * Group: oracle
          * 
-         * @param databaseQueryTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param databaseQueryTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder databaseQueryTimeoutMs(int databaseQueryTimeoutMs) {
             doSetProperty("databaseQueryTimeoutMs", databaseQueryTimeoutMs);
@@ -687,8 +687,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param databaseUrl the value to set
-         * @return the dsl builder
+         * &#64;param databaseUrl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder databaseUrl(java.lang.String databaseUrl) {
             doSetProperty("databaseUrl", databaseUrl);
@@ -702,8 +702,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param databaseUser the value to set
-         * @return the dsl builder
+         * &#64;param databaseUser the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder databaseUser(java.lang.String databaseUser) {
             doSetProperty("databaseUser", databaseUser);
@@ -720,8 +720,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param datatypePropagateSourceType the value to set
-         * @return the dsl builder
+         * &#64;param datatypePropagateSourceType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder datatypePropagateSourceType(java.lang.String datatypePropagateSourceType) {
             doSetProperty("datatypePropagateSourceType", datatypePropagateSourceType);
@@ -744,8 +744,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: precise
          * Group: oracle
          * 
-         * @param decimalHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param decimalHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder decimalHandlingMode(java.lang.String decimalHandlingMode) {
             doSetProperty("decimalHandlingMode", decimalHandlingMode);
@@ -762,8 +762,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: -1
          * Group: oracle
          * 
-         * @param errorsMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param errorsMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder errorsMaxRetries(int errorsMaxRetries) {
             doSetProperty("errorsMaxRetries", errorsMaxRetries);
@@ -786,8 +786,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: warn
          * Group: oracle
          * 
-         * @param eventConvertingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventConvertingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder eventConvertingFailureHandlingMode(java.lang.String eventConvertingFailureHandlingMode) {
             doSetProperty("eventConvertingFailureHandlingMode", eventConvertingFailureHandlingMode);
@@ -808,8 +808,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: fail
          * Group: oracle
          * 
-         * @param eventProcessingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventProcessingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder eventProcessingFailureHandlingMode(java.lang.String eventProcessingFailureHandlingMode) {
             doSetProperty("eventProcessingFailureHandlingMode", eventProcessingFailureHandlingMode);
@@ -826,8 +826,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 4s
          * Group: oracle
          * 
-         * @param executorShutdownTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param executorShutdownTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder executorShutdownTimeoutMs(long executorShutdownTimeoutMs) {
             doSetProperty("executorShutdownTimeoutMs", executorShutdownTimeoutMs);
@@ -845,8 +845,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: true
          * Group: oracle
          * 
-         * @param extendedHeadersEnabled the value to set
-         * @return the dsl builder
+         * &#64;param extendedHeadersEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder extendedHeadersEnabled(boolean extendedHeadersEnabled) {
             doSetProperty("extendedHeadersEnabled", extendedHeadersEnabled);
@@ -868,8 +868,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: none
          * Group: oracle
          * 
-         * @param fieldNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param fieldNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder fieldNameAdjustmentMode(java.lang.String fieldNameAdjustmentMode) {
             doSetProperty("fieldNameAdjustmentMode", fieldNameAdjustmentMode);
@@ -887,8 +887,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: warn
          * Group: oracle
          * 
-         * @param guardrailCollectionsLimitAction the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsLimitAction the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder guardrailCollectionsLimitAction(java.lang.String guardrailCollectionsLimitAction) {
             doSetProperty("guardrailCollectionsLimitAction", guardrailCollectionsLimitAction);
@@ -905,8 +905,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param guardrailCollectionsMax the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsMax the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder guardrailCollectionsMax(int guardrailCollectionsMax) {
             doSetProperty("guardrailCollectionsMax", guardrailCollectionsMax);
@@ -920,8 +920,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param heartbeatActionQuery the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatActionQuery the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder heartbeatActionQuery(java.lang.String heartbeatActionQuery) {
             doSetProperty("heartbeatActionQuery", heartbeatActionQuery);
@@ -939,8 +939,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 0ms
          * Group: oracle
          * 
-         * @param heartbeatIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder heartbeatIntervalMs(int heartbeatIntervalMs) {
             doSetProperty("heartbeatIntervalMs", heartbeatIntervalMs);
@@ -957,8 +957,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: __debezium-heartbeat
          * Group: oracle
          * 
-         * @param heartbeatTopicsPrefix the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatTopicsPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder heartbeatTopicsPrefix(java.lang.String heartbeatTopicsPrefix) {
             doSetProperty("heartbeatTopicsPrefix", heartbeatTopicsPrefix);
@@ -980,8 +980,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: true
          * Group: oracle
          * 
-         * @param includeSchemaChanges the value to set
-         * @return the dsl builder
+         * &#64;param includeSchemaChanges the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder includeSchemaChanges(boolean includeSchemaChanges) {
             doSetProperty("includeSchemaChanges", includeSchemaChanges);
@@ -1002,8 +1002,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param includeSchemaComments the value to set
-         * @return the dsl builder
+         * &#64;param includeSchemaComments the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder includeSchemaComments(boolean includeSchemaComments) {
             doSetProperty("includeSchemaComments", includeSchemaComments);
@@ -1026,8 +1026,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param incrementalSnapshotAllowSchemaChanges the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotAllowSchemaChanges the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder incrementalSnapshotAllowSchemaChanges(boolean incrementalSnapshotAllowSchemaChanges) {
             doSetProperty("incrementalSnapshotAllowSchemaChanges", incrementalSnapshotAllowSchemaChanges);
@@ -1044,8 +1044,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 1024
          * Group: oracle
          * 
-         * @param incrementalSnapshotChunkSize the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotChunkSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder incrementalSnapshotChunkSize(int incrementalSnapshotChunkSize) {
             doSetProperty("incrementalSnapshotChunkSize", incrementalSnapshotChunkSize);
@@ -1065,8 +1065,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: INSERT_INSERT
          * Group: oracle
          * 
-         * @param incrementalSnapshotWatermarkingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotWatermarkingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder incrementalSnapshotWatermarkingStrategy(java.lang.String incrementalSnapshotWatermarkingStrategy) {
             doSetProperty("incrementalSnapshotWatermarkingStrategy", incrementalSnapshotWatermarkingStrategy);
@@ -1085,8 +1085,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: numeric
          * Group: oracle
          * 
-         * @param intervalHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param intervalHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder intervalHandlingMode(java.lang.String intervalHandlingMode) {
             doSetProperty("intervalHandlingMode", intervalHandlingMode);
@@ -1102,8 +1102,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param legacyDecimalHandlingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param legacyDecimalHandlingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder legacyDecimalHandlingStrategy(boolean legacyDecimalHandlingStrategy) {
             doSetProperty("legacyDecimalHandlingStrategy", legacyDecimalHandlingStrategy);
@@ -1122,8 +1122,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param legacySnapshotMaxThreads the value to set
-         * @return the dsl builder
+         * &#64;param legacySnapshotMaxThreads the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder legacySnapshotMaxThreads(boolean legacySnapshotMaxThreads) {
             doSetProperty("legacySnapshotMaxThreads", legacySnapshotMaxThreads);
@@ -1141,8 +1141,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param lobEnabled the value to set
-         * @return the dsl builder
+         * &#64;param lobEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder lobEnabled(boolean lobEnabled) {
             doSetProperty("lobEnabled", lobEnabled);
@@ -1162,8 +1162,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param logMiningArchiveLogOnlyMode the value to set
-         * @return the dsl builder
+         * &#64;param logMiningArchiveLogOnlyMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningArchiveLogOnlyMode(boolean logMiningArchiveLogOnlyMode) {
             doSetProperty("logMiningArchiveLogOnlyMode", logMiningArchiveLogOnlyMode);
@@ -1180,8 +1180,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 10s
          * Group: oracle
          * 
-         * @param logMiningArchiveLogOnlyScnPollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param logMiningArchiveLogOnlyScnPollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningArchiveLogOnlyScnPollIntervalMs(long logMiningArchiveLogOnlyScnPollIntervalMs) {
             doSetProperty("logMiningArchiveLogOnlyScnPollIntervalMs", logMiningArchiveLogOnlyScnPollIntervalMs);
@@ -1201,8 +1201,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 1d
          * Group: oracle
          * 
-         * @param logMiningBufferDeferredTransactionRetentionMs the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferDeferredTransactionRetentionMs the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferDeferredTransactionRetentionMs(long logMiningBufferDeferredTransactionRetentionMs) {
             doSetProperty("logMiningBufferDeferredTransactionRetentionMs", logMiningBufferDeferredTransactionRetentionMs);
@@ -1222,8 +1223,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param logMiningBufferDeferredTransactionStart the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferDeferredTransactionStart the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferDeferredTransactionStart(boolean logMiningBufferDeferredTransactionStart) {
             doSetProperty("logMiningBufferDeferredTransactionStart", logMiningBufferDeferredTransactionStart);
@@ -1241,8 +1242,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param logMiningBufferDropOnStop the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferDropOnStop the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferDropOnStop(boolean logMiningBufferDropOnStop) {
             doSetProperty("logMiningBufferDropOnStop", logMiningBufferDropOnStop);
@@ -1258,8 +1259,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningBufferEhcacheEventsConfig the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferEhcacheEventsConfig the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferEhcacheEventsConfig(java.lang.String logMiningBufferEhcacheEventsConfig) {
             doSetProperty("logMiningBufferEhcacheEventsConfig", logMiningBufferEhcacheEventsConfig);
@@ -1275,8 +1276,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningBufferEhcacheGlobalConfig the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferEhcacheGlobalConfig the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferEhcacheGlobalConfig(java.lang.String logMiningBufferEhcacheGlobalConfig) {
             doSetProperty("logMiningBufferEhcacheGlobalConfig", logMiningBufferEhcacheGlobalConfig);
@@ -1292,9 +1293,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningBufferEhcacheProcessedtransactionsConfig the value to
-         * set
-         * @return the dsl builder
+         * &#64;param logMiningBufferEhcacheProcessedtransactionsConfig the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferEhcacheProcessedtransactionsConfig(java.lang.String logMiningBufferEhcacheProcessedtransactionsConfig) {
             doSetProperty("logMiningBufferEhcacheProcessedtransactionsConfig", logMiningBufferEhcacheProcessedtransactionsConfig);
@@ -1310,8 +1311,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningBufferEhcacheSchemachangesConfig the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferEhcacheSchemachangesConfig the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferEhcacheSchemachangesConfig(java.lang.String logMiningBufferEhcacheSchemachangesConfig) {
             doSetProperty("logMiningBufferEhcacheSchemachangesConfig", logMiningBufferEhcacheSchemachangesConfig);
@@ -1327,8 +1328,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningBufferEhcacheTransactionsConfig the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferEhcacheTransactionsConfig the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferEhcacheTransactionsConfig(java.lang.String logMiningBufferEhcacheTransactionsConfig) {
             doSetProperty("logMiningBufferEhcacheTransactionsConfig", logMiningBufferEhcacheTransactionsConfig);
@@ -1342,8 +1343,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningBufferInfinispanCacheEvents the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferInfinispanCacheEvents the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferInfinispanCacheEvents(java.lang.String logMiningBufferInfinispanCacheEvents) {
             doSetProperty("logMiningBufferInfinispanCacheEvents", logMiningBufferInfinispanCacheEvents);
@@ -1358,8 +1359,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningBufferInfinispanCacheGlobal the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferInfinispanCacheGlobal the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferInfinispanCacheGlobal(java.lang.String logMiningBufferInfinispanCacheGlobal) {
             doSetProperty("logMiningBufferInfinispanCacheGlobal", logMiningBufferInfinispanCacheGlobal);
@@ -1374,9 +1375,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningBufferInfinispanCacheProcessedTransactions the value
-         * to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferInfinispanCacheProcessedTransactions the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferInfinispanCacheProcessedTransactions(java.lang.String logMiningBufferInfinispanCacheProcessedTransactions) {
             doSetProperty("logMiningBufferInfinispanCacheProcessedTransactions", logMiningBufferInfinispanCacheProcessedTransactions);
@@ -1391,8 +1392,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningBufferInfinispanCacheSchemaChanges the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferInfinispanCacheSchemaChanges the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferInfinispanCacheSchemaChanges(java.lang.String logMiningBufferInfinispanCacheSchemaChanges) {
             doSetProperty("logMiningBufferInfinispanCacheSchemaChanges", logMiningBufferInfinispanCacheSchemaChanges);
@@ -1407,8 +1409,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningBufferInfinispanCacheTransactions the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferInfinispanCacheTransactions the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferInfinispanCacheTransactions(java.lang.String logMiningBufferInfinispanCacheTransactions) {
             doSetProperty("logMiningBufferInfinispanCacheTransactions", logMiningBufferInfinispanCacheTransactions);
@@ -1428,8 +1431,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param logMiningBufferMemoryLegacyTransactionStart the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferMemoryLegacyTransactionStart the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferMemoryLegacyTransactionStart(boolean logMiningBufferMemoryLegacyTransactionStart) {
             doSetProperty("logMiningBufferMemoryLegacyTransactionStart", logMiningBufferMemoryLegacyTransactionStart);
@@ -1449,8 +1453,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: true
          * Group: oracle
          * 
-         * @param logMiningBufferTrackClientId the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferTrackClientId the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferTrackClientId(boolean logMiningBufferTrackClientId) {
             doSetProperty("logMiningBufferTrackClientId", logMiningBufferTrackClientId);
@@ -1471,8 +1475,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: true
          * Group: oracle
          * 
-         * @param logMiningBufferTrackCommitTimestamp the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferTrackCommitTimestamp the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferTrackCommitTimestamp(boolean logMiningBufferTrackCommitTimestamp) {
             doSetProperty("logMiningBufferTrackCommitTimestamp", logMiningBufferTrackCommitTimestamp);
@@ -1492,8 +1496,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: true
          * Group: oracle
          * 
-         * @param logMiningBufferTrackRsId the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferTrackRsId the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferTrackRsId(boolean logMiningBufferTrackRsId) {
             doSetProperty("logMiningBufferTrackRsId", logMiningBufferTrackRsId);
@@ -1514,8 +1518,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: true
          * Group: oracle
          * 
-         * @param logMiningBufferTrackStartTimestamp the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferTrackStartTimestamp the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferTrackStartTimestamp(boolean logMiningBufferTrackStartTimestamp) {
             doSetProperty("logMiningBufferTrackStartTimestamp", logMiningBufferTrackStartTimestamp);
@@ -1535,8 +1539,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: true
          * Group: oracle
          * 
-         * @param logMiningBufferTrackUsername the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferTrackUsername the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferTrackUsername(boolean logMiningBufferTrackUsername) {
             doSetProperty("logMiningBufferTrackUsername", logMiningBufferTrackUsername);
@@ -1554,8 +1558,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningBufferTransactionEventsThreshold the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferTransactionEventsThreshold the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferTransactionEventsThreshold(long logMiningBufferTransactionEventsThreshold) {
             doSetProperty("logMiningBufferTransactionEventsThreshold", logMiningBufferTransactionEventsThreshold);
@@ -1577,8 +1581,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: memory
          * Group: oracle
          * 
-         * @param logMiningBufferType the value to set
-         * @return the dsl builder
+         * &#64;param logMiningBufferType the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningBufferType(java.lang.String logMiningBufferType) {
             doSetProperty("logMiningBufferType", logMiningBufferType);
@@ -1592,8 +1596,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningClientidExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param logMiningClientidExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningClientidExcludeList(java.lang.String logMiningClientidExcludeList) {
             doSetProperty("logMiningClientidExcludeList", logMiningClientidExcludeList);
@@ -1607,8 +1611,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningClientidIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param logMiningClientidIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningClientidIncludeList(java.lang.String logMiningClientidIncludeList) {
             doSetProperty("logMiningClientidIncludeList", logMiningClientidIncludeList);
@@ -1625,8 +1629,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: LOG_MINING_FLUSH
          * Group: oracle
          * 
-         * @param logMiningFlushTableName the value to set
-         * @return the dsl builder
+         * &#64;param logMiningFlushTableName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningFlushTableName(java.lang.String logMiningFlushTableName) {
             doSetProperty("logMiningFlushTableName", logMiningFlushTableName);
@@ -1643,8 +1647,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param logMiningIncludeRedoSql the value to set
-         * @return the dsl builder
+         * &#64;param logMiningIncludeRedoSql the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningIncludeRedoSql(boolean logMiningIncludeRedoSql) {
             doSetProperty("logMiningIncludeRedoSql", logMiningIncludeRedoSql);
@@ -1665,8 +1669,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 4
          * Group: oracle
          * 
-         * @param logMiningLogCountGrowthMax the value to set
-         * @return the dsl builder
+         * &#64;param logMiningLogCountGrowthMax the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningLogCountGrowthMax(int logMiningLogCountGrowthMax) {
             doSetProperty("logMiningLogCountGrowthMax", logMiningLogCountGrowthMax);
@@ -1684,8 +1688,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 2
          * Group: oracle
          * 
-         * @param logMiningLogCountMin the value to set
-         * @return the dsl builder
+         * &#64;param logMiningLogCountMin the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningLogCountMin(int logMiningLogCountMin) {
             doSetProperty("logMiningLogCountMin", logMiningLogCountMin);
@@ -1700,8 +1704,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningPathDictionary the value to set
-         * @return the dsl builder
+         * &#64;param logMiningPathDictionary the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningPathDictionary(java.lang.String logMiningPathDictionary) {
             doSetProperty("logMiningPathDictionary", logMiningPathDictionary);
@@ -1722,8 +1726,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: none
          * Group: oracle
          * 
-         * @param logMiningQueryFilterMode the value to set
-         * @return the dsl builder
+         * &#64;param logMiningQueryFilterMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningQueryFilterMode(java.lang.String logMiningQueryFilterMode) {
             doSetProperty("logMiningQueryFilterMode", logMiningQueryFilterMode);
@@ -1740,8 +1744,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param logMiningReadOnly the value to set
-         * @return the dsl builder
+         * &#64;param logMiningReadOnly the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningReadOnly(boolean logMiningReadOnly) {
             doSetProperty("logMiningReadOnly", logMiningReadOnly);
@@ -1755,8 +1759,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningReadonlyHostname the value to set
-         * @return the dsl builder
+         * &#64;param logMiningReadonlyHostname the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningReadonlyHostname(java.lang.String logMiningReadonlyHostname) {
             doSetProperty("logMiningReadonlyHostname", logMiningReadonlyHostname);
@@ -1777,8 +1781,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param logMiningRestartConnection the value to set
-         * @return the dsl builder
+         * &#64;param logMiningRestartConnection the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningRestartConnection(boolean logMiningRestartConnection) {
             doSetProperty("logMiningRestartConnection", logMiningRestartConnection);
@@ -1796,8 +1800,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 0ms
          * Group: oracle
          * 
-         * @param logMiningSessionMaxMs the value to set
-         * @return the dsl builder
+         * &#64;param logMiningSessionMaxMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningSessionMaxMs(long logMiningSessionMaxMs) {
             doSetProperty("logMiningSessionMaxMs", logMiningSessionMaxMs);
@@ -1819,8 +1823,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: online_catalog
          * Group: oracle
          * 
-         * @param logMiningStrategy the value to set
-         * @return the dsl builder
+         * &#64;param logMiningStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningStrategy(java.lang.String logMiningStrategy) {
             doSetProperty("logMiningStrategy", logMiningStrategy);
@@ -1838,8 +1842,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 0ms
          * Group: oracle
          * 
-         * @param logMiningTransactionRetentionMs the value to set
-         * @return the dsl builder
+         * &#64;param logMiningTransactionRetentionMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningTransactionRetentionMs(long logMiningTransactionRetentionMs) {
             doSetProperty("logMiningTransactionRetentionMs", logMiningTransactionRetentionMs);
@@ -1853,8 +1857,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningUsernameExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param logMiningUsernameExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningUsernameExcludeList(java.lang.String logMiningUsernameExcludeList) {
             doSetProperty("logMiningUsernameExcludeList", logMiningUsernameExcludeList);
@@ -1868,8 +1872,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param logMiningUsernameIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param logMiningUsernameIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningUsernameIncludeList(java.lang.String logMiningUsernameIncludeList) {
             doSetProperty("logMiningUsernameIncludeList", logMiningUsernameIncludeList);
@@ -1888,8 +1892,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 0ms
          * Group: oracle
          * 
-         * @param logMiningWindowMaxMs the value to set
-         * @return the dsl builder
+         * &#64;param logMiningWindowMaxMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder logMiningWindowMaxMs(long logMiningWindowMaxMs) {
             doSetProperty("logMiningWindowMaxMs", logMiningWindowMaxMs);
@@ -1905,8 +1909,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 2048
          * Group: oracle
          * 
-         * @param maxBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param maxBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder maxBatchSize(int maxBatchSize) {
             doSetProperty("maxBatchSize", maxBatchSize);
@@ -1924,8 +1928,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 8192
          * Group: oracle
          * 
-         * @param maxQueueSize the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder maxQueueSize(int maxQueueSize) {
             doSetProperty("maxQueueSize", maxQueueSize);
@@ -1941,8 +1945,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param maxQueueSizeInBytes the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSizeInBytes the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder maxQueueSizeInBytes(long maxQueueSizeInBytes) {
             doSetProperty("maxQueueSizeInBytes", maxQueueSizeInBytes);
@@ -1963,8 +1967,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: io.debezium.relational.ConcurrentMapTableMappingStorage
          * Group: oracle
          * 
-         * @param memoryManagementSchemasClass the value to set
-         * @return the dsl builder
+         * &#64;param memoryManagementSchemasClass the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder memoryManagementSchemasClass(java.lang.String memoryManagementSchemasClass) {
             doSetProperty("memoryManagementSchemasClass", memoryManagementSchemasClass);
@@ -1985,8 +1989,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: io.debezium.relational.ConcurrentMapTableMappingStorage
          * Group: oracle
          * 
-         * @param memoryManagementTablesClass the value to set
-         * @return the dsl builder
+         * &#64;param memoryManagementTablesClass the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder memoryManagementTablesClass(java.lang.String memoryManagementTablesClass) {
             doSetProperty("memoryManagementTablesClass", memoryManagementTablesClass);
@@ -2009,8 +2013,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param messageKeyColumns the value to set
-         * @return the dsl builder
+         * &#64;param messageKeyColumns the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder messageKeyColumns(java.lang.String messageKeyColumns) {
             doSetProperty("messageKeyColumns", messageKeyColumns);
@@ -2024,8 +2028,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param notificationEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param notificationEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder notificationEnabledChannels(java.lang.String notificationEnabledChannels) {
             doSetProperty("notificationEnabledChannels", notificationEnabledChannels);
@@ -2043,8 +2047,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param notificationHttpAllowPrivateNetworks the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpAllowPrivateNetworks the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder notificationHttpAllowPrivateNetworks(boolean notificationHttpAllowPrivateNetworks) {
             doSetProperty("notificationHttpAllowPrivateNetworks", notificationHttpAllowPrivateNetworks);
@@ -2062,8 +2066,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 2
          * Group: oracle
          * 
-         * @param notificationHttpRetries the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder notificationHttpRetries(int notificationHttpRetries) {
             doSetProperty("notificationHttpRetries", notificationHttpRetries);
@@ -2080,8 +2084,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 5s
          * Group: oracle
          * 
-         * @param notificationHttpTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder notificationHttpTimeoutMs(int notificationHttpTimeoutMs) {
             doSetProperty("notificationHttpTimeoutMs", notificationHttpTimeoutMs);
@@ -2096,8 +2100,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param notificationHttpUrl the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpUrl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder notificationHttpUrl(java.lang.String notificationHttpUrl) {
             doSetProperty("notificationHttpUrl", notificationHttpUrl);
@@ -2112,8 +2116,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param notificationSinkTopicName the value to set
-         * @return the dsl builder
+         * &#64;param notificationSinkTopicName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder notificationSinkTopicName(java.lang.String notificationSinkTopicName) {
             doSetProperty("notificationSinkTopicName", notificationSinkTopicName);
@@ -2130,8 +2134,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: ./openlineage.yml
          * Group: oracle
          * 
-         * @param openlineageIntegrationConfigFilePath the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationConfigFilePath the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder openlineageIntegrationConfigFilePath(java.lang.String openlineageIntegrationConfigFilePath) {
             doSetProperty("openlineageIntegrationConfigFilePath", openlineageIntegrationConfigFilePath);
@@ -2145,9 +2149,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param openlineageIntegrationDatasetKafkaBootstrapServers the value
-         * to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationDatasetKafkaBootstrapServers the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder openlineageIntegrationDatasetKafkaBootstrapServers(java.lang.String openlineageIntegrationDatasetKafkaBootstrapServers) {
             doSetProperty("openlineageIntegrationDatasetKafkaBootstrapServers", openlineageIntegrationDatasetKafkaBootstrapServers);
@@ -2164,8 +2168,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param openlineageIntegrationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder openlineageIntegrationEnabled(boolean openlineageIntegrationEnabled) {
             doSetProperty("openlineageIntegrationEnabled", openlineageIntegrationEnabled);
@@ -2181,8 +2185,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: Debezium change data capture job
          * Group: oracle
          * 
-         * @param openlineageIntegrationJobDescription the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobDescription the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder openlineageIntegrationJobDescription(java.lang.String openlineageIntegrationJobDescription) {
             doSetProperty("openlineageIntegrationJobDescription", openlineageIntegrationJobDescription);
@@ -2196,8 +2200,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param openlineageIntegrationJobNamespace the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobNamespace the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder openlineageIntegrationJobNamespace(java.lang.String openlineageIntegrationJobNamespace) {
             doSetProperty("openlineageIntegrationJobNamespace", openlineageIntegrationJobNamespace);
@@ -2212,8 +2216,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param openlineageIntegrationJobOwners the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobOwners the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder openlineageIntegrationJobOwners(java.lang.String openlineageIntegrationJobOwners) {
             doSetProperty("openlineageIntegrationJobOwners", openlineageIntegrationJobOwners);
@@ -2228,8 +2232,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param openlineageIntegrationJobTags the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder openlineageIntegrationJobTags(java.lang.String openlineageIntegrationJobTags) {
             doSetProperty("openlineageIntegrationJobTags", openlineageIntegrationJobTags);
@@ -2243,8 +2247,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param openlogreplicatorHost the value to set
-         * @return the dsl builder
+         * &#64;param openlogreplicatorHost the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder openlogreplicatorHost(java.lang.String openlogreplicatorHost) {
             doSetProperty("openlogreplicatorHost", openlogreplicatorHost);
@@ -2258,8 +2262,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param openlogreplicatorPort the value to set
-         * @return the dsl builder
+         * &#64;param openlogreplicatorPort the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder openlogreplicatorPort(int openlogreplicatorPort) {
             doSetProperty("openlogreplicatorPort", openlogreplicatorPort);
@@ -2274,8 +2278,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param openlogreplicatorSource the value to set
-         * @return the dsl builder
+         * &#64;param openlogreplicatorSource the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder openlogreplicatorSource(java.lang.String openlogreplicatorSource) {
             doSetProperty("openlogreplicatorSource", openlogreplicatorSource);
@@ -2293,8 +2297,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 500ms
          * Group: oracle
          * 
-         * @param pollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param pollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder pollIntervalMs(long pollIntervalMs) {
             doSetProperty("pollIntervalMs", pollIntervalMs);
@@ -2310,8 +2314,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param postProcessors the value to set
-         * @return the dsl builder
+         * &#64;param postProcessors the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder postProcessors(java.lang.String postProcessors) {
             doSetProperty("postProcessors", postProcessors);
@@ -2327,8 +2331,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param provideTransactionMetadata the value to set
-         * @return the dsl builder
+         * &#64;param provideTransactionMetadata the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder provideTransactionMetadata(boolean provideTransactionMetadata) {
             doSetProperty("provideTransactionMetadata", provideTransactionMetadata);
@@ -2346,8 +2350,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 10000
          * Group: oracle
          * 
-         * @param queryFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param queryFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder queryFetchSize(int queryFetchSize) {
             doSetProperty("queryFetchSize", queryFetchSize);
@@ -2361,8 +2365,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param racNodes the value to set
-         * @return the dsl builder
+         * &#64;param racNodes the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder racNodes(java.lang.String racNodes) {
             doSetProperty("racNodes", racNodes);
@@ -2379,8 +2383,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 10s
          * Group: oracle
          * 
-         * @param retriableRestartConnectorWaitMs the value to set
-         * @return the dsl builder
+         * &#64;param retriableRestartConnectorWaitMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder retriableRestartConnectorWaitMs(long retriableRestartConnectorWaitMs) {
             doSetProperty("retriableRestartConnectorWaitMs", retriableRestartConnectorWaitMs);
@@ -2398,8 +2402,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: io.debezium.storage.file.history.FileSchemaHistory
          * Group: oracle
          * 
-         * @param schemaHistoryInternal the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternal the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder schemaHistoryInternal(java.lang.String schemaHistoryInternal) {
             doSetProperty("schemaHistoryInternal", schemaHistoryInternal);
@@ -2414,8 +2418,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param schemaHistoryInternalFileFilename the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalFileFilename the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder schemaHistoryInternalFileFilename(java.lang.String schemaHistoryInternalFileFilename) {
             doSetProperty("schemaHistoryInternalFileFilename", schemaHistoryInternalFileFilename);
@@ -2432,8 +2436,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: off
          * Group: oracle
          * 
-         * @param schemaHistoryInternalMemoryOptimization the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalMemoryOptimization the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder schemaHistoryInternalMemoryOptimization(java.lang.String schemaHistoryInternalMemoryOptimization) {
             doSetProperty("schemaHistoryInternalMemoryOptimization", schemaHistoryInternalMemoryOptimization);
@@ -2453,8 +2457,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param schemaHistoryInternalSkipUnparseableDdl the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalSkipUnparseableDdl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder schemaHistoryInternalSkipUnparseableDdl(boolean schemaHistoryInternalSkipUnparseableDdl) {
             doSetProperty("schemaHistoryInternalSkipUnparseableDdl", schemaHistoryInternalSkipUnparseableDdl);
@@ -2473,9 +2477,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param schemaHistoryInternalStoreOnlyCapturedDatabasesDdl the value
-         * to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalStoreOnlyCapturedDatabasesDdl the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder schemaHistoryInternalStoreOnlyCapturedDatabasesDdl(boolean schemaHistoryInternalStoreOnlyCapturedDatabasesDdl) {
             doSetProperty("schemaHistoryInternalStoreOnlyCapturedDatabasesDdl", schemaHistoryInternalStoreOnlyCapturedDatabasesDdl);
@@ -2494,9 +2498,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param schemaHistoryInternalStoreOnlyCapturedTablesDdl the value to
-         * set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalStoreOnlyCapturedTablesDdl the value
+         * to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder schemaHistoryInternalStoreOnlyCapturedTablesDdl(boolean schemaHistoryInternalStoreOnlyCapturedTablesDdl) {
             doSetProperty("schemaHistoryInternalStoreOnlyCapturedTablesDdl", schemaHistoryInternalStoreOnlyCapturedTablesDdl);
@@ -2518,8 +2522,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: none
          * Group: oracle
          * 
-         * @param schemaNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param schemaNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder schemaNameAdjustmentMode(java.lang.String schemaNameAdjustmentMode) {
             doSetProperty("schemaNameAdjustmentMode", schemaNameAdjustmentMode);
@@ -2534,8 +2538,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param secondaryDbname the value to set
-         * @return the dsl builder
+         * &#64;param secondaryDbname the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder secondaryDbname(java.lang.String secondaryDbname) {
             doSetProperty("secondaryDbname", secondaryDbname);
@@ -2549,8 +2553,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param secondaryHostname the value to set
-         * @return the dsl builder
+         * &#64;param secondaryHostname the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder secondaryHostname(java.lang.String secondaryHostname) {
             doSetProperty("secondaryHostname", secondaryHostname);
@@ -2566,8 +2570,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 1528
          * Group: oracle
          * 
-         * @param secondaryPort the value to set
-         * @return the dsl builder
+         * &#64;param secondaryPort the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder secondaryPort(int secondaryPort) {
             doSetProperty("secondaryPort", secondaryPort);
@@ -2582,8 +2586,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param secondaryUrl the value to set
-         * @return the dsl builder
+         * &#64;param secondaryUrl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder secondaryUrl(java.lang.String secondaryUrl) {
             doSetProperty("secondaryUrl", secondaryUrl);
@@ -2600,8 +2604,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param signalDataCollection the value to set
-         * @return the dsl builder
+         * &#64;param signalDataCollection the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder signalDataCollection(java.lang.String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
@@ -2618,8 +2622,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 10s
          * Group: oracle
          * 
-         * @param signalEmitFailureBackoffMs the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureBackoffMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder signalEmitFailureBackoffMs(long signalEmitFailureBackoffMs) {
             doSetProperty("signalEmitFailureBackoffMs", signalEmitFailureBackoffMs);
@@ -2635,8 +2639,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param signalEmitFailureMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder signalEmitFailureMaxRetries(int signalEmitFailureMaxRetries) {
             doSetProperty("signalEmitFailureMaxRetries", signalEmitFailureMaxRetries);
@@ -2653,8 +2657,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: source
          * Group: oracle
          * 
-         * @param signalEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param signalEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder signalEnabledChannels(java.lang.String signalEnabledChannels) {
             doSetProperty("signalEnabledChannels", signalEnabledChannels);
@@ -2671,8 +2675,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 5s
          * Group: oracle
          * 
-         * @param signalPollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param signalPollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder signalPollIntervalMs(long signalPollIntervalMs) {
             doSetProperty("signalPollIntervalMs", signalPollIntervalMs);
@@ -2692,8 +2696,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param skipMessagesWithoutChange the value to set
-         * @return the dsl builder
+         * &#64;param skipMessagesWithoutChange the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder skipMessagesWithoutChange(boolean skipMessagesWithoutChange) {
             doSetProperty("skipMessagesWithoutChange", skipMessagesWithoutChange);
@@ -2712,8 +2716,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: t
          * Group: oracle
          * 
-         * @param skippedOperations the value to set
-         * @return the dsl builder
+         * &#64;param skippedOperations the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder skippedOperations(java.lang.String skippedOperations) {
             doSetProperty("skippedOperations", skippedOperations);
@@ -2730,8 +2734,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 0ms
          * Group: oracle
          * 
-         * @param snapshotDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param snapshotDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotDelayMs(long snapshotDelayMs) {
             doSetProperty("snapshotDelayMs", snapshotDelayMs);
@@ -2746,8 +2750,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param snapshotFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param snapshotFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotFetchSize(int snapshotFetchSize) {
             doSetProperty("snapshotFetchSize", snapshotFetchSize);
@@ -2762,8 +2766,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param snapshotIncludeCollectionList the value to set
-         * @return the dsl builder
+         * &#64;param snapshotIncludeCollectionList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotIncludeCollectionList(java.lang.String snapshotIncludeCollectionList) {
             doSetProperty("snapshotIncludeCollectionList", snapshotIncludeCollectionList);
@@ -2790,8 +2794,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: shared
          * Group: oracle
          * 
-         * @param snapshotLockingMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotLockingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotLockingMode(java.lang.String snapshotLockingMode) {
             doSetProperty("snapshotLockingMode", snapshotLockingMode);
@@ -2809,8 +2813,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 10s
          * Group: oracle
          * 
-         * @param snapshotLockTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param snapshotLockTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotLockTimeoutMs(long snapshotLockTimeoutMs) {
             doSetProperty("snapshotLockTimeoutMs", snapshotLockTimeoutMs);
@@ -2827,8 +2831,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 1
          * Group: oracle
          * 
-         * @param snapshotMaxThreads the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMaxThreads the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotMaxThreads(int snapshotMaxThreads) {
             doSetProperty("snapshotMaxThreads", snapshotMaxThreads);
@@ -2849,8 +2853,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 1
          * Group: oracle
          * 
-         * @param snapshotMaxThreadsMultiplier the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMaxThreadsMultiplier the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotMaxThreadsMultiplier(int snapshotMaxThreadsMultiplier) {
             doSetProperty("snapshotMaxThreadsMultiplier", snapshotMaxThreadsMultiplier);
@@ -2885,8 +2889,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: initial
          * Group: oracle
          * 
-         * @param snapshotMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotMode(java.lang.String snapshotMode) {
             doSetProperty("snapshotMode", snapshotMode);
@@ -2903,8 +2907,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param snapshotModeConfigurationBasedSnapshotData the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotData the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotModeConfigurationBasedSnapshotData(boolean snapshotModeConfigurationBasedSnapshotData) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotData", snapshotModeConfigurationBasedSnapshotData);
@@ -2922,9 +2927,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnDataError the value to
-         * set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnDataError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotModeConfigurationBasedSnapshotOnDataError(boolean snapshotModeConfigurationBasedSnapshotOnDataError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnDataError", snapshotModeConfigurationBasedSnapshotOnDataError);
@@ -2942,9 +2947,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnSchemaError the value
-         * to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnSchemaError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotModeConfigurationBasedSnapshotOnSchemaError(boolean snapshotModeConfigurationBasedSnapshotOnSchemaError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnSchemaError", snapshotModeConfigurationBasedSnapshotOnSchemaError);
@@ -2961,8 +2966,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param snapshotModeConfigurationBasedSnapshotSchema the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotSchema the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotModeConfigurationBasedSnapshotSchema(boolean snapshotModeConfigurationBasedSnapshotSchema) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotSchema", snapshotModeConfigurationBasedSnapshotSchema);
@@ -2980,8 +2986,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param snapshotModeConfigurationBasedStartStream the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedStartStream the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotModeConfigurationBasedStartStream(boolean snapshotModeConfigurationBasedStartStream) {
             doSetProperty("snapshotModeConfigurationBasedStartStream", snapshotModeConfigurationBasedStartStream);
@@ -2999,8 +3005,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param snapshotModeCustomName the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeCustomName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotModeCustomName(java.lang.String snapshotModeCustomName) {
             doSetProperty("snapshotModeCustomName", snapshotModeCustomName);
@@ -3025,8 +3031,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param snapshotSelectStatementOverrides the value to set
-         * @return the dsl builder
+         * &#64;param snapshotSelectStatementOverrides the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotSelectStatementOverrides(java.lang.String snapshotSelectStatementOverrides) {
             doSetProperty("snapshotSelectStatementOverrides", snapshotSelectStatementOverrides);
@@ -3046,8 +3052,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: disabled
          * Group: oracle
          * 
-         * @param snapshotTablesOrderByRowCount the value to set
-         * @return the dsl builder
+         * &#64;param snapshotTablesOrderByRowCount the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder snapshotTablesOrderByRowCount(java.lang.String snapshotTablesOrderByRowCount) {
             doSetProperty("snapshotTablesOrderByRowCount", snapshotTablesOrderByRowCount);
@@ -3064,8 +3070,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: io.debezium.connector.oracle.OracleSourceInfoStructMaker
          * Group: oracle
          * 
-         * @param sourceinfoStructMaker the value to set
-         * @return the dsl builder
+         * &#64;param sourceinfoStructMaker the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder sourceinfoStructMaker(java.lang.String sourceinfoStructMaker) {
             doSetProperty("sourceinfoStructMaker", sourceinfoStructMaker);
@@ -3083,8 +3089,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: true
          * Group: oracle
          * 
-         * @param statisticsMetricsEnabled the value to set
-         * @return the dsl builder
+         * &#64;param statisticsMetricsEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder statisticsMetricsEnabled(boolean statisticsMetricsEnabled) {
             doSetProperty("statisticsMetricsEnabled", statisticsMetricsEnabled);
@@ -3101,8 +3107,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: 0ms
          * Group: oracle
          * 
-         * @param streamingDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param streamingDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder streamingDelayMs(long streamingDelayMs) {
             doSetProperty("streamingDelayMs", streamingDelayMs);
@@ -3117,8 +3123,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param tableExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param tableExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder tableExcludeList(java.lang.String tableExcludeList) {
             doSetProperty("tableExcludeList", tableExcludeList);
@@ -3132,8 +3138,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param tableIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param tableIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder tableIncludeList(java.lang.String tableIncludeList) {
             doSetProperty("tableIncludeList", tableIncludeList);
@@ -3163,8 +3169,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: adaptive
          * Group: oracle
          * 
-         * @param timePrecisionMode the value to set
-         * @return the dsl builder
+         * &#64;param timePrecisionMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder timePrecisionMode(java.lang.String timePrecisionMode) {
             doSetProperty("timePrecisionMode", timePrecisionMode);
@@ -3184,8 +3190,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: false
          * Group: oracle
          * 
-         * @param tombstonesOnDelete the value to set
-         * @return the dsl builder
+         * &#64;param tombstonesOnDelete the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder tombstonesOnDelete(boolean tombstonesOnDelete) {
             doSetProperty("tombstonesOnDelete", tombstonesOnDelete);
@@ -3203,8 +3209,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: io.debezium.schema.SchemaTopicNamingStrategy
          * Group: oracle
          * 
-         * @param topicNamingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param topicNamingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder topicNamingStrategy(java.lang.String topicNamingStrategy) {
             doSetProperty("topicNamingStrategy", topicNamingStrategy);
@@ -3223,8 +3229,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param topicPrefix the value to set
-         * @return the dsl builder
+         * &#64;param topicPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder topicPrefix(java.lang.String topicPrefix) {
             doSetProperty("topicPrefix", topicPrefix);
@@ -3241,8 +3247,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * io.debezium.pipeline.txmetadata.DefaultTransactionMetadataFactory
          * Group: oracle
          * 
-         * @param transactionMetadataFactory the value to set
-         * @return the dsl builder
+         * &#64;param transactionMetadataFactory the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder transactionMetadataFactory(java.lang.String transactionMetadataFactory) {
             doSetProperty("transactionMetadataFactory", transactionMetadataFactory);
@@ -3260,8 +3266,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * Default: __debezium_unavailable_value
          * Group: oracle
          * 
-         * @param unavailableValuePlaceholder the value to set
-         * @return the dsl builder
+         * &#64;param unavailableValuePlaceholder the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder unavailableValuePlaceholder(java.lang.String unavailableValuePlaceholder) {
             doSetProperty("unavailableValuePlaceholder", unavailableValuePlaceholder);
@@ -3275,8 +3281,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * Group: oracle
          * 
-         * @param xstreamOutServerName the value to set
-         * @return the dsl builder
+         * &#64;param xstreamOutServerName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumOracleComponentBuilder xstreamOutServerName(java.lang.String xstreamOutServerName) {
             doSetProperty("xstreamOutServerName", xstreamOutServerName);
