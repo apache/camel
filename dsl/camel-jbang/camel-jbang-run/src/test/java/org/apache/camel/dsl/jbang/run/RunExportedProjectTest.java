@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.common.StringPrinter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -48,6 +49,24 @@ class RunExportedProjectTest {
         request.maxMessages = maxMessages;
         request.maxIdleSeconds = maxIdleSeconds;
         return request;
+    }
+
+    @Test
+    void quarkusHasTheFlightRecorderOnlyInDevMode() {
+        RunRequest request = new RunRequest();
+        request.jfr = true;
+        request.runtime = RuntimeType.quarkus;
+        assertThat(MavenRunSupport.runExportRequest(request, Path.of("run"), List.of()).dependencies)
+                .doesNotContain("camel:jfr");
+
+        request.dev = true;
+        assertThat(MavenRunSupport.runExportRequest(request, Path.of("run"), List.of()).dependencies)
+                .contains("camel:jfr");
+
+        request.dev = false;
+        request.runtime = RuntimeType.springBoot;
+        assertThat(MavenRunSupport.runExportRequest(request, Path.of("run"), List.of()).dependencies)
+                .contains("camel:jfr");
     }
 
     @Test

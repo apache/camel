@@ -36,6 +36,7 @@ import static org.apache.camel.dsl.jbang.run.MavenRunSupport.existingQuarkusJvmA
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.existingQuarkusRunEnvironment;
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.exportedQuarkusRunEnvironment;
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.exportedRunJvmArgs;
+import static org.apache.camel.dsl.jbang.run.MavenRunSupport.jfrSupported;
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.keepLeftoverRunLog;
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.keepRunLog;
 import static org.apache.camel.dsl.jbang.run.MavenRunSupport.once;
@@ -154,7 +155,7 @@ final class QuarkusRunner {
         // read the pom.xml and add camel-quarkus-cli-connector dependency
         Model model = readPom(pomPath);
         addDependency(model, "org.apache.camel.quarkus", "camel-quarkus-cli-connector");
-        if (request.jfrEnabled()) {
+        if (jfrSupported(request)) {
             addDependency(model, "org.apache.camel.quarkus", "camel-quarkus-jfr");
         }
         if (request.chaos) {
@@ -198,7 +199,8 @@ final class QuarkusRunner {
         pb.directory(projectDir.toFile());
         if (!request.dev) {
             // jvm.args is only for quarkus:dev
-            pb.environment().putAll(existingQuarkusRunEnvironment(request, appName, printer()));
+            pb.environment().putAll(
+                    existingQuarkusRunEnvironment(request, appName, pb.environment().keySet(), printer()));
         }
         pb.inheritIO();
         Process p = runner.getContext().startProcess(pb);
