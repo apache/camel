@@ -29,6 +29,7 @@
     <name>Camel :: Google :: Text To Speech</name>
     <description>Camel Component for Google Cloud Text-to-Speech</description>
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <firstVersion>4.19.0</firstVersion>
         <camel.surefire.forkTimeout>300</camel.surefire.forkTimeout>
     </properties>
