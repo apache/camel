@@ -26,15 +26,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Tests for {@link DefaultLSResourceResolver} URI handling (CAMEL-27866).
  *
- * <p>When a {@code systemId} already carries an absolute scheme (e.g. {@code file:}, {@code http:}),
- * the resolver must use it as-is instead of prefixing it with the resource path.
- * The case-insensitive scheme check ({@code Locale.ROOT}) is also exercised.
+ * <p>
+ * When a {@code systemId} already carries an absolute scheme (e.g. {@code file:}, {@code http:}), the resolver must use
+ * it as-is instead of prefixing it with the resource path. The case-insensitive scheme check ({@code Locale.ROOT}) is
+ * also exercised.
  */
 class DefaultLSResourceResolverFileSchemeTest extends ContextTestSupport {
 
     /**
-     * A {@code file:} scheme systemId must NOT be prefixed with the resource path.
-     * The resolved {@link LSInput} should reference the original file URI.
+     * A {@code file:} scheme systemId must NOT be prefixed with the resource path. The resolved {@link LSInput} should
+     * reference the original file URI.
      */
     @Test
     void testFileSchemeSystemIdIsNotPrefixed() {
@@ -52,8 +53,8 @@ class DefaultLSResourceResolverFileSchemeTest extends ContextTestSupport {
     }
 
     /**
-     * An {@code HTTP:} scheme (upper-case) systemId must also be used as-is thanks to
-     * the {@code Locale.ROOT} normalisation in {@code getUri()}.
+     * An {@code HTTP:} scheme (upper-case) systemId must also be used as-is thanks to the {@code Locale.ROOT}
+     * normalisation in {@code getUri()}.
      */
     @Test
     void testUpperCaseHttpSchemeSystemIdIsNotPrefixed() {

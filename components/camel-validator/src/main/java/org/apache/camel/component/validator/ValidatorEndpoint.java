@@ -113,11 +113,7 @@ public class ValidatorEndpoint extends DefaultEndpoint {
     private ValidatorResourceResolverFactory resourceResolverFactory;
     @UriParam(defaultValue = "true",
               description = "Whether to fail with a NoXmlBodyValidationException when the message body is null. When false,"
-                            + " a null body is not validated and the message passes. When headerName is set, this option decides"
-                            + " what happens to a body that cannot be converted to a javax.xml.transform.Source: when true, it"
-                            + " fails with an ExpectedBodyTypeException; when false, it is validated as an empty document and"
-                            + " passes. Note: when headerName is set, an unconvertible header value follows failOnNullHeader,"
-                            + " not this option.")
+                            + " a null body is not validated and the message passes. Not used when headerName is set.")
     private boolean failOnNullBody = true;
     @UriParam(defaultValue = "true",
               description = "Whether to fail with a NoXmlHeaderValidationException when headerName is set and the header is"

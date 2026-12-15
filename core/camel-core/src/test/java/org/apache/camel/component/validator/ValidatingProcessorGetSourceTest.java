@@ -24,6 +24,7 @@ import javax.xml.transform.dom.DOMSource;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExpectedBodyTypeException;
+import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.processor.validation.ValidatingProcessor;
 import org.junit.jupiter.api.Test;
 
@@ -33,10 +34,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 /**
  * Direct unit tests for {@link ValidatingProcessor#getSource(Exchange, Object)} (CAMEL-27866).
  *
- * <p>When {@code headerName} is set and the header value cannot be converted to a
- * {@code javax.xml.transform.Source}, {@code getSource()} must consult {@code failOnNullHeader},
- * not {@code failOnNullBody}. These tests call the protected method directly to pin that branch,
- * which is unreachable from the endpoint (a {@code Date} header goes via the InputStream path there).
+ * <p>
+ * When {@code headerName} is set and the header value cannot be converted to a {@code javax.xml.transform.Source},
+ * {@code getSource()} must consult {@code failOnNullHeader}, not {@code failOnNullBody}. These tests call the protected
+ * method directly to pin that branch, which is unreachable from the endpoint (a {@code Date} header goes via the
+ * InputStream path there).
  */
 class ValidatingProcessorGetSourceTest extends ContextTestSupport {
 
@@ -48,8 +50,8 @@ class ValidatingProcessorGetSourceTest extends ContextTestSupport {
     }
 
     /**
-     * With {@code headerName} set and {@code failOnNullHeader=false}: an unconvertible header value
-     * (a {@link Date}) must yield an empty {@link DOMSource} rather than throw.
+     * With {@code headerName} set and {@code failOnNullHeader=false}: an unconvertible header value (a {@link Date})
+     * must yield an empty {@link DOMSource} rather than throw.
      * <p>
      * Before the fix, {@code failOnNullBody} was checked unconditionally, so this would throw
      * {@link ExpectedBodyTypeException} when {@code failOnNullBody=true} (the default).
@@ -61,7 +63,7 @@ class ValidatingProcessorGetSourceTest extends ContextTestSupport {
         processor.setFailOnNullHeader(false);
         processor.setFailOnNullBody(true); // default; must NOT be consulted in header mode
 
-        Exchange exchange = createExchange();
+        Exchange exchange = new DefaultExchange(context);
         Source source = processor.callGetSource(exchange, new Date());
 
         assertInstanceOf(DOMSource.class, source,
@@ -69,8 +71,8 @@ class ValidatingProcessorGetSourceTest extends ContextTestSupport {
     }
 
     /**
-     * With {@code headerName} set and {@code failOnNullHeader=true} (default): an unconvertible header
-     * value (a {@link Date}) must throw {@link ExpectedBodyTypeException}.
+     * With {@code headerName} set and {@code failOnNullHeader=true} (default): an unconvertible header value (a
+     * {@link Date}) must throw {@link ExpectedBodyTypeException}.
      */
     @Test
     void testUnconvertibleHeaderThrowsWhenFailOnNullHeaderIsTrue() {
@@ -79,7 +81,7 @@ class ValidatingProcessorGetSourceTest extends ContextTestSupport {
         processor.setFailOnNullHeader(true);
         processor.setFailOnNullBody(false); // must NOT be consulted in header mode
 
-        Exchange exchange = createExchange();
+        Exchange exchange = new DefaultExchange(context);
 
         assertThrows(ExpectedBodyTypeException.class,
                 () -> processor.callGetSource(exchange, new Date()),
