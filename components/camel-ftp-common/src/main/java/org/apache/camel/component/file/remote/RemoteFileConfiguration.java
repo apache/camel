@@ -124,15 +124,27 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
                             + " permission for, when it lists a directory or downloads a file. By default, an exception is"
                             + " thrown.")
     private boolean ignoreFileNotFoundOrPermissionError;
-    @UriParam(label = "common,advanced", defaultValue = "true", description = "Whether to send a noop command to "
-                                                                              + "check that the connection is still valid, as a pre-write check before uploading files (producer) "
-                                                                              + "and before each poll (consumer), and for ftp and ftps also before renaming or deleting a file "
-                                                                              + "on the server, such as when the consumer moves or deletes a processed file. <p/> This is "
-                                                                              + "enabled by default, which allows to silently re-connect if the connection was lost. However if "
-                                                                              + "this causes problems, you can turn this option off, and then a lost connection may only be "
-                                                                              + "found when the next operation fails. For example a rename or delete after a long-running route "
-                                                                              + "then fails if the server closed the idle connection meanwhile, so the file stays and is polled "
-                                                                              + "again, unless an idempotent repository prevents that.")
+    @UriParam(label = "common,advanced", defaultValue = "true",
+              description = "Whether to send a noop command to check that the connection is still valid, as a "
+                            + "pre-write check before uploading files (producer) and before each poll (consumer), and "
+                            + "for ftp and ftps also before renaming or deleting a file on the server, such as when "
+                            + "the consumer moves or deletes a processed file. <p/> This is enabled by default, which "
+                            + "allows to silently re-connect if the connection was lost. However if this causes "
+                            + "problems, you can turn this option off, and the consumer then only checks whether the "
+                            + "client still regards itself as connected, before each poll and before each rename or "
+                            + "delete. For ftp and ftps the client does not notice a connection that the server has "
+                            + "closed, so it is found only when the next operation fails. After a failure caused by "
+                            + "an I/O error, the consumer sends a noop before the next poll, and connects again if "
+                            + "the noop fails. If the server closes idle connections and the delay between polls is "
+                            + "longer than its idle timeout, every other poll then fails, so keep this option on for "
+                            + "such a consumer. Likewise, when the server closes the idle connection while a "
+                            + "long-running route processes a file, the rename or delete of that file fails, so the "
+                            + "file stays and is polled again, unless an idempotent repository prevents that. For "
+                            + "sftp and mina-sftp the client notices a closed connection, but not one that dropped "
+                            + "silently. For sftp the noop is a keep-alive message that does not wait for a reply, so "
+                            + "it does not find such a connection either. For mina-sftp such a connection is then "
+                            + "found by the next poll, which fails before the consumer connects again. Set "
+                            + "serverAliveInterval to let the client close such a connection itself.")
     private boolean sendNoop = true;
 
     protected RemoteFileConfiguration() {
@@ -191,6 +203,9 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return host;
     }
 
+    /**
+     * The host name or IP address of the remote server.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -199,6 +214,9 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return port;
     }
 
+    /**
+     * The port of the remote server. When not set, the default port of the protocol is used.
+     */
     public void setPort(int port) {
         // only set port if provided with a positive number
         if (port > 0) {
@@ -232,6 +250,9 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return username;
     }
 
+    /**
+     * The user name to log in with. For ftp and ftps, the login is anonymous when it is not set.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -251,6 +272,10 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return binary;
     }
 
+    /**
+     * Whether to transfer files in binary mode (true) or in ASCII mode (false). Only ftp and ftps use it: sftp and
+     * mina-sftp transfer the bytes of the file as they are.
+     */
     public void setBinary(boolean binary) {
         this.binary = binary;
     }
@@ -259,6 +284,10 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return passiveMode;
     }
 
+    /**
+     * Whether to use passive mode for the data connections, in which the client connects to the server, instead of
+     * active mode (the default), in which the server connects to the client. Only ftp and ftps use it.
+     */
     public void setPassiveMode(boolean passiveMode) {
         this.passiveMode = passiveMode;
     }
@@ -267,6 +296,10 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return connectTimeout;
     }
 
+    /**
+     * The timeout in milliseconds for establishing the connection to the server. For sftp, mina-sftp and scp, it also
+     * applies to the SSH handshake and the login. 0 means no timeout.
+     */
     public void setConnectTimeout(int connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -275,6 +308,11 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return timeout;
     }
 
+    /**
+     * The data timeout in milliseconds. For ftp and ftps, it is the read timeout of the data connection (the data
+     * timeout of the Apache Commons Net FTPClient), and 0 means no timeout. For scp, it is the timeout of the JSch
+     * session. The sftp and mina-sftp components do not use it.
+     */
     public void setTimeout(int timeout) {
         this.timeout = timeout;
     }
@@ -283,6 +321,13 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return soTimeout;
     }
 
+    /**
+     * The socket timeout (SO_TIMEOUT) in milliseconds, so that a connection whose server no longer answers does not
+     * hang. For ftp and ftps, it is the read timeout of the control connection: a command whose reply does not come
+     * within this time fails. For sftp, it is the timeout of the JSch session: when the server sends nothing for this
+     * time, JSch sends a keep-alive message, and closes the connection after serverAliveCountMax such messages; it is
+     * not used when serverAliveInterval is set. The mina-sftp and scp components do not use it. 0 means no timeout.
+     */
     public void setSoTimeout(int soTimeout) {
         this.soTimeout = soTimeout;
     }
@@ -291,6 +336,11 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return throwExceptionOnConnectFailed;
     }
 
+    /**
+     * Whether the consumer throws an exception when it cannot connect or log in to the server, or cannot create the
+     * starting directory. By default, the consumer logs a WARN and skips the poll. When enabled, the exception goes to
+     * the rollback method of the poll strategy (the pollStrategy option), which can handle it.
+     */
     public void setThrowExceptionOnConnectFailed(boolean throwExceptionOnConnectFailed) {
         this.throwExceptionOnConnectFailed = throwExceptionOnConnectFailed;
     }
@@ -299,6 +349,10 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return siteCommand;
     }
 
+    /**
+     * The SITE commands to send to the FTP server after login. Separate several commands with a new line character. If
+     * the server does not accept a command, the connection fails.
+     */
     public void setSiteCommand(String siteCommand) {
         this.siteCommand = siteCommand;
     }
@@ -307,6 +361,11 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return stepwise;
     }
 
+    /**
+     * Whether to change directory one level at a time when traversing directories to download files, and when uploading
+     * a file to a directory. When disabled, the file operations use the full path instead, for example when the server
+     * does not allow changing directory. For ftp and ftps, stepwise cannot be used together with streamDownload.
+     */
     public void setStepwise(boolean stepwise) {
         this.stepwise = stepwise;
     }
@@ -315,6 +374,10 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return separator;
     }
 
+    /**
+     * The path separator to use in the paths that Camel sends to the server: UNIX replaces each backslash with a slash,
+     * Windows replaces each slash with a backslash, and Auto leaves the separators of the path as they are.
+     */
     public void setSeparator(PathSeparator separator) {
         this.separator = separator;
     }
@@ -323,6 +386,12 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return streamDownload;
     }
 
+    /**
+     * How the consumer downloads a file when no localWorkDirectory is set. When true, the message body is the stream of
+     * the remote file, which the route reads as the file is downloaded. When false, the whole file is loaded into
+     * memory before it is sent to the route. For ftp and ftps, stepwise must then be set to false, as both cannot be
+     * enabled at the same time.
+     */
     public void setStreamDownload(boolean streamDownload) {
         this.streamDownload = streamDownload;
     }
@@ -331,6 +400,12 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return useList;
     }
 
+    /**
+     * Whether the consumer lists the directory on the server to find the files to download (the LIST command for ftp
+     * and ftps). Set it to false when the server does not allow listing: the consumer then only downloads the file
+     * named by the fileName option, which must be set, and the file has no meta-data such as size, timestamp and
+     * permissions, as only a listing gives them.
+     */
     public void setUseList(boolean useList) {
         this.useList = useList;
     }
@@ -339,6 +414,10 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
         return ignoreFileNotFoundOrPermissionError;
     }
 
+    /**
+     * Whether the consumer ignores a directory or file that does not exist, or that it has no permission for, when it
+     * lists a directory or downloads a file. By default, an exception is thrown.
+     */
     public void setIgnoreFileNotFoundOrPermissionError(boolean ignoreFileNotFoundOrPermissionError) {
         this.ignoreFileNotFoundOrPermissionError = ignoreFileNotFoundOrPermissionError;
     }
@@ -350,21 +429,19 @@ public abstract class RemoteFileConfiguration extends GenericFileConfiguration {
     /**
      * Whether to send a noop command to check that the connection is still valid, as a pre-write check before uploading
      * files (producer) and before each poll (consumer), and for ftp and ftps also before renaming or deleting a file on
-     * the server, such as when the consumer moves or deletes a processed file.
-     * <p/>
-     * This is enabled by default, which allows to silently re-connect if the connection was lost. However if this
-     * causes problems, you can turn this option off, and the consumer then only checks whether the client still regards
-     * itself as connected, before each poll and before each rename or delete. For ftp and ftps the client does not
-     * notice a connection that the server has closed, so it is found only when the next operation fails. After a
-     * failure caused by an I/O error, the consumer sends a noop before the next poll, and connects again if the noop
-     * fails. If the server closes idle connections and the delay between polls is longer than its idle timeout, every
-     * other poll then fails, so keep this option on for such a consumer. Likewise, when the server closes the idle
-     * connection while a long-running route processes a file, the rename or delete of that file fails, so the file
-     * stays and is polled again, unless an idempotent repository prevents that. For sftp and mina-sftp the client
-     * notices a closed connection, but not one that dropped silently. For sftp the noop is a keep-alive message that
-     * does not wait for a reply, so it does not find such a connection either. For mina-sftp such a connection is then
-     * found by the next poll, which fails before the consumer connects again. Set serverAliveInterval to let the client
-     * close such a connection itself.
+     * the server, such as when the consumer moves or deletes a processed file. &lt;p/&gt; This is enabled by default,
+     * which allows to silently re-connect if the connection was lost. However if this causes problems, you can turn
+     * this option off, and the consumer then only checks whether the client still regards itself as connected, before
+     * each poll and before each rename or delete. For ftp and ftps the client does not notice a connection that the
+     * server has closed, so it is found only when the next operation fails. After a failure caused by an I/O error, the
+     * consumer sends a noop before the next poll, and connects again if the noop fails. If the server closes idle
+     * connections and the delay between polls is longer than its idle timeout, every other poll then fails, so keep
+     * this option on for such a consumer. Likewise, when the server closes the idle connection while a long-running
+     * route processes a file, the rename or delete of that file fails, so the file stays and is polled again, unless an
+     * idempotent repository prevents that. For sftp and mina-sftp the client notices a closed connection, but not one
+     * that dropped silently. For sftp the noop is a keep-alive message that does not wait for a reply, so it does not
+     * find such a connection either. For mina-sftp such a connection is then found by the next poll, which fails before
+     * the consumer connects again. Set serverAliveInterval to let the client close such a connection itself.
      */
     public void setSendNoop(boolean sendNoop) {
         this.sendNoop = sendNoop;

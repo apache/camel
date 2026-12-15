@@ -20,14 +20,6 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.Deque;
 import java.util.LinkedList;
-import java.util.List;
-
-import org.w3c.dom.Attr;
-import org.w3c.dom.Element;
-import org.w3c.dom.NamedNodeMap;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-import org.w3c.dom.Text;
 
 import org.apache.camel.xml.io.XMLWriter;
 
@@ -106,35 +98,6 @@ public class BaseWriter {
         }
         if (value != null) {
             writer.addAttribute(name, value.toString());
-        }
-    }
-
-    protected void domElements(List<Element> elements) throws IOException {
-        for (Element e : elements) {
-            domElement(e);
-        }
-    }
-
-    protected void domElement(Element v) throws IOException {
-        if (v != null) {
-            startElement(v.getTagName(), v.getNamespaceURI());
-            NamedNodeMap nnm = v.getAttributes();
-            if (nnm != null) {
-                for (int i = 0; i < nnm.getLength(); i++) {
-                    Attr attr = (Attr) nnm.item(i);
-                    attribute(attr.getName(), attr.getValue());
-                }
-            }
-            NodeList children = v.getChildNodes();
-            for (int i = 0; i < children.getLength(); i++) {
-                Node item = children.item(i);
-                if (item instanceof Element element) {
-                    domElement(element);
-                } else if (item instanceof Text text) {
-                    text(text.getWholeText());
-                }
-            }
-            endElement(v.getNamespaceURI());
         }
     }
 

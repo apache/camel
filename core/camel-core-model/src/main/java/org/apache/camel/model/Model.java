@@ -79,7 +79,10 @@ public interface Model {
     List<RouteConfigurationDefinition> getRouteConfigurationDefinitions();
 
     /**
-     * Removes a route configuration from the context
+     * Removes a route configuration from the context.
+     * <p/>
+     * Removes the given instance, or else the route configuration it replaces: the one with the same id, or for a
+     * global route configuration (without an id) the global route configuration from the same resource.
      *
      * @param  routeConfigurationDefinition route configuration to remove
      * @throws Exception                    if the route configuration could not be removed for whatever reason
@@ -89,7 +92,8 @@ public interface Model {
     /**
      * Gets the route configuration definition with the given id
      *
-     * @param  id id of the route configuration
+     * @param  id id of the route configuration, or <code>null</code> for the first global route configuration (without
+     *            an id)
      * @return    the route configuration definition or <code>null</code> if not found
      */
     RouteConfigurationDefinition getRouteConfigurationDefinition(String id);

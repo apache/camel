@@ -28,7 +28,7 @@ public class DebugJUnit5Test extends CamelTestSupport {
     private TestDebugBreakpoint testDebugBreakpoint;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         camelContextConfiguration()
                 .withBreakpoint(createBreakpoint());
     }

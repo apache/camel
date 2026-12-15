@@ -163,6 +163,18 @@ public class VertxPlatformHttpServer extends ServiceSupport implements CamelCont
         return configuration.isUseGlobalSslContextParameters();
     }
 
+    /**
+     * The scheme the server is reached with: https when SSL is configured (by the same rule as the server setup), or
+     * http.
+     */
+    @ManagedAttribute(description = "HTTP scheme (http or https)")
+    public String getScheme() {
+        boolean ssl = configuration.getSslContextParameters() != null
+                || configuration.isUseGlobalSslContextParameters() && context != null
+                        && context.getSSLContextParameters() != null;
+        return ssl ? "https" : "http";
+    }
+
     // *******************************
     //
     // Helpers

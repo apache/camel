@@ -213,8 +213,10 @@ public interface ServletEndpointBuilderFactory {
         }
         /**
          * Comma-separated list of the HTTP methods that the consumer accepts,
-         * such as GET,POST. A request with another method gets the 405 Method
-         * Not Allowed response.
+         * such as GET,POST. Each method is trimmed and compared ignoring case.
+         * A request with another method gets the 405 Method Not Allowed
+         * response. Use all, or leave the option unset, to accept all methods.
+         * A blank value fails the consumer at startup.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -532,7 +534,7 @@ public interface ServletEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -558,7 +560,7 @@ public interface ServletEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -890,6 +892,20 @@ public interface ServletEndpointBuilderFactory {
          * Since: 2.0
          * Maven coordinates: org.apache.camel:camel-servlet
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default ServletHeaderNameBuilder servlet() {
+            return ServletHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Servlet (camel-servlet)
+         * Receive HTTP requests through a CamelHttpTransportServlet that runs
+         * in a Jakarta Servlet container, and reply to them.
+         * 
+         * Category: http
+         * Since: 2.0
+         * Maven coordinates: org.apache.camel:camel-servlet
+         * 
          * Syntax: <code>servlet:contextPath</code>
          * 
          * Path parameter: contextPath (required)
@@ -932,6 +948,165 @@ public interface ServletEndpointBuilderFactory {
             return ServletEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Servlet component.
+     */
+    public static class ServletHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final ServletHeaderNameBuilder INSTANCE = new ServletHeaderNameBuilder();
+
+        /**
+         * The HTTP method of the request, such as GET or POST.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpMethod}.
+         */
+        public String httpMethod() {
+            return "CamelHttpMethod";
+        }
+        /**
+         * The path of the endpoint that received the request (the contextPath
+         * of the endpoint URI), for example /hello for servlet:hello.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code ServletContextPath}.
+         */
+        public String servletContextPath() {
+            return "CamelServletContextPath";
+        }
+        /**
+         * The path of the request after the web application context path, the
+         * servlet path and the path of the endpoint (CamelServletContextPath),
+         * as received (not URL-decoded).
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpPath}.
+         */
+        public String httpPath() {
+            return "CamelHttpPath";
+        }
+        /**
+         * The query string of the request (not URL-decoded), or null when it
+         * has none.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpQuery}.
+         */
+        public String httpQuery() {
+            return "CamelHttpQuery";
+        }
+        /**
+         * The URI of the request without the query string
+         * (HttpServletRequest.getRequestURI()), from the web application
+         * context path on.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpUri}.
+         */
+        public String httpUri() {
+            return "CamelHttpUri";
+        }
+        /**
+         * The URL of the request without the query string, with the scheme,
+         * host and port (HttpServletRequest.getRequestURL()).
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpUrl}.
+         */
+        public String httpUrl() {
+            return "CamelHttpUrl";
+        }
+        /**
+         * The charset that the request declares
+         * (HttpServletRequest.getCharacterEncoding()). Set only when the
+         * request has one.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpCharacterEncoding}.
+         */
+        public String httpCharacterEncoding() {
+            return "CamelHttpCharacterEncoding";
+        }
+        /**
+         * The Content-Type of the request. In the reply, the Content-Type of
+         * the response.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The HTTP status code of the response. When it is not set, the
+         * response is 200, 204 when the reply has no body, or 500 when the
+         * exchange failed.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
+        /**
+         * Whether the response is written in chunked mode (Transfer-Encoding:
+         * chunked), overriding the chunked option.
+         * 
+         * The option is a: {@code Boolean} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpChunked}.
+         */
+        public String httpChunked() {
+            return "CamelHttpChunked";
+        }
+        /**
+         * The Content-Encoding of the request, which is copied to the reply.
+         * When the Content-Encoding of the reply contains gzip, the response
+         * body is written compressed with GZIP, unless bridgeEndpoint is
+         * enabled.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Content-Encoding}.
+         */
+        public String contentEncoding() {
+            return "Content-Encoding";
+        }
     }
     static ServletEndpointBuilder endpointBuilder(String componentName, String path) {
         class ServletEndpointBuilderImpl extends AbstractEndpointBuilder implements ServletEndpointBuilder, AdvancedServletEndpointBuilder {

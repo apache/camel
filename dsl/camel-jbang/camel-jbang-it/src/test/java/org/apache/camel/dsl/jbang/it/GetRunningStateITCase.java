@@ -54,12 +54,12 @@ public class GetRunningStateITCase extends JBangTestSupport {
     }
 
     @Test
-    public void testGetActivity() throws IOException {
+    public void testGetTimeline() throws IOException {
         copyResourceInDataFolder(TestResources.ROUTE2);
         executeBackground(String.format("run %s/route2.yaml", mountPoint()));
         checkLogContains("Hello Camel from custom integration");
-        // activity shows recently processed exchanges; route1 is the timer route
-        checkCommandOutputs("get activity", "route1", ASSERTION_WAIT_SECONDS);
+        // timeline shows a line per route with what it did per second; route1 is the timer route
+        checkCommandOutputs("get timeline", "route1", ASSERTION_WAIT_SECONDS);
     }
 
     @Test

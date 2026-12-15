@@ -70,11 +70,11 @@ public class BoxCollaborationsManager {
     }
 
     /**
-     * Add a collaboration to this folder.
+     * Add a user or a group as collaborator of a folder, with the given role.
      *
      * @param  folderId     - the id of folder to add collaboration to.
-     * @param  collaborator - the collaborator to add.
-     * @param  role         - the role of the collaborator.
+     * @param  collaborator - the collaborator to add: a BoxUser or a BoxGroup.
+     * @param  role         - the role of the collaborator, such as EDITOR, VIEWER, UPLOADER or CO_OWNER.
      *
      * @return              The new collaboration.
      */
@@ -95,12 +95,12 @@ public class BoxCollaborationsManager {
     }
 
     /**
-     * Add a collaboration to this folder. An email will be sent to the collaborator if they don't already have a Box
-     * account.
+     * Add the user with the given email address as collaborator of a folder, with the given role. An email will be sent
+     * to the collaborator if they don't already have a Box account.
      *
      * @param  folderId - the id of folder to add collaboration to.
      * @param  email    - the email address of the collaborator to add.
-     * @param  role     - the role of the collaborator.
+     * @param  role     - the role of the collaborator, such as EDITOR, VIEWER, UPLOADER or CO_OWNER.
      *
      * @return          The new collaboration.
      */
@@ -164,7 +164,7 @@ public class BoxCollaborationsManager {
     /**
      * Delete collaboration.
      *
-     * @param collaborationId - the id of comment to change.
+     * @param collaborationId - the id of the collaboration to delete.
      */
     public void deleteCollaboration(String collaborationId) {
         try {

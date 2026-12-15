@@ -2,7 +2,7 @@
 :doctitle: Twilio
 :shortname: twilio
 :artifactid: camel-twilio
-:description: Interact with Twilio REST APIs using Twilio Java SDK.
+:description: Send SMS and MMS messages, make phone calls and manage the resources of a Twilio account, such as phone numbers, recordings and SIP domains, with the Twilio REST API.
 :since: 2.20
 :supportlevel: Stable
 :tabs-sync-option:

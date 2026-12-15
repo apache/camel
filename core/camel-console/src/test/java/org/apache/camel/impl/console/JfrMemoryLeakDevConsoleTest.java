@@ -16,6 +16,7 @@
  */
 package org.apache.camel.impl.console;
 
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.console.DevConsole;
@@ -149,5 +150,52 @@ public class JfrMemoryLeakDevConsoleTest extends AbstractDevConsoleTest {
             // ensure no recording is left running across tests
             callJson(console, Map.of("command", "stop"));
         }
+    }
+
+    @Test
+    public void testLimitKeepsTheLargestSampleGroups() {
+        JfrMemoryLeakDevConsole console = (JfrMemoryLeakDevConsole) assertConsoleExists("jfr-memory-leak");
+        // the groups in the order the recording first saw them, which is not the order of their size
+        JfrMemoryLeakDevConsole.RecordingSnapshot snapshot = snapshot(
+                sample("Small", 10), sample("Large", 1000), sample("Medium", 100), sample("Tiny", 1));
+
+        JfrMemoryLeakDevConsole.RecordingSnapshot out
+                = console.applyFilters(snapshot, Map.of(JfrMemoryLeakDevConsole.LIMIT, "2"));
+        assertEquals(List.of("Large", "Medium"), classes(out));
+        assertEquals(2, out.sampleCount());
+        // the cached results are not changed by the filters
+        assertEquals(4, snapshot.samples().size());
+
+        // 0 returns all the groups, still the largest first
+        out = console.applyFilters(snapshot, Map.of(JfrMemoryLeakDevConsole.LIMIT, "0"));
+        assertEquals(List.of("Large", "Medium", "Small", "Tiny"), classes(out));
+    }
+
+    @Test
+    public void testLimitAppliesAfterMinSize() {
+        JfrMemoryLeakDevConsole console = (JfrMemoryLeakDevConsole) assertConsoleExists("jfr-memory-leak");
+        JfrMemoryLeakDevConsole.RecordingSnapshot snapshot = snapshot(
+                sample("Small", 10), sample("Large", 1000), sample("Medium", 100), sample("Tiny", 1));
+
+        JfrMemoryLeakDevConsole.RecordingSnapshot out = console.applyFilters(snapshot,
+                Map.of(JfrMemoryLeakDevConsole.LIMIT, "5", JfrMemoryLeakDevConsole.MIN_SIZE, "10"));
+        assertEquals(List.of("Large", "Medium", "Small"), classes(out));
+
+        // without a limit option the default of 100 applies, which keeps these 4 groups
+        out = console.applyFilters(snapshot, Map.of());
+        assertEquals(4, out.samples().size());
+    }
+
+    private static JfrMemoryLeakDevConsole.RecordingSnapshot snapshot(JfrMemoryLeakDevConsole.SampleEntry... samples) {
+        return new JfrMemoryLeakDevConsole.RecordingSnapshot(List.of(samples), samples.length, samples.length, 0, 1000, 0);
+    }
+
+    private static JfrMemoryLeakDevConsole.SampleEntry sample(String className, long sampledSize) {
+        return new JfrMemoryLeakDevConsole.SampleEntry(
+                className, sampledSize, null, null, null, 0, null, null, 1, sampledSize);
+    }
+
+    private static List<String> classes(JfrMemoryLeakDevConsole.RecordingSnapshot snapshot) {
+        return snapshot.samples().stream().map(JfrMemoryLeakDevConsole.SampleEntry::allocationClass).toList();
     }
 }

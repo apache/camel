@@ -37,6 +37,7 @@ public class ApiProxy {
     private String excludeConfigTypes;
     private ExtraOption[] extraOptions;
     private String[] nullableOptions;
+    private String[] requiredOptions;
     private String classPrefix;
     private List<ApiMethodAlias> aliases = Collections.emptyList();
 
@@ -126,6 +127,14 @@ public class ApiProxy {
 
     public void setNullableOptions(String[] nullableOptions) {
         this.nullableOptions = nullableOptions;
+    }
+
+    public String[] getRequiredOptions() {
+        return requiredOptions;
+    }
+
+    public void setRequiredOptions(String[] requiredOptions) {
+        this.requiredOptions = requiredOptions;
     }
 
     public List<ApiMethodAlias> getAliases() {

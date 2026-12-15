@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 
 import org.apache.camel.dsl.jbang.core.commands.ai.SourceValidator.BeanDeclarations;
 
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.looksLikeProse;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.looksLikeProse;
 
 /**
  * The Java source checks of {@link SourceValidator}: compile errors with hints, a null branch dereference, a class
@@ -136,8 +136,8 @@ final class JavaChecks {
             if (first.contains("cannot find symbol") && !first.contains("symbol:   method")
                     || first.contains("package") && first.contains("does not exist")) {
                 msgs.set(0, first + " (the class is compiled when camel run starts against the CLI classpath: Camel and"
-                            + " the JDK; another library needs a //DEPS group:artifact:version line at the top of"
-                            + " the Java file, or the dependency added to the run)");
+                            + " the JDK; another library needs camel.jbang.dependencies=group:artifact:version in"
+                            + " application.properties, or the dependency added to the run with --dep)");
             }
         }
         return msgs;

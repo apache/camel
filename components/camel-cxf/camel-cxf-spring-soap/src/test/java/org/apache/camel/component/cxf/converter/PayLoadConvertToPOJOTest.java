@@ -61,7 +61,7 @@ public class PayLoadConvertToPOJOTest extends CamelSpringTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         IOHelper.close(applicationContext);
     }
 

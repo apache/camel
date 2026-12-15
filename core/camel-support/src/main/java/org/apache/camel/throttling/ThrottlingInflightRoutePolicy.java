@@ -57,7 +57,8 @@ import org.slf4j.LoggerFactory;
  * {@link #throttle(org.apache.camel.Route, org.apache.camel.Exchange)} when the current {@link Exchange} is done.
  */
 @Metadata(label = "bean",
-          description = "A throttle based RoutePolicy which is capable of dynamic throttling a route based on number of current inflight exchanges.",
+          description = "Throttles a route by suspending its consumer when the number of in-flight exchanges exceeds"
+                        + " maxInflightExchanges, and resuming it when the number drops to resumePercentOfMax of that.",
           annotations = { "interfaceName=org.apache.camel.spi.RoutePolicy" })
 @Configurer(metadataOnly = true)
 public class ThrottlingInflightRoutePolicy extends RoutePolicySupport implements CamelContextAware {
@@ -75,13 +76,17 @@ public class ThrottlingInflightRoutePolicy extends RoutePolicySupport implements
     private ContextScopedEventNotifier eventNotifier;
     private CamelContext camelContext;
     private final Lock lock = new ReentrantLock();
-    @Metadata(description = "Sets which scope the throttling should be based upon, either route or total scoped.",
+    @Metadata(description = "Whether the in-flight exchanges are counted for the route (Route) or for the whole"
+                            + " CamelContext (Context).",
               enums = "Context,Route", defaultValue = "Route")
     private volatile ThrottlingScope scope = ThrottlingScope.Route;
-    @Metadata(description = "Sets the upper limit of number of concurrent inflight exchanges at which point reached the throttler should suspend the route.",
+    @Metadata(description = "The number of in-flight exchanges above which the consumer of the route is suspended (or"
+                            + " stopped when it cannot be suspended), checked each time an exchange is done. 0 or less"
+                            + " disables the throttling.",
               defaultValue = "1000")
     private volatile int maxInflightExchanges = 1000;
-    @Metadata(description = "Sets at which percentage of the max the throttler should start resuming the route.",
+    @Metadata(description = "The percentage (0 to 100) of maxInflightExchanges at or below which the suspended consumer is"
+                            + " resumed. The resulting number of exchanges is at least 1.",
               defaultValue = "70")
     private volatile int resumePercentOfMax = 70;
 
@@ -92,7 +97,7 @@ public class ThrottlingInflightRoutePolicy extends RoutePolicySupport implements
     private volatile ThrottlingLimits throttlingLimits
             = new ThrottlingLimits(maxInflightExchanges, Math.max(resumePercentOfMax * maxInflightExchanges / 100, 1));
 
-    @Metadata(description = "Sets the logging level to report the throttling activity.",
+    @Metadata(description = "The logging level of the messages logged when the consumer is suspended or resumed.",
               javaType = "org.apache.camel.LoggingLevel", defaultValue = "INFO", enums = "TRACE,DEBUG,INFO,WARN,ERROR,OFF")
     private LoggingLevel loggingLevel = LoggingLevel.INFO;
     private CamelLogger logger;
@@ -227,8 +232,8 @@ public class ThrottlingInflightRoutePolicy extends RoutePolicySupport implements
     }
 
     /**
-     * Sets the upper limit of number of concurrent inflight exchanges at which point reached the throttler should
-     * suspend the route.
+     * The number of in-flight exchanges above which the consumer of the route is suspended (or stopped when it cannot
+     * be suspended), checked each time an exchange is done. 0 or less disables the throttling.
      * <p>
      * Is default 1000.
      *
@@ -247,7 +252,8 @@ public class ThrottlingInflightRoutePolicy extends RoutePolicySupport implements
     }
 
     /**
-     * Sets at which percentage of the max the throttler should start resuming the route.
+     * The percentage (0 to 100) of maxInflightExchanges at or below which the suspended consumer is resumed. The
+     * resulting number of exchanges is at least 1.
      * <p>
      * Will by default use 70%.
      *
@@ -270,7 +276,7 @@ public class ThrottlingInflightRoutePolicy extends RoutePolicySupport implements
     }
 
     /**
-     * Sets which scope the throttling should be based upon, either route or total scoped.
+     * Whether the in-flight exchanges are counted for the route (Route) or for the whole CamelContext (Context).
      *
      * @param scope the scope
      */
@@ -299,7 +305,7 @@ public class ThrottlingInflightRoutePolicy extends RoutePolicySupport implements
     }
 
     /**
-     * Sets the logging level to report the throttling activity.
+     * The logging level of the messages logged when the consumer is suspended or resumed.
      * <p>
      * Is default <code>INFO</code> level.
      *

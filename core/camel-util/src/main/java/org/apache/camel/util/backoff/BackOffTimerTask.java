@@ -171,6 +171,8 @@ public final class BackOffTimerTask implements BackOffTimer.Task, Runnable {
     @Override
     public void run() {
         if (status == Status.Active) {
+            boolean needsComplete = false;
+            Throwable failed = null;
             try {
                 lastAttemptTime = TimeSource.currentTimeMillis();
                 if (firstAttemptTime < 0) {
@@ -182,7 +184,7 @@ public final class BackOffTimerTask implements BackOffTimer.Task, Runnable {
                     if (status != Status.Active) {
                         // if the call to next makes the context not more
                         // active, signal task completion.
-                        complete(null);
+                        needsComplete = true;
                     } else {
                         nextAttemptTime = lastAttemptTime + delay;
 
@@ -196,13 +198,19 @@ public final class BackOffTimerTask implements BackOffTimer.Task, Runnable {
                     status = Status.Completed;
                     // if the function return false no more attempts should
                     // be made so stop the context.
-                    complete(null);
+                    needsComplete = true;
                 }
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 stop();
 
                 status = Status.Failed;
-                complete(e);
+                failed = e;
+                needsComplete = true;
+            }
+            // complete() is called outside the try-catch so that errors thrown
+            // by whenComplete consumers do not get incorrectly caught here
+            if (needsComplete) {
+                complete(failed);
             }
         }
     }

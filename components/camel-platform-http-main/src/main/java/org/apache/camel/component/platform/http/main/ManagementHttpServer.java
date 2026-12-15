@@ -493,9 +493,19 @@ public class ManagementHttpServer extends ServiceSupport implements CamelContext
         String routerName = VertxPlatformHttpRouter.getRouterNameFromPort(getPort());
         router = VertxPlatformHttpRouter.lookup(camelContext, routerName);
         platformHttpComponent = camelContext.getComponent("platform-http", PlatformHttpComponent.class);
+        // tell the dev console where the endpoints are served
+        platformHttpComponent.setManagementServerUrl(MainHttpServer.baseUrl(server));
 
         setupConsoles();
         setupStartupSummary();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        if (platformHttpComponent != null) {
+            platformHttpComponent.setManagementServerUrl(null);
+        }
+        super.doStop();
     }
 
     @Override

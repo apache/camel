@@ -29,6 +29,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.swagger.v3.oas.models.media.Content;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
+import org.apache.camel.component.rest.openapi.RestOpenApiConstants;
 import org.apache.camel.support.MessageHelper;
 import org.apache.camel.util.ObjectHelper;
 
@@ -61,7 +62,7 @@ public class DefaultRequestValidator implements RequestValidator {
         Set<String> validationErrors = new LinkedHashSet<>();
 
         Message message = exchange.getMessage();
-        String contentType = message.getHeader(Exchange.CONTENT_TYPE, String.class);
+        String contentType = message.getHeader(RestOpenApiConstants.CONTENT_TYPE, String.class);
 
         // Validate content-type
         String consumes = null;

@@ -62,6 +62,21 @@ public class TensorFlowServingConfiguration implements Cloneable {
                             + " CamelTensorFlowServingSignatureName header replaces this option.")
     private String signatureName;
 
+    @UriParam(label = "advanced", defaultValue = "0",
+              description = "The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset.")
+    private long rpcDeadline;
+
+    public long getRpcDeadline() {
+        return rpcDeadline;
+    }
+
+    public void setRpcDeadline(long rpcDeadline) {
+        if (rpcDeadline < 0) {
+            throw new IllegalArgumentException("rpcDeadline must be zero or greater");
+        }
+        this.rpcDeadline = rpcDeadline;
+    }
+
     public String getTarget() {
         return target;
     }

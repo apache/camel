@@ -20,7 +20,9 @@ import org.apache.camel.spi.Metadata;
 
 public final class DuckDbConstants {
 
-    @Metadata(description = "Overrides the operation configured on the endpoint.", javaType = "String")
+    @Metadata(description = "The operation to perform for this message (execute, query, insert, copy or ping, in any"
+                            + " case), instead of the operation option.",
+              javaType = "String")
     public static final String OPERATION = "CamelDuckDbOperation";
     @Metadata(description = "Overrides the database of the endpoint for one message: a short-lived connection to the"
                             + " DuckDB file at this path is opened, and DuckDB creates the file when it does not exist."
@@ -34,11 +36,13 @@ public final class DuckDbConstants {
                             + " and the message body.",
               javaType = "String")
     public static final String QUERY = "CamelDuckDbQuery";
-    @Metadata(description = "The number of rows written or affected.", javaType = "long")
+    @Metadata(description = "The number of rows written or affected by the execute, insert or copy operation. DuckDB"
+                            + " reports -1 for a statement without a row count, such as CREATE TABLE.",
+              javaType = "long")
     public static final String ROWS_WRITTEN = "CamelDuckDbRowsWritten";
     @Metadata(description = "The number of rows returned by a query.", javaType = "long")
     public static final String ROWS_READ = "CamelDuckDbRowsRead";
-    @Metadata(description = "The boolean result of a ping operation.", javaType = "boolean")
+    @Metadata(description = "The result of the ping operation: true when SELECT 1 returns 1.", javaType = "boolean")
     public static final String PING_OK = "CamelDuckDbPingOk";
 
     private DuckDbConstants() {

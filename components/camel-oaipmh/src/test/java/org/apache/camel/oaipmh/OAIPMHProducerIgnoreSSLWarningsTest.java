@@ -33,11 +33,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * The ignoreSSLWarnings endpoint option is the only setting that makes the producer accept a self-signed certificate;
- * the CamelOaimphIgnoreSSLWarnings message header is not read.
+ * the CamelOaiPmhIgnoreSSLWarnings message header is not read.
  */
 class OAIPMHProducerIgnoreSSLWarningsTest extends CamelTestSupport {
 
-    private static final String IGNORE_SSL_WARNINGS_HEADER = "CamelOaimphIgnoreSSLWarnings";
+    private static final String IGNORE_SSL_WARNINGS_HEADER = "CamelOaiPmhIgnoreSSLWarnings";
 
     private static MockOaipmhServer mockOaipmhServer;
 

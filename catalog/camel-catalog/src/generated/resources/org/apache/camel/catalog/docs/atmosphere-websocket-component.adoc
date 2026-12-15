@@ -2,7 +2,7 @@
 :doctitle: Atmosphere Websocket
 :shortname: atmosphere-websocket
 :artifactid: camel-atmosphere-websocket
-:description: Expose WebSocket endpoints using the Atmosphere framework.
+:description: Receive messages from WebSocket clients that connect to a CamelWebSocketServlet with the Atmosphere framework, and send messages to them.
 :since: 2.14
 :supportlevel: Stable
 :tabs-sync-option:

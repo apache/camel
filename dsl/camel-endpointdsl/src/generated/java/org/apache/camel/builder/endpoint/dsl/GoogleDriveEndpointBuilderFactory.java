@@ -44,8 +44,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return (AdvancedGoogleDriveEndpointConsumerBuilder) this;
         }
         /**
-         * Google drive application name. Example would be
-         * camel-google-drive/1.0.
+         * The name of the application, which the client sends in the User-Agent
+         * header of each request, such as camel-google-drive/1.0.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -59,8 +59,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the GoogleCalendarClientFactory as factory for creating the
-         * client. Will by default use BatchGoogleDriveClientFactory.
+         * To use a custom GoogleDriveClientFactory to create the client. The
+         * default is BatchGoogleDriveClientFactory.
          * 
          * The option is a:
          * <code>org.apache.camel.component.google.drive.GoogleDriveClientFactory</code> type.
@@ -75,8 +75,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the GoogleCalendarClientFactory as factory for creating the
-         * client. Will by default use BatchGoogleDriveClientFactory.
+         * To use a custom GoogleDriveClientFactory to create the client. The
+         * default is BatchGoogleDriveClientFactory.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.google.drive.GoogleDriveClientFactory</code> type.
@@ -91,7 +91,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client ID of the drive application.
+         * The OAuth 2.0 client ID of the application, used together with
+         * clientSecret.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -105,7 +106,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delegate for wide-domain service account.
+         * The email address of the user that the service account impersonates
+         * with domain-wide delegation. Used together with serviceAccountKey.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -133,10 +135,9 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the level of permissions you want a calendar application to
-         * have to a user account. See
-         * https://developers.google.com/identity/protocols/googlescopes for
-         * more info. Multiple scopes can be separated by comma.
+         * The OAuth 2.0 scopes, which set the level of access to Google Drive,
+         * such as https://www.googleapis.com/auth/drive (see the constants of
+         * DriveScopes). Separate several scopes with a comma.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -483,7 +484,8 @@ public interface GoogleDriveEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option is a:
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -500,7 +502,8 @@ public interface GoogleDriveEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option will be converted to a
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -515,8 +518,14 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option is a: <code>java.lang.Object</code> type.
          * 
@@ -531,8 +540,14 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option will be converted to a <code>java.lang.Object</code> type.
          * 
@@ -681,8 +696,9 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 access token. This typically expires after an hour so
-         * refreshToken is recommended for long term usage.
+         * The OAuth 2.0 access token, used together with clientId and
+         * clientSecret. An access token typically expires after an hour, so set
+         * refreshToken for long-running applications.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -696,7 +712,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client secret of the drive application.
+         * The OAuth 2.0 client secret of the application, used together with
+         * clientId.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -710,9 +727,9 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 refresh token. Using this, the Google Drive component can
-         * obtain a new accessToken whenever the current one expires - a
-         * necessity if the application is long-lived.
+         * The OAuth 2.0 refresh token, used together with clientId and
+         * clientSecret. With it the client gets a new access token whenever the
+         * current one expires, which a long-running application needs.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -726,8 +743,11 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Service account key in json format to authenticate an application as
-         * a service account. Accept base64 adding the prefix base64:.
+         * The key of a service account in JSON format, to authenticate the
+         * application as that service account. The value is the location of the
+         * key file, loaded from the classpath by default (use the file: prefix
+         * for a file), or the key itself encoded in base64 with the base64:
+         * prefix.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -753,7 +773,7 @@ public interface GoogleDriveEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -779,7 +799,7 @@ public interface GoogleDriveEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -869,10 +889,14 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -887,10 +911,14 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -917,8 +945,8 @@ public interface GoogleDriveEndpointBuilderFactory {
         }
 
         /**
-         * Google drive application name. Example would be
-         * camel-google-drive/1.0.
+         * The name of the application, which the client sends in the User-Agent
+         * header of each request, such as camel-google-drive/1.0.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -932,8 +960,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the GoogleCalendarClientFactory as factory for creating the
-         * client. Will by default use BatchGoogleDriveClientFactory.
+         * To use a custom GoogleDriveClientFactory to create the client. The
+         * default is BatchGoogleDriveClientFactory.
          * 
          * The option is a:
          * <code>org.apache.camel.component.google.drive.GoogleDriveClientFactory</code> type.
@@ -948,8 +976,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the GoogleCalendarClientFactory as factory for creating the
-         * client. Will by default use BatchGoogleDriveClientFactory.
+         * To use a custom GoogleDriveClientFactory to create the client. The
+         * default is BatchGoogleDriveClientFactory.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.google.drive.GoogleDriveClientFactory</code> type.
@@ -964,7 +992,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client ID of the drive application.
+         * The OAuth 2.0 client ID of the application, used together with
+         * clientSecret.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -978,7 +1007,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delegate for wide-domain service account.
+         * The email address of the user that the service account impersonates
+         * with domain-wide delegation. Used together with serviceAccountKey.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1006,10 +1036,9 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the level of permissions you want a calendar application to
-         * have to a user account. See
-         * https://developers.google.com/identity/protocols/googlescopes for
-         * more info. Multiple scopes can be separated by comma.
+         * The OAuth 2.0 scopes, which set the level of access to Google Drive,
+         * such as https://www.googleapis.com/auth/drive (see the constants of
+         * DriveScopes). Separate several scopes with a comma.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1023,8 +1052,9 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 access token. This typically expires after an hour so
-         * refreshToken is recommended for long term usage.
+         * The OAuth 2.0 access token, used together with clientId and
+         * clientSecret. An access token typically expires after an hour, so set
+         * refreshToken for long-running applications.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1038,7 +1068,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client secret of the drive application.
+         * The OAuth 2.0 client secret of the application, used together with
+         * clientId.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1052,9 +1083,9 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 refresh token. Using this, the Google Drive component can
-         * obtain a new accessToken whenever the current one expires - a
-         * necessity if the application is long-lived.
+         * The OAuth 2.0 refresh token, used together with clientId and
+         * clientSecret. With it the client gets a new access token whenever the
+         * current one expires, which a long-running application needs.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1068,8 +1099,11 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Service account key in json format to authenticate an application as
-         * a service account. Accept base64 adding the prefix base64:.
+         * The key of a service account in JSON format, to authenticate the
+         * application as that service account. The value is the location of the
+         * key file, loaded from the classpath by default (use the file: prefix
+         * for a file), or the key itself encoded in base64 with the base64:
+         * prefix.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1152,8 +1186,8 @@ public interface GoogleDriveEndpointBuilderFactory {
         }
 
         /**
-         * Google drive application name. Example would be
-         * camel-google-drive/1.0.
+         * The name of the application, which the client sends in the User-Agent
+         * header of each request, such as camel-google-drive/1.0.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1167,8 +1201,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the GoogleCalendarClientFactory as factory for creating the
-         * client. Will by default use BatchGoogleDriveClientFactory.
+         * To use a custom GoogleDriveClientFactory to create the client. The
+         * default is BatchGoogleDriveClientFactory.
          * 
          * The option is a:
          * <code>org.apache.camel.component.google.drive.GoogleDriveClientFactory</code> type.
@@ -1183,8 +1217,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use the GoogleCalendarClientFactory as factory for creating the
-         * client. Will by default use BatchGoogleDriveClientFactory.
+         * To use a custom GoogleDriveClientFactory to create the client. The
+         * default is BatchGoogleDriveClientFactory.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.google.drive.GoogleDriveClientFactory</code> type.
@@ -1199,7 +1233,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client ID of the drive application.
+         * The OAuth 2.0 client ID of the application, used together with
+         * clientSecret.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1213,7 +1248,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Delegate for wide-domain service account.
+         * The email address of the user that the service account impersonates
+         * with domain-wide delegation. Used together with serviceAccountKey.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1241,10 +1277,9 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies the level of permissions you want a calendar application to
-         * have to a user account. See
-         * https://developers.google.com/identity/protocols/googlescopes for
-         * more info. Multiple scopes can be separated by comma.
+         * The OAuth 2.0 scopes, which set the level of access to Google Drive,
+         * such as https://www.googleapis.com/auth/drive (see the constants of
+         * DriveScopes). Separate several scopes with a comma.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1258,8 +1293,9 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 access token. This typically expires after an hour so
-         * refreshToken is recommended for long term usage.
+         * The OAuth 2.0 access token, used together with clientId and
+         * clientSecret. An access token typically expires after an hour, so set
+         * refreshToken for long-running applications.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1273,7 +1309,8 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Client secret of the drive application.
+         * The OAuth 2.0 client secret of the application, used together with
+         * clientId.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1287,9 +1324,9 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * OAuth 2 refresh token. Using this, the Google Drive component can
-         * obtain a new accessToken whenever the current one expires - a
-         * necessity if the application is long-lived.
+         * The OAuth 2.0 refresh token, used together with clientId and
+         * clientSecret. With it the client gets a new access token whenever the
+         * current one expires, which a long-running application needs.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1303,8 +1340,11 @@ public interface GoogleDriveEndpointBuilderFactory {
             return this;
         }
         /**
-         * Service account key in json format to authenticate an application as
-         * a service account. Accept base64 adding the prefix base64:.
+         * The key of a service account in JSON format, to authenticate the
+         * application as that service account. The value is the location of the
+         * key file, loaded from the classpath by default (use the file: prefix
+         * for a file), or the key itself encoded in base64 with the base64:
+         * prefix.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1357,14 +1397,17 @@ public interface GoogleDriveEndpointBuilderFactory {
          * Syntax: <code>google-drive:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
-         * What kind of operation to perform
+         * The Google Drive API to use, such as drive-files or
+         * drive-permissions. Each API is a resource collection of the Drive
+         * client, for example drive-files calls the methods of Drive.Files.
          * There are 10 enums and the value can be one of: DRIVE_ABOUT,
          * DRIVE_CHANGES, DRIVE_CHANNELS, DRIVE_COMMENTS, DRIVE_DRIVES,
          * DRIVE_FILES, DRIVE_PERMISSIONS, DRIVE_REPLIES, DRIVE_REVISIONS,
          * DRIVE_TEAMDRIVES
          * 
          * Path parameter: methodName (required)
-         * What sub operation to use for the selected operation
+         * The method of the selected API to call, such as list or get for
+         * drive-files.
          * There are 17 enums and the value can be one of: copy, create, delete,
          * download, emptyTrash, export, generateIds, get, getStartPageToken,
          * hide, list, listLabels, modifyLabels, stop, unhide, update, watch
@@ -1386,14 +1429,17 @@ public interface GoogleDriveEndpointBuilderFactory {
          * Syntax: <code>google-drive:apiName/methodName</code>
          * 
          * Path parameter: apiName (required)
-         * What kind of operation to perform
+         * The Google Drive API to use, such as drive-files or
+         * drive-permissions. Each API is a resource collection of the Drive
+         * client, for example drive-files calls the methods of Drive.Files.
          * There are 10 enums and the value can be one of: DRIVE_ABOUT,
          * DRIVE_CHANGES, DRIVE_CHANNELS, DRIVE_COMMENTS, DRIVE_DRIVES,
          * DRIVE_FILES, DRIVE_PERMISSIONS, DRIVE_REPLIES, DRIVE_REVISIONS,
          * DRIVE_TEAMDRIVES
          * 
          * Path parameter: methodName (required)
-         * What sub operation to use for the selected operation
+         * The method of the selected API to call, such as list or get for
+         * drive-files.
          * There are 17 enums and the value can be one of: copy, create, delete,
          * download, emptyTrash, export, generateIds, get, getStartPageToken,
          * hide, list, listLabels, modifyLabels, stop, unhide, update, watch
@@ -1432,6 +1478,39 @@ public interface GoogleDriveEndpointBuilderFactory {
          */
         public String googledrive() {
             return "CamelGoogleDrive.";
+        }
+        /**
+         * The metadata of the file to upload, which is the content parameter of
+         * drive-files/create. Converting the body of a file consumer to
+         * com.google.api.services.drive.model.File sets it, with the name of
+         * the file.
+         * 
+         * The option is a: {@code com.google.api.services.drive.model.File}
+         * type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code GoogleDrive.content}.
+         */
+        public String googledriveContent() {
+            return "CamelGoogleDrive.content";
+        }
+        /**
+         * The content of the file to upload, which is the mediaContent
+         * parameter of drive-files/create and drive-files/update. Converting
+         * the body of a file consumer to
+         * com.google.api.services.drive.model.File sets it, with the content of
+         * the file.
+         * 
+         * The option is a: {@code
+         * com.google.api.client.http.AbstractInputStreamContent} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code GoogleDrive.mediaContent}.
+         */
+        public String googledriveMediacontent() {
+            return "CamelGoogleDrive.mediaContent";
         }
     }
     static GoogleDriveEndpointBuilder endpointBuilder(String componentName, String path) {

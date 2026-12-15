@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "message-history",
     "title": "Message History",
-    "description": "History of latest completed exchange",
+    "description": "The steps of the most recently completed exchange, as the backlog tracer captured them, with the message at each step and the source code around it",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.MessageHistoryDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "codeLimit": {
@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 5,
-      "description": "Number of source code lines around the location to include"
+      "description": "Number of source code lines around each step to include; 0 leaves the source code out"
     }
   },
   "response": {
@@ -42,7 +42,7 @@
           "type": "object",
           "additionalProperties": true
         },
-        "description": "The latest completed message trace entries, as opaque JSON objects (only present when a backlog tracer is available)"
+        "description": "The trace events of the most recently completed exchange, one per step, as opaque JSON objects (only present when a backlog tracer is available)"
       }
     }
   }

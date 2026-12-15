@@ -23,6 +23,7 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.Persistence;
 
+import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.examples.SendEmail;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.logging.log4j.Level;
@@ -39,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class JpaComponentTest extends CamelTestSupport {
@@ -70,6 +72,17 @@ public class JpaComponentTest extends CamelTestSupport {
             assertNotNull(jpa);
             assertNotNull(jpa.getEntityType());
         }
+    }
+
+    @Test
+    public void testUnknownEntityTypeFailsEndpointCreation() {
+        // a typo in the entity class name must fail fast, and not leave entityType null so that the producer
+        // stores the body unconverted and the consumer fails later with an unrelated error
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint("jpa://org.apache.camel.examples.DoesNotExist"));
+        assertInstanceOf(ClassNotFoundException.class, e.getCause());
+        assertTrue(e.getCause().getMessage().contains("org.apache.camel.examples.DoesNotExist"),
+                "The error should name the class that cannot be found: " + e.getCause().getMessage());
     }
 
     @Test

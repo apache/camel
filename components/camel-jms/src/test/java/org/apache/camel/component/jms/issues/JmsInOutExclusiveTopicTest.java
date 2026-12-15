@@ -21,11 +21,11 @@ import org.apache.camel.ConsumerTemplate;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.jms.AbstractJMSTest;
+import org.apache.camel.component.jms.JmsTestHelper;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.infra.core.CamelContextExtension;
 import org.apache.camel.test.infra.core.DefaultCamelContextExtension;
 import org.apache.camel.util.StringHelper;
-import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -43,8 +43,7 @@ public class JmsInOutExclusiveTopicTest extends AbstractJMSTest {
     protected ConsumerTemplate consumer;
 
     void waitForConnections() {
-        Awaitility.await().until(() -> context.getRoute("route-1").getUptimeMillis() > 200);
-        Awaitility.await().until(() -> context.getRoute("route-2").getUptimeMillis() > 200);
+        JmsTestHelper.waitForJmsConsumersRegisteredWithDestination(context, "route-1", "route-2");
     }
 
     @Test

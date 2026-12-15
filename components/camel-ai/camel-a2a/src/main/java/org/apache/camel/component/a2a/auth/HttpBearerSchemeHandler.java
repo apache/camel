@@ -18,21 +18,21 @@ package org.apache.camel.component.a2a.auth;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
+import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.a2a.A2AConfiguration;
+import org.apache.camel.component.a2a.A2AConstants;
 import org.apache.camel.component.a2a.model.SecurityScheme;
 import org.apache.camel.support.OAuthHelper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
- * Handler for HTTP bearer token authentication ({@code type=http, scheme=bearer}). On the producer side, resolves a
- * token via OAuth profile or static configuration. On the consumer side, validates the Bearer token via the camel-oauth
- * SPI when an {@code oauthProfile} is configured. Falls back to static comparison against {@code bearerToken} config
- * when no profile is set. Fails closed when neither is available.
+ * Handler for HTTP bearer token authentication ({@code type=http, scheme=bearer}). On the producer side, sends the
+ * token of the {@code oauthProfile} when one is configured, and fails when that token cannot be resolved: the static
+ * {@code bearerToken} is sent only when no profile is set. On the consumer side, validates the Bearer token via the
+ * camel-oauth SPI when an {@code oauthProfile} is configured. Falls back to static comparison against
+ * {@code bearerToken} config when no profile is set. Fails closed when neither is available.
  */
 public class HttpBearerSchemeHandler implements A2ASecuritySchemeHandler {
 
-    private static final Logger LOG = LoggerFactory.getLogger(HttpBearerSchemeHandler.class);
     private static final String BEARER_PREFIX = "Bearer ";
 
     @Override
@@ -43,18 +43,21 @@ public class HttpBearerSchemeHandler implements A2ASecuritySchemeHandler {
     @Override
     public void applyCredentials(Exchange exchange, SecurityScheme scheme, A2AConfiguration config, CamelContext context) {
         if (config.getOauthProfile() != null) {
+            // the token of the profile is the only credential: the static bearer token does not replace it
             try {
                 String token = OAuthHelper.resolveOAuthToken(context, config.getOauthProfile());
-                exchange.getMessage().setHeader("Authorization", BEARER_PREFIX + token);
-                return;
+                exchange.getMessage().setHeader(A2AConstants.HEADER_AUTHORIZATION, BEARER_PREFIX + token);
             } catch (Exception e) {
-                LOG.debug("OAuth profile '{}' resolution failed, falling back to static bearer token: {}",
-                        config.getOauthProfile(), e.getMessage());
+                throw new RuntimeCamelException(
+                        "Failed to acquire bearer token for profile '"
+                                                + config.getOauthProfile() + "': " + e.getMessage(),
+                        e);
             }
+            return;
         }
 
         if (config.getBearerToken() != null) {
-            exchange.getMessage().setHeader("Authorization", BEARER_PREFIX + config.getBearerToken());
+            exchange.getMessage().setHeader(A2AConstants.HEADER_AUTHORIZATION, BEARER_PREFIX + config.getBearerToken());
         }
     }
 

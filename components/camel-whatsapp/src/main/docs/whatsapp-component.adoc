@@ -21,7 +21,7 @@ Once the account is set up,
 you can navigate to https://developers.facebook.com/apps/?show_reminder=true[Meta for Developers Apps],
 to access to the WhatsApp dashboard.
 There you can get the **authorization token**, **phone number id**,
-and you can add **recipient phone numbers**, these parameters are mandatory to use the component.=
+and you can add **recipient phone numbers**, these parameters are mandatory to use the component.
 
 Maven users will need to add the following dependency to their `pom.xml`
 for this component:
@@ -39,7 +39,7 @@ for this component:
 == URI format
 
 ----
-whatsapp:type[?options]
+whatsapp:phoneNumberId[?options]
 ----
 
 

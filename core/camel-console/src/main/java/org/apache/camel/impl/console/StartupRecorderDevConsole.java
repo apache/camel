@@ -29,13 +29,14 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "startup-recorder", description = "Starting recording information")
+@DevConsole(name = "startup-recorder",
+            description = "Lists the steps Camel took while starting, with their durations (recorded only by the backlog startup recorder, as in the dev profile)")
 public class StartupRecorderDevConsole extends AbstractDevConsole {
 
     public record StepEntry(
             @Metadata(description = "The id of the step") int id,
             @Metadata(description = "The id of the parent step") int parentId,
-            @Metadata(description = "The step level (sub step of previous steps)") int level,
+            @Metadata(description = "The nesting level of the step, 0 for a top-level step") int level,
             @Metadata(description = "Name of the step (only present when known)") String name,
             @Metadata(description = "The source class type of the step") String type,
             @Metadata(description = "Description of the step") String description,
@@ -48,7 +49,8 @@ public class StartupRecorderDevConsole extends AbstractDevConsole {
     }
 
     public StartupRecorderDevConsole() {
-        super("camel", "startup-recorder", "Startup Recorder", "Starting recording information");
+        super("camel", "startup-recorder", "Startup Recorder",
+              "Lists the steps Camel took while starting, with their durations (recorded only by the backlog startup recorder, as in the dev profile)");
     }
 
     @Override

@@ -154,7 +154,7 @@ public abstract class OptionalIdentifiedDefinition<T extends OptionalIdentifiedD
     // -------------------------------------------------------------------------
 
     /**
-     * Sets the description of this node
+     * The description for this node
      *
      * @param  description sets the text description, use null to not set a text
      * @return             the builder
@@ -166,7 +166,7 @@ public abstract class OptionalIdentifiedDefinition<T extends OptionalIdentifiedD
     }
 
     /**
-     * Sets the note of this node
+     * The note for this node
      *
      * @param  note sets the text note, use null to not set a text
      * @return      the builder
@@ -178,10 +178,7 @@ public abstract class OptionalIdentifiedDefinition<T extends OptionalIdentifiedD
     }
 
     /**
-     * Sets the id of this node.
-     * <p>
-     * <b>Important:</b> If you want to set the id of the route, then you <b>must</b> use <code>routeId(String)</code>
-     * instead.
+     * The id of this node
      *
      * @param  id the id
      * @return    the builder
@@ -224,6 +221,7 @@ public abstract class OptionalIdentifiedDefinition<T extends OptionalIdentifiedD
     /**
      * Returns whether a custom id has been assigned
      */
+    @Override
     public boolean hasCustomIdAssigned() {
         return customId != null && customId;
     }

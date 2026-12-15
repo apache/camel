@@ -204,46 +204,11 @@ public interface SqlStoredEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer calls the template in the message body instead
-         * of the template of the endpoint; it is not loaded as a resource. The
-         * IN parameters then take their values from the
-         * CamelSqlStoredParameters header instead of the body.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useMessageBodyForTemplate the value to set
-         * @return the dsl builder
-         */
-        default SqlStoredEndpointBuilder useMessageBodyForTemplate(boolean useMessageBodyForTemplate) {
-            doSetProperty("useMessageBodyForTemplate", useMessageBodyForTemplate);
-            return this;
-        }
-        /**
-         * Whether the producer calls the template in the message body instead
-         * of the template of the endpoint; it is not loaded as a resource. The
-         * IN parameters then take their values from the
-         * CamelSqlStoredParameters header instead of the body.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useMessageBodyForTemplate the value to set
-         * @return the dsl builder
-         */
-        default SqlStoredEndpointBuilder useMessageBodyForTemplate(String useMessageBodyForTemplate) {
-            doSetProperty("useMessageBodyForTemplate", useMessageBodyForTemplate);
-            return this;
-        }
-        /**
          * Whether to allow overriding the endpoint-configured stored-procedure
          * template with the CamelSqlStoredTemplate header. Disabled by default;
          * a header-supplied template is resolved with placeholders only, never
-         * as a file:, http:, https: or classpath: resource.
+         * as a file:, http:, https: or classpath: resource. The ${...} values
+         * in it are evaluated as Simple expressions.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -261,7 +226,8 @@ public interface SqlStoredEndpointBuilderFactory {
          * Whether to allow overriding the endpoint-configured stored-procedure
          * template with the CamelSqlStoredTemplate header. Disabled by default;
          * a header-supplied template is resolved with placeholders only, never
-         * as a file:, http:, https: or classpath: resource.
+         * as a file:, http:, https: or classpath: resource. The ${...} values
+         * in it are evaluated as Simple expressions.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -273,6 +239,48 @@ public interface SqlStoredEndpointBuilderFactory {
          */
         default SqlStoredEndpointBuilder allowTemplateFromHeader(String allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
+            return this;
+        }
+        /**
+         * Whether the producer calls the template in the message body instead
+         * of the template of the endpoint; it is not loaded as a resource. The
+         * IN parameters then take their values from the
+         * CamelSqlStoredParameters header instead of the body. The ${...}
+         * values in the template are evaluated as Simple expressions, so enable
+         * it only when the message body is trusted, since it lets a message
+         * choose the stored procedure and its arguments.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useMessageBodyForTemplate the value to set
+         * @return the dsl builder
+         */
+        default SqlStoredEndpointBuilder useMessageBodyForTemplate(boolean useMessageBodyForTemplate) {
+            doSetProperty("useMessageBodyForTemplate", useMessageBodyForTemplate);
+            return this;
+        }
+        /**
+         * Whether the producer calls the template in the message body instead
+         * of the template of the endpoint; it is not loaded as a resource. The
+         * IN parameters then take their values from the
+         * CamelSqlStoredParameters header instead of the body. The ${...}
+         * values in the template are evaluated as Simple expressions, so enable
+         * it only when the message body is trusted, since it lets a message
+         * choose the stored procedure and its arguments.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useMessageBodyForTemplate the value to set
+         * @return the dsl builder
+         */
+        default SqlStoredEndpointBuilder useMessageBodyForTemplate(String useMessageBodyForTemplate) {
+            doSetProperty("useMessageBodyForTemplate", useMessageBodyForTemplate);
             return this;
         }
     }

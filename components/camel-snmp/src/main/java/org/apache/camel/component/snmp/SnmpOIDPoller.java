@@ -21,6 +21,7 @@ import java.util.List;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.support.ScheduledPollConsumer;
+import org.apache.camel.util.IOHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snmp4j.PDU;
@@ -67,8 +68,8 @@ public class SnmpOIDPoller extends ScheduledPollConsumer {
             throw new IllegalArgumentException("Unknown protocol: " + endpoint.getProtocol());
         }
 
-        this.snmp = new Snmp(this.transport);
-        SnmpHelper.createAndSetUSM(endpoint);
+        // NOTE: the object is going to be closed by stop() lifecycle.
+        this.snmp = new Snmp(SnmpHelper.createMessageDispatcher(endpoint, SnmpHelper.createUSM(endpoint)), this.transport); // NOSONAR
         this.target = SnmpHelper.createTarget(endpoint);
 
         // listen to the transport
@@ -92,6 +93,8 @@ public class SnmpOIDPoller extends ScheduledPollConsumer {
             this.transport.close();
             LOG.info("Stopped OID poller on {}", targetAddress);
         }
+        // closing the SNMP session also stops its timer
+        IOHelper.close(snmp);
 
         super.doStop();
     }

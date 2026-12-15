@@ -192,6 +192,38 @@ public class JdbcParameterizedQueryTest extends AbstractJdbcTestSupport {
     }
 
     @Test
+    public void testParameterizedQueryNamedParametersNotAllowed() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        // with allowNamedParameters=false the :?lic text is not a named parameter, so the ? placeholder takes its
+        // value from the CamelJdbcParameters header, and not from the lic header
+        Map<String, Object> headers = new LinkedHashMap<>();
+        headers.put("lic", "cust2");
+        headers.put(JdbcConstants.JDBC_PARAMETERS, List.of("cust1"));
+
+        template.sendBodyAndHeaders("direct:noNamedParameters",
+                "select * from customer where id = ? and name <> ':?lic' order by ID", headers);
+
+        MockEndpoint.assertIsSatisfied(context);
+
+        List<?> received = assertIsInstanceOf(List.class, mock.getReceivedExchanges().get(0).getIn().getBody());
+        assertEquals(1, received.size());
+        Map<?, ?> row = assertIsInstanceOf(Map.class, received.get(0));
+        assertEquals("jstrachan", row.get("NAME"));
+    }
+
+    @Test
+    public void testParameterizedQueryNamedParameterNotFound() {
+        CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                () -> template.sendBodyAndHeader("direct:start", "select * from customer where id = :?id order by ID",
+                        "name", "jstrachan"));
+        RuntimeExchangeException cause = assertIsInstanceOf(RuntimeExchangeException.class, e.getCause());
+        assertTrue(cause.getMessage().contains("Cannot find key [id] in the CamelJdbcParameters header or the message headers"),
+                cause.getMessage());
+    }
+
+    @Test
     public void testParameterizedQueryNoNamesArray() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
@@ -262,6 +294,10 @@ public class JdbcParameterizedQueryTest extends AbstractJdbcTestSupport {
 
                 from("direct:start")
                         .to("jdbc:testdb?useHeadersAsParameters=true")
+                        .to("mock:result");
+
+                from("direct:noNamedParameters")
+                        .to("jdbc:testdb?useHeadersAsParameters=true&allowNamedParameters=false")
                         .to("mock:result");
 
                 from("direct:twoCalls")

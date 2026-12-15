@@ -41,13 +41,24 @@ public class JpaComponent extends HealthCheckComponent {
 
     private ExecutorService pollingConsumerExecutorService;
 
-    @Metadata(autowired = true)
+    @Metadata(autowired = true,
+              description = "The EntityManagerFactory that the endpoints use. If not set, each endpoint creates its own "
+                            + "EntityManagerFactory from its persistenceUnit, so configuring one is strongly recommended.")
     private EntityManagerFactory entityManagerFactory;
-    @Metadata(autowired = true)
+    @Metadata(autowired = true,
+              description = "The TransactionStrategy that runs the operations in a transaction. If not set, the single "
+                            + "TransactionStrategy in the registry is used (when autowiring is enabled), otherwise a "
+                            + "Spring based DefaultTransactionStrategy.")
     private TransactionStrategy transactionStrategy;
-    @Metadata(defaultValue = "true")
+    @Metadata(defaultValue = "true",
+              description = "Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) "
+                            + "before each operation. Turn it off if this does not work with your JPA provider, for "
+                            + "example with a RESOURCE_LOCAL persistence unit. This sets the default of all endpoints.")
     private boolean joinTransaction = true;
-    @Metadata
+    @Metadata(description = "Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the "
+                            + "EntityManager of the current Spring-managed transaction, instead of creating an "
+                            + "EntityManager. In most cases set joinTransaction to false with it, as it is not an "
+                            + "EXTENDED EntityManager.")
     private boolean sharedEntityManager;
     @Metadata
     private Map<String, Class<?>> aliases = new HashMap<>();
@@ -62,9 +73,6 @@ public class JpaComponent extends HealthCheckComponent {
         return entityManagerFactory;
     }
 
-    /**
-     * To use the {@link EntityManagerFactory}. This is strongly recommended to configure.
-     */
     public void setEntityManagerFactory(EntityManagerFactory entityManagerFactory) {
         this.entityManagerFactory = entityManagerFactory;
     }
@@ -73,9 +81,6 @@ public class JpaComponent extends HealthCheckComponent {
         return transactionStrategy;
     }
 
-    /**
-     * To use the {@link TransactionStrategy} for running the operations in a transaction.
-     */
     public void setTransactionStrategy(TransactionStrategy transactionStrategy) {
         this.transactionStrategy = transactionStrategy;
     }
@@ -84,11 +89,6 @@ public class JpaComponent extends HealthCheckComponent {
         return joinTransaction;
     }
 
-    /**
-     * The camel-jpa component will join transaction by default. You can use this option to turn this off, for example
-     * if you use LOCAL_RESOURCE and join transaction doesn't work with your JPA provider. This option can also be set
-     * globally on the JpaComponent, instead of having to set it on all endpoints.
-     */
     public void setJoinTransaction(boolean joinTransaction) {
         this.joinTransaction = joinTransaction;
     }
@@ -97,10 +97,6 @@ public class JpaComponent extends HealthCheckComponent {
         return sharedEntityManager;
     }
 
-    /**
-     * Whether to use Spring's SharedEntityManager for the consumer/producer. Note in most cases joinTransaction should
-     * be set to false as this is not an EXTENDED EntityManager.
-     */
     public void setSharedEntityManager(boolean sharedEntityManager) {
         this.sharedEntityManager = sharedEntityManager;
     }
@@ -155,12 +151,10 @@ public class JpaComponent extends HealthCheckComponent {
             if (type == null) {
                 // provide the class loader of this component to work in OSGi environments as camel-jpa must be able
                 // to resolve the entity classes
-                type = getCamelContext().getClassResolver().resolveClass(path, JpaComponent.class.getClassLoader());
+                type = getCamelContext().getClassResolver().resolveMandatoryClass(path,
+                        JpaComponent.class.getClassLoader());
             }
-
-            if (type != null) {
-                endpoint.setEntityType(type);
-            }
+            endpoint.setEntityType(type);
         }
         setProperties(endpoint, options);
         return endpoint;

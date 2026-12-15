@@ -33,6 +33,7 @@ import software.amazon.awssdk.services.s3.model.DeleteBucketRequest;
 import software.amazon.awssdk.services.s3.model.DeleteBucketResponse;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.DeleteObjectResponse;
+import software.amazon.awssdk.services.s3.model.ListBucketsRequest;
 import software.amazon.awssdk.services.s3.model.ListBucketsResponse;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Response;
@@ -141,7 +142,7 @@ public class AWS2S3ProducerHttpResponseCodeTest {
     @Test
     public void listBucketsShouldSetHttpResponseCode() throws Exception {
         when(configuration.getOperation()).thenReturn(AWS2S3Operations.listBuckets);
-        when(s3Client.listBuckets())
+        when(s3Client.listBuckets(any(ListBucketsRequest.class)))
                 .thenReturn((ListBucketsResponse) ListBucketsResponse.builder()
                         .sdkHttpResponse(httpStatus(200))
                         .build());

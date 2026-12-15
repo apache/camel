@@ -42,46 +42,57 @@ import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.util.json.Jsoner;
 
-@DevConsole(name = "debug", description = "Camel route debugger", readOnly = false)
+@DevConsole(name = "debug",
+            description = "The route debugger: its settings, breakpoints and the messages suspended at a breakpoint, with source code and message history, and commands to add breakpoints, step and resume",
+            readOnly = false)
 public class DebugDevConsole extends AbstractDevConsole {
 
     public record BreakpointEntry(
-            @Metadata(description = "The breakpoint node ID") String nodeId,
-            @Metadata(description = "Whether the breakpoint is currently suspended") boolean suspended) {
+            @Metadata(description = "The ID of the node the breakpoint is on") String nodeId,
+            @Metadata(description = "Whether a message is suspended at this breakpoint now") boolean suspended) {
     }
 
     public record Response(
             @Metadata(description = "The Camel version (only present when a backlog debugger is available)") String version,
             @Metadata(description = "Whether the debugger is enabled (only present when a backlog debugger is available)") Boolean enabled,
-            @Metadata(description = "Whether the debugger is in standby mode (only present when a backlog debugger is available)") Boolean standby,
-            @Metadata(description = "Whether suspended mode is active (only present when a backlog debugger is available)") Boolean suspendedMode,
-            @Metadata(description = "Fallback timeout in seconds (only present when a backlog debugger is available)") Long fallbackTimeout,
-            @Metadata(description = "The logging level (only present when a backlog debugger is available)") String loggingLevel,
+            @Metadata(description = "Whether the debugger is in standby: installed at startup, ready to be enabled (only present when a backlog debugger is available)") Boolean standby,
+            @Metadata(description = "Whether the debugger suspends the messages until a remote debugger (such as an IDE) attaches (only present when a backlog debugger is available)") Boolean suspendedMode,
+            @Metadata(description = "Maximum time in seconds a message stays suspended at a breakpoint before it continues on its own (only present when a backlog debugger is available)") Long fallbackTimeout,
+            @Metadata(description = "The logging level of the debugger activity (only present when a backlog debugger is available)") String loggingLevel,
             @Metadata(description = "Whether exchange properties are included (only present when a backlog debugger is available)") Boolean includeExchangeProperties,
             @Metadata(description = "Whether file-based message bodies are included (only present when a backlog debugger is available)") Boolean includeFiles,
             @Metadata(description = "Whether streaming message bodies are included (only present when a backlog debugger is available)") Boolean includeStreams,
-            @Metadata(description = "Maximum size of the message body to include (only present when a backlog debugger is available)") Integer maxChars,
-            @Metadata(description = "Total number of times a breakpoint has been hit (only present when a backlog debugger is available)") Long debugCounter,
-            @Metadata(description = "Whether single-step mode is active (only present when a backlog debugger is available)") Boolean singleStepMode,
+            @Metadata(description = "Maximum number of characters of the message body in the suspended messages; 0 or negative means no limit (only present when a backlog debugger is available)") Integer maxChars,
+            @Metadata(description = "Total number of times a breakpoint or a step has been hit (only present when a backlog debugger is available)") Long debugCounter,
+            @Metadata(description = "Whether the debugger is stepping through the route one node at a time (only present when a backlog debugger is available)") Boolean singleStepMode,
             @Metadata(description = "The configured breakpoints (only present when there are any)") List<BreakpointEntry> breakpoints,
             @Metadata(description = "The suspended breakpoint messages, as opaque JSON objects enriched with source code and message history (only present when there are any)") List<Map<String, Object>> suspended) {
     }
 
-    @Metadata(label = "query", description = "Action command to execute on the debugger", javaType = "java.lang.String")
+    @Metadata(label = "query",
+              description = "The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add or remove (case insensitive). When set, the command runs and the console returns no state",
+              javaType = "java.lang.String")
     public static final String COMMAND = "command";
-    @Metadata(label = "query", description = "The breakpoint node id", javaType = "java.lang.String")
+    @Metadata(label = "query",
+              description = "The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all breakpoints",
+              javaType = "java.lang.String")
     public static final String BREAKPOINT = "breakpoint";
-    @Metadata(label = "query", description = "The position to step to", javaType = "java.lang.Integer")
+    @Metadata(label = "query",
+              description = "For the step command without a breakpoint, in single-step mode: the position in the message history to step forward to. 0 or unset steps once",
+              javaType = "java.lang.Integer")
     public static final String POSITION = "position";
-    @Metadata(label = "query", description = "Number of source code lines around the breakpoint to include",
+    @Metadata(label = "query",
+              description = "Number of source code lines around each suspended breakpoint to include; 0 leaves the source code out",
               javaType = "java.lang.Integer", defaultValue = "5")
     public static final String CODE_LIMIT = "codeLimit";
-    @Metadata(label = "query", description = "Whether to include message history", javaType = "java.lang.Boolean",
+    @Metadata(label = "query", description = "Whether to include the message history of each suspended message",
+              javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String HISTORY = "history";
 
     public DebugDevConsole() {
-        super("camel", "debug", "Debug", "Camel route debugger");
+        super("camel", "debug", "Debug",
+              "The route debugger: its settings, breakpoints and the messages suspended at a breakpoint, with source code and message history, and commands to add breakpoints, step and resume");
     }
 
     @Override

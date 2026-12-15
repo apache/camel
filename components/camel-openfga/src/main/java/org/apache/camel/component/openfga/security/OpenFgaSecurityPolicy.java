@@ -75,6 +75,22 @@ public class OpenFgaSecurityPolicy implements AuthorizationPolicy {
     // the defaults of the endpoint options this policy shares, so that the two cannot drift apart
     private static final OpenFgaConfiguration DEFAULTS = new OpenFgaConfiguration();
 
+    @Metadata(label = "advanced", defaultValue = "false",
+              description = "Complete OpenFGA operations from SDK futures rather than blocking a routing thread while waiting for the server. The exchange still waits for the result.")
+    private boolean asyncProcessing;
+
+    public boolean isAsyncProcessing() {
+        return asyncProcessing;
+    }
+
+    /**
+     * Chain on the SDK future without blocking a routing thread while OpenFGA answers; the exchange still waits for the
+     * decision.
+     */
+    public void setAsyncProcessing(boolean asyncProcessing) {
+        this.asyncProcessing = asyncProcessing;
+    }
+
     @Metadata(defaultValue = "http://localhost:8080", description = "The base URL of the OpenFGA HTTP API.")
     private String apiUrl = DEFAULTS.getApiUrl();
     @Metadata(required = true,
@@ -282,6 +298,10 @@ public class OpenFgaSecurityPolicy implements AuthorizationPolicy {
         return new OpenFgaSecurityProcessor(processor, this);
     }
 
+    CamelContext getCamelContext() {
+        return camelContext;
+    }
+
     OpenFgaAuthorizer getAuthorizer() {
         return authorizer;
     }
@@ -316,6 +336,7 @@ public class OpenFgaSecurityPolicy implements AuthorizationPolicy {
      */
     OpenFgaConfiguration toConfiguration() {
         OpenFgaConfiguration answer = new OpenFgaConfiguration();
+        answer.setAsyncProcessing(asyncProcessing);
         answer.setApiUrl(apiUrl);
         answer.setStoreId(storeId);
         answer.setAuthorizationModelId(authorizationModelId);

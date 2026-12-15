@@ -16,8 +16,8 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.braintreegateway.AddOnGateway}.
  */
 @ApiParams(apiName = "addOn", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "all", signatures={"java.util.List<com.braintreegateway.AddOn> all()"})}, aliases = {})
+           description = "Lists the add-ons of the subscription plans",
+           apiMethods = {@ApiMethod(methodName = "all", description="Lists all the add-ons of the subscription plans", signatures={"java.util.List<com.braintreegateway.AddOn> all()"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")

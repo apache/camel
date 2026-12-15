@@ -26,23 +26,40 @@ import org.jspecify.annotations.Nullable;
  */
 public class CyberArkVaultConfiguration extends VaultConfiguration {
 
-    @Metadata(required = true)
+    @Metadata(required = true, description = "The CyberArk Conjur instance URL")
     private @Nullable String url;
-    @Metadata(required = true)
+
+    @Metadata(required = true, description = "The CyberArk Conjur account name")
     private @Nullable String account;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The Conjur login (user or host ID) to authenticate as, with apiKey or password.")
     private @Nullable String username;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The password of the login in username, used when neither authToken nor apiKey is set.")
     private @Nullable String password;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The API key of the login in username, used when authToken is not set. Camel authenticates again"
+                            + " when its access token expires.")
     private @Nullable String apiKey;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "A Conjur access token to use as it is, instead of authenticating with apiKey or password. Camel"
+                            + " cannot renew it when it expires.")
     private @Nullable String authToken;
-    @Metadata(defaultValue = "true", security = "insecure:ssl", insecureValue = "false")
+
+    @Metadata(defaultValue = "true", security = "insecure:ssl", insecureValue = "false",
+              description = "Whether to verify SSL certificates")
     private boolean verifySsl = true;
-    @Metadata
+
+    @Metadata(description = "Path of a file with the SSL certificate to trust when connecting to CyberArk Conjur, in PEM or"
+                            + " DER format: a path of the file system, or a resource with the file: or classpath: prefix."
+                            + " Other prefixes, such as http:, are not supported.")
     private @Nullable String certificatePath;
-    @Metadata
+
+    @Metadata(description = "Not used: Camel has no secret refresh for CyberArk Conjur, so it checks no secrets for updates.")
     private @Nullable String secrets;
 
     public @Nullable String getUrl() {
@@ -72,7 +89,7 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The username for authentication
+     * The Conjur login (user or host ID) to authenticate as, with apiKey or password.
      */
     public void setUsername(@Nullable String username) {
         this.username = username;
@@ -83,7 +100,7 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The password for authentication
+     * The password of the login in username, used when neither authToken nor apiKey is set.
      */
     public void setPassword(@Nullable String password) {
         this.password = password;
@@ -94,7 +111,8 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * The API key for authentication
+     * The API key of the login in username, used when authToken is not set. Camel authenticates again when its access
+     * token expires.
      */
     public void setApiKey(@Nullable String apiKey) {
         this.apiKey = apiKey;
@@ -105,7 +123,8 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Pre-authenticated token to use
+     * A Conjur access token to use as it is, instead of authenticating with apiKey or password. Camel cannot renew it
+     * when it expires.
      */
     public void setAuthToken(@Nullable String authToken) {
         this.authToken = authToken;
@@ -140,7 +159,7 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
     }
 
     /**
-     * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma.
+     * Not used: Camel has no secret refresh for CyberArk Conjur, so it checks no secrets for updates.
      */
     public void setSecrets(@Nullable String secrets) {
         this.secrets = secrets;

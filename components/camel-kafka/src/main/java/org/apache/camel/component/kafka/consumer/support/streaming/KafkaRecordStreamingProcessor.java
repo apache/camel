@@ -752,8 +752,11 @@ final class KafkaRecordStreamingProcessor extends KafkaRecordProcessor {
             // break out: the consumer reconnects and polls again from the committed offset
             return true;
         } else {
-            // will handle/log the exception and then continue to next
-            exceptionHandler.handleException("Error during processing", exchange, exchange.getException());
+            // will handle/log the exception and then continue to next: the record is skipped, so say so
+            exceptionHandler.handleException(
+                    "Error processing the record at offset " + consumerRecord.offset() + " of partition " + topicPartition
+                                             + ". The record is skipped (breakOnFirstError=true consumes it again)",
+                    exchange, exchange.getException());
         }
 
         return false;

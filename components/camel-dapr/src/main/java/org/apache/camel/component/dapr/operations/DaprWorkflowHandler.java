@@ -74,12 +74,7 @@ public class DaprWorkflowHandler implements DaprOperationHandler {
 
     private DaprOperationResponse scheduleNewWorkflow(Exchange exchange, DaprWorkflowClient client) {
         String className = configurationOptionsProxy.getWorkflowClass(exchange);
-        Class<? extends Workflow> workflowClass = null;
-        try {
-            workflowClass = resolveWorkflowClass(className);
-        } catch (ClassNotFoundException e) {
-            // ignore
-        }
+        Class<? extends Workflow> workflowClass = resolveWorkflowClass(className);
 
         String version = configurationOptionsProxy.getWorkflowVersion(exchange);
         String instanceId = configurationOptionsProxy.getWorkflowInstanceId(exchange);
@@ -193,9 +188,7 @@ public class DaprWorkflowHandler implements DaprOperationHandler {
                 if (ObjectHelper.isEmpty(className)) {
                     throw new IllegalArgumentException("workflowClass not configured");
                 }
-                try {
-                    resolveWorkflowClass(className);
-                } catch (ClassNotFoundException e) {
+                if (resolveWorkflowClass(className) == null) {
                     throw new IllegalArgumentException(className + " not found");
                 }
                 break;
@@ -237,8 +230,16 @@ public class DaprWorkflowHandler implements DaprOperationHandler {
     }
 
     @SuppressWarnings("unchecked")
-    private Class<? extends Workflow> resolveWorkflowClass(String className) throws ClassNotFoundException {
-        Class<?> rawClass = Class.forName(className);
+    private Class<? extends Workflow> resolveWorkflowClass(String className) {
+        // Resolve the workflow class through the CamelContext ClassResolver instead of Class.forName.
+        // The ClassResolver delegates to the application and container class loaders, so deployments
+        // with isolated or custom class loaders (such as Quarkus) resolve the class correctly, and it
+        // loads the class without eagerly initializing it. It returns null when the name cannot be
+        // resolved, rather than throwing ClassNotFoundException.
+        Class<?> rawClass = endpoint.getCamelContext().getClassResolver().resolveClass(className);
+        if (rawClass == null) {
+            return null;
+        }
         if (!Workflow.class.isAssignableFrom(rawClass)) {
             throw new IllegalArgumentException(className + " does not extend Workflow");
         }

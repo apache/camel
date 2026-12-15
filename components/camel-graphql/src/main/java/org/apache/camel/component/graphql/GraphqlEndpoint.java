@@ -62,7 +62,8 @@ import org.slf4j.LoggerFactory;
  * Send GraphQL queries and mutations to external systems.
  */
 @UriEndpoint(firstVersion = "3.0.0", scheme = "graphql", title = "GraphQL", syntax = "graphql:httpUri",
-             category = { Category.API }, producerOnly = true, lenientProperties = true)
+             category = { Category.API }, producerOnly = true, lenientProperties = true,
+             headersClass = GraphqlConstants.class)
 @BodyTypes(producerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE },
                                   dependsOn = { "query", "queryFile", "queryHeader" },
                                   description = "The query, when none of query, queryFile and queryHeader is set: text, or"

@@ -17,6 +17,7 @@
 package org.apache.camel.component.kserve;
 
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 import com.google.protobuf.GeneratedMessage;
 import inference.GRPCInferenceServiceGrpc;
@@ -37,10 +38,17 @@ public class KServeProducer extends DefaultProducer {
     private final String api;
     private final GRPCInferenceServiceGrpc.GRPCInferenceServiceBlockingStub inferenceService;
 
+    private final long rpcDeadline;
+
     public KServeProducer(KServeEndpoint endpoint) {
         super(endpoint);
         this.api = endpoint.getApi();
+        this.rpcDeadline = endpoint.getConfiguration().getRpcDeadline();
         this.inferenceService = endpoint.getInferenceService();
+    }
+
+    private GRPCInferenceServiceGrpc.GRPCInferenceServiceBlockingStub inferenceServiceWithDeadline() {
+        return rpcDeadline == 0 ? inferenceService : inferenceService.withDeadlineAfter(rpcDeadline, TimeUnit.MILLISECONDS);
     }
 
     @Override
@@ -105,7 +113,7 @@ public class KServeProducer extends DefaultProducer {
             builder.mergeFrom(request);
         }
 
-        return inferenceService.modelInfer(builder.build());
+        return inferenceServiceWithDeadline().modelInfer(builder.build());
     }
 
     private GrpcPredictV2.ModelReadyResponse modelReady(Exchange exchange) throws InvalidPayloadException {
@@ -125,7 +133,7 @@ public class KServeProducer extends DefaultProducer {
             builder.mergeFrom(request);
         }
 
-        return inferenceService.modelReady(builder.build());
+        return inferenceServiceWithDeadline().modelReady(builder.build());
     }
 
     private GrpcPredictV2.ModelMetadataResponse modelMetadata(Exchange exchange) throws InvalidPayloadException {
@@ -145,21 +153,21 @@ public class KServeProducer extends DefaultProducer {
             builder.mergeFrom(request);
         }
 
-        return inferenceService.modelMetadata(builder.build());
+        return inferenceServiceWithDeadline().modelMetadata(builder.build());
     }
 
     private GrpcPredictV2.ServerReadyResponse serverReady() {
         GrpcPredictV2.ServerReadyRequest.Builder builder = GrpcPredictV2.ServerReadyRequest.newBuilder();
-        return inferenceService.serverReady(builder.build());
+        return inferenceServiceWithDeadline().serverReady(builder.build());
     }
 
     private GrpcPredictV2.ServerLiveResponse serverLive() {
         GrpcPredictV2.ServerLiveRequest.Builder builder = GrpcPredictV2.ServerLiveRequest.newBuilder();
-        return inferenceService.serverLive(builder.build());
+        return inferenceServiceWithDeadline().serverLive(builder.build());
     }
 
     private GrpcPredictV2.ServerMetadataResponse serverMetadata() {
         GrpcPredictV2.ServerMetadataRequest.Builder builder = GrpcPredictV2.ServerMetadataRequest.newBuilder();
-        return inferenceService.serverMetadata(builder.build());
+        return inferenceServiceWithDeadline().serverMetadata(builder.build());
     }
 }

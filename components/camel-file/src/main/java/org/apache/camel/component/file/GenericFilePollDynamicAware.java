@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.file;
 
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.Exchange;
@@ -25,6 +26,13 @@ import org.apache.camel.util.URISupport;
 public abstract class GenericFilePollDynamicAware extends PollDynamicAwareSupport {
 
     public static final String PROP_FILE_NAME = "fileName";
+
+    /**
+     * The options that the consumer evaluates as an expression, which keep the text of the original uri
+     */
+    private static final List<String> EXPRESSION_OPTIONS = List.of(
+            PROP_FILE_NAME, "doneFileName", "idempotentKey", "move", "moveFailed", "preMove", "filterFile",
+            "filterDirectory", "sortBy");
 
     @Override
     public boolean isLenientProperties() {
@@ -44,13 +52,16 @@ public abstract class GenericFilePollDynamicAware extends PollDynamicAwareSuppor
         // which should then be reversed
         uri = uri.replace("\t", "\\\\t");
 
-        boolean fileName = entry.getProperties().containsKey(PROP_FILE_NAME);
-        // if any of the above are in use, then they should not be pre evaluated
+        Map<String, Object> params = entry.getProperties();
+        // if any of the expression options are in use, then they should not be pre evaluated
         // and we need to rebuild a new uri with them as-is
-        if (fileName) {
-            Map<String, Object> params = entry.getProperties();
+        if (EXPRESSION_OPTIONS.stream().anyMatch(params::containsKey)) {
             Map<String, Object> originalParams = URISupport.parseQuery(URISupport.extractQuery(entry.getOriginalUri()));
-            compute(originalParams, PROP_FILE_NAME, params);
+            for (String option : EXPRESSION_OPTIONS) {
+                if (params.containsKey(option)) {
+                    compute(originalParams, option, params);
+                }
+            }
             return asEndpointUri(exchange, uri, params);
         } else {
             return uri;

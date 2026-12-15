@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "kafka",
     "title": "Kafka",
-    "description": "Apache Kafka",
+    "description": "Lists the Kafka consumers of the routes with their worker threads: state, consumer group, last consumed record, and the committed offsets on request",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.kafka.KafkaDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-kafka",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "committed": {
@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to include committed offset (sync operation to Kafka broker)"
+      "description": "Whether to include the committed offsets of the partitions assigned to each worker. This asks the Kafka broker and waits up to the poll timeout, at most 10 seconds"
     }
   },
   "response": {
@@ -56,7 +56,7 @@
                   },
                   "state": {
                     "type": "string",
-                    "description": "The worker state"
+                    "description": "The worker state: RUNNING, PAUSE_REQUESTED, PAUSED or RESUME_REQUESTED"
                   },
                   "lastError": {
                     "type": "string",
@@ -109,7 +109,7 @@
                         },
                         "epoch": {
                           "type": "integer",
-                          "description": "The epoch"
+                          "description": "The leader epoch of the committed offset (0 when not known)"
                         }
                       },
                       "required": [

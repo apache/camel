@@ -48,29 +48,34 @@ import org.apache.camel.util.json.JsonRecordSupport;
  * @since 4.22
  */
 @DevConsole(name = "jfr", displayName = "JFR Runtime Instrumentation",
-            description = "Status and live control of camel-jfr runtime instrumentation", readOnly = false)
+            description = "Status and live control of the camel-jfr runtime events in JFR recordings, with snapshot statistics of routes, processors and endpoints",
+            readOnly = false)
 public class CamelJfrDevConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Command to perform", javaType = "java.lang.String",
+    @Metadata(label = "query",
+              description = "What to do: status shows the active recordings and which events are on, enable and disable turn events on or off in the running recordings, jfc generates a .jfc settings file, and snapshot takes duration statistics, failures and redeliveries from the recorded data",
+              javaType = "java.lang.String",
               defaultValue = "status", enums = "status,enable,disable,jfc,snapshot")
     public static final String COMMAND = "command";
 
-    @Metadata(label = "query", description = "The runtime event to enable or disable, or all for every event",
+    @Metadata(label = "query",
+              description = "The runtime event that the enable and disable commands change, or all for every event",
               javaType = "java.lang.String", defaultValue = "all",
               enums = "all,route,processor,exchange,send,failed,redelivery")
     public static final String EVENT = "event";
 
     @Metadata(label = "query",
-              description = "Comma separated list of events to disable in the generated jfc settings overlay",
+              description = "The events to turn off in the .jfc settings that the jfc command generates, comma separated",
               javaType = "java.lang.String")
     public static final String DISABLE = "disable";
 
-    @Metadata(label = "query", description = "Filter snapshot results to the given route id",
+    @Metadata(label = "query",
+              description = "Only count the events of this route in a snapshot (the endpoint statistics are not filtered)",
               javaType = "java.lang.String")
     public static final String ROUTE_ID = "routeId";
 
     @Metadata(label = "query",
-              description = "Maximum number of failure and redelivery entries to return in a snapshot",
+              description = "The maximum number of failures, and of redeliveries, to return in a snapshot, the newest first",
               javaType = "int", defaultValue = "50")
     public static final String LIMIT = "limit";
 
@@ -113,7 +118,7 @@ public class CamelJfrDevConsole extends AbstractDevConsole {
     }
 
     public record FailureEntry(
-            @Metadata(description = "The failure timestamp") String timestamp,
+            @Metadata(description = "When the failure happened, as an ISO-8601 instant") String timestamp,
             @Metadata(description = "The exchange id") String exchangeId,
             @Metadata(description = "The route id") String routeId,
             @Metadata(description = "The exception type") String exceptionType,
@@ -121,7 +126,7 @@ public class CamelJfrDevConsole extends AbstractDevConsole {
     }
 
     public record RedeliveryEntry(
-            @Metadata(description = "The redelivery timestamp") String timestamp,
+            @Metadata(description = "When the redelivery happened, as an ISO-8601 instant") String timestamp,
             @Metadata(description = "The exchange id") String exchangeId,
             @Metadata(description = "The route id") String routeId,
             @Metadata(description = "The redelivery attempt number") int attempt,
@@ -148,7 +153,7 @@ public class CamelJfrDevConsole extends AbstractDevConsole {
 
     public CamelJfrDevConsole() {
         super("camel", "jfr", "JFR Runtime Instrumentation",
-              "Status and live control of camel-jfr runtime instrumentation");
+              "Status and live control of the camel-jfr runtime events in JFR recordings, with snapshot statistics of routes, processors and endpoints");
     }
 
     private boolean isInstrumentationRegistered() {

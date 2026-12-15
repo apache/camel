@@ -47,7 +47,7 @@ public class SpringCloudConfigConfigurationProperties extends SpringCloudConfigC
     // --------------------------------------------------------------
 
     /**
-     * Username for Spring Config Server
+     * The user name for the HTTP basic authentication to the Spring Cloud Config Server, used when password is set.
      */
     public SpringCloudConfigConfigurationProperties withUsername(String username) {
         setUsername(username);
@@ -55,7 +55,7 @@ public class SpringCloudConfigConfigurationProperties extends SpringCloudConfigC
     }
 
     /**
-     * Password for Spring Config Server
+     * The password for the HTTP basic authentication to the Spring Cloud Config Server.
      */
     public SpringCloudConfigConfigurationProperties withPassword(String password) {
         setPassword(password);
@@ -71,7 +71,8 @@ public class SpringCloudConfigConfigurationProperties extends SpringCloudConfigC
     }
 
     /**
-     * Whether to automatically reload Camel upon secrets being updated in Spring Config Server.
+     * Whether to reload the CamelContext when a property that the spring-config: property placeholders have read
+     * changes on the Spring Cloud Config Server, which Camel checks every refreshPeriod.
      */
     public SpringCloudConfigConfigurationProperties withRefreshEnabled(boolean refreshEnabled) {
         setRefreshEnabled(refreshEnabled);
@@ -79,7 +80,7 @@ public class SpringCloudConfigConfigurationProperties extends SpringCloudConfigC
     }
 
     /**
-     * The period (millis) between checking Spring Config Server for updated secrets.
+     * The period (millis) between the checks of the Spring Cloud Config Server for changed properties.
      */
     public SpringCloudConfigConfigurationProperties withRefreshPeriod(int refreshPeriod) {
         setRefreshPeriod(refreshPeriod);
@@ -87,7 +88,8 @@ public class SpringCloudConfigConfigurationProperties extends SpringCloudConfigC
     }
 
     /**
-     * Authentication token for the Config Server
+     * The token that Camel sends to the Spring Cloud Config Server in the X-Config-Token header, which the server
+     * passes on to its backend, such as HashiCorp Vault.
      */
     public SpringCloudConfigConfigurationProperties withToken(String token) {
         setToken(token);
@@ -95,7 +97,8 @@ public class SpringCloudConfigConfigurationProperties extends SpringCloudConfigC
     }
 
     /**
-     * Config Server label to use (e.g., git branch)
+     * The label of the configuration to read, such as a git branch. When not set, the default label of the Config
+     * Server.
      */
     public SpringCloudConfigConfigurationProperties withLabel(String label) {
         setLabel(label);
@@ -103,7 +106,8 @@ public class SpringCloudConfigConfigurationProperties extends SpringCloudConfigC
     }
 
     /**
-     * Configuration profile to use
+     * The profile of the configuration to read. When not set: default. Camel reads the configuration of the application
+     * named as the CamelContext.
      */
     public SpringCloudConfigConfigurationProperties withProfile(String profile) {
         setProfile(profile);

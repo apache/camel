@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "azure-schema-registry",
     "title": "Azure Schema Registry",
-    "description": "Azure Schema Registry Component for utilities to deal with authentication",
-    "deprecated": false,
+    "description": "TokenCredential with a no-argument constructor that delegates to the DefaultAzureCredential of Azure Identity, so the Azure Schema Registry serializers can be given it by class name",
+    "deprecated": true,
     "firstVersion": "4.2.0",
     "label": "core",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-azure-schema-registry",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

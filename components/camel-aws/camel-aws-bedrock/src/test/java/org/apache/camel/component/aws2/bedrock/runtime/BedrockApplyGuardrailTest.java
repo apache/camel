@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeAsyncClient;
 import software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeClient;
 import software.amazon.awssdk.services.bedrockruntime.model.ApplyGuardrailRequest;
 import software.amazon.awssdk.services.bedrockruntime.model.ApplyGuardrailResponse;
@@ -58,6 +59,10 @@ public class BedrockApplyGuardrailTest {
     @Mock
     private BedrockRuntimeClient client;
 
+    // the endpoint builds a real Netty async client when none is given, and closing it waits 2 seconds
+    @Mock
+    private BedrockRuntimeAsyncClient asyncClient;
+
     private CamelContext camelContext;
     private ProducerTemplate template;
     private AtomicReference<ApplyGuardrailRequest> capturedRequest;
@@ -72,13 +77,14 @@ public class BedrockApplyGuardrailTest {
 
         SimpleRegistry registry = new SimpleRegistry();
         registry.bind("bedrockClient", client);
+        registry.bind("bedrockAsyncClient", asyncClient);
         camelContext = new DefaultCamelContext(registry);
         camelContext.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
                 from("direct:apply-guardrail-config")
                         .to("aws-bedrock://label"
-                            + "?bedrockRuntimeClient=#bedrockClient"
+                            + "?bedrockRuntimeClient=#bedrockClient&bedrockRuntimeAsyncClient=#bedrockAsyncClient"
                             + "&operation=applyGuardrail"
                             + "&guardrailIdentifier=endpoint-guardrail-id"
                             + "&guardrailVersion=1"
@@ -88,7 +94,7 @@ public class BedrockApplyGuardrailTest {
 
                 from("direct:apply-guardrail-no-config")
                         .to("aws-bedrock://label2"
-                            + "?bedrockRuntimeClient=#bedrockClient"
+                            + "?bedrockRuntimeClient=#bedrockClient&bedrockRuntimeAsyncClient=#bedrockAsyncClient"
                             + "&operation=applyGuardrail"
                             + "&region=us-east-1"
                             + "&accessKey=unused"

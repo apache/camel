@@ -389,7 +389,7 @@ public class SignatureTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         setUpKeys();
     }
 

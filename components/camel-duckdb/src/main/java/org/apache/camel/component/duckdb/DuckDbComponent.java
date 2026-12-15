@@ -29,12 +29,18 @@ import org.apache.camel.util.ObjectHelper;
 @Component("duckdb")
 public class DuckDbComponent extends DefaultComponent {
 
-    @Metadata(autowired = true, description = "Shared JDBC DataSource for all endpoints.")
+    @Metadata(autowired = true,
+              description = "The DataSource that all the endpoints of this component take a connection from for each"
+                            + " message, closed after use. When set, the endpoints do not use databasePath, jdbcUrl or"
+                            + " readOnly. Autowired when the registry has a single DataSource.")
     private DataSource dataSource;
-    @Metadata(description = "Full JDBC URL override (for example jdbc:duckdb:/path/to/db). When set, databasePath is ignored.")
+    @Metadata(description = "The JDBC URL of the database, such as jdbc:duckdb:/data/analytics.db, that the endpoints use"
+                            + " instead of the URL built from databasePath. The jdbcUrl option of an endpoint overrides"
+                            + " it.")
     private String jdbcUrl;
     @Metadata(defaultValue = ":memory:",
-              description = "Embedded database path (:memory: or a file path). Used when jdbcUrl is not set.")
+              description = "The database of the endpoints whose URI has no database path: :memory: for an in-memory"
+                            + " database, or the path of a database file. Not used when jdbcUrl or a DataSource is set.")
     private String databasePath = ":memory:";
 
     @Override

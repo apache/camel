@@ -35,13 +35,16 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         map.put("AttachedFileName", java.lang.String.class);
         map.put("ClientFqdn", java.lang.String.class);
         map.put("CompressionAlgorithm", org.apache.camel.component.as2.api.AS2CompressionAlgorithm.class);
+        map.put("DecryptingKeyAlias", java.lang.String.class);
         map.put("DecryptingPrivateKey", java.security.PrivateKey.class);
         map.put("DispositionNotificationTo", java.lang.String.class);
         map.put("EdiMessageCharset", java.lang.String.class);
         map.put("EdiMessageTransferEncoding", java.lang.String.class);
         map.put("EdiMessageType", java.lang.String.class);
         map.put("EncryptingAlgorithm", org.apache.camel.component.as2.api.AS2EncryptionAlgorithm.class);
+        map.put("EncryptingCertificateAlias", java.lang.String.class);
         map.put("EncryptingCertificateChain", java.security.cert.Certificate[].class);
+        map.put("EncryptingCertificateResource", java.lang.String.class);
         map.put("ExpectContinue", boolean.class);
         map.put("From", java.lang.String.class);
         map.put("HostnameVerifier", javax.net.ssl.HostnameVerifier.class);
@@ -49,6 +52,10 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         map.put("HttpConnectionPoolTtl", java.time.Duration.class);
         map.put("HttpConnectionTimeout", java.time.Duration.class);
         map.put("HttpSocketTimeout", java.time.Duration.class);
+        map.put("KeyPassword", java.lang.String.class);
+        map.put("KeyStore", java.lang.String.class);
+        map.put("KeyStorePassword", java.lang.String.class);
+        map.put("KeyStoreType", java.lang.String.class);
         map.put("MdnAccessToken", java.lang.String.class);
         map.put("MdnMessageTemplate", java.lang.String.class);
         map.put("MdnPassword", java.lang.String.class);
@@ -70,14 +77,21 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         map.put("SignedReceiptMicAlgorithms", java.lang.String.class);
         map.put("SigningAlgorithm", org.apache.camel.component.as2.api.AS2SignatureAlgorithm.class);
         map.put("SigningCertificateChain", java.security.cert.Certificate[].class);
+        map.put("SigningKeyAlias", java.lang.String.class);
         map.put("SigningPrivateKey", java.security.PrivateKey.class);
         map.put("SslContext", javax.net.ssl.SSLContext.class);
+        map.put("SslContextParameters", org.apache.camel.support.jsse.SSLContextParameters.class);
         map.put("Subject", java.lang.String.class);
         map.put("TargetHostname", java.lang.String.class);
         map.put("TargetPortNumber", java.lang.Integer.class);
+        map.put("TrustStore", java.lang.String.class);
+        map.put("TrustStorePassword", java.lang.String.class);
+        map.put("TrustStoreType", java.lang.String.class);
         map.put("UserAgent", java.lang.String.class);
         map.put("UserName", java.lang.String.class);
+        map.put("ValidateSigningCertificateAlias", java.lang.String.class);
         map.put("ValidateSigningCertificateChain", java.security.cert.Certificate[].class);
+        map.put("ValidateSigningCertificateResource", java.lang.String.class);
         ALL_OPTIONS = map;
     }
 
@@ -109,6 +123,8 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "clientFqdn": target.setClientFqdn(property(camelContext, java.lang.String.class, value)); return true;
         case "compressionalgorithm":
         case "compressionAlgorithm": target.setCompressionAlgorithm(property(camelContext, org.apache.camel.component.as2.api.AS2CompressionAlgorithm.class, value)); return true;
+        case "decryptingkeyalias":
+        case "decryptingKeyAlias": target.setDecryptingKeyAlias(property(camelContext, java.lang.String.class, value)); return true;
         case "decryptingprivatekey":
         case "decryptingPrivateKey": target.setDecryptingPrivateKey(property(camelContext, java.security.PrivateKey.class, value)); return true;
         case "dispositionnotificationto":
@@ -121,8 +137,12 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "ediMessageType": target.setEdiMessageType(property(camelContext, java.lang.String.class, value)); return true;
         case "encryptingalgorithm":
         case "encryptingAlgorithm": target.setEncryptingAlgorithm(property(camelContext, org.apache.camel.component.as2.api.AS2EncryptionAlgorithm.class, value)); return true;
+        case "encryptingcertificatealias":
+        case "encryptingCertificateAlias": target.setEncryptingCertificateAlias(property(camelContext, java.lang.String.class, value)); return true;
         case "encryptingcertificatechain":
         case "encryptingCertificateChain": target.setEncryptingCertificateChain(property(camelContext, java.security.cert.Certificate[].class, value)); return true;
+        case "encryptingcertificateresource":
+        case "encryptingCertificateResource": target.setEncryptingCertificateResource(property(camelContext, java.lang.String.class, value)); return true;
         case "expectcontinue":
         case "expectContinue": target.setExpectContinue(property(camelContext, boolean.class, value)); return true;
         case "from": target.setFrom(property(camelContext, java.lang.String.class, value)); return true;
@@ -136,6 +156,14 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "httpConnectionTimeout": target.setHttpConnectionTimeout(property(camelContext, java.time.Duration.class, value)); return true;
         case "httpsockettimeout":
         case "httpSocketTimeout": target.setHttpSocketTimeout(property(camelContext, java.time.Duration.class, value)); return true;
+        case "keypassword":
+        case "keyPassword": target.setKeyPassword(property(camelContext, java.lang.String.class, value)); return true;
+        case "keystore":
+        case "keyStore": target.setKeyStore(property(camelContext, java.lang.String.class, value)); return true;
+        case "keystorepassword":
+        case "keyStorePassword": target.setKeyStorePassword(property(camelContext, java.lang.String.class, value)); return true;
+        case "keystoretype":
+        case "keyStoreType": target.setKeyStoreType(property(camelContext, java.lang.String.class, value)); return true;
         case "mdnaccesstoken":
         case "mdnAccessToken": target.setMdnAccessToken(property(camelContext, java.lang.String.class, value)); return true;
         case "mdnmessagetemplate":
@@ -176,21 +204,35 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "signingAlgorithm": target.setSigningAlgorithm(property(camelContext, org.apache.camel.component.as2.api.AS2SignatureAlgorithm.class, value)); return true;
         case "signingcertificatechain":
         case "signingCertificateChain": target.setSigningCertificateChain(property(camelContext, java.security.cert.Certificate[].class, value)); return true;
+        case "signingkeyalias":
+        case "signingKeyAlias": target.setSigningKeyAlias(property(camelContext, java.lang.String.class, value)); return true;
         case "signingprivatekey":
         case "signingPrivateKey": target.setSigningPrivateKey(property(camelContext, java.security.PrivateKey.class, value)); return true;
         case "sslcontext":
         case "sslContext": target.setSslContext(property(camelContext, javax.net.ssl.SSLContext.class, value)); return true;
+        case "sslcontextparameters":
+        case "sslContextParameters": target.setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
         case "subject": target.setSubject(property(camelContext, java.lang.String.class, value)); return true;
         case "targethostname":
         case "targetHostname": target.setTargetHostname(property(camelContext, java.lang.String.class, value)); return true;
         case "targetportnumber":
         case "targetPortNumber": target.setTargetPortNumber(property(camelContext, java.lang.Integer.class, value)); return true;
+        case "truststore":
+        case "trustStore": target.setTrustStore(property(camelContext, java.lang.String.class, value)); return true;
+        case "truststorepassword":
+        case "trustStorePassword": target.setTrustStorePassword(property(camelContext, java.lang.String.class, value)); return true;
+        case "truststoretype":
+        case "trustStoreType": target.setTrustStoreType(property(camelContext, java.lang.String.class, value)); return true;
         case "useragent":
         case "userAgent": target.setUserAgent(property(camelContext, java.lang.String.class, value)); return true;
         case "username":
         case "userName": target.setUserName(property(camelContext, java.lang.String.class, value)); return true;
+        case "validatesigningcertificatealias":
+        case "validateSigningCertificateAlias": target.setValidateSigningCertificateAlias(property(camelContext, java.lang.String.class, value)); return true;
         case "validatesigningcertificatechain":
         case "validateSigningCertificateChain": target.setValidateSigningCertificateChain(property(camelContext, java.security.cert.Certificate[].class, value)); return true;
+        case "validatesigningcertificateresource":
+        case "validateSigningCertificateResource": target.setValidateSigningCertificateResource(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
         }
     }
@@ -227,6 +269,8 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "clientFqdn": return java.lang.String.class;
         case "compressionalgorithm":
         case "compressionAlgorithm": return org.apache.camel.component.as2.api.AS2CompressionAlgorithm.class;
+        case "decryptingkeyalias":
+        case "decryptingKeyAlias": return java.lang.String.class;
         case "decryptingprivatekey":
         case "decryptingPrivateKey": return java.security.PrivateKey.class;
         case "dispositionnotificationto":
@@ -239,8 +283,12 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "ediMessageType": return java.lang.String.class;
         case "encryptingalgorithm":
         case "encryptingAlgorithm": return org.apache.camel.component.as2.api.AS2EncryptionAlgorithm.class;
+        case "encryptingcertificatealias":
+        case "encryptingCertificateAlias": return java.lang.String.class;
         case "encryptingcertificatechain":
         case "encryptingCertificateChain": return java.security.cert.Certificate[].class;
+        case "encryptingcertificateresource":
+        case "encryptingCertificateResource": return java.lang.String.class;
         case "expectcontinue":
         case "expectContinue": return boolean.class;
         case "from": return java.lang.String.class;
@@ -254,6 +302,14 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "httpConnectionTimeout": return java.time.Duration.class;
         case "httpsockettimeout":
         case "httpSocketTimeout": return java.time.Duration.class;
+        case "keypassword":
+        case "keyPassword": return java.lang.String.class;
+        case "keystore":
+        case "keyStore": return java.lang.String.class;
+        case "keystorepassword":
+        case "keyStorePassword": return java.lang.String.class;
+        case "keystoretype":
+        case "keyStoreType": return java.lang.String.class;
         case "mdnaccesstoken":
         case "mdnAccessToken": return java.lang.String.class;
         case "mdnmessagetemplate":
@@ -294,21 +350,35 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "signingAlgorithm": return org.apache.camel.component.as2.api.AS2SignatureAlgorithm.class;
         case "signingcertificatechain":
         case "signingCertificateChain": return java.security.cert.Certificate[].class;
+        case "signingkeyalias":
+        case "signingKeyAlias": return java.lang.String.class;
         case "signingprivatekey":
         case "signingPrivateKey": return java.security.PrivateKey.class;
         case "sslcontext":
         case "sslContext": return javax.net.ssl.SSLContext.class;
+        case "sslcontextparameters":
+        case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
         case "subject": return java.lang.String.class;
         case "targethostname":
         case "targetHostname": return java.lang.String.class;
         case "targetportnumber":
         case "targetPortNumber": return java.lang.Integer.class;
+        case "truststore":
+        case "trustStore": return java.lang.String.class;
+        case "truststorepassword":
+        case "trustStorePassword": return java.lang.String.class;
+        case "truststoretype":
+        case "trustStoreType": return java.lang.String.class;
         case "useragent":
         case "userAgent": return java.lang.String.class;
         case "username":
         case "userName": return java.lang.String.class;
+        case "validatesigningcertificatealias":
+        case "validateSigningCertificateAlias": return java.lang.String.class;
         case "validatesigningcertificatechain":
         case "validateSigningCertificateChain": return java.security.cert.Certificate[].class;
+        case "validatesigningcertificateresource":
+        case "validateSigningCertificateResource": return java.lang.String.class;
         default: return null;
         }
     }
@@ -341,6 +411,8 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "clientFqdn": return target.getClientFqdn();
         case "compressionalgorithm":
         case "compressionAlgorithm": return target.getCompressionAlgorithm();
+        case "decryptingkeyalias":
+        case "decryptingKeyAlias": return target.getDecryptingKeyAlias();
         case "decryptingprivatekey":
         case "decryptingPrivateKey": return target.getDecryptingPrivateKey();
         case "dispositionnotificationto":
@@ -353,8 +425,12 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "ediMessageType": return target.getEdiMessageType();
         case "encryptingalgorithm":
         case "encryptingAlgorithm": return target.getEncryptingAlgorithm();
+        case "encryptingcertificatealias":
+        case "encryptingCertificateAlias": return target.getEncryptingCertificateAlias();
         case "encryptingcertificatechain":
         case "encryptingCertificateChain": return target.getEncryptingCertificateChain();
+        case "encryptingcertificateresource":
+        case "encryptingCertificateResource": return target.getEncryptingCertificateResource();
         case "expectcontinue":
         case "expectContinue": return target.isExpectContinue();
         case "from": return target.getFrom();
@@ -368,6 +444,14 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "httpConnectionTimeout": return target.getHttpConnectionTimeout();
         case "httpsockettimeout":
         case "httpSocketTimeout": return target.getHttpSocketTimeout();
+        case "keypassword":
+        case "keyPassword": return target.getKeyPassword();
+        case "keystore":
+        case "keyStore": return target.getKeyStore();
+        case "keystorepassword":
+        case "keyStorePassword": return target.getKeyStorePassword();
+        case "keystoretype":
+        case "keyStoreType": return target.getKeyStoreType();
         case "mdnaccesstoken":
         case "mdnAccessToken": return target.getMdnAccessToken();
         case "mdnmessagetemplate":
@@ -408,21 +492,35 @@ public class AS2AsyncMDNServerManagerEndpointConfigurationConfigurer extends org
         case "signingAlgorithm": return target.getSigningAlgorithm();
         case "signingcertificatechain":
         case "signingCertificateChain": return target.getSigningCertificateChain();
+        case "signingkeyalias":
+        case "signingKeyAlias": return target.getSigningKeyAlias();
         case "signingprivatekey":
         case "signingPrivateKey": return target.getSigningPrivateKey();
         case "sslcontext":
         case "sslContext": return target.getSslContext();
+        case "sslcontextparameters":
+        case "sslContextParameters": return target.getSslContextParameters();
         case "subject": return target.getSubject();
         case "targethostname":
         case "targetHostname": return target.getTargetHostname();
         case "targetportnumber":
         case "targetPortNumber": return target.getTargetPortNumber();
+        case "truststore":
+        case "trustStore": return target.getTrustStore();
+        case "truststorepassword":
+        case "trustStorePassword": return target.getTrustStorePassword();
+        case "truststoretype":
+        case "trustStoreType": return target.getTrustStoreType();
         case "useragent":
         case "userAgent": return target.getUserAgent();
         case "username":
         case "userName": return target.getUserName();
+        case "validatesigningcertificatealias":
+        case "validateSigningCertificateAlias": return target.getValidateSigningCertificateAlias();
         case "validatesigningcertificatechain":
         case "validateSigningCertificateChain": return target.getValidateSigningCertificateChain();
+        case "validatesigningcertificateresource":
+        case "validateSigningCertificateResource": return target.getValidateSigningCertificateResource();
         default: return null;
         }
     }

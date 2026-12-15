@@ -27,9 +27,8 @@ import org.apache.camel.spi.Metadata;
  * {@link HeaderFilterStrategy}.
  */
 @Metadata(label = "bean",
-          description = "This strategy is used for accepting all headers.The intention is for use with development and troubleshooting where you want Camel to keep all headers\n"
-                        +
-                        " * when sending and receiving using components that uses HeaderFilterStrategy",
+          description = "Accepts all the headers in both directions, so that a component that uses a HeaderFilterStrategy"
+                        + " copies every header, the Camel headers included; meant for development and troubleshooting.",
           annotations = { "interfaceName=org.apache.camel.spi.HeaderFilterStrategy" })
 @Configurer(metadataOnly = true)
 public class AcceptAllHeaderFilterStrategy implements HeaderFilterStrategy {

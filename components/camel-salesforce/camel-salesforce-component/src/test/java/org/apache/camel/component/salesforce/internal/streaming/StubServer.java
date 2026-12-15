@@ -25,6 +25,8 @@ import java.util.Objects;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -42,6 +44,8 @@ import org.slf4j.LoggerFactory;
 class StubServer {
 
     private static final Logger LOG = LoggerFactory.getLogger(StubServer.class);
+
+    private static final Pattern MESSAGE_ID = Pattern.compile("\"id\":\"(\\d+)\"");
 
     private final List<StubResponse> defaultStubs = new ArrayList<>();
 
@@ -91,9 +95,7 @@ class StubServer {
             response.setStatus(stub.responseStatus);
             response.getHeaders().add("Content-Type", "application/json;charset=UTF-8");
 
-            final String id = messageIdFrom(body.toString());
-
-            stub.writeTo(id, response, callback);
+            stub.writeTo(messageIdsFrom(body.toString()), response, callback);
 
             callback.succeeded();
             return true;
@@ -176,10 +178,11 @@ class StubServer {
             return requestCondition.test(body);
         }
 
-        private void writeTo(final String messageId, final Response out, final Callback callback) throws IOException {
+        private void writeTo(final List<String> messageIds, final Response out, final Callback callback)
+                throws IOException {
             if (responseString != null) {
                 out.write(true,
-                        ByteBuffer.wrap(responseString.replace("$id", messageId).getBytes(StandardCharsets.UTF_8)),
+                        ByteBuffer.wrap(withIds(responseString, messageIds).getBytes(StandardCharsets.UTF_8)),
                         callback);
                 return;
             }
@@ -190,7 +193,7 @@ class StubServer {
                         final String message = responseMessages.poll(25, TimeUnit.MILLISECONDS);
                         if (message != null) {
                             out.write(true,
-                                    ByteBuffer.wrap(message.replace("$id", messageId).getBytes(StandardCharsets.UTF_8)),
+                                    ByteBuffer.wrap(withIds(message, messageIds).getBytes(StandardCharsets.UTF_8)),
                                     callback);
                             return;
                         }
@@ -286,18 +289,24 @@ class StubServer {
         return connector;
     }
 
-    private static String messageIdFrom(final String body) {
-        int idx = body.indexOf("\"id\":\"");
-        String id = "";
-
-        if (idx > 0) {
-            idx += 6;
-            char ch;
-            while (Character.isDigit(ch = body.charAt(idx++))) {
-                id += ch;
-            }
+    private static List<String> messageIdsFrom(final String body) {
+        final List<String> ids = new ArrayList<>();
+        final Matcher matcher = MESSAGE_ID.matcher(body);
+        while (matcher.find()) {
+            ids.add(matcher.group(1));
         }
-        return id;
+        return ids;
+    }
+
+    /**
+     * $id is the id of the first message of the request, $id2, $id3... the ids of the next messages of a batch.
+     */
+    private static String withIds(final String response, final List<String> messageIds) {
+        String result = response;
+        for (int i = messageIds.size(); i >= 2; i--) {
+            result = result.replace("$id" + i, messageIds.get(i - 1));
+        }
+        return result.replace("$id", messageIds.isEmpty() ? "" : messageIds.get(0));
     }
 
 }

@@ -19,7 +19,6 @@ package org.apache.camel.component.mcp.server.conformance;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -38,6 +37,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 /**
  * Engine conformance kit for MCP prompts, verified with the official MCP Java SDK client over streamable HTTP.
@@ -49,7 +49,6 @@ public abstract class McpServerPromptConformanceTestSupport extends CamelTestSup
 
     protected McpServerBridge bridge;
     private McpSyncClient client;
-    private final CountDownLatch promptsChanged = new CountDownLatch(1);
     private final AtomicReference<List<McpSchema.Prompt>> changedPromptList = new AtomicReference<>();
 
     protected abstract String mcpServerBaseUrl();
@@ -101,7 +100,6 @@ public abstract class McpServerPromptConformanceTestSupport extends CamelTestSup
                     .initializationTimeout(Duration.ofSeconds(10))
                     .promptsChangeConsumer(prompts -> {
                         changedPromptList.set(prompts);
-                        promptsChanged.countDown();
                     })
                     .build();
             client.initialize();
@@ -171,10 +169,22 @@ public abstract class McpServerPromptConformanceTestSupport extends CamelTestSup
     @Test
     void testPromptsListChangedWhenRouteStops() throws Exception {
         client();
+        // the client opens its listening stream asynchronously after initialize, and a notification sent before that
+        // is dropped by the server: toggle another route until one is received, then the stream is established
+        await().atMost(10, TimeUnit.SECONDS).until(() -> {
+            if (changedPromptList.get() != null) {
+                return true;
+            }
+            context.getRouteController().stopRoute("map-prompt-route");
+            context.getRouteController().startRoute("map-prompt-route");
+            return false;
+        });
+
         context.getRouteController().stopRoute("greeting-prompt-route");
 
-        assertThat(promptsChanged.await(10, TimeUnit.SECONDS)).isTrue();
-        assertThat(changedPromptList.get()).extracting(McpSchema.Prompt::name).doesNotContain("greeting");
+        // warm-up notifications still list greeting, so only the notification of the stop satisfies this
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertThat(changedPromptList.get())
+                .extracting(McpSchema.Prompt::name).doesNotContain("greeting"));
     }
 
     private void assertInvalidPromptArguments(McpSchema.GetPromptRequest request) {

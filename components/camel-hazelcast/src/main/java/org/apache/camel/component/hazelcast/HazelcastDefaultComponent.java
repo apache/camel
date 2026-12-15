@@ -48,9 +48,18 @@ public abstract class HazelcastDefaultComponent extends DefaultComponent {
     private static final Logger LOGGER = LoggerFactory.getLogger(HazelcastDefaultComponent.class);
 
     private final Set<HazelcastInstance> customHazelcastInstances;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The Hazelcast instance that the endpoints of this component use when they set none of"
+                            + " hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri."
+                            + " Without it, Camel starts a Hazelcast instance for each such endpoint, with the"
+                            + " configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml"
+                            + " in client mode, or else the Hazelcast defaults), and shuts it down when the component"
+                            + " stops.")
     private HazelcastInstance hazelcastInstance;
-    @Metadata(label = "advanced", defaultValue = "" + HazelcastConstants.HAZELCAST_NODE_MODE)
+    @Metadata(label = "advanced", defaultValue = "" + HazelcastConstants.HAZELCAST_NODE_MODE,
+              description = "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client"
+                            + " (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and"
+                            + " hazelcastConfig give a client configuration. Any value other than node means client.")
     private String hazelcastMode = HazelcastConstants.HAZELCAST_NODE_MODE;
 
     protected HazelcastDefaultComponent() {
@@ -113,10 +122,6 @@ public abstract class HazelcastDefaultComponent extends DefaultComponent {
         return hazelcastInstance;
     }
 
-    /**
-     * The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance
-     * reference, camel use the default hazelcast instance from the camel-hazelcast instance.
-     */
     public void setHazelcastInstance(HazelcastInstance hazelcastInstance) {
         this.hazelcastInstance = hazelcastInstance;
     }
@@ -125,10 +130,6 @@ public abstract class HazelcastDefaultComponent extends DefaultComponent {
         return hazelcastMode;
     }
 
-    /**
-     * The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node
-     * mode will be the default.
-     */
     public void setHazelcastMode(String hazelcastMode) {
         this.hazelcastMode = hazelcastMode;
     }

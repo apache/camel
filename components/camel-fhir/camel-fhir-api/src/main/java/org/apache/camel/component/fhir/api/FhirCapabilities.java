@@ -23,7 +23,7 @@ import ca.uhn.fhir.rest.gclient.IFetchConformanceTyped;
 import org.hl7.fhir.instance.model.api.IBaseConformance;
 
 /**
- * API to Fetch the capability statement for the server
+ * API to fetch the capability statement (metadata) of the server.
  */
 public class FhirCapabilities {
 
@@ -34,10 +34,15 @@ public class FhirCapabilities {
     }
 
     /**
-     * Retrieve the conformance statement using the given model type
+     * Fetches the capability statement of the server, from [base]/metadata.
      *
-     * @param  type            the model type
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  type            the capability statement class of the FHIR version, such as
+     *                         org.hl7.fhir.r4.model.CapabilityStatement
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @param  <T>             extends {@link IBaseConformance}
      * @return                 the conformance statement
      */

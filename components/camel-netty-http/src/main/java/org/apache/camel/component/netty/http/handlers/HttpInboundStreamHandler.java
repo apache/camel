@@ -114,6 +114,8 @@ public class HttpInboundStreamHandler extends MessageToMessageDecoder<HttpObject
                         "Invalid chunked body: " + httpContent.decoderResult().cause().getMessage(),
                         httpContent.decoderResult().cause()));
                 stream = null;
+                // the decoder discards everything else received on the connection, so it cannot be reused
+                ctx.close();
                 return;
             }
 

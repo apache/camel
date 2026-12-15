@@ -16,14 +16,14 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.twilio.rest.api.v2010.account.Token}.
  */
 @ApiParams(apiName = "token", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "creator", signatures={"com.twilio.rest.api.v2010.account.TokenCreator creator()", "com.twilio.rest.api.v2010.account.TokenCreator creator(String pathAccountSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
+           description = "Creates a token that holds the Twilio STUN and TURN servers and the credentials to use them",
+           apiMethods = {@ApiMethod(methodName = "creator", description="Creates a token that holds the Twilio STUN and TURN servers and the credentials to use them", signatures={"com.twilio.rest.api.v2010.account.TokenCreator creator()", "com.twilio.rest.api.v2010.account.TokenCreator creator(String pathAccountSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class TokenEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true)})
     private String pathAccountSid;
 
     public String getPathAccountSid() {

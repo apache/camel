@@ -54,6 +54,7 @@ public class LangChain4jEmbeddingsProducer extends DefaultProducer {
     public void process(Exchange exchange) throws Exception {
         final EmbeddingModel model = getEndpoint().getConfiguration().getEmbeddingModel();
         final Message message = exchange.getMessage();
+        removeResultHeaders(message);
         Object body = message.getBody();
 
         if (body instanceof List) {
@@ -79,7 +80,8 @@ public class LangChain4jEmbeddingsProducer extends DefaultProducer {
         GenAiObservation observation = GenAiObservability.start(exchange, observationContext);
         try {
             final EmbeddingResponse result = model.embed(EmbeddingRequest.builder().textSegment(in).build());
-            populateHeaders(message, result, in, observationContext.requestModel());
+            List<Embedding> embeddings = requireEmbeddings(result, 1);
+            populateHeaders(message, result, embeddings.getFirst(), in, observationContext.requestModel());
             // an EmbeddingResponse has no finish reason
             observation.recordSuccess(GenAiUsage.of(
                     result.tokenUsage() != null ? result.tokenUsage().inputTokenCount() : null,
@@ -113,7 +115,8 @@ public class LangChain4jEmbeddingsProducer extends DefaultProducer {
         try {
             final EmbeddingResponse result = model.embed(EmbeddingRequest.builder().textSegments(segments).build());
 
-            populateBatchHeaders(message, result, segments, observationContext.requestModel());
+            List<Embedding> embeddings = requireEmbeddings(result, segments.size());
+            populateBatchHeaders(message, result, embeddings, segments, observationContext.requestModel());
             // an EmbeddingResponse has no finish reason
             observation.recordSuccess(GenAiUsage.of(
                     result.tokenUsage() != null ? result.tokenUsage().inputTokenCount() : null,
@@ -192,9 +195,19 @@ public class LangChain4jEmbeddingsProducer extends DefaultProducer {
         message.removeHeader(LangChain4jEmbeddingsHeaders.TEXT_SEGMENTS);
     }
 
+    private static List<Embedding> requireEmbeddings(EmbeddingResponse result, int expectedCount) {
+        List<Embedding> embeddings = result == null ? null : result.embeddings();
+        int actualCount = embeddings == null ? 0 : embeddings.size();
+        if (actualCount != expectedCount) {
+            throw new IllegalStateException(
+                    "Expected " + expectedCount + " embeddings, but the embedding model returned " + actualCount);
+        }
+        return embeddings;
+    }
+
     private static void populateHeaders(
-            Message message, EmbeddingResponse result, TextSegment textSegment, String requestModel) {
-        removeResultHeaders(message);
+            Message message, EmbeddingResponse result, Embedding embedding, TextSegment textSegment,
+            String requestModel) {
         if (requestModel != null) {
             message.setHeader(LangChain4jEmbeddingsHeaders.REQUEST_MODEL, requestModel);
         }
@@ -208,18 +221,14 @@ public class LangChain4jEmbeddingsProducer extends DefaultProducer {
             message.setHeader(LangChain4jEmbeddingsHeaders.TOTAL_TOKEN_COUNT, result.tokenUsage().totalTokenCount());
         }
 
-        if (result.embeddings() == null || result.embeddings().isEmpty()) {
-            throw new IllegalStateException("The embedding model returned no embedding");
-        }
-        Embedding embedding = result.embeddings().get(0);
         message.setHeader(LangChain4jEmbeddingsHeaders.VECTOR, embedding.vector());
         message.setHeader(LangChain4jEmbeddingsHeaders.TEXT_SEGMENT, textSegment);
         message.setHeader(LangChain4jEmbeddingsHeaders.EMBEDDING, embedding);
     }
 
     private static void populateBatchHeaders(
-            Message message, EmbeddingResponse result, List<TextSegment> segments, String requestModel) {
-        removeResultHeaders(message);
+            Message message, EmbeddingResponse result, List<Embedding> embeddings, List<TextSegment> segments,
+            String requestModel) {
         if (requestModel != null) {
             message.setHeader(LangChain4jEmbeddingsHeaders.REQUEST_MODEL, requestModel);
         }
@@ -233,7 +242,7 @@ public class LangChain4jEmbeddingsProducer extends DefaultProducer {
             message.setHeader(LangChain4jEmbeddingsHeaders.TOTAL_TOKEN_COUNT, result.tokenUsage().totalTokenCount());
         }
 
-        message.setHeader(LangChain4jEmbeddingsHeaders.EMBEDDINGS, result.embeddings());
+        message.setHeader(LangChain4jEmbeddingsHeaders.EMBEDDINGS, embeddings);
         // Preserve text segments so downstream embedding store can associate them with embeddings
         message.setHeader(LangChain4jEmbeddingsHeaders.TEXT_SEGMENTS, segments);
     }

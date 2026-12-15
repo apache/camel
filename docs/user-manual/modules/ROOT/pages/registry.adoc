@@ -97,7 +97,7 @@ the Spring Boot project documentation.
 ==== Binding in Quarkus
 
 Quarkus has similar functionality like Spring Boot to declare beans, which can be done
-with the `javax.inject.enterprise.Produces` and `javax.inject.Named` annotations:
+with the `jakarta.enterprise.inject.Produces` and `jakarta.inject.Named` annotations:
 
 ._Java-only: declaring a bean using Quarkus CDI annotations_
 [source,java]

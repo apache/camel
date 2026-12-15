@@ -222,8 +222,8 @@ public class Db2ConnectorEmbeddedDebeziumConfiguration
     private int databasePort = 50000;
     @UriParam(label = LABEL_NAME)
     private String updateCaptureTablePruneProcedureOverrideName;
-    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.storage.kafka.history.KafkaSchemaHistory")
-    private String schemaHistoryInternal = "io.debezium.storage.kafka.history.KafkaSchemaHistory";
+    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.storage.file.history.FileSchemaHistory")
+    private String schemaHistoryInternal = "io.debezium.storage.file.history.FileSchemaHistory";
     @UriParam(label = LABEL_NAME)
     private String columnExcludeList;
     @UriParam(label = LABEL_NAME, defaultValue = "2")

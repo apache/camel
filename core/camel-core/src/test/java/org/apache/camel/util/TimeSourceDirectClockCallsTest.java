@@ -94,7 +94,9 @@ class TimeSourceDirectClockCallsTest {
             "camel-core-processor/src/main/java/org/apache/camel/processor/errorhandler/RedeliveryErrorHandler.java",
             "camel-core-processor/src/main/java/org/apache/camel/processor/errorhandler/RedeliveryPolicy.java",
             // camel-base-engine
-            "camel-base-engine/src/main/java/org/apache/camel/impl/engine/DefaultShutdownStrategy.java");
+            "camel-base-engine/src/main/java/org/apache/camel/impl/engine/DefaultShutdownStrategy.java",
+            // camel-console
+            "camel-console/src/main/java/org/apache/camel/impl/console/RouteControllerConsole.java");
 
     /**
      * The nested classes allowed to call the system clock, by source file: only the default provider of

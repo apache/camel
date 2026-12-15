@@ -167,7 +167,7 @@ YAML::
     id: myConfig
     onCompletion:
       - onCompletion:
-          onFailureOnly: "true"
+          onFailureOnly: true
           steps:
             - to:
                 uri: log:sync
@@ -370,14 +370,14 @@ YAML::
 [source,yaml]
 ----
 - onCompletion:
-    parallelProcessing: "true"
+    parallelProcessing: true
     steps:
       - to:
           uri: mock:before
       - delay:
           expression:
             constant:
-              expression: 1000
+              expression: "1000"
       - setBody:
           expression:
             simple:
@@ -397,7 +397,7 @@ to be used, using the `executorService` option
       - delay:
           expression:
             constant:
-              expression: 1000
+              expression: "1000"
       - setBody:
           expression:
             simple:

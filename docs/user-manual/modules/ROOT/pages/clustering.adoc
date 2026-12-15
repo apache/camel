@@ -51,10 +51,10 @@ Configuration options:
 [options="header", cols="15,55,15,15"]
 |===
 | Name | Description                        | Default   | Type
-| sessionTtl | The Consul session TTL in seconds | 60 | int
-| sessionLockDelay | The Consul session lock delay in seconds | 5 | int
-| sessionRefreshInterval | The Consul session refresh interval in seconds | 5 | int
-| rootPath | The Consul cluster root directory path   | /camel | String
+| sessionTtl | The time to live in seconds of the Consul session of this member. When the session is not renewed within it, Consul invalidates the session and releases the lock it holds, so another member can take the leadership. Consul accepts 10 to 86400 seconds. | 60 | int
+| sessionLockDelay | The lock delay in seconds of the Consul session: after Consul invalidates the session, no session can acquire the lock it held for this time. Consul accepts 0 to 60 seconds. | 5 | int
+| sessionRefreshInterval | The wait time in seconds of the blocking query that watches the lock key; the session is renewed after each answer, so keep it well below sessionTtl. Also the time to wait before watching again after a failed query. | 5 | int
+| rootPath | The key prefix in the Consul key/value store under which each cluster namespace has its lock key, named rootPath/namespace. | /camel | String
 |===
 
 === FileLockClusterService
@@ -97,8 +97,8 @@ For more information about NFS mount options, see http://linux.die.net/man/5/nfs
 [options="header", cols="15,55,15,15"]
 |===
 | Name | Description | Default | Type
-| lifespan | The lifespan of the cache entry for the local cluster member registered to the inventory  | 30 | long
-| lifespanTimeUnit | The TimeUnit of the lifespan | SECONDS | TimeUnit
+| lifespan | The lifespan of the leader key and of the membership entry of this member in the cache; they are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when its key expires. In the unit of lifespanTimeUnit, and at least 2. | 30 | long
+| lifespanTimeUnit | The time unit of lifespan. | SECONDS | TimeUnit
 |===
 
 === JGroupsRaftClusterService
@@ -107,8 +107,8 @@ For more information about NFS mount options, see http://linux.die.net/man/5/nfs
 |===
 | Name | Description | Default | Type
 | jgroupsConfig | The path to the JGroups Raft configuration | raft.xml | String
-| jgroupsClusterName | The name of the cluster | jgroupsraft-master | String
-| raftHandle | The RaftHandle | | org.jgroups.raft.RaftHandle
+| jgroupsClusterName | The name of the JGroups cluster that the channel joins; all the cluster members must use the same name. | jgroupsraft-master | String
+| raftHandle | An existing RaftHandle (the JGroups channel and state machine of this member) to use instead of creating one from jgroupsConfig and id. The cluster service connects its channel while cluster views use it, and disconnects the channel, without closing it, when the last view stops. |  | org.jgroups.raft.RaftHandle
 | raftId | Unique Raft id | | String
 |===
 
@@ -134,20 +134,20 @@ For more information about NFS mount options, see http://linux.die.net/man/5/nfs
 [options="header", cols="15,55,15,15"]
 |===
 | Name | Description | Default | Type
-| nodes | The Zookeeper server hosts (multiple servers can be separated by comma) | | List
-| namespace | ZooKeeper namespace. If a namespace is set here, all paths will get pre-pended with the namespace | | String
-| reconnectBaseSleepTime | Initial amount of time to wait between retries | | long
+| nodes | The ZooKeeper servers to connect to, as host:port separated by commas, for example zk1:2181,zk2:2181,zk3:2181. |  | List
+| namespace | The Curator namespace, a path (without a leading slash) that Curator puts in front of all the paths it uses, basePath included. |  | String
+| reconnectBaseSleepTime | The base sleep time in milliseconds of the exponential backoff between two retries: the n-th retry waits this time multiplied by a random number from 1 to 2^n - 1. Not used when retryPolicy is set. |  | long
 | reconnectBaseSleepTimeUnit | ReconnectBaseSleepTime TimeUnit. Default is | MILLISECONDS | TimeUnit
-| reconnectMaxRetries | Max number of times to retry | 3 | int
-| sessionTimeout | The session timeout in milliseconds | 60000 | long
+| reconnectMaxRetries | The maximum number of times that Curator retries a ZooKeeper operation that failed on a connection problem, with exponential backoff. At most 29. Not used when retryPolicy is set. | 3 | int
+| sessionTimeout | The ZooKeeper session timeout in milliseconds that Curator requests; the server bounds it between its minimum and maximum session timeouts. When the session expires, ZooKeeper deletes the election node of this member, so another member can become the leader. | 60000 | long
 | sessionTimeoutUnit | The session timeout TimeUnit | MILLISECONDS | TimeUnit
 | connectionTimeout | The connection timeout in milliseconds | 15000 | long
 | connectionTimeoutUnit | The connection timeout TimeUnit | TimeUnit.MILLISECONDS | TimeUnit
 | authInfoList | List of AuthInfo objects with scheme and auth | | List
-| maxCloseWait | Time to wait during close to join background threads | 1000 | long
+| maxCloseWait | The time in milliseconds that closing the Curator client waits for its background threads to end. | 1000 | long
 | maxCloseWaitUnit | MaxCloseWait TimeUnit | MILLISECONDS | TimeUnit
-| retryPolicy | The retry policy to use. | | RetryPolicy
-| basePath | The base path to store in ZooKeeper | | String
+| retryPolicy | A custom Curator RetryPolicy to retry the failed ZooKeeper operations with. When not set, an ExponentialBackoffRetry built from reconnectBaseSleepTime, reconnectMaxRetries and reconnectMaxSleepTime. |  | RetryPolicy
+| basePath | The ZooKeeper path under which each cluster namespace has its leader election node, named basePath/namespace. |  | String
 |===
 
 === Configuration examples:

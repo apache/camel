@@ -2,7 +2,7 @@
 :doctitle: Hazelcast Map
 :shortname: hazelcast-map
 :artifactid: camel-hazelcast
-:description: Perform operations on Hazelcast distributed map.
+:description: Put, get, query and remove the entries of a Hazelcast distributed map, and receive an event when an entry changes.
 :since: 2.7
 :supportlevel: Stable
 :tabs-sync-option:
@@ -144,7 +144,7 @@ YAML::
             constant: put
         - setHeader:
             name: CamelHazelcastObjectTtlValue
-            constant: 1
+            constant: "1"
         - setHeader:
             name: CamelHazelcastObjectTtlUnit
             constant: MINUTES
@@ -473,5 +473,3 @@ YAML::
                     message: "fail!"
 ----
 ====
-
-

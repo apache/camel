@@ -17,13 +17,14 @@
 package org.apache.camel.component.google.pubsub;
 
 import java.io.IOException;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import com.google.api.gax.core.CredentialsProvider;
 import com.google.api.gax.core.FixedCredentialsProvider;
@@ -53,7 +54,6 @@ import org.apache.camel.support.HeaderFilterStrategyComponent;
 import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.threeten.bp.Duration;
 
 /**
  * Represents the component that manages {@link GooglePubsubEndpoint}.
@@ -63,28 +63,39 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
     private static final Logger LOG = LoggerFactory.getLogger(GooglePubsubComponent.class);
 
     @Metadata(label = "common",
-              description = "Endpoint to use with local Pub/Sub emulator.")
+              description = "The host and port of a local Pub/Sub emulator, such as localhost:8085. When set, the"
+                            + " endpoints of the component connect to the emulator over a plain-text gRPC connection"
+                            + " instead of to Google Cloud. Usually set together with authenticate=false.")
     private String endpoint;
     @Metadata(label = "common",
-              description = "Use Credentials when interacting with PubSub service (no authentication is required when using emulator).",
+              description = "Whether to send credentials to Pub/Sub. Set it to false to connect without credentials, as"
+                            + " the Pub/Sub emulator expects. The endpoints use this value unless they set their own.",
               defaultValue = "true")
     private boolean authenticate = true;
     @Metadata(label = "common",
-              description = "The Service account key that can be used as credentials for the PubSub publisher/subscriber. It can be loaded by default from "
-                            + " classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems.")
+              description = "The service account key (JSON key file) to use as credentials for the publisher and the"
+                            + " subscriber. It is loaded from the classpath by default, but you can prefix it with"
+                            + " classpath:, file:, or http: to load the resource from different systems. When not set,"
+                            + " the Application Default Credentials are used. The endpoints use this value unless they"
+                            + " set their own.")
     private String serviceAccountKey;
-    @Metadata(label = "producer",
-              description = "Maximum number of producers to cache. This could be increased if you have producers for lots of different topics.")
+    @Metadata(label = "producer", defaultValue = "100",
+              description = "The maximum number of producers to cache. This could be increased if you have producers for"
+                            + " lots of different topics.")
     private int publisherCacheSize = 100;
-    @Metadata(label = "producer",
-              description = "How many milliseconds should each producer stay alive in the cache.")
+    @Metadata(label = "producer", defaultValue = "180000",
+              description = "How many milliseconds each producer stays alive in the cache.")
     private int publisherCacheTimeout = 180000;
-    @Metadata(label = "advanced",
-              description = "How many milliseconds should a producer be allowed to terminate.")
+    @Metadata(label = "producer,advanced", defaultValue = "60000",
+              description = "How many milliseconds a producer is allowed to take to terminate.")
     private int publisherTerminationTimeout = 60000;
     @Metadata(label = "consumer",
-              description = "Comma-separated list of additional retryable error codes for synchronous pull. By default the PubSub client library retries ABORTED, UNAVAILABLE, UNKNOWN")
+              description = "A comma-separated list of status codes (names of com.google.api.gax.rpc.StatusCode.Code,"
+                            + " such as DEADLINE_EXCEEDED) that the pull requests of synchronousPull also retry. The Pub/Sub"
+                            + " client library already retries UNKNOWN, ABORTED, UNAVAILABLE and INTERNAL.")
     private String synchronousPullRetryableCodes;
+
+    private Set<StatusCode.Code> parsedSynchronousPullRetryableCodes = Set.of();
 
     private RemovalListener<String, Publisher> removalListener = removal -> {
         Publisher publisher = removal.getValue();
@@ -135,6 +146,7 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
     @Override
     protected void doInit() throws Exception {
         super.doInit();
+        parsedSynchronousPullRetryableCodes = parseSynchronousPullRetryableCodes(synchronousPullRetryableCodes);
         cachedPublishers = CacheBuilder.newBuilder()
                 .expireAfterWrite(publisherCacheTimeout, TimeUnit.MILLISECONDS)
                 .maximumSize(publisherCacheSize)
@@ -198,22 +210,23 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
             builder.setChannelProvider(channelProvider);
         }
         builder.setCredentialsProvider(getCredentialsProvider(googlePubsubEndpoint));
-        builder.setMaxAckExtensionPeriod(Duration.ofSeconds(googlePubsubEndpoint.getMaxAckExtensionPeriod()));
+        builder.setMaxAckExtensionPeriodDuration(Duration.ofSeconds(googlePubsubEndpoint.getMaxAckExtensionPeriod()));
         return builder.build();
     }
 
     public SubscriberStub getSubscriberStub(GooglePubsubEndpoint googlePubsubEndpoint) throws IOException {
+        return createSubscriberStubSettingsBuilder(googlePubsubEndpoint).build().createStub();
+    }
+
+    SubscriberStubSettings.Builder createSubscriberStubSettingsBuilder(GooglePubsubEndpoint googlePubsubEndpoint)
+            throws IOException {
         SubscriberStubSettings.Builder builder = SubscriberStubSettings.newBuilder().setTransportChannelProvider(
                 SubscriberStubSettings.defaultGrpcTransportProviderBuilder().build());
 
-        if (synchronousPullRetryableCodes != null) {
+        if (!parsedSynchronousPullRetryableCodes.isEmpty()) {
             // retrieve the default retryable codes and add the ones specified as a component option
             Set<StatusCode.Code> retryableCodes = EnumSet.copyOf(builder.pullSettings().getRetryableCodes());
-            Set<StatusCode.Code> customRetryableCodes = Stream.of(synchronousPullRetryableCodes.split(","))
-                    .map(String::trim)
-                    .map(StatusCode.Code::valueOf)
-                    .collect(Collectors.toSet());
-            retryableCodes.addAll(customRetryableCodes);
+            retryableCodes.addAll(parsedSynchronousPullRetryableCodes);
             builder.pullSettings().setRetryableCodes(retryableCodes);
         }
 
@@ -225,7 +238,7 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
             builder.setTransportChannelProvider(channelProvider);
         }
         builder.setCredentialsProvider(getCredentialsProvider(googlePubsubEndpoint));
-        return builder.build().createStub();
+        return builder;
     }
 
     public SubscriptionAdminClient getSubscriptionAdminClient(GooglePubsubEndpoint googlePubsubEndpoint) throws IOException {
@@ -305,6 +318,30 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
     }
 
     public void setSynchronousPullRetryableCodes(String synchronousPullRetryableCodes) {
+        this.parsedSynchronousPullRetryableCodes = parseSynchronousPullRetryableCodes(synchronousPullRetryableCodes);
         this.synchronousPullRetryableCodes = synchronousPullRetryableCodes;
+    }
+
+    private static Set<StatusCode.Code> parseSynchronousPullRetryableCodes(String codes) {
+        if (codes == null || codes.isBlank()) {
+            return Set.of();
+        }
+        Set<StatusCode.Code> parsed = EnumSet.noneOf(StatusCode.Code.class);
+        for (String entry : codes.split(",")) {
+            String trimmed = entry.trim();
+            if (trimmed.isEmpty()) {
+                continue;
+            }
+            try {
+                parsed.add(StatusCode.Code.valueOf(trimmed));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException(
+                        "Invalid status code '" + trimmed + "' in synchronousPullRetryableCodes: '" + codes
+                                                   + "'. Accepted values (case-sensitive, upper case): "
+                                                   + Arrays.toString(StatusCode.Code.values()),
+                        e);
+            }
+        }
+        return parsed.isEmpty() ? Set.of() : Collections.unmodifiableSet(parsed);
     }
 }

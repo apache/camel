@@ -2,7 +2,7 @@
 :doctitle: Google Mail
 :shortname: google-mail
 :artifactid: camel-google-mail
-:description: Manage messages in Google Mail.
+:description: Send, read and manage the messages, drafts, threads and labels of a Google Mail (Gmail) mailbox with the Gmail API.
 :since: 2.15
 :supportlevel: Stable
 :tabs-sync-option:
@@ -69,6 +69,9 @@ exchange headers in addition to the endpoint options. If the route consumes mess
 producers, strip these internal headers at the trust boundary -- for example with
 `removeHeaders("Camel*")` -- before the message reaches this component, so that a sender cannot
 override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
+The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback`
+of the Google API are never set on the request from options or headers: the client always calls the API
+with the credential of the endpoint.
 ====
 
 == Data Type Transformer: update-message-labels
@@ -322,5 +325,3 @@ XML::
 
 For more information on the endpoints and options see API documentation
 at: https://developers.google.com/gmail/api/v1/reference/[https://developers.google.com/gmail/api/v1/reference/]
-
-

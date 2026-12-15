@@ -882,6 +882,10 @@ public class SalesforceEndpointConfig implements Cloneable {
         valueMap.put(JOB_ID, jobId);
         valueMap.put(BATCH_ID, batchId);
         valueMap.put(RESULT_ID, resultId);
+        valueMap.put(PK_CHUNKING, pkChunking);
+        valueMap.put(PK_CHUNKING_CHUNK_SIZE, pkChunkingChunkSize);
+        valueMap.put(PK_CHUNKING_PARENT, pkChunkingParent);
+        valueMap.put(PK_CHUNKING_START_ROW, pkChunkingStartRow);
         if (locator != null) {
             valueMap.put(LOCATOR, locator);
         }

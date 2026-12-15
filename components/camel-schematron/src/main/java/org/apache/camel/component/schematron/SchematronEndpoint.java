@@ -54,7 +54,8 @@ import static org.apache.camel.component.schematron.constant.Constants.SAXON_TRA
  * Validate XML payloads against ISO Schematron rules and report the result in SVRL.
  */
 @UriEndpoint(firstVersion = "2.15.0", scheme = "schematron", title = "Schematron", syntax = "schematron:path",
-             remote = false, producerOnly = true, category = { Category.VALIDATION })
+             remote = false, producerOnly = true, category = { Category.VALIDATION },
+             headersClass = SchematronConstants.class)
 @BodyTypes(producerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE, Carrier.POJO },
                                   format = "xml",
                                   description = "The XML to validate: text, bytes, a stream, a file, a DOM or another"

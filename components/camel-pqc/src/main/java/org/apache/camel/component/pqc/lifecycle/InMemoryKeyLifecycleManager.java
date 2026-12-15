@@ -90,17 +90,18 @@ public class InMemoryKeyLifecycleManager implements KeyLifecycleManager {
     @Override
     public KeyPair rotateKey(String oldKeyId, String newKeyId, String algorithm) throws Exception {
         LOG.info("Rotating key from {} to {}", oldKeyId, newKeyId);
+        KeyAlgorithmSupport.validateRotationKeyIds(oldKeyId, newKeyId);
 
         KeyMetadata oldMetadata = getKeyMetadata(oldKeyId);
         if (oldMetadata == null) {
             throw new IllegalArgumentException("Old key not found: " + oldKeyId);
         }
 
-        // Deprecate the old key, then generate its replacement
+        // Generate new key before deprecating the old one so a failed generation leaves the old key active
+        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
+
         oldMetadata.setStatus(KeyMetadata.KeyStatus.DEPRECATED);
         updateKeyMetadata(oldKeyId, oldMetadata);
-
-        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
 
         LOG.info("Key rotation completed: {} -> {}", oldKeyId, newKeyId);
         return newKeyPair;
@@ -152,7 +153,7 @@ public class InMemoryKeyLifecycleManager implements KeyLifecycleManager {
         if (keyMetadata.needsRotation()) {
             return true;
         }
-        if (maxAge != null && keyMetadata.getAgeInDays() > maxAge.toDays()) {
+        if (maxAge != null && keyMetadata.getAge().compareTo(maxAge) > 0) {
             return true;
         }
         return maxUsage > 0 && keyMetadata.getUsageCount() >= maxUsage;

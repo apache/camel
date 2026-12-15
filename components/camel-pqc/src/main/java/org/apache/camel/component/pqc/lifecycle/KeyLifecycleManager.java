@@ -90,7 +90,9 @@ public interface KeyLifecycleManager {
     List<KeyMetadata> listKeys() throws Exception;
 
     /**
-     * Check if a key needs rotation based on age or usage
+     * Check if a key needs rotation based on age or usage. A key needs rotation when its metadata marks it for
+     * rotation, when its exact age ({@link KeyMetadata#getAge()}) is greater than {@code maxAge}, or when its usage
+     * count reaches {@code maxUsage}. A null {@code maxAge} or a {@code maxUsage} of 0 or less disables that check.
      */
     boolean needsRotation(String keyId, Duration maxAge, long maxUsage) throws Exception;
 

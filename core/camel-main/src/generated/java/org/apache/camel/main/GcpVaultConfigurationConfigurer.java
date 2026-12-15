@@ -51,6 +51,8 @@ public class GcpVaultConfigurationConfigurer extends org.apache.camel.support.co
         case "serviceAccountKey": target.setServiceAccountKey(property(camelContext, java.lang.String.class, value)); return true;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": target.setSpringCloudConfigConfiguration(property(camelContext, org.apache.camel.vault.SpringCloudConfigConfiguration.class, value)); return true;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": target.setSqlVaultConfiguration(property(camelContext, org.apache.camel.vault.SqlVaultConfiguration.class, value)); return true;
         case "subscriptionname":
         case "subscriptionName": target.setSubscriptionName(property(camelContext, java.lang.String.class, value)); return true;
         case "usedefaultinstance":
@@ -89,6 +91,8 @@ public class GcpVaultConfigurationConfigurer extends org.apache.camel.support.co
         case "serviceAccountKey": return java.lang.String.class;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return org.apache.camel.vault.SpringCloudConfigConfiguration.class;
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return org.apache.camel.vault.SqlVaultConfiguration.class;
         case "subscriptionname":
         case "subscriptionName": return java.lang.String.class;
         case "usedefaultinstance":
@@ -128,6 +132,8 @@ public class GcpVaultConfigurationConfigurer extends org.apache.camel.support.co
         case "serviceAccountKey": return target.getServiceAccountKey();
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return target.getSpringCloudConfigConfiguration();
+        case "sqlvaultconfiguration":
+        case "sqlVaultConfiguration": return target.getSqlVaultConfiguration();
         case "subscriptionname":
         case "subscriptionName": return target.getSubscriptionName();
         case "usedefaultinstance":

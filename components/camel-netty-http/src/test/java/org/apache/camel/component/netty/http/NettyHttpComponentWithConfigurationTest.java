@@ -20,6 +20,7 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -93,6 +94,54 @@ public class NettyHttpComponentWithConfigurationTest extends CamelTestSupport {
         assertEquals(1024, e1.getConfiguration().getMaxHeaderSize());
         assertEquals(2048, e1.getConfiguration().getMaxInitialLineLength());
         assertEquals(4096, e1.getConfiguration().getMaxChunkSize());
+    }
+
+    /**
+     * A proxy URI written without the double slash must still be a proxy endpoint, not an https endpoint with ssl.
+     */
+    @Test
+    public void testProxyProtocolWithoutDoubleSlash() throws Exception {
+        NettyHttpComponent comp = context.getComponent("netty-http", NettyHttpComponent.class);
+
+        NettyHttpEndpoint e = (NettyHttpEndpoint) comp.createEndpoint("netty-http:proxy:localhost:3129");
+
+        assertTrue(e.getConfiguration().isHttpProxy());
+        assertFalse(e.getConfiguration().isSsl());
+        assertEquals(3129, e.getConfiguration().getPort());
+        assertEquals("proxy://localhost:3129", e.getAddressUri());
+    }
+
+    @Test
+    public void testProxyProtocolWithoutDoubleSlashUsesDefaultPort() throws Exception {
+        NettyHttpComponent comp = context.getComponent("netty-http", NettyHttpComponent.class);
+
+        NettyHttpEndpoint e = (NettyHttpEndpoint) comp.createEndpoint("netty-http:proxy:localhost");
+
+        assertTrue(e.getConfiguration().isHttpProxy());
+        assertEquals(3128, e.getConfiguration().getPort());
+    }
+
+    @Test
+    public void testHttpsProtocolWithoutDoubleSlash() throws Exception {
+        NettyHttpComponent comp = context.getComponent("netty-http", NettyHttpComponent.class);
+
+        NettyHttpEndpoint e = (NettyHttpEndpoint) comp.createEndpoint("netty-http:https:localhost:8443");
+
+        assertTrue(e.getConfiguration().isSsl());
+        assertFalse(e.getConfiguration().isHttpProxy());
+        assertEquals(8443, e.getConfiguration().getPort());
+        assertEquals("https://localhost:8443", e.getAddressUri());
+    }
+
+    /**
+     * The component option configuration takes a NettyHttpConfiguration: the component casts its configuration to that
+     * type, so the configurer must not accept a plain NettyConfiguration.
+     */
+    @Test
+    public void testComponentConfigurationOptionType() {
+        NettyHttpComponentConfigurer configurer = new NettyHttpComponentConfigurer();
+
+        assertEquals(NettyHttpConfiguration.class, configurer.getOptionType("configuration", false));
     }
 
 }

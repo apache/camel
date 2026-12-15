@@ -52,7 +52,9 @@ public class AdvisoryTools {
                         + "advisories published after this Camel version was released are not included - check the "
                         + "web page for the very latest.")
     public AdvisoriesResult camel_security_advisories(
-            @ToolArg(description = "Camel version to check, e.g. 4.10.1 (optional)", required = false) String camelVersion,
+            // no example version: a model copies one into the calls of other tools (local-model benchmark, Dec 2026)
+            @ToolArg(description = "The Camel version the project runs, to check (optional)",
+                     required = false) String camelVersion,
             @ToolArg(description = "Component to filter by, e.g. kafka or camel-kafka (optional; best-effort match "
                                    + "against components named in the advisory text - older advisories may not name "
                                    + "components)",

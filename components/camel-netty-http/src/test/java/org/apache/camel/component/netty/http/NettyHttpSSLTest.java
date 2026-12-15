@@ -43,7 +43,7 @@ public class NettyHttpSSLTest extends BaseNettyTestSupport {
     protected final Properties originalValues = new Properties();
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         // ensure jsse clients can validate the self signed dummy localhost cert,
         // use the server keystore as the trust store for these tests
         URL trustStoreUrl = this.getClass().getClassLoader().getResource("jsse/localhost.p12");
@@ -52,7 +52,7 @@ public class NettyHttpSSLTest extends BaseNettyTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         restoreSystemProperties();
     }
 

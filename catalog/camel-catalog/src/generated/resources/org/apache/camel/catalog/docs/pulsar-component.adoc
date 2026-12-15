@@ -2,7 +2,7 @@
 :doctitle: Pulsar
 :shortname: pulsar
 :artifactid: camel-pulsar
-:description: Send and receive messages from/to Apache Pulsar messaging system.
+:description: Send and receive messages to/from Apache Pulsar topics.
 :since: 2.24
 :supportlevel: Stable
 :tabs-sync-option:

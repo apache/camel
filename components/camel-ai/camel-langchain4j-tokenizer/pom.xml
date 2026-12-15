@@ -25,13 +25,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-ai-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-langchain4j-tokenizer</artifactId>
     <packaging>jar</packaging>
-    <name>Camel :: AI :: LangChain4j :: Tokenizer</name>
-    <description>LangChain4j Tokenizer</description>
+    <name>Camel :: AI :: LangChain4j :: Tokenizer (deprecated)</name>
+    <description>Deprecated: use camel-langchain4j-chunker, which now contains the Tokenizer EIP implementation, and its Chunk EIP</description>
 
     <properties>
         <firstVersion>4.8.0</firstVersion>
@@ -41,46 +41,13 @@
     </properties>
 
     <dependencies>
+        <!-- the module has no code: the implementation of the Tokenizer EIP moved to camel-langchain4j-chunker -->
         <dependency>
             <groupId>org.apache.camel</groupId>
-            <artifactId>camel-support</artifactId>
+            <artifactId>camel-langchain4j-chunker</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>dev.langchain4j</groupId>
-            <artifactId>langchain4j</artifactId>
-            <version>${langchain4j-version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>dev.langchain4j</groupId>
-            <artifactId>langchain4j-open-ai</artifactId>
-            <version>${langchain4j-version}</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>dev.langchain4j</groupId>
-            <artifactId>langchain4j-azure-open-ai</artifactId>
-            <version>${langchain4j-version}</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>dev.langchain4j</groupId>
-            <artifactId>langchain4j-community-dashscope</artifactId>
-            <version>${langchain4j-community-version}</version>
-            <scope>provided</scope>
-            <exclusions>
-                <!-- messes up with the log -->
-                <exclusion>
-                    <groupId>org.slf4j</groupId>
-                    <artifactId>slf4j-simple</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-
-        <!-- test -->
+        <!-- test: the Tokenizer EIP with this dependency, as the applications that still use it have it -->
         <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-test-junit6</artifactId>
@@ -91,6 +58,52 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-open-ai</artifactId>
+            <version>${langchain4j-version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-community-dashscope</artifactId>
+            <version>${langchain4j-community-version}</version>
+            <scope>test</scope>
+            <exclusions>
+                <!-- messes up with the log -->
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-simple</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- the module has no src/main/java, for which the catalog metadata is not generated otherwise -->
+                <groupId>org.apache.camel</groupId>
+                <artifactId>camel-package-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>generate-postcompile</id>
+                        <goals>
+                            <goal>generate-others-list</goal>
+                        </goals>
+                        <phase>prepare-package</phase>
+                    </execution>
+                </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.apache.camel</groupId>
+                        <artifactId>camel-core-model</artifactId>
+                        <version>${project.version}</version>
+                        <scope>compile</scope>
+                    </dependency>
+                </dependencies>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

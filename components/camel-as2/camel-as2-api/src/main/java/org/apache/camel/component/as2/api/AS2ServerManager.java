@@ -49,6 +49,13 @@ public class AS2ServerManager {
         this.as2ServerConnection = as2ServerConnection;
     }
 
+    /**
+     * Receives the AS2 messages whose request URI matches <code>requestUriPattern</code>.
+     *
+     * @param requestUriPattern - the request URI pattern of the messages to receive: a path such as /receiver, or a
+     *                          pattern with * at its start or end
+     * @param handler           - the handler of the received messages
+     */
     public void listen(String requestUriPattern, HttpRequestHandler handler) {
         as2ServerConnection.listen(requestUriPattern, handler);
     }

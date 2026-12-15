@@ -23,7 +23,7 @@ import org.apache.camel.spi.UriParams;
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class DriveChannelsEndpointConfiguration extends GoogleDriveConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "stop", description="The com.google.api.services.drive.model.Channel")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "stop", description="The channel to stop, with the id and resourceId of the channel that the watch method returned")})
     private com.google.api.services.drive.model.Channel contentChannel;
 
     public com.google.api.services.drive.model.Channel getContentChannel() {

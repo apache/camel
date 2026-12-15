@@ -29,30 +29,33 @@ public final class NovaConstants extends OpenstackConstants {
     public static final String FLAVOR_ID = "CamelOpenstackNovaFlavorId";
 
     //flavor
-    @Metadata(label = "flavor", description = "Size of RAM.", javaType = "Integer")
+    @Metadata(label = "flavor", description = "The amount of RAM of the flavor in MB.", javaType = "Integer")
     public static final String RAM = "CamelOpenstackNovaRam";
-    @Metadata(label = "flavor", description = "The number of flavor VCPU.", javaType = "Integer")
+    @Metadata(label = "flavor", description = "The number of virtual CPUs of the flavor.", javaType = "Integer")
     public static final String VCPU = "CamelOpenstackNovaVcpu";
-    @Metadata(label = "flavor", description = "Size of disk.", javaType = "Integer")
+    @Metadata(label = "flavor", description = "The size of the root disk of the flavor in GB.", javaType = "Integer")
     public static final String DISK = "CamelOpenstackNovaDisk";
-    @Metadata(label = "flavor", description = "Size of swap.", javaType = "Integer")
+    @Metadata(label = "flavor", description = "The size of the swap space of the flavor in MB.", javaType = "Integer")
     public static final String SWAP = "CamelOpenstackNovaSwap";
-    @Metadata(label = "flavor", description = "Rxtx Factor.", javaType = "Integer")
+    @Metadata(label = "flavor", description = "The receive/transmit (RX/TX) factor of the flavor.", javaType = "Integer")
     public static final String RXTXFACTOR = "CamelOpenstackNovaRxtxFactor";
 
     //server
     @Metadata(label = "server", description = "Admin password of the new server.", javaType = "String")
     public static final String ADMIN_PASSWORD = "CamelOpenstackNovaAdminPassword";
-    @Metadata(label = "server", description = "The Image ID.", javaType = "String")
+    @Metadata(label = "server", description = "The ID of the image to boot the server from.", javaType = "String")
     public static final String IMAGE_ID = "CamelOpenstackNovaImageId";
-    @Metadata(label = "server", description = "The Keypair name.", javaType = "String")
+    @Metadata(label = "server",
+              description = "The name of the key pair whose public key is placed on the server when it is created.",
+              javaType = "String")
     public static final String KEYPAIR_NAME = "CamelOpenstackNovaKeypairName";
-    @Metadata(label = "server", description = "The list of networks (by id).", javaType = "List<String>")
+    @Metadata(label = "server", description = "The IDs of the networks to attach the server to.", javaType = "List<String>")
     public static final String NETWORK = "CamelOpenstackNovaNetworkId";
 
     //server
     public static final String CREATE_SNAPSHOT = "createSnapshot";
-    @Metadata(label = "server", description = "An action to perform.", javaType = "org.openstack4j.model.compute.Action")
+    @Metadata(label = "server", description = "The action to perform on the server, such as START, STOP, PAUSE or SUSPEND.",
+              javaType = "org.openstack4j.model.compute.Action")
     public static final String ACTION = "CamelOpenstackNovaAction";
 
     private NovaConstants() {

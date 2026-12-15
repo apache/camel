@@ -242,8 +242,8 @@ Complete the following steps to create a new Camel release:
 * Make sure to check the generated signature files:
 
 
-  $ gpg --verify core/target/core-4.24.0-SNAPSHOT.pom.asc
-  gpg: assuming signed data in 'core/target/core-4.24.0-SNAPSHOT.pom'
+  $ gpg --verify core/target/core-4.25.0-SNAPSHOT.pom.asc
+  gpg: assuming signed data in 'core/target/core-4.25.0-SNAPSHOT.pom'
   gpg: Signature made Thu 08 Jan 2026 10:07:47 AM CET
   gpg:                using EDDSA key D5A8412A12BFEBD9C7362CD8CED552456D5000FB
   gpg: Good signature from "Aurélien Pupier <apupier@apache.org>" [ultimate]
@@ -506,6 +506,10 @@ for those is up to each project's own maintainers.
 
 * On https://github.com/apache/camel-website/tree/main/static/schema the xsd related to cxf,spring-security and spring
 must be pushed to make them available to end users.
+* The YAML DSL JSON Schemas (`camelYamlDsl-<version>.json` and `camelYamlDsl-canonical-<version>.json`) must be pushed
+to https://github.com/apache/camel-website/tree/main/static/schema/yaml-dsl in the same commit: llms.txt links the schemas
+of the latest and LTS releases from there.
+* `etc/scripts/release-website.sh` (see above) copies all of them into a camel-website checkout, in the folders they are published from.
 
 [[Tagging-examples]]
 == Tagging examples

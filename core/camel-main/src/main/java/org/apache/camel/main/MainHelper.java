@@ -754,7 +754,10 @@ public final class MainHelper {
         boolean answer = CamelContextHelper.containsSensitive(camelContext, key);
         if (!answer && value != null) {
             String v = value.toString();
-            answer = v.startsWith("RAW(");
+            answer = v.startsWith("RAW(")
+                    || v.startsWith("pem:")
+                    || v.startsWith("base64:")
+                    || v.startsWith("pem-base64:");
         }
         return answer;
     }

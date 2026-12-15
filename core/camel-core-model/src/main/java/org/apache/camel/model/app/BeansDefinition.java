@@ -21,13 +21,10 @@ import java.util.List;
 
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
-import jakarta.xml.bind.annotation.XmlAnyElement;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
-
-import org.w3c.dom.Element;
 
 import jdk.jfr.Description;
 import org.apache.camel.model.BeanFactoryDefinition;
@@ -40,7 +37,6 @@ import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.DslProperty;
-import org.apache.camel.spi.annotations.ExternalSchemaElement;
 
 /**
  * Container for beans, routes, and more.
@@ -54,7 +50,6 @@ import org.apache.camel.spi.annotations.ExternalSchemaElement;
 @XmlType(propOrder = {
         "componentScanning",
         "beans",
-        "springOrBlueprintBeans",
         "sslContextParameters",
         "dataFormats",
         "restConfigurations",
@@ -78,17 +73,6 @@ public class BeansDefinition {
     @XmlElement(name = "bean")
     @Metadata(description = "List of bean definitions to be registered in the Camel registry.")
     private List<BeanFactoryDefinition> beans = new ArrayList<>();
-
-    // support for legacy spring <beans> and blueprint <bean> files to be parsed and loaded
-    // for migration and tooling effort (need to be in a single @XmlAnyElement as otherwise
-    // this causes camel-spring-xml to generate an invalid XSD
-    @ExternalSchemaElement(names = { "beans", "bean", "alias" }, names2 = "bean",
-                           namespace = "http://www.springframework.org/schema/beans",
-                           namespace2 = "http://www.osgi.org/xmlns/blueprint/v1.0.0",
-                           documentElement = "beans",
-                           documentElement2 = "blueprint")
-    @XmlAnyElement
-    private List<Element> springOrBlueprintBeans = new ArrayList<>();
 
     // the order comes from <camelContext> (org.apache.camel.spring.xml.CamelContextFactoryBean)
     // to make things less confusing, as it's not easy to simply tell JAXB to use <xsd:choice maxOccurs="unbounded">
@@ -140,24 +124,6 @@ public class BeansDefinition {
 
     public void setBeans(List<BeanFactoryDefinition> beans) {
         this.beans = beans;
-    }
-
-    /**
-     * @deprecated use standard Camel XML DSL (camel-xml-io) instead of legacy Spring/Blueprint XML. This feature will
-     *             be removed in a future release.
-     */
-    @Deprecated(since = "4.22")
-    public List<Element> getSpringOrBlueprintBeans() {
-        return springOrBlueprintBeans;
-    }
-
-    /**
-     * @deprecated use standard Camel XML DSL (camel-xml-io) instead of legacy Spring/Blueprint XML. This feature will
-     *             be removed in a future release.
-     */
-    @Deprecated(since = "4.22")
-    public void setSpringOrBlueprintBeans(List<Element> springOrBlueprintBeans) {
-        this.springOrBlueprintBeans = springOrBlueprintBeans;
     }
 
     public List<SSLContextParametersDefinition> getSslContextParameters() {

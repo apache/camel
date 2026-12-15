@@ -28,8 +28,8 @@ import org.apache.camel.util.ObjectHelper;
 /**
  * An adapter that implements {@link IdempotentRepository} by delegating to a {@link KeyValueRepository}.
  * <p>
- * This adapter uses {@link Boolean#TRUE} as the marker value stored in the underlying key-value repository. The key
- * itself is the message identifier used for duplicate detection.
+ * This adapter stores the text {@code "1"} as the marker value in the underlying key-value repository. The key itself
+ * is the message identifier used for duplicate detection.
  * <p>
  * This allows any {@link KeyValueRepository} implementation (e.g. backed by Redis, Infinispan, JDBC, etc.) to be used
  * as an idempotent repository without implementing the {@link IdempotentRepository} interface directly.
@@ -39,7 +39,8 @@ import org.apache.camel.util.ObjectHelper;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "An IdempotentRepository backed by a KeyValueRepository (defaults to in-memory).",
+          description = "Idempotent repository that stores the message ids in a KeyValueRepository, in memory"
+                        + " (MemoryKeyValueRepository) unless another repository is set.",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 public class KeyValueIdempotentRepository extends ServiceSupport implements IdempotentRepository, InMemoryStrategy {
@@ -49,6 +50,12 @@ public class KeyValueIdempotentRepository extends ServiceSupport implements Idem
      * {@link KeyValueRepository} with other adapters (e.g. {@link KeyValueAggregationRepository}).
      */
     private static final String IDEMPOTENT_PREFIX = "idempotent:";
+
+    /**
+     * The value stored for a key: only the presence of the key matters. Not null, as {@link #add(String)} and
+     * {@link #remove(String)} take a null result for a missing key.
+     */
+    private static final String MARKER = "1";
 
     private KeyValueRepository repository;
 
@@ -85,7 +92,7 @@ public class KeyValueIdempotentRepository extends ServiceSupport implements Idem
     @Override
     public boolean add(String key) {
         // putIfAbsent returns null if the key was successfully added (not already present)
-        return repository.putIfAbsent(IDEMPOTENT_PREFIX + key, Boolean.TRUE) == null;
+        return repository.putIfAbsent(IDEMPOTENT_PREFIX + key, MARKER) == null;
     }
 
     @Override

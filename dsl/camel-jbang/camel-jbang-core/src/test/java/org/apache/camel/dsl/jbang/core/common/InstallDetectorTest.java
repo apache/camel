@@ -190,7 +190,7 @@ class InstallDetectorTest {
         Path versions = Path.of("/home/user/.local/share/camel-cli/versions");
 
         assertThat(InstallDetector.nightlyBuildOf(
-                versions.resolve("4.24.0-20261108.143653-24/lib/camel-launcher-4.24.0-SNAPSHOT.jar"), versions))
+                versions.resolve("4.24.0-20261108.143653-24/lib/camel-launcher-4.25.0-SNAPSHOT.jar"), versions))
                 .contains("4.24.0-20261108.143653-24");
         assertThat(InstallDetector.nightlyBuildOf(versions.resolve("4.23.0/lib/camel-launcher-4.23.0.jar"), versions))
                 .isEmpty();

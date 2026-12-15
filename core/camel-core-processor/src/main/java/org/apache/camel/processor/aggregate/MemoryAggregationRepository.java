@@ -46,7 +46,9 @@ public class MemoryAggregationRepository extends ServiceSupport
         implements OptimisticLockingAggregationRepository, InMemoryStrategy {
     private final ConcurrentMap<String, Exchange> cache = new ConcurrentHashMap<>();
 
-    @Metadata(description = "Whether to use optimistic locking")
+    @Metadata(description = "Whether to use optimistic locking: a group is only updated when no other update changed it since it"
+                            + " was read, otherwise the aggregator retries. Set it to the same value as the optimisticLocking"
+                            + " option of the Aggregate EIP, as the repository supports only the mode it is set to.")
     private boolean optimisticLocking;
 
     public MemoryAggregationRepository() {

@@ -227,6 +227,20 @@ public interface SchematronEndpointBuilderFactory {
          * Since: 2.15
          * Maven coordinates: org.apache.camel:camel-schematron
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default SchematronHeaderNameBuilder schematron() {
+            return SchematronHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Schematron (camel-schematron)
+         * Validate XML payloads against ISO Schematron rules and report the
+         * result in SVRL.
+         * 
+         * Category: validation
+         * Since: 2.15
+         * Maven coordinates: org.apache.camel:camel-schematron
+         * 
          * Syntax: <code>schematron:path</code>
          * 
          * Path parameter: path (required)
@@ -273,6 +287,46 @@ public interface SchematronEndpointBuilderFactory {
             return SchematronEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Schematron component.
+     */
+    public static class SchematronHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final SchematronHeaderNameBuilder INSTANCE = new SchematronHeaderNameBuilder();
+
+        /**
+         * Set by the producer after it validated the body: FAILED when the
+         * report has a failed assertion (failed-assert), otherwise SUCCESS.
+         * When the abort option is true, a failed validation throws a
+         * SchematronValidationException instead.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SchematronValidationStatus}.
+         */
+        public String schematronValidationStatus() {
+            return "CamelSchematronValidationStatus";
+        }
+        /**
+         * Set by the producer after it validated the body: the validation
+         * report, a Schematron Validation Report Language (SVRL) document as an
+         * XML String.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SchematronValidationReport}.
+         */
+        public String schematronValidationReport() {
+            return "CamelSchematronValidationReport";
+        }
     }
     static SchematronEndpointBuilder endpointBuilder(String componentName, String path) {
         class SchematronEndpointBuilderImpl extends AbstractEndpointBuilder implements SchematronEndpointBuilder, AdvancedSchematronEndpointBuilder {

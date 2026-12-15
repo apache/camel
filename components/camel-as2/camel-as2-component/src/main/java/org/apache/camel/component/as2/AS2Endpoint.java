@@ -18,6 +18,7 @@ package org.apache.camel.component.as2;
 
 import java.io.IOException;
 import java.net.UnknownHostException;
+import java.security.GeneralSecurityException;
 import java.security.PrivateKey;
 import java.security.cert.Certificate;
 import java.util.Map;
@@ -43,6 +44,7 @@ import org.apache.camel.component.as2.internal.AS2ApiCollection;
 import org.apache.camel.component.as2.internal.AS2ApiName;
 import org.apache.camel.component.as2.internal.AS2ConnectionHelper;
 import org.apache.camel.component.as2.internal.AS2Constants;
+import org.apache.camel.component.as2.internal.AS2KeyMaterialHelper;
 import org.apache.camel.component.as2.internal.AS2PropertiesHelper;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
@@ -56,11 +58,12 @@ import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 import org.apache.camel.support.jsse.SSLContextParameters;
 
 /**
- * Transfer data securely and reliably using the AS2 protocol (RFC4130).
+ * Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
  */
 @UriEndpoint(scheme = "as2", firstVersion = "2.22.0", title = "AS2", syntax = "as2:apiName/methodName",
              apiSyntax = "apiName/methodName",
-             category = { Category.FILE })
+             category = { Category.FILE },
+             headersClass = AS2Constants.class)
 @Metadata(excludeProperties = "startScheduler,initialDelay,delay,timeUnit,useFixedDelay,pollStrategy,runLoggingLevel,sendEmptyMessageWhenIdle"
                               + ",greedy,scheduler,schedulerProperties,scheduledExecutorService,backoffMultiplier,backoffIdleThreshold,backoffErrorThreshold,repeatCount,healthCheckMaxPollDuration,bridgeErrorHandler")
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.TEXT, Carrier.STREAM },
@@ -93,6 +96,9 @@ public class AS2Endpoint extends AbstractApiEndpoint<AS2ApiName, AS2Configuratio
     private static final String REQUEST_URI = "requestUri";
     private static final String DEFAULT_REQUEST_URI = "/";
     private static final String EDI_MESSAGE_CONTENT_TYPE = "ediMessageContentType";
+    private static final String SIGNING_PRIVATE_KEY = "signingPrivateKey";
+    private static final String SIGNING_CERTIFICATE_CHAIN = "signingCertificateChain";
+    private static final String ENCRYPTING_CERTIFICATE_CHAIN = "encryptingCertificateChain";
 
     @UriParam
     private AS2Configuration configuration;
@@ -327,6 +333,11 @@ public class AS2Endpoint extends AbstractApiEndpoint<AS2ApiName, AS2Configuratio
     @SuppressWarnings("deprecation")
     public void interceptProperties(Map<String, Object> properties) {
         if (apiName == AS2ApiName.CLIENT) {
+            // the arguments of client/send were taken from the configuration before the keys and certificates of the
+            // keystore, truststore and certificate resource options were resolved into it
+            putIfResolved(properties, SIGNING_PRIVATE_KEY, configuration.getSigningPrivateKey());
+            putIfResolved(properties, SIGNING_CERTIFICATE_CHAIN, configuration.getSigningCertificateChain());
+            putIfResolved(properties, ENCRYPTING_CERTIFICATE_CHAIN, configuration.getEncryptingCertificateChain());
             // the generated configuration of client/send has its own requestUri without the default
             properties.putIfAbsent(REQUEST_URI, DEFAULT_REQUEST_URI);
             // the deprecated ediMessageType is the content type when ediMessageContentType is not set
@@ -348,6 +359,11 @@ public class AS2Endpoint extends AbstractApiEndpoint<AS2ApiName, AS2Configuratio
 
     @Override
     protected void afterConfigureProperties() {
+        // the keys, certificates and SSL context must be resolved before the connections are created, as the connections
+        // take them from the configuration
+        AS2KeyMaterialHelper.resolveKeyMaterial(getCamelContext(), configuration);
+        resolveSslContext();
+
         // create HTTP connection eagerly, a good way to validate configuration
         switch (apiName) {
             case CLIENT:
@@ -416,17 +432,36 @@ public class AS2Endpoint extends AbstractApiEndpoint<AS2ApiName, AS2Configuratio
         }
     }
 
-    @Override
-    protected void doStart() throws Exception {
-        super.doStart();
+    /**
+     * Sets an argument that the message (a header) or the endpoint does not set already.
+     */
+    private static void putIfResolved(Map<String, Object> properties, String name, Object value) {
+        if (value != null && properties.get(name) == null) {
+            properties.put(name, value);
+        }
+    }
 
-        if (getSslContext() == null) {
-            SSLContextParameters params = getComponent(AS2Component.class).getSslContextParameters();
-            if (params == null && getComponent(AS2Component.class).isUseGlobalSslContextParameters()) {
-                params = getComponent(AS2Component.class).retrieveGlobalSslContextParameters();
-            }
-            if (params != null) {
-                setSslContext(params.createSSLContext(getCamelContext()));
+    /**
+     * Creates the sslContext, when it is not set, from the sslContextParameters of the endpoint, else of the component,
+     * else the global ones when the component uses them.
+     */
+    private void resolveSslContext() {
+        if (configuration.getSslContext() != null) {
+            return;
+        }
+        AS2Component component = getComponent(AS2Component.class);
+        SSLContextParameters params = configuration.getSslContextParameters();
+        if (params == null) {
+            params = component.getSslContextParameters();
+        }
+        if (params == null && component.isUseGlobalSslContextParameters()) {
+            params = component.retrieveGlobalSslContextParameters();
+        }
+        if (params != null) {
+            try {
+                configuration.setSslContext(params.createSSLContext(getCamelContext()));
+            } catch (GeneralSecurityException | IOException e) {
+                throw new RuntimeCamelException("Cannot create the SSL context of the sslContextParameters", e);
             }
         }
     }

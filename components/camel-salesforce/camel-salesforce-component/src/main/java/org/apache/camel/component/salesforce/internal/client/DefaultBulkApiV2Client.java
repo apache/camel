@@ -161,7 +161,7 @@ public class DefaultBulkApiV2Client extends AbstractClientBase implements BulkAp
     public void getAllJobs(String queryLocator, Map<String, List<String>> headers, JobsResponseCallback callback) {
         String url = jobUrl(null);
         if (queryLocator != null) {
-            url = url + "?queryLocator=" + queryLocator;
+            url = url + "?queryLocator=" + encodeQueryValue(queryLocator);
         }
         final Request request = getRequest(HttpMethod.GET, url, headers);
         doHttpRequest(request, new ClientResponseCallback() {
@@ -207,7 +207,7 @@ public class DefaultBulkApiV2Client extends AbstractClientBase implements BulkAp
             StreamResponseCallback callback) {
         String query = null;
         if (locator != null) {
-            query = "locator=" + locator;
+            query = "locator=" + encodeQueryValue(locator);
         }
         if (maxRecords != null) {
             query = (query != null ? query + "&" : "") + "maxRecords=" + maxRecords;
@@ -267,7 +267,7 @@ public class DefaultBulkApiV2Client extends AbstractClientBase implements BulkAp
             String queryLocator, Map<String, List<String>> headers, QueryJobsResponseCallback callback) {
         String url = queryJobUrl(null);
         if (queryLocator != null) {
-            url = url + "?queryLocator=" + queryLocator;
+            url = url + "?queryLocator=" + encodeQueryValue(queryLocator);
         }
         final Request request = getRequest(HttpMethod.GET, url, headers);
         doHttpRequest(request, new ClientResponseCallback() {
@@ -321,12 +321,12 @@ public class DefaultBulkApiV2Client extends AbstractClientBase implements BulkAp
 
     private String jobUrl(String jobId) {
         return super.instanceUrl + "/services/data/v" + version + "/jobs/ingest" +
-               (jobId != null ? "/" + jobId : "");
+               (jobId != null ? "/" + encodePathSegment("job id", jobId) : "");
     }
 
     private String queryJobUrl(String jobId) {
         return super.instanceUrl + "/services/data/v" + version + "/jobs/query" +
-               (jobId != null ? "/" + jobId : "");
+               (jobId != null ? "/" + encodePathSegment("job id", jobId) : "");
     }
 
     private void doRequestWithCsvResponse(StreamResponseCallback callback, Request request) {

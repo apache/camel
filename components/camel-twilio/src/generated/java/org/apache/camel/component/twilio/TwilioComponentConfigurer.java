@@ -23,10 +23,10 @@ public class TwilioComponentConfigurer extends PropertyConfigurerSupport impleme
     private static final Map<String, Object> ALL_OPTIONS;
     static {
         Map<String, Object> map = new CaseInsensitiveMap();
-        map.put("Configuration", org.apache.camel.component.twilio.TwilioConfiguration.class);
         map.put("BridgeErrorHandler", boolean.class);
         map.put("LazyStartProducer", boolean.class);
         map.put("AutowiredEnabled", boolean.class);
+        map.put("Configuration", org.apache.camel.component.twilio.TwilioConfiguration.class);
         map.put("RestClient", com.twilio.http.TwilioRestClient.class);
         map.put("AccountSid", java.lang.String.class);
         map.put("Password", java.lang.String.class);

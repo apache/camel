@@ -75,6 +75,10 @@ public class DefaultMetricsCollector implements DevConsoleMetricsCollector {
                 Map<TopicPartition, OffsetAndMetadata> commits = consumer.committed(consumer.assignment());
                 commitRecords.clear();
                 for (var e : commits.entrySet()) {
+                    // committed() returns null for partitions with no committed offset; skip them
+                    if (e.getValue() == null) {
+                        continue;
+                    }
                     KafkaTopicPosition p
                             = new KafkaTopicPosition(
                                     e.getKey().topic(), e.getKey().partition(), e.getValue().offset(),
@@ -86,10 +90,14 @@ public class DefaultMetricsCollector implements DevConsoleMetricsCollector {
                     count.countDown();
                 }
             } catch (Exception e) {
-                // ignore cannot get last commit details
+                // ignore cannot get last commit details; always release the latch so callers don't hang
                 LOG.debug(
                         "Cannot get last offset committed from Kafka brokers due to: {}. This exception is ignored.",
                         e.getMessage(), e);
+                CountDownLatch count = latch.get();
+                if (count != null) {
+                    count.countDown();
+                }
             }
         }
     }

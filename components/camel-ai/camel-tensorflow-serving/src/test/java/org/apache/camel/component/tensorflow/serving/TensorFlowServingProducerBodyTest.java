@@ -28,6 +28,8 @@ import java.util.stream.Stream;
 import io.grpc.Grpc;
 import io.grpc.InsecureServerCredentials;
 import io.grpc.Server;
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 import io.grpc.stub.StreamObserver;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -37,9 +39,11 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.tensorflow.example.Example;
 import org.tensorflow.example.Feature;
 import org.tensorflow.example.Features;
@@ -241,6 +245,18 @@ class TensorFlowServingProducerBodyTest extends CamelTestSupport {
         assertEquals(List.of("signature_def"), sent.getMetadataFieldList());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "model-status", "predict" })
+    @Timeout(20)
+    void configuredDeadlineBoundsAnUnansweredCall(String api) {
+        Exchange exchange = template.send(
+                "tensorflow-serving:" + api + "?modelName=unresponsive&rpcDeadline=250", e -> {
+                });
+
+        StatusRuntimeException failure = assertInstanceOf(StatusRuntimeException.class, exchange.getException());
+        assertEquals(Status.Code.DEADLINE_EXCEEDED, failure.getStatus().getCode());
+    }
+
     private Exchange send(String api, Object body) {
         return template.send("tensorflow-serving:" + api + "?modelName=" + MODEL, e -> e.getMessage().setBody(body));
     }
@@ -283,6 +299,10 @@ class TensorFlowServingProducerBodyTest extends CamelTestSupport {
         public void getModelStatus(
                 GetModelStatus.GetModelStatusRequest request,
                 StreamObserver<GetModelStatus.GetModelStatusResponse> observer) {
+            if ("unresponsive".equals(request.getModelSpec().getName())) {
+                // Leave this RPC open until the client cancels it.
+                return;
+            }
             reply(request, GetModelStatus.GetModelStatusResponse.getDefaultInstance(), observer);
         }
     }
@@ -311,6 +331,10 @@ class TensorFlowServingProducerBodyTest extends CamelTestSupport {
 
         @Override
         public void predict(Predict.PredictRequest request, StreamObserver<Predict.PredictResponse> observer) {
+            if ("unresponsive".equals(request.getModelSpec().getName())) {
+                // Leave this RPC open until the client cancels it.
+                return;
+            }
             reply(request, Predict.PredictResponse.newBuilder().setModelSpec(request.getModelSpec()).build(), observer);
         }
 

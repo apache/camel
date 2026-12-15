@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "mdc",
     "title": "MDC Logging",
-    "description": "Logging MDC (Mapped Diagnostic Context) Service",
+    "description": "Put the exchange, message, route, context and correlation ids, and chosen headers and exchange properties, into the logging MDC (Mapped Diagnostic Context) while Camel processes an exchange",
     "deprecated": false,
     "firstVersion": "4.15.0",
     "label": "logging",
     "supportLevel": "Preview",
     "groupId": "org.apache.camel",
     "artifactId": "camel-mdc",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

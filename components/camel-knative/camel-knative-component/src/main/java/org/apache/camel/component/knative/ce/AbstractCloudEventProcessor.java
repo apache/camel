@@ -27,6 +27,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.Processor;
 import org.apache.camel.cloudevents.CloudEvent;
+import org.apache.camel.component.knative.KnativeConstants;
 import org.apache.camel.component.knative.KnativeEndpoint;
 import org.apache.camel.component.knative.spi.Knative;
 import org.apache.camel.component.knative.spi.KnativeResource;
@@ -56,7 +57,7 @@ abstract class AbstractCloudEventProcessor implements CloudEventProcessor {
     @Override
     public Processor consumer(KnativeEndpoint endpoint, KnativeResource service) {
         return exchange -> {
-            final Object contentType = exchange.getIn().getHeader(Exchange.CONTENT_TYPE);
+            final Object contentType = exchange.getIn().getHeader(KnativeConstants.CONTENT_TYPE);
             if (isMediaType(contentType, Knative.MIME_BATCH_CONTENT_MODE)) {
                 throw new UnsupportedOperationException("Batched CloudEvents are not yet supported");
             }
@@ -120,7 +121,7 @@ abstract class AbstractCloudEventProcessor implements CloudEventProcessor {
             }
 
             if (contentType != null) {
-                headers.putIfAbsent(Exchange.CONTENT_TYPE, contentType);
+                headers.putIfAbsent(KnativeConstants.CONTENT_TYPE, contentType);
             }
 
             //

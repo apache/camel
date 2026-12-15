@@ -223,7 +223,7 @@ public interface DropboxEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -249,7 +249,7 @@ public interface DropboxEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -445,10 +445,11 @@ public interface DropboxEndpointBuilderFactory {
          * A file or folder on the local file system that the put operation
          * uploads to Dropbox; it must exist. A folder is uploaded with all the
          * files in it and in its subfolders. When neither this option nor the
-         * CamelDropboxLocalPath header is set, put uploads the message body
-         * instead. When remotePath is not set, this path is the Dropbox path as
-         * well, so it must then be an absolute path with / as separator. The
-         * component only reads local files, it never writes them.
+         * CamelDropboxLocalPath header (see allowLocalPathFromHeader) is set,
+         * put uploads the message body instead. When remotePath is not set,
+         * this path is the Dropbox path as well, so it must then be an absolute
+         * path with / as separator. The component only reads local files, it
+         * never writes them.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -534,6 +535,44 @@ public interface DropboxEndpointBuilderFactory {
          */
         default DropboxEndpointProducerBuilder accessToken(String accessToken) {
             doSetProperty("accessToken", accessToken);
+            return this;
+        }
+        /**
+         * Whether the put operation may take the local file or folder to upload
+         * from the CamelDropboxLocalPath header, instead of the localPath
+         * option. Disabled by default, and then a put with this header fails.
+         * Enable it only when the source of the header is trusted, since it
+         * lets a message choose the local file or folder that is uploaded.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowLocalPathFromHeader the value to set
+         * @return the dsl builder
+         */
+        default DropboxEndpointProducerBuilder allowLocalPathFromHeader(boolean allowLocalPathFromHeader) {
+            doSetProperty("allowLocalPathFromHeader", allowLocalPathFromHeader);
+            return this;
+        }
+        /**
+         * Whether the put operation may take the local file or folder to upload
+         * from the CamelDropboxLocalPath header, instead of the localPath
+         * option. Disabled by default, and then a put with this header fails.
+         * Enable it only when the source of the header is trusted, since it
+         * lets a message choose the local file or folder that is uploaded.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowLocalPathFromHeader the value to set
+         * @return the dsl builder
+         */
+        default DropboxEndpointProducerBuilder allowLocalPathFromHeader(String allowLocalPathFromHeader) {
+            doSetProperty("allowLocalPathFromHeader", allowLocalPathFromHeader);
             return this;
         }
         /**
@@ -1049,7 +1088,9 @@ public interface DropboxEndpointBuilderFactory {
         }
         /**
          * The file or folder on the local file system to upload, used instead
-         * of the localPath option.
+         * of the localPath option. It is used only when the
+         * allowLocalPathFromHeader option is true; otherwise a put with this
+         * header fails.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1097,6 +1138,21 @@ public interface DropboxEndpointBuilderFactory {
          */
         public String dropboxPutFileName() {
             return "CamelDropboxPutFileName";
+        }
+        /**
+         * The file name that put appends to a remote path that ends with / and
+         * does not exist yet, when it uploads the message body and the
+         * CamelDropboxPutFileName header is not set. When neither is set, the
+         * message id is used.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: put
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
         }
         /**
          * The Dropbox path of the downloaded file, when get returns exactly one

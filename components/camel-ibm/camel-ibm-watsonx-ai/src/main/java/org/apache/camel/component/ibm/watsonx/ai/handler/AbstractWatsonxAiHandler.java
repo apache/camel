@@ -17,6 +17,7 @@
 package org.apache.camel.component.ibm.watsonx.ai.handler;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,6 +45,7 @@ import com.ibm.watsonx.ai.chat.model.SystemMessage;
 import com.ibm.watsonx.ai.chat.model.Thinking;
 import com.ibm.watsonx.ai.chat.model.ThinkingEffort;
 import com.ibm.watsonx.ai.chat.model.UserMessage;
+import com.ibm.watsonx.ai.core.exception.WatsonxException;
 import com.ibm.watsonx.ai.textgeneration.TextGenerationParameters;
 import com.ibm.watsonx.ai.timeseries.ForecastData;
 import com.ibm.watsonx.ai.timeseries.InputSchema;
@@ -65,9 +67,9 @@ import org.apache.camel.support.BodyFacts;
 public abstract class AbstractWatsonxAiHandler implements WatsonxAiOperationHandler {
 
     /** The object key header set by camel-aws2-s3 ({@code AWS2S3Constants.KEY}). */
-    static final String AWS_S3_KEY_HEADER = "CamelAwsS3Key";
+    static final String AWS_S3_KEY_HEADER = WatsonxAiConstants.AWS_S3_KEY;
     /** The blob name header set by camel-azure-storage-blob ({@code BlobConstants.BLOB_NAME}). */
-    static final String AZURE_BLOB_NAME_HEADER = "CamelAzureStorageBlobBlobName";
+    static final String AZURE_BLOB_NAME_HEADER = WatsonxAiConstants.AZURE_STORAGE_BLOB_NAME;
 
     /** The default timeout of the watsonx.ai SDK. */
     static final long DEFAULT_TIMEOUT_MILLIS = 60_000;
@@ -340,7 +342,7 @@ public abstract class AbstractWatsonxAiHandler implements WatsonxAiOperationHand
             return extractFileName(fileName);
         }
 
-        fileName = in.getHeader(Exchange.FILE_NAME, String.class);
+        fileName = in.getHeader(WatsonxAiConstants.CAMEL_FILE_NAME, String.class);
         if (fileName != null) {
             return extractFileName(fileName);
         }
@@ -672,13 +674,37 @@ public abstract class AbstractWatsonxAiHandler implements WatsonxAiOperationHand
             Thread.currentThread().interrupt();
             throw e;
         } catch (ExecutionException e) {
-            Throwable cause = e.getCause() instanceof CompletionException && e.getCause().getCause() != null
-                    ? e.getCause().getCause() : e.getCause();
+            Throwable cause = unwrap(e.getCause() instanceof CompletionException && e.getCause().getCause() != null
+                    ? e.getCause().getCause() : e.getCause());
             if (cause instanceof Exception exception) {
                 throw exception;
             }
             throw new RuntimeCamelException(cause);
         }
+    }
+
+    /**
+     * Unwraps wrappers such as {@link ExecutionException}, {@link CompletionException}, and {@link IOException} when
+     * they wrap a {@link WatsonxException}.
+     */
+    protected static Throwable unwrap(Throwable error) {
+        if (error == null) {
+            return null;
+        }
+        if (error instanceof ExecutionException && error.getCause() != null) {
+            error = error.getCause();
+        }
+        if (error instanceof CompletionException && error.getCause() != null) {
+            Throwable cause = error.getCause();
+            if (cause instanceof WatsonxException
+                    || (cause instanceof IOException && cause.getCause() instanceof WatsonxException)) {
+                error = cause;
+            }
+        }
+        if (error instanceof IOException && error.getCause() instanceof WatsonxException) {
+            error = error.getCause();
+        }
+        return error;
     }
 
     /**

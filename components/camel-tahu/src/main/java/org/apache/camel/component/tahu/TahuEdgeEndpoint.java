@@ -181,6 +181,11 @@ public class TahuEdgeEndpoint extends TahuDefaultEndpoint implements HeaderFilte
         return primaryHostId;
     }
 
+    /**
+     * The host ID of the primary Host Application of the Edge Node. If set, the Edge Node waits for the STATE message
+     * that says this Host Application is online before it publishes its birth messages, and disconnects from a server
+     * when it goes offline. Used by an Edge Node endpoint only.
+     */
     public void setPrimaryHostId(String primaryHostId) {
         this.primaryHostId = primaryHostId;
     }
@@ -189,18 +194,32 @@ public class TahuEdgeEndpoint extends TahuDefaultEndpoint implements HeaderFilte
         return deviceIds;
     }
 
+    /**
+     * The device IDs of the Devices of the Edge Node, as a comma-separated list. Used by an Edge Node endpoint only.
+     */
     public void setDeviceIds(String deviceIds) {
         this.deviceIds = deviceIds;
     }
 
     public List<String> getDeviceIdList() {
-        return Arrays.asList(deviceIds.split(","));
+        if (ObjectHelper.isEmpty(deviceIds)) {
+            return List.of();
+        }
+        return Arrays.stream(deviceIds.split(","))
+                .map(String::trim)
+                .filter(deviceId -> !deviceId.isEmpty())
+                .toList();
     }
 
     public SparkplugBPayloadMap getMetricDataTypePayloadMap() {
         return metricDataTypePayloadMap;
     }
 
+    /**
+     * The Tahu SparkplugBPayloadMap with every metric of the Edge Node or Device: its name, data type and initial
+     * value. The NBIRTH or DBIRTH message has these metrics, and the producer updates their values with each payload it
+     * publishes, so a later birth message has the last values.
+     */
     public void setMetricDataTypePayloadMap(SparkplugBPayloadMap metricDataTypePayloadMap) {
         this.metricDataTypePayloadMap = metricDataTypePayloadMap;
     }
@@ -209,6 +228,10 @@ public class TahuEdgeEndpoint extends TahuDefaultEndpoint implements HeaderFilte
         return useAliases;
     }
 
+    /**
+     * Whether to use metric aliases: Tahu gives each metric a generated alias in the birth messages, and the data
+     * messages carry the alias instead of the name. Used by an Edge Node endpoint only.
+     */
     public void setUseAliases(boolean useAliases) {
         this.useAliases = useAliases;
     }
@@ -217,6 +240,11 @@ public class TahuEdgeEndpoint extends TahuDefaultEndpoint implements HeaderFilte
         return bdSeqManager;
     }
 
+    /**
+     * The org.eclipse.tahu.message.BdSeqManager that keeps the birth-death sequence number (bdSeq) of the Edge Node
+     * from one MQTT session to the next. If not set, a CamelBdSeqManager keeps it in a file below the bdSeqNumPath
+     * directory. Used by an Edge Node endpoint only.
+     */
     public void setBdSeqManager(BdSeqManager bdSeqManager) {
         this.bdSeqManager = bdSeqManager;
     }
@@ -225,6 +253,11 @@ public class TahuEdgeEndpoint extends TahuDefaultEndpoint implements HeaderFilte
         return bdSeqNumPath;
     }
 
+    /**
+     * The directory in which the default bdSeqManager keeps the next birth-death sequence number of the Edge Node, in
+     * the file groupId/edgeNode-bdSeqNum below it, named after the IDs of the Edge Node. The process must be able to
+     * write to it. Not used when the bdSeqManager option is set.
+     */
     public void setBdSeqNumPath(String bdSeqNumPath) {
         this.bdSeqNumPath = bdSeqNumPath;
     }
@@ -248,6 +281,9 @@ public class TahuEdgeEndpoint extends TahuDefaultEndpoint implements HeaderFilte
         return existingStrategy;
     }
 
+    /**
+     * To use a custom HeaderFilterStrategy to filter headers used as Sparkplug metrics
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy strategy) {
         this.headerFilterStrategy = strategy;

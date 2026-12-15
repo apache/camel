@@ -87,7 +87,7 @@ YAML::
 [source,yaml]
 ----
 - route:
-    autoStartup: "false"
+    autoStartup: false
     from:
       uri: activemq:queue:special
       steps:
@@ -124,7 +124,7 @@ YAML::
 [source,yaml]
 ----
 - route:
-    autoStartup: "true"
+    autoStartup: true
     from:
       uri: activemq:queue:special
       steps:

@@ -84,7 +84,7 @@ public class HttpsRouteTest extends BaseJettyTest {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         restoreSystemProperties();
     }
 

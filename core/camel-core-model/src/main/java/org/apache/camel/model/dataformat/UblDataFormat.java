@@ -76,7 +76,7 @@ public class UblDataFormat extends DataFormatDefinition {
         private String prettyPrint;
 
         /**
-         * Whether to enable pretty printing (formatted) output of the XML.
+         * Whether to enable pretty printing (formatted) output of the XML
          */
         public Builder prettyPrint(String prettyPrint) {
             this.prettyPrint = prettyPrint;
@@ -84,7 +84,7 @@ public class UblDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to enable pretty printing (formatted) output of the XML.
+         * Whether to enable pretty printing (formatted) output of the XML
          */
         public Builder prettyPrint(boolean prettyPrint) {
             this.prettyPrint = Boolean.toString(prettyPrint);

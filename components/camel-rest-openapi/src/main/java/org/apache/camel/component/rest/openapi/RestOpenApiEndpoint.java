@@ -96,7 +96,8 @@ import static org.apache.camel.util.StringHelper.before;
  * specification by routing each request to the route of its operationId.
  */
 @UriEndpoint(firstVersion = "3.1.0", scheme = "rest-openapi", title = "REST OpenApi",
-             syntax = "rest-openapi:specificationUri#operationId", category = { Category.REST, Category.API })
+             syntax = "rest-openapi:specificationUri#operationId", category = { Category.REST, Category.API },
+             headersClass = RestOpenApiConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.STREAM, Carrier.BYTES, Carrier.NULL, Carrier.MAP, Carrier.FILE },
                                    dependsOn = "consumerComponentName",
                                    description = "The request body as the HTTP consumer gives it (platform-http by default)."

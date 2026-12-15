@@ -24,4 +24,11 @@ public final class CitrusCatalogVersion {
 
     public static final String CITRUS_VERSION = "${citrus-version}";
 
+    /**
+     * The Artemis version of the Camel build: Citrus has no JMS client of its own, so a Citrus test of an Artemis
+     * broker names the client (org.apache.artemis:artemis-jakarta-client) with a # deps: line, and the AI tools say
+     * which.
+     */
+    public static final String ARTEMIS_VERSION = "${activemq-artemis-version}";
+
 }

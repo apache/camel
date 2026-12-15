@@ -33,6 +33,8 @@ public class TensorFlowServingEndpointConfigurer extends PropertyConfigurerSuppo
         case "modelVersion": target.getConfiguration().setModelVersion(property(camelContext, java.lang.Long.class, value)); return true;
         case "modelversionlabel":
         case "modelVersionLabel": target.getConfiguration().setModelVersionLabel(property(camelContext, java.lang.String.class, value)); return true;
+        case "rpcdeadline":
+        case "rpcDeadline": target.getConfiguration().setRpcDeadline(property(camelContext, long.class, value)); return true;
         case "signaturename":
         case "signatureName": target.getConfiguration().setSignatureName(property(camelContext, java.lang.String.class, value)); return true;
         case "target": target.getConfiguration().setTarget(property(camelContext, java.lang.String.class, value)); return true;
@@ -52,6 +54,8 @@ public class TensorFlowServingEndpointConfigurer extends PropertyConfigurerSuppo
         case "modelVersion": return java.lang.Long.class;
         case "modelversionlabel":
         case "modelVersionLabel": return java.lang.String.class;
+        case "rpcdeadline":
+        case "rpcDeadline": return long.class;
         case "signaturename":
         case "signatureName": return java.lang.String.class;
         case "target": return java.lang.String.class;
@@ -72,6 +76,8 @@ public class TensorFlowServingEndpointConfigurer extends PropertyConfigurerSuppo
         case "modelVersion": return target.getConfiguration().getModelVersion();
         case "modelversionlabel":
         case "modelVersionLabel": return target.getConfiguration().getModelVersionLabel();
+        case "rpcdeadline":
+        case "rpcDeadline": return target.getConfiguration().getRpcDeadline();
         case "signaturename":
         case "signatureName": return target.getConfiguration().getSignatureName();
         case "target": return target.getConfiguration().getTarget();

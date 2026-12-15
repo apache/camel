@@ -249,15 +249,15 @@ public class KubernetesClusterService extends AbstractCamelClusterService<Kubern
             configuration = new KubernetesConfiguration();
         } else {
             configuration = configuration.copy();
-            if (masterUrl != null) {
-                configuration.setMasterUrl(masterUrl);
-            }
-            if (namespace != null) {
-                configuration.setNamespace(namespace);
-            }
-            if (connectionTimeout != null) {
-                configuration.setConnectionTimeout(connectionTimeout);
-            }
+        }
+        if (masterUrl != null) {
+            configuration.setMasterUrl(masterUrl);
+        }
+        if (namespace != null) {
+            configuration.setNamespace(namespace);
+        }
+        if (connectionTimeout != null) {
+            configuration.setConnectionTimeout(connectionTimeout);
         }
         if (lockConfiguration == null) {
             lockConfiguration = new KubernetesLockConfiguration();
@@ -396,6 +396,14 @@ public class KubernetesClusterService extends AbstractCamelClusterService<Kubern
 
     public void setRetryPeriodMillis(long retryPeriodMillis) {
         this.retryPeriodMillis = retryPeriodMillis;
+    }
+
+    /**
+     * Returns the internal {@link KubernetesConfiguration} after {@link #doInit()} has run. Package-visible for
+     * testing.
+     */
+    KubernetesConfiguration getConfiguration() {
+        return configuration;
     }
 
 }

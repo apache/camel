@@ -408,6 +408,9 @@ runScalpelDetection() {
   # - excludePaths: .github/** plus the root-level files that do not affect the build.
   #   Since Scalpel 0.5.0 a changed root-level file that no module owns triggers a full
   #   build, so a PR that only edits CLAUDE.md or README.md would lose its module list.
+  #   The same goes for the top-level directories that hold no module (design/,
+  #   camel-sbom/, plugins/): Scalpel gives their files to the root module, and -amd
+  #   of the root is every module, so a design doc PR would test the whole project.
   #   mvnw, mvnw.cmd and pom.xml are left out on purpose: they do affect the build.
   #   A pattern without a "/" also matches at any depth (e.g. a module's README.md);
   #   the file-path step above still picks up the module of such a file.
@@ -421,7 +424,7 @@ runScalpelDetection() {
   # Always pass baseBranch explicitly — relying on Scalpel's env.GITHUB_BASE_REF
   # auto-detection is fragile across Maven wrappers and CI rerun contexts.
   local base_branch="origin/${GITHUB_BASE_REF:-main}"
-  local exclude_paths=".github/**,AGENTS.md,CLAUDE.md,CONTRIBUTING.md,README.md,SECURITY.md,KEYS,LICENSE.txt,NOTICE.txt,doap.rdf,Jenkinsfile*,.asf.yaml,.gitattributes,.gitignore,.gitmodules,.sdkmanrc,jbang-catalog.json"
+  local exclude_paths=".github/**,AGENTS.md,CLAUDE.md,CONTRIBUTING.md,README.md,SECURITY.md,KEYS,LICENSE.txt,NOTICE.txt,doap.rdf,Jenkinsfile*,.asf.yaml,.gitattributes,.gitignore,.gitmodules,.sdkmanrc,jbang-catalog.json,design/**,camel-sbom/**,plugins/**"
   local gen_root
   for gen_root in $generated_only_modules; do
     exclude_paths="${exclude_paths},${gen_root}/src/generated/**"
@@ -453,6 +456,13 @@ runScalpelDetection() {
     echo "  Scalpel-specific messages:"
     grep -i "scalpel\|merge.base\|JGit\|no changes" /tmp/scalpel-validate.log 2>/dev/null | head -10 || true
     scalpel_failure_reason="Scalpel report not found (merge-base may be unreachable in shallow clone)"
+    return
+  fi
+
+  # Every changed file is excluded (only docs or repository files changed): Scalpel
+  # skips the detection and reports a full build, but there is nothing for it to add.
+  if [ "$(jq -r '.status // ""' "$report")" = "skipped" ]; then
+    echo "  Scalpel: skipped ($(jq -r '.reason // "no reason given"' "$report"))"
     return
   fi
 

@@ -32,7 +32,8 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "stub", description = "Browse messages on stub endpoints")
+@DevConsole(name = "stub",
+            description = "Lists the queues of the stub endpoints with their size, and optionally their messages")
 public class StubConsole extends AbstractDevConsole {
 
     public record QueueEntry(
@@ -46,24 +47,27 @@ public class StubConsole extends AbstractDevConsole {
     public record Response(@Metadata(description = "The stub queues") List<QueueEntry> queues) {
     }
 
-    @Metadata(label = "query", description = "Filters the routes matching by queue name",
+    @Metadata(label = "query",
+              description = "Only lists the queues whose name matches: exactly, by a pattern ending with *, or by a regular expression (case insensitive)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Limits the number of messages dumped",
+    @Metadata(label = "query",
+              description = "The maximum number of messages to list per queue, the latest ones (0 or negative for all)",
               javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
-    @Metadata(label = "query", description = "To use either xml or json output format",
+    @Metadata(label = "query",
+              description = "The format of the messages in the text output: xml (the default) or json. The JSON output always uses json",
               javaType = "java.lang.String", enums = "xml,json")
     public static final String FORMAT = "format";
 
-    @Metadata(label = "query", description = "Whether to browse messages", defaultValue = "false",
+    @Metadata(label = "query", description = "Whether to include the messages of each queue", defaultValue = "false",
               javaType = "java.lang.Boolean")
     public static final String BROWSE = "browse";
 
     public StubConsole() {
-        super("camel", "stub", "Stub", "Browse messages on stub endpoints");
+        super("camel", "stub", "Stub", "Lists the queues of the stub endpoints with their size, and optionally their messages");
     }
 
     @Override

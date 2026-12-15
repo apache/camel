@@ -30,7 +30,7 @@ public class ConsulKeyValueWatchIT extends ConsulTestSupport {
     private SecureRandom random;
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         key = generateKey();
         client = getConsul().keyValueClient();
         random = new SecureRandom();

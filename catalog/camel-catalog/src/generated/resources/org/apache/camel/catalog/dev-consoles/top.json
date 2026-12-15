@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "top",
     "title": "Top Routes",
-    "description": "Display the top routes",
+    "description": "Lists the routes sorted by mean processing time, slowest first, with their exchange counts and processing times; with a route in the path, the processors of that route instead",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.TopDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "filter": {
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the routes and processors matching by route id, route uri, processor id, and source location"
+      "description": "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern, or, with a route in the path, the processors whose id or source location matches it (exact, wildcard such as foo* or regular expression)"
     },
     "limit": {
       "index": 1,
@@ -39,7 +39,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Limits the number of entries displayed"
+      "description": "Maximum number of routes, or processors, to show"
     }
   },
   "response": {
@@ -141,7 +141,7 @@
             }
           }
         },
-        "description": "The top routes (only present when no processor path was requested)"
+        "description": "The routes, slowest first (only present when the path names no route)"
       },
       "processors": {
         "type": "array",
@@ -171,7 +171,7 @@
                   },
                   "match": {
                     "type": "boolean",
-                    "description": "Whether this is the matched line (only present when true)"
+                    "description": "Whether this is the line of the processor (only present when true)"
                   },
                   "code": {
                     "type": "string",
@@ -182,7 +182,7 @@
                   "line"
                 ]
               },
-              "description": "A snippet of source code around the processor (only present when known)"
+              "description": "The source lines around the processor, from two lines before to two lines after (only present when known)"
             },
             "statistics": {
               "type": "object",
@@ -255,7 +255,7 @@
             }
           }
         },
-        "description": "The top processors of a route (only present when a processor path was requested)"
+        "description": "The processors of the routes the path names, slowest first (only present when the path names a route)"
       }
     }
   }

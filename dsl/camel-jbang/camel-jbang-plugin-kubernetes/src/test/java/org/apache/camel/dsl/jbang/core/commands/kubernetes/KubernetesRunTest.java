@@ -54,6 +54,7 @@ class KubernetesRunTest extends KubernetesBaseTestSupport {
     private StringPrinter printer;
 
     @BeforeEach
+    @Override
     public void setup() {
         // Set Camel version with system property value, usually set via Maven surefire plugin
         // In case you run this test via local Java IDE you need to provide the system property or a default value here

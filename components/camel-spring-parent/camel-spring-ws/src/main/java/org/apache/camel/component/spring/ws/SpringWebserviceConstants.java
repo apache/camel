@@ -54,7 +54,21 @@ public final class SpringWebserviceConstants {
                             + " This header replaces the replyTo option.",
               javaType = "java.net.URI")
     public static final String SPRING_WS_ADDRESSING_PRODUCER_REPLY_TO = "CamelSpringWebserviceAddressingReplyTo";
+    /**
+     * Not used: the consumer does not read this header. Spring Web Services chooses the WS-Addressing Action of the
+     * response when it maps the request, before the route runs. Use the outputAction option instead.
+     *
+     * @deprecated no code reads this header; the consumer only removes it from the SOAP headers of the response.
+     */
+    @Deprecated
     public static final String SPRING_WS_ADDRESSING_CONSUMER_OUTPUT_ACTION = "CamelSpringWebserviceAddressingOutputAction";
+    /**
+     * Not used: the consumer does not read this header. Spring Web Services chooses the WS-Addressing Action of the
+     * fault response when it maps the request, before the route runs. Use the faultAction option instead.
+     *
+     * @deprecated no code reads this header; the consumer only removes it from the SOAP headers of the response.
+     */
+    @Deprecated
     public static final String SPRING_WS_ADDRESSING_CONSUMER_FAULT_ACTION = "CamelSpringWebserviceAddressingFaultAction";
     @Metadata(label = "consumer",
               description = "The breadcrumb id of the request. The consumer sets it to the value of the breadcrumbId transport"

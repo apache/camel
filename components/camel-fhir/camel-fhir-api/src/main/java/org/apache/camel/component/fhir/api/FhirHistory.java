@@ -27,7 +27,7 @@ import org.hl7.fhir.instance.model.api.IIdType;
 import org.hl7.fhir.instance.model.api.IPrimitiveType;
 
 /**
- * API for the "history" method
+ * API for the history operation, which fetches the versions of resources.
  */
 public class FhirHistory {
 
@@ -38,19 +38,21 @@ public class FhirHistory {
     }
 
     /**
-     * Perform the operation across all versions of all resources of all types on the server
+     * Fetches the history of all the resources on the server.
      *
-     * @param  returnType      Request that the method return a Bundle resource (such as
-     *                         <code>ca.uhn.fhir.model.dstu2.resource.Bundle</code>). Use this method if you are
-     *                         accessing a DSTU2+ server.
-     * @param  count           Request that the server return only up to <code>theCount</code> number of resources, may
-     *                         be NULL
-     * @param  cutoff          Request that the server return only resource versions that were created at or after the
-     *                         given time (inclusive), may be NULL
-     * @param  iCutoff         Request that the server return only resource versions that were created at or after the
-     *                         given time (inclusive), may be NULL
+     * @param  returnType      the Bundle class of the FHIR version to return the history in, such as
+     *                         org.hl7.fhir.r4.model.Bundle
+     * @param  count           the maximum number of resource versions to return (the _count parameter), or null to let
+     *                         the server decide
+     * @param  cutoff          the time from which to return the resource versions: only those created at or after it
+     *                         (the _since parameter), or null for all versions
+     * @param  iCutoff         the same as cutoff, as a FHIR instant or dateTime type, or null
      * @param  <T>             extends {@link IBaseBundle}
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link IBaseBundle}
      */
     public <T extends IBaseBundle> T onServer(
@@ -63,20 +65,22 @@ public class FhirHistory {
     }
 
     /**
-     * Perform the operation across all versions of all resources of the given type on the server
+     * Fetches the history of all the resources of the given type.
      *
-     * @param  resourceType    The resource type to search for
-     * @param  returnType      Request that the method return a Bundle resource (such as
-     *                         <code>ca.uhn.fhir.model.dstu2.resource.Bundle</code>). Use this method if you are
-     *                         accessing a DSTU2+ server.
-     * @param  count           Request that the server return only up to <code>theCount</code> number of resources, may
-     *                         be NULL
-     * @param  cutoff          Request that the server return only resource versions that were created at or after the
-     *                         given time (inclusive), may be NULL
-     * @param  iCutoff         Request that the server return only resource versions that were created at or after the
-     *                         given time (inclusive), may be NULL
+     * @param  resourceType    the resource type, as a class such as org.hl7.fhir.r4.model.Patient
+     * @param  returnType      the Bundle class of the FHIR version to return the history in, such as
+     *                         org.hl7.fhir.r4.model.Bundle
+     * @param  count           the maximum number of resource versions to return (the _count parameter), or null to let
+     *                         the server decide
+     * @param  cutoff          the time from which to return the resource versions: only those created at or after it
+     *                         (the _since parameter), or null for all versions
+     * @param  iCutoff         the same as cutoff, as a FHIR instant or dateTime type, or null
      * @param  <T>             extends {@link IBaseBundle}
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link IBaseBundle}
      */
     public <T extends IBaseBundle> T onType(
@@ -89,23 +93,22 @@ public class FhirHistory {
     }
 
     /**
-     * Perform the operation across all versions of a specific resource (by ID and type) on the server. Note that
-     * <code>theId</code> must be populated with both a resource type and a resource ID at a minimum.
+     * Fetches the history of the given resource.
      *
-     * @param  id                       the {@link IIdType} which must be populated with both a resource type and a
-     *                                  resource ID at
-     * @param  returnType               Request that the method return a Bundle resource (such as
-     *                                  <code>ca.uhn.fhir.model.dstu2.resource.Bundle</code>). Use this method if you
-     *                                  are accessing a DSTU2+ server.
-     * @param  count                    Request that the server return only up to <code>theCount</code> number of
-     *                                  resources, may be NULL
-     * @param  cutoff                   Request that the server return only resource versions that were created at or
-     *                                  after the given time (inclusive), may be NULL
-     * @param  iCutoff                  Request that the server return only resource versions that were created at or
-     *                                  after the given time (inclusive), may be NULL
+     * @param  id                       the ID of the resource, with its resource type, such as Patient/123
+     * @param  returnType               the Bundle class of the FHIR version to return the history in, such as
+     *                                  org.hl7.fhir.r4.model.Bundle
+     * @param  count                    the maximum number of resource versions to return (the _count parameter), or
+     *                                  null to let the server decide
+     * @param  cutoff                   the time from which to return the resource versions: only those created at or
+     *                                  after it (the _since parameter), or null for all versions
+     * @param  iCutoff                  the same as cutoff, as a FHIR instant or dateTime type, or null
      * @param  <T>                      extends {@link IBaseBundle}
-     * @param  extraParameters          see {@link ExtraParameters} for a full list of parameters that can be passed,
-     *                                  may be NULL
+     * @param  extraParameters          extra settings of the request, as a map from ExtraParameters to their values:
+     *                                  encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum,
+     *                                  preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A
+     *                                  producer also takes each of them from a header named CamelFhir. followed by its
+     *                                  name, such as CamelFhir.encodeJson. May be null
      * @throws IllegalArgumentException If <code>id</code> does not contain at least a resource type and ID
      * @return                          the {@link IBaseBundle}
      */

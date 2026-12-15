@@ -45,7 +45,8 @@ public class JCacheIdempotentRepository extends ServiceSupport
     private Cache<String, Boolean> cache;
     private JCacheManager<String, Boolean> cacheManager;
 
-    @Metadata(description = "Configuration for JCache")
+    @Metadata(description = "The JCache settings: the name of the cache (cacheName), the CachingProvider and its configuration"
+                            + " URI, the cache configuration, and whether to create the cache when it does not exist.")
     private JCacheConfiguration configuration;
 
     public JCacheIdempotentRepository() {

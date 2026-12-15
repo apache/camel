@@ -19,8 +19,11 @@ package org.apache.camel.spi;
 /**
  * Factory for parsing modeline when running Camel CLI standalone with DSLs.
  *
- * @since 3.16
+ * @since      3.16
+ * @deprecated //DEPS lines in route files are deprecated, and will be removed in a future release. Declare the
+ *             dependencies in application.properties (camel.jbang.dependencies) or with camel run --dep instead.
  */
+@Deprecated(since = "4.25.0")
 public interface ModelineFactory {
 
     /**

@@ -185,16 +185,21 @@ public class AS2ClientManager {
     /**
      * Send <code>ediMessage</code> to trading partner.
      *
-     * @param  ediMessage                 - EDI message to transport: a String, an InputStream or a byte array
-     * @param  requestUri                 - resource location to deliver message
-     * @param  subject                    - message subject
-     * @param  from                       - RFC2822 address of sender
-     * @param  as2From                    - AS2 name of sender
-     * @param  as2To                      - AS2 name of recipient
-     * @param  as2MessageStructure        - the structure of AS2 to send; see {@link AS2MessageStructure}
-     * @param  ediMessageContentType      - the content type of EDI message
-     * @param  ediMessageCharset          - the charset of the EDI message.
-     * @param  ediMessageTransferEncoding - the transfer encoding used to transport EDI message
+     * @param  ediMessage                 - the EDI message to send: a String, an InputStream or a byte array
+     * @param  requestUri                 - the request URI (path) on the partner that the message is posted to
+     * @param  subject                    - the value of the Subject header of the message
+     * @param  from                       - the value of the From header of the message: the RFC 2822 address of the
+     *                                    sender
+     * @param  as2From                    - the AS2 name of the sender, sent in the AS2-From header
+     * @param  as2To                      - the AS2 name of the recipient, sent in the AS2-To header
+     * @param  as2MessageStructure        - the structure of the message: whether, and in which order, it is signed,
+     *                                    compressed and encrypted; see {@link AS2MessageStructure}
+     * @param  ediMessageContentType      - the content type of the EDI message, such as application/edifact,
+     *                                    application/edi-x12, application/edi-consent or application/xml
+     * @param  ediMessageCharset          - the charset of the EDI message, added to its content type and used to encode
+     *                                    a String message, or <code>null</code> to encode it as US-ASCII
+     * @param  ediMessageTransferEncoding - the Content-Transfer-Encoding of the EDI message: 7bit, 8bit, binary, base64
+     *                                    or quoted-printable, or <code>null</code> to not encode it
      * @param  signingAlgorithm           - the algorithm used to sign the message or <code>null</code> if sending EDI
      *                                    message unsigned
      * @param  signingCertificateChain    - the chain of certificates used to sign the message or <code>null</code> if
@@ -202,20 +207,25 @@ public class AS2ClientManager {
      * @param  signingPrivateKey          - the private key used to sign EDI message
      * @param  compressionAlgorithm       - the algorithm used to compress the message or <code>null</code> if sending
      *                                    EDI message uncompressed
-     * @param  dispositionNotificationTo  - an RFC2822 address to request a receipt or <code>null</code> if no receipt
+     * @param  dispositionNotificationTo  - the value of the Disposition-Notification-To header, usually an RFC 2822
+     *                                    address, which requests a receipt (MDN), or <code>null</code> if no receipt is
      *                                    requested
-     * @param  signedReceiptMicAlgorithms - the senders list of signing algorithms for signing receipt, in preferred
-     *                                    order, or <code>null</code> if requesting an unsigned receipt.
+     * @param  signedReceiptMicAlgorithms - the MIC algorithms, in order of preference and separated by commas, that the
+     *                                    partner is asked to use for a signed receipt, or <code>null</code> to request
+     *                                    an unsigned receipt
      * @param  encryptingAlgorithm        - the algorithm used to encrypt the message or <code>null</code> if sending
      *                                    EDI message unencrypted
-     * @param  encryptingCertificateChain - the chain of certificates used to encrypt the message or <code>null</code>
-     *                                    if sending EDI message unencrypted
-     * @param  attachedFileName           - the name of the attached file or <code>null</code> if user doesn't want to
-     *                                    specify it
-     * @param  receiptDeliveryOption      - the return URL that the message receiver should send an asynchronous MDN to
-     * @param  userName                   - the user-name that is used for basic authentication
-     * @param  password                   - the password that is used by the client for basic authentication
-     * @param  accessToken                - the access token that is used by the client for bearer authentication
+     * @param  encryptingCertificateChain - the certificate chain of the recipient, whose first certificate is used to
+     *                                    encrypt the message, or <code>null</code> if sending EDI message unencrypted
+     * @param  attachedFileName           - the file name put in the Content-Disposition header of the EDI message, or
+     *                                    <code>null</code> to send no Content-Disposition header
+     * @param  receiptDeliveryOption      - the URL that the partner is asked to send the receipt (MDN) to
+     *                                    asynchronously, in the Receipt-Delivery-Option header, or <code>null</code>
+     *                                    for a receipt in the response
+     * @param  userName                   - the user name for basic authentication, used when the password is also set
+     * @param  password                   - the password for basic authentication
+     * @param  accessToken                - the access token for bearer authentication, used when userName and password
+     *                                    are not both set
      * @return                            {@link HttpCoreContext} containing request and response used to send EDI
      *                                    message
      * @throws HttpException              when things go wrong.

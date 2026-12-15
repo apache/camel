@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "openapi-validator",
     "title": "Openapi Validator",
-    "description": "OpenAPI validator for Camel Rest DSL",
+    "description": "Validate the requests and responses of Rest DSL services against the OpenAPI specification with the Atlassian Swagger Request Validator",
     "deprecated": false,
     "firstVersion": "4.7.0",
     "label": "rest,api",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-openapi-validator",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

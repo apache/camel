@@ -76,7 +76,7 @@ public abstract class AbstractKuduTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         Assumptions.assumeTrue(ikc.isAvailable(), "Skipping test: Kudu containers are not available (Docker not running?)");
     }
 
@@ -86,7 +86,7 @@ public abstract class AbstractKuduTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (ikc.isAvailable()) {
             deleteTestTable("TestTable");
         }

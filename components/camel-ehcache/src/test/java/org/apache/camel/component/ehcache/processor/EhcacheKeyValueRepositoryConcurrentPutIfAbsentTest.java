@@ -29,7 +29,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import org.apache.camel.support.KeyValueIdempotentRepository;
-import org.apache.camel.support.KeyValueTtlValue;
 import org.ehcache.Cache;
 import org.ehcache.CacheManager;
 import org.ehcache.config.builders.CacheConfigurationBuilder;
@@ -61,7 +60,7 @@ class EhcacheKeyValueRepositoryConcurrentPutIfAbsentTest {
                 .withCache(CACHE_NAME,
                         CacheConfigurationBuilder.newCacheConfigurationBuilder(
                                 String.class,
-                                KeyValueTtlValue.class,
+                                String.class,
                                 ResourcePoolsBuilder.heap(100)))
                 .build(true);
 
@@ -99,13 +98,13 @@ class EhcacheKeyValueRepositoryConcurrentPutIfAbsentTest {
                 (proxy, method, args) -> {
                     Object answer = invoke(delegate, method, args);
                     if ("getCache".equals(method.getName()) && answer != null) {
-                        return readersMeetCache((Cache<String, KeyValueTtlValue>) answer);
+                        return readersMeetCache((Cache<String, String>) answer);
                     }
                     return answer;
                 });
     }
 
-    private Cache<?, ?> readersMeetCache(Cache<String, KeyValueTtlValue> delegate) {
+    private Cache<?, ?> readersMeetCache(Cache<String, String> delegate) {
         return (Cache<?, ?>) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { Cache.class },
                 (proxy, method, args) -> {
                     Object answer = invoke(delegate, method, args);

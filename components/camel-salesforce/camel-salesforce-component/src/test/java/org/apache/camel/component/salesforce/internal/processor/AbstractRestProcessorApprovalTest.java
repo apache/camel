@@ -45,6 +45,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 public class AbstractRestProcessorApprovalTest {
@@ -249,6 +250,76 @@ public class AbstractRestProcessorApprovalTest {
 
         final TestRestProcessor processor3 = sendBodyAndHeaders(body, template, headers);
         verify(processor3).getRequestStream(any(Message.class), eq(new ApprovalRequests(requestWithComment("first priority"))));
+    }
+
+    @Test
+    public void endpointTemplateShouldPreserveSkipEntryCriteriaTrue() throws SalesforceException {
+        // Regression guard for CAMEL-28015 bug 2: the original fix used
+        // new ApprovalRequest().applyTemplate(r) for the copy, but applyTemplate() cannot copy
+        // the primitive boolean field skipEntryCriteria when it is true: the fresh object has
+        // skipEntryCriteria=false, which is not null, so the template value of true is never applied.
+        // The fix replaces applyTemplate() with copy() which copies all fields directly.
+        final SalesforceEndpointConfig config = TestRestProcessor.configuration();
+        final ApprovalRequest endpointTemplate = new ApprovalRequest();
+        endpointTemplate.setSkipEntryCriteria(true);
+        config.setApproval(endpointTemplate);
+
+        final SalesforceEndpoint endpoint = new SalesforceEndpoint(
+                notUsed(), TestRestProcessor.component(), config,
+                notUsed(), notUsed());
+        final TestRestProcessor processor = spy(new TestRestProcessor(endpoint, mock(RestClient.class)));
+
+        final CamelContext context = new DefaultCamelContext();
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.setIn(new DefaultMessage(context));
+
+        processor.processApproval(exchange, notUsed());
+
+        final ApprovalRequest expected = new ApprovalRequest();
+        expected.setSkipEntryCriteria(true);
+
+        verify(processor).getRequestStream(any(Message.class), eq(new ApprovalRequests(expected)));
+    }
+
+    @Test
+    public void approvalTemplateFromEndpointConfigShouldNotBleedAcrossExchanges() throws SalesforceException {
+        // Reproduce CAMEL-28015 bug 2: processApprovalHeaderValues() used to mutate the ApprovalRequest
+        // object returned from the shared endpoint config map, so the first exchange's approval.* headers
+        // would bleed into subsequent exchanges processed by the same endpoint.
+
+        // Build an endpoint whose config has an approval template with a fixed action type.
+        final SalesforceEndpointConfig config = TestRestProcessor.configuration();
+        final ApprovalRequest endpointTemplate = new ApprovalRequest();
+        endpointTemplate.setActionType(Action.Submit);
+        config.setApproval(endpointTemplate);
+
+        final SalesforceEndpoint endpoint = new SalesforceEndpoint(
+                notUsed(), TestRestProcessor.component(), config,
+                notUsed(), notUsed());
+        final TestRestProcessor processor = spy(new TestRestProcessor(endpoint, mock(RestClient.class)));
+
+        // Exchange 1: adds a comment via approval.Comments header.
+        final CamelContext context = new DefaultCamelContext();
+        final Exchange exchange1 = new DefaultExchange(context);
+        final Message msg1 = new DefaultMessage(context);
+        msg1.setHeaders(Collections.singletonMap("approval.Comments", "exchange-one-comment"));
+        exchange1.setIn(msg1);
+
+        processor.processApproval(exchange1, notUsed());
+
+        // Exchange 2: no approval.* headers — must NOT inherit exchange 1's comment.
+        final Exchange exchange2 = new DefaultExchange(context);
+        final Message msg2 = new DefaultMessage(context);
+        exchange2.setIn(msg2);
+
+        processor.processApproval(exchange2, notUsed());
+
+        // Exchange 2 must only have the endpoint template's actionType, not exchange 1's comment.
+        final ApprovalRequest expectedForExchange2 = new ApprovalRequest();
+        expectedForExchange2.setActionType(Action.Submit);
+
+        verify(processor, times(1))
+                .getRequestStream(any(Message.class), eq(new ApprovalRequests(expectedForExchange2)));
     }
 
     TestRestProcessor sendBody(final Object body) throws SalesforceException {

@@ -95,7 +95,7 @@ class VersionGetTest extends CamelCommandBaseTestSupport {
         Path versions = InstallDetector.webInstallerVersionsRoot();
         String saved = System.getProperty("camel.launcher.jar");
         System.setProperty("camel.launcher.jar",
-                versions.resolve("4.24.0-20261108.143653-24/lib/camel-launcher-4.24.0-SNAPSHOT.jar").toString());
+                versions.resolve("4.24.0-20261108.143653-24/lib/camel-launcher-4.25.0-SNAPSHOT.jar").toString());
         try {
             VersionGet command = createCommand();
             command.doCall();

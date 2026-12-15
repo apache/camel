@@ -313,14 +313,14 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Whether the JmsConsumer processes the Exchange asynchronously. If
-         * enabled then the JmsConsumer may pickup the next message from the JMS
-         * queue, while the previous message is being processed asynchronously
-         * (by the Asynchronous Routing Engine). This means that messages may be
-         * processed not 100% strictly in order. If disabled (as default) then
-         * the Exchange is fully processed before the JmsConsumer will pickup
-         * the next message from the JMS queue. Note if transacted has been
-         * enabled, then asyncConsumer=true does not run asynchronously, as
-         * transaction must be executed synchronously.
+         * enabled, then the JmsConsumer may pick up the next message from the
+         * JMS queue, while the previous message is being processed
+         * asynchronously (by the Asynchronous Routing Engine). This means that
+         * messages may be processed not 100% strictly in order. If disabled (as
+         * default), then the Exchange is fully processed before the JmsConsumer
+         * will pick up the next message from the JMS queue. Note if transacted
+         * has been enabled, then asyncConsumer=true does not run
+         * asynchronously, as transaction must be executed synchronously.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -336,14 +336,14 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Whether the JmsConsumer processes the Exchange asynchronously. If
-         * enabled then the JmsConsumer may pickup the next message from the JMS
-         * queue, while the previous message is being processed asynchronously
-         * (by the Asynchronous Routing Engine). This means that messages may be
-         * processed not 100% strictly in order. If disabled (as default) then
-         * the Exchange is fully processed before the JmsConsumer will pickup
-         * the next message from the JMS queue. Note if transacted has been
-         * enabled, then asyncConsumer=true does not run asynchronously, as
-         * transaction must be executed synchronously.
+         * enabled, then the JmsConsumer may pick up the next message from the
+         * JMS queue, while the previous message is being processed
+         * asynchronously (by the Asynchronous Routing Engine). This means that
+         * messages may be processed not 100% strictly in order. If disabled (as
+         * default), then the Exchange is fully processed before the JmsConsumer
+         * will pick up the next message from the JMS queue. Note if transacted
+         * has been enabled, then asyncConsumer=true does not run
+         * asynchronously, as transaction must be executed synchronously.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -884,14 +884,14 @@ public interface ActiveMQEndpointBuilderFactory {
             return (ActiveMQEndpointConsumerBuilder) this;
         }
         /**
-         * Specifies whether the consumer accept messages while it is stopping.
-         * You may consider enabling this option, if you start and stop JMS
-         * routes at runtime, while there are still messages enqueued on the
+         * Specifies whether the consumer accepts messages while it is stopping.
+         * You may consider enabling this option if you start and stop JMS
+         * routes at runtime, while there are still messages enqueued in the
          * queue. If this option is false, and you stop the JMS route, then
-         * messages may be rejected, and the JMS broker would have to attempt
-         * redeliveries, which yet again may be rejected, and eventually the
-         * message may be moved at a dead letter queue on the JMS broker. To
-         * avoid this its recommended to enable this option.
+         * messages may be rejected. In this case, the JMS broker would have to
+         * attempt redeliveries, which yet again may be rejected, and eventually
+         * the message may be moved to a dead letter queue on the JMS broker. To
+         * avoid this, it's recommended to enable this option.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -906,14 +906,14 @@ public interface ActiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Specifies whether the consumer accept messages while it is stopping.
-         * You may consider enabling this option, if you start and stop JMS
-         * routes at runtime, while there are still messages enqueued on the
+         * Specifies whether the consumer accepts messages while it is stopping.
+         * You may consider enabling this option if you start and stop JMS
+         * routes at runtime, while there are still messages enqueued in the
          * queue. If this option is false, and you stop the JMS route, then
-         * messages may be rejected, and the JMS broker would have to attempt
-         * redeliveries, which yet again may be rejected, and eventually the
-         * message may be moved at a dead letter queue on the JMS broker. To
-         * avoid this its recommended to enable this option.
+         * messages may be rejected. In this case, the JMS broker would have to
+         * attempt redeliveries, which yet again may be rejected, and eventually
+         * the message may be moved to a dead letter queue on the JMS broker. To
+         * avoid this, it's recommended to enable this option.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1020,12 +1020,12 @@ public interface ActiveMQEndpointBuilderFactory {
          * DefaultMessageListenerContainer, for both consumer endpoints and the
          * ReplyTo consumer of producer endpoints. Possible values: SimpleAsync
          * (uses Spring's SimpleAsyncTaskExecutor) or ThreadPool (uses Spring's
-         * ThreadPoolTaskExecutor with optimal values - cached
-         * thread-pool-like). If not set, it defaults to the previous behaviour,
-         * which uses a cached thread pool for consumer endpoints and
-         * SimpleAsync for reply consumers. The use of ThreadPool is recommended
-         * to reduce thread trash in elastic configurations with dynamically
-         * increasing and decreasing concurrent consumers.
+         * ThreadPoolTaskExecutor with optimal values - cached threadpool-like).
+         * If not set, it defaults to the previous behavior, which uses a cached
+         * thread pool for consumer endpoints and SimpleAsync for reply
+         * consumers. The use of ThreadPool is recommended to reduce thread
+         * trash in elastic configurations with dynamically increasing and
+         * decreasing concurrent consumers.
          * 
          * The option is a:
          * <code>org.apache.camel.component.jms.DefaultTaskExecutorType</code>
@@ -1045,12 +1045,12 @@ public interface ActiveMQEndpointBuilderFactory {
          * DefaultMessageListenerContainer, for both consumer endpoints and the
          * ReplyTo consumer of producer endpoints. Possible values: SimpleAsync
          * (uses Spring's SimpleAsyncTaskExecutor) or ThreadPool (uses Spring's
-         * ThreadPoolTaskExecutor with optimal values - cached
-         * thread-pool-like). If not set, it defaults to the previous behaviour,
-         * which uses a cached thread pool for consumer endpoints and
-         * SimpleAsync for reply consumers. The use of ThreadPool is recommended
-         * to reduce thread trash in elastic configurations with dynamically
-         * increasing and decreasing concurrent consumers.
+         * ThreadPoolTaskExecutor with optimal values - cached threadpool-like).
+         * If not set, it defaults to the previous behavior, which uses a cached
+         * thread pool for consumer endpoints and SimpleAsync for reply
+         * consumers. The use of ThreadPool is recommended to reduce thread
+         * trash in elastic configurations with dynamically increasing and
+         * decreasing concurrent consumers.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.jms.DefaultTaskExecutorType</code>
@@ -1279,7 +1279,7 @@ public interface ActiveMQEndpointBuilderFactory {
          * The consumer type of the reply consumer (when doing request/reply),
          * which can be one of: Simple, Default, or Custom. The consumer type
          * determines which Spring JMS listener to use. Default will use
-         * org.springframework.jms.listener.DefaultMessageListenerContainer,
+         * org.springframework.jms.listener.DefaultMessageListenerContainer.
          * Simple will use
          * org.springframework.jms.listener.SimpleMessageListenerContainer. When
          * Custom is specified, the MessageListenerContainerFactory defined by
@@ -1304,7 +1304,7 @@ public interface ActiveMQEndpointBuilderFactory {
          * The consumer type of the reply consumer (when doing request/reply),
          * which can be one of: Simple, Default, or Custom. The consumer type
          * determines which Spring JMS listener to use. Default will use
-         * org.springframework.jms.listener.DefaultMessageListenerContainer,
+         * org.springframework.jms.listener.DefaultMessageListenerContainer.
          * Simple will use
          * org.springframework.jms.listener.SimpleMessageListenerContainer. When
          * Custom is specified, the MessageListenerContainerFactory defined by
@@ -1472,11 +1472,11 @@ public interface ActiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to startup the JmsConsumer message listener asynchronously,
-         * when starting a route. For example if a JmsConsumer cannot get a
+         * Whether to start up the JmsConsumer message listener asynchronously,
+         * when starting a route. For example, if a JmsConsumer cannot get a
          * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail-over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
+         * and/or failover. This will cause Camel to block while starting
+         * routes. By setting this option to true, you will let routes start up,
          * while the JmsConsumer connects to the JMS broker using a dedicated
          * thread in asynchronous mode. If this option is used, then beware that
          * if the connection could not be established, then an exception is
@@ -1496,11 +1496,11 @@ public interface ActiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to startup the JmsConsumer message listener asynchronously,
-         * when starting a route. For example if a JmsConsumer cannot get a
+         * Whether to start up the JmsConsumer message listener asynchronously,
+         * when starting a route. For example, if a JmsConsumer cannot get a
          * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail-over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
+         * and/or failover. This will cause Camel to block while starting
+         * routes. By setting this option to true, you will let routes start up,
          * while the JmsConsumer connects to the JMS broker using a dedicated
          * thread in asynchronous mode. If this option is used, then beware that
          * if the connection could not be established, then an exception is
@@ -1588,7 +1588,7 @@ public interface ActiveMQEndpointBuilderFactory {
         /**
          * A pluggable
          * org.springframework.jms.support.destination.DestinationResolver that
-         * allows you to use your own resolver (for example, to lookup the real
+         * allows you to use your own resolver (for example, to look up the real
          * destination in a JNDI registry).
          * 
          * The option is a:
@@ -1606,7 +1606,7 @@ public interface ActiveMQEndpointBuilderFactory {
         /**
          * A pluggable
          * org.springframework.jms.support.destination.DestinationResolver that
-         * allows you to use your own resolver (for example, to lookup the real
+         * allows you to use your own resolver (for example, to look up the real
          * destination in a JNDI registry).
          * 
          * The option will be converted to a
@@ -2100,10 +2100,10 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * When sending, specifies whether message IDs should be added. This is
-         * just an hint to the JMS broker. If the JMS provider accepts this
-         * hint, these messages must have the message ID set to null; if the
-         * provider ignores the hint, the message ID must be set to its normal
-         * unique value.
+         * just a hint to the JMS broker. If the JMS provider accepts this hint,
+         * these messages must have the message ID set to null; if the provider
+         * ignores the hint, the message ID must be set to its normal unique
+         * value.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2119,10 +2119,10 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * When sending, specifies whether message IDs should be added. This is
-         * just an hint to the JMS broker. If the JMS provider accepts this
-         * hint, these messages must have the message ID set to null; if the
-         * provider ignores the hint, the message ID must be set to its normal
-         * unique value.
+         * just a hint to the JMS broker. If the JMS provider accepts this hint,
+         * these messages must have the message ID set to null; if the provider
+         * ignores the hint, the message ID must be set to its normal unique
+         * value.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2174,9 +2174,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Specifies whether timestamps should be enabled by default on sending
-         * messages. This is just an hint to the JMS broker. If the JMS provider
+         * messages. This is just a hint to the JMS broker. If the JMS provider
          * accepts this hint, these messages must have the timestamp set to
-         * zero; if the provider ignores the hint the timestamp must be set to
+         * zero; if the provider ignores the hint, the timestamp must be set to
          * its normal value.
          * 
          * The option is a: <code>boolean</code> type.
@@ -2193,9 +2193,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Specifies whether timestamps should be enabled by default on sending
-         * messages. This is just an hint to the JMS broker. If the JMS provider
+         * messages. This is just a hint to the JMS broker. If the JMS provider
          * accepts this hint, these messages must have the timestamp set to
-         * zero; if the provider ignores the hint the timestamp must be set to
+         * zero; if the provider ignores the hint, the timestamp must be set to
          * its normal value.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -2364,9 +2364,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Configures how often Camel should check for timed out Exchanges when
-         * doing request/reply over JMS. By default Camel checks once per
+         * doing request/reply over JMS. By default, Camel checks once per
          * second. But if you must react faster when a timeout occurs, then you
-         * can lower this interval, to check more frequently. The timeout is
+         * can lower this interval to check more frequently. The timeout is
          * determined by the option requestTimeout.
          * 
          * The option is a: <code>long</code> type.
@@ -2383,9 +2383,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Configures how often Camel should check for timed out Exchanges when
-         * doing request/reply over JMS. By default Camel checks once per
+         * doing request/reply over JMS. By default, Camel checks once per
          * second. But if you must react faster when a timeout occurs, then you
-         * can lower this interval, to check more frequently. The timeout is
+         * can lower this interval to check more frequently. The timeout is
          * determined by the option requestTimeout.
          * 
          * The option will be converted to a <code>long</code> type.
@@ -3764,8 +3764,8 @@ public interface ActiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow sending messages with no body. If this option is
-         * false and the message body is null, then an JMSException is thrown.
+         * Whether to allow sending messages without a body. If this option is
+         * false and the message body is null, then a JMSException is thrown.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3780,8 +3780,8 @@ public interface ActiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to allow sending messages with no body. If this option is
-         * false and the message body is null, then an JMSException is thrown.
+         * Whether to allow sending messages without a body. If this option is
+         * false and the message body is null, then a JMSException is thrown.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4064,11 +4064,11 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Sets whether StreamMessage type is enabled or not. Message payloads
-         * of streaming kind such as files, InputStream, etc will either by sent
-         * as BytesMessage or StreamMessage. This option controls which kind
-         * will be used. By default BytesMessage is used which enforces the
-         * entire message payload to be read into memory. By enabling this
-         * option the message payload is read into memory in chunks and each
+         * of streaming kind such as files, InputStream, and others, will either
+         * be sent as BytesMessage or StreamMessage. This option controls which
+         * kind will be used. By default, BytesMessage is used which enforces
+         * the entire message payload to be read into memory. By enabling this
+         * option, the message payload is read into memory in chunks, and each
          * chunk is then written to the StreamMessage until no more data.
          * 
          * The option is a: <code>boolean</code> type.
@@ -4085,11 +4085,11 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Sets whether StreamMessage type is enabled or not. Message payloads
-         * of streaming kind such as files, InputStream, etc will either by sent
-         * as BytesMessage or StreamMessage. This option controls which kind
-         * will be used. By default BytesMessage is used which enforces the
-         * entire message payload to be read into memory. By enabling this
-         * option the message payload is read into memory in chunks and each
+         * of streaming kind such as files, InputStream, and others, will either
+         * be sent as BytesMessage or StreamMessage. This option controls which
+         * kind will be used. By default, BytesMessage is used which enforces
+         * the entire message payload to be read into memory. By enabling this
+         * option, the message payload is read into memory in chunks, and each
          * chunk is then written to the StreamMessage until no more data.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -4183,11 +4183,11 @@ public interface ActiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to startup the JmsConsumer message listener asynchronously,
-         * when starting a route. For example if a JmsConsumer cannot get a
+         * Whether to start up the JmsConsumer message listener asynchronously,
+         * when starting a route. For example, if a JmsConsumer cannot get a
          * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail-over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
+         * and/or failover. This will cause Camel to block while starting
+         * routes. By setting this option to true, you will let routes start up,
          * while the JmsConsumer connects to the JMS broker using a dedicated
          * thread in asynchronous mode. If this option is used, then beware that
          * if the connection could not be established, then an exception is
@@ -4207,11 +4207,11 @@ public interface ActiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to startup the JmsConsumer message listener asynchronously,
-         * when starting a route. For example if a JmsConsumer cannot get a
+         * Whether to start up the JmsConsumer message listener asynchronously,
+         * when starting a route. For example, if a JmsConsumer cannot get a
          * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail-over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
+         * and/or failover. This will cause Camel to block while starting
+         * routes. By setting this option to true, you will let routes start up,
          * while the JmsConsumer connects to the JMS broker using a dedicated
          * thread in asynchronous mode. If this option is used, then beware that
          * if the connection could not be established, then an exception is
@@ -4299,7 +4299,7 @@ public interface ActiveMQEndpointBuilderFactory {
         /**
          * A pluggable
          * org.springframework.jms.support.destination.DestinationResolver that
-         * allows you to use your own resolver (for example, to lookup the real
+         * allows you to use your own resolver (for example, to look up the real
          * destination in a JNDI registry).
          * 
          * The option is a:
@@ -4317,7 +4317,7 @@ public interface ActiveMQEndpointBuilderFactory {
         /**
          * A pluggable
          * org.springframework.jms.support.destination.DestinationResolver that
-         * allows you to use your own resolver (for example, to lookup the real
+         * allows you to use your own resolver (for example, to look up the real
          * destination in a JNDI registry).
          * 
          * The option will be converted to a
@@ -4811,10 +4811,10 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * When sending, specifies whether message IDs should be added. This is
-         * just an hint to the JMS broker. If the JMS provider accepts this
-         * hint, these messages must have the message ID set to null; if the
-         * provider ignores the hint, the message ID must be set to its normal
-         * unique value.
+         * just a hint to the JMS broker. If the JMS provider accepts this hint,
+         * these messages must have the message ID set to null; if the provider
+         * ignores the hint, the message ID must be set to its normal unique
+         * value.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4830,10 +4830,10 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * When sending, specifies whether message IDs should be added. This is
-         * just an hint to the JMS broker. If the JMS provider accepts this
-         * hint, these messages must have the message ID set to null; if the
-         * provider ignores the hint, the message ID must be set to its normal
-         * unique value.
+         * just a hint to the JMS broker. If the JMS provider accepts this hint,
+         * these messages must have the message ID set to null; if the provider
+         * ignores the hint, the message ID must be set to its normal unique
+         * value.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4885,9 +4885,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Specifies whether timestamps should be enabled by default on sending
-         * messages. This is just an hint to the JMS broker. If the JMS provider
+         * messages. This is just a hint to the JMS broker. If the JMS provider
          * accepts this hint, these messages must have the timestamp set to
-         * zero; if the provider ignores the hint the timestamp must be set to
+         * zero; if the provider ignores the hint, the timestamp must be set to
          * its normal value.
          * 
          * The option is a: <code>boolean</code> type.
@@ -4904,9 +4904,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Specifies whether timestamps should be enabled by default on sending
-         * messages. This is just an hint to the JMS broker. If the JMS provider
+         * messages. This is just a hint to the JMS broker. If the JMS provider
          * accepts this hint, these messages must have the timestamp set to
-         * zero; if the provider ignores the hint the timestamp must be set to
+         * zero; if the provider ignores the hint, the timestamp must be set to
          * its normal value.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -5075,9 +5075,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Configures how often Camel should check for timed out Exchanges when
-         * doing request/reply over JMS. By default Camel checks once per
+         * doing request/reply over JMS. By default, Camel checks once per
          * second. But if you must react faster when a timeout occurs, then you
-         * can lower this interval, to check more frequently. The timeout is
+         * can lower this interval to check more frequently. The timeout is
          * determined by the option requestTimeout.
          * 
          * The option is a: <code>long</code> type.
@@ -5094,9 +5094,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Configures how often Camel should check for timed out Exchanges when
-         * doing request/reply over JMS. By default Camel checks once per
+         * doing request/reply over JMS. By default, Camel checks once per
          * second. But if you must react faster when a timeout occurs, then you
-         * can lower this interval, to check more frequently. The timeout is
+         * can lower this interval to check more frequently. The timeout is
          * determined by the option requestTimeout.
          * 
          * The option will be converted to a <code>long</code> type.
@@ -6028,11 +6028,11 @@ public interface ActiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to startup the JmsConsumer message listener asynchronously,
-         * when starting a route. For example if a JmsConsumer cannot get a
+         * Whether to start up the JmsConsumer message listener asynchronously,
+         * when starting a route. For example, if a JmsConsumer cannot get a
          * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail-over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
+         * and/or failover. This will cause Camel to block while starting
+         * routes. By setting this option to true, you will let routes start up,
          * while the JmsConsumer connects to the JMS broker using a dedicated
          * thread in asynchronous mode. If this option is used, then beware that
          * if the connection could not be established, then an exception is
@@ -6052,11 +6052,11 @@ public interface ActiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to startup the JmsConsumer message listener asynchronously,
-         * when starting a route. For example if a JmsConsumer cannot get a
+         * Whether to start up the JmsConsumer message listener asynchronously,
+         * when starting a route. For example, if a JmsConsumer cannot get a
          * connection to a remote JMS broker, then it may block while retrying
-         * and/or fail-over. This will cause Camel to block while starting
-         * routes. By setting this option to true, you will let routes startup,
+         * and/or failover. This will cause Camel to block while starting
+         * routes. By setting this option to true, you will let routes start up,
          * while the JmsConsumer connects to the JMS broker using a dedicated
          * thread in asynchronous mode. If this option is used, then beware that
          * if the connection could not be established, then an exception is
@@ -6144,7 +6144,7 @@ public interface ActiveMQEndpointBuilderFactory {
         /**
          * A pluggable
          * org.springframework.jms.support.destination.DestinationResolver that
-         * allows you to use your own resolver (for example, to lookup the real
+         * allows you to use your own resolver (for example, to look up the real
          * destination in a JNDI registry).
          * 
          * The option is a:
@@ -6162,7 +6162,7 @@ public interface ActiveMQEndpointBuilderFactory {
         /**
          * A pluggable
          * org.springframework.jms.support.destination.DestinationResolver that
-         * allows you to use your own resolver (for example, to lookup the real
+         * allows you to use your own resolver (for example, to look up the real
          * destination in a JNDI registry).
          * 
          * The option will be converted to a
@@ -6656,10 +6656,10 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * When sending, specifies whether message IDs should be added. This is
-         * just an hint to the JMS broker. If the JMS provider accepts this
-         * hint, these messages must have the message ID set to null; if the
-         * provider ignores the hint, the message ID must be set to its normal
-         * unique value.
+         * just a hint to the JMS broker. If the JMS provider accepts this hint,
+         * these messages must have the message ID set to null; if the provider
+         * ignores the hint, the message ID must be set to its normal unique
+         * value.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -6675,10 +6675,10 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * When sending, specifies whether message IDs should be added. This is
-         * just an hint to the JMS broker. If the JMS provider accepts this
-         * hint, these messages must have the message ID set to null; if the
-         * provider ignores the hint, the message ID must be set to its normal
-         * unique value.
+         * just a hint to the JMS broker. If the JMS provider accepts this hint,
+         * these messages must have the message ID set to null; if the provider
+         * ignores the hint, the message ID must be set to its normal unique
+         * value.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -6730,9 +6730,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Specifies whether timestamps should be enabled by default on sending
-         * messages. This is just an hint to the JMS broker. If the JMS provider
+         * messages. This is just a hint to the JMS broker. If the JMS provider
          * accepts this hint, these messages must have the timestamp set to
-         * zero; if the provider ignores the hint the timestamp must be set to
+         * zero; if the provider ignores the hint, the timestamp must be set to
          * its normal value.
          * 
          * The option is a: <code>boolean</code> type.
@@ -6749,9 +6749,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Specifies whether timestamps should be enabled by default on sending
-         * messages. This is just an hint to the JMS broker. If the JMS provider
+         * messages. This is just a hint to the JMS broker. If the JMS provider
          * accepts this hint, these messages must have the timestamp set to
-         * zero; if the provider ignores the hint the timestamp must be set to
+         * zero; if the provider ignores the hint, the timestamp must be set to
          * its normal value.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -6920,9 +6920,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Configures how often Camel should check for timed out Exchanges when
-         * doing request/reply over JMS. By default Camel checks once per
+         * doing request/reply over JMS. By default, Camel checks once per
          * second. But if you must react faster when a timeout occurs, then you
-         * can lower this interval, to check more frequently. The timeout is
+         * can lower this interval to check more frequently. The timeout is
          * determined by the option requestTimeout.
          * 
          * The option is a: <code>long</code> type.
@@ -6939,9 +6939,9 @@ public interface ActiveMQEndpointBuilderFactory {
         }
         /**
          * Configures how often Camel should check for timed out Exchanges when
-         * doing request/reply over JMS. By default Camel checks once per
+         * doing request/reply over JMS. By default, Camel checks once per
          * second. But if you must react faster when a timeout occurs, then you
-         * can lower this interval, to check more frequently. The timeout is
+         * can lower this interval to check more frequently. The timeout is
          * determined by the option requestTimeout.
          * 
          * The option will be converted to a <code>long</code> type.
@@ -7780,6 +7780,20 @@ public interface ActiveMQEndpointBuilderFactory {
          */
         public String jmsRequestTimeout() {
             return "CamelJmsRequestTimeout";
+        }
+        /**
+         * The JMSTimestamp of a received message, as the timestamp of the Camel
+         * message: the time in milliseconds since the epoch at which it was
+         * handed to the JMS provider to be sent.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
         }
     }
     static ActiveMQEndpointBuilder endpointBuilder(String componentName, String path) {

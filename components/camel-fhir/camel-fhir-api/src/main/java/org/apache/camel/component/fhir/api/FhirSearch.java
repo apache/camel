@@ -39,13 +39,17 @@ public class FhirSearch {
     }
 
     /**
-     * Perform a search directly by URL.
+     * Searches with the given search URL.
      *
      * @param  url             The URL to search for. Note that this URL may be complete (e.g.
      *                         "http://example.com/base/Patient?name=foo") in which case the client's base URL will be
      *                         ignored. Or it can be relative (e.g. "Patient?name=foo") in which case the client's base
      *                         URL will be used.
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link IBaseBundle}
      */
     public IBaseBundle searchByUrl(String url, Map<ExtraParameters, Object> extraParameters) {
@@ -55,15 +59,19 @@ public class FhirSearch {
     }
 
     /**
-     * Perform a search by resource name.
+     * Searches for the resources of the given type that match the given search parameters.
      *
-     * @param  resourceName     The resource to search for.
-     * @param  searchParameters A set of search parameters to the query.
-     * @param  searchStyle      Forces the query to perform the search using the given method (allowable methods are
-     *                          described in the <a href="http://www.hl7.org/fhir/search.html">FHIR Search
-     *                          Specification</a>). The default search style is HTTP POST.
-     * @param  extraParameters  see {@link ExtraParameters} for a full list of parameters that can be passed, may be
-     *                          NULL
+     * @param  resourceName     the resource type to search for, such as Patient
+     * @param  searchParameters the search parameters, as a map from the name of a parameter to its values, such as
+     *                          family to Simpson, or null for none
+     * @param  searchStyle      how the search is sent: GET (the parameters in the URL), GET_WITH_SEARCH (a GET to
+     *                          [type]/_search) or POST (a POST to [type]/_search with the parameters in the body). Null
+     *                          means POST
+     * @param  extraParameters  extra settings of the request, as a map from ExtraParameters to their values:
+     *                          encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum,
+     *                          preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer
+     *                          also takes each of them from a header named CamelFhir. followed by its name, such as
+     *                          CamelFhir.encodeJson. May be null
      * @return                  the {@link IBaseBundle}
      */
     public IBaseBundle searchByResource(

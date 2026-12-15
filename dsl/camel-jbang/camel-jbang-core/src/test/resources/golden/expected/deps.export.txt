@@ -16,15 +16,15 @@ camel.jbang.javaVersion=21
 camel.jbang.kameletsVersion=${kamelets.version}
 camel.main.routesIncludePattern=file\:src/test/resources/golden/deps/Deps.java
 camel.jbang.dependencies=camel\:jackson,org.example\:extra\:1.0
-dependency=mvn\:org.apache.camel\:camel-jackson\:${camel.version}
-dependency=mvn\:org.example\:extra\:1.0
-dependency=mvn\:org.apache.camel\:camel-kamelet\:${camel.version}
 dependency=mvn\:org.apache.camel.kamelets\:camel-kamelets\:${kamelets.version}
-dependency=mvn\:org.apache.camel\:camel-java-joor-dsl\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-endpointdsl\:${camel.version}
-dependency=mvn\:org.apache.commons\:commons-lang3\:3.21.0
-dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-jackson\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-java-joor-dsl\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-kamelet\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-log\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
+dependency=mvn\:org.apache.commons\:commons-lang3\:3.21.0
+dependency=mvn\:org.example\:extra\:1.0
 
 # project files
 .camel-export

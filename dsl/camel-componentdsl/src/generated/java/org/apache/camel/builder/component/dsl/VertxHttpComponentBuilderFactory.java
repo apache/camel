@@ -77,8 +77,9 @@ public interface VertxHttpComponentBuilderFactory {
     
         
         /**
-         * Whether the response body should be byte[] or as
-         * io.vertx.core.buffer.Buffer.
+         * Whether to set the response body as a byte[]. When false, the body is
+         * the io.vertx.core.buffer.Buffer of Vert.x. Used as the default of the
+         * endpoints.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -95,11 +96,12 @@ public interface VertxHttpComponentBuilderFactory {
     
         
         /**
-         * Whether to allow java serialization when a request has the
-         * Content-Type application/x-java-serialized-object This is disabled by
-         * default. If you enable this, be aware that Java will deserialize the
-         * incoming data from the request. This can be a potential security
-         * risk.
+         * Whether to allow Java serialization with the content type
+         * application/x-java-serialized-object: a request body with this
+         * content type is sent as a serialized Java object, and a response with
+         * this content type is deserialized into a Java object. This is
+         * disabled by default. If you enable this, be aware that Java will
+         * deserialize the data of the response, which can be a security risk.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -139,7 +141,9 @@ public interface VertxHttpComponentBuilderFactory {
         /**
          * The tracing policy used by the HTTP client when integrating with
          * observability frameworks such as OpenTelemetry. If not specified the
-         * HTTP client applies a default tracing policy of PROPAGATE.
+         * HTTP client applies a default tracing policy of PROPAGATE. Used by
+         * the endpoints that do not set it. Not applied when webClientOptions
+         * is set.
          * 
          * The option is a:
          * &lt;code&gt;io.vertx.core.tracing.TracingPolicy&lt;/code&gt; type.
@@ -155,7 +159,9 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * To use an existing vertx instead of creating a new instance.
+         * To use an existing Vert.x instance. When not set, the single Vertx in
+         * the registry is used, otherwise the component creates its own
+         * instance and closes it when it stops.
          * 
          * The option is a: &lt;code&gt;io.vertx.core.Vertx&lt;/code&gt; type.
          * 
@@ -170,8 +176,9 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * A custom VertxHttpBinding which can control how to bind between
-         * Vert.x and Camel.
+         * A custom VertxHttpBinding that controls how the Camel message is
+         * turned into the Vert.x HTTP request, and the HTTP response into the
+         * Camel message. Used by the endpoints that do not set it.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.vertx.http.VertxHttpBinding&lt;/code&gt; type.
@@ -187,7 +194,8 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * To provide a custom set of vertx options for configuring vertx.
+         * The options of the Vert.x instance that the component creates, when
+         * it does not use an existing one.
          * 
          * The option is a: &lt;code&gt;io.vertx.core.VertxOptions&lt;/code&gt;
          * type.
@@ -203,7 +211,10 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * To provide a custom set of options for configuring vertx web client.
+         * Custom options of the Vert.x WebClient, used by the endpoints that do
+         * not set them. When set, the connectTimeout, useCompression,
+         * tracingPolicy and proxy options are not applied: set them on these
+         * options instead.
          * 
          * The option is a:
          * &lt;code&gt;io.vertx.ext.web.client.WebClientOptions&lt;/code&gt;
@@ -238,7 +249,9 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * The proxy server host address.
+         * The host name of the proxy server. Used by the endpoints that do not
+         * set it. The proxy options are not applied when webClientOptions is
+         * set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -268,7 +281,8 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * The proxy server port.
+         * The port of the proxy server. Used by the endpoints that do not set
+         * it. Vert.x uses 3128 when a proxy is configured without a port.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
@@ -283,7 +297,8 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * The proxy server type.
+         * The type of the proxy server. Used by the endpoints that do not set
+         * it. Vert.x uses HTTP when not set.
          * 
          * The option is a: &lt;code&gt;io.vertx.core.net.ProxyType&lt;/code&gt;
          * type.
@@ -314,7 +329,8 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * The password to use for basic authentication.
+         * The password to use for basic authentication. Used by the endpoints
+         * that do not set it.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -329,7 +345,8 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * The user name to use for basic authentication.
+         * The user name to use for basic authentication. Used by the endpoints
+         * that do not set it.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -344,7 +361,8 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * The bearer token to use for bearer token authentication.
+         * The bearer token to use for bearer token authentication. Used by the
+         * endpoints that do not set it.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -359,7 +377,8 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
-         * To configure security using SSLContextParameters.
+         * To configure security using SSLContextParameters. Used for https://
+         * addresses only: an http:// address is called without TLS.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.support.jsse.SSLContextParameters&lt;/code&gt; type.
@@ -376,7 +395,8 @@ public interface VertxHttpComponentBuilderFactory {
     
         
         /**
-         * Enable usage of global SSL context parameters.
+         * Enable usage of global SSL context parameters. Used for https://
+         * addresses only: an http:// address is called without TLS.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

@@ -50,24 +50,24 @@ public class QuartzMessage extends DefaultMessage {
     protected void populateInitialHeaders(Map<String, Object> map) {
         super.populateInitialHeaders(map);
         if (jobExecutionContext != null) {
-            map.put("calendar", jobExecutionContext.getCalendar());
-            map.put("fireTime", jobExecutionContext.getFireTime());
-            map.put("jobDetail", jobExecutionContext.getJobDetail());
-            map.put("jobInstance", jobExecutionContext.getJobInstance());
-            map.put("jobRunTime", jobExecutionContext.getJobRunTime());
-            map.put("mergedJobDataMap", jobExecutionContext.getMergedJobDataMap());
-            map.put("nextFireTime", jobExecutionContext.getNextFireTime());
-            map.put("previousFireTime", jobExecutionContext.getPreviousFireTime());
-            map.put("refireCount", jobExecutionContext.getRefireCount());
-            map.put("result", jobExecutionContext.getResult());
-            map.put("scheduledFireTime", jobExecutionContext.getScheduledFireTime());
-            map.put("scheduler", jobExecutionContext.getScheduler());
+            map.put(QuartzConstants.CALENDAR, jobExecutionContext.getCalendar());
+            map.put(QuartzConstants.FIRE_TIME, jobExecutionContext.getFireTime());
+            map.put(QuartzConstants.JOB_DETAIL, jobExecutionContext.getJobDetail());
+            map.put(QuartzConstants.JOB_INSTANCE, jobExecutionContext.getJobInstance());
+            map.put(QuartzConstants.JOB_RUN_TIME, jobExecutionContext.getJobRunTime());
+            map.put(QuartzConstants.MERGED_JOB_DATA_MAP, jobExecutionContext.getMergedJobDataMap());
+            map.put(QuartzConstants.NEXT_FIRE_TIME, jobExecutionContext.getNextFireTime());
+            map.put(QuartzConstants.PREVIOUS_FIRE_TIME, jobExecutionContext.getPreviousFireTime());
+            map.put(QuartzConstants.REFIRE_COUNT, jobExecutionContext.getRefireCount());
+            map.put(QuartzConstants.RESULT, jobExecutionContext.getResult());
+            map.put(QuartzConstants.SCHEDULED_FIRE_TIME, jobExecutionContext.getScheduledFireTime());
+            map.put(QuartzConstants.SCHEDULER, jobExecutionContext.getScheduler());
             Trigger trigger = jobExecutionContext.getTrigger();
-            map.put("trigger", trigger);
-            map.put("triggerName", trigger.getKey().getName());
-            map.put("triggerGroup", trigger.getKey().getGroup());
+            map.put(QuartzConstants.TRIGGER, trigger);
+            map.put(QuartzConstants.TRIGGER_NAME, trigger.getKey().getName());
+            map.put(QuartzConstants.TRIGGER_GROUP, trigger.getKey().getGroup());
             if (jobExecutionContext.getFireTime() != null) {
-                map.put(Exchange.MESSAGE_TIMESTAMP, jobExecutionContext.getFireTime().getTime());
+                map.put(QuartzConstants.MESSAGE_TIMESTAMP, jobExecutionContext.getFireTime().getTime());
             }
         }
     }

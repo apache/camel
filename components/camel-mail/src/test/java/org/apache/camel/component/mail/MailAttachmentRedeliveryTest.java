@@ -68,6 +68,10 @@ public class MailAttachmentRedeliveryTest extends CamelTestSupport {
         // and let it go (processes the exchange by sending the email)
         producer.process(exchange);
 
+        // a POP3 folder is a snapshot taken when it is opened (closeFolder=false keeps it open), so the
+        // consumer must only start polling once the mail is in the mailbox
+        context.getRouteController().startRoute("pop3Route");
+
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
         mock.assertIsSatisfied();
@@ -105,7 +109,10 @@ public class MailAttachmentRedeliveryTest extends CamelTestSupport {
             public void configure() {
                 onException(IllegalArgumentException.class).maximumRedeliveries(3).redeliveryDelay(0);
 
-                from(james.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100")
+                // the test reads the body and attachments after the poll, so the folder must stay open (closeFolder=false)
+                // as the content of a POP3 message is read lazily from the open folder
+                from(james.uriPrefix(Protocol.pop3) + "&initialDelay=100&delay=100&closeFolder=false")
+                        .routeId("pop3Route").autoStartup(false)
                         .process(new Processor() {
                             private int counter;
 

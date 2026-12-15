@@ -42,7 +42,8 @@ import org.apache.camel.util.ObjectHelper;
  * @since 4.24
  */
 @Metadata(label = "bean",
-          description = "A KeyValueRepository that partitions keys using a namespace prefix.",
+          description = "Key-value repository that adds a namespace prefix to every key and stores the entries in another"
+                        + " KeyValueRepository, so that several users can share it without key collisions.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 public class NamespacedKeyValueRepository extends ServiceSupport implements KeyValueRepository, InMemoryStrategy {

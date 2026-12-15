@@ -77,7 +77,7 @@ class RobotFrameworkOptionsFixTest extends CamelTestSupport {
             @Override
             public void configure() {
                 RobotFrameworkComponent rf = context.getComponent("robotframework", RobotFrameworkComponent.class);
-                rf.getConfiguration().setOutputDirectory("target");
+                rf.getConfiguration().setOutputDirectory("target/robot-options-fix");
 
                 // All deprecated options set; none must be forwarded to RF (they would cause rc=252)
                 from("direct:deprecated")

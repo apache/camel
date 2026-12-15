@@ -20,26 +20,39 @@ import org.apache.camel.spi.Metadata;
 
 public interface KinesisFirehose2Constants {
 
-    @Metadata(description = "The record ID, as defined in\n" +
-                            "http://docs.aws.amazon.com/firehose/latest/APIReference/API_PutRecord.html#API_PutRecord_ResponseSyntax[Response Syntax]",
+    @Metadata(description = "Set by the producer after it sent a single record: the ID that Firehose gave the record.",
               javaType = "String")
     String RECORD_ID = "CamelAwsKinesisFirehoseRecordId";
-    @Metadata(description = "The operation we want to perform", javaType = "String")
+    @Metadata(description = "The operation to perform, which overrides the operation option: sendBatchRecord,"
+                            + " createDeliveryStream, deleteDeliveryStream, describeDeliveryStream or updateDestination.",
+              javaType = "String")
     String KINESIS_FIREHOSE_OPERATION = "CamelAwsKinesisFirehoseOperation";
-    @Metadata(description = "The name of the delivery stream.", javaType = "String")
+    @Metadata(description = "The name of the delivery stream that the deleteDeliveryStream and describeDeliveryStream"
+                            + " operations act on, when the body is not their request. The other operations and the sending"
+                            + " of a single record do not use it.",
+              javaType = "String")
     String KINESIS_FIREHOSE_STREAM_NAME = "CamelAwsKinesisFirehoseDeliveryStreamName";
 
     // Response metadata
     @Metadata(label = "createDeliveryStream",
-              description = "The ARN of the delivery stream.", javaType = "String")
+              description = "Set after the createDeliveryStream and describeDeliveryStream operations: the ARN of the"
+                            + " delivery stream.",
+              javaType = "String")
     String DELIVERY_STREAM_ARN = "CamelAwsKinesisFirehoseDeliveryStreamArn";
     @Metadata(label = "sendBatchRecord",
-              description = "The number of records that failed in a batch put operation.", javaType = "Integer")
+              description = "Set after the sendBatchRecord operation: the number of records that Firehose did not write"
+                            + " (the FailedPutCount of the response). The producer does not send them again, and the"
+                            + " exchange does not fail.",
+              javaType = "Integer")
     String FAILED_RECORD_COUNT = "CamelAwsKinesisFirehoseFailedRecordCount";
     @Metadata(label = "sendBatchRecord",
-              description = "Whether the batch operation was encrypted.", javaType = "Boolean")
+              description = "Set after the sendBatchRecord operation: whether server-side encryption (SSE) was enabled for"
+                            + " the PutRecordBatch request.",
+              javaType = "Boolean")
     String ENCRYPTED = "CamelAwsKinesisFirehoseEncrypted";
     @Metadata(label = "describeDeliveryStream",
-              description = "The status of the delivery stream.", javaType = "String")
+              description = "Set after the describeDeliveryStream operation: the status of the delivery stream, such as"
+                            + " CREATING, ACTIVE or DELETING.",
+              javaType = "String")
     String DELIVERY_STREAM_STATUS = "CamelAwsKinesisFirehoseDeliveryStreamStatus";
 }

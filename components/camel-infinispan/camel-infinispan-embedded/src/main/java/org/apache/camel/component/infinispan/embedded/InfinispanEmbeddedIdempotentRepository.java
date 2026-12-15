@@ -31,7 +31,7 @@ import org.infinispan.commons.api.BasicCache;
 import org.infinispan.manager.EmbeddedCacheManager;
 
 @Metadata(label = "bean",
-          description = "Idempotent repository that uses embedded Infinispan to store message ids.",
+          description = "Idempotent repository that stores the message ids in an embedded Infinispan cache.",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Infinispan Embedded message id repository")
@@ -40,9 +40,11 @@ public class InfinispanEmbeddedIdempotentRepository extends InfinispanIdempotent
     private Supplier<BasicCache<String, Boolean>> cache;
     private InfinispanEmbeddedManager manager;
 
-    @Metadata(description = "Name of cache", required = true)
+    @Metadata(description = "Name of the Infinispan cache that holds the message ids.", required = true)
     private String cacheName;
-    @Metadata(description = "Configuration for embedded Infinispan")
+    @Metadata(description = "The embedded Infinispan settings, such as an existing EmbeddedCacheManager (cacheContainer), a"
+                            + " configuration file (configurationUri) and the flags. When not set, a local cache manager with the"
+                            + " default settings is created, and stopped with the repository.")
     private InfinispanEmbeddedConfiguration configuration;
 
     public InfinispanEmbeddedIdempotentRepository() {

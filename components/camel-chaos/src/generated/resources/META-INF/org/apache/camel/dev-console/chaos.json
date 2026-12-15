@@ -10,7 +10,7 @@
     "javaType": "org.apache.camel.component.chaos.ChaosDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-chaos",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "report": {

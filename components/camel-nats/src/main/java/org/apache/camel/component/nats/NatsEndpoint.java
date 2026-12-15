@@ -46,7 +46,7 @@ import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Send and receive messages from <a href="http://nats.io/">NATS</a> messaging system.
+ * Send and receive messages with the <a href="http://nats.io/">NATS</a> messaging system, including JetStream streams.
  */
 @UriEndpoint(firstVersion = "2.17.0", scheme = "nats", title = "Nats", syntax = "nats:topic", category = { Category.MESSAGING },
              headersClass = NatsConstants.class)

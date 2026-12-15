@@ -17,25 +17,25 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "search", 
            description = "API to search for resources matching a given set of criteria",
-           apiMethods = {@ApiMethod(methodName = "searchByResource", description="Perform a search by resource name", signatures={"org.hl7.fhir.instance.model.api.IBaseBundle searchByResource(String resourceName, java.util.Map<String, java.util.List<String>> searchParameters, ca.uhn.fhir.rest.api.SearchStyleEnum searchStyle, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"}), @ApiMethod(methodName = "searchByUrl", description="Perform a search directly by URL", signatures={"org.hl7.fhir.instance.model.api.IBaseBundle searchByUrl(String url, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "searchByResource", description="Searches for the resources of the given type that match the given search parameters", signatures={"org.hl7.fhir.instance.model.api.IBaseBundle searchByResource(String resourceName, java.util.Map<String, java.util.List<String>> searchParameters, ca.uhn.fhir.rest.api.SearchStyleEnum searchStyle, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"}), @ApiMethod(methodName = "searchByUrl", description="Searches with the given search URL", signatures={"org.hl7.fhir.instance.model.api.IBaseBundle searchByUrl(String url, java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class FhirSearchEndpointConfiguration extends FhirConfiguration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "searchByResource", description="See ExtraParameters for a full list of parameters that can be passed, may be NULL"), @ApiMethod(methodName = "searchByUrl", description="See ExtraParameters for a full list of parameters that can be passed, may be NULL")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "searchByResource", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null", optional = true), @ApiMethod(methodName = "searchByUrl", description="Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null", optional = true)})
     private java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> extraParameters;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "searchByResource", description="The resource to search for")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "searchByResource", description="The resource type to search for, such as Patient")})
     private String resourceName;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "searchByResource", description="A set of search parameters to the query")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "searchByResource", description="The search parameters, as a map from the name of a parameter to its values, such as family to Simpson, or null for none", optional = true)})
     private java.util.Map<String, java.util.List<String>> searchParameters;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "searchByResource", description="Forces the query to perform the search using the given method (allowable methods are described in the FHIR Search Specification). The default search style is HTTP POST.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "searchByResource", description="How the search is sent: GET (the parameters in the URL), GET_WITH_SEARCH (a GET to [type]/_search) or POST (a POST to [type]/_search with the parameters in the body). Null means POST", optional = true)})
     private ca.uhn.fhir.rest.api.SearchStyleEnum searchStyle;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "searchByUrl", description="The URL to search for. Note that this URL may be complete (e.g. http://example.com/base/Patient?name=foo) in which case the client's base URL will be ignored. Or it can be relative (e.g. Patient?name=foo) in which case the client's base URL will be used.")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "searchByUrl", description="The search URL, either relative to the server URL, such as Patient?name=foo, or absolute, such as http://example.com/fhir/Patient?name=foo, in which case the serverUrl of the endpoint is not used")})
     private String url;
 
     public java.util.Map<org.apache.camel.component.fhir.api.ExtraParameters, Object> getExtraParameters() {

@@ -44,8 +44,9 @@ public class JdbcComponent extends DefaultComponent implements SecretRotationAwa
     @Metadata(label = "advanced",
               description = "A custom ConnectionStrategy for all the endpoints of this component, that gets the"
                             + " java.sql.Connection from the DataSource (the default calls DataSource.getConnection())"
-                            + " and tells whether the connection takes part in a transaction: with resetAutoCommit=false"
-                            + " such a connection is closed only when the exchange is done. Do not set it with the"
+                            + " and tells whether the connection takes part in a transaction: the producer does not"
+                            + " commit or roll back such a connection, and gives it back with"
+                            + " ConnectionStrategy.releaseConnection (the default closes it). Do not set it with the"
                             + " spring-jdbc component, whose strategy takes part in Spring transactions.")
     private ConnectionStrategy connectionStrategy;
 
@@ -97,6 +98,10 @@ public class JdbcComponent extends DefaultComponent implements SecretRotationAwa
         return new JdbcEndpoint(uri, component, dataSource);
     }
 
+    /**
+     * The javax.sql.DataSource to use for all the endpoints of this component, instead of looking up the dataSourceName
+     * of the endpoint in the registry.
+     */
     public void setDataSource(DataSource dataSource) {
         this.dataSource = dataSource;
     }
@@ -109,6 +114,13 @@ public class JdbcComponent extends DefaultComponent implements SecretRotationAwa
         return connectionStrategy;
     }
 
+    /**
+     * A custom ConnectionStrategy for all the endpoints of this component, that gets the java.sql.Connection from the
+     * DataSource (the default calls DataSource.getConnection()) and tells whether the connection takes part in a
+     * transaction: the producer does not commit or roll back such a connection, and gives it back with
+     * ConnectionStrategy.releaseConnection (the default closes it). Do not set it with the spring-jdbc component, whose
+     * strategy takes part in Spring transactions.
+     */
     public void setConnectionStrategy(ConnectionStrategy connectionStrategy) {
         this.connectionStrategy = connectionStrategy;
     }

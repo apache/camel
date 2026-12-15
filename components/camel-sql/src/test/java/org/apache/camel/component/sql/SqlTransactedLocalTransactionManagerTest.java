@@ -60,7 +60,7 @@ public class SqlTransactedLocalTransactionManagerTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (db != null) {
             db.shutdown();
         }

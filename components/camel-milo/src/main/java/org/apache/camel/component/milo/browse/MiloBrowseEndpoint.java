@@ -116,9 +116,6 @@ public class MiloBrowseEndpoint extends DefaultEndpoint {
               defaultValueNote = "Maximum number of node ids requested per browse call (applies to browsing sub-types only; only if recursive = true)")
     private int maxNodeIdsPerRequest = 10;
 
-    /**
-     * The client configuration
-     */
     @UriParam
     private MiloClientConfiguration configuration;
 

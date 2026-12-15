@@ -35,7 +35,7 @@ public class AvroGenericMarshalAndUnmarshalTest extends CamelTestSupport {
     private Schema schema;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         schema = getSchema();
     }
 

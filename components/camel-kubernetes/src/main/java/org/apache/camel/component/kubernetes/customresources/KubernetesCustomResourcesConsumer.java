@@ -84,10 +84,12 @@ public class KubernetesCustomResourcesConsumer extends DefaultConsumer {
 
         @Override
         public void run() {
-            if (ObjectHelper.isEmpty(getEndpoint().getKubernetesConfiguration().getNamespace())) {
-                LOG.error("namespace is not specified.");
-            }
             String namespace = getEndpoint().getKubernetesConfiguration().getNamespace();
+            if (ObjectHelper.isEmpty(namespace)) {
+                LOG.error("namespace is not specified.");
+                throw new IllegalArgumentException(
+                        "The kubernetes-custom-resources consumer requires a namespace to be specified");
+            }
             try {
                 watch = getEndpoint().getKubernetesClient()
                         .genericKubernetesResources(getCRDContext(getEndpoint().getKubernetesConfiguration()))

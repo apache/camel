@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.netty;
 
+import java.util.concurrent.TimeUnit;
+
 import io.netty.channel.EventLoopGroup;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.builder.RouteBuilder;
@@ -43,18 +45,11 @@ public class NettyUseSharedWorkerThreadPoolManyRoutesTest extends BaseNettyTest 
     }
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         before = Thread.activeCount();
         ports = new AvailablePortFinder.Port[60];
         for (int i = 0; i < ports.length; i++) {
             ports[i] = AvailablePortFinder.find();
-        }
-    }
-
-    @Override
-    public void doPostTearDown() {
-        for (AvailablePortFinder.Port port : ports) {
-            port.release();
         }
     }
 
@@ -64,9 +59,19 @@ public class NettyUseSharedWorkerThreadPoolManyRoutesTest extends BaseNettyTest 
 
         LOG.info("Created threads {}", delta);
         assertTrue(delta < 50, "There should not be created so many threads: " + delta);
+    }
 
-        sharedBoosGroup.shutdownGracefully().awaitUninterruptibly();
-        sharedWorkerGroup.shutdownGracefully().awaitUninterruptibly();
+    @Override
+    protected void cleanupResources() throws Exception {
+        for (AvailablePortFinder.Port port : ports) {
+            port.release();
+        }
+        // cleanupResources runs before the CamelContext is stopped: stop it first, as its consumers use these event
+        // loops until then (the later stop of the context does nothing)
+        context.stop();
+        sharedBoosGroup.shutdownGracefully(0, 1, TimeUnit.SECONDS).awaitUninterruptibly();
+        sharedWorkerGroup.shutdownGracefully(0, 1, TimeUnit.SECONDS).awaitUninterruptibly();
+        super.cleanupResources();
     }
 
     @Override

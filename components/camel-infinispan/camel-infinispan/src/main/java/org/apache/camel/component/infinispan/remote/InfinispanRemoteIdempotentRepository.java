@@ -33,7 +33,7 @@ import org.infinispan.commons.api.BasicCache;
 import static org.apache.camel.component.infinispan.remote.InfinispanRemoteUtil.getCacheWithFlags;
 
 @Metadata(label = "bean",
-          description = "Idempotent repository that uses remote Infinispan to store message ids.",
+          description = "Idempotent repository that stores the message ids in a cache of a remote Infinispan server.",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Infinispan Remote message id repository")
@@ -42,9 +42,10 @@ public class InfinispanRemoteIdempotentRepository extends InfinispanIdempotentRe
     private Supplier<RemoteCache<String, Boolean>> cache;
     private InfinispanRemoteManager manager;
 
-    @Metadata(description = "Name of cache", required = true)
+    @Metadata(description = "Name of the Infinispan cache that holds the message ids.", required = true)
     private String cacheName;
-    @Metadata(description = "Configuration for remote Infinispan")
+    @Metadata(description = "The connection to the Infinispan server (Hot Rod client): the hosts and credentials, an existing"
+                            + " RemoteCacheManager (cacheContainer) or a client Configuration (cacheContainerConfiguration).")
     private InfinispanRemoteConfiguration configuration;
 
     public InfinispanRemoteIdempotentRepository() {
@@ -62,6 +63,7 @@ public class InfinispanRemoteIdempotentRepository extends InfinispanIdempotentRe
         if (this.configuration == null) {
             this.configuration = new InfinispanRemoteConfiguration();
         }
+        this.configuration.setEmbeddingStoreEnabled(false);
 
         this.manager = new InfinispanRemoteManager(getCamelContext(), configuration);
         this.cache = Suppliers.memorize(() -> getCacheWithFlags(manager, cacheName, Flag.FORCE_RETURN_VALUE));

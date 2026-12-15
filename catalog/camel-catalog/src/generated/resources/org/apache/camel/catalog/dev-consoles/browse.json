@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "browse",
     "title": "Browse",
-    "description": "Browse pending messages on Camel components",
+    "description": "The messages pending on browsable endpoints (such as seda, mock or stub), with their headers and body",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.BrowseDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "bodyMaxChars": {
@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 32768,
-      "description": "Maximum size of the message body to include in the dump"
+      "description": "Maximum number of characters of the message body to include in the dump; a longer body is clipped. 0 means no limit"
     },
     "dump": {
       "index": 1,
@@ -41,7 +41,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include message dumps"
+      "description": "Whether to return the messages. When false, only the number of messages and the time of the first and last message are returned"
     },
     "filter": {
       "index": 2,
@@ -55,7 +55,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the endpoints matching by route id, endpoint url"
+      "description": "Filters the endpoints by endpoint URI (with or without the \/\/ after the scheme), as an exact URI, a wildcard pattern ending with *, or a regular expression (case insensitive)"
     },
     "freshSize": {
       "index": 3,
@@ -70,7 +70,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to calculate fresh queue size (can cause performance overhead)"
+      "description": "Whether to browse all the messages of the endpoint to report its real number of messages, instead of stopping at the limit (slow on endpoints with many messages)"
     },
     "includeBody": {
       "index": 4,
@@ -85,7 +85,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include message body in dumps"
+      "description": "Whether to include the message body in the dumped messages"
     },
     "limit": {
       "index": 5,
@@ -100,7 +100,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 100,
-      "description": "Limits the number of entries per endpoint"
+      "description": "Maximum number of messages to browse and return per endpoint"
     },
     "tail": {
       "index": 6,
@@ -114,7 +114,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "To receive N last messages from the tail"
+      "description": "Returns only the last N messages of the endpoint, and no more than limit of them. All the messages of the endpoint are browsed to find them, as with freshSize"
     }
   },
   "response": {
@@ -131,23 +131,23 @@
             },
             "queueSize": {
               "type": "integer",
-              "description": "Number of messages currently in the queue"
+              "description": "Number of messages on the endpoint (when messages are dumped without freshSize or tail, it is at most the limit)"
             },
             "limit": {
               "type": "integer",
-              "description": "The maximum number of messages returned (only present when messages were dumped)"
+              "description": "The maximum number of messages browsed and returned (only present when messages were dumped)"
             },
             "position": {
               "type": "integer",
-              "description": "The starting position of the returned messages (only present when messages were dumped)"
+              "description": "The index of the first returned message among the browsed messages (only present when messages were dumped)"
             },
             "firstTimestamp": {
               "type": "integer",
-              "description": "Epoch time in milliseconds of the first returned message (only present when available)"
+              "description": "Epoch time in milliseconds of the first message (only present when available)"
             },
             "lastTimestamp": {
               "type": "integer",
-              "description": "Epoch time in milliseconds of the last returned message (only present when available)"
+              "description": "Epoch time in milliseconds of the last message (only present when available)"
             },
             "messages": {
               "type": "array",

@@ -110,7 +110,7 @@ public class BaggageInjectionTest extends OpenTelemetryTracerTestSupport {
                                 assertNull(Baggage.current().getEntryValue("tenant.id"));
                             }
                         })
-                        .setHeader("OTEL_BAGGAGE_tenant.id", constant("1234"))
+                        .setProperty("CamelBaggage_tenant.id", constant("1234"))
                         .routeId("start")
                         .log("A message")
                         .process(new Processor() {

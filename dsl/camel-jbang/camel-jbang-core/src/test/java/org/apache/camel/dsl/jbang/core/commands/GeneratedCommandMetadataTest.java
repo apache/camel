@@ -58,7 +58,7 @@ class GeneratedCommandMetadataTest {
             }
             CommandMetadataProvider<?> provider = CamelJBangMain.COMMAND_METADATA.get(name);
             if (provider == null || provider.commandType() != command.getClass()) {
-                // a command in a package that is not in COMMAND_METADATA, or that the processor did not see
+                // a command that the processor did not see
                 missing.add(name);
             }
         }

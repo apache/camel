@@ -31,23 +31,25 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "trace", displayName = "Camel Tracing", description = "Trace routed messages", readOnly = false)
+@DevConsole(name = "trace", displayName = "Camel Tracing",
+            description = "Shows the status and settings of the message tracer, enables or disables it, and dumps the traced messages",
+            readOnly = false)
 @Configurer(extended = true)
 public class TraceDevConsole extends AbstractDevConsole {
 
     public record Response(
             @Metadata(description = "Whether tracing is enabled (only present when a backlog tracer is available)") Boolean enabled,
             @Metadata(description = "The traced messages, as opaque JSON objects (only present when dumping)") List<Map<String, Object>> traces,
-            @Metadata(description = "Whether the tracer is in standby mode (only present when not dumping)") Boolean standby,
+            @Metadata(description = "Whether the tracer is in standby: installed and ready to be enabled at runtime (only present when not dumping)") Boolean standby,
             @Metadata(description = "Total number of traced messages (only present when not dumping)") Long counter,
-            @Metadata(description = "The current backlog size (only present when not dumping)") Integer backlogSize,
-            @Metadata(description = "The current queue size (only present when not dumping)") Long queueSize,
+            @Metadata(description = "Maximum number of traced messages the tracer keeps in its backlog (only present when not dumping)") Integer backlogSize,
+            @Metadata(description = "Number of traced messages currently in the backlog (only present when not dumping)") Long queueSize,
             @Metadata(description = "Whether messages are removed from the backlog when dumped (only present when not dumping)") Boolean removeOnDump,
-            @Metadata(description = "The trace filter (only present when configured)") String traceFilter,
-            @Metadata(description = "The trace pattern (only present when configured)") String tracePattern,
+            @Metadata(description = "The predicate that selects the messages to trace, in the simple language unless prefixed by a language name such as jq: (only present when configured)") String traceFilter,
+            @Metadata(description = "Comma-separated patterns of the route or node ids to trace (only present when configured)") String tracePattern,
             @Metadata(description = "Whether rests are traced (only present when not dumping)") Boolean traceRests,
             @Metadata(description = "Whether route templates/Kamelets are traced (only present when not dumping)") Boolean traceTemplates,
-            @Metadata(description = "Maximum size of the message body to include (only present when not dumping)") Integer bodyMaxChars,
+            @Metadata(description = "Maximum number of characters of the message body to include in a traced message (only present when not dumping)") Integer bodyMaxChars,
             @Metadata(description = "Whether file-based message bodies are included (only present when not dumping)") Boolean bodyIncludeFiles,
             @Metadata(description = "Whether streaming message bodies are included (only present when not dumping)") Boolean bodyIncludeStreams,
             @Metadata(description = "Whether exchange properties are included (only present when not dumping)") Boolean includeExchangeProperties,
@@ -56,21 +58,24 @@ public class TraceDevConsole extends AbstractDevConsole {
     }
 
     @Metadata(defaultValue = "100",
-              description = "Maximum capacity of last number of messages to capture (capacity must be between 50 and 1000)")
+              description = "Maximum number of the latest traced messages the console keeps for dumping (between 50 and 1000)")
     private int capacity = 100;
 
-    @Metadata(label = "query", description = "Whether to enable or disable tracing",
+    @Metadata(label = "query",
+              description = "Set to true to enable the tracer, or false to disable it (ignored when dump is true)",
               javaType = "java.lang.String", enums = "true,false")
     public static final String ENABLED = "enabled";
 
-    @Metadata(label = "query", description = "Whether to dump trace messages",
+    @Metadata(label = "query",
+              description = "Set to true to return the traced messages instead of the tracer status (the console keeps the latest messages, up to its capacity)",
               javaType = "java.lang.String", enums = "true,false")
     public static final String DUMP = "dump";
 
     private volatile Queue<BacklogTracerEventMessage> queue;
 
     public TraceDevConsole() {
-        super("camel", "trace", "Camel Tracing", "Trace routed messages");
+        super("camel", "trace", "Camel Tracing",
+              "Shows the status and settings of the message tracer, enables or disables it, and dumps the traced messages");
     }
 
     public int getCapacity() {
@@ -111,9 +116,9 @@ public class TraceDevConsole extends AbstractDevConsole {
                     sb.append(json).append("\n");
                 }
             } else {
-                if ("true".equals(enabled)) {
+                if ("true".equalsIgnoreCase(enabled)) {
                     tracer.setEnabled(true);
-                } else if ("false".equals(enabled)) {
+                } else if ("false".equalsIgnoreCase(enabled)) {
                     tracer.setEnabled(false);
                 }
                 sb.append("Enabled: ").append(tracer.isEnabled()).append("\n");
@@ -164,9 +169,9 @@ public class TraceDevConsole extends AbstractDevConsole {
                         tracer.isEnabled(), traces, null, null, null, null, null, null, null, null, null, null, null,
                         null, null, null, null);
             } else {
-                if ("true".equals(enabled)) {
+                if ("true".equalsIgnoreCase(enabled)) {
                     tracer.setEnabled(true);
-                } else if ("false".equals(enabled)) {
+                } else if ("false".equalsIgnoreCase(enabled)) {
                     tracer.setEnabled(false);
                 }
                 response = new Response(

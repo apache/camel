@@ -29,4 +29,12 @@ public interface ConnectionStrategy {
 
     boolean isConnectionTransactional(Connection connection, DataSource dataSource);
 
+    /**
+     * Gives back a connection obtained from {@link #getConnection(DataSource)} when the producer is done with it. The
+     * default implementation closes the connection.
+     */
+    default void releaseConnection(Connection connection, DataSource dataSource) throws Exception {
+        connection.close();
+    }
+
 }

@@ -28,7 +28,8 @@ import org.apache.camel.spi.annotations.Component;
 public class InfinispanRemoteComponent extends InfinispanComponent {
     public static final String SCHEME = "infinispan";
 
-    @Metadata(description = "Component configuration")
+    @Metadata(description = "The configuration of the component, which each endpoint copies and then changes with its own"
+                            + " options.")
     private InfinispanRemoteConfiguration configuration = new InfinispanRemoteConfiguration();
 
     public InfinispanRemoteComponent() {

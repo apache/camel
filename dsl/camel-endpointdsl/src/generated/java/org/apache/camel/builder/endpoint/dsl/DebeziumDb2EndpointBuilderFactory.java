@@ -1671,7 +1671,7 @@ public interface DebeziumDb2EndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: io.debezium.storage.kafka.history.KafkaSchemaHistory
+         * Default: io.debezium.storage.file.history.FileSchemaHistory
          * Group: db2
          * 
          * @param schemaHistoryInternal the value to set
@@ -3002,7 +3002,7 @@ public interface DebeziumDb2EndpointBuilderFactory {
 
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -3028,7 +3028,7 @@ public interface DebeziumDb2EndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component

@@ -23,14 +23,14 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>components</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-attachments</artifactId>
     <packaging>jar</packaging>
 
     <name>Camel :: Attachments</name>
-    <description>Support for attachments on Camel messages</description>
+    <description>Attachments (Jakarta Activation DataHandler) on Camel messages, as used by the mail, CXF and HTTP components, and the attachment functions of the simple language</description>
 
     <properties>
         <firstVersion>3.0.0</firstVersion>

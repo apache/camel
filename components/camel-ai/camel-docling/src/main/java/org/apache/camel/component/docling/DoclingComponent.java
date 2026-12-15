@@ -41,7 +41,7 @@ public class DoclingComponent extends DefaultComponent {
 
     private static final Logger LOG = LoggerFactory.getLogger(DoclingComponent.class);
 
-    @Metadata
+    @Metadata(description = "The shared configuration of the endpoints: each endpoint starts from a copy of it")
     DoclingConfiguration configuration;
 
     // Shared across all producers so that SUBMIT_ASYNC_CONVERSION and CHECK_CONVERSION_STATUS
@@ -102,9 +102,6 @@ public class DoclingComponent extends DefaultComponent {
         return configuration;
     }
 
-    /**
-     * The configuration for the Docling Endpoint
-     */
     public void setConfiguration(DoclingConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -31,35 +31,56 @@ import org.apache.camel.spi.UriPath;
  */
 @UriParams
 public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonConfiguration {
-    @UriPath
+    @UriPath(description = "A name of the endpoint, which only tells endpoints apart. The consumer does not use it: it "
+                           + "always reads the mailbox of the authenticated user.")
     @Metadata(required = true)
     private String index;
-    @UriParam
+    @UriParam(description = "The OAuth 2.0 client ID of the application.")
     private String clientId;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(description = "The OAuth 2.0 client secret of the application.", label = "security", security = "secret")
     private String clientSecret;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(description = "The OAuth 2.0 access token. An access token typically expires after an hour, so set "
+                            + "refreshToken for long-running use.",
+              label = "security", security = "secret")
     private String accessToken;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(description = "The OAuth 2.0 refresh token. With it, the component obtains a new access token whenever "
+                            + "the current one expires, which a long-running application needs.",
+              label = "security", security = "secret")
     private String refreshToken;
-    @UriParam
+    @UriParam(description = "Whether to put the entire mail in the message body as an RFC 2822 formatted and base64url "
+                            + "encoded String (the raw field of the Gmail message). When false, the body is the decoded "
+                            + "text of the first part of the mail that has data. In raw mode, the subject, from, to, cc, "
+                            + "bcc and Message-ID headers are not set.")
     private boolean raw;
-    @UriParam
+    @UriParam(description = "The name of the application, sent to Google in the User-Agent header of each request, for "
+                            + "example camel-google-mail/1.0.")
     private String applicationName;
-    @UriParam(defaultValue = "is:unread")
+    @UriParam(description = "The Gmail search query that selects the mails to consume, in the format of the Gmail "
+                            + "search box, for example is:unread from:example.com.",
+              defaultValue = "is:unread")
     private String query = "is:unread";
-    @UriParam(defaultValue = "10")
+    @UriParam(description = "The maximum number of mails to consume per poll. Gmail accepts at most 500.", defaultValue = "10")
     private long maxResults = 10L;
-    @UriParam
+    @UriParam(description = "Comma-separated names of the labels a mail must have to be consumed (all of them), such as "
+                            + "INBOX or the name of a user label. The names are matched ignoring case; a name that "
+                            + "matches no label of the mailbox is ignored.")
     private String labels;
-    @UriParam(defaultValue = "true")
+    @UriParam(description = "Whether to mark the mail as read (remove the UNREAD label) when its exchange completes. "
+                            + "When the exchange fails, the mail is marked as unread.",
+              defaultValue = "true")
     private boolean markAsRead = true;
     /* Service account */
-    @UriParam(label = "security")
+    @UriParam(description = "The key of a service account, in JSON format, to authenticate as that service account. A "
+                            + "key encoded in Base64 is accepted with the prefix base64:.",
+              label = "security")
     private String serviceAccountKey;
-    @UriParam
+    @UriParam(description = "The email address of the user to impersonate with domain-wide delegation of the service "
+                            + "account (serviceAccountKey).")
     private String delegate;
-    @UriParam
+    @UriParam(description = "The OAuth 2.0 scopes, separated by comma, that set the access the application has to the "
+                            + "mailbox, such as https://www.googleapis.com/auth/gmail.readonly. See "
+                            + "https://developers.google.com/identity/protocols/oauth2/scopes for the scopes of the Gmail "
+                            + "API.")
     private String scopes;
 
     @Override
@@ -67,9 +88,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return clientId;
     }
 
-    /**
-     * Client ID of the mail application
-     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -79,9 +97,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return clientSecret;
     }
 
-    /**
-     * Client secret of the mail application
-     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -91,9 +106,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return accessToken;
     }
 
-    /**
-     * OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage.
-     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -103,10 +115,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return refreshToken;
     }
 
-    /**
-     * OAuth 2 refresh token. Using this, the Google Mail component can obtain a new accessToken whenever the current
-     * one expires - a necessity if the application is long-lived.
-     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -115,10 +123,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return raw;
     }
 
-    /**
-     * Whether to store the entire email message in an RFC 2822 formatted and base64url encoded string (in JSon format),
-     * in the Camel message body.
-     */
     public void setRaw(boolean raw) {
         this.raw = raw;
     }
@@ -127,9 +131,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return applicationName;
     }
 
-    /**
-     * Google mail application name. Example would be "camel-google-mail/1.0"
-     */
     public void setApplicationName(String applicationName) {
         this.applicationName = applicationName;
     }
@@ -138,9 +139,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return index;
     }
 
-    /**
-     * Currently not in use
-     */
     public void setIndex(String index) {
         this.index = index;
     }
@@ -149,9 +147,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return query;
     }
 
-    /**
-     * The query to execute on gmail box
-     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -160,9 +155,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return maxResults;
     }
 
-    /**
-     * Max results to be returned
-     */
     public void setMaxResults(long maxResults) {
         this.maxResults = maxResults;
     }
@@ -171,9 +163,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return labels;
     }
 
-    /**
-     * Comma separated list of labels to take into account
-     */
     public void setLabels(String labels) {
         this.labels = labels;
     }
@@ -182,9 +171,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return markAsRead;
     }
 
-    /**
-     * Mark the message as read once it has been consumed
-     */
     public void setMarkAsRead(boolean markAsRead) {
         this.markAsRead = markAsRead;
     }
@@ -194,11 +180,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return serviceAccountKey;
     }
 
-    /**
-     * Sets "*.json" file with credentials for Service account
-     *
-     * @param serviceAccountKey String file, classpath, or http url
-     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -208,9 +189,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         return delegate;
     }
 
-    /**
-     * Delegate for wide-domain service account
-     */
     public void setDelegate(String delegate) {
         this.delegate = delegate;
     }
@@ -228,13 +206,6 @@ public class GoogleMailStreamConfiguration implements Cloneable, GoogleCommonCon
         }
     }
 
-    /**
-     * Specifies the level of permissions you want a calendar application to have to a user account. See
-     * https://developers.google.com/identity/protocols/googlescopes for more info. Multiple scopes can be separated by
-     * comma.
-     *
-     * @see com.google.api.services.gmail.GmailScopes
-     */
     public void setScopes(String scopes) {
         this.scopes = scopes;
     }

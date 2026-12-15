@@ -2,7 +2,7 @@
 :doctitle: Write Ahead Log Strategy for Resume API
 :shortname: wal
 :artifactid: camel-wal
-:description: Write Ahead Log Strategy for Resume API
+:description: Resume strategy that keeps the records in processing and processed in a local write-ahead log, wrapping another resume strategy
 :since: 3.20
 :supportlevel: Stable
 :tabs-sync-option:

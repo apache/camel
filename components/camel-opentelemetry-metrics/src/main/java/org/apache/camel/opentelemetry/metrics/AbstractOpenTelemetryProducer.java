@@ -54,21 +54,22 @@ abstract public class AbstractOpenTelemetryProducer<T> extends DefaultProducer {
     @Override
     public void process(Exchange exchange) {
         Message in = exchange.getIn();
-        String defaultMetricsName = simple(exchange, getEndpoint().getMetricName(), String.class);
-        String finalMetricsName = getStringHeader(in, HEADER_METRIC_NAME, defaultMetricsName);
-        String defaultMetricsDescription = simple(exchange, getEndpoint().getMetricsDescription(), String.class);
-        String finalMetricsDescription = getStringHeader(in, HEADER_METRIC_DESCRIPTION, defaultMetricsDescription);
-
-        // only the attributes from the endpoint are simple expressions, the attributes from the header are used as given
-        AttributesBuilder ab = Attributes.builder();
-        attributes.forEach((key, value) -> ab.put(
-                simple(exchange, key.getKey(), String.class),
-                simple(exchange, value.toString(), String.class)));
-        getAttributesHeader(in, HEADER_METRIC_ATTRIBUTES, Attributes.empty())
-                .forEach((key, value) -> ab.put(key.getKey(), value.toString()));
-        ab.put(CAMEL_CONTEXT_ATTRIBUTE, getEndpoint().getCamelContext().getName());
 
         try {
+            String defaultMetricsName = simple(exchange, getEndpoint().getMetricName(), String.class);
+            String finalMetricsName = getStringHeader(in, HEADER_METRIC_NAME, defaultMetricsName);
+            String defaultMetricsDescription = simple(exchange, getEndpoint().getMetricsDescription(), String.class);
+            String finalMetricsDescription = getStringHeader(in, HEADER_METRIC_DESCRIPTION, defaultMetricsDescription);
+
+            // only the attributes from the endpoint are simple expressions, the attributes from the header are used as given
+            AttributesBuilder ab = Attributes.builder();
+            attributes.forEach((key, value) -> ab.put(
+                    simple(exchange, key.getKey(), String.class),
+                    simple(exchange, value.toString(), String.class)));
+            getAttributesHeader(in, HEADER_METRIC_ATTRIBUTES, Attributes.empty())
+                    .forEach((key, value) -> ab.put(key.getKey(), value.toString()));
+            ab.put(CAMEL_CONTEXT_ATTRIBUTE, getEndpoint().getCamelContext().getName());
+
             doProcess(exchange, finalMetricsName, finalMetricsDescription, ab.build());
         } catch (Exception e) {
             exchange.setException(e);

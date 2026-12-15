@@ -33,7 +33,7 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.hazelcast.HazelcastConstants.SCHEME_SET;
 
 /**
- * Perform operations on <a href="http://www.hazelcast.com/">Hazelcast</a> distributed set.
+ * Add and remove the items of a Hazelcast distributed set, and receive an event when an item is added or removed.
  */
 @UriEndpoint(firstVersion = "2.7.0", scheme = SCHEME_SET, title = "Hazelcast Set", syntax = "hazelcast-set:cacheName",
              category = { Category.CACHE, Category.CLUSTERING }, headersClass = HazelcastConstants.class)

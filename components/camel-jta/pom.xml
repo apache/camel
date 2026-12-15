@@ -23,14 +23,14 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>components</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-jta</artifactId>
     <packaging>jar</packaging>
 
     <name>Camel :: JTA</name>
-    <description>Using Camel With JTA Transaction Manager</description>
+    <description>Base JtaTransactionPolicy and JTA transaction error handler for transacted routes that use a JTA TransactionManager</description>
 
     <properties>
         <firstVersion>3.4.0</firstVersion>

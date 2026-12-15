@@ -16,9 +16,14 @@
  */
 package org.apache.camel.processor;
 
+import java.io.InputStream;
+import java.io.StringReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Set;
 
 import org.apache.camel.ContextTestSupport;
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spi.BrowsableVariableRepository;
@@ -29,12 +34,42 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * Receiving into a variable again replaces all its header variables, so a header that the new reply does not have is
  * not kept with the value from the previous reply.
  */
 class ToVariableReceiveHeadersTest extends ContextTestSupport {
+
+    @Test
+    void testReceiveWithStreamHeader() throws Exception {
+        try (InputStream stream = Files.newInputStream(Path.of("src/test/resources/org/apache/camel/util/foo.txt"))) {
+            assertReceivedWithHeader(stream);
+            assertEquals('f', stream.read());
+        }
+    }
+
+    @Test
+    void testReceiveWithReaderHeader() throws Exception {
+        try (StringReader reader = new StringReader("sample")) {
+            assertReceivedWithHeader(reader);
+            assertEquals('s', reader.read());
+        }
+    }
+
+    private void assertReceivedWithHeader(Object handle) {
+        Exchange reply = template.request("direct:stream", e -> {
+            e.getMessage().setBody("original");
+            e.getMessage().setHeader("handle", handle);
+        });
+
+        assertNull(reply.getException());
+        assertEquals("original", reply.getMessage().getBody());
+        assertEquals("Bye original", reply.getVariable("resp"));
+        assertSame(handle, reply.getMessage().getHeader("handle"));
+        assertSame(handle, reply.getVariable("header:resp.handle"));
+    }
 
     @Test
     void testReceiveTwice() throws Exception {
@@ -141,6 +176,8 @@ class ToVariableReceiveHeadersTest extends ContextTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() {
+                from("direct:stream").toV("direct:svc", null, "resp");
+
                 from("direct:local")
                         .setBody(constant("first")).toV("direct:svc", null, "other")
                         .setBody(constant("first")).toV("direct:svc", null, "resp")

@@ -18,6 +18,7 @@ package org.apache.camel.component.opensearch;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.hc.client5.http.auth.AuthScope;
 import org.apache.hc.client5.http.auth.Credentials;
@@ -37,7 +38,8 @@ class NodeScopedCredentialsProviderTest {
                     new HttpHost("https", "os2.example.com", 9243),
                     new HttpHost("https", "os3.example.com", -1)));
 
-    private final NodeScopedCredentialsProvider provider = new NodeScopedCredentialsProvider(CREDENTIALS, () -> nodes);
+    private final NodeScopedCredentialsProvider provider = new NodeScopedCredentialsProvider(
+            CREDENTIALS, Set.of("http", "https"), () -> nodes);
 
     @Test
     void offersTheCredentialsToEveryNode() {
@@ -66,6 +68,18 @@ class NodeScopedCredentialsProviderTest {
         assertNull(credentialsFor("http", "os1.example.com", 9300));
         assertNull(credentialsFor("https", "os1.example.com", 9200));
         assertNull(credentialsFor("http", "os2.example.com", 9243));
+    }
+
+    @Test
+    void credentialsAreOfferedOnlyOverTheSchemesOfTheConfiguredHosts() {
+        // the configured hosts use https, and the client lists a node with http too, as the sniffer can
+        List<HttpHost> current
+                = List.of(new HttpHost("https", "os1.example.com", 9200), new HttpHost("http", "os2.example.com", 9200));
+        NodeScopedCredentialsProvider httpsOnly
+                = new NodeScopedCredentialsProvider(CREDENTIALS, Set.of("https"), () -> current);
+
+        assertSame(CREDENTIALS, httpsOnly.getCredentials(new AuthScope("https", "os1.example.com", 9200, null, null), null));
+        assertNull(httpsOnly.getCredentials(new AuthScope("http", "os2.example.com", 9200, null, null), null));
     }
 
     @Test

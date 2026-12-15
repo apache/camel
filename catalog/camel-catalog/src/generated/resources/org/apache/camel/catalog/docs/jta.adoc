@@ -2,7 +2,7 @@
 :doctitle: JTA
 :shortname: jta
 :artifactid: camel-jta
-:description: Using Camel With JTA Transaction Manager
+:description: Base JtaTransactionPolicy and JTA transaction error handler for transacted routes that use a JTA TransactionManager
 :since: 3.4
 :supportlevel: Stable
 :tabs-sync-option:

@@ -23,14 +23,14 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>core</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-management</artifactId>
     <packaging>jar</packaging>
 
     <name>Camel :: Management</name>
-    <description>Camel Management</description>
+    <description>JMX management of Camel: MBeans for the CamelContext, routes, processors, endpoints, components, thread pools and services, with performance statistics</description>
 
     <properties>
         <firstVersion>3.0.0</firstVersion>

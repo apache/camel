@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "event",
     "title": "Camel Events",
-    "description": "The most recent Camel events",
+    "description": "The most recent Camel events, oldest first, in three lists: route events, exchange events and the other events, such as CamelContext started",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.EventConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
@@ -34,16 +34,16 @@
             },
             "message": {
               "type": "string",
-              "description": "The event's string representation"
+              "description": "The event as text"
             },
             "details": {
               "type": "object",
               "additionalProperties": true,
-              "description": "Structured event metadata as JSON"
+              "description": "All the fields of the event, as JSON"
             }
           }
         },
-        "description": "The most recent Camel events (only present when there are any)"
+        "description": "The most recent events that are not route or exchange events, such as CamelContext started, oldest first (only present when there are any)"
       },
       "routeEvents": {
         "type": "array",
@@ -64,16 +64,16 @@
             },
             "message": {
               "type": "string",
-              "description": "The event's string representation"
+              "description": "The event as text"
             },
             "details": {
               "type": "object",
               "additionalProperties": true,
-              "description": "Structured event metadata as JSON"
+              "description": "All the fields of the event, as JSON"
             }
           }
         },
-        "description": "The most recent route events (only present when there are any)"
+        "description": "The most recent route events, oldest first (only present when there are any)"
       },
       "exchangeEvents": {
         "type": "array",
@@ -94,16 +94,16 @@
             },
             "message": {
               "type": "string",
-              "description": "The event's string representation"
+              "description": "The event as text"
             },
             "details": {
               "type": "object",
               "additionalProperties": true,
-              "description": "Structured event metadata as JSON"
+              "description": "All the fields of the event, as JSON"
             }
           }
         },
-        "description": "The most recent exchange events (only present when there are any)"
+        "description": "The most recent exchange events, oldest first (only present when there are any)"
       }
     }
   }

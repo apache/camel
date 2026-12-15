@@ -35,7 +35,8 @@ import static com.mongodb.client.model.Filters.eq;
 import static org.apache.camel.component.mongodb.MongoDbConstants.MONGO_ID;
 
 @Metadata(label = "bean",
-          description = "Idempotent repository that uses MongoDB to store message ids.",
+          description = "Idempotent repository that stores the message ids in a MongoDB collection, one document per id with"
+                        + " the id in the _id field.",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "MongoDB based message id repository")
@@ -43,9 +44,9 @@ public class MongoDbIdempotentRepository extends ServiceSupport implements Idemp
 
     @Metadata(description = "The MongoClient to use for connecting to the MongoDB server", required = true)
     private MongoClient mongoClient;
-    @Metadata(description = "The Database name", required = true)
+    @Metadata(description = "Name of the MongoDB database that holds the collection.", required = true)
     private String dbName;
-    @Metadata(description = "The collection name", required = true)
+    @Metadata(description = "Name of the MongoDB collection that holds the message ids.", required = true)
     private String collectionName;
 
     private MongoCollection<Document> collection;

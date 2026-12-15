@@ -29,18 +29,20 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "log", description = "Logging framework")
+@DevConsole(name = "log",
+            description = "The loggers of Log4j 2 and their log levels, read from the Log4j JMX MBeans (empty when Log4j 2 is not used or its JMX MBeans are not registered)")
 public class LogDevConsole extends AbstractDevConsole {
 
     // log4j support
     private static final String LOG4J_MBEAN = "org.apache.logging.log4j2";
 
     public record Response(
-            @Metadata(description = "The logger names mapped to their log level (only present when available)") Map<String, String> levels) {
+            @Metadata(description = "The logger names mapped to their log level; the root logger is named root (only present when available)") Map<String, String> levels) {
     }
 
     public LogDevConsole() {
-        super("camel", "log", "Log", "Logging framework");
+        super("camel", "log", "Log",
+              "The loggers of Log4j 2 and their log levels, read from the Log4j JMX MBeans (empty when Log4j 2 is not used or its JMX MBeans are not registered)");
     }
 
     @Override

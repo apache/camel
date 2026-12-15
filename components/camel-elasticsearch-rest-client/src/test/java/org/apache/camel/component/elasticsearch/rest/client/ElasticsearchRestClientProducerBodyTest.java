@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -106,6 +107,19 @@ class ElasticsearchRestClientProducerBodyTest {
         template.requestBody(uri + "&operation=SEARCH", Map.of("title", "camel"), String.class);
 
         assertEquals(json("{\"query\":{\"bool\":{\"must\":[{\"match\":{\"title\":\"camel\"}}]}}}"), json(single().body()));
+    }
+
+    @Test
+    void searchAcceptsMapWithDifferentValueTypes() throws Exception {
+        LinkedHashMap<String, Object> query = new LinkedHashMap<>();
+        query.put("count", 42);
+        query.put("active", true);
+        template.requestBody(uri + "&operation=SEARCH", query, String.class);
+
+        JsonNode must = json(single().body()).get("query").get("bool").get("must");
+        assertEquals(2, must.size());
+        assertEquals(json("{\"match\":{\"count\":42}}"), must.get(0));
+        assertEquals(json("{\"match\":{\"active\":true}}"), must.get(1));
     }
 
     @Test

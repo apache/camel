@@ -31,8 +31,8 @@ public final class StitchConstants {
               javaType = "org.apache.camel.component.stitch.client.models.StitchSchema or Map")
     public static final String SCHEMA = HEADER_PREFIX + "Schema";
     @Metadata(label = "producer",
-              description = "The Primary Key fields of the source table, as a comma separated String without spaces. It"
-                            + " overrides the keyNames option.",
+              description = "The Primary Key fields of the source table. It overrides the keyNames option."
+                            + " Accepted as a Collection of String or as a comma-separated String without spaces.",
               javaType = "Collection<String>")
     public static final String KEY_NAMES = HEADER_PREFIX + "KeyNames";
     // headers set by producer

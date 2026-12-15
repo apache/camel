@@ -21,6 +21,7 @@ import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 final class DuckDbInsertSupport {
 
@@ -31,14 +32,24 @@ final class DuckDbInsertSupport {
         if (rows.isEmpty()) {
             return 0;
         }
-        if (!(rows.get(0) instanceof Map)) {
-            throw new DuckDbException("Insert body must be a List of Map entries when using operation=insert");
+        for (Object row : rows) {
+            if (!(row instanceof Map)) {
+                throw new DuckDbException("Insert body must be a List of Map entries when using operation=insert");
+            }
         }
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> maps = (List<Map<String, Object>>) rows;
         List<String> columns = new ArrayList<>(maps.get(0).keySet());
         if (columns.isEmpty()) {
             throw new DuckDbException("Insert row maps must contain at least one column");
+        }
+        Set<String> columnSet = maps.get(0).keySet();
+        for (int i = 1; i < maps.size(); i++) {
+            Set<String> rowColumns = maps.get(i).keySet();
+            if (!rowColumns.equals(columnSet)) {
+                throw new DuckDbException(
+                        "Insert row " + i + " has different columns than row 0: " + rowColumns + " instead of " + columnSet);
+            }
         }
 
         String sql = buildInsertSql(table, columns);

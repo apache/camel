@@ -294,26 +294,33 @@ public final class HttpHelper {
      * <p/>
      * The file name extension is compared, case-insensitively, against each comma-separated entry of the whitelist
      * exactly and not as a substring: a whitelist of {@code txt} must not accept an upload named {@code evil.x} just
-     * because {@code "txt".contains("x")}. A file is accepted when no whitelist is configured, when the whitelist is
-     * {@code *}, or when the file name has no extension. The configured whitelist value is not modified.
+     * because {@code "txt".contains("x")}. A file is accepted when no whitelist is configured or when the whitelist is
+     * {@code *}; when a concrete whitelist is configured, a file name with no extension is not accepted. A {@code null}
+     * file name means that no file name was submitted, as for a plain multipart form field: that is not a file upload,
+     * so there is no extension to check and it is accepted. The configured whitelist value is not modified.
      *
      * @param  whitelist the configured {@code fileNameExtWhitelist} (may be {@code null})
-     * @param  fileName  the file name submitted by the client
+     * @param  fileName  the file name submitted by the client (may be {@code null} when the part carries none)
      * @return           true if the file is accepted
      */
     public static boolean isFileNameExtWhitelisted(String whitelist, String fileName) {
         if (whitelist == null) {
             return true;
         }
-        String ext = FileUtil.onlyExt(fileName);
-        if (ext == null) {
-            return true;
-        }
-        ext = ext.toLowerCase(Locale.US);
         String lcWhitelist = whitelist.toLowerCase(Locale.US);
         if (lcWhitelist.equals("*")) {
             return true;
         }
+        if (fileName == null) {
+            // no file name was submitted, so this is not a file upload (the servlet and jetty bindings also pass
+            // the plain form fields of a multipart request through here) and there is no extension to check
+            return true;
+        }
+        String ext = FileUtil.onlyExt(fileName);
+        if (ext == null) {
+            return false;
+        }
+        ext = ext.toLowerCase(Locale.US);
         for (String allowed : lcWhitelist.split(",")) {
             if (allowed.trim().equals(ext)) {
                 return true;

@@ -2,7 +2,7 @@
 :doctitle: MDC Logging
 :shortname: mdc
 :artifactid: camel-mdc
-:description: Logging MDC (Mapped Diagnostic Context) Service
+:description: Put the exchange, message, route, context and correlation ids, and chosen headers and exchange properties, into the logging MDC (Mapped Diagnostic Context) while Camel processes an exchange
 :since: 4.15
 :supportlevel: Preview
 :tabs-sync-option:
@@ -61,6 +61,18 @@ This is the list of default MDC values included in each execution:
 * camel.threadId
 
 If they exist in the Exchange, then, they will be included in the MDC. You can use `camel.mdc.customExchangeHeaders` and `camel.mdc.customExchangeProperties` to include any further header and property you need to trace.
+
+=== Breadcrumb
+
+The `camel.breadcrumbId` is the `breadcrumbId` header of the message. It is included when breadcrumbs are enabled (`camel.main.useBreadcrumb=true`), or when the message has this header.
+
+When breadcrumbs are enabled, Camel also keeps the breadcrumb on the exchange. The `camel.breadcrumbId` is then still in the MDC when the message no longer has the header, for example after `removeHeaders("*")`, or in an `onException` that uses `useOriginalMessage`. A `breadcrumbId` header that the route sets takes precedence.
+
+=== Trace ids
+
+With a tracer of `camel-telemetry` (such as `camel-opentelemetry2` or `camel-micrometer-observability`) and its `traceHeadersInclusion` option enabled, the trace and span ids are the `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` headers, which you add with `camel.mdc.customExchangeHeaders=CAMEL_TRACE_ID,CAMEL_SPAN_ID`.
+
+The tracer also keeps the ids of the current span on the exchange. When these headers are selected (by name, by a pattern or with `+*+`) and the message has no `CAMEL_TRACE_ID` header, for example after `+removeHeaders("*")+` or in an `onException` that uses `useOriginalMessage`, the MDC gets the kept ids. The kept ids are not written back into the message. A `CAMEL_TRACE_ID` header that is present takes precedence: then no kept id is used, not even for `CAMEL_SPAN_ID`.
 
 == Configuration
 

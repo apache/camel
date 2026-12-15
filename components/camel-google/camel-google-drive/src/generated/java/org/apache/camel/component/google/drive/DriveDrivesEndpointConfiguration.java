@@ -17,34 +17,34 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "drive-drives", 
            description = "The drives collection of methods",
-           apiMethods = {@ApiMethod(methodName = "create", description="Creates a shared drive", signatures={"com.google.api.services.drive.Drive$Drives$Create create(String requestId, com.google.api.services.drive.model.Drive content)"}), @ApiMethod(methodName = "delete", description="Permanently deletes a shared drive for which the user is an organizer", signatures={"com.google.api.services.drive.Drive$Drives$Delete delete(String driveId)"}), @ApiMethod(methodName = "get", description="Gets a shared drive's metadata by ID", signatures={"com.google.api.services.drive.Drive$Drives$Get get(String driveId)"}), @ApiMethod(methodName = "hide", description="Hides a shared drive from the default view", signatures={"com.google.api.services.drive.Drive$Drives$Hide hide(String driveId)"}), @ApiMethod(methodName = "list", description="Lists the user's shared drives", signatures={"com.google.api.services.drive.Drive$Drives$List list()"}), @ApiMethod(methodName = "unhide", description="Restores a shared drive to the default view", signatures={"com.google.api.services.drive.Drive$Drives$Unhide unhide(String driveId)"}), @ApiMethod(methodName = "update", description="Updates the metadata for a shared drive", signatures={"com.google.api.services.drive.Drive$Drives$Update update(String driveId, com.google.api.services.drive.model.Drive content)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "create", description="Creates a shared drive", signatures={"com.google.api.services.drive.Drive$Drives$Create create(String requestId, com.google.api.services.drive.model.Drive content)"}), @ApiMethod(methodName = "delete", description="Permanently deletes a shared drive for which the user is an organizer", signatures={"com.google.api.services.drive.Drive$Drives$Delete delete(String driveId)"}), @ApiMethod(methodName = "get", description="Gets a shared drive's metadata by ID", signatures={"com.google.api.services.drive.Drive$Drives$Get get(String driveId)"}), @ApiMethod(methodName = "hide", description="Hides a shared drive from the default view", signatures={"com.google.api.services.drive.Drive$Drives$Hide hide(String driveId)"}), @ApiMethod(methodName = "list", description="Lists the user's shared drives, one page per call", signatures={"com.google.api.services.drive.Drive$Drives$List list()"}), @ApiMethod(methodName = "unhide", description="Restores a shared drive to the default view", signatures={"com.google.api.services.drive.Drive$Drives$Unhide unhide(String driveId)"}), @ApiMethod(methodName = "update", description="Updates the metadata for a shared drive", signatures={"com.google.api.services.drive.Drive$Drives$Update update(String driveId, com.google.api.services.drive.model.Drive content)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class DriveDrivesEndpointConfiguration extends GoogleDriveConfiguration {
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "delete", description="Whether any items inside the shared drive should also be deleted")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "delete", description="Whether any items inside the shared drive should also be deleted; only supported when useDomainAdminAccess is also true", optional = true)})
     private java.lang.Boolean allowItemDeletion;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The com.google.api.services.drive.model.Drive"), @ApiMethod(methodName = "update", description="The com.google.api.services.drive.model.Drive")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The shared drive to create, with its name"), @ApiMethod(methodName = "update", description="The shared drive fields to change, with patch semantics")})
     private com.google.api.services.drive.model.Drive content;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The ID of the shared drive"), @ApiMethod(methodName = "get", description="The ID of the shared drive"), @ApiMethod(methodName = "hide", description="The ID of the shared drive"), @ApiMethod(methodName = "unhide", description="The ID of the shared drive"), @ApiMethod(methodName = "update", description="The ID of the shared drive")})
     private String driveId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of shared drives to return per page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Maximum number of shared drives to return per page, default 10, at most 100", optional = true)})
     private java.lang.Integer pageSize;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token for shared drives")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Page token for shared drives", optional = true)})
     private java.lang.String pageToken;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Query string for searching shared drives")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Query string for searching shared drives", optional = true)})
     private java.lang.String q;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="Required. An ID, such as a random UUID, which uniquely identifies this user's request for idempotent creation of a shared drive. A repeated request by the same user and with the same request ID will avoid creating duplicates by attempting to create the same shared drive. If the shared drive already exists a 409 error will be returned.")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="An ID, such as a random UUID, that identifies this request for the idempotent creation of a shared drive; a repeated request with the same ID returns a 409 error instead of a duplicate")})
     private String requestId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "delete", description="Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs"), @ApiMethod(methodName = "get", description="Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs"), @ApiMethod(methodName = "list", description="Issue the request as a domain administrator; if set to true, then all shared drives of the domain in which the requester is an administrator are returned"), @ApiMethod(methodName = "update", description="Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "delete", description="Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs", optional = true), @ApiMethod(methodName = "get", description="Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs", optional = true), @ApiMethod(methodName = "list", description="Issue the request as a domain administrator; if set to true, then all shared drives of the domain in which the requester is an administrator are returned", optional = true), @ApiMethod(methodName = "update", description="Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs", optional = true)})
     private java.lang.Boolean useDomainAdminAccess;
 
     public java.lang.Boolean getAllowItemDeletion() {

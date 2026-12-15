@@ -49,7 +49,8 @@ import org.apache.camel.support.component.ApiMethod;
 import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 
 /**
- * Upload, download and manage files, folders, groups, collaborations, etc. on box.com.
+ * Upload, download and manage the files, folders, comments, collaborations, tasks, groups and users of Box, and receive
+ * the events of a Box user.
  */
 @UriEndpoint(firstVersion = "2.14.0", scheme = "box", title = "Box", syntax = "box:apiName/methodName",
              apiSyntax = "apiName/methodName",
@@ -156,7 +157,7 @@ public class BoxEndpoint extends AbstractApiEndpoint<BoxApiName, BoxConfiguratio
             // get shared singleton connection from Component
             this.boxConnection = component.getBoxConnection();
         } else {
-            this.boxConnection = BoxConnectionHelper.createConnection(configuration);
+            this.boxConnection = BoxConnectionHelper.createConnection(getCamelContext(), configuration);
         }
     }
 

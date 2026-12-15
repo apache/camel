@@ -29,6 +29,8 @@ import static org.apache.camel.component.hashicorp.vault.HashicorpVaultClientSet
 import static org.apache.camel.component.hashicorp.vault.HashicorpVaultClientSettings.AZURE_CLIENT_ID_ENV;
 import static org.apache.camel.component.hashicorp.vault.HashicorpVaultClientSettings.AZURE_RESOURCE_ENV;
 import static org.apache.camel.component.hashicorp.vault.HashicorpVaultClientSettings.CLOUD_ENV;
+import static org.apache.camel.component.hashicorp.vault.HashicorpVaultClientSettings.GCP_CREDENTIALS_FILE_ENV;
+import static org.apache.camel.component.hashicorp.vault.HashicorpVaultClientSettings.GCP_SERVICE_ACCOUNT_ID_ENV;
 import static org.apache.camel.component.hashicorp.vault.HashicorpVaultClientSettings.HOST_ENV;
 import static org.apache.camel.component.hashicorp.vault.HashicorpVaultClientSettings.JWT_FILE_ENV;
 import static org.apache.camel.component.hashicorp.vault.HashicorpVaultClientSettings.KEY_STORE_ENV;
@@ -119,7 +121,8 @@ class HashicorpVaultClientSettingsTest {
         Map<String, String> environment = Map.of(
                 AWS_IAM_SERVER_ID_ENV, "vault.example.com", AWS_REGION_ENV, "eu-west-1",
                 AWS_STS_ENDPOINT_ENV, "https://sts.eu-west-1.amazonaws.com", AZURE_RESOURCE_ENV, "https://vault.hashicorp.com",
-                AZURE_CLIENT_ID_ENV, "1b2c3d4e");
+                AZURE_CLIENT_ID_ENV, "1b2c3d4e", GCP_SERVICE_ACCOUNT_ID_ENV, "camel@my-project.iam.gserviceaccount.com",
+                GCP_CREDENTIALS_FILE_ENV, "/etc/gcp/key.json");
 
         HashicorpVaultClientSettings settings
                 = HashicorpVaultClientSettings.fromEnvironmentOrConfiguration(configuration(), environment::get);
@@ -129,6 +132,8 @@ class HashicorpVaultClientSettingsTest {
         assertEquals("https://sts.eu-west-1.amazonaws.com", settings.getAwsStsEndpoint());
         assertEquals("https://vault.hashicorp.com", settings.getAzureResource());
         assertEquals("1b2c3d4e", settings.getAzureClientId());
+        assertEquals("camel@my-project.iam.gserviceaccount.com", settings.getGcpServiceAccountId());
+        assertEquals("/etc/gcp/key.json", settings.getGcpCredentialsFile());
         assertNull(settings.getHost());
     }
 
@@ -139,6 +144,8 @@ class HashicorpVaultClientSettingsTest {
         configuration.setAwsRegion("eu-west-1");
         configuration.setAwsStsEndpoint("https://sts.eu-west-1.amazonaws.com");
         configuration.setAzureClientId("1b2c3d4e");
+        configuration.setGcpServiceAccountId("camel@my-project.iam.gserviceaccount.com");
+        configuration.setGcpCredentialsFile("/etc/gcp/key.json");
 
         HashicorpVaultClientSettings settings
                 = HashicorpVaultClientSettings.fromEnvironmentOrConfiguration(configuration, name -> null);
@@ -149,6 +156,8 @@ class HashicorpVaultClientSettingsTest {
         // the default resource of the configuration
         assertEquals("https://management.azure.com/", settings.getAzureResource());
         assertEquals("1b2c3d4e", settings.getAzureClientId());
+        assertEquals("camel@my-project.iam.gserviceaccount.com", settings.getGcpServiceAccountId());
+        assertEquals("/etc/gcp/key.json", settings.getGcpCredentialsFile());
     }
 
     @Test

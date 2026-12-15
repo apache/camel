@@ -105,6 +105,11 @@ class KubernetesNotReadyLeaseHolderTest extends CamelTestSupport {
         recorders.get(other).waitForLeader(other::equals, 3L * LEASE_TIME_MILLIS, TimeUnit.MILLISECONDS);
         assertEquals(other, getHolder());
 
+        // wait for the old leader to have recorded its own step-down (a null event since notReadySince) before
+        // checking: on a loaded CI machine, the other pod can become the leader (allowing the waitForLeader above to
+        // return) while the old leader's controller has not yet polled and detected its own non-readiness
+        awaitLeadershipGivenUp(leader, notReadySince);
+
         // once the old leader saw that it is not ready (no leader), it did not report itself as leader again
         List<String> events = recorders.get(leader).getLeadershipInfo().stream()
                 .filter(info -> info.getChangeTimestamp() >= notReadySince)

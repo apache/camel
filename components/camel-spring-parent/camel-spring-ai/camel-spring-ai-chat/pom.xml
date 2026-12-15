@@ -25,13 +25,17 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-spring-ai-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-spring-ai-chat</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Spring AI :: Chat</name>
     <description>Camel Spring AI Chat component</description>
+
+    <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
+    </properties>
 
     <dependencies>
         <!-- Camel dependencies -->

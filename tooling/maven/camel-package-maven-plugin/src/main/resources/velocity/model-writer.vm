@@ -199,8 +199,6 @@ public class ModelWriter extends BaseWriter {
         doWriteElement("${n}", def.${member.getter}(), this::doWrite${t});
                             #end
                         #end
-                    #elseif( $member.xmlAnyElement )
-        domElements(def.${member.getter}());
                     #else
                         #set( $t = $root.simpleName )
                         #set( $n = $member.xmlRootElement.name() )

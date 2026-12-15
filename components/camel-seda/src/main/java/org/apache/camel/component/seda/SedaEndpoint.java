@@ -99,6 +99,8 @@ public class SedaEndpoint extends DefaultEndpoint
                             + " with the same name that sets a different size fails to start. A PriorityBlockingQueue (from"
                             + " PriorityBlockingQueueFactory) is unbounded and uses it only as its initial capacity.")
     private int size = SedaConstants.QUEUE_SIZE;
+    // true when the user explicitly set size via URI parameter or setter (even to the default value)
+    private boolean sizeSet;
     @UriParam(label = "advanced", defaultValue = "100",
               description = "Not used by this endpoint: browsing it returns all the messages waiting in the queue. The value is"
                             + " only shown as the browse limit in JMX.")
@@ -107,9 +109,11 @@ public class SedaEndpoint extends DefaultEndpoint
     @UriParam(label = "consumer", defaultValue = "1",
               description = "The number of threads that poll the queue and process the messages (at most 500, unless"
                             + " limitConcurrentConsumers is disabled). When virtualThreadPerTask is enabled, it is instead the"
-                            + " maximum number of messages processed at the same time, where 0 means no limit, and the value 1"
-                            + " (the default) is changed to 0.")
+                            + " maximum number of messages processed at the same time, where 0 means no limit; when not set"
+                            + " explicitly, the default of 1 is changed to 0 (no limit).")
     private int concurrentConsumers = 1;
+    // true when the user explicitly set concurrentConsumers via URI parameter or setter (even to the default value)
+    private boolean concurrentConsumersSet;
     @UriParam(label = "consumer,advanced", defaultValue = "true",
               description = "Whether to limit the number of concurrentConsumers to the maximum of 500. By default, an exception will be thrown"
                             + " if an endpoint is configured with a greater number. You can disable that check by turning this option off.")
@@ -268,16 +272,18 @@ public class SedaEndpoint extends DefaultEndpoint
                 // can use the already existing queue referenced from the component; a released or
                 // de-listed reference must not be reused as the component no longer tracks it
                 if (getComponent() != null) {
-                    // use null to indicate default size (= use what the existing queue has been configured with)
-                    Integer size = (getSize() == Integer.MAX_VALUE || getSize() == SedaConstants.QUEUE_SIZE) ? null : getSize();
+                    // use null to indicate default size (= use what the existing queue has been configured with);
+                    // only treat the size as "not set" when the user has not explicitly configured it.
+                    // MAX_VALUE (unbounded) is passed as-is; getOrCreateQueue() handles the normalisation.
+                    Integer size = sizeSet ? getSize() : null;
                     ref = getComponent().getOrCreateQueue(this, size, isMultipleConsumers(), queueFactory);
                     queue = ref.getQueue();
                     String key = getComponent().getQueueKey(getEndpointUri());
                     LOG.debug("Endpoint {} is using shared queue: {} with size: {}", this, key,
                             ref.getSize() != null ? ref.getSize() : Integer.MAX_VALUE);
-                    // and set the size we are using
+                    // and set the size we are using (direct assignment: this is internal sync, not a user setting)
                     if (ref.getSize() != null) {
-                        setSize(ref.getSize());
+                        this.size = ref.getSize();
                     }
                 } else {
                     // fallback and create queue (as this endpoint has no component)
@@ -433,6 +439,7 @@ public class SedaEndpoint extends DefaultEndpoint
 
     public void setSize(int size) {
         this.size = size;
+        this.sizeSet = true;
     }
 
     /**
@@ -486,6 +493,18 @@ public class SedaEndpoint extends DefaultEndpoint
     }
 
     public void setConcurrentConsumers(int concurrentConsumers) {
+        this.concurrentConsumers = concurrentConsumers;
+        this.concurrentConsumersSet = true;
+    }
+
+    /**
+     * Package-private: applies the component-level default without marking the value as user-set. Called by
+     * {@link SedaComponent} to propagate its default; {@link #setConcurrentConsumers(int)} is for user-facing calls.
+     * <p>
+     * Callers must ensure that any user-provided override is applied afterwards via
+     * {@link #setConcurrentConsumers(int)}, so that {@code concurrentConsumersSet} reflects user intent.
+     */
+    void setConcurrentConsumersDefault(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
 
@@ -660,8 +679,9 @@ public class SedaEndpoint extends DefaultEndpoint
         if (getComponent() != null && (ref == null || queue == null || !ref.isReferenced(this))) {
             // re-register when a producer or consumer restarts after the queue was released on stop, or
             // when this endpoint was dropped from a reference still shared with other endpoints; the
-            // stale ref/queue fields may be non-null while no longer registered with the component
-            Integer size = (getSize() == Integer.MAX_VALUE || getSize() == SedaConstants.QUEUE_SIZE) ? null : getSize();
+            // stale ref/queue fields may be non-null while no longer registered with the component.
+            // MAX_VALUE (unbounded) is passed as-is; getOrCreateQueue() handles the normalisation.
+            Integer size = sizeSet ? getSize() : null;
             ref = getComponent().getOrCreateQueue(this, size, isMultipleConsumers(), queueFactory);
             queue = ref.getQueue();
         }
@@ -676,8 +696,9 @@ public class SedaEndpoint extends DefaultEndpoint
         super.doInit();
 
         // When virtualThreadPerTask is enabled, default concurrentConsumers to 0 (unlimited)
-        // since the traditional default of 1 defeats the purpose of thread-per-task mode
-        if (virtualThreadPerTask && concurrentConsumers == 1) {
+        // since the traditional default of 1 defeats the purpose of thread-per-task mode.
+        // Only apply this when the user has not explicitly set concurrentConsumers.
+        if (virtualThreadPerTask && !concurrentConsumersSet && concurrentConsumers == SedaConstants.CONCURRENT_CONSUMERS) {
             concurrentConsumers = 0;
         }
 

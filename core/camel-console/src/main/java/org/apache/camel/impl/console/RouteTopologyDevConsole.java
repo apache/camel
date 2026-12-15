@@ -43,15 +43,16 @@ import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "route-topology", description = "Route topology showing inter-route connections")
+@DevConsole(name = "route-topology",
+            description = "Shows how the routes connect to each other through shared endpoints such as direct, seda or a broker, including error paths, and optionally the external systems they use")
 public class RouteTopologyDevConsole extends AbstractDevConsole {
 
     public record NodeEntry(
             @Metadata(description = "The route ID") String routeId,
             @Metadata(description = "The route description (only present when configured)") String description,
-            @Metadata(description = "The route's endpoint URI") String from,
-            @Metadata(description = "The route's endpoint scheme") String fromScheme,
-            @Metadata(description = "The node type") String nodeType,
+            @Metadata(description = "The endpoint URI the route consumes from, without query parameters") String from,
+            @Metadata(description = "The scheme of the endpoint the route consumes from") String fromScheme,
+            @Metadata(description = "The node type: trigger for a route that starts from timer, quartz, cron or scheduler, otherwise route") String nodeType,
             @Metadata(description = "Total number of exchanges (only present when metrics were requested and available)") Long exchangesTotal,
             @Metadata(description = "Number of failed exchanges (only present when metrics were requested and available)") Long exchangesFailed) {
     }
@@ -59,8 +60,8 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
     public record EdgeEntry(
             @Metadata(description = "The source route ID") String fromRouteId,
             @Metadata(description = "The target route ID") String toRouteId,
-            @Metadata(description = "The endpoint URI connecting the two routes") String endpoint,
-            @Metadata(description = "The connection type") String connectionType,
+            @Metadata(description = "The endpoint URI connecting the two routes, without query parameters") String endpoint,
+            @Metadata(description = "The connection type: internal for direct, seda, vertx, disruptor and disruptor-vm, otherwise external") String connectionType,
             @Metadata(description = "call when the source route sends as it routes a message, or error when it sends only"
                                     + " when it handles a failure (an error path)") String kind,
             @Metadata(description = "For an error path, what sends: errorHandler or onException") String via,
@@ -72,11 +73,11 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
     }
 
     public record ExternalEndpointEntry(
-            @Metadata(description = "The endpoint ID") String id,
-            @Metadata(description = "The endpoint URI") String uri,
+            @Metadata(description = "A generated unique ID of the external endpoint") String id,
+            @Metadata(description = "The endpoint URI, without query parameters") String uri,
             @Metadata(description = "The endpoint scheme") String scheme,
-            @Metadata(description = "The direction (in or out)") String direction,
-            @Metadata(description = "The route ID") String routeId,
+            @Metadata(description = "in when the route consumes from the external system, out when it sends to it") String direction,
+            @Metadata(description = "The ID of the route that uses the endpoint") String routeId,
             @Metadata(description = "Total number of exchanges (only present when metrics were requested and available)") Long exchangesTotal,
             @Metadata(description = "Number of failed exchanges (only present when metrics were requested and available)") Long exchangesFailed) {
     }
@@ -88,16 +89,18 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
             @Metadata(description = "Route structure data, as opaque JSON objects (only present when requested)") List<Map<String, Object>> routes) {
     }
 
-    @Metadata(label = "query", description = "Whether to include live metrics (message counts) on nodes and edges",
+    @Metadata(label = "query",
+              description = "Whether to include the message counts (total and failed exchanges, from JMX) of the routes and the external endpoints (JSON output only)",
               defaultValue = "false", javaType = "java.lang.Boolean")
     public static final String METRIC = "metric";
 
     @Metadata(label = "query",
-              description = "Whether to include external systems (databases, messaging brokers, etc.) as nodes",
+              description = "Whether to include the external systems (databases, messaging brokers, etc.) the routes consume from or send to",
               defaultValue = "false", javaType = "java.lang.Boolean")
     public static final String EXTERNAL = "external";
 
-    @Metadata(label = "query", description = "Whether to include route structure data in the response",
+    @Metadata(label = "query",
+              description = "Whether to include the structure of every route, as the route-structure console returns it (JSON output only)",
               defaultValue = "false", javaType = "java.lang.Boolean")
     public static final String ROUTES = "routes";
 
@@ -107,7 +110,8 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
     public static final String KAMELETS = "kamelets";
 
     public RouteTopologyDevConsole() {
-        super("camel", "route-topology", "Route Topology", "Route topology showing inter-route connections");
+        super("camel", "route-topology", "Route Topology",
+              "Shows how the routes connect to each other through shared endpoints such as direct, seda or a broker, including error paths, and optionally the external systems they use");
     }
 
     @Override

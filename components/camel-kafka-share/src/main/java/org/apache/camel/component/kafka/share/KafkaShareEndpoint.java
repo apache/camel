@@ -107,6 +107,11 @@ public class KafkaShareEndpoint extends DefaultEndpoint implements MultipleConsu
         return kafkaShareClientFactory;
     }
 
+    /**
+     * A custom factory that creates the Kafka ShareConsumer of each consumer thread, and the Admin client that sets the
+     * shareAutoOffsetReset group configuration, for example to create clients with logic that extends the Kafka
+     * clients.
+     */
     public void setKafkaShareClientFactory(KafkaShareClientFactory kafkaShareClientFactory) {
         this.kafkaShareClientFactory = kafkaShareClientFactory;
     }

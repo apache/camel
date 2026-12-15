@@ -35,7 +35,7 @@ import org.apache.camel.support.ScheduledPollEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Poll for changes in Google Sheets.
+ * Receive the values of ranges of a Google Sheets spreadsheet, or the whole spreadsheet, on every poll.
  */
 @UriEndpoint(firstVersion = "2.23.0",
              scheme = "google-sheets-stream",

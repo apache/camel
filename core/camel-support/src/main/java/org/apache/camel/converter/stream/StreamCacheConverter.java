@@ -48,6 +48,10 @@ public final class StreamCacheConverter {
 
     @Converter(order = 2)
     public static StreamCache convertToStreamCache(InputStream stream, Exchange exchange) throws IOException {
+        // A variable repository can request a cache without an exchange to own its resources.
+        if (exchange == null) {
+            return null;
+        }
         // transfer the input stream to a cached output stream, and then creates a new stream cache view
         // of the data, which ensures the input stream is cached and re-readable.
         CachedOutputStream cos = new CachedOutputStream(exchange);
@@ -62,6 +66,9 @@ public final class StreamCacheConverter {
 
     @Converter(order = 4)
     public static StreamCache convertToStreamCache(Reader reader, Exchange exchange) throws IOException {
+        if (exchange == null) {
+            return null;
+        }
         String data = exchange.getContext().getTypeConverter().convertTo(String.class, exchange, reader);
         return new ReaderCache(data);
     }

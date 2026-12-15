@@ -41,7 +41,10 @@ import org.apache.camel.support.DefaultComponent;
 public class TimerComponent extends DefaultComponent {
     private final Map<String, TimerHolder> timers = new ConcurrentHashMap<>();
 
-    @Metadata
+    @Metadata(description = "Whether to include metadata in the exchange: the exchange properties CamelTimerCounter "
+                            + "(the fire count, 1 on the first fire), CamelTimerName, CamelTimerPeriod, "
+                            + "CamelTimerFiredTime and CamelTimerTime (when the time option is set), and the headers "
+                            + "CamelTimerFiredTime and CamelMessageTimestamp.")
     private boolean includeMetadata;
 
     public TimerComponent() {

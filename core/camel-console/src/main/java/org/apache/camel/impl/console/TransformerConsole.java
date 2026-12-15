@@ -27,7 +27,8 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "transformers", displayName = "Data Type Transformers", description = "Data-type transformer information")
+@DevConsole(name = "transformers", displayName = "Data Type Transformers",
+            description = "Lists the data type transformers with the data types they transform from and to, and the sizes of the transformer registry")
 public class TransformerConsole extends AbstractDevConsole {
 
     public record TransformerEntry(
@@ -45,7 +46,8 @@ public class TransformerConsole extends AbstractDevConsole {
     }
 
     public TransformerConsole() {
-        super("camel", "transformers", "Data Type Transformers", "Data-type transformer information");
+        super("camel", "transformers", "Data Type Transformers",
+              "Lists the data type transformers with the data types they transform from and to, and the sizes of the transformer registry");
     }
 
     @Override

@@ -19,6 +19,9 @@ package org.apache.camel.component.kubernetes.properties;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Base64;
+import java.util.Collections;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import io.fabric8.kubernetes.api.model.ConfigMap;
 import org.apache.camel.spi.PropertiesFunction;
@@ -27,6 +30,15 @@ import org.apache.camel.spi.PropertiesFunction;
  * A {@link PropertiesFunction} that can lookup from Kubernetes configmaps.
  */
 abstract class BaseConfigMapPropertiesFunction extends BasePropertiesFunction {
+
+    // this function is shared and invoked concurrently
+    private final Set<String> configMaps = ConcurrentHashMap.newKeySet();
+
+    @Override
+    protected void doStop() throws Exception {
+        configMaps.clear();
+        super.doStop();
+    }
 
     @Override
     Path getMountPath() {
@@ -38,6 +50,9 @@ abstract class BaseConfigMapPropertiesFunction extends BasePropertiesFunction {
 
     @Override
     String lookup(String name, String key, String defaultValue) {
+        // capture name of config map
+        configMaps.add(name);
+
         String answer = null;
         ConfigMap cm = getClient().configMaps().withName(name).get();
         if (cm != null) {
@@ -59,5 +74,13 @@ abstract class BaseConfigMapPropertiesFunction extends BasePropertiesFunction {
         }
 
         return answer;
+    }
+
+    /**
+     * Names of the config maps in use: the ones this function looked up with the Kubernetes client, not the ones it
+     * read from the mount path
+     */
+    public Set<String> getConfigMaps() {
+        return Collections.unmodifiableSet(configMaps);
     }
 }

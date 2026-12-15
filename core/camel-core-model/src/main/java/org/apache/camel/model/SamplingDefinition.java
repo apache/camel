@@ -134,7 +134,7 @@ public class SamplingDefinition extends NoOutputDefinition<SamplingDefinition> {
     }
 
     /**
-     * Sets the sample period during which only a single {@link org.apache.camel.Exchange} will pass through.
+     * The period between samples, using a time-based approach. Default is 1 second.
      *
      * @param  samplePeriod the period
      * @return              the builder
@@ -145,7 +145,7 @@ public class SamplingDefinition extends NoOutputDefinition<SamplingDefinition> {
     }
 
     /**
-     * Sets the sample period during which only a single {@link org.apache.camel.Exchange} will pass through.
+     * The period between samples, using a time-based approach. Default is 1 second.
      *
      * @param  samplePeriod the period
      * @return              the builder
@@ -156,7 +156,7 @@ public class SamplingDefinition extends NoOutputDefinition<SamplingDefinition> {
     }
 
     /**
-     * Sets the sample period during which only a single {@link org.apache.camel.Exchange} will pass through.
+     * The period between samples, using a time-based approach. Default is 1 second.
      *
      * @param  samplePeriod the period
      * @return              the builder

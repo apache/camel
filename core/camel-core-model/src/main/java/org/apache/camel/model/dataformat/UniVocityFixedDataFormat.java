@@ -103,9 +103,7 @@ public class UniVocityFixedDataFormat extends UniVocityAbstractDataFormat {
         private String recordEndsOnNewline;
 
         /**
-         * Whether or not the trailing characters until new line must be ignored.
-         * <p>
-         * The default value is false
+         * Whether to skip trailing characters until a new line is found.
          */
         public Builder skipTrailingCharsUntilNewline(String skipTrailingCharsUntilNewline) {
             this.skipTrailingCharsUntilNewline = skipTrailingCharsUntilNewline;
@@ -113,9 +111,7 @@ public class UniVocityFixedDataFormat extends UniVocityAbstractDataFormat {
         }
 
         /**
-         * Whether or not the trailing characters until new line must be ignored.
-         * <p>
-         * The default value is false
+         * Whether to skip trailing characters until a new line is found.
          */
         public Builder skipTrailingCharsUntilNewline(boolean skipTrailingCharsUntilNewline) {
             this.skipTrailingCharsUntilNewline = Boolean.toString(skipTrailingCharsUntilNewline);
@@ -123,9 +119,7 @@ public class UniVocityFixedDataFormat extends UniVocityAbstractDataFormat {
         }
 
         /**
-         * Whether or not the record ends on new line.
-         * <p>
-         * The default value is false
+         * Whether the record ends on a new line.
          */
         public Builder recordEndsOnNewline(String recordEndsOnNewline) {
             this.recordEndsOnNewline = recordEndsOnNewline;
@@ -133,9 +127,7 @@ public class UniVocityFixedDataFormat extends UniVocityAbstractDataFormat {
         }
 
         /**
-         * Whether or not the record ends on new line.
-         * <p>
-         * The default value is false
+         * Whether the record ends on a new line.
          */
         public Builder recordEndsOnNewline(boolean recordEndsOnNewline) {
             this.recordEndsOnNewline = Boolean.toString(recordEndsOnNewline);
@@ -143,9 +135,7 @@ public class UniVocityFixedDataFormat extends UniVocityAbstractDataFormat {
         }
 
         /**
-         * The padding character.
-         * <p>
-         * The default value is a space
+         * The padding character. The default value is a space.
          */
         public Builder padding(String padding) {
             this.padding = padding;

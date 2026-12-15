@@ -31,6 +31,7 @@ import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
 import org.apache.camel.diagram.RouteDiagramHelper;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine;
+import org.apache.camel.dsl.jbang.assist.DocEntry;
 import org.apache.camel.dsl.jbang.core.commands.ai.KameletInput;
 import org.apache.camel.dsl.jbang.core.commands.tui.SourceLiveColumn.LiveLine;
 import org.apache.camel.util.json.JsonObject;
@@ -167,9 +168,9 @@ class KameletInputsTest {
         String rendered = TuiTestHelper.bufferToString(buffer);
 
         assertThat(rendered).contains("LinkedHashMap → json").contains("→ text");
-        List<SourceViewer.DocEntry> docs = viewer.liveColumn().docs(4);
-        assertThat(docs).extracting(SourceViewer.DocEntry::title).containsExactly("Body types (data)", "Kamelet data type");
-        assertThat(viewer.liveColumn().docs(5)).extracting(SourceViewer.DocEntry::title)
+        List<DocEntry> docs = viewer.liveColumn().docs(4);
+        assertThat(docs).extracting(DocEntry::title).containsExactly("Body types (data)", "Kamelet data type");
+        assertThat(viewer.liveColumn().docs(5)).extracting(DocEntry::title)
                 .containsExactly("Kamelet data type");
     }
 
@@ -207,14 +208,14 @@ class KameletInputsTest {
         JsonObject root = (JsonObject) Jsoner.deserialize("""
                 {"context": {"name": "csv-to-db", "version": "4.24.0"},
                  "properties": {"properties": [
-                   {"key": "camel.jbang.kameletsVersion", "value": "4.24.0-SNAPSHOT"},
+                   {"key": "camel.jbang.kameletsVersion", "value": "4.25.0-SNAPSHOT"},
                    {"key": "camel.main.name", "value": "csv-to-db"}]}}
                 """, (JsonObject) null);
 
         IntegrationInfo info = StatusParser.parseIntegration(ProcessHandle.current(), root);
 
         // the Kamelets it runs, which camel run --kamelets-version may set to another than the Camel CLI's
-        assertThat(info.kameletsVersion).isEqualTo("4.24.0-SNAPSHOT");
+        assertThat(info.kameletsVersion).isEqualTo("4.25.0-SNAPSHOT");
         // the camel.jbang properties stay out of the configuration
         assertThat(info.configProperties).extracting(cp -> cp.key).containsExactly("camel.main.name");
     }

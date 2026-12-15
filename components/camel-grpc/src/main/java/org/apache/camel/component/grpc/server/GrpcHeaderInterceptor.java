@@ -24,7 +24,6 @@ import io.grpc.ServerCall.Listener;
 import io.grpc.ServerCallHandler;
 import io.grpc.ServerInterceptor;
 import io.grpc.internal.GrpcUtil;
-import org.apache.camel.Exchange;
 import org.apache.camel.component.grpc.GrpcConstants;
 
 /**
@@ -32,7 +31,7 @@ import org.apache.camel.component.grpc.GrpcConstants;
  */
 public class GrpcHeaderInterceptor implements ServerInterceptor {
     public static final Context.Key<String> USER_AGENT_CONTEXT_KEY = Context.key(GrpcConstants.GRPC_USER_AGENT_HEADER);
-    public static final Context.Key<String> CONTENT_TYPE_CONTEXT_KEY = Context.key(Exchange.CONTENT_TYPE);
+    public static final Context.Key<String> CONTENT_TYPE_CONTEXT_KEY = Context.key(GrpcConstants.CONTENT_TYPE);
 
     @Override
     public <ReqT, RespT> Listener<ReqT> interceptCall(

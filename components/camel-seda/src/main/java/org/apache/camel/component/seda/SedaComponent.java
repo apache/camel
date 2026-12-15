@@ -144,12 +144,16 @@ public class SedaComponent extends DefaultComponent {
             QueueReference ref = getQueues().get(key);
             if (ref != null) {
                 // if the given size is not provided, we just use the existing queue as is
-                if (size != null && !size.equals(ref.getSize())) {
-                    // there is already a queue, so make sure the size matches
-                    throw new IllegalArgumentException(
-                            "Cannot use existing queue " + key + " as the existing queue size "
-                                                       + (ref.getSize() != null ? ref.getSize() : SedaConstants.QUEUE_SIZE)
-                                                       + " does not match given queue size " + size);
+                if (size != null) {
+                    // treat null ref size (unbounded queue) as Integer.MAX_VALUE for comparison,
+                    // so an endpoint with size=MAX_VALUE does not throw when the queue is unbounded
+                    int existing = ref.getSize() != null ? ref.getSize() : Integer.MAX_VALUE;
+                    if (size != existing) {
+                        // there is already a queue, so make sure the size matches
+                        throw new IllegalArgumentException(
+                                "Cannot use existing queue " + key + " as the existing queue size "
+                                                           + existing + " does not match given queue size " + size);
+                    }
                 }
                 // add the reference before returning queue
                 ref.addReference(endpoint);
@@ -163,9 +167,15 @@ public class SedaComponent extends DefaultComponent {
             // create queue
             BlockingQueue<Exchange> queue;
             BlockingQueueFactory<Exchange> queueFactory = customQueueFactory == null ? defaultQueueFactory : customQueueFactory;
-            if (size != null && size > 0) {
+            if (size != null && size > 0 && size < Integer.MAX_VALUE) {
+                // bounded queue with an explicit size that is not MAX_VALUE
                 queue = queueFactory.create(size);
+            } else if (size != null && size == Integer.MAX_VALUE) {
+                // explicitly unbounded (size=MAX_VALUE): bypass the component queueSize default
+                size = null; // null in QueueReference means unbounded
+                queue = queueFactory.create();
             } else {
+                // size=null (not set by user): use the component default
                 if (getQueueSize() > 0) {
                     size = getQueueSize();
                     queue = queueFactory.create(getQueueSize());
@@ -215,6 +225,8 @@ public class SedaComponent extends DefaultComponent {
     @Override
     @SuppressWarnings("unchecked")
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
+        // Check before consuming the parameter whether the user explicitly set concurrentConsumers in the URI
+        boolean concurrentConsumersExplicit = parameters.containsKey("concurrentConsumers");
         int consumers = getAndRemoveOrResolveReferenceParameter(parameters, "concurrentConsumers", Integer.class,
                 concurrentConsumers);
         boolean limitConcurrentConsumers
@@ -262,7 +274,14 @@ public class SedaComponent extends DefaultComponent {
         answer.setOfferTimeout(offerTimeout);
         answer.setBlockWhenFull(blockWhenFull);
         answer.setDiscardWhenFull(discardWhenFull);
-        answer.setConcurrentConsumers(consumers);
+        // Use the user-facing setter (which sets concurrentConsumersSet=true) only when the user explicitly
+        // provided the value in the URI; otherwise use the internal default-setter so that the vthread
+        // doInit() logic can still apply the right default.
+        if (concurrentConsumersExplicit) {
+            answer.setConcurrentConsumers(consumers);
+        } else {
+            answer.setConcurrentConsumersDefault(consumers);
+        }
         answer.setLimitConcurrentConsumers(limitConcurrentConsumers);
         answer.setPollTimeout(pollTimeout);
         setProperties(answer, parameters);

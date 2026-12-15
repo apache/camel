@@ -29,7 +29,7 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
 @DevConsole(name = "resilience4j", displayName = "Resilience Circuit Breaker",
-            description = "Display circuit breaker information")
+            description = "Lists the Resilience4j circuit breakers of the routes with their state, call counts, failure rate and configuration")
 public class ResilienceConsole extends AbstractDevConsole {
 
     public record Configuration(
@@ -37,8 +37,8 @@ public class ResilienceConsole extends AbstractDevConsole {
             @Metadata(description = "The slow call rate threshold in percentage") float slowCallRateThreshold,
             @Metadata(description = "The minimum number of calls before the failure rate is calculated") int minimumNumberOfCalls,
             @Metadata(description = "The number of permitted calls when the circuit breaker is half open") int permittedNumberOfCallsInHalfOpenState,
-            @Metadata(description = "The sliding window size") int slidingWindowSize,
-            @Metadata(description = "The sliding window type") String slidingWindowType,
+            @Metadata(description = "The size of the sliding window: a number of calls when COUNT_BASED, a number of seconds when TIME_BASED") int slidingWindowSize,
+            @Metadata(description = "The sliding window type: COUNT_BASED or TIME_BASED") String slidingWindowType,
             @Metadata(description = "The wait duration in the open state, in milliseconds") long waitDurationInOpenState,
             @Metadata(description = "Whether the circuit breaker automatically transitions from open to half-open") boolean automaticTransitionFromOpenToHalfOpen,
             @Metadata(description = "Whether the bulkhead is enabled") boolean bulkheadEnabled,
@@ -51,15 +51,15 @@ public class ResilienceConsole extends AbstractDevConsole {
     public record CircuitBreakerEntry(
             @Metadata(description = "The circuit breaker id") String id,
             @Metadata(description = "The route id") String routeId,
-            @Metadata(description = "The circuit breaker state") String state,
-            @Metadata(description = "The number of buffered calls") int bufferedCalls,
-            @Metadata(description = "The number of successful calls") int successfulCalls,
-            @Metadata(description = "The number of failed calls") int failedCalls,
+            @Metadata(description = "The circuit breaker state, such as CLOSED, OPEN or HALF_OPEN") String state,
+            @Metadata(description = "The number of calls recorded in the sliding window") int bufferedCalls,
+            @Metadata(description = "The number of successful calls in the sliding window") int successfulCalls,
+            @Metadata(description = "The number of failed calls in the sliding window") int failedCalls,
             @Metadata(description = "The number of not permitted calls") long notPermittedCalls,
             @Metadata(description = "The number of calls answered by the onFallback") long fallbackCalls,
             @Metadata(description = "The number of calls that timed out") long timedOutCalls,
             @Metadata(description = "The number of calls rejected because the bulkhead was full") long bulkheadRejectedCalls,
-            @Metadata(description = "The failure rate in percentage") float failureRate,
+            @Metadata(description = "The failure rate of the sliding window in percentage, or -1 until minimumNumberOfCalls calls are recorded") float failureRate,
             @Metadata(description = "The circuit breaker configuration") Configuration configuration) {
     }
 
@@ -67,7 +67,8 @@ public class ResilienceConsole extends AbstractDevConsole {
     }
 
     public ResilienceConsole() {
-        super("camel", "resilience4j", "Resilience Circuit Breaker", "Display circuit breaker information");
+        super("camel", "resilience4j", "Resilience Circuit Breaker",
+              "Lists the Resilience4j circuit breakers of the routes with their state, call counts, failure rate and configuration");
     }
 
     @Override

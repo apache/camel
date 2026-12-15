@@ -30,7 +30,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 
 /**
- * Capture changes from a PostgreSQL database.
+ * Capture the row changes of tables in a PostgreSQL database with the Debezium PostgreSQL connector.
  */
 @UriEndpoint(firstVersion = "3.0.0", scheme = "debezium-postgres", title = "Debezium PostgreSQL Connector",
              syntax = "debezium-postgres:name", category = { Category.DATABASE }, consumerOnly = true,

@@ -24,13 +24,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>components</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-redis</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Redis</name>
-    <description>Aggregation repository using Redis as datastore</description>
+    <description>Aggregation repository and key-value repository that store their data in Redis with the Redisson client</description>
 
     <properties>
         <firstVersion>3.5.0</firstVersion>

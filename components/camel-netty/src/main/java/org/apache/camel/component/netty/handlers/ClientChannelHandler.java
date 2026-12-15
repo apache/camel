@@ -19,6 +19,7 @@ package org.apache.camel.component.netty.handlers;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
+import io.netty.handler.codec.DecoderResultProvider;
 import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
@@ -189,6 +190,7 @@ public class ClientChannelHandler extends SimpleChannelInboundHandler<Object> {
         Exchange exchange = state != null ? state.getExchange() : null;
         if (exchange == null) {
             // we just ignore the received message as the channel is closed
+            closeOnDecoderFailure(ctx, msg);
             return;
         }
         if (state.isDone()) {
@@ -197,6 +199,7 @@ public class ClientChannelHandler extends SimpleChannelInboundHandler<Object> {
             if (LOG.isDebugEnabled()) {
                 LOG.debug("Ignoring message received on channel: {} as no request is waiting for a reply", ctx.channel());
             }
+            closeOnDecoderFailure(ctx, msg);
             return;
         }
 
@@ -261,6 +264,18 @@ public class ClientChannelHandler extends SimpleChannelInboundHandler<Object> {
         // reset flag after we have read the complete
         messageReceived = false;
         super.channelReadComplete(ctx);
+    }
+
+    /**
+     * Closes the channel when the decoder could not read a message that no request waits for: the decoder then discards
+     * everything else received on the channel, so a later request on it would never get its reply.
+     */
+    private static void closeOnDecoderFailure(ChannelHandlerContext ctx, Object msg) {
+        if (msg instanceof DecoderResultProvider provider && provider.decoderResult().isFailure()) {
+            LOG.warn("Closing channel: {} as it received an invalid message while no request was waiting for a reply: {}",
+                    ctx.channel(), provider.decoderResult().cause().getMessage());
+            NettyHelper.close(ctx.channel());
+        }
     }
 
     /**

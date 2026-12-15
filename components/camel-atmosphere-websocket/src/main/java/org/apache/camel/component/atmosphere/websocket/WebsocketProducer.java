@@ -121,7 +121,14 @@ public class WebsocketProducer extends DefaultProducer {
 
         if (!notValidConnectionKeys.isEmpty()) {
             LOG.debug("Some connections have not received the message {}", message);
-            getEndpoint().getWebsocketConsumer().sendNotDeliveredMessage(notValidConnectionKeys, message);
+            WebsocketConsumer consumer = getEndpoint().getWebsocketConsumer();
+            if (consumer != null) {
+                consumer.sendNotDeliveredMessage(notValidConnectionKeys, message);
+            } else {
+                LOG.warn(
+                        "Cannot report undelivered message(s) for connection key(s) {} - no consumer configured on this endpoint",
+                        notValidConnectionKeys);
+            }
         }
     }
 

@@ -2,7 +2,7 @@
 :doctitle: Zendesk
 :shortname: zendesk
 :artifactid: camel-zendesk
-:description: Manage Zendesk tickets, users, organizations, etc.
+:description: Manage tickets, users, organizations and other resources of Zendesk Support through the Zendesk REST API.
 :since: 2.19
 :supportlevel: Stable
 :tabs-sync-option:

@@ -2,7 +2,7 @@
 :doctitle: Opentelemetry2
 :shortname: opentelemetry2
 :artifactid: camel-opentelemetry2
-:description: Implementation of Camel Opentelemetry based on the Camel Telemetry spec
+:description: Trace Camel routes, processors and endpoint calls with OpenTelemetry, as an implementation of camel-telemetry
 :since: 4.11
 :supportlevel: Stable
 :tabs-sync-option:
@@ -28,7 +28,7 @@ The configuration properties for the OpenTelemetry2 tracer are:
 |`traceCustomIdOnly`| false | When enabled, only trace routes and processors where the author explicitly assigned a custom ID. Routes without a custom `.routeId()` are excluded entirely — no route span, no processor spans, and no endpoint send spans are created within them. Within traced routes, only processors with a custom `.id()` produce spans (requires `traceProcessors=true`). This provides intent-based filtering: name the routes and steps you care about, and only those appear in your observability tool.
 | `excludePatterns` | | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to exclude from tracing. Spans matching these patterns will be disabled. If nothing is specified, no processors are excluded by default.
 | `includePatterns` | | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to explicitly include in a trace. Spans matching these patterns will be enabled. If nothing is specified, all processors are included by default.
-| `traceHeadersInclusion`| `false` | If set to `true`, adds the generated telemetry `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` Exchange headers.
+| `traceHeadersInclusion`| `false` | If set to `true`, adds the generated telemetry `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` Exchange headers. The ids of the current span are also kept on the exchange, so camel-mdc still has them when the message has lost the headers.
 | `exportTarget` | | Where to export traces when using the OpenTelemetry Java Agent: `tui` (embedded OTLP receiver, default) or `jaeger` (external Jaeger collector).
 |=======================================================================
 
@@ -68,18 +68,36 @@ With Camel JBang, enable it with the `--observe` flag:
 camel run my-route.yaml --observe
 ----
 
-The captured spans are available through the dev console at `/q/dev/opentelemetry`:
+Use the `camel cmd span` command to see the captured spans:
 
 [source,bash]
 ----
+# One line for each trace: route, number of spans, status and duration
+camel cmd span my-route
+
+# The spans of one trace as a waterfall (the start of the trace id is enough)
+camel cmd span my-route --trace 6a264d21
+
+# Each span on its own line, or as JSON
+camel cmd span my-route --flat
+camel cmd span my-route --json
+----
+
+The spans are also available over HTTP from the `opentelemetry` dev console. This needs the `--console` flag as well.
+With `--observe`, the dev console is on the management port (9876 by default):
+
+[source,bash]
+----
+camel run my-route.yaml --observe --console
+
 # Summary (span count, capacity)
-curl http://localhost:8080/q/dev/opentelemetry
+curl http://localhost:9876/q/dev/opentelemetry
 
 # Full span data as JSON
-curl http://localhost:8080/q/dev/opentelemetry?dump=true
+curl http://localhost:9876/q/dev/opentelemetry?dump=true
 
 # Limit the number of returned spans
-curl http://localhost:8080/q/dev/opentelemetry?dump=true&limit=50
+curl "http://localhost:9876/q/dev/opentelemetry?dump=true&limit=50"
 ----
 
 The in-memory exporter holds up to 500 spans with oldest-first eviction. When the buffer is full,
@@ -184,6 +202,21 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
 
 A popular open-source choice is https://www.jaegertracing.io/[Jaeger], an end-to-end distributed tracing system. For setup instructions, see the https://www.jaegertracing.io/docs/latest/getting-started/[Jaeger Getting Started guide].
 
+=== Errors on spans
+
+When an exchange fails, Camel sets the span status to `ERROR` and adds these details:
+
+* the span attribute `error.type`: the HTTP status code (such as `503`) when the error has an HTTP response,
+otherwise the fully qualified class name of the exception (such as `java.net.SocketTimeoutException`).
+This follows the OpenTelemetry semantic conventions.
+* a span event `error` with the attributes `exception.type` (the fully qualified class name of the exception)
+and `exception.message`.
+
+The HTTP status code is also found when the HTTP error is the cause of another exception. The Camel wrapper exceptions `RuntimeCamelException` and `CamelExecutionException` are skipped, so a timeout wrapped in a `RuntimeCamelException` gives `java.net.SocketTimeoutException`.
+
+The `error.type` attribute has few different values, so it works well as a dimension when you turn spans into
+metrics, for example with the `spanmetrics` connector of the OpenTelemetry Collector.
+
 === MDC Logging
 
 To correlate logs with traces, you can include trace and span IDs in your application's Mapped Diagnostic Context (MDC). This allows you to filter logs for a specific trace, which is invaluable for debugging.
@@ -200,11 +233,13 @@ This is the idiomatic approach for Camel applications.
 ----
 camel.mdc.customExchangeHeaders=CAMEL_TRACE_ID,CAMEL_SPAN_ID
 ----
++
+The tracer writes the headers when the span of a route or an endpoint begins, and the message can lose them, for example after `removeHeaders("*")` or in an `onException` that uses `useOriginalMessage()`. The tracer therefore also keeps the ids of the current span on the exchange, and camel-mdc uses them for `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` when the message has no `CAMEL_TRACE_ID` header. The kept ids are not written back into the message. A header that is present takes precedence, so `CAMEL_SPAN_ID` is the id of the span that was current when the headers were last written: after a call to an endpoint, that is the span of the endpoint call. When processors are traced (`traceProcessors=true`), the `log` EIP logs the id of its own span. Logging inside other processors (such as `process` or `bean`) gets the id of the step's own span when the tracer was registered before camel-mdc (as Camel Main does), and the id of the enclosing span otherwise.
 
 .OpenTelemetry Agent MDC Instrumentation
 As an alternative, you can use the agent's built-in MDC integration.
 
-. Enable the https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/logger-mdc-instrumentation.md[Logger MDC auto-instrumentation]. This automatically adds `trace_id` and `span_id` to the MDC.
+. Enable the https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/logger-mdc-instrumentation.md[Logger MDC auto-instrumentation]. This automatically adds `trace_id` and `span_id` to the MDC. Camel makes the span of the exchange current while each step runs on the calling thread, so these values do not depend on the `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` headers.
 . Configure your logging framework to include these MDC keys in your log format. The exact configuration depends on the logging library you use.
 
 [[OpenTelemetry-SpringBoot-starter]]

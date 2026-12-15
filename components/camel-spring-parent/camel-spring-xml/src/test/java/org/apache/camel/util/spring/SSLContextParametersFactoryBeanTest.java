@@ -66,6 +66,7 @@ public class SSLContextParametersFactoryBeanTest {
 
         assertNotNull(scp.getClientParameters());
         validateBaseSSLContextParameters(scp.getClientParameters());
+        assertEquals("HTTPS", scp.getClientParameters().getEndpointIdentificationAlgorithm());
 
         assertNotNull(scp.getServerParameters());
         assertEquals(ClientAuthentication.WANT.name(), scp.getServerParameters().getClientAuthentication());

@@ -36,6 +36,7 @@ import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.KeyValueRepositoryHelper;
+import org.apache.camel.support.KeyValueRepositoryHelper.ValueType;
 import org.apache.camel.support.service.ServiceSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,8 +47,9 @@ import static org.apache.camel.component.jpa.JpaHelper.isConstraintViolation;
 /**
  * A JPA-based {@link KeyValueRepository} that stores entries as {@link KeyValueEntry} entities.
  * <p/>
- * Values are serialized to byte arrays using Java Object Serialization and stored in a {@code CAMEL_KEYVALUE} table.
- * Expired entries are cleaned up lazily on access.
+ * Entries are stored in a {@code CAMEL_KEYVALUE} table: a {@code String} value as its UTF-8 text and a {@code byte[]}
+ * value as it is, never with Java serialization, with the type of the value in the {@code VALUE_TYPE} column. Expired
+ * entries are cleaned up lazily on access.
  * <p/>
  * This implementation follows the same transaction and entity-manager patterns used by
  * {@link org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository}.
@@ -55,7 +57,8 @@ import static org.apache.camel.component.jpa.JpaHelper.isConstraintViolation;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A JPA-based KeyValueRepository that stores entries using JPA entities.",
+          description = "Key-value repository that stores the entries in the CAMEL_KEYVALUE table through JPA, with an"
+                        + " optional time to live per entry.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "JPA based key-value repository")
@@ -81,21 +84,23 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
 
     private static final Logger LOG = LoggerFactory.getLogger(JpaKeyValueRepository.class);
 
-    @Metadata(description = "The JPA EntityManagerFactory to use", required = true)
+    @Metadata(description = "The JPA EntityManagerFactory of the persistence unit that holds the KeyValueEntry entity (table"
+                            + " CAMEL_KEYVALUE).",
+              required = true)
     private EntityManagerFactory entityManagerFactory;
-    @Metadata(description = "The TransactionStrategy to use for transactional operations")
+    @Metadata(description = "The TransactionStrategy that runs each operation in a transaction. When not set, a Spring"
+                            + " JpaTransactionManager is created from the entityManagerFactory.")
     private TransactionStrategy transactionStrategy;
-    @Metadata(description = "Whether to join an existing transaction", defaultValue = "true")
+    @Metadata(description = "Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before"
+                            + " each operation. Turn it off if this does not work with your JPA provider, for example with a"
+                            + " RESOURCE_LOCAL persistence unit.",
+              defaultValue = "true")
     private boolean joinTransaction = true;
-    @Metadata(description = "Whether to use a shared EntityManager", defaultValue = "false")
+    @Metadata(description = "Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the"
+                            + " EntityManager of the current Spring-managed transaction, instead of creating an EntityManager for"
+                            + " each operation.",
+              defaultValue = "false")
     private boolean sharedEntityManager;
-    @Metadata(label = "advanced,security",
-              description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing"
-                            + " values read back from the repository. When not set, the JVM-wide jdk.serialFilter is"
-                            + " used if present; otherwise a conservative default filter denying java.net.* and"
-                            + " otherwise allowing java.*, javax.* and org.apache.camel.* packages is applied. Widen"
-                            + " this pattern when storing instances of your own classes in the repository.")
-    private String deserializationFilter;
 
     /**
      * Creates a new JPA key-value repository. The {@link #setEntityManagerFactory(EntityManagerFactory)} must be called
@@ -134,7 +139,7 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
                     deleteIfExpired(entityManager, key);
                     rc[0] = null;
                 } else {
-                    rc[0] = KeyValueRepositoryHelper.deserialize(entry.getItemValue(), deserializationFilter);
+                    rc[0] = valueOf(entry);
                 }
             } catch (Exception ex) {
                 String contextInfo = String.format(SOMETHING_WENT_WRONG, ex.getMessage());
@@ -151,6 +156,8 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public Object put(String key, Object value, Duration ttl) {
+        final ValueType type = KeyValueRepositoryHelper.valueType(value);
+        final byte[] bytes = KeyValueRepositoryHelper.toBytes(value);
         final Object[] rc = new Object[1];
         final EntityManager entityManager
                 = getTargetEntityManager(null, entityManagerFactory, false, sharedEntityManager, true);
@@ -161,18 +168,18 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
             }
             try {
                 long expiresAt = toExpiresAt(ttl);
-                byte[] serializedValue = KeyValueRepositoryHelper.serialize(value);
 
                 KeyValueEntry entry = findByKey(entityManager, key);
                 if (entry != null) {
                     if (!entry.isExpired()) {
-                        rc[0] = KeyValueRepositoryHelper.deserialize(entry.getItemValue(), deserializationFilter);
+                        rc[0] = previousValueOf(entry);
                     }
-                    entry.setItemValue(serializedValue);
+                    entry.setItemValue(bytes);
+                    entry.setValueType(type.name());
                     entry.setExpiresAt(expiresAt);
                     entityManager.merge(entry);
                 } else {
-                    entry = new KeyValueEntry(key, serializedValue, expiresAt);
+                    entry = new KeyValueEntry(key, bytes, type.name(), expiresAt);
                     entityManager.persist(entry);
                 }
                 entityManager.flush();
@@ -207,7 +214,7 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
                     deleteIfExpired(entityManager, key);
                     rc[0] = null;
                 } else {
-                    rc[0] = KeyValueRepositoryHelper.deserialize(entry.getItemValue(), deserializationFilter);
+                    rc[0] = previousValueOf(entry);
                     entityManager.remove(entry);
                     entityManager.flush();
                 }
@@ -328,10 +335,11 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
      */
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
-        final byte[] serializedValue = KeyValueRepositoryHelper.serialize(value);
+        final ValueType type = KeyValueRepositoryHelper.valueType(value);
+        final byte[] bytes = KeyValueRepositoryHelper.toBytes(value);
         for (int attempt = 1;; attempt++) {
             try {
-                Object answer = doPutIfAbsent(key, serializedValue, ttl);
+                Object answer = doPutIfAbsent(key, bytes, type, ttl);
                 LOG.debug("putIfAbsent {} -> {}", key, answer != null ? "existing" : "inserted");
                 return answer;
             } catch (PersistenceException e) {
@@ -345,7 +353,7 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
         }
     }
 
-    private Object doPutIfAbsent(String key, byte[] serializedValue, Duration ttl) {
+    private Object doPutIfAbsent(String key, byte[] bytes, ValueType type, Duration ttl) {
         final Object[] rc = new Object[1];
         final EntityManager entityManager
                 = getTargetEntityManager(null, entityManagerFactory, false, sharedEntityManager, true);
@@ -358,7 +366,7 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
                 KeyValueEntry entry = findByKey(entityManager, key);
                 if (entry != null && !entry.isExpired()) {
                     // key exists and is valid -- return existing value
-                    rc[0] = KeyValueRepositoryHelper.deserialize(entry.getItemValue(), deserializationFilter);
+                    rc[0] = valueOf(entry);
                 } else {
                     if (entry != null) {
                         // key exists but expired -- delete it, unless it has been stored again meanwhile, in which
@@ -366,7 +374,7 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
                         deleteIfExpired(entityManager, key);
                         entityManager.detach(entry);
                     }
-                    entityManager.persist(new KeyValueEntry(key, serializedValue, toExpiresAt(ttl)));
+                    entityManager.persist(new KeyValueEntry(key, bytes, type.name(), toExpiresAt(ttl)));
                     entityManager.flush();
                     rc[0] = null;
                 }
@@ -466,20 +474,6 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
         this.sharedEntityManager = sharedEntityManager;
     }
 
-    public String getDeserializationFilter() {
-        return deserializationFilter;
-    }
-
-    /**
-     * Sets an {@link java.io.ObjectInputFilter} pattern (same syntax as {@code jdk.serialFilter}) applied when
-     * deserializing values read back from the repository. When not set, the JVM-wide {@code jdk.serialFilter} is used
-     * if present, otherwise a conservative default filter is applied. Widen this pattern when storing instances of your
-     * own classes in the repository.
-     */
-    public void setDeserializationFilter(String deserializationFilter) {
-        this.deserializationFilter = deserializationFilter;
-    }
-
     // ---- Lifecycle ----
 
     @Override
@@ -520,6 +514,22 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
         query.setParameter(1, key);
         query.setParameter(2, System.currentTimeMillis());
         query.executeUpdate();
+    }
+
+    private static Object valueOf(KeyValueEntry entry) {
+        return KeyValueRepositoryHelper.fromBytes(
+                KeyValueRepositoryHelper.valueTypeOf(entry.getValueType(), entry.getItemKey()), entry.getItemValue());
+    }
+
+    // the value that a put or delete replaces: an entry that cannot be read (such as one of an older version) does not
+    // stop the put or delete that replaces it
+    private static Object previousValueOf(KeyValueEntry entry) {
+        try {
+            return valueOf(entry);
+        } catch (IllegalStateException e) {
+            LOG.warn("Replacing an entry that cannot be read: {}", e.getMessage());
+            return null;
+        }
     }
 
     private static long toExpiresAt(Duration ttl) {

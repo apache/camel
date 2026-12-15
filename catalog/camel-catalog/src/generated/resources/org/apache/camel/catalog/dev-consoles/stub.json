@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "stub",
     "title": "Stub",
-    "description": "Browse messages on stub endpoints",
+    "description": "Lists the queues of the stub endpoints with their size, and optionally their messages",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.stub.StubConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-stub",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "browse": {
@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to browse messages"
+      "description": "Whether to include the messages of each queue"
     },
     "filter": {
       "index": 1,
@@ -40,7 +40,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the routes matching by queue name"
+      "description": "Only lists the queues whose name matches: exactly, by a pattern ending with *, or by a regular expression (case insensitive)"
     },
     "format": {
       "index": 2,
@@ -58,7 +58,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "To use either xml or json output format"
+      "description": "The format of the messages in the text output: xml (the default) or json. The JSON output always uses json"
     },
     "limit": {
       "index": 3,
@@ -72,7 +72,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Limits the number of messages dumped"
+      "description": "The maximum number of messages to list per queue, the latest ones (0 or negative for all)"
     }
   },
   "response": {

@@ -2,7 +2,7 @@
 :doctitle: Spring Security
 :shortname: spring-security
 :artifactid: camel-spring-security
-:description: Security using Spring Security
+:description: Role-based authorization of routes with Spring Security, with a policy that lets only a principal with the required authority run the route
 :since: 2.3
 :supportlevel: Stable
 :tabs-sync-option:

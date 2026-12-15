@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.aws2.sts;
 
+import java.util.Map;
+
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Exchange;
@@ -25,7 +27,9 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.sts.model.AssumeRoleResponse;
+import software.amazon.awssdk.services.sts.model.GetFederationTokenRequest;
 import software.amazon.awssdk.services.sts.model.GetFederationTokenResponse;
+import software.amazon.awssdk.services.sts.model.GetSessionTokenRequest;
 import software.amazon.awssdk.services.sts.model.GetSessionTokenResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -92,6 +96,50 @@ public class STS2ProducerTest extends CamelTestSupport {
 
         GetFederationTokenResponse resultGet = (GetFederationTokenResponse) exchange.getIn().getBody();
         assertEquals("xxx", resultGet.credentials().accessKeyId());
+    }
+
+    @Test
+    void getSessionTokenSendsTheDurationAndTheMfaHeaders() {
+        template.requestBodyAndHeaders("direct:getSessionToken", null, Map.of(
+                STS2Constants.DURATION_SECONDS, 7200,
+                STS2Constants.SERIAL_NUMBER, "arn:aws:iam::123456789012:mfa/user",
+                STS2Constants.TOKEN_CODE, "123456"));
+
+        GetSessionTokenRequest request = clientMock.getLastGetSessionTokenRequest();
+        assertThat(request.durationSeconds()).isEqualTo(7200);
+        assertThat(request.serialNumber()).isEqualTo("arn:aws:iam::123456789012:mfa/user");
+        assertThat(request.tokenCode()).isEqualTo("123456");
+    }
+
+    @Test
+    void getSessionTokenWithoutHeadersSendsAnEmptyRequest() {
+        template.requestBody("direct:getSessionToken", (Object) null);
+
+        GetSessionTokenRequest request = clientMock.getLastGetSessionTokenRequest();
+        assertThat(request.durationSeconds()).isNull();
+        assertThat(request.serialNumber()).isNull();
+        assertThat(request.tokenCode()).isNull();
+    }
+
+    @Test
+    void getSessionTokenRejectsAnMfaDeviceWithoutItsCode() {
+        assertThatThrownBy(() -> template.requestBodyAndHeader("direct:getSessionToken", null,
+                STS2Constants.SERIAL_NUMBER, "arn:aws:iam::123456789012:mfa/user"))
+                .hasRootCauseInstanceOf(IllegalArgumentException.class)
+                .hasRootCauseMessage("The " + STS2Constants.SERIAL_NUMBER + " and " + STS2Constants.TOKEN_CODE
+                                     + " headers of getSessionToken must be set together, as MFA needs both the device and"
+                                     + " its one-time code");
+    }
+
+    @Test
+    void getFederationTokenSendsTheDuration() {
+        template.requestBodyAndHeaders("direct:getFederationToken", null, Map.of(
+                STS2Constants.FEDERATED_NAME, "federation-account",
+                STS2Constants.DURATION_SECONDS, 3600));
+
+        GetFederationTokenRequest request = clientMock.getLastGetFederationTokenRequest();
+        assertThat(request.name()).isEqualTo("federation-account");
+        assertThat(request.durationSeconds()).isEqualTo(3600);
     }
 
     @Test

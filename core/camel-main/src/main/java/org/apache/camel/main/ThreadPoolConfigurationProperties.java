@@ -22,6 +22,7 @@ import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.spi.BootstrapCloseable;
 import org.apache.camel.spi.Configurer;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.util.concurrent.ThreadPoolRejectedPolicy;
 
 /**
@@ -33,15 +34,38 @@ public class ThreadPoolConfigurationProperties implements BootstrapCloseable {
     private MainConfigurationProperties parent;
 
     // default values
+    @Metadata(description = "The core pool size (the number of threads to keep in the pool) of the default thread pool"
+                            + " profile. The default is 10.")
     private Integer poolSize;
+
+    @Metadata(description = "The maximum pool size of the default thread pool profile. The default is 20.")
     private Integer maxPoolSize;
+
+    @Metadata(description = "How long idle threads above the core pool size are kept alive in the default thread pool"
+                            + " profile, in timeUnit. The default is 60 (seconds).")
     private Long keepAliveTime;
+
+    @Metadata(description = "The time unit of keepAliveTime in the default thread pool profile. The default is SECONDS.")
     private TimeUnit timeUnit;
+
+    @Metadata(description = "Sets the default maximum number of tasks in the work queue. Use 0 or -1 for no work queue: each"
+                            + " task goes directly to a thread, up to maxPoolSize threads, and then the rejected policy"
+                            + " applies. Use Integer.MAX_VALUE for an unbounded queue. For a scheduled thread pool, 0 or -1"
+                            + " means the queue is not limited.")
     private Integer maxQueueSize;
+
+    @Metadata(description = "Whether the core threads of the default thread pool profile also stop when they are idle longer"
+                            + " than keepAliveTime. The default is true.")
     private Boolean allowCoreThreadTimeOut;
+
+    @Metadata(description = "What the default thread pool profile does with a task when all threads are busy and the queue"
+                            + " is full: Abort rejects the task, CallerRuns runs it in the calling thread, and Block waits"
+                            + " until there is room in the queue. The default is CallerRuns.")
     private ThreadPoolRejectedPolicy rejectedPolicy;
 
     // profile specific values
+    @Metadata(description = "Thread pool profiles by id, each configured with the same options; an option that a profile"
+                            + " does not set is taken from the default thread pool profile.")
     private Map<String, ThreadPoolProfileConfigurationProperties> config = new HashMap<>();
 
     public ThreadPoolConfigurationProperties(MainConfigurationProperties parent) {
@@ -64,7 +88,8 @@ public class ThreadPoolConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the default core pool size (threads to keep minimum in pool)
+     * The core pool size (the number of threads to keep in the pool) of the default thread pool profile. The default is
+     * 10.
      */
     public void setPoolSize(Integer poolSize) {
         this.poolSize = poolSize;
@@ -75,7 +100,7 @@ public class ThreadPoolConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the default maximum pool size
+     * The maximum pool size of the default thread pool profile. The default is 20.
      */
     public void setMaxPoolSize(Integer maxPoolSize) {
         this.maxPoolSize = maxPoolSize;
@@ -86,7 +111,8 @@ public class ThreadPoolConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the default keep alive time for inactive threads
+     * How long idle threads above the core pool size are kept alive in the default thread pool profile, in timeUnit.
+     * The default is 60 (seconds).
      */
     public void setKeepAliveTime(Long keepAliveTime) {
         this.keepAliveTime = keepAliveTime;
@@ -97,7 +123,7 @@ public class ThreadPoolConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the default time unit used for keep alive time
+     * The time unit of keepAliveTime in the default thread pool profile. The default is SECONDS.
      */
     public void setTimeUnit(TimeUnit timeUnit) {
         this.timeUnit = timeUnit;
@@ -108,11 +134,9 @@ public class ThreadPoolConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the default maximum number of tasks in the work queue.
-     *
-     * Use 0 or -1 for no work queue: each task goes directly to a thread, up to maxPoolSize threads, and then the
-     * rejected policy applies. Use Integer.MAX_VALUE for an unbounded queue. For a scheduled thread pool, 0 or -1 means
-     * the queue is not limited.
+     * Sets the default maximum number of tasks in the work queue. Use 0 or -1 for no work queue: each task goes
+     * directly to a thread, up to maxPoolSize threads, and then the rejected policy applies. Use Integer.MAX_VALUE for
+     * an unbounded queue. For a scheduled thread pool, 0 or -1 means the queue is not limited.
      */
     public void setMaxQueueSize(Integer maxQueueSize) {
         this.maxQueueSize = maxQueueSize;
@@ -123,7 +147,8 @@ public class ThreadPoolConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets default whether to allow core threads to timeout
+     * Whether the core threads of the default thread pool profile also stop when they are idle longer than
+     * keepAliveTime. The default is true.
      */
     public void setAllowCoreThreadTimeOut(Boolean allowCoreThreadTimeOut) {
         this.allowCoreThreadTimeOut = allowCoreThreadTimeOut;
@@ -134,7 +159,9 @@ public class ThreadPoolConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Sets the default handler for tasks which cannot be executed by the thread pool.
+     * What the default thread pool profile does with a task when all threads are busy and the queue is full: Abort
+     * rejects the task, CallerRuns runs it in the calling thread, and Block waits until there is room in the queue. The
+     * default is CallerRuns.
      */
     public void setRejectedPolicy(ThreadPoolRejectedPolicy rejectedPolicy) {
         this.rejectedPolicy = rejectedPolicy;
@@ -145,14 +172,16 @@ public class ThreadPoolConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * Adds a configuration for a specific thread pool profile (inherits default values)
+     * Thread pool profiles by id, each configured with the same options; an option that a profile does not set is taken
+     * from the default thread pool profile.
      */
     public void setConfig(Map<String, ThreadPoolProfileConfigurationProperties> config) {
         this.config = config;
     }
 
     /**
-     * Adds a configuration for a specific thread pool profile (inherits default values)
+     * Thread pool profiles by id, each configured with the same options; an option that a profile does not set is taken
+     * from the default thread pool profile.
      */
     public ThreadPoolConfigurationProperties addConfig(String id, ThreadPoolProfileConfigurationProperties config) {
         this.config.put(id, config);

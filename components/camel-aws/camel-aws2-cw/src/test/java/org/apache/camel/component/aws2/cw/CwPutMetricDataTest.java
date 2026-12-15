@@ -18,15 +18,19 @@ package org.apache.camel.component.aws2.cw;
 
 import java.time.Instant;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
+import software.amazon.awssdk.services.cloudwatch.model.Dimension;
 import software.amazon.awssdk.services.cloudwatch.model.MetricDatum;
 import software.amazon.awssdk.services.cloudwatch.model.StandardUnit;
 
@@ -166,6 +170,40 @@ public class CwPutMetricDataTest extends CamelTestSupport {
                 () -> template.sendBodyAndHeader("direct:start", null, Cw2Constants.METRIC_UNIT, "Bananas"));
         IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, e.getCause());
         assertTrue(cause.getMessage().contains("Unknown unit Bananas"), cause.getMessage());
+    }
+
+    @Test
+    public void atMostOneThousandMetricDatumAreSent() {
+        List<MetricDatum> body = IntStream.range(0, 1000).mapToObj(i -> datum("metric" + i)).toList();
+        template.sendBody("direct:start", body);
+
+        assertEquals(1000, sentMetricData().size());
+    }
+
+    @Test
+    public void moreThanOneThousandMetricDatumFailsLocally() {
+        List<MetricDatum> body = IntStream.range(0, 1001).mapToObj(i -> datum("metric" + i)).toList();
+
+        CamelExecutionException e
+                = assertThrows(CamelExecutionException.class, () -> template.sendBody("direct:start", body));
+        IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertTrue(cause.getMessage().contains("1001 MetricDatum"), cause.getMessage());
+        assertTrue(cause.getMessage().contains("at most 1000"), cause.getMessage());
+    }
+
+    @Test
+    public void dimensionsHeaderValuesAreConverted() {
+        Map<String, Object> dimensions = new LinkedHashMap<>();
+        dimensions.put("instance", 42);
+        dimensions.put("enabled", true);
+        template.sendBodyAndHeader("direct:start", null, Cw2Constants.METRIC_DIMENSIONS, dimensions);
+
+        List<Dimension> sent = sentMetricData().get(0).dimensions();
+        assertEquals(2, sent.size());
+        assertEquals("instance", sent.get(0).name());
+        assertEquals("42", sent.get(0).value());
+        assertEquals("enabled", sent.get(1).name());
+        assertEquals("true", sent.get(1).value());
     }
 
     @Override

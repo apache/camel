@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "api",
     "title": "API",
-    "description": "OpenAPI specification for the dev console API",
+    "description": "OpenAPI 3.0 document of the \/q\/dev\/{id} HTTP endpoints of the dev consoles in this CamelContext, with their options and output",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.ApiDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }
 

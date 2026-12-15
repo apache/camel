@@ -5,12 +5,12 @@
     "javaType": "org.apache.camel.component.redis.processor.idempotent.SpringRedisIdempotentRepository",
     "interfaceType": "org.apache.camel.spi.IdempotentRepository",
     "title": "Spring Redis Idempotent Repository",
-    "description": "Idempotent repository that uses Redis to store message ids.",
+    "description": "Idempotent repository that stores the message ids in a Redis set (Spring Data Redis).",
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-spring-redis",
-    "version": "4.24.0-SNAPSHOT",
-    "properties": { "repositoryName": { "index": 0, "kind": "property", "displayName": "Repository Name", "required": true, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "Name of repository" }, "redisConfiguration": { "index": 1, "kind": "property", "displayName": "Redis Configuration", "required": false, "type": "object", "javaType": "org.apache.camel.component.redis.RedisConfiguration", "deprecated": false, "autowired": false, "secret": false, "description": "Redis configuration" }, "flushOnStartup": { "index": 2, "kind": "property", "displayName": "Flush On Startup", "label": "advanced", "required": false, "type": "boolean", "javaType": "boolean", "deprecated": false, "autowired": false, "secret": false, "description": "Delete all keys of the currently selected database. Be careful if enabling this as all existing data will be deleted." } }
+    "version": "4.25.0-SNAPSHOT",
+    "properties": { "repositoryName": { "index": 0, "kind": "property", "displayName": "Repository Name", "required": true, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "Name of the Redis set that holds the message ids." }, "redisConfiguration": { "index": 1, "kind": "property", "displayName": "Redis Configuration", "required": false, "type": "object", "javaType": "org.apache.camel.component.redis.RedisConfiguration", "deprecated": false, "autowired": false, "secret": false, "description": "The Redis connection settings, such as the host and port, or an existing connection factory or RedisTemplate. When not set, the repository connects to localhost:6379." }, "flushOnStartup": { "index": 2, "kind": "property", "displayName": "Flush On Startup", "label": "advanced", "required": false, "type": "boolean", "javaType": "boolean", "deprecated": false, "autowired": false, "secret": false, "description": "Delete all keys of the currently selected database. Be careful if enabling this as all existing data will be deleted." } }
   }
 }
 

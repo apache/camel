@@ -48,14 +48,14 @@ public class JettyEnableJmxTest extends BaseJettyTest {
     private MBeanServerConnection mbsc;
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         releaseMBeanServers();
         mbsc = null;
         testConfigurationBuilder.withDisableJMX();
     }
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         testConfigurationBuilder.withEnableJMX();
         releaseMBeanServers();
 

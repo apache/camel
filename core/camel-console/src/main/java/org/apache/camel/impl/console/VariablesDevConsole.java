@@ -28,17 +28,18 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.util.json.Jsoner;
 
-@DevConsole(name = "variables", description = "Displays variables")
+@DevConsole(name = "variables",
+            description = "Lists the variables of the variable repositories (global, route and group) with their types and values")
 public class VariablesDevConsole extends AbstractDevConsole {
 
     public record VariableEntry(
             @Metadata(description = "The variable name") String key,
-            @Metadata(description = "The variable value type (only present when the value is known)") String type,
-            @Metadata(description = "The variable value (only present when known)") Object value) {
+            @Metadata(description = "The class name of the variable value (only present when the value is not null)") String type,
+            @Metadata(description = "The variable value (only present when not null)") Object value) {
     }
 
     public record RepositoryEntry(
-            @Metadata(description = "The variable repository id") String id,
+            @Metadata(description = "The id of the variable repository: global, route, group, or the id of a custom repository") String id,
             @Metadata(description = "The variables in this repository") List<VariableEntry> variables) {
     }
 
@@ -47,7 +48,8 @@ public class VariablesDevConsole extends AbstractDevConsole {
     }
 
     public VariablesDevConsole() {
-        super("camel", "variables", "Variables", "Displays variables");
+        super("camel", "variables", "Variables",
+              "Lists the variables of the variable repositories (global, route and group) with their types and values");
     }
 
     @Override

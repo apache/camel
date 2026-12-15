@@ -36,7 +36,9 @@ import org.apache.camel.spi.Metadata;
  * in camel-jms and camel-cxf components.
  */
 @Metadata(label = "bean",
-          description = "The default header filtering strategy. Users can configure which headers is allowed or denied.",
+          description = "Filters the headers that a component copies between the Camel message and the external message:"
+                        + " by default it drops the headers whose names start with Camel or camel, the headers with a null"
+                        + " value, and the headers named in inFilter or outFilter.",
           annotations = { "interfaceName=org.apache.camel.spi.HeaderFilterStrategy" })
 @Configurer(metadataOnly = true)
 public class DefaultHeaderFilterStrategy implements HeaderFilterStrategy {
@@ -55,34 +57,38 @@ public class DefaultHeaderFilterStrategy implements HeaderFilterStrategy {
     public static final String[] CAMEL_FILTER_STARTS_WITH = new String[] { "Camel", "camel" };
 
     @Metadata(javaType = "java.lang.String",
-              description = "Sets the in direction filter set. The in direction is referred to copying headers from an external message to a Camel message."
-                            + " Multiple patterns can be separated by comma")
+              description = "Comma-separated names of the headers to filter when copying the headers of an external message"
+                            + " to the Camel message (the in direction). They are exact header names, not patterns, compared"
+                            + " ignoring case unless caseInsensitive is false.")
     private Set<String> inFilter;
     private Pattern inFilterPattern;
     private String[] inFilterStartsWith = CAMEL_FILTER_STARTS_WITH.clone();
 
     @Metadata(javaType = "java.lang.String",
-              description = "Sets the out direction filter set. The out direction is referred to copying headers from a Camel message to an external message."
-                            + " Multiple patterns can be separated by comma")
+              description = "Comma-separated names of the headers to filter when copying the headers of the Camel message to"
+                            + " an external message (the out direction). They are exact header names, not patterns, compared"
+                            + " ignoring case unless caseInsensitive is false.")
     private Set<String> outFilter;
     private Pattern outFilterPattern;
     private String[] outFilterStartsWith = CAMEL_FILTER_STARTS_WITH.clone();
 
     @Metadata(label = "advanced", defaultValue = "true",
-              description = "Whether header names should be converted to lower case before checking it with the filter Set. This ensures that all variations of header names will be taken into account."
-                            + " It does not affect filtering using regular expression pattern.")
+              description = "Whether the header name is also checked in lower case: against the Camel and camel prefixes, and,"
+                            + " when caseInsensitive is false, against the names of inFilter and outFilter (which must then be"
+                            + " in lower case). Not used for the regular expression patterns.")
     private boolean lowerCase = true;
     @Metadata(label = "advanced", defaultValue = "false",
               description = "Whether to allow null values. By default a header is skipped if its value is null. Setting this to true will preserve the header.")
     private boolean allowNullValues;
     @Metadata(label = "advanced", defaultValue = "true",
-              description = "Sets the caseInsensitive property which is a boolean to determine whether header names should be case insensitive"
-                            + " when checking it with the filter set. This ensures that all variations of header names will be taken into account. It does not affect filtering using regular expression pattern.")
+              description = "Whether the header names are compared with the names of inFilter and outFilter ignoring case."
+                            + " When false, lowerCase decides how they are compared. Not used for the regular expression"
+                            + " patterns.")
     private boolean caseInsensitive = true;
     @Metadata(label = "advanced", defaultValue = "true",
-              description = "Sets what to do when a pattern or filter set is matched."
-                            + " When set to true, a match will filter out the header. This is the default value for backwards compatibility."
-                            + " When set to false, the pattern or filter will indicate that the header must be kept; anything not matched will be filtered (skipped).")
+              description = "Whether a header that matches (a Camel or camel prefix, a pattern or a name of inFilter or"
+                            + " outFilter) is filtered. When false, it is the other way around: the matching headers are kept"
+                            + " and all the others are filtered.")
     private boolean filterOnMatch = true; // defaults to the previous behaviour
 
     @Override
@@ -249,27 +255,26 @@ public class DefaultHeaderFilterStrategy implements HeaderFilterStrategy {
     }
 
     /**
-     * Gets the isLowercase property which is a boolean to determine whether header names should be converted to lower
-     * case before checking it with the filter Set. This ensures that all variations of header names will be taken into
-     * account. It does not affect filtering using regular expression pattern.
+     * Whether the header name is also checked in lower case: against the Camel and camel prefixes, and, when
+     * caseInsensitive is false, against the names of the filter sets (which must then be in lower case). Not used for
+     * the regular expression patterns.
      */
     public boolean isLowerCase() {
         return lowerCase;
     }
 
     /**
-     * Sets the isLowercase property which is a boolean to determine whether header names should be converted to lower
-     * case before checking it with the filter Set. This ensures that all variations of header names will be taken into
-     * account. It does not affect filtering using regular expression pattern.
+     * Whether the header name is also checked in lower case: against the Camel and camel prefixes, and, when
+     * caseInsensitive is false, against the names of the filter sets (which must then be in lower case). Not used for
+     * the regular expression patterns.
      */
     public void setLowerCase(boolean value) {
         lowerCase = value;
     }
 
     /**
-     * Gets the caseInsensitive property which is a boolean to determine whether header names should be case insensitive
-     * when checking it with the filter set. This ensures that all variations of header names will be taken into
-     * account. It does not affect filtering using regular expression pattern.
+     * Whether the header names are compared with the names of the filter sets ignoring case. When false, lowerCase
+     * decides how they are compared. Not used for the regular expression patterns.
      *
      * @return <code>true</code> if header names are case insensitive.
      */
@@ -278,9 +283,8 @@ public class DefaultHeaderFilterStrategy implements HeaderFilterStrategy {
     }
 
     /**
-     * Sets the caseInsensitive property which is a boolean to determine whether header names should be case insensitive
-     * when checking it with the filter set. This ensures that all variations of header names will be taken into
-     * account. It does not affect filtering using regular expression pattern.
+     * Whether the header names are compared with the names of the filter sets ignoring case. When false, lowerCase
+     * decides how they are compared. Not used for the regular expression patterns.
      *
      * @param caseInsensitive <code>true</code> if header names are case insensitive.
      */
@@ -306,13 +310,8 @@ public class DefaultHeaderFilterStrategy implements HeaderFilterStrategy {
     }
 
     /**
-     * Sets the filterOnMatch property which is a boolean to determine what to do when a pattern or filter set is
-     * matched.
-     * <p>
-     * When set to true, a match will filter out the header. This is the default value for backwards compatibility.
-     * <p>
-     * When set to false, the pattern or filter will indicate that the header must be kept; anything not matched will be
-     * filtered (skipped).
+     * Whether a header that matches (a starts with prefix, a pattern or a name of the filter set) is filtered. When
+     * false, it is the other way around: the matching headers are kept and all the others are filtered.
      *
      * @param filterOnMatch <code>true</code> if a match filters (skips) the header.
      */

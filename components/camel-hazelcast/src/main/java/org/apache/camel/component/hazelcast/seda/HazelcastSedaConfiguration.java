@@ -28,13 +28,21 @@ public class HazelcastSedaConfiguration {
     // is the cache name
     private transient String queueName;
 
-    @UriParam(label = "seda", defaultValue = "1")
+    @UriParam(label = "seda", defaultValue = "1",
+              description = "The number of consumer threads that poll the Hazelcast queue concurrently.")
     private int concurrentConsumers = 1;
-    @UriParam(label = "seda", defaultValue = "1000")
+    @UriParam(label = "seda", defaultValue = "1000",
+              description = "Milliseconds that a poll of the consumer waits for a message, at most 1000: a longer value"
+                            + " has the effect of 1000. When it times out, the consumer checks whether it is still"
+                            + " running and polls again, so a lower value lets it stop sooner.")
     private int pollTimeout = 1000;
     @UriParam(label = "seda", defaultValue = "1000")
     private int onErrorDelay = 1000;
-    @UriParam(label = "seda", security = "insecure:serialization")
+    @UriParam(label = "seda", security = "insecure:serialization",
+              description = "If set to true, the whole Exchange is transferred. Headers or a body that are not"
+                            + " serializable are skipped. Set it on both the producer and the consumer: the producer puts"
+                            + " the whole Exchange on the queue, and the consumer restores its headers and exchange"
+                            + " properties. A consumer without it takes only the body.")
     private boolean transferExchange;
     @UriParam(label = "seda")
     private boolean transacted;
@@ -54,9 +62,6 @@ public class HazelcastSedaConfiguration {
         this.queueName = queueName;
     }
 
-    /**
-     * To use concurrent consumers polling from the SEDA queue.
-     */
     public void setConcurrentConsumers(final int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -81,10 +86,6 @@ public class HazelcastSedaConfiguration {
         return pollTimeout;
     }
 
-    /**
-     * The timeout used when consuming from the SEDA queue. When a timeout occurs, the consumer can check whether it is
-     * allowed to continue running. Setting a lower value allows the consumer to react more quickly upon shutdown.
-     */
     public void setPollTimeout(int pollTimeout) {
         this.pollTimeout = pollTimeout;
     }
@@ -108,11 +109,6 @@ public class HazelcastSedaConfiguration {
         return onErrorDelay;
     }
 
-    /**
-     * If set to true the whole Exchange will be transferred. If header or body contains not serializable objects, they
-     * will be skipped. Set it on both the producer and the consumer: the producer puts the whole Exchange on the queue,
-     * and the consumer restores its headers and exchange properties. A consumer without it takes only the body.
-     */
     public void setTransferExchange(boolean transferExchange) {
         this.transferExchange = transferExchange;
     }

@@ -2,7 +2,7 @@
 :doctitle: OpenStack Cinder
 :shortname: openstack-cinder
 :artifactid: camel-openstack
-:description: Access data in OpenStack Cinder block storage.
+:description: Manage volumes and volume snapshots in OpenStack Cinder block storage.
 :since: 2.19
 :supportlevel: Stable-deprecated
 :deprecated: *deprecated*
@@ -85,13 +85,13 @@ If you need more precise volume settings, you can create a new object of the typ
 
 |`getAll` | Get all snapshots.
 
-|`update` | Get update the snapshot.
+|`update` | Update the snapshot.
 
 |`delete` | Delete the snapshot.
 
 |=========================================================================
 
-If you need more precise server settings, you can create a new object of the type `org.openstack4j.model.storage.block.VolumeSnapshot` and send in the message body.
+If you need more precise snapshot settings, you can create a new object of the type `org.openstack4j.model.storage.block.VolumeSnapshot` and send in the message body.
 
 === Example
 

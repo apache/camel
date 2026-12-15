@@ -23,13 +23,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>core</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-xml-jaxp-util</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: XML JAXP Util</name>
-    <description>Camel XML JAXP Util</description>
+    <description>Helpers for XML held as a String (well-formed check, strip, compact, canonicalize) and an XML pretty printer, using the XML parser of the JDK</description>
 
     <properties>
         <firstVersion>4.0.0</firstVersion>

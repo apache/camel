@@ -46,7 +46,7 @@ import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 import org.apache.camel.util.CaseInsensitiveMap;
 
 /**
- * Communicate with OData 2.0 services using Apache Olingo.
+ * Read and change the resources of an OData 2.0 service with Apache Olingo.
  */
 @UriEndpoint(firstVersion = "2.14.0", scheme = "olingo2", title = "Olingo2", syntax = "olingo2:apiName/methodName",
              apiSyntax = "apiName/methodName",

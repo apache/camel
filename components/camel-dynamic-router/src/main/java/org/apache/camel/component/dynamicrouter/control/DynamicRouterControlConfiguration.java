@@ -17,10 +17,8 @@
 package org.apache.camel.component.dynamicrouter.control;
 
 import org.apache.camel.Predicate;
-import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
-import org.apache.camel.spi.UriPath;
 
 /**
  * Configuration for the {@link DynamicRouterControlEndpoint}.
@@ -28,12 +26,6 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class DynamicRouterControlConfiguration {
 
-    /**
-     * The control action (subscribe or unsubscribe).
-     */
-    @UriPath(label = "control", enums = "subscribe,unsubscribe",
-             description = "Control channel action: subscribe or unsubscribe")
-    @Metadata(required = true)
     private String controlAction;
 
     @UriParam(label = "control", description = "The channel of the subscription, which is the channel of the"
@@ -79,10 +71,6 @@ public class DynamicRouterControlConfiguration {
                                                                         + " groovy.")
     private String expressionLanguage = "simple";
 
-    /**
-     * Whether the subscription predicate, and the language used to compile it, may be taken from the incoming control
-     * message.
-     */
     @UriParam(label = "control,security", defaultValue = "false", security = "insecure:dev", insecureValue = "true",
               description = "Whether the subscription predicate, and the language used to compile it, may be taken"
                             + " from the incoming control message. When disabled, the predicate and expressionLanguage"
@@ -119,17 +107,14 @@ public class DynamicRouterControlConfiguration {
         this.controlAction = controlAction;
     }
 
-    /**
-     * The channel to subscribe to.
-     *
-     * @return subscribe channel name
-     */
     public String getSubscribeChannel() {
         return subscribeChannel;
     }
 
     /**
-     * The channel to subscribe to.
+     * The channel of the subscription, which is the channel of the dynamic-router endpoint that routes to it. For list
+     * and statistics, the channel whose subscriptions to return. For unsubscribe, when not set, the subscription is
+     * looked up on all channels. The CamelDynamicRouterSubscribeChannel header overrides it.
      *
      * @param subscribeChannel subscribe channel name
      */
@@ -137,17 +122,13 @@ public class DynamicRouterControlConfiguration {
         this.subscribeChannel = subscribeChannel;
     }
 
-    /**
-     * The subscription ID. If one is not supplied, one will be generated and returned.
-     *
-     * @return the subscription ID
-     */
     public String getSubscriptionId() {
         return subscriptionId;
     }
 
     /**
-     * The subscription ID. If one is not supplied, one will be generated and returned.
+     * The ID of the subscription to add, update or remove, unique within its channel. Subscribe and update return it as
+     * the message body. The CamelDynamicRouterSubscriptionId header overrides it.
      *
      * @param subscriptionId the subscription ID
      */
@@ -155,17 +136,13 @@ public class DynamicRouterControlConfiguration {
         this.subscriptionId = subscriptionId;
     }
 
-    /**
-     * The destination URI where the subscriber will receive matching exchanges.
-     *
-     * @return the destination URI
-     */
     public String getDestinationUri() {
         return destinationUri;
     }
 
     /**
-     * The destination URI where the subscriber will receive matching exchanges.
+     * The endpoint URI that the Dynamic Router sends the exchanges that match the predicate of the subscription to. The
+     * CamelDynamicRouterDestinationUri header overrides it.
      *
      * @param destinationUri the destination URI
      */
@@ -173,17 +150,15 @@ public class DynamicRouterControlConfiguration {
         this.destinationUri = destinationUri;
     }
 
-    /**
-     * The subscription priority. Lower numbers have higher priority.
-     *
-     * @return the subscription priority
-     */
     public Integer getPriority() {
         return priority;
     }
 
     /**
-     * The subscription priority. Lower numbers have higher priority.
+     * The priority of the subscription, required for subscribe and update. The Dynamic Router evaluates the
+     * subscriptions of a channel in order of priority, the lowest number first (and by subscriptionId for the same
+     * priority), so with recipientMode firstMatch the matching subscription with the lowest number gets the exchange.
+     * The CamelDynamicRouterPriority header overrides it.
      *
      * @param priority the subscription priority
      */
@@ -191,21 +166,14 @@ public class DynamicRouterControlConfiguration {
         this.priority = priority;
     }
 
-    /**
-     * The {@link Predicate} used to evaluate exchanges for subscribers. Only predicates that can be expressed as a
-     * string (e.g., using the Simple language) can be specified via URI param. Other types must be sent as the message
-     * body, or as a reference to a bean in the registry via {@link #predicateBean}.
-     *
-     * @return the predicate for evaluating exchanges
-     */
     public String getPredicate() {
         return predicate;
     }
 
     /**
-     * The {@link Predicate} used to evaluate exchanges for subscribers. Only predicates that can be expressed as a
-     * string (e.g., using the Simple language) can be specified via URI param. Other types must be sent as the message
-     * body, or as a reference to a bean in the registry via {@link #predicateBean}.
+     * The predicate expression of the subscription, in the language of expressionLanguage, which the Dynamic Router
+     * evaluates against each exchange on the channel. Without a predicate and without the
+     * CamelDynamicRouterPredicateBean header, the message body must be the Predicate.
      *
      * @param predicate the predicate for evaluating exchanges
      */
@@ -213,17 +181,14 @@ public class DynamicRouterControlConfiguration {
         this.predicate = predicate;
     }
 
-    /**
-     * Reference to a {@link Predicate} in the registry.
-     *
-     * @return the predicate for evaluating exchanges
-     */
     public Predicate getPredicateBean() {
         return predicateBean;
     }
 
     /**
-     * Reference to a {@link Predicate} in the registry.
+     * The name of a Predicate bean in the registry to use as the predicate of the subscription. It is only applied when
+     * the endpoint is called with toD, which passes it on as the CamelDynamicRouterPredicateBean header; with to, set
+     * that header instead.
      *
      * @param predicateBean the predicate for evaluating exchanges
      */
@@ -231,17 +196,12 @@ public class DynamicRouterControlConfiguration {
         this.predicateBean = predicateBean;
     }
 
-    /**
-     * The expression language for creating the {@link Predicate}. The default is "simple".
-     *
-     * @return the expression language name
-     */
     public String getExpressionLanguage() {
         return expressionLanguage;
     }
 
     /**
-     * The expression language for creating the {@link Predicate}. The default is "simple".
+     * The name of the language that compiles the predicate expression, such as simple or groovy.
      *
      * @param expressionLanguage the expression language name
      */
@@ -249,19 +209,16 @@ public class DynamicRouterControlConfiguration {
         this.expressionLanguage = expressionLanguage;
     }
 
-    /**
-     * Whether the subscription predicate, and the language used to compile it, may be taken from the incoming control
-     * message.
-     *
-     * @return true if the control message may supply the predicate
-     */
     public boolean isAllowPredicateFromMessage() {
         return allowPredicateFromMessage;
     }
 
     /**
      * Whether the subscription predicate, and the language used to compile it, may be taken from the incoming control
-     * message.
+     * message. When disabled, the predicate and expressionLanguage configured on this endpoint are used instead.
+     * Enabling this lets the sender of a control message choose both the expression language and the expression that
+     * the Dynamic Router compiles into a live predicate, so only enable it when control messages come from a trusted
+     * source.
      *
      * @param allowPredicateFromMessage true if the control message may supply the predicate
      */

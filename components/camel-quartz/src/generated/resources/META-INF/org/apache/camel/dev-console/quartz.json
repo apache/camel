@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "quartz",
     "title": "Quartz",
-    "description": "Quartz Scheduler",
+    "description": "Shows the Quartz scheduler of the quartz component: its status, thread pool and job store, the jobs executing now, and the scheduled jobs with their trigger",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.quartz.QuartzConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-quartz",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
@@ -90,11 +90,11 @@
             },
             "routeId": {
               "type": "string",
-              "description": "The route id (only present when known)"
+              "description": "The route id (only present for a consumer that uses the quartz poll scheduler, scheduler=quartz)"
             },
             "uri": {
               "type": "string",
-              "description": "The endpoint URI (only present when a cron expression is set)"
+              "description": "The endpoint URI (only present for a quartz endpoint, not for a consumer with scheduler=quartz)"
             },
             "prevFireTime": {
               "type": "integer",
@@ -131,7 +131,7 @@
             "misfireInstruction"
           ]
         },
-        "description": "Only present when there are any currently executing jobs"
+        "description": "The jobs executing now (only present when there are any)"
       },
       "triggers": {
         "type": "array",
@@ -140,7 +140,7 @@
           "properties": {
             "routeId": {
               "type": "string",
-              "description": "The route id (only present when known)"
+              "description": "The route id (only present for a consumer that uses the quartz poll scheduler, scheduler=quartz)"
             },
             "triggerType": {
               "type": "string",
@@ -152,11 +152,11 @@
             },
             "repeatInterval": {
               "type": "string",
-              "description": "The simple trigger repeat interval (only present when known)"
+              "description": "The repeat interval of a simple trigger, in milliseconds (only present for a simple trigger)"
             }
           }
         },
-        "description": "Only present when there are any scheduled triggers"
+        "description": "The jobs in the scheduler with the settings of their trigger (only present when there are any)"
       }
     }
   }

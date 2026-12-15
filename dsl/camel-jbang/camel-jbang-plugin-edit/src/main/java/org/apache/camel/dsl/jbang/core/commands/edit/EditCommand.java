@@ -51,8 +51,8 @@ public class EditCommand extends CamelCommand {
                 Path currentDir = workDir.get();
                 Path appConfig = ClasspathResourceUtil.getResourcePath("/nano/jnanorc", getClass()).getParent();
                 ConfigurationPath configPath = new ConfigurationPath(appConfig, null);
-                CamelNanoLspEditor edit
-                        = new CamelNanoLspEditor(terminal, currentDir, opt, configPath);
+                CamelNanoEditor edit
+                        = new CamelNanoEditor(terminal, currentDir, opt, configPath);
                 edit.open(opt.args());
                 edit.run();
             }

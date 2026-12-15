@@ -33,7 +33,7 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.hazelcast.HazelcastConstants.SCHEME_PNCOUNTER;
 
 /**
- * Increment, decrement, get, etc. operations on a Hazelcast PN Counter (CRDT counter).
+ * Increment, decrement and read a Hazelcast PN counter, a CRDT counter.
  */
 @UriEndpoint(firstVersion = "4.19.0", scheme = SCHEME_PNCOUNTER, title = "Hazelcast PN Counter",
              syntax = "hazelcast-pncounter:cacheName", producerOnly = true,

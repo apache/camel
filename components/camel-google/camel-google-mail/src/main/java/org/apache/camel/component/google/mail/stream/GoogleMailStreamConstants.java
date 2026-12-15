@@ -23,23 +23,25 @@ import org.apache.camel.spi.Metadata;
  */
 public final class GoogleMailStreamConstants {
 
-    @Metadata(description = "The recipient of the message", javaType = "String")
+    @Metadata(description = "The value of the To header of the mail", javaType = "String")
     public static final String MAIL_TO = "CamelGoogleMailStreamTo";
-    @Metadata(description = "The emitter of the message", javaType = "String")
+    @Metadata(description = "The value of the From header of the mail", javaType = "String")
     public static final String MAIL_FROM = "CamelGoogleMailStreamFrom";
-    @Metadata(description = "The carbon copy of the message", javaType = "String")
+    @Metadata(description = "The value of the Cc header of the mail", javaType = "String")
     public static final String MAIL_CC = "CamelGoogleMailStreamCc";
-    @Metadata(description = "The blind carbon copy of the message", javaType = "String")
+    @Metadata(description = "The value of the Bcc header of the mail", javaType = "String")
     public static final String MAIL_BCC = "CamelGoogleMailStreamBcc";
-    @Metadata(description = "The subject of the message", javaType = "String")
+    @Metadata(description = "The value of the Subject header of the mail", javaType = "String")
     public static final String MAIL_SUBJECT = "CamelGoogleMailStreamSubject";
-    @Metadata(description = "The ID of the message", javaType = "String")
+    @Metadata(description = "The Gmail ID of the mail, which is the id parameter of the messages methods of the google-mail component",
+              javaType = "String")
     public static final String MAIL_ID = "CamelGoogleMailId";
-    @Metadata(description = "The thread ID of the message", javaType = "String")
+    @Metadata(description = "The Gmail ID of the thread of the mail", javaType = "String")
     public static final String MAIL_THREAD_ID = "CamelGoogleMailStreamThreadId";
-    @Metadata(description = "The Message-ID of the message", javaType = "String")
+    @Metadata(description = "The value of the Message-ID header of the mail", javaType = "String")
     public static final String MAIL_MESSAGE_ID = "CamelGoogleMailStreamMessageId";
-    @Metadata(description = "The label IDs of the message", javaType = "java.util.List<String>")
+    @Metadata(description = "The IDs of the labels of the mail when the consumer read it, such as INBOX and UNREAD",
+              javaType = "java.util.List<String>")
     public static final String MAIL_LABEL_IDS = "CamelGoogleMailStreamLabelIds";
 
     /**

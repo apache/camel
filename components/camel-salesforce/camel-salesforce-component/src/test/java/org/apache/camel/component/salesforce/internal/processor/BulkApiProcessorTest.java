@@ -69,9 +69,26 @@ public class BulkApiProcessorTest {
         assertThat(headers).doesNotContainKey(PK_CHUNKING_HEADER);
     }
 
+    @Test
+    public void pkChunkingFromEndpointConfig() throws Exception {
+        SalesforceEndpointConfig config = new SalesforceEndpointConfig();
+        config.setPkChunking(true);
+        config.setPkChunkingChunkSize(1000);
+
+        Map<String, List<String>> headers = determineHeaders(Map.of(), config);
+
+        assertThat(headers).containsEntry(PK_CHUNKING_HEADER, List.of("chunkSize=1000"));
+    }
+
     private static Map<String, List<String>> determineHeaders(Map<String, Object> messageHeaders) throws Exception {
+        return determineHeaders(messageHeaders, new SalesforceEndpointConfig());
+    }
+
+    private static Map<String, List<String>> determineHeaders(
+            Map<String, Object> messageHeaders, SalesforceEndpointConfig config)
+            throws Exception {
         SalesforceEndpoint endpoint = new SalesforceEndpoint(
-                "", new SalesforceComponent(), new SalesforceEndpointConfig(), OperationName.CREATE_JOB, "");
+                "", new SalesforceComponent(), config, OperationName.CREATE_JOB, "");
         try (DefaultCamelContext context = new DefaultCamelContext();
              BulkApiProcessor processor = new BulkApiProcessor(endpoint)) {
             Exchange exchange = new DefaultExchange(context);

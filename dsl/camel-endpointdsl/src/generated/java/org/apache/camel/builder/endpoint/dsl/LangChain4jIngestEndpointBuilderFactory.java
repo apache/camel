@@ -751,6 +751,20 @@ public interface LangChain4jIngestEndpointBuilderFactory {
         public String langChain4jIngestDocumentId() {
             return "CamelLangChain4jIngestDocumentId";
         }
+        /**
+         * The size of the file in bytes, as a file consumer sets it. With
+         * modality=media and a maxDocumentSize, a larger file is refused before
+         * its body is read.
+         * 
+         * The option is a: {@code Long} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileLength}.
+         */
+        public String fileLength() {
+            return "CamelFileLength";
+        }
     }
     static LangChain4jIngestEndpointBuilder endpointBuilder(String componentName, String path) {
         class LangChain4jIngestEndpointBuilderImpl extends AbstractEndpointBuilder implements LangChain4jIngestEndpointBuilder, AdvancedLangChain4jIngestEndpointBuilder {

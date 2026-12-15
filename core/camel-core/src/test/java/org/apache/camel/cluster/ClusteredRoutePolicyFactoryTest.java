@@ -66,7 +66,7 @@ public class ClusteredRoutePolicyFactoryTest extends ContextTestSupport {
 
         assertMockEndpointsSatisfied();
 
-        assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo"));
+        awaitRouteStarted("foo");
     }
 
     @Test
@@ -93,8 +93,8 @@ public class ClusteredRoutePolicyFactoryTest extends ContextTestSupport {
 
         assertMockEndpointsSatisfied();
 
-        assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("foo"));
-        assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("bar"));
+        awaitRouteStarted("foo");
+        awaitRouteStarted("bar");
     }
 
     @Override
@@ -178,6 +178,13 @@ public class ClusteredRoutePolicyFactoryTest extends ContextTestSupport {
         await().atMost(10, TimeUnit.SECONDS).untilAsserted(
                 () -> assertEquals(ServiceStatus.Stopped, context.getRouteController().getRouteStatus("foo")));
         awaitNoPolicyThread();
+    }
+
+    // the consumer of a route is started before the route is marked as started, so a message can be processed while the
+    // route is still starting (or, for a route that the policy has not reached yet, still stopped)
+    private void awaitRouteStarted(String routeId) {
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(
+                () -> assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus(routeId)));
     }
 
     private void awaitNoPolicyThread() {

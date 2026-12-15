@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "route-dump",
     "title": "Route Dump",
-    "description": "Dump route in XML, YAML, or Java DSL format",
+    "description": "Dumps the routes in XML, YAML or Java DSL as Camel holds them in its model, with the source line number of each step",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.RouteDumpDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "filter": {
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the routes matching by route id, route uri, and source location"
+      "description": "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression)"
     },
     "format": {
       "index": 1,
@@ -44,7 +44,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "To output in either xml, yaml, or java format"
+      "description": "The DSL to dump the routes in: xml (default), yaml or java"
     },
     "limit": {
       "index": 2,
@@ -58,7 +58,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Limits the number of entries displayed"
+      "description": "Maximum number of routes to dump"
     },
     "uriAsParameters": {
       "index": 3,
@@ -73,7 +73,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": false,
-      "description": "Whether to expand URIs into separated key\/value parameters"
+      "description": "Whether to write the endpoint URIs as separate key\/value parameters (yaml format only)"
     }
   },
   "response": {
@@ -102,7 +102,7 @@
             },
             "format": {
               "type": "string",
-              "description": "The dump format, xml\/yaml\/java (only present when the dump succeeded)"
+              "description": "The dump format: xml, yaml or java (absent when the format option has another value)"
             },
             "code": {
               "type": "array",
@@ -122,7 +122,7 @@
                   "line"
                 ]
               },
-              "description": "The dumped route source code (only present when the dump succeeded)"
+              "description": "The dumped route, one entry per line (only present when the dump succeeded)"
             }
           }
         },

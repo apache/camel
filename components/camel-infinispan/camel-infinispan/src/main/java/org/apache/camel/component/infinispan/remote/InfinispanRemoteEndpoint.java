@@ -38,7 +38,7 @@ import org.apache.camel.support.service.ServiceHelper;
 import static org.apache.camel.component.infinispan.InfinispanConstants.SCHEME_INFINISPAN;
 
 /**
- * Read and write from/to Infinispan distributed key/value store and data grid.
+ * Read and write the entries of caches on a remote Infinispan server with the Hot Rod client, and receive their events.
  */
 @UriEndpoint(firstVersion = "2.13.0", scheme = SCHEME_INFINISPAN, title = "Infinispan", syntax = "infinispan:cacheName",
              category = { Category.CACHE, Category.CLUSTERING }, headersClass = InfinispanConstants.class)
@@ -88,7 +88,8 @@ import static org.apache.camel.component.infinispan.InfinispanConstants.SCHEME_I
                                                  + " result goes to that header and the body is kept"))
 public class InfinispanRemoteEndpoint extends InfinispanEndpoint implements EndpointServiceLocation {
 
-    @UriPath(description = "The name of the cache to use. Use current to use the existing cache name from the currently configured cached manager. Or use default for the default cache manager name.")
+    @UriPath(description = "The name of the cache. The value current, or an empty name, uses the default cache of the"
+                           + " Infinispan server. The CamelInfinispanCacheName header replaces this name for the producer.")
     @Metadata(required = true)
     private final String cacheName;
     @UriParam

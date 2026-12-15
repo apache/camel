@@ -36,8 +36,7 @@ import org.openstack4j.core.transport.Config;
 import static org.apache.camel.component.openstack.common.OpenstackConstants.SCHEME_KEYSTONE;
 
 /**
- * Access OpenStack Keystone for API client authentication, service discovery and distributed multi-tenant
- * authorization.
+ * Manage regions, domains, projects, users and groups in the OpenStack Keystone identity service.
  */
 @UriEndpoint(firstVersion = "2.19.0", scheme = SCHEME_KEYSTONE, title = "OpenStack Keystone",
              syntax = "openstack-keystone:host", category = { Category.CONTAINER }, producerOnly = true,
@@ -66,31 +65,37 @@ import static org.apache.camel.component.openstack.common.OpenstackConstants.SCH
 @Deprecated(since = "4.24")
 public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
 
-    @UriParam(enums = "regions,domains,projects,users,groups")
+    @UriParam(enums = "regions,domains,projects,users,groups",
+              description = "The kind of Keystone resource to manage: regions, domains, projects, users or groups.")
     @Metadata(required = true)
     String subsystem;
-    @UriPath
+    @UriPath(description = "The URL of the OpenStack Identity service (Keystone) to authenticate with, for example "
+                           + "http://controller:5000/v3.")
     @Metadata(required = true)
     private String host;
-    @UriParam(defaultValue = "default")
+    @UriParam(defaultValue = "default",
+              description = "The name of the domain the user belongs to, used to authenticate with Identity API V3.")
     private String domain = "default";
 
-    @UriParam
+    @UriParam(description = "The ID of the project to scope the authentication to.")
     @Metadata(required = true)
     private String project;
 
-    @UriParam
+    @UriParam(description = "The operation to perform: create, get, getAll, update or delete, and for groups also "
+                            + "addUserToGroup, checkUserGroup and removeUserFromGroup.")
     private String operation;
 
-    @UriParam
+    @UriParam(description = "The name of the OpenStack user to authenticate as.")
     @Metadata(required = true, security = "secret")
     private String username;
 
-    @UriParam
+    @UriParam(description = "The password of the OpenStack user.")
     @Metadata(required = true, security = "secret")
     private String password;
 
-    @UriParam
+    @UriParam(description = "The openstack4j client configuration (org.openstack4j.core.transport.Config), for example to "
+                            + "set connection and read timeouts, an SSLContext or a proxy. When not set, the openstack4j "
+                            + "defaults are used.")
     private Config config;
 
     public KeystoneEndpoint(String uri, KeystoneComponent component) {
@@ -119,9 +124,6 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return subsystem;
     }
 
-    /**
-     * OpenStack Keystone subsystem
-     */
     public void setSubsystem(String subsystem) {
         this.subsystem = subsystem;
     }
@@ -131,9 +133,6 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return domain;
     }
 
-    /**
-     * Authentication domain
-     */
     public void setDomain(String domain) {
         this.domain = domain;
     }
@@ -143,9 +142,6 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return project;
     }
 
-    /**
-     * The project ID
-     */
     public void setProject(String project) {
         this.project = project;
     }
@@ -155,9 +151,6 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return operation;
     }
 
-    /**
-     * The operation to do
-     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -167,9 +160,6 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return username;
     }
 
-    /**
-     * OpenStack username
-     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -179,9 +169,6 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return password;
     }
 
-    /**
-     * OpenStack password
-     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -191,9 +178,6 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return host;
     }
 
-    /**
-     * OpenStack host url
-     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -203,9 +187,6 @@ public class KeystoneEndpoint extends AbstractOpenstackEndpoint {
         return config;
     }
 
-    /**
-     * OpenStack configuration
-     */
     public void setConfig(Config config) {
         this.config = config;
     }

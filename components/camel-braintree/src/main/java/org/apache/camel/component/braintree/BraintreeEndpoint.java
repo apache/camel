@@ -39,12 +39,14 @@ import org.apache.camel.support.component.ApiMethod;
 import org.apache.camel.support.component.ApiMethodPropertiesHelper;
 
 /**
- * Process payments using Braintree Payments.
+ * Process payments and manage customers, payment methods, subscriptions and disputes with the Braintree payment
+ * gateway.
  */
 @UriEndpoint(firstVersion = "2.17.0", scheme = "braintree", title = "Braintree", syntax = "braintree:apiName/methodName",
              producerOnly = true,
              apiSyntax = "apiName/methodName",
-             category = { Category.SAAS, Category.FINANCE })
+             category = { Category.SAAS, Category.FINANCE },
+             headersClass = BraintreeConstants.class)
 @BodyTypes(producerIn = @BodyType(value = Carrier.ANY, dependsOn = "inBody",
                                   description = "The body is used only when inBody names a parameter of the method, and"
                                                 + " must then be of the type of that parameter: a request object such as"

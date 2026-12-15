@@ -2,7 +2,7 @@
 :doctitle: Hazelcast Instance
 :shortname: hazelcast-instance
 :artifactid: camel-hazelcast
-:description: Consume join/leave events of a cache instance in a Hazelcast cluster.
+:description: Receive an event when a member joins or leaves a Hazelcast cluster.
 :since: 2.7
 :supportlevel: Stable
 :tabs-sync-option:
@@ -94,4 +94,3 @@ YAML::
                     uri: mock:removed
 ----
 ====
-

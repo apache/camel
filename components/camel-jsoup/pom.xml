@@ -23,13 +23,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>components</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-jsoup</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: JSoup</name>
-    <description>Cleanup HTML content</description>
+    <description>Functions of the simple language to clean, parse and decode HTML with jsoup (htmlClean, htmlParse, htmlDecode)</description>
 
     <properties>
         <firstVersion>4.21.0</firstVersion>

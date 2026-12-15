@@ -66,6 +66,7 @@ import org.apache.camel.util.json.Jsoner;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
@@ -294,18 +295,23 @@ public class PrepareCatalogMojo extends AbstractMojo {
     }
 
     /**
-     * Gives the {@code target/classes} directory if it already exists, otherwise downloads the corresponding artifact
-     * and unzips its content into the {@code target/classes} directory to support incremental build.
+     * Gives the {@code target/classes} directory if it already exists, otherwise checks {@code src/generated/resources}
+     * or downloads the corresponding artifact and unzips its content into the {@code target/classes} directory to
+     * support incremental builds.
      *
      * @param  componentRootDirectory the root directory of a given component
-     * @return                        the path to the {@code target/classes} directory.
+     * @return                        the path to the component classes or resources directory.
      */
     private Path getComponentClassesDirectory(Path componentRootDirectory) {
         Path result = componentRootDirectory.resolve("target/classes");
         if (Files.exists(result)) {
             return result;
         }
-        String artifactId = componentRootDirectory.getFileName().toString();
+        Path srcGen = componentRootDirectory.resolve(SRC_GENERATED_RESOURCES);
+        if (Files.isDirectory(srcGen)) {
+            return srcGen;
+        }
+        String artifactId = extractArtifactId(componentRootDirectory, getLog());
         ArtifactRequest req = new ArtifactRequest()
                 .setRepositories(this.repositories)
                 .setArtifact(new DefaultArtifact("org.apache.camel", artifactId, "jar", project.getVersion()));
@@ -320,6 +326,42 @@ public class PrepareCatalogMojo extends AbstractMojo {
         }
 
         return result;
+    }
+
+    static String extractArtifactId(Path componentRootDirectory) {
+        return extractArtifactId(componentRootDirectory, null);
+    }
+
+    static String extractArtifactId(Path componentRootDirectory, Log log) {
+        Path pom = componentRootDirectory.resolve("pom.xml");
+        if (Files.exists(pom)) {
+            try {
+                boolean inParent = false;
+                for (String line : Files.readAllLines(pom)) {
+                    if (line.contains("<parent>") && line.contains("</parent>")) {
+                        continue;
+                    }
+                    if (line.contains("<parent>")) {
+                        inParent = true;
+                    }
+                    if (line.contains("</parent>")) {
+                        inParent = false;
+                        continue;
+                    }
+                    if (!inParent) {
+                        String artifactId = Strings.between(line, "<artifactId>", "</artifactId>");
+                        if (artifactId != null) {
+                            return artifactId.trim();
+                        }
+                    }
+                }
+            } catch (IOException e) {
+                if (log != null) {
+                    log.debug("Failed to read artifactId from %s, falling back to directory name".formatted(pom), e);
+                }
+            }
+        }
+        return componentRootDirectory.getFileName().toString();
     }
 
     /**
@@ -472,8 +514,9 @@ public class PrepareCatalogMojo extends AbstractMojo {
         Map<String, Set<String>> usedLabels = new TreeMap<>();
 
         // find all json files in camel-core
-        Path coreDirTarget = modelDir.resolve("target/classes/META-INF/org/apache/camel/model");
-        Path coreModelAppDirTarget = modelDir.resolve("target/classes/META-INF/org/apache/camel/model/app");
+        Path modelClassesDir = getComponentClassesDirectory(modelDir);
+        Path coreDirTarget = modelClassesDir.resolve("META-INF/org/apache/camel/model");
+        Path coreModelAppDirTarget = modelClassesDir.resolve("META-INF/org/apache/camel/model/app");
         jsonFiles = allJsonFiles.stream()
                 .filter(p -> p.startsWith(coreDirTarget))
                 .filter(p -> !p.startsWith(coreModelAppDirTarget))
@@ -537,7 +580,8 @@ public class PrepareCatalogMojo extends AbstractMojo {
         Set<Path> jsonFiles;
 
         // find all json files in camel-core
-        Path coreDirTarget = modelDir.resolve("target/classes/META-INF/org/apache/camel/model/app");
+        Path modelClassesDir = getComponentClassesDirectory(modelDir);
+        Path coreDirTarget = modelClassesDir.resolve("META-INF/org/apache/camel/model/app");
         jsonFiles = allJsonFiles.stream()
                 .filter(p -> p.startsWith(coreDirTarget))
                 .collect(Collectors.toCollection(TreeSet::new));

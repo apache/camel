@@ -24,7 +24,7 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-jbang-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -44,43 +44,6 @@
         <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-jbang-core</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.kamelets</groupId>
-            <artifactId>camel-kamelets-catalog</artifactId>
-            <version>${camel-kamelets-catalog-version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.github.camel-tooling</groupId>
-            <artifactId>camel-lsp-server</artifactId>
-            <version>${camel-lsp-version}</version>
-            <classifier>original</classifier>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.apache.camel.kamelets</groupId>
-                    <artifactId>camel-kamelets-catalog</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.apache.camel.springboot</groupId>
-                    <artifactId>camel-catalog-provider-springboot</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.apache.camel.quarkus</groupId>
-                    <artifactId>camel-quarkus-catalog</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>io.fabric8</groupId>
-                    <artifactId>*</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.glassfish.tyrus</groupId>
-                    <artifactId>tyrus-server</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.glassfish.tyrus</groupId>
-                    <artifactId>tyrus-container-grizzly-server</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.googlecode.juniversalchardet</groupId>

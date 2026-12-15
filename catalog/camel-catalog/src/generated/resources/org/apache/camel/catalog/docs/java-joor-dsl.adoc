@@ -2,7 +2,7 @@
 :doctitle: Java DSL (runtime compiled)
 :shortname: java-joor-dsl
 :artifactid: camel-java-joor-dsl
-:description: Camel Java DSL with jOOR
+:description: Compile Java DSL route files (.java) at runtime with jOOR and load their routes
 :since: 3.9
 :supportlevel: Stable
 :tabs-sync-option:

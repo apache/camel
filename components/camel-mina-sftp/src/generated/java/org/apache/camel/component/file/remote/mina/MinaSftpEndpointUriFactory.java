@@ -22,9 +22,10 @@ public class MinaSftpEndpointUriFactory extends org.apache.camel.support.compone
     private static final Set<String> PROPERTY_NAMES;
     private static final Set<String> SECRET_PROPERTY_NAMES;
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
+    private static final Set<String> EXPRESSION_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(134);
+        Set<String> props = new HashSet<>(133);
         props.add("allowNullBody");
         props.add("antExclude");
         props.add("antFilterCaseSensitive");
@@ -122,7 +123,6 @@ public class MinaSftpEndpointUriFactory extends org.apache.camel.support.compone
         props.add("readLock");
         props.add("readLockCheckInterval");
         props.add("readLockLoggingLevel");
-        props.add("readLockMarkerFile");
         props.add("readLockMinAge");
         props.add("readLockMinLength");
         props.add("readLockTimeout");
@@ -160,14 +160,12 @@ public class MinaSftpEndpointUriFactory extends org.apache.camel.support.compone
         props.add("username");
         props.add("writeBufferSize");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
-        Set<String> secretProps = new HashSet<>(13);
+        Set<String> secretProps = new HashSet<>(11);
         secretProps.add("certBytes");
         secretProps.add("certFile");
         secretProps.add("certUri");
         secretProps.add("keyPair");
         secretProps.add("knownHosts");
-        secretProps.add("knownHostsFile");
-        secretProps.add("knownHostsUri");
         secretProps.add("password");
         secretProps.add("privateKey");
         secretProps.add("privateKeyFile");
@@ -176,6 +174,19 @@ public class MinaSftpEndpointUriFactory extends org.apache.camel.support.compone
         secretProps.add("username");
         SECRET_PROPERTY_NAMES = Collections.unmodifiableSet(secretProps);
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.emptySet();
+        Set<String> expressionProps = new HashSet<>(11);
+        expressionProps.add("doneFileName");
+        expressionProps.add("fileName");
+        expressionProps.add("filterDirectory");
+        expressionProps.add("filterFile");
+        expressionProps.add("idempotentKey");
+        expressionProps.add("move");
+        expressionProps.add("moveExisting");
+        expressionProps.add("moveFailed");
+        expressionProps.add("preMove");
+        expressionProps.add("sortBy");
+        expressionProps.add("tempFileName");
+        EXPRESSION_PROPERTY_NAMES = Collections.unmodifiableSet(expressionProps);
         Map<String, String> prefixes = new HashMap<>(1);
         prefixes.put("schedulerProperties", "scheduler.");
         MULTI_VALUE_PREFIXES = Collections.unmodifiableMap(prefixes);
@@ -213,6 +224,11 @@ public class MinaSftpEndpointUriFactory extends org.apache.camel.support.compone
     @Override
     public Set<String> endpointIdentityPropertyNames() {
         return ENDPOINT_IDENTITY_PROPERTY_NAMES;
+    }
+
+    @Override
+    public Set<String> expressionPropertyNames() {
+        return EXPRESSION_PROPERTY_NAMES;
     }
 
     @Override

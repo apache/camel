@@ -38,6 +38,9 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.jsse.SSLContextParameters;
 
+/**
+ * Read, create, update and delete the entities of an OData V4 service over HTTP, using JSON.
+ */
 @UriEndpoint(
              firstVersion = "4.23.0",
              scheme = "odata",
@@ -71,14 +74,18 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 public class ODataEndpoint extends DefaultEndpoint implements EndpointServiceLocation, SSLContextParametersAware {
 
     @UriPath
-    @Metadata(required = true, description = "The base OData service URI")
+    @Metadata(required = true,
+              description = "The URL of the OData entity set or resource, such as http://localhost:8080/odata/Products."
+                            + " For READ_ENTRY, UPDATE and DELETE the key of the CamelODataKey header is appended to it in"
+                            + " parentheses. Its scheme (http or https) selects the Camel HTTP component that sends the requests.")
     private URI httpUri;
 
     @UriParam
     private ODataConfiguration configuration = new ODataConfiguration();
 
     @UriParam(label = "security", defaultValue = "false",
-              description = "Enable usage of global SSL context parameters")
+              description = "Whether to use the global SSL context parameters of the CamelContext when"
+                            + " sslContextParameters is not set.")
     private boolean useGlobalSslContextParameters;
 
     private final Map<String, Object> odataQueryParams = new LinkedHashMap<>();

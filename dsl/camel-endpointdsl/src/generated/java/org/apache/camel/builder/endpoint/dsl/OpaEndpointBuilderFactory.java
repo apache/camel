@@ -927,6 +927,21 @@ public interface OpaEndpointBuilderFactory {
         public String opaBatchOutcomes() {
             return "CamelOpaBatchOutcomes";
         }
+        /**
+         * The simple class name of the OpaSecurityPolicy that denied the
+         * message, or that could not evaluate the policy. The OpaSecurityPolicy
+         * sets it before it throws a CamelAuthorizationException, so an
+         * onException handler can read it; the opa endpoint does not set it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AuthenticationFailurePolicyId}.
+         */
+        public String authenticationFailurePolicyId() {
+            return "CamelAuthenticationFailurePolicyId";
+        }
     }
     static OpaEndpointBuilder endpointBuilder(String componentName, String path) {
         class OpaEndpointBuilderImpl extends AbstractEndpointBuilder implements OpaEndpointBuilder, AdvancedOpaEndpointBuilder {

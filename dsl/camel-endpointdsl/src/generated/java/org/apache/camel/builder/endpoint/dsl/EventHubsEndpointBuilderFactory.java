@@ -571,7 +571,7 @@ public interface EventHubsEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -597,7 +597,7 @@ public interface EventHubsEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -1455,7 +1455,7 @@ public interface EventHubsEndpointBuilderFactory {
         }
         /**
          * The time at which the event was enqueued, in milliseconds since the
-         * epoch, truncated to whole seconds.
+         * epoch, with second precision (the last three digits are always 0).
          * 
          * The option is a: {@code long} type.
          * 

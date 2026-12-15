@@ -16,7 +16,7 @@
 
 The LangChain4j Chat Component allows you to integrate with any Large Language Model (LLM) supported by https://github.com/langchain4j/langchain4j[LangChain4j].
 
-TIP: Not sure whether to use this component or xref:openai-component.adoc[OpenAI]? See the xref:ai-llm-integration-guide.adoc[LLM Integration Guide] decision matrix. If you need streaming responses, structured output (`outputClass` / `jsonSchema`), or MCP tool calling, see the xref:openai-component.adoc[OpenAI] component.
+TIP: Not sure whether to use this component or xref:openai-component.adoc[OpenAI]? See the xref:ai-llm-integration-guide.adoc[LLM Integration Guide] decision matrix. For provider-agnostic structured JSON output, see <<_structured_output,Structured output>> below. For streaming responses or OpenAI-specific features, see the xref:openai-component.adoc[OpenAI] component.
 
 Maven users will need to add the following dependency to their `pom.xml`
 for this component:
@@ -315,6 +315,66 @@ YAML::
 ====
 To switch to another Large Language Model and its corresponding dependency, replace the `langchain4j-open-ai` dependency with the appropriate dependency for the desired model. Update the initialization parameters accordingly in the code snippet provided above.
 ====
+
+=== Structured output
+
+The component supports provider-agnostic structured JSON output. Use the `jsonSchema` endpoint option when the schema is part of the route configuration. It accepts inline JSON or a resource reference such as `resource:classpath:person-schema.json`, so it can be configured directly in Java, YAML, and XML routes.
+
+.Configure a JSON Schema in YAML
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:person
+      steps:
+        - to:
+            uri: langchain4j-chat:person
+            parameters:
+              chatModel: "#chatModel"
+              jsonSchema: "resource:classpath:person-schema.json"
+----
+
+The referenced `person-schema.json` resource can contain a standard JSON Schema object, for example:
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string" },
+    "age": { "type": "integer" }
+  },
+  "required": ["name", "age"]
+}
+----
+
+The schema can also be supplied as inline JSON. Camel resolves property placeholders and loads resource references when the producer starts. The `jsonSchema` option cannot be combined with `responseFormat`. Camel converts supported schema keywords to LangChain4j's typed JSON Schema elements; support for structured output and individual schema features depends on the selected model provider. The model response remains a `String`; Camel does not validate the response against the schema.
+
+==== Advanced: configure a LangChain4j ResponseFormat bean in Java
+
+For Java routes, or when a response format needs to be built programmatically, configure a LangChain4j `ResponseFormat` bean and reference it with `responseFormat=#personResponseFormat`:
+
+[source,java]
+----
+ResponseFormat personResponseFormat = ResponseFormat.builder()
+        .type(ResponseFormatType.JSON)
+        .jsonSchema(JsonSchema.builder()
+                .name("Person")
+                .rootElement(JsonObjectSchema.builder()
+                        .addStringProperty("name")
+                        .addIntegerProperty("age")
+                        .required("name", "age")
+                        .build())
+                .build())
+        .build();
+camelContext.getRegistry().bind("personResponseFormat", personResponseFormat);
+
+from("direct:person")
+    .to("langchain4j-chat:person?chatModel=#chatModel&responseFormat=#personResponseFormat");
+----
+
+The `responseFormat` endpoint option accepts a LangChain4j `ResponseFormat` object, not raw JSON text. It is applied to each request and does not mutate the shared `ChatModel`; model-level default request parameters are preserved. Use a provider/model that supports the requested format.
 
 === Send a prompt with variables
 

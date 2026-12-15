@@ -2,7 +2,7 @@
 :doctitle: CLI Debug
 :shortname: cli-debug
 :artifactid: camel-cli-debug
-:description: Remote CLI debugger
+:description: Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only
 :since: 4.17
 :supportlevel: Stable
 :tabs-sync-option:

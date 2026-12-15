@@ -32,21 +32,41 @@ import software.amazon.awssdk.services.kinesis.model.ShardIteratorType;
 @UriParams
 public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration {
 
-    @UriPath(description = "Name of the stream")
+    @UriPath(description = "The name of the Kinesis data stream that the producer writes the records to, or that the"
+                           + " consumer reads the records from.")
     @Metadata(required = true)
     private String streamName;
-    @UriParam(label = "security", security = "secret", description = "Amazon AWS Access Key")
+    @UriParam(label = "security", security = "secret",
+              description = "The access key ID of the AWS credentials, used together with the secretKey option. The"
+                            + " endpoint requires it, unless amazonKinesisClient or amazonKinesisAsyncClient is set or"
+                            + " useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required"
+                            + " when useSessionCredentials is true. The KCL consumer also uses it for the DynamoDB and"
+                            + " CloudWatch clients that it creates.")
     private String accessKey;
-    @UriParam(label = "security", security = "secret", description = "Amazon AWS Secret Key")
+    @UriParam(label = "security", security = "secret",
+              description = "The secret access key of the AWS credentials, used together with the accessKey option. The"
+                            + " endpoint requires it, unless amazonKinesisClient or amazonKinesisAsyncClient is set or"
+                            + " useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required"
+                            + " when useSessionCredentials is true. The KCL consumer also uses it for the DynamoDB and"
+                            + " CloudWatch clients that it creates.")
     private String secretKey;
     @UriParam(label = "security", security = "secret",
-              description = "Amazon AWS Session Token used when the user needs to assume a IAM role")
+              description = "The session token of temporary AWS credentials, for example of an assumed IAM role. The"
+                            + " Kinesis client uses it only when useSessionCredentials is true, together with the accessKey"
+                            + " and secretKey options. All three are then required: if one of the three is missing,"
+                            + " creating the client fails. The KCL consumer uses it, with accessKey and secretKey, for the"
+                            + " DynamoDB and CloudWatch clients that it creates.")
     private String sessionToken;
     @UriParam(enums = "ap-south-2,ap-south-1,eu-south-1,eu-south-2,us-gov-east-1,me-central-1,il-central-1,ca-central-1,eu-central-1,us-iso-west-1,eu-central-2,eu-isoe-west-1,us-west-1,us-west-2,af-south-1,eu-north-1,eu-west-3,eu-west-2,eu-west-1,ap-northeast-3,ap-northeast-2,ap-northeast-1,me-south-1,sa-east-1,ap-east-1,cn-north-1,ca-west-1,us-gov-west-1,ap-southeast-1,ap-southeast-2,us-iso-east-1,ap-southeast-3,ap-southeast-4,us-east-1,us-east-2,cn-northwest-1,us-isob-east-1,aws-global,aws-cn-global,aws-us-gov-global,aws-iso-global,aws-iso-b-global",
-              description = "The region in which Kinesis Firehose client needs to work. When using this parameter, the configuration will expect the lowercase name of the "
-                            + "region (for example ap-east-1) You'll need to use the name Region.EU_WEST_1.id()")
+              description = "The AWS region of Amazon Kinesis Data Streams, as a region ID such as eu-west-1, which is the"
+                            + " value of Region.EU_WEST_1.id(). If not set, the default region provider chain of the AWS SDK"
+                            + " is used. The KCL consumer also uses it for the DynamoDB and CloudWatch clients that it"
+                            + " creates.")
     private String region;
-    @UriParam(description = "Amazon Kinesis client to use for all requests for this endpoint")
+    @UriParam(description = "To use a custom software.amazon.awssdk.services.kinesis.KinesisClient for all the requests of"
+                            + " this endpoint that use the synchronous client, which is autowired when the registry has a"
+                            + " single one. When this option is set, the credentials, region, proxy, endpoint override and"
+                            + " trustAllCertificates options are not used for that client.")
     @Metadata(label = "advanced", autowired = true)
     private KinesisClient amazonKinesisClient;
     @UriParam(label = "consumer",
@@ -60,16 +80,35 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
                             + " stream of one shard, the consumer reads the shards one after the other on its own thread. Not used with"
                             + " shardId, or by the KCL consumer (useKclConsumers).")
     private int maxConcurrentShards = 10;
-    @UriParam(label = "consumer", description = "Defines where in the Kinesis stream to start getting records",
-              defaultValue = "TRIM_HORIZON")
+    @UriParam(label = "consumer", defaultValue = "TRIM_HORIZON",
+              description = "Where the consumer starts to read each shard of the stream (the type of the shard iterator):"
+                            + " TRIM_HORIZON at the oldest record that the stream keeps, LATEST after the most recent record,"
+                            + " AT_SEQUENCE_NUMBER or AFTER_SEQUENCE_NUMBER at or after the record of the sequenceNumber"
+                            + " option, and AT_TIMESTAMP at the time of the messageTimestamp option. A resume strategy can"
+                            + " change where a shard starts. A shard created by a split or a merge while the consumer"
+                            + " runs is read from its first record. Not used by the KCL consumer (useKclConsumers), which"
+                            + " starts a shard that has no checkpoint at LATEST.")
     private ShardIteratorType iteratorType = ShardIteratorType.TRIM_HORIZON;
-    @UriParam(label = "consumer", description = "Defines which shardId in the Kinesis stream to get records from")
+    @UriParam(label = "consumer",
+              description = "The ID of the one shard that the consumer reads, for example shardId-000000000000. If not"
+                            + " set, the consumer reads all the shards of the stream. When the stream has no shard with this"
+                            + " ID, each poll logs a WARN and reads nothing. Not used by the KCL consumer"
+                            + " (useKclConsumers).")
     private String shardId = "";
     @UriParam(label = "consumer",
-              description = "The sequence number to start polling from. Required if iteratorType is set to AFTER_SEQUENCE_NUMBER or AT_SEQUENCE_NUMBER")
+              description = "The sequence number of the record where the consumer starts to read, used only with"
+                            + " iteratorType AT_SEQUENCE_NUMBER (at that record) or AFTER_SEQUENCE_NUMBER (after it), which"
+                            + " require it: without it the endpoint fails to start. A sequence number belongs to one shard,"
+                            + " and the consumer uses it for each shard that it reads, so set shardId too when the stream has"
+                            + " several shards. Not used by the KCL consumer (useKclConsumers).")
     private String sequenceNumber = "";
     @UriParam(label = "consumer",
-              description = "The message timestamp to start polling from. Required if iteratorType is set to AT_TIMESTAMP")
+              description = "The time where the consumer starts to read, used only with iteratorType AT_TIMESTAMP, which"
+                            + " requires it: the consumer reads the records whose approximate arrival time is at that time"
+                            + " or later. A whole number of up to 13 digits is read as milliseconds since the epoch, any"
+                            + " other number (such as 1732882967.573) as seconds since the epoch, and other text as an"
+                            + " ISO-8601 instant (such as 2024-11-29T12:22:47Z). Not used by the KCL consumer"
+                            + " (useKclConsumers).")
     private String messageTimestamp = "";
     @UriParam(label = "consumer", defaultValue = "ignore",
               description = "Define what the consumer does when a shard it reads is closed, after it read all the records of"
@@ -85,72 +124,116 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
                             + " has no more messages to read once the shard is closed.")
     private Kinesis2ShardClosedStrategyEnum shardClosed = Kinesis2ShardClosedStrategyEnum.ignore;
     @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS",
-              description = "To define a proxy protocol when instantiating the Kinesis client")
+              description = "The protocol that the HTTP client of Kinesis uses to connect to the proxy. It is used only when"
+                            + " the proxyHost and proxyPort options are set.")
     private Protocol proxyProtocol = Protocol.HTTPS;
-    @UriParam(label = "proxy", description = "To define a proxy host when instantiating the Kinesis client")
+    @UriParam(label = "proxy",
+              description = "The host name of the proxy that the HTTP client of Kinesis connects through. The proxy is used"
+                            + " only when the proxyPort option is set too. The DynamoDB and CloudWatch clients that the KCL"
+                            + " consumer creates do not use the proxy.")
     private String proxyHost;
-    @UriParam(label = "proxy", description = "To define a proxy port when instantiating the Kinesis client")
+    @UriParam(label = "proxy",
+              description = "The port of the proxy that the HTTP client of Kinesis connects through. The proxy is used only"
+                            + " when the proxyHost option is set too.")
     private Integer proxyPort;
     @UriParam(security = "insecure:ssl", label = "security",
-              description = "If we want to trust all certificates in case of overriding the endpoint")
+              description = "Whether the HTTP client of Kinesis trusts every TLS certificate without checking it, with or"
+                            + " without an endpoint override. Use it only for testing, for example against a local"
+                            + " emulator.")
     private boolean trustAllCertificates;
     @UriParam(label = "advanced",
-              description = "If we want to a KinesisAsyncClient instance set it to true")
+              description = "Whether the endpoint creates a KinesisAsyncClient instead of a KinesisClient from its options,"
+                            + " when amazonKinesisAsyncClient is not set. The polling consumer then sends its requests with"
+                            + " the asynchronous client, and waits for each response. The KCL consumer needs an asynchronous"
+                            + " client: this one, or the one of amazonKinesisAsyncClient. The producer does not use it: it"
+                            + " always sends with a KinesisClient.")
     private boolean asyncClient;
     @UriParam(label = "common", defaultValue = "true",
-              description = "This option will set the CBOR_ENABLED property during the execution")
+              description = "Whether the Kinesis client uses the CBOR format of the AWS SDK for the requests and responses."
+                            + " When false, the endpoint sets the JVM system property aws.cborEnabled to false before it"
+                            + " creates its clients, so that they use JSON, and clears the property when it stops. The"
+                            + " property applies to every AWS SDK client created in the JVM while it is set. A client set"
+                            + " with amazonKinesisClient or amazonKinesisAsyncClient keeps the format it was created with.")
     private boolean cborEnabled = true;
     @UriParam(label = "common", defaultValue = "false",
-              description = "Set the need for overriding the endpoint. This option needs to be used in combination with uriEndpointOverride"
-                            + " option")
+              description = "Whether to send the requests to the URI of the uriEndpointOverride option instead of the"
+                            + " endpoint of the region. It has no effect when uriEndpointOverride is not set.")
     private boolean overrideEndpoint;
     @UriParam(label = "common",
-              description = "Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option")
+              description = "The URI of the endpoint to use instead of the endpoint of the region, for example"
+                            + " http://localhost:4566 for a local emulator. It is used only when overrideEndpoint is true."
+                            + " The DynamoDB and CloudWatch clients that the KCL consumer creates do not use it.")
     private String uriEndpointOverride;
     @UriParam(label = "security",
-              description = "Set whether the Kinesis client should expect to load credentials through a default credentials provider or to expect"
-                            + " static credentials to be passed in.")
+              description = "Whether the Kinesis client loads the credentials with the default credentials provider chain"
+                            + " of the AWS SDK, which looks in system properties, environment variables, the shared"
+                            + " credentials and config files, and the container or instance role. It takes precedence over"
+                            + " the other credentials options.")
     private boolean useDefaultCredentialsProvider;
     @UriParam(label = "security",
-              description = "Set whether the Kinesis client should expect to load credentials through a profile credentials provider.")
+              description = "Whether the Kinesis client loads the credentials from a profile of the AWS shared credentials"
+                            + " and config files, the one of the profileCredentialsName option. It is not used when"
+                            + " useDefaultCredentialsProvider is true, and it takes precedence over the session and static"
+                            + " credentials.")
     private boolean useProfileCredentialsProvider;
 
     @UriParam(label = "security",
-              description = "Set whether the Kinesis client should expect to use Session Credentials. This is useful in situation in which the user"
-                            +
-                            " needs to assume a IAM role for doing operations in Kinesis.")
+              description = "Whether the Kinesis client uses temporary credentials made of the accessKey, secretKey and"
+                            + " sessionToken options, for example those of an assumed IAM role. It is not used when"
+                            + " useDefaultCredentialsProvider or useProfileCredentialsProvider is true.")
     private boolean useSessionCredentials;
     @UriParam(label = "security",
-              description = "If using a profile credentials provider this parameter will set the profile name.")
+              description = "The name of the profile in the AWS shared credentials and config files, used when"
+                            + " useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile,"
+                            + " which the AWS_PROFILE environment variable can change. When accessKey and secretKey are not"
+                            + " set, the KCL consumer also uses it for the DynamoDB and CloudWatch clients that it creates.")
     private String profileCredentialsName;
-    @UriParam(label = "consumer,advanced", description = "The interval in milliseconds to wait between shard polling",
-              defaultValue = "10000")
+    @UriParam(label = "consumer,advanced", defaultValue = "10000",
+              description = "The interval in milliseconds between two listings of the shards of the stream (ListShards"
+                            + " requests), which find the shards created by a split or a merge. The first listing runs when"
+                            + " the consumer starts, and the polls read nothing until a listing has succeeded. A value of 0"
+                            + " or less fails the start of the consumer. Not used by the KCL consumer (useKclConsumers).")
     private long shardMonitorInterval = 10000;
 
     // KCL specific parameters
     @UriParam(label = "advanced",
-              description = "If we want to a KCL Consumer set it to true")
+              description = "Whether to consume with the Kinesis Client Library (KCL) instead of polling the shards. KCL"
+                            + " reads the shards with leases and checkpoints that it keeps in a DynamoDB table, and publishes"
+                            + " metrics to CloudWatch. It needs an asynchronous Kinesis client: set asyncClient to true, or"
+                            + " set amazonKinesisAsyncClient. The scheduler options do not apply to the KCL consumer.")
     private boolean useKclConsumers;
     @UriParam(label = "advanced",
-              description = "If we want to a KCL Consumer, we can pass an instance of DynamoDbAsyncClient")
+              description = "The DynamoDB client that the KCL consumer (useKclConsumers) uses for its lease table, which"
+                            + " holds the leases and the checkpoints of the shards. If not set, the consumer creates one"
+                            + " with the accessKey, secretKey, sessionToken, profileCredentialsName and region options.")
     private DynamoDbAsyncClient dynamoDbAsyncClient;
     @UriParam(label = "advanced",
-              description = "If we want to a KCL Consumer, we can pass an instance of CloudWatchAsyncClient")
+              description = "The CloudWatch client that the KCL consumer (useKclConsumers) publishes its metrics with. If"
+                            + " not set, the consumer creates one with the accessKey, secretKey, sessionToken,"
+                            + " profileCredentialsName and region options.")
     private CloudWatchAsyncClient cloudWatchAsyncClient;
     @UriParam(label = "advanced",
-              description = "If we want to use a KCL Consumer and disable the CloudWatch Metrics Export")
+              description = "Whether the KCL consumer (useKclConsumers) does not publish metrics to CloudWatch: it then"
+                            + " uses the metrics level NONE.")
     private boolean kclDisableCloudwatchMetricsExport;
     @UriParam(label = "consumer,advanced",
-              description = "If we want to use a KCL Consumer and keep the checkpoint of a shard before the first record whose"
-                            + " exchange fails, so the next holder of the lease of the shard (the route started again, or another"
-                            + " worker) consumes the records from that one on again. The consumer goes on routing the shard, so"
-                            + " these records can be routed twice and out of order. By default a failed record is reported to the"
-                            + " exception handler and checkpointed with its batch. See the KCL consumer section of the docs.")
+              description = "Whether the KCL consumer (useKclConsumers) keeps the checkpoint of a shard before the first"
+                            + " record whose exchange fails, so the next holder of the lease of the shard (the route started"
+                            + " again, or another worker) consumes the records from that one on again. The consumer goes on"
+                            + " routing the shard, so these records can be routed twice and out of order. By default a"
+                            + " failed record is reported to the exception handler and checkpointed with its batch. See the"
+                            + " KCL consumer section of the docs.")
     private boolean kclStopCheckpointOnFailure;
-    @UriParam(description = "Supply a pre-constructed Amazon Kinesis async client to use for the KCL Consumer")
+    @UriParam(description = "To use a custom software.amazon.awssdk.services.kinesis.KinesisAsyncClient, which is"
+                            + " autowired when the registry has a single one. The KCL consumer (useKclConsumers) uses it,"
+                            + " and the polling consumer uses it when asyncClient is true. When this option is set, the"
+                            + " credentials, region, proxy, endpoint override and trustAllCertificates options are not used"
+                            + " for that client.")
     @Metadata(label = "advanced", autowired = true)
     private KinesisAsyncClient amazonKinesisAsyncClient;
-    @UriParam(description = "Name of the KCL application. This defaults to the stream name.")
+    @UriParam(description = "The name of the KCL application, used only by the KCL consumer (useKclConsumers). KCL also"
+                            + " uses it as the name of its DynamoDB lease table and as the CloudWatch namespace of its"
+                            + " metrics. Defaults to the stream name.")
     @Metadata(label = "advanced")
     private String applicationName;
 

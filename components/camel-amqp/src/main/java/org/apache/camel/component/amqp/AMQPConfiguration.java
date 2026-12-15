@@ -48,6 +48,10 @@ public class AMQPConfiguration extends JmsConfiguration {
         return includeAmqpAnnotations;
     }
 
+    /**
+     * Whether the message annotations of a received AMQP message become message headers, named JMS_AMQP_MA_ followed by
+     * the annotation name. The delivery annotations are not mapped, as the Qpid JMS client gives no access to them.
+     */
     public void setIncludeAmqpAnnotations(boolean includeAmqpAnnotations) {
         this.includeAmqpAnnotations = includeAmqpAnnotations;
     }

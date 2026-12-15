@@ -22,6 +22,14 @@ import com.azure.core.credential.TokenRequestContext;
 import com.azure.identity.DefaultAzureCredentialBuilder;
 import reactor.core.publisher.Mono;
 
+/**
+ * A {@link TokenCredential} with a no-argument constructor that delegates to the {@code DefaultAzureCredential} of
+ * Azure Identity.
+ *
+ * @deprecated create the credential as a bean with the builder of Azure Identity instead (builderClass
+ *             com.azure.identity.DefaultAzureCredentialBuilder in a YAML or XML bean).
+ */
+@Deprecated(since = "4.25")
 public class DefaultAzureCredentialWrapper implements TokenCredential {
 
     private final TokenCredential credential;

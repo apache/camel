@@ -4,7 +4,7 @@
 :artifactid: camel-clickhouse
 :description: Insert data into tables of the ClickHouse columnar database and run SQL queries.
 :since: 4.22
-:supportlevel: Preview
+:supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
 
@@ -122,7 +122,7 @@ YAML::
                 expression: "true"
             aggregationStrategy: "#class:org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"
             completionSize: 5000
-            completionTimeout: 2000
+            completionTimeout: "2000"
             steps:
               - to:
                   uri: clickhouse://analytics.events

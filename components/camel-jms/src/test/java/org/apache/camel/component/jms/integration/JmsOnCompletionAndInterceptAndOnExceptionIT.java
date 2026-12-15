@@ -43,7 +43,8 @@ public class JmsOnCompletionAndInterceptAndOnExceptionIT extends AbstractJMSTest
     @Test
     public void testSynchronizeComplete() throws Exception {
         getMockEndpoint("mock:exception").expectedMessageCount(0);
-        getMockEndpoint("mock:intercept").expectedMessageCount(5);
+        // the steps of onCompletion and onException are not intercepted
+        getMockEndpoint("mock:intercept").expectedMessageCount(2);
         getMockEndpoint("mock:sync").expectedBodiesReceived("Bye World");
         getMockEndpoint("mock:sync").expectedPropertyReceived(Exchange.ON_COMPLETION, true);
 
@@ -58,7 +59,8 @@ public class JmsOnCompletionAndInterceptAndOnExceptionIT extends AbstractJMSTest
     @Test
     public void testSynchronizeFailure() throws Exception {
         getMockEndpoint("mock:exception").expectedMessageCount(1);
-        getMockEndpoint("mock:intercept").expectedMessageCount(4);
+        // the steps of onCompletion and onException are not intercepted
+        getMockEndpoint("mock:intercept").expectedMessageCount(1);
         getMockEndpoint("mock:sync").expectedMessageCount(1);
         getMockEndpoint("mock:sync").expectedPropertyReceived(Exchange.ON_COMPLETION, true);
 

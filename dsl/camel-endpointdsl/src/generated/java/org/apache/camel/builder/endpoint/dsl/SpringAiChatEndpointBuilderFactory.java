@@ -848,8 +848,11 @@ public interface SpringAiChatEndpointBuilderFactory {
          * the URL of the endpoint of the server, path included, such as
          * http://localhost:8080/sse for sse),
          * mcpServer.myServer.oauthProfile=myProfile (OAuth profile for HTTP
-         * auth, requires camel-oauth). This is a multi-value option with
-         * prefix: mcpServer.
+         * auth, requires camel-oauth). Avoid using MCP with this component and
+         * with camel-openai in the same application: the MCP SDK version of
+         * this component comes from Spring AI, and that of camel-openai from
+         * Camel, which can conflict. This is a multi-value option with prefix:
+         * mcpServer.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -877,8 +880,11 @@ public interface SpringAiChatEndpointBuilderFactory {
          * the URL of the endpoint of the server, path included, such as
          * http://localhost:8080/sse for sse),
          * mcpServer.myServer.oauthProfile=myProfile (OAuth profile for HTTP
-         * auth, requires camel-oauth). This is a multi-value option with
-         * prefix: mcpServer.
+         * auth, requires camel-oauth). Avoid using MCP with this component and
+         * with camel-openai in the same application: the MCP SDK version of
+         * this component comes from Spring AI, and that of camel-openai from
+         * Camel, which can conflict. This is a multi-value option with prefix:
+         * mcpServer.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1985,6 +1991,50 @@ public interface SpringAiChatEndpointBuilderFactory {
          */
         public String springAiChatToolContext() {
             return "CamelSpringAiChatToolContext";
+        }
+        /**
+         * The media type of a File, Path, InputStream or WrappedFile body that
+         * CHAT_SINGLE_MESSAGE sends as media, when the
+         * CamelSpringAiChatMediaType header is not set, as camel-file and the
+         * other file components set it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileContentType}.
+         */
+        public String fileContentType() {
+            return "CamelFileContentType";
+        }
+        /**
+         * The media type of an InputStream body that CHAT_SINGLE_MESSAGE sends
+         * as media, when neither the CamelSpringAiChatMediaType nor the
+         * CamelFileContentType header is set.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The file name of an InputStream body: when no media type header is
+         * set, CHAT_SINGLE_MESSAGE takes the media type from its extension, and
+         * sends the stream as media when it is an image, audio, video or
+         * document.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
         }
     }
     static SpringAiChatEndpointBuilder endpointBuilder(String componentName, String path) {

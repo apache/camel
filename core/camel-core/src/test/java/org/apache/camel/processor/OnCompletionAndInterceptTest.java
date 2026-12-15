@@ -31,7 +31,8 @@ public class OnCompletionAndInterceptTest extends ContextTestSupport {
 
     @Test
     public void testSynchronizeComplete() throws Exception {
-        getMockEndpoint("mock:intercept").expectedMessageCount(5);
+        // the steps of onCompletion are not intercepted
+        getMockEndpoint("mock:intercept").expectedMessageCount(2);
         getMockEndpoint("mock:sync").expectedBodiesReceived("Bye World");
         getMockEndpoint("mock:sync").expectedPropertyReceived(Exchange.ON_COMPLETION, true);
 
@@ -45,7 +46,8 @@ public class OnCompletionAndInterceptTest extends ContextTestSupport {
 
     @Test
     public void testSynchronizeFailure() throws Exception {
-        getMockEndpoint("mock:intercept").expectedMessageCount(4);
+        // the steps of onCompletion are not intercepted
+        getMockEndpoint("mock:intercept").expectedMessageCount(1);
         getMockEndpoint("mock:sync").expectedMessageCount(1);
         getMockEndpoint("mock:sync").expectedPropertyReceived(Exchange.ON_COMPLETION, true);
 

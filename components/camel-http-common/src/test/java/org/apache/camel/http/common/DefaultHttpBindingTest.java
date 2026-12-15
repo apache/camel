@@ -81,11 +81,29 @@ public class DefaultHttpBindingTest extends CamelTestSupport {
     }
 
     @Test
-    public void testFileNameAcceptedWithoutExtension() {
+    public void testFileNameWithoutExtensionIsNotAcceptedWithWhitelist() {
         DefaultHttpBinding binding = new DefaultHttpBinding();
         binding.setFileNameExtWhitelist("txt");
 
+        assertFalse(binding.isFileNameAccepted("README"));
+        assertFalse(binding.isFileNameAccepted(".config"));
+    }
+
+    @Test
+    public void testFileNameWithoutExtensionIsAcceptedWithoutWhitelistOrWithWildcard() {
+        DefaultHttpBinding binding = new DefaultHttpBinding();
         assertTrue(binding.isFileNameAccepted("README"));
+
+        binding.setFileNameExtWhitelist("*");
+        assertTrue(binding.isFileNameAccepted("README"));
+    }
+
+    @Test
+    public void testPartWithoutFileNameIsAcceptedWithWhitelist() {
+        DefaultHttpBinding binding = new DefaultHttpBinding();
+        binding.setFileNameExtWhitelist("txt");
+
+        // no file name was submitted, as for a plain multipart form field, so this is not a file upload
         assertTrue(binding.isFileNameAccepted(null));
     }
 

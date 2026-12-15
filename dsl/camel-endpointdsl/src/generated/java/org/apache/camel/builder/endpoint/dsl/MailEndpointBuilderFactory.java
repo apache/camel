@@ -215,7 +215,8 @@ public interface MailEndpointBuilderFactory {
          * it at WARN, or with bridgeErrorHandler=true routes it to the error
          * handler of the route), and goes on with the next mail. When neither
          * this option nor skipFailedMessage is set, the poll fails and none of
-         * its mails is routed.
+         * its mails is routed. When an idempotentRepository is configured, a
+         * mail that fails is retried on the next poll.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -235,7 +236,8 @@ public interface MailEndpointBuilderFactory {
          * it at WARN, or with bridgeErrorHandler=true routes it to the error
          * handler of the route), and goes on with the next mail. When neither
          * this option nor skipFailedMessage is set, the poll fails and none of
-         * its mails is routed.
+         * its mails is routed. When an idempotentRepository is configured, a
+         * mail that fails is retried on the next poll.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -417,7 +419,9 @@ public interface MailEndpointBuilderFactory {
          * an exchange (for example a malformed mail), logging it at DEBUG, and
          * goes on with the next mail. When neither this option nor
          * handleFailedMessage is set, the poll fails and none of its mails is
-         * routed. Takes precedence over handleFailedMessage.
+         * routed. Takes precedence over handleFailedMessage. When an
+         * idempotentRepository is configured, a mail that fails is retried on
+         * the next poll.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -436,7 +440,9 @@ public interface MailEndpointBuilderFactory {
          * an exchange (for example a malformed mail), logging it at DEBUG, and
          * goes on with the next mail. When neither this option nor
          * handleFailedMessage is set, the poll fails and none of its mails is
-         * routed. Takes precedence over handleFailedMessage.
+         * routed. Takes precedence over handleFailedMessage. When an
+         * idempotentRepository is configured, a mail that fails is retried on
+         * the next poll.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -923,7 +929,8 @@ public interface MailEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option is a:
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -940,7 +947,8 @@ public interface MailEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option will be converted to a
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -955,8 +963,14 @@ public interface MailEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option is a: <code>java.lang.Object</code> type.
          * 
@@ -971,8 +985,14 @@ public interface MailEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option will be converted to a <code>java.lang.Object</code> type.
          * 
@@ -1182,9 +1202,10 @@ public interface MailEndpointBuilderFactory {
         /**
          * The user name to log in to the mail server. It is not used for the
          * login when an authenticator is set. For the producer, when no to, cc
-         * or bcc recipient is configured yet, it also sets the to option to
+         * or bcc recipient is configured, it also defaults the to option to
          * this user name, adding an at sign and the host when the user name has
-         * no at sign.
+         * no at sign. The default is applied lazily when the endpoint is
+         * created.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1254,7 +1275,7 @@ public interface MailEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -1280,7 +1301,7 @@ public interface MailEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -1575,10 +1596,14 @@ public interface MailEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -1593,10 +1618,14 @@ public interface MailEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -1916,7 +1945,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1933,7 +1964,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2529,9 +2562,10 @@ public interface MailEndpointBuilderFactory {
         /**
          * The user name to log in to the mail server. It is not used for the
          * login when an authenticator is set. For the producer, when no to, cc
-         * or bcc recipient is configured yet, it also sets the to option to
+         * or bcc recipient is configured, it also defaults the to option to
          * this user name, adding an at sign and the host when the user name has
-         * no at sign.
+         * no at sign. The default is applied lazily when the endpoint is
+         * created.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2908,7 +2942,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2925,7 +2961,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3332,9 +3370,10 @@ public interface MailEndpointBuilderFactory {
         /**
          * The user name to log in to the mail server. It is not used for the
          * login when an authenticator is set. For the producer, when no to, cc
-         * or bcc recipient is configured yet, it also sets the to option to
+         * or bcc recipient is configured, it also defaults the to option to
          * this user name, adding an at sign and the host when the user name has
-         * no at sign.
+         * no at sign. The default is applied lazily when the endpoint is
+         * created.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3630,7 +3669,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3647,7 +3688,9 @@ public interface MailEndpointBuilderFactory {
         /**
          * Whether to turn on the debug output of Jakarta Mail
          * (Session.setDebug), which prints the protocol commands and responses
-         * to System.out. Not applied when a session is set.
+         * to System.out. Not applied when a session is set. For TLS/SSL debug
+         * output, enable it at the JVM level with -Djavax.net.debug=ssl (or
+         * all) on the command line instead.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4167,6 +4210,19 @@ public interface MailEndpointBuilderFactory {
             return "From";
         }
         /**
+         * The Sender address of the mail to send, which the producer sets on
+         * the mail only with useHeaderFrom=true.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Sender}.
+         */
+        public String sender() {
+            return "Sender";
+        }
+        /**
          * The To recipients of the mail, separated by comma or semicolon. The
          * consumer sets it from the mail. The producer uses it, with the Cc and
          * Bcc headers, only with useHeaderRecipients=true.
@@ -4223,7 +4279,8 @@ public interface MailEndpointBuilderFactory {
         }
         /**
          * The Content-Type of the mail body the producer sends, overriding the
-         * contentType option.
+         * contentType option. Without this header, the producer uses the
+         * Content-Type header when it is set.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4233,6 +4290,49 @@ public interface MailEndpointBuilderFactory {
          */
         public String contentType() {
             return "contentType";
+        }
+        /**
+         * The sent date of the mail, in milliseconds since the epoch. Only set
+         * when the mail has a sent date.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
+         * The prefix of the headers that carry Jakarta Mail session properties
+         * for this mail, such as mail.smtp.from. The producer uses them, with
+         * this prefix, for a new mail sender only with
+         * useJavaMailSessionPropertiesFromHeaders=true, and not with a custom
+         * JavaMailSender.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code mail.smtp.}.
+         */
+        public String mailSmtp() {
+            return "mail.smtp.";
+        }
+        /**
+         * The prefix of the headers that carry Jakarta Mail session properties
+         * for this mail, such as mail.smtps.from. Used as mail.smtp. is, when
+         * the message has no header with the mail.smtp. prefix.
+         * 
+         * The option is a: {@code Object} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code mail.smtps.}.
+         */
+        public String mailSmtps() {
+            return "mail.smtps.";
         }
         /**
          * The IMAP folder to copy this mail to once its exchange completed

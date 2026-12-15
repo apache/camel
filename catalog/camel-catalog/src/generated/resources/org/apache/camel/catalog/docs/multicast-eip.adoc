@@ -126,7 +126,7 @@ YAML::
       uri: direct:a
       steps:
         - multicast:
-            parallelProcessing: "true"
+            parallelProcessing: true
             steps:
               - to:
                   uri: direct:b
@@ -194,7 +194,7 @@ YAML::
       uri: direct:a
       steps:
         - multicast:
-            parallelProcessing: "true"
+            parallelProcessing: true
             steps:
               - to:
                   uri: direct:b
@@ -257,8 +257,8 @@ YAML::
       steps:
         - multicast:
             aggregationStrategy: "#class:com.foo.MyAggregationStrategy"
-            timeout: 5000
-            parallelProcessing: "true"
+            timeout: "5000"
+            parallelProcessing: true
             steps:
               - to:
                   uri: direct:b
@@ -357,7 +357,7 @@ YAML::
       uri: direct:start
       steps:
         - multicast:
-            stopOnException: "true"
+            stopOnException: true
             steps:
               - to:
                   uri: direct:foo

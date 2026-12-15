@@ -22,6 +22,7 @@ public class AWS2S3EndpointUriFactory extends org.apache.camel.support.component
     private static final Set<String> PROPERTY_NAMES;
     private static final Set<String> SECRET_PROPERTY_NAMES;
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
+    private static final Set<String> EXPRESSION_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
         Set<String> props = new HashSet<>(83);
@@ -109,12 +110,19 @@ public class AWS2S3EndpointUriFactory extends org.apache.camel.support.component
         props.add("useSSES3");
         props.add("useSessionCredentials");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
-        Set<String> secretProps = new HashSet<>(3);
+        Set<String> secretProps = new HashSet<>(4);
         secretProps.add("accessKey");
+        secretProps.add("customerKeyId");
         secretProps.add("secretKey");
         secretProps.add("sessionToken");
         SECRET_PROPERTY_NAMES = Collections.unmodifiableSet(secretProps);
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.emptySet();
+        Set<String> expressionProps = new HashSet<>(4);
+        expressionProps.add("bucketNameOrArn");
+        expressionProps.add("destinationBucketPrefix");
+        expressionProps.add("destinationBucketSuffix");
+        expressionProps.add("keyName");
+        EXPRESSION_PROPERTY_NAMES = Collections.unmodifiableSet(expressionProps);
         Map<String, String> prefixes = new HashMap<>(1);
         prefixes.put("schedulerProperties", "scheduler.");
         MULTI_VALUE_PREFIXES = Collections.unmodifiableMap(prefixes);
@@ -150,6 +158,16 @@ public class AWS2S3EndpointUriFactory extends org.apache.camel.support.component
     @Override
     public Set<String> endpointIdentityPropertyNames() {
         return ENDPOINT_IDENTITY_PROPERTY_NAMES;
+    }
+
+    @Override
+    public Set<String> expressionPropertyNames() {
+        return EXPRESSION_PROPERTY_NAMES;
+    }
+
+    @Override
+    public String expressionPathSyntax() {
+        return BASE;
     }
 
     @Override

@@ -449,7 +449,7 @@ public interface KnativeEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -475,7 +475,7 @@ public interface KnativeEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -1552,6 +1552,22 @@ public interface KnativeEndpointBuilderFactory {
          */
         public String cloudEventTime() {
             return "CamelCloudEventTime";
+        }
+        /**
+         * The HTTP Content-Type of the message. The consumer reads it to tell a
+         * structured-mode event (application/cloudevents+json, whose JSON it
+         * decodes) from a binary-mode one, and sets it to the datacontenttype
+         * of a structured-mode event. The producer sets it to the content type
+         * of the Knative resource when the message has none.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
         }
     }
     static KnativeEndpointBuilder endpointBuilder(String componentName, String path) {

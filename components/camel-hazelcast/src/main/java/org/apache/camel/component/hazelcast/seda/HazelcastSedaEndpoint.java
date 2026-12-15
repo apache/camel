@@ -37,8 +37,8 @@ import org.apache.camel.util.ObjectHelper;
 import static org.apache.camel.component.hazelcast.HazelcastConstants.SCHEME_SEDA;
 
 /**
- * Asynchronously send/receive Exchanges between Camel routes running on potentially distinct JVMs/hosts backed by
- * Hazelcast {@link BlockingQueue}.
+ * Send and receive messages asynchronously between Camel routes, in the same or in different JVMs, through a Hazelcast
+ * queue.
  */
 @UriEndpoint(firstVersion = "2.7.0", scheme = SCHEME_SEDA, title = "Hazelcast SEDA", syntax = "hazelcast-seda:cacheName",
              category = { Category.CACHE, Category.CLUSTERING }, headersClass = HazelcastConstants.class)

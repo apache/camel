@@ -35,7 +35,7 @@ Camel Spring Boot:: Most documentation is generated and appended to the componen
 Editable pages are under `docs/spring-boot` and `core/camel-spring-boot/src/main/docs` and `core/camel-spring-boot-xml/src/main/docs`.
 
 Other subprojects::
-camel-k, camel-k-runtime::: Under `docs`.
+camel-k::: Under `docs`.
 There is no generated `camel-k` documentation.
 camel-kafka-connector::: Editable pages are under `docs`.
 Most documentation is generated directly from the generated json files for each connector under `connectors/<connector-name>/src/generated/resources`.
@@ -261,7 +261,6 @@ nav:
 asciidoc:
   attributes:
     camel-version: 3.12.x
-    camel-k-runtime-version: 1.8.0
     camel-k-version:
     camel-kamelets-version: 0.3.0
 ----

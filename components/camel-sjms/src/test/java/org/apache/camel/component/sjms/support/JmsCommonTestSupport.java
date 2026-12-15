@@ -144,6 +144,10 @@ public abstract class JmsCommonTestSupport extends CamelTestSupport {
     }
 
     public MessageConsumer createQueueConsumer(String destination) throws Exception {
+        return createQueueConsumer(session, destination);
+    }
+
+    public MessageConsumer createQueueConsumer(Session session, String destination) throws Exception {
         return new Jms11ObjectFactory().createMessageConsumer(session,
                 destinationCreationStrategy.createDestination(session, destination, false), null, false, null, true, false);
     }

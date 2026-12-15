@@ -60,7 +60,8 @@ public class BodyTypeDevConsole extends AbstractDevConsole {
             @Metadata(description = "The routes with a step that a message has reached (the message history records the body types, such as in the dev profile)") List<RouteEntry> routes) {
     }
 
-    @Metadata(label = "query", description = "Filters the routes matching by route id, route uri, and source location",
+    @Metadata(label = "query",
+              description = "Filters the routes by route ID, the URI of the route input, or the source file name, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 

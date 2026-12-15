@@ -34,6 +34,8 @@ public class CronScheduledRoutePolicyConfigurer extends org.apache.camel.support
         case "routeStopTime": target.setRouteStopTime(property(camelContext, java.lang.String.class, value)); return true;
         case "routesuspendtime":
         case "routeSuspendTime": target.setRouteSuspendTime(property(camelContext, java.lang.String.class, value)); return true;
+        case "timezonestring":
+        case "timeZoneString": target.setTimeZoneString(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
         }
     }
@@ -51,6 +53,8 @@ public class CronScheduledRoutePolicyConfigurer extends org.apache.camel.support
         case "routeStopTime": return java.lang.String.class;
         case "routesuspendtime":
         case "routeSuspendTime": return java.lang.String.class;
+        case "timezonestring":
+        case "timeZoneString": return java.lang.String.class;
         default: return null;
         }
     }
@@ -69,6 +73,8 @@ public class CronScheduledRoutePolicyConfigurer extends org.apache.camel.support
         case "routeStopTime": return target.getRouteStopTime();
         case "routesuspendtime":
         case "routeSuspendTime": return target.getRouteSuspendTime();
+        case "timezonestring":
+        case "timeZoneString": return target.getTimeZoneString();
         default: return null;
         }
     }

@@ -325,6 +325,46 @@ public interface Lambda2EndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether createFunction and updateFunction may take the code of the
+         * function from the local .zip file named by the CamelAwsLambdaZipFile
+         * header. Disabled by default, and then a message with this header
+         * fails; set the file as the message body instead. Enable it only when
+         * the source of the header is trusted, since it lets a message choose
+         * the local file that is uploaded.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowZipFileFromHeader the value to set
+         * @return the dsl builder
+         */
+        default Lambda2EndpointBuilder allowZipFileFromHeader(boolean allowZipFileFromHeader) {
+            doSetProperty("allowZipFileFromHeader", allowZipFileFromHeader);
+            return this;
+        }
+        /**
+         * Whether createFunction and updateFunction may take the code of the
+         * function from the local .zip file named by the CamelAwsLambdaZipFile
+         * header. Disabled by default, and then a message with this header
+         * fails; set the file as the message body instead. Enable it only when
+         * the source of the header is trusted, since it lets a message choose
+         * the local file that is uploaded.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowZipFileFromHeader the value to set
+         * @return the dsl builder
+         */
+        default Lambda2EndpointBuilder allowZipFileFromHeader(String allowZipFileFromHeader) {
+            doSetProperty("allowZipFileFromHeader", allowZipFileFromHeader);
+            return this;
+        }
+        /**
          * The name of the profile in the AWS shared credentials and config
          * files, used when useProfileCredentialsProvider is true. If not set,
          * the AWS SDK uses its default profile, which the AWS_PROFILE
@@ -755,9 +795,10 @@ public interface Lambda2EndpointBuilderFactory {
         }
         /**
          * The path of a local .zip file that is the deployment package of the
-         * function. updateFunction uses it too. It cannot be combined with the
-         * S3 headers. Without this header and the S3 headers, the message body
-         * is the .zip file.
+         * function. updateFunction uses it too. It is used only when the
+         * allowZipFileFromHeader option is true; otherwise a message with this
+         * header fails. It cannot be combined with the S3 headers. Without this
+         * header and the S3 headers, the message body is the .zip file.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1108,8 +1149,9 @@ public interface Lambda2EndpointBuilderFactory {
         /**
          * The pagination token. Set it to the value of this header that a
          * previous list returned, to get the next page. listFunctions,
-         * listVersions, listAliases and listFunctionUrlConfigs set it to the
-         * token of the next page, or to null when there are no more results.
+         * listVersions, listAliases, listEventSourceMapping and
+         * listFunctionUrlConfigs set it to the token of the next page, or to
+         * null when there are no more results.
          * 
          * The option is a: {@code String} type.
          * 

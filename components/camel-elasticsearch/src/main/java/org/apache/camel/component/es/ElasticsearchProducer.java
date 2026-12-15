@@ -23,6 +23,7 @@ import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -71,6 +72,7 @@ import org.elasticsearch.client.Node;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestClientBuilder;
+import org.elasticsearch.client.sniff.ElasticsearchNodesSniffer;
 import org.elasticsearch.client.sniff.SniffOnFailureListener;
 import org.elasticsearch.client.sniff.Sniffer;
 import org.elasticsearch.client.sniff.SnifferBuilder;
@@ -202,10 +204,7 @@ class ElasticsearchProducer extends DefaultAsyncProducer {
                 ctx.setConfigWaitForActiveShards();
             }
 
-            Class<?> documentClass = message.getHeader(ElasticsearchConstants.PARAM_DOCUMENT_CLASS, Class.class);
-            if (documentClass == null) {
-                documentClass = configuration.getDocumentClass();
-            }
+            Class<?> documentClass = resolveDocumentClass(message);
 
             switch (operation) {
                 case Index: {
@@ -305,6 +304,23 @@ class ElasticsearchProducer extends DefaultAsyncProducer {
                 ctx.getClient().ping()
                         .thenApply(BooleanResponse::value),
                 ctx);
+    }
+
+    /**
+     * The class to which the documents in the responses are deserialized: the document class header when
+     * allowDocumentClassFromHeader is enabled and the header is set, otherwise the documentClass option.
+     */
+    private Class<?> resolveDocumentClass(Message message) {
+        if (configuration.isAllowDocumentClassFromHeader()) {
+            Class<?> documentClass = message.getHeader(ElasticsearchConstants.PARAM_DOCUMENT_CLASS, Class.class);
+            if (documentClass != null) {
+                return documentClass;
+            }
+        } else if (message.getHeader(ElasticsearchConstants.PARAM_DOCUMENT_CLASS) != null) {
+            LOG.debug("Ignoring the {} header because allowDocumentClassFromHeader is not enabled",
+                    ElasticsearchConstants.PARAM_DOCUMENT_CLASS);
+        }
+        return configuration.getDocumentClass();
     }
 
     /**
@@ -534,6 +550,8 @@ class ElasticsearchProducer extends DefaultAsyncProducer {
     }
 
     RestClient createClient() {
+        final ElasticsearchNodesSniffer.Scheme sniffedNodesScheme
+                = configuration.isEnableSniffer() ? sniffedNodesScheme(configuration.getHostAddressesList()) : null;
         final RestClientBuilder builder = RestClient.builder(configuration.getHostAddressesList().toArray(new HttpHost[0]));
         // the credentials provider reads the nodes from the client, as the sniffer can change them
         final AtomicReference<RestClient> restClientRef = new AtomicReference<>();
@@ -547,7 +565,10 @@ class ElasticsearchProducer extends DefaultAsyncProducer {
             }
             if (ObjectHelper.isNotEmpty(configuration.getApiKey())) {
                 httpClientBuilder.addInterceptorLast(
-                        new NodeScopedApiKeyInterceptor(configuration.getApiKey(), () -> nodeHosts(restClientRef.get())));
+                        new NodeScopedApiKeyInterceptor(
+                                configuration.getApiKey(),
+                                NodeScopedCredentialsProvider.schemesOf(configuration.getHostAddressesList()),
+                                () -> nodeHosts(restClientRef.get())));
             }
             if (configuration.getSslContextParameters() != null) {
                 // Use SSLContextParameters (allows configuring named groups, signature schemes, cipher suites and
@@ -574,6 +595,8 @@ class ElasticsearchProducer extends DefaultAsyncProducer {
         restClientRef.set(restClient);
         if (sniffOnFailureListener != null) {
             SnifferBuilder snifferBuilder = Sniffer.builder(restClient);
+            snifferBuilder.setNodesSniffer(new ElasticsearchNodesSniffer(
+                    restClient, ElasticsearchNodesSniffer.DEFAULT_SNIFF_REQUEST_TIMEOUT, sniffedNodesScheme));
             snifferBuilder.setSniffIntervalMillis(configuration.getSnifferInterval());
             snifferBuilder.setSniffAfterFailureDelayMillis(configuration.getSniffAfterFailureDelay());
             sniffer = snifferBuilder.build();
@@ -583,15 +606,30 @@ class ElasticsearchProducer extends DefaultAsyncProducer {
     }
 
     /**
-     * Creates the provider of the configured user and password, which offers them only to the given nodes, or returns
-     * null when no credentials are configured.
+     * The scheme of the nodes that the sniffer finds: the scheme of the configured hosts. The sniffer gives the same
+     * scheme to every node, so the configured hosts must not mix http and https.
+     */
+    static ElasticsearchNodesSniffer.Scheme sniffedNodesScheme(Collection<HttpHost> hosts) {
+        Set<String> schemes = NodeScopedCredentialsProvider.schemesOf(hosts);
+        if (schemes.size() > 1) {
+            throw new IllegalArgumentException(
+                    "The hosts " + hosts + " mix http and https, which enableSniffer does not support:"
+                                               + " the nodes that the sniffer finds all get the same scheme");
+        }
+        return schemes.contains("https") ? ElasticsearchNodesSniffer.Scheme.HTTPS : ElasticsearchNodesSniffer.Scheme.HTTP;
+    }
+
+    /**
+     * Creates the provider of the configured user and password, which offers them only to the given nodes, over the
+     * schemes of the configured hosts, or returns null when no credentials are configured.
      */
     CredentialsProvider createCredentialsProvider(Supplier<? extends Collection<HttpHost>> nodes) {
         if (ObjectHelper.isEmpty(configuration.getUser()) || ObjectHelper.isEmpty(configuration.getPassword())) {
             return null;
         }
         return new NodeScopedCredentialsProvider(
-                new UsernamePasswordCredentials(configuration.getUser(), configuration.getPassword()), nodes);
+                new UsernamePasswordCredentials(configuration.getUser(), configuration.getPassword()),
+                NodeScopedCredentialsProvider.schemesOf(configuration.getHostAddressesList()), nodes);
     }
 
     private List<HttpHost> nodeHosts(RestClient restClient) {

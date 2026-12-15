@@ -323,10 +323,15 @@ class WebSocketCliConnectorTransportTest extends CamelTestSupport {
         tool.awaitFrame(f -> "hello".equals(f.getString("type")));
 
         // stop reading: pings are no longer answered, but the tcp connection stays open
-        tool.sockets.get(0).pause();
-
-        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertThat(tool.handshakes).hasValue(2));
-        tool.awaitFrame(f -> "hello".equals(f.getString("type")));
+        ServerWebSocket paused = tool.sockets.get(0);
+        paused.pause();
+        try {
+            await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertThat(tool.handshakes).hasValue(2));
+            tool.awaitFrame(f -> "hello".equals(f.getString("type")));
+        } finally {
+            // a paused connection can keep the server from closing in the teardown
+            paused.resume();
+        }
     }
 
     @Test

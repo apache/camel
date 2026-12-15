@@ -92,11 +92,11 @@ class AuthoringToolsTest {
     @Test
     void filesAreReadAndWrittenInTheGivenDirectory(@TempDir Path dir) throws Exception {
         String route = "- route:\n    from:\n      uri: timer:tick\n      steps:\n        - log:\n            message: hi\n";
-        JsonObject written = tools.camel_write_file(null, dir.toString(), "demo.camel.yaml", route, null);
+        JsonObject written = tools.camel_write_file(null, null, dir.toString(), "demo.camel.yaml", route, null);
         assertThat(written.getString("status")).isEqualTo("created");
         assertThat(Files.readString(dir.resolve("demo.camel.yaml"), StandardCharsets.UTF_8)).isEqualTo(route);
 
-        JsonObject invalid = tools.camel_write_file(null, dir.toString(), "demo.camel.yaml",
+        JsonObject invalid = tools.camel_write_file(null, null, dir.toString(), "demo.camel.yaml",
                 route.replace("message", "mesage"), null);
         assertThat(invalid.getString("status")).isEqualTo("invalid");
         assertThat(Files.readString(dir.resolve("demo.camel.yaml"), StandardCharsets.UTF_8)).isEqualTo(route);
@@ -116,7 +116,7 @@ class AuthoringToolsTest {
         // a blank replace was left out of the call, and the text was deleted instead (CAMEL-26932)
         Files.writeString(dir.resolve("application.properties"), "greeting=hello TODO world\n", StandardCharsets.UTF_8);
 
-        JsonObject edited = tools.camel_edit_file(null, dir.toString(), "application.properties", "TODO", " ", null,
+        JsonObject edited = tools.camel_edit_file(null, null, dir.toString(), "application.properties", "TODO", " ", null,
                 null);
 
         assertThat(edited.getString("status")).as(edited.toJson()).isEqualTo("edited");
@@ -131,7 +131,7 @@ class AuthoringToolsTest {
                        + "        - log:\n            message: bye\n";
         Files.writeString(dir.resolve("demo.camel.yaml"), route, StandardCharsets.UTF_8);
 
-        JsonObject edited = tools.camel_edit_file(null, dir.toString(), "demo.camel.yaml", null, null,
+        JsonObject edited = tools.camel_edit_file(null, null, dir.toString(), "demo.camel.yaml", null, null,
                 List.of(new AuthoringTools.FileEdit("message: hi", "message: hello"),
                         new AuthoringTools.FileEdit("message: bye", "message: goodbye")),
                 null);
@@ -269,10 +269,35 @@ class AuthoringToolsTest {
                 // a tool that is deterministic for some arguments (camel_validate_source with content, an evaluation)
                 // counts too
                 boolean connected = Arrays.stream(m.getParameterTypes()).anyMatch(t -> t == McpConnection.class);
+                // the write tools get it too: a write starts the count of catalog reads in a row again
+                boolean writes = m.getName().equals("camel_write_file") || m.getName().equals("camel_edit_file");
                 assertThat(connected).as(m.getName() + " gets the connection to count its repeats")
-                        .isEqualTo(td.isDeterministicForSomeCalls());
+                        .isEqualTo(td.isDeterministicForSomeCalls() || writes);
             }
         }
+    }
+
+    @Test
+    void manyDifferentCatalogReadsInARowGetANoteToWriteUntilAWrite(@TempDir Path dir) {
+        // qwen4 night (Dec 2026): one doc section after another, each call a little different, never a write
+        AuthoringTools counted = new AuthoringTools();
+        counted.repeatedCalls = new RepeatedCallSessions();
+        McpConnection agent = connection("agent-1");
+        String[] names = { "timer", "log", "file", "kafka", "jms", "sql", "rest", "http", "direct" };
+        for (String name : names) {
+            JsonObject doc = counted.camel_catalog_doc(agent, name, null, null, null, null, null, null, null, null, null);
+            assertThat(doc.get("nextStep")).as(name).isNull();
+        }
+        JsonObject tenth = counted.camel_catalog_doc(agent, "seda", null, null, null, null, null, null, null, null, null);
+        assertThat(tenth.getString("nextStep")).startsWith("You have read 10 catalog answers in a row")
+                .contains("camel_write_file");
+        // another connection has its own count
+        assertThat(counted.camel_catalog_doc(connection("agent-2"), "seda", null, null, null, null, null, null, null,
+                null, null).get("nextStep")).isNull();
+
+        counted.camel_write_file(agent, null, dir.toString(), "application.properties", "a=b\n", null);
+        assertThat(counted.camel_catalog_doc(agent, "timer", null, null, null, null, null, null, null, null, null)
+                .get("nextStep")).as("counted from zero after the write").isNull();
     }
 
     @Test
@@ -291,6 +316,27 @@ class AuthoringToolsTest {
         assertThat(third.getString("note")).startsWith("The answer was: Artifact not found: kafak.")
                 .contains("Use one of the suggestions instead: kafka.")
                 .doesNotContain("camel_write_file");
+    }
+
+    @Test
+    void aFourthIdenticalCatalogCallOfAConnectionIsAToolError() {
+        // a note that is the same text each time did not stop a small model (qwen4, Dec 2026): from the fourth
+        // identical catalog read, the answer is a tool error, which looks different from every answer before it
+        AuthoringTools counted = new AuthoringTools();
+        counted.repeatedCalls = new RepeatedCallSessions();
+        McpConnection agent = connection("agent-1");
+        for (int i = 0; i < 3; i++) {
+            counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null);
+        }
+
+        assertThatThrownBy(
+                () -> counted.camel_catalog_doc(agent, "sql", null, null, null, null, null, null, null, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageStartingWith("Not answered again: you asked camel_catalog_doc this 4 times")
+                .hasMessageContaining("Your next call should be camel_write_file or camel_edit_file");
+        // another question is answered in full
+        assertThat(counted.camel_catalog_doc(agent, "timer", null, null, null, null, null, null, null, null, null)
+                .get("repeated")).isNull();
     }
 
     @Test
@@ -374,6 +420,28 @@ class AuthoringToolsTest {
     private static McpConnection connection(String id) {
         return (McpConnection) Proxy.newProxyInstance(McpConnection.class.getClassLoader(),
                 new Class<?>[] { McpConnection.class }, (proxy, method, args) -> "id".equals(method.getName()) ? id : null);
+    }
+
+    @Test
+    void inlineYamlValidationPassesItsFileName() {
+        String content = "- from:\n    uri: timer:inline\n    steps:\n      - to: log:inline\n";
+
+        JsonObject result = tools.camel_validate_source(
+                connection("inline-yaml-with-file"), null, null, "routes.camel.yaml", content, null);
+
+        assertThat(result.getBoolean("valid")).isTrue();
+    }
+
+    @Test
+    void recipesShareTheCatalogSampleMcpWrapper() {
+        JsonObject index = tools.camel_catalog_sample(null, null, null, 10, null);
+        assertThat(index.getString("result")).contains("# Pattern recipes");
+
+        JsonObject detail = tools.camel_catalog_sample(null, "recipe:idempotent-consumer", null, 10, null);
+        assertThat(detail.getString("result")).contains("# Idempotent Consumer", "## Route", "## Next steps");
+
+        JsonObject sample = tools.camel_catalog_sample(null, "idempotentConsumer", null, 1, null);
+        assertThat(sample.getString("recipeHint")).contains("idempotent-consumer");
     }
 
     @Test

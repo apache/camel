@@ -201,6 +201,16 @@ public final class MicUtils {
                             return signedEntity;
                         }
                     }
+                    if (decryptedEntity instanceof ApplicationPkcs7MimeCompressedDataEntity compressedEntity) {
+                        // Sign-before-compress, then encrypted: decompress the decrypted entity, then find the signed
+                        // entity inside
+                        MimeEntity inner = compressedEntity
+                                .getCompressedEntity(
+                                        new ZlibExpanderProvider(HttpMessageUtils.MAX_COMPRESSED_ENTITY_EXPANSION));
+                        if (inner instanceof MultipartSignedEntity signedEntity) {
+                            return signedEntity;
+                        }
+                    }
                 }
             }
         }

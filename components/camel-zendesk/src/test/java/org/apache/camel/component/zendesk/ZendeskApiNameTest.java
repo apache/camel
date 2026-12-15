@@ -44,7 +44,7 @@ public class ZendeskApiNameTest extends CamelTestSupport {
     private HttpServer server;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/api/v2/tickets/42.json", this::ticket);
         server.start();

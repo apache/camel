@@ -60,7 +60,8 @@ public class RecipientListDefinition<Type extends ProcessorDefinition<Type>> ext
     private String delimiter;
     @XmlAttribute
     @Metadata(javaType = "org.apache.camel.AggregationStrategy",
-              description = "Sets the AggregationStrategy to be used to assemble the replies from the recipients, into a single outgoing message.")
+              description = "Sets the AggregationStrategy to be used to assemble the replies from the recipients, into a single outgoing message."
+                            + " By default Camel uses the last reply as the outgoing message.")
     private String aggregationStrategy;
     @XmlAttribute
     @Metadata(label = "advanced",
@@ -72,7 +73,12 @@ public class RecipientListDefinition<Type extends ProcessorDefinition<Type>> ext
     private String aggregationStrategyMethodAllowNull;
     @Deprecated(since = "4.7.0")
     @XmlAttribute
-    @Metadata(label = "advanced", javaType = "java.lang.Boolean")
+    @Metadata(label = "advanced", javaType = "java.lang.Boolean",
+              description = "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice"
+                            + " that this would require the implementation of AggregationStrategy to be implemented as"
+                            + " thread-safe. By default this is false meaning that Camel synchronizes the call to the"
+                            + " aggregate method. Though in some use-cases this can be used to achieve higher performance when"
+                            + " the AggregationStrategy is implemented as thread-safe.")
     private String parallelAggregate;
     @XmlAttribute
     @Metadata(javaType = "java.lang.Boolean",
@@ -84,7 +90,8 @@ public class RecipientListDefinition<Type extends ProcessorDefinition<Type>> ext
     private String synchronous;
     @XmlAttribute
     @Metadata(javaType = "java.time.Duration", defaultValue = "0",
-              description = "Sets a total timeout specified in millis, when using parallel processing. If the Recipient List hasn't been able to send and process all replies within the given timeframe, then the timeout triggers and the Recipient List breaks out and continues.")
+              description = "Sets a total timeout specified in millis, when using parallel processing. If the Recipient List hasn't been able to send and process all replies within the given timeframe, then the timeout triggers and the Recipient List breaks out and continues."
+                            + " Tasks that are still running when the timeout is reached may continue to run.")
     private String timeout;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.util.concurrent.ExecutorService",
@@ -92,7 +99,8 @@ public class RecipientListDefinition<Type extends ProcessorDefinition<Type>> ext
     private String executorService;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
-              description = "Stops further processing if an exception or failure occurred during processing of an exchange and the caused exception will be thrown.")
+              description = "Stops further processing if an exception or failure occurred during processing of an exchange and the caused exception will be thrown."
+                            + " It also stops when the exception was handled by the error handler, such as by onException.")
     private String stopOnException;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",

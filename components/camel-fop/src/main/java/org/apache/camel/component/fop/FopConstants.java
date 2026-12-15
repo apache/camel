@@ -19,8 +19,20 @@ package org.apache.camel.component.fop;
 import org.apache.camel.spi.Metadata;
 
 public interface FopConstants {
+    @Metadata(description = "The prefix of the headers that set the metadata and rendering options of the document, one"
+                            + " header per option, such as CamelFop.Render.author or CamelFop.Render.creationDate. The"
+                            + " option name is matched case-insensitively and the value is converted to the type of the"
+                            + " option; an unknown option is ignored with a WARN.",
+              javaType = "Object")
     String CAMEL_FOP_RENDER = "CamelFop.Render.";
+    @Metadata(description = "The prefix of the headers that encrypt the PDF document, one header per PDF encryption"
+                            + " parameter, such as CamelFop.Encrypt.userPassword or CamelFop.Encrypt.allowPrint. The"
+                            + " parameter name is matched case-insensitively; an unknown parameter is ignored with a WARN.",
+              javaType = "Object")
     String CAMEL_FOP_ENCRYPT = "CamelFop.Encrypt.";
+    @Metadata(description = "The prefix of the headers that are put, without the prefix, in the renderer options of the"
+                            + " FOP user agent (FOUserAgent.getRendererOptions()), with their values as they are.",
+              javaType = "Object")
     String CAMEL_FOP_RENDERER_OPTIONS = "CamelFop.RendererOptions.";
     @Metadata(description = "The output format of this message, which overrides the outputType of the endpoint. Either a"
                             + " name, such as pdf or png, or a MIME type that Apache FOP supports, such as application/pdf,"

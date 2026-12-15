@@ -16,26 +16,26 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.twilio.rest.api.v2010.account.usage.Trigger}.
  */
 @ApiParams(apiName = "usage-trigger", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "creator", signatures={"com.twilio.rest.api.v2010.account.usage.TriggerCreator creator(java.net.URI callbackUrl, String triggerValue, String usageCategory)", "com.twilio.rest.api.v2010.account.usage.TriggerCreator creator(String pathAccountSid, java.net.URI callbackUrl, String triggerValue, String usageCategory)"}), @ApiMethod(methodName = "deleter", signatures={"com.twilio.rest.api.v2010.account.usage.TriggerDeleter deleter(String pathSid)", "com.twilio.rest.api.v2010.account.usage.TriggerDeleter deleter(String pathAccountSid, String pathSid)"}), @ApiMethod(methodName = "fetcher", signatures={"com.twilio.rest.api.v2010.account.usage.TriggerFetcher fetcher(String pathSid)", "com.twilio.rest.api.v2010.account.usage.TriggerFetcher fetcher(String pathAccountSid, String pathSid)"}), @ApiMethod(methodName = "reader", signatures={"com.twilio.rest.api.v2010.account.usage.TriggerReader reader()", "com.twilio.rest.api.v2010.account.usage.TriggerReader reader(String pathAccountSid)"}), @ApiMethod(methodName = "updater", signatures={"com.twilio.rest.api.v2010.account.usage.TriggerUpdater updater(String pathSid)", "com.twilio.rest.api.v2010.account.usage.TriggerUpdater updater(String pathAccountSid, String pathSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
+           description = "Provides methods to create, delete, fetch, read and update usage triggers, which call a webhook when a usage reaches a value",
+           apiMethods = {@ApiMethod(methodName = "creator", description="Creates a usage trigger, which calls callbackUrl when the usage of a category reaches a value", signatures={"com.twilio.rest.api.v2010.account.usage.TriggerCreator creator(java.net.URI callbackUrl, String triggerValue, String usageCategory)", "com.twilio.rest.api.v2010.account.usage.TriggerCreator creator(String pathAccountSid, java.net.URI callbackUrl, String triggerValue, String usageCategory)"}), @ApiMethod(methodName = "deleter", description="Deletes a usage trigger", signatures={"com.twilio.rest.api.v2010.account.usage.TriggerDeleter deleter(String pathSid)", "com.twilio.rest.api.v2010.account.usage.TriggerDeleter deleter(String pathAccountSid, String pathSid)"}), @ApiMethod(methodName = "fetcher", description="Fetches a usage trigger", signatures={"com.twilio.rest.api.v2010.account.usage.TriggerFetcher fetcher(String pathSid)", "com.twilio.rest.api.v2010.account.usage.TriggerFetcher fetcher(String pathAccountSid, String pathSid)"}), @ApiMethod(methodName = "reader", description="Reads the usage triggers of the account (all pages)", signatures={"com.twilio.rest.api.v2010.account.usage.TriggerReader reader()", "com.twilio.rest.api.v2010.account.usage.TriggerReader reader(String pathAccountSid)"}), @ApiMethod(methodName = "updater", description="Updates the callback URL, callback method or friendly name of a usage trigger (headers CamelTwilio.callbackUrl, CamelTwilio.callbackMethod and CamelTwilio.friendlyName); its category and value cannot be changed", signatures={"com.twilio.rest.api.v2010.account.usage.TriggerUpdater updater(String pathSid)", "com.twilio.rest.api.v2010.account.usage.TriggerUpdater updater(String pathAccountSid, String pathSid)"}), }, aliases = {"^creator$=create", "^deleter$=delete", "^fetcher$=fetch", "^reader$=read", "^updater$=update"})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class UsageTriggerEndpointConfiguration extends TwilioConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The URL that Twilio calls when the trigger fires")})
     private java.net.URI callbackUrl;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator"), @ApiMethod(methodName = "deleter"), @ApiMethod(methodName = "fetcher"), @ApiMethod(methodName = "reader"), @ApiMethod(methodName = "updater")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "creator", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "deleter", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "fetcher", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "reader", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true), @ApiMethod(methodName = "updater", description="The SID of the account that owns the resource; defaults to the account SID of the Twilio client", optional = true)})
     private String pathAccountSid;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter"), @ApiMethod(methodName = "fetcher"), @ApiMethod(methodName = "updater")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "deleter", description="The SID of the usage trigger"), @ApiMethod(methodName = "fetcher", description="The SID of the usage trigger"), @ApiMethod(methodName = "updater", description="The SID of the usage trigger")})
     private String pathSid;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The usage value at which the trigger fires; an offset such as +30 means 30 units more than the current usage (in an endpoint URI write it as RAW(+30), as + means a space)")})
     private String triggerValue;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "creator", description="The usage category that the trigger watches, such as sms or calls")})
     private String usageCategory;
 
     public java.net.URI getCallbackUrl() {

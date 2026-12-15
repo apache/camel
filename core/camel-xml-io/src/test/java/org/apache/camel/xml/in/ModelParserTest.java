@@ -19,19 +19,12 @@ package org.apache.camel.xml.in;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.StringReader;
-import java.io.StringWriter;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
-
-import org.w3c.dom.Document;
 
 import org.apache.camel.model.BeanFactoryDefinition;
 import org.apache.camel.model.FromDefinition;
@@ -63,7 +56,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -248,7 +240,6 @@ public class ModelParserTest {
         BeansDefinition beans = parser.parseBeansDefinition().orElse(null);
         assertNotNull(beans);
         assertTrue(beans.getBeans().isEmpty());
-        assertTrue(beans.getSpringOrBlueprintBeans().isEmpty());
     }
 
     @Test
@@ -259,7 +250,6 @@ public class ModelParserTest {
         BeansDefinition beans = parser.parseBeansDefinition().orElse(null);
         assertNotNull(beans);
         assertEquals(2, beans.getBeans().size());
-        assertTrue(beans.getSpringOrBlueprintBeans().isEmpty());
 
         BeanFactoryDefinition b1 = beans.getBeans().get(0);
         BeanFactoryDefinition b2 = beans.getBeans().get(1);
@@ -289,7 +279,6 @@ public class ModelParserTest {
         BeansDefinition beans = parser.parseBeansDefinition().orElse(null);
         assertNotNull(beans);
         assertEquals(2, beans.getBeans().size());
-        assertTrue(beans.getSpringOrBlueprintBeans().isEmpty());
 
         BeanFactoryDefinition b1 = beans.getBeans().get(0);
         BeanFactoryDefinition b2 = beans.getBeans().get(1);
@@ -316,7 +305,6 @@ public class ModelParserTest {
         BeansDefinition beans = parser.parseBeansDefinition().orElse(null);
         assertNotNull(beans);
         assertEquals(2, beans.getBeans().size());
-        assertTrue(beans.getSpringOrBlueprintBeans().isEmpty());
 
         BeanFactoryDefinition b1 = beans.getBeans().get(0);
         BeanFactoryDefinition b2 = beans.getBeans().get(1);
@@ -338,27 +326,12 @@ public class ModelParserTest {
     }
 
     @Test
-    public void testSpringBeans() throws Exception {
+    public void testSpringBeansNotSupported() throws Exception {
         Path dir = getResourceFolder();
         Path path = new File(dir.toFile(), "beansWithSpringNS.xml").toPath();
         final ModelParser parser = new ModelParser(Files.newInputStream(path), NAMESPACE);
-        BeansDefinition beans = parser.parseBeansDefinition().orElse(null);
-        assertNotNull(beans);
-        assertTrue(beans.getBeans().isEmpty());
-        assertEquals(2, beans.getSpringOrBlueprintBeans().size());
-        Document dom = beans.getSpringOrBlueprintBeans().get(0).getOwnerDocument();
-        StringWriter sw = new StringWriter();
-        TransformerFactory.newInstance().newTransformer().transform(new DOMSource(dom), new StreamResult(sw));
-        String document = sw.toString();
-        assertTrue(document.contains("class=\"java.lang.String\""));
-
-        assertSame(beans.getSpringOrBlueprintBeans().get(0).getOwnerDocument(),
-                beans.getSpringOrBlueprintBeans().get(1).getOwnerDocument());
-        assertEquals("s1", beans.getSpringOrBlueprintBeans().get(0).getAttribute("id"));
-        assertEquals("s2", beans.getSpringOrBlueprintBeans().get(1).getAttribute("id"));
-
-        assertEquals(1, beans.getComponentScanning().size());
-        assertEquals("com.example", beans.getComponentScanning().get(0).getBasePackage());
+        // legacy Spring XML <bean> elements are no longer supported
+        assertThrows(XmlPullParserLocationException.class, parser::parseBeansDefinition);
     }
 
     @Test

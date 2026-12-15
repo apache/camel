@@ -17,22 +17,22 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "customer", 
            description = "Provides methods to create, delete, find, and update Customer objects",
-           apiMethods = {@ApiMethod(methodName = "all", description="Finds all Customers and returns a ResourceCollection", signatures={"com.braintreegateway.ResourceCollection<com.braintreegateway.Customer> all()"}), @ApiMethod(methodName = "create", description="Creates a Customer", signatures={"com.braintreegateway.Result<com.braintreegateway.Customer> create(com.braintreegateway.CustomerRequest request)"}), @ApiMethod(methodName = "delete", description="Deletes a Customer by id", signatures={"com.braintreegateway.Result<com.braintreegateway.Customer> delete(String id)"}), @ApiMethod(methodName = "find", description="Finds a Customer by id", signatures={"com.braintreegateway.Customer find(String id)", "com.braintreegateway.Customer find(String id, String associationFilterId)"}), @ApiMethod(methodName = "search", description="Finds all Transactions that match the query and returns a ResourceCollection", signatures={"com.braintreegateway.ResourceCollection<com.braintreegateway.Customer> search(com.braintreegateway.CustomerSearchRequest query)"}), @ApiMethod(methodName = "update", description="Updates a Customer", signatures={"com.braintreegateway.Result<com.braintreegateway.Customer> update(String id, com.braintreegateway.CustomerRequest request)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "all", description="Finds all customers; the returned ResourceCollection fetches the customers in pages while it is iterated", signatures={"com.braintreegateway.ResourceCollection<com.braintreegateway.Customer> all()"}), @ApiMethod(methodName = "create", description="Creates a Customer", signatures={"com.braintreegateway.Result<com.braintreegateway.Customer> create(com.braintreegateway.CustomerRequest request)"}), @ApiMethod(methodName = "delete", description="Deletes a Customer by id", signatures={"com.braintreegateway.Result<com.braintreegateway.Customer> delete(String id)"}), @ApiMethod(methodName = "find", description="Finds a Customer by id", signatures={"com.braintreegateway.Customer find(String id)", "com.braintreegateway.Customer find(String id, String associationFilterId)"}), @ApiMethod(methodName = "search", description="Finds the customers that match the query; the returned ResourceCollection fetches them in pages while it is iterated", signatures={"com.braintreegateway.ResourceCollection<com.braintreegateway.Customer> search(com.braintreegateway.CustomerSearchRequest query)"}), @ApiMethod(methodName = "update", description="Updates a Customer", signatures={"com.braintreegateway.Result<com.braintreegateway.Customer> update(String id, com.braintreegateway.CustomerRequest request)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class CustomerGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "find", description="The id of the association filter to use")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "find", description="The association filter ID that leaves associated data out of the customer: f8124ed8 excludes the subscriptions, 353f78cc the addresses, custom fields, payment methods and subscriptions", optional = true)})
     private String associationFilterId;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The id of the Customer"), @ApiMethod(methodName = "find", description="The id of the Customer"), @ApiMethod(methodName = "update", description="The id of the Customer")})
     private String id;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "search", description="The request query to use for search")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "search", description="The search query of the customers")})
     private com.braintreegateway.CustomerSearchRequest query;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The request"), @ApiMethod(methodName = "update", description="The request")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The request with the attributes of the customer, such as the name, the email and optionally a payment method nonce"), @ApiMethod(methodName = "update", description="The request with the attributes of the customer to update")})
     private com.braintreegateway.CustomerRequest request;
 
     public String getAssociationFilterId() {

@@ -16,12 +16,18 @@
  */
 package org.apache.camel.component.dhis2.internal;
 
+import org.apache.camel.spi.Metadata;
+
 /**
  * Constants for Dhis2 component.
  */
 public interface Dhis2Constants {
 
     // suffix for parameters when passed as exchange header properties
+    @Metadata(label = "producer",
+              description = "The prefix of the headers that carry the parameters of the API method: the header CamelDhis2.path holds the path parameter."
+                            + " The name without the dot, such as CamelDhis2Path, works too.",
+              javaType = "Object")
     String PROPERTY_PREFIX = "CamelDhis2.";
 
     // thread profile name for this component

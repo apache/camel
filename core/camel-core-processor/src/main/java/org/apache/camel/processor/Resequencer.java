@@ -400,15 +400,15 @@ public class Resequencer extends BaseProcessorSupport
             if (!isRunAllowed()) {
                 // no sender would deliver the exchange unless the route is started again
                 throw new RouteStoppingException("Resequencer is stopped: " + this);
-            } else if (!isValid(exchange)) {
-                if (isIgnoreInvalidExchanges()) {
-                    LOG.debug("Invalid Exchange. This Exchange will be ignored: {}", exchange);
-                } else {
-                    throw new CamelExchangeException("Exchange is not valid to be used by the BatchProcessor", exchange);
-                }
-            } else {
+            }
+            CamelExchangeException invalid = checkValid(exchange);
+            if (invalid == null) {
                 // exchange is valid so enqueue the exchange
                 enqueueExchange(exchange);
+            } else if (isIgnoreInvalidExchanges()) {
+                LOG.debug("Invalid Exchange. This Exchange will be ignored: {}", exchange, invalid);
+            } else {
+                throw invalid;
             }
         } catch (Exception e) {
             exchange.setException(e);
@@ -418,19 +418,34 @@ public class Resequencer extends BaseProcessorSupport
     }
 
     /**
-     * Is the given exchange valid to be used.
+     * Checks that the given exchange can be used: the expression must give a value.
      *
      * @param  exchange the given exchange
-     * @return          <code>true</code> if valid, <code>false</code> otherwise
+     * @return          <code>null</code> if valid, otherwise the exception that says why it is not valid
      */
-    private boolean isValid(Exchange exchange) {
-        Object result = null;
+    private CamelExchangeException checkValid(Exchange exchange) {
+        Object result;
+        Exception failure;
         try {
             result = expression.evaluate(exchange, Object.class);
+            // an expression may set its error on the exchange instead of throwing it
+            failure = result == null ? exchange.getException() : null;
         } catch (Exception e) {
-            LOG.debug("Error evaluating expression: {}. This exception is ignored.", expression, e);
+            result = null;
+            failure = e;
         }
-        return result != null;
+        if (result != null) {
+            return null;
+        }
+        if (failure != null) {
+            return new CamelExchangeException(
+                    "Exchange is not valid to be used by the BatchProcessor: the expression " + expression + " failed: "
+                                              + failure.getMessage(),
+                    exchange, failure);
+        }
+        return new CamelExchangeException(
+                "Exchange is not valid to be used by the BatchProcessor: the expression " + expression + " returned null",
+                exchange);
     }
 
     /**

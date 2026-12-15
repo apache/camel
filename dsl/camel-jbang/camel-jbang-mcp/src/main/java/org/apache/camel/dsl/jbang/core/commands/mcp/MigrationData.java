@@ -50,8 +50,8 @@ import org.w3c.dom.NodeList;
 import org.apache.commons.text.similarity.LevenshteinDistance;
 
 /**
- * Shared holder for migration reference data used by {@link MigrationTools}, {@link MigrationWildflyKarafTools}, and
- * {@link MigrationResources}.
+ * Shared holder for migration reference data used by {@link MigrationTools}, {@link MigrationWildflyKarafTools},
+ * {@link DependencyCheckTools} and {@link MigrationResources}.
  * <p>
  * Contains migration guide metadata, WildFly/Karaf detection markers, and POM parsing utilities. Component-level
  * migration details (renames, discontinued components, API changes) are intentionally not included here — the LLM
@@ -121,24 +121,6 @@ public class MigrationData {
 
     public List<String> getKarafMarkers() {
         return KARAF_MARKERS;
-    }
-
-    /**
-     * Get relevant migration guides based on the detected Camel major version.
-     */
-    public List<MigrationGuide> getGuidesForVersion(int majorVersion) {
-        List<MigrationGuide> guides = new ArrayList<>();
-        guides.add(getMigrationGuide("migration-and-upgrade"));
-        if (majorVersion <= 2) {
-            guides.add(getMigrationGuide("camel-3-migration"));
-            guides.add(getMigrationGuide("camel-4-migration"));
-        } else if (majorVersion == 3) {
-            guides.add(getMigrationGuide("camel-3x-upgrade"));
-            guides.add(getMigrationGuide("camel-4-migration"));
-        } else {
-            guides.add(getMigrationGuide("camel-4x-upgrade"));
-        }
-        return guides;
     }
 
     // POM parsing
@@ -669,7 +651,7 @@ public class MigrationData {
         Matcher m = VERSION_PATTERN.matcher(version.trim());
         if (!m.lookingAt()) {
             throw new IllegalArgumentException(
-                    name + " must be a Camel version such as 2.25 or 4.22.1, got: " + version);
+                    name + " must be a Camel version (<major>.<minor> or <major>.<minor>.<patch>), got: " + version);
         }
         return new int[] {
                 Integer.parseInt(m.group(1)),

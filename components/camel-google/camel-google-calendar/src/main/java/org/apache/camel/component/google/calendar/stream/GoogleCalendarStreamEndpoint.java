@@ -39,7 +39,7 @@ import org.apache.camel.support.ScheduledPollEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Poll for changes in a Google Calendar.
+ * Receive the events of a Google Calendar by polling the Google Calendar API.
  */
 @UriEndpoint(firstVersion = "2.23.0",
              scheme = "google-calendar-stream",

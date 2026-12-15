@@ -61,7 +61,8 @@ import org.slf4j.LoggerFactory;
  * members aggregate the same key, one can overwrite the group that the other just wrote.
  */
 @Metadata(label = "bean",
-          description = "Aggregation repository that uses Hazelcast Cache to store exchanges.",
+          description = "Aggregation repository that keeps the exchanges being aggregated in a Hazelcast map (IMap), shared"
+                        + " by the members of the Hazelcast cluster.",
           annotations = { "interfaceName=org.apache.camel.spi.AggregationRepository" })
 @Configurer(metadataOnly = true)
 public class HazelcastAggregationRepository extends ServiceSupport
@@ -75,26 +76,40 @@ public class HazelcastAggregationRepository extends ServiceSupport
     protected boolean useLocalHzInstance;
     protected IMap<String, DefaultExchangeHolder> cache;
     protected IMap<String, DefaultExchangeHolder> persistedCache;
-    @Metadata(description = "Name of cache to use", required = true)
+    @Metadata(description = "Name of the Hazelcast map (IMap) that holds the exchanges being aggregated, by correlation key.",
+              required = true)
     protected String mapName;
-    @Metadata(description = "To use an existing Hazelcast instance instead of local")
+    @Metadata(description = "The Hazelcast instance to use. When not set, the repository starts its own Hazelcast member,"
+                            + " configured from the Hazelcast XML configuration (hazelcast.xml) or the Hazelcast defaults, and"
+                            + " shuts it down when it stops.")
     protected HazelcastInstance hazelcastInstance;
-    @Metadata(label = "advanced", description = "Name of cache to use for completed exchanges")
+    @Metadata(label = "advanced",
+              description = "Name of the Hazelcast map that holds the completed exchanges until they are confirmed (used for"
+                            + " recovery). Default is the mapName with the suffix -completed.")
     protected String persistenceMapName;
-    @Metadata(description = "Whether to use optimistic locking")
+    @Metadata(description = "Whether to use optimistic locking: a group is only updated when no other update changed it since it"
+                            + " was read, otherwise the aggregator retries. Set it to the same value as the optimisticLocking"
+                            + " option of the Aggregate EIP, as the repository supports only the mode it is set to.")
     protected boolean optimistic;
-    @Metadata(description = "Whether or not recovery is enabled", defaultValue = "true")
+    @Metadata(description = "Whether the aggregator recovers the completed exchanges whose processing failed or was never"
+                            + " confirmed: they are kept in the repository until confirmed, and a background task sends them again.",
+              defaultValue = "true")
     protected boolean useRecovery = true;
-    @Metadata(description = "Sets the interval between recovery scans", defaultValue = "5000")
+    @Metadata(description = "Interval in milliseconds between the background scans for completed exchanges to recover. Must be a"
+                            + " positive number when useRecovery is enabled.",
+              defaultValue = "5000")
     protected long recoveryInterval = 5000;
-    @Metadata(description = "Sets an optional dead letter channel which exhausted recovered Exchange should be send to.")
+    @Metadata(description = "Endpoint URI that a recovered exchange is sent to once it has failed maximumRedeliveries recovery"
+                            + " attempts; it is then confirmed and not recovered again.")
     protected String deadLetterUri;
-    @Metadata(description = "Sets an optional limit of the number of redelivery attempt of recovered Exchange should be attempted, before its exhausted."
-                            + " When this limit is hit, then the Exchange is moved to the dead letter channel.",
+    @Metadata(description = "Maximum number of recovery attempts of a completed exchange, after which it is sent to the"
+                            + " deadLetterUri. Must be a positive number when deadLetterUri is set; 0 means no limit.",
               defaultValue = "3")
     protected int maximumRedeliveries = 3;
     @Metadata(label = "advanced", security = "insecure:serialization",
-              description = "Whether headers on the Exchange that are Java objects and Serializable should be included and saved to the repository")
+              description = "Whether to also store the headers, exchange properties and variables whose values are other"
+                            + " Serializable Java objects. By default only values of simple types such as String, numbers, Boolean"
+                            + " and Date are stored, and the others are left out.")
     protected boolean allowSerializedHeaders;
 
     public HazelcastAggregationRepository() {

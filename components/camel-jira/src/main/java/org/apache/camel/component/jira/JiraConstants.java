@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.jira;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public interface JiraConstants {
@@ -50,8 +51,10 @@ public interface JiraConstants {
               javaType = "String")
     String ISSUE_CHANGED = "CamelJiraIssueChanged";
     @Metadata(description = "The key of the issue, for example CAMEL-1234. Required by every producer type except"
-                            + " addIssue and addIssueLink. The watchUpdates consumer sets it to the key of the changed"
-                            + " issue.",
+                            + " addIssue and addIssueLink. The producers accept an issue key (a project key that starts"
+                            + " with a letter and has letters, digits or underscores, a dash and a number) or a"
+                            + " numeric issue id, and fail the exchange for any other value. The watchUpdates consumer"
+                            + " sets it to the key of the changed issue.",
               javaType = "String")
     String ISSUE_KEY = "CamelJiraIssueKey";
     @Metadata(label = "producer",
@@ -129,4 +132,9 @@ public interface JiraConstants {
                             + " requires it.",
               javaType = "int", defaultValue = "-1")
     String MINUTES_SPENT = "CamelJiraMinutesSpent";
+    @Metadata(label = "producer",
+              description = "The name of the attachment, for attachFile when the body is not a java.io.File and is"
+                            + " read as a stream. When not set, the producer uses the message ID as the name.",
+              javaType = "String")
+    String FILE_NAME = Exchange.FILE_NAME;
 }

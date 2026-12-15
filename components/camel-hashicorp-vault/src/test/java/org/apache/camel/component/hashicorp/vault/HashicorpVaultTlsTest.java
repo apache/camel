@@ -24,8 +24,13 @@ import javax.net.ssl.SSLHandshakeException;
 import javax.net.ssl.X509KeyManager;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.component.hashicorp.vault.FakeVault.Request;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.support.jsse.KeyManagersParameters;
+import org.apache.camel.support.jsse.KeyStoreParameters;
+import org.apache.camel.support.jsse.SSLContextParameters;
+import org.apache.camel.support.jsse.TrustManagersParameters;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +39,7 @@ import org.springframework.vault.support.VaultResponse;
 import static org.apache.camel.component.hashicorp.vault.FakeVault.tlsFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -144,12 +150,87 @@ class HashicorpVaultTlsTest {
         settings.setAuthentication("cert");
         IllegalArgumentException e
                 = assertThrows(IllegalArgumentException.class, () -> HashicorpVaultClient.validate(settings));
-        assertEquals("The cert login needs a key store with the client certificate", e.getMessage());
+        assertEquals("The cert login needs the client certificate: a key store, or sslContextParameters with key managers",
+                e.getMessage());
+
+        // the key managers of sslContextParameters give the client certificate
+        settings.setSslContextParameters(sslContextParameters(false));
+        e = assertThrows(IllegalArgumentException.class, () -> HashicorpVaultClient.validate(settings));
+        assertEquals("The cert login needs the client certificate: a key store, or sslContextParameters with key managers",
+                e.getMessage());
+        settings.setSslContextParameters(null);
 
         settings.setKeyStore(tlsFile("client.pem"));
         settings.setScheme("http");
         e = assertThrows(IllegalArgumentException.class, () -> HashicorpVaultClient.validate(settings));
         assertEquals("The cert login needs the https scheme", e.getMessage());
+    }
+
+    @Test
+    void trustsVaultWithSslContextParameters() {
+        HashicorpVaultClientSettings settings = token();
+        settings.setSslContextParameters(sslContextParameters(false));
+        client = HashicorpVaultClient.create(context, this, settings);
+
+        assertEquals("pw", readPassword());
+        assertNull(vault.requests("secret/data/api").get(0).clientCertificate(), "no key managers, no client certificate");
+    }
+
+    @Test
+    void certLoginPresentsTheClientCertificateOfSslContextParameters() {
+        vault.on("auth/cert/login", request -> FakeVault.login("cert-token", 3600));
+        HashicorpVaultClientSettings settings = token();
+        settings.setToken(null);
+        settings.setAuthentication("cert");
+        settings.setSslContextParameters(sslContextParameters(true));
+        client = HashicorpVaultClient.create(context, this, settings);
+
+        assertEquals("pw", readPassword());
+        assertEquals("CN=camel-client", vault.requests("auth/cert/login").get(0).clientCertificate());
+        assertEquals("cert-token", vault.requests("secret/data/api").get(0).token());
+    }
+
+    @Test
+    void sslContextParametersCannotBeSetWithTheStores() {
+        HashicorpVaultClientSettings settings = token();
+        settings.setSslContextParameters(sslContextParameters(false));
+        settings.setTrustStore(tlsFile("ca.pem"));
+        IllegalArgumentException e
+                = assertThrows(IllegalArgumentException.class, () -> HashicorpVaultClient.validate(settings));
+        assertEquals("The TLS connection to HashiCorp Vault takes either sslContextParameters, or trustStore and keyStore,"
+                     + " not both",
+                e.getMessage());
+
+        settings.setTrustStore(null);
+        settings.setKeyStore(tlsFile("client.pem"));
+        assertThrows(IllegalArgumentException.class, () -> HashicorpVaultClient.validate(settings));
+    }
+
+    @Test
+    void anEndpointWithBothSslContextParametersAndATrustStoreFailsToStart() {
+        context.getRegistry().bind("tls", sslContextParameters(false));
+
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint(endpointUri() + "&sslContextParameters=#tls&trustStore=" + tlsFile("ca.pem")));
+        assertTrue(e.getCause().getMessage().contains("either sslContextParameters, or trustStore and keyStore"),
+                e.getCause().getMessage());
+    }
+
+    @Test
+    void anEndpointWithoutTlsOptionsTakesTheGlobalSslContextParameters() {
+        SSLContextParameters global = sslContextParameters(false);
+        context.setSSLContextParameters(global);
+        context.getComponent("hashicorp-vault", HashicorpVaultComponent.class).setUseGlobalSslContextParameters(true);
+
+        HashicorpVaultEndpoint endpoint = context.getEndpoint(endpointUri(), HashicorpVaultEndpoint.class);
+        endpoint.start();
+        assertSame(global, endpoint.getConfiguration().getSslContextParameters());
+        VaultResponse response = endpoint.getVaultTemplate().read("secret/data/api");
+        assertEquals("pw", ((Map<?, ?>) response.getData().get("data")).get("password"));
+
+        HashicorpVaultEndpoint own
+                = context.getEndpoint(endpointUri() + "&trustStore=" + tlsFile("ca.pem"), HashicorpVaultEndpoint.class);
+        assertNull(own.getConfiguration().getSslContextParameters(), "an endpoint with a trust store of its own keeps it");
     }
 
     @Test
@@ -208,6 +289,36 @@ class HashicorpVaultTlsTest {
         settings.setTrustStore(tlsFile("ca.pem"));
         settings.setKeyStore(tlsFile(keyStore));
         return settings;
+    }
+
+    private String endpointUri() {
+        return "hashicorp-vault:secret?host=localhost&port=" + vault.port() + "&scheme=https&token=my-token";
+    }
+
+    /**
+     * The JSSE configuration that trusts the test CA, and with withClientCertificate presents the client certificate
+     * camel-client
+     */
+    private static SSLContextParameters sslContextParameters(boolean withClientCertificate) {
+        TrustManagersParameters trustManagers = new TrustManagersParameters();
+        trustManagers.setKeyStore(keyStore("truststore.p12"));
+        SSLContextParameters parameters = new SSLContextParameters();
+        parameters.setTrustManagers(trustManagers);
+        if (withClientCertificate) {
+            KeyManagersParameters keyManagers = new KeyManagersParameters();
+            keyManagers.setKeyStore(keyStore("client.p12"));
+            keyManagers.setKeyPassword("changeit");
+            parameters.setKeyManagers(keyManagers);
+        }
+        return parameters;
+    }
+
+    private static KeyStoreParameters keyStore(String name) {
+        KeyStoreParameters keyStore = new KeyStoreParameters();
+        keyStore.setResource("file:" + tlsFile(name));
+        keyStore.setPassword("changeit");
+        keyStore.setType("PKCS12");
+        return keyStore;
     }
 
     private String readPassword() {

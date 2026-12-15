@@ -2,7 +2,7 @@
 :doctitle: Spring Cloud Config
 :shortname: spring-cloud-config
 :artifactid: camel-spring-cloud-config
-:description: Camel Spring Cloud Config support
+:description: Resolve property placeholders from a Spring Cloud Config server (spring-config: prefix), and reload the CamelContext when the values change
 :since: 4.12
 :supportlevel: Stable
 :tabs-sync-option:

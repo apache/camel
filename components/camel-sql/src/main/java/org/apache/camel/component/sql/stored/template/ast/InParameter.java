@@ -28,6 +28,7 @@ public class InParameter {
     private final int sqlType;
     private final Integer scale;
     private ValueExtractor valueExtractor;
+    private boolean simpleExpression;
 
     public InParameter(String name, int sqlType, Token valueSrcToken, Integer scale, String typeName) {
         this.name = name;
@@ -44,6 +45,7 @@ public class InParameter {
 
     private void parseValueExpression(Token valueSrcToken) {
         if (SSPTParserConstants.SIMPLE_EXP_TOKEN == valueSrcToken.kind) {
+            this.simpleExpression = true;
             this.valueExtractor = (exchange, container) -> {
                 Expression exp = exchange.getContext().resolveLanguage("simple").createExpression(valueSrcToken.toString());
                 return exp.evaluate(exchange, Object.class);
@@ -69,6 +71,13 @@ public class InParameter {
 
     public int getSqlType() {
         return sqlType;
+    }
+
+    /**
+     * Whether the value is a simple expression, which is evaluated against the exchange.
+     */
+    public boolean isSimpleExpression() {
+        return simpleExpression;
     }
 
     public ValueExtractor getValueExtractor() {

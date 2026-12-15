@@ -396,7 +396,7 @@ public class GoogleVertexAIProducer extends DefaultProducer {
             fileName = path.getFileName().toString();
         } else if (body instanceof WrappedFile<?>) {
             // the file consumers (file, ftp, sftp...) give the name of the file in this header
-            fileName = in.getHeader(Exchange.FILE_NAME, String.class);
+            fileName = in.getHeader(GoogleVertexAIConstants.FILE_NAME, String.class);
         }
         return fileName != null ? MimeTypeHelper.probeMimeType(fileName) : null;
     }

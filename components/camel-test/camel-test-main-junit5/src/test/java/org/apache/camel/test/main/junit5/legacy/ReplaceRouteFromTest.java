@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ReplaceRouteFromTest extends CamelMainTestSupport {
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         replaceRouteFromWith("foo", "direct:foo");
     }
 

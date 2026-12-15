@@ -19,6 +19,7 @@ package org.apache.camel.component.salesforce.internal.client;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -81,7 +82,14 @@ public class DefaultRawClient extends AbstractClientBase implements RawClient {
     public void makeRequest(
             String method, String path, PayloadFormat format, InputStream body, Map<String, List<String>> headers,
             ResponseCallback callback) {
-        final Request request = getRequest(method, instanceUrl + path, headers);
+        final String requestUrl;
+        try {
+            requestUrl = resolveInstanceUrl(path);
+        } catch (SalesforceException e) {
+            callback.onResponse(null, Collections.emptyMap(), e);
+            return;
+        }
+        final Request request = getRequest(method, requestUrl, headers);
         final String contentType = PayloadFormat.JSON.equals(format) ? APPLICATION_JSON_UTF8 : APPLICATION_XML_UTF8;
         if (!request.getHeaders().contains(HttpHeader.ACCEPT)) {
             request.headers(h -> h.add(HttpHeader.ACCEPT, contentType));

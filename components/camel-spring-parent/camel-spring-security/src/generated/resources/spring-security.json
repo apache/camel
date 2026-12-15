@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "spring-security",
     "title": "Spring Security",
-    "description": "Security using Spring Security",
+    "description": "Role-based authorization of routes with Spring Security, with a policy that lets only a principal with the required authority run the route",
     "deprecated": false,
     "firstVersion": "2.3.0",
     "label": "security,spring",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-spring-security",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

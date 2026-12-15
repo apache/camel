@@ -535,7 +535,7 @@ public interface KMSEndpointBuilderFactory {
         }
         /**
          * The request ID that KMS returns in the response to the operation. The
-         * producer sets it, unless the exchange fails.
+         * producer removes it before a request, and sets it from the response.
          * 
          * The option is a: {@code String} type.
          * 

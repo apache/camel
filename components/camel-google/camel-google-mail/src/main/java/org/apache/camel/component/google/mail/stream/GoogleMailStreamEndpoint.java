@@ -40,7 +40,7 @@ import org.apache.camel.support.ScheduledPollEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Poll for incoming messages in Google Mail.
+ * Receive the mails of a Google Mail (Gmail) mailbox that match a search query, by polling the Gmail API.
  */
 @UriEndpoint(firstVersion = "2.22.0",
              scheme = "google-mail-stream",

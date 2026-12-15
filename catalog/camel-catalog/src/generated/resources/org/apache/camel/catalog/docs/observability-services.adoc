@@ -2,7 +2,7 @@
 :doctitle: Observability Services
 :shortname: observability-services
 :artifactid: camel-observability-services
-:description: Camel Observability Services
+:description: Turn on health checks, Prometheus metrics and OpenTelemetry tracing with preset settings, served on the management port (default 9876) at /observe/health and /observe/metrics
 :since: 4.9
 :supportlevel: Stable
 :tabs-sync-option:

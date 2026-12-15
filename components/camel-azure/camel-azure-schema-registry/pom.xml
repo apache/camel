@@ -23,13 +23,13 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-azure-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-azure-schema-registry</artifactId>
     <packaging>jar</packaging>
-    <name>Camel :: Azure :: Schema Registry</name>
-    <description>Azure Schema Registry Component for utilities to deal with authentication</description>
+    <name>Camel :: Azure :: Schema Registry (deprecated)</name>
+    <description>TokenCredential with a no-argument constructor that delegates to the DefaultAzureCredential of Azure Identity, so the Azure Schema Registry serializers can be given it by class name</description>
 
     <properties>
         <firstVersion>4.2.0</firstVersion>

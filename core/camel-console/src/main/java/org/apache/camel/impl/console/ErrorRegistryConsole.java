@@ -30,42 +30,48 @@ import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "errors", displayName = "Error Registry", description = "Display captured routing errors")
+@DevConsole(name = "errors", displayName = "Error Registry",
+            description = "The routing errors captured by the error registry (when enabled), most recent first, with the exception, route, node, endpoint, message history and message data")
 public class ErrorRegistryConsole extends AbstractDevConsole {
 
     public record Response(
             @Metadata(description = "Whether the error registry is enabled") boolean enabled,
-            @Metadata(description = "Number of captured errors") int size,
-            @Metadata(description = "The maximum number of entries retained") int maximumEntries,
-            @Metadata(description = "The time to live for entries") String timeToLive,
+            @Metadata(description = "Number of errors in the registry (before the filters of this call)") int size,
+            @Metadata(description = "Maximum number of errors the registry keeps; the oldest are removed beyond it") int maximumEntries,
+            @Metadata(description = "How long an error stays in the registry, as an ISO-8601 duration such as PT1H; PT0S means the errors do not expire") String timeToLive,
             @Metadata(description = "Whether exchanges cut off by a route stop, a route reload or a CamelContext stop are also captured") boolean includeRouteStopping,
-            @Metadata(description = "The captured errors; shape depends on the underlying message implementation") List<Map<String, Object>> errors) {
+            @Metadata(description = "The captured errors that match the filters, most recent first; their fields depend on the error message implementation") List<Map<String, Object>> errors) {
     }
 
-    @Metadata(label = "query", description = "Filter by route id", javaType = "java.lang.String")
+    @Metadata(label = "query", description = "Only the errors of the route with this route ID", javaType = "java.lang.String")
     public static final String ROUTE_ID = "routeId";
 
-    @Metadata(label = "query", description = "Limits the number of entries displayed", javaType = "java.lang.Integer")
+    @Metadata(label = "query", description = "Maximum number of errors to return; unset or 0 returns all",
+              javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
-    @Metadata(label = "query", description = "Whether to include stack traces", javaType = "java.lang.Boolean",
+    @Metadata(label = "query", description = "Whether to include the stack trace of each exception",
+              javaType = "java.lang.Boolean",
               defaultValue = "false")
     public static final String STACK_TRACE = "stackTrace";
 
-    @Metadata(label = "query", description = "Filter by exception type (case-insensitive substring match)",
+    @Metadata(label = "query", description = "Only the errors whose exception class name contains this text (case insensitive)",
               javaType = "java.lang.String")
     public static final String EXCEPTION = "exception";
 
     @Metadata(label = "query",
-              description = "Filter by time window as duration string (e.g. 60s, 5m, 1h). Only entries within this window are included.",
+              description = "Only the errors captured within this time before now, as a duration such as 60s, 5m or 1h (a plain number is milliseconds)",
               javaType = "java.lang.String")
     public static final String AGO = "ago";
 
-    @Metadata(label = "query", description = "Filter by handled status", javaType = "java.lang.Boolean")
+    @Metadata(label = "query",
+              description = "Only the errors that an error handler handled (true) or that failed the exchange (false)",
+              javaType = "java.lang.Boolean")
     public static final String HANDLED = "handled";
 
     public ErrorRegistryConsole() {
-        super("camel", "errors", "Error Registry", "Display captured routing errors");
+        super("camel", "errors", "Error Registry",
+              "The routing errors captured by the error registry (when enabled), most recent first, with the exception, route, node, endpoint, message history and message data");
     }
 
     @Override

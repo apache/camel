@@ -176,9 +176,9 @@ public class DefaultRestOpenapiProcessorStrategy extends ServiceSupport
             Resource res = PluginHelper.getResourceLoader(camelContext).resolveResource(specificationUri);
             if (res != null && res.exists()) {
                 if (specificationUri.endsWith("json")) {
-                    exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/json");
+                    exchange.getMessage().setHeader(RestOpenApiConstants.CONTENT_TYPE, "application/json");
                 } else if (specificationUri.endsWith("yaml") || specificationUri.endsWith("yml")) {
-                    exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "text/yaml");
+                    exchange.getMessage().setHeader(RestOpenApiConstants.CONTENT_TYPE, "text/yaml");
                 }
                 InputStream is = res.getInputStream();
                 String data = IOHelper.loadText(is);
@@ -208,7 +208,7 @@ public class DefaultRestOpenapiProcessorStrategy extends ServiceSupport
                 try {
                     var requestError = binding.doClientRequestValidation(exchange);
                     if (requestError != null) {
-                        exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, requestError.statusCode());
+                        exchange.getMessage().setHeader(RestOpenApiConstants.HTTP_RESPONSE_CODE, requestError.statusCode());
                         exchange.getMessage().setBody(requestError.body());
                         exchange.setRouteStop(true);
                     } else if ("mock".equalsIgnoreCase(missingOperation)) {
@@ -230,7 +230,8 @@ public class DefaultRestOpenapiProcessorStrategy extends ServiceSupport
                     if (requestError == null) {
                         var responseError = binding.doClientResponseValidation(exchange);
                         if (responseError != null) {
-                            exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, responseError.statusCode());
+                            exchange.getMessage().setHeader(RestOpenApiConstants.HTTP_RESPONSE_CODE,
+                                    responseError.statusCode());
                             exchange.getMessage().setBody(responseError.body());
                         }
                     }
@@ -308,11 +309,11 @@ public class DefaultRestOpenapiProcessorStrategy extends ServiceSupport
             try {
                 // use the mock data as response
                 if (json) {
-                    exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/json");
+                    exchange.getMessage().setHeader(RestOpenApiConstants.CONTENT_TYPE, "application/json");
                 } else if (xml) {
-                    exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "text/xml");
+                    exchange.getMessage().setHeader(RestOpenApiConstants.CONTENT_TYPE, "text/xml");
                 }
-                exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 200);
+                exchange.getMessage().setHeader(RestOpenApiConstants.HTTP_RESPONSE_CODE, 200);
                 exchange.getMessage().setBody(IOHelper.loadText(found.getInputStream()));
             } catch (Exception e) {
                 // ignore
@@ -321,7 +322,7 @@ public class DefaultRestOpenapiProcessorStrategy extends ServiceSupport
             // no mock data, so return data as-is for PUT,POST,DELETE,PATCH
             if (BODY_VERBS.contains(verb)) {
                 // return input data as-is
-                exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 200);
+                exchange.getMessage().setHeader(RestOpenApiConstants.HTTP_RESPONSE_CODE, 200);
             } else {
                 // no mock data (such as for GET)
                 // then try to see if there is an example in the openapi spec response we can use,
@@ -329,7 +330,7 @@ public class DefaultRestOpenapiProcessorStrategy extends ServiceSupport
                 Object body = "";
 
                 String contentType = ExchangeHelper.getContentType(exchange);
-                String accept = exchange.getMessage().getHeader("Accept", String.class);
+                String accept = exchange.getMessage().getHeader(RestOpenApiConstants.ACCEPT, String.class);
                 if (operation.getResponses() != null) {
                     // CAMEL-25663: an operation whose responses have no 200 (for example only 201, 204, default or
                     // 2XX) has a null ApiResponse here; treat it like a response without content so the mock returns
@@ -380,11 +381,11 @@ public class DefaultRestOpenapiProcessorStrategy extends ServiceSupport
                 }
                 boolean empty = body == null || body.toString().isBlank();
                 if (empty) {
-                    exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 204);
+                    exchange.getMessage().setHeader(RestOpenApiConstants.HTTP_RESPONSE_CODE, 204);
                     exchange.getMessage().setBody("");
                 } else {
-                    exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 200);
-                    exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, contentType);
+                    exchange.getMessage().setHeader(RestOpenApiConstants.HTTP_RESPONSE_CODE, 200);
+                    exchange.getMessage().setHeader(RestOpenApiConstants.CONTENT_TYPE, contentType);
                     exchange.getMessage().setBody(body);
                 }
             }

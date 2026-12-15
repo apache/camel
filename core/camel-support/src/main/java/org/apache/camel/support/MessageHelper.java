@@ -473,8 +473,8 @@ public final class MessageHelper {
      * @param  indent       number of spaces to indent
      * @param  allowStreams whether to include message body if they are stream based
      * @param  allowFiles   whether to include message body if they are file based
-     * @param  maxChars     clip body after maximum chars (to avoid very big messages). Use 0 or negative value to not
-     *                      limit at all.
+     * @param  maxChars     clip body after maximum chars (to avoid very big messages). Use 0 to not limit at all, and a
+     *                      negative value to not include the body.
      * @return              the XML
      */
     public static String dumpAsXml(
@@ -493,8 +493,8 @@ public final class MessageHelper {
      * @param  allowCachedStreams        whether to include message body if they are stream cache based
      * @param  allowStreams              whether to include message body if they are stream based
      * @param  allowFiles                whether to include message body if they are file based
-     * @param  maxChars                  clip body after maximum chars (to avoid very big messages). Use 0 or negative
-     *                                   value to not limit at all.
+     * @param  maxChars                  clip body after maximum chars (to avoid very big messages). Use 0 to not limit
+     *                                   at all, and a negative value to not include the body.
      * @return                           the XML
      */
     public static String dumpAsXml(
@@ -904,8 +904,8 @@ public final class MessageHelper {
      * @param  indent       number of spaces to indent
      * @param  allowStreams whether to include message body if they are stream based
      * @param  allowFiles   whether to include message body if they are file based
-     * @param  maxChars     clip body after maximum chars (to avoid very big messages). Use 0 or negative value to not
-     *                      limit at all.
+     * @param  maxChars     clip body after maximum chars (to avoid very big messages). Use 0 to not limit at all, and a
+     *                      negative value to not include the body.
      * @return              the JSon
      */
     public static String dumpAsJSon(
@@ -925,8 +925,8 @@ public final class MessageHelper {
      * @param  allowCachedStreams        whether to include message body if they are stream cached based
      * @param  allowStreams              whether to include message body if they are stream based
      * @param  allowFiles                whether to include message body if they are file based
-     * @param  maxChars                  clip body after maximum chars (to avoid very big messages). Use 0 or negative
-     *                                   value to not limit at all.
+     * @param  maxChars                  clip body after maximum chars (to avoid very big messages). Use 0 to not limit
+     *                                   at all, and a negative value to not include the body.
      * @param  pretty                    whether to pretty print JSon
      * @return                           the JSon
      */
@@ -959,8 +959,8 @@ public final class MessageHelper {
      * @param  allowCachedStreams        whether to include message body if they are stream cached based
      * @param  allowStreams              whether to include message body if they are stream based
      * @param  allowFiles                whether to include message body if they are file based
-     * @param  maxChars                  clip body after maximum chars (to avoid very big messages). Use 0 or negative
-     *                                   value to not limit at all.
+     * @param  maxChars                  clip body after maximum chars (to avoid very big messages). Use 0 to not limit
+     *                                   at all, and a negative value to not include the body.
      * @return                           the JSon Object
      */
     public static JsonObject dumpAsJSonObject(

@@ -2,7 +2,7 @@
 :doctitle: Box
 :shortname: box
 :artifactid: camel-box
-:description: Upload, download and manage files, folders, groups, collaborations, etc. on box.com.
+:description: Upload, download and manage the files, folders, comments, collaborations, tasks, groups and users of Box, and receive the events of a Box user.
 :since: 2.14
 :supportlevel: Stable
 :tabs-sync-option:

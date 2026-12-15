@@ -602,7 +602,7 @@ YAML::
                       expression: "${body.ipAddress}"
                   aggregationStrategy: "#class:org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"
                   completionSize: 5
-                  completionTimeout: 300000
+                  completionTimeout: "300000"
                   steps:
                     - log:
                         message: "SECURITY ALERT: Multiple failed login attempts from ${body[0].ipAddress}"

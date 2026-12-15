@@ -435,11 +435,14 @@ class A2AAdversarialCoverageTest extends CamelTestSupport {
                                 + "\"params\":{\"id\":\"task-subscribe\"},\"id\":\"sub-1\"}";
 
         Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader("Connection", "close");
         exchange.getMessage().setBody(jsonRpcRequest);
 
         consumer.handleJsonRpcDispatch(exchange);
 
         assertThat(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE)).isEqualTo("text/event-stream");
+        assertThat(exchange.getMessage().getHeader("Connection")).isEqualTo("close");
+        assertThat(exchange.getMessage().getHeader("Cache-Control")).isNull();
         InputStream stream = exchange.getMessage().getBody(InputStream.class);
         byte[] buffer = new byte[512];
         int read = stream.read(buffer);

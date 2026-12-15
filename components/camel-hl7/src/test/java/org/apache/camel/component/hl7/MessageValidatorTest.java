@@ -43,7 +43,7 @@ public class MessageValidatorTest extends CamelTestSupport {
     private HapiContext customContext;
 
     @Override
-    protected void doPreSetup() {
+    protected void setupResources() {
         defaultValidationContext = ValidationContextFactory.defaultValidation();
         defaultContext = new DefaultHapiContext(defaultValidationContext);
         // we validate separately, not during parsing or rendering

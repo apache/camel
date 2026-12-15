@@ -131,13 +131,13 @@ class MavenDownloaderImplTest {
     void testRemoteSnapshotHasBaseVersion() {
         // a SNAPSHOT downloaded from a remote repository is resolved with its timestamped version
         ArtifactResult result = new ArtifactResult(new ArtifactRequest());
-        result.setArtifact(new DefaultArtifact("org.apache.camel:camel-api:jar:4.24.0-20261112.143700-31")
-                .setFile(new File("camel-api-4.24.0-20261112.143700-31.jar")));
+        result.setArtifact(new DefaultArtifact("org.apache.camel:camel-api:jar:4.25.0-20261112.143700-31")
+                .setFile(new File("camel-api-4.25.0-20261112.143700-31.jar")));
 
         MavenArtifact artifact = MavenDownloaderImpl.toMavenArtifact(result);
 
-        assertEquals("org.apache.camel:camel-api:4.24.0-SNAPSHOT", artifact.getGav().toString());
-        assertEquals("camel-api-4.24.0-20261112.143700-31.jar", artifact.getFile().getName());
+        assertEquals("org.apache.camel:camel-api:4.25.0-SNAPSHOT", artifact.getGav().toString());
+        assertEquals("camel-api-4.25.0-20261112.143700-31.jar", artifact.getFile().getName());
     }
 
     @Test

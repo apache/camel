@@ -23,6 +23,7 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.services.kinesis.KinesisClient;
@@ -37,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
  * Each aws2-kinesis endpoint uses the client of its own configuration, and stopping one endpoint does not close the
  * client of another.
  */
+@ExtendWith(KeepAsyncClientOpenExtension.class)
 public class KinesisEndpointClientTest {
 
     // nothing listens there: a call with an open client fails to connect, a call with a closed client fails at once

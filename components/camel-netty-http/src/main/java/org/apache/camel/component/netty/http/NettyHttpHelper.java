@@ -181,7 +181,7 @@ public final class NettyHttpHelper {
      */
     public static String createURL(Exchange exchange, NettyHttpEndpoint endpoint) {
         // rest producer may provide an override url to be used which we should discard if using (hence the remove)
-        String uri = (String) exchange.getIn().removeHeader(Exchange.REST_HTTP_URI);
+        String uri = (String) exchange.getIn().removeHeader(NettyHttpConstants.REST_HTTP_URI);
         if (uri == null) {
             uri = endpoint.getAddressUri();
         }
@@ -231,7 +231,7 @@ public final class NettyHttpHelper {
         URI uri = new URI(url);
 
         // rest producer may provide an override query string to be used which we should discard if using (hence the remove)
-        String queryString = (String) exchange.getIn().removeHeader(Exchange.REST_HTTP_QUERY);
+        String queryString = (String) exchange.getIn().removeHeader(NettyHttpConstants.REST_HTTP_QUERY);
         // is a query string provided in the endpoint URI or in a header
         // (header overrules endpoint, raw query header overrules query header)
         if (queryString == null) {

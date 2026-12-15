@@ -23,14 +23,14 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>dsl</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-kamelet-main-support</artifactId>
     <packaging>jar</packaging>
 
     <name>Camel :: Kamelet Main :: Support</name>
-    <description>Support Module for Kamelet Main</description>
+    <description>Stub beans, data formats, languages, transformers and EIPs that Kamelet Main uses when the Camel CLI runs or transforms routes without their real dependencies</description>
 
     <properties>
         <firstVersion>4.19.0</firstVersion>

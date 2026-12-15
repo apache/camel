@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "bean-model",
     "title": "Bean Model",
-    "description": "Displays beans from the DSL model",
+    "description": "Lists the beans declared in the DSL with their type, factory settings and properties, as declared and as read from the bean instance",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.model.console.BeanModelDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-core-model",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "filter": {
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the beans matching by name"
+      "description": "Only lists the beans whose name matches: exactly, by a pattern ending with *, or by a regular expression (case insensitive)"
     },
     "nulls": {
       "index": 1,
@@ -40,7 +40,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include null values"
+      "description": "Whether to include the properties whose value is null"
     },
     "properties": {
       "index": 2,
@@ -55,7 +55,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include bean properties"
+      "description": "Whether to read the property values from the bean instance in the registry; the properties declared in the DSL are always listed"
     }
   },
   "response": {
@@ -109,7 +109,7 @@
                   },
                   "type": {
                     "type": "string",
-                    "description": "The property value type (only present when the value is known)"
+                    "description": "The class name of the value on the bean instance (only present when the bean instance has a value)"
                   },
                   "value": {
                     "description": "The property value"
@@ -129,14 +129,14 @@
                   },
                   "type": {
                     "type": "string",
-                    "description": "The property value type (only present when the value is known)"
+                    "description": "The class name of the value on the bean instance (only present when the bean instance has a value)"
                   },
                   "value": {
                     "description": "The property value"
                   }
                 }
               },
-              "description": "The bean properties resolved from the running bean instance (only present when there are any)"
+              "description": "The properties declared in the DSL model, with their values read from the bean instance (only present when there are any)"
             }
           }
         },

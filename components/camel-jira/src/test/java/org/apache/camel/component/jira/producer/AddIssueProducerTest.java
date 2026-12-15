@@ -16,10 +16,12 @@
  */
 package org.apache.camel.component.jira.producer;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
 
@@ -39,6 +41,7 @@ import io.atlassian.util.concurrent.Promise;
 import io.atlassian.util.concurrent.Promises;
 import org.apache.camel.CamelContext;
 import org.apache.camel.EndpointInject;
+import org.apache.camel.Exchange;
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
@@ -49,17 +52,29 @@ import org.apache.camel.spi.Registry;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.apache.camel.component.jira.JiraConstants.*;
 import static org.apache.camel.component.jira.JiraTestConstants.JIRA_CREDENTIALS;
+import static org.apache.camel.component.jira.JiraTestConstants.JIRA_LINKS_BASE_URL;
 import static org.apache.camel.component.jira.JiraTestConstants.KEY;
+import static org.apache.camel.component.jira.JiraTestConstants.TEST_JIRA_URL;
 import static org.apache.camel.component.jira.Utils.createIssue;
+import static org.apache.camel.component.jira.Utils.createIssueWithLinksBaseUrl;
 import static org.apache.camel.component.jira.Utils.userAssignee;
+import static org.apache.camel.test.junit6.TestSupport.assertStringContains;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class AddIssueProducerTest extends CamelTestSupport {
@@ -209,6 +224,52 @@ public class AddIssueProducerTest extends CamelTestSupport {
         assertEquals(description, issue.getDescription());
         mockResult.expectedMessageCount(1);
         mockResult.assertIsSatisfied();
+    }
+
+    @Test
+    public void watchersOfCreatedIssueUseConfiguredJiraUrl() throws InterruptedException {
+        // the watchers link in the created issue that Jira returns uses another base URL than the jiraUrl of the endpoint
+        Issue createdIssue = createIssueWithLinksBaseUrl(11, JIRA_LINKS_BASE_URL);
+        doReturn(Promises.promise(new BasicIssue(createdIssue.getSelf(), createdIssue.getKey(), createdIssue.getId())))
+                .when(issueRestClient).createIssue(any(IssueInput.class));
+        doReturn(Promises.promise(createdIssue)).when(issueRestClient).getIssue(anyString());
+        when(issueRestClient.addWatcher(any(URI.class), anyString())).thenReturn(Promises.promise(null));
+        mockResult.expectedMessageCount(1);
+
+        template.sendBodyAndHeaders("My jira description", newIssueHeaders("user1,user2"));
+
+        ArgumentCaptor<URI> watchersUri = ArgumentCaptor.forClass(URI.class);
+        verify(issueRestClient, times(2)).addWatcher(watchersUri.capture(), anyString());
+        URI expected = URI.create(TEST_JIRA_URL + "/rest/api/latest/issue/" + KEY + "-11/watchers");
+        assertEquals(List.of(expected, expected), watchersUri.getAllValues());
+        mockResult.assertIsSatisfied();
+    }
+
+    @Test
+    public void failsWhenTheCreatedIssueKeyIsNotAnIssueKey() {
+        URI selfUri = URI.create(TEST_JIRA_URL + "/rest/api/latest/issue/11");
+        doReturn(Promises.promise(new BasicIssue(selfUri, KEY + "-11/x", 11L)))
+                .when(issueRestClient).createIssue(any(IssueInput.class));
+
+        Exchange exchange = template.request("direct:start", e -> {
+            e.getIn().setBody("My jira description");
+            e.getIn().setHeaders(newIssueHeaders("user1"));
+        });
+
+        // the key is not used in any further request
+        verify(issueRestClient, never()).getIssue(anyString());
+        verify(issueRestClient, never()).addWatcher(any(URI.class), anyString());
+        IllegalStateException cause = assertInstanceOf(IllegalStateException.class, exchange.getException());
+        assertStringContains(cause.getMessage(), "PROJ-123");
+    }
+
+    private static Map<String, Object> newIssueHeaders(String watchers) {
+        Map<String, Object> headers = new HashMap<>();
+        headers.put(ISSUE_PROJECT_KEY, KEY);
+        headers.put(ISSUE_TYPE_ID, 1);
+        headers.put(ISSUE_SUMMARY, "Demo Bug jira " + new Date());
+        headers.put(ISSUE_WATCHERS_ADD, watchers);
+        return headers;
     }
 
 }

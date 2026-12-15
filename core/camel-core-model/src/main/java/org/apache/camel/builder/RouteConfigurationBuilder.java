@@ -88,12 +88,31 @@ public abstract class RouteConfigurationBuilder extends RouteBuilder implements 
             configuration();
         }
         List<RouteConfigurationDefinition> list = getRouteConfigurationCollection().getRouteConfigurations();
+        // the resource of this builder (such as a route file) on each route configuration, so they can be removed by it
+        assignResource(list);
+        if (getResource() != null && getResource().getLocation() != null) {
+            // remove the route configurations of this resource, also those it no longer declares
+            context.removeRouteConfigurationsFromResources(getResource().getLocation());
+        }
         if (!list.isEmpty()) {
             // remove existing before updating
             for (RouteConfigurationDefinition def : list) {
                 context.getCamelContextExtension().getContextPlugin(Model.class).removeRouteConfiguration(def);
             }
             populateRoutesConfiguration();
+        }
+    }
+
+    /**
+     * Sets the resource of this builder on the route configurations that have none.
+     */
+    private void assignResource(List<RouteConfigurationDefinition> list) {
+        if (getResource() != null) {
+            for (RouteConfigurationDefinition def : list) {
+                if (def.getResource() == null) {
+                    def.setResource(getResource());
+                }
+            }
         }
     }
 
@@ -112,6 +131,7 @@ public abstract class RouteConfigurationBuilder extends RouteBuilder implements 
         if (getResource() != null) {
             getRouteConfigurationCollection().setResource(getResource());
         }
+        assignResource(getRouteConfigurationCollection().getRouteConfigurations());
         camelContext.getCamelContextExtension().getContextPlugin(Model.class)
                 .addRouteConfigurations(getRouteConfigurationCollection().getRouteConfigurations());
     }

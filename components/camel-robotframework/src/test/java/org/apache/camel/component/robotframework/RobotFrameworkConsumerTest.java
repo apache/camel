@@ -44,7 +44,7 @@ public class RobotFrameworkConsumerTest extends CamelTestSupport {
         return new RouteBuilder() {
             public void configure() {
                 from("robotframework:src/test/resources/org/apache/camel/component/robotframework/send_no_camel_exchnage_only_camel_configs.robot"
-                     + "?xunitFile=target/out-consumer.xml&outputDirectory=target&repeatCount=1")
+                     + "?xunitFile=target/out-consumer.xml&outputDirectory=target/robot-consumer&repeatCount=1")
                         .to("mock:result");
             }
         };

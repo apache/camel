@@ -302,6 +302,21 @@ public interface SpringBatchEndpointBuilderFactory {
         public String springBatchJobName() {
             return "CamelSpringBatchJobName";
         }
+        /**
+         * Whether the JobExecution in the body is sent before the job runs
+         * (BEFORE) or after it ran (AFTER). Set by the
+         * CamelJobExecutionListener on the message that it sends to its
+         * endpoint, not by a spring-batch endpoint.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SPRING_BATCH_JOB_EVENT_TYPE}.
+         */
+        public String springBatchJobEventType() {
+            return "SPRING_BATCH_JOB_EVENT_TYPE";
+        }
     }
     static SpringBatchEndpointBuilder endpointBuilder(String componentName, String path) {
         class SpringBatchEndpointBuilderImpl extends AbstractEndpointBuilder implements SpringBatchEndpointBuilder, AdvancedSpringBatchEndpointBuilder {

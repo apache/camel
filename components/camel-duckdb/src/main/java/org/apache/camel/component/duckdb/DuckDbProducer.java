@@ -23,10 +23,12 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
@@ -170,13 +172,14 @@ public class DuckDbProducer extends DefaultProducer {
             return configured;
         }
         String lower = path.toLowerCase(Locale.ROOT);
-        if (lower.endsWith(".csv")) {
+        if (lower.endsWith(".csv") || lower.endsWith(".csv.gz")) {
             return "csv";
         }
         if (lower.endsWith(".parquet")) {
             return "parquet";
         }
-        if (lower.endsWith(".json")) {
+        if (lower.endsWith(".json") || lower.endsWith(".json.gz") || lower.endsWith(".jsonl")
+                || lower.endsWith(".jsonl.gz") || lower.endsWith(".ndjson") || lower.endsWith(".ndjson.gz")) {
             return "json";
         }
         throw new DuckDbException("Could not infer copy format from file name: " + path);
@@ -277,7 +280,14 @@ public class DuckDbProducer extends DefaultProducer {
     private DuckDbOperation resolveOperation(Exchange exchange) {
         String header = exchange.getIn().getHeader(DuckDbConstants.OPERATION, String.class);
         if (ObjectHelper.isNotEmpty(header)) {
-            return DuckDbOperation.valueOf(header.trim().toUpperCase(Locale.ROOT));
+            try {
+                return DuckDbOperation.valueOf(header.trim().toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                throw new DuckDbException(
+                        "Unknown operation '" + header + "', expected one of: "
+                                          + Arrays.stream(DuckDbOperation.values()).map(Enum::name)
+                                                  .collect(Collectors.joining(", ")));
+            }
         }
         return endpoint.getOperation();
     }

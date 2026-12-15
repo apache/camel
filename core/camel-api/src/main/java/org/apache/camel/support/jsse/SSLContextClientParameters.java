@@ -64,7 +64,7 @@ public class SSLContextClientParameters extends BaseSSLContextParameters {
      * Returns the endpoint identification algorithm that client sockets use to check that the certificate of the server
      * matches the host they connect to, or {@code null} if it is not set.
      *
-     * @since 4.24
+     * @since 4.25
      */
     public @Nullable String getEndpointIdentificationAlgorithm() {
         return endpointIdentificationAlgorithm;
@@ -84,7 +84,7 @@ public class SSLContextClientParameters extends BaseSSLContextParameters {
      * client mode, as for its own host name verification option.
      *
      * @param endpointIdentificationAlgorithm the algorithm, or {@code null} to not verify the host name
-     * @since                                 4.24
+     * @since                                 4.25
      */
     public void setEndpointIdentificationAlgorithm(@Nullable String endpointIdentificationAlgorithm) {
         this.endpointIdentificationAlgorithm = endpointIdentificationAlgorithm;

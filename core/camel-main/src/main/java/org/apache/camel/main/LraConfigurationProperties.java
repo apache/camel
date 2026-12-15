@@ -28,17 +28,41 @@ public class LraConfigurationProperties implements BootstrapCloseable {
 
     private MainConfigurationProperties parent;
 
-    @Metadata(defaultValue = "false")
+    @Metadata(defaultValue = "false",
+              description = "Whether to enable the LRA saga service of camel-lra, with which the Saga EIP coordinates long"
+                            + " running actions through an LRA coordinator. Setting any other camel.lra option also enables"
+                            + " it, unless this option is false.")
     private boolean enabled;
+
+    @Metadata(description = "The base URL (scheme, host and port) of the LRA coordinator, such as http://localhost:8080, to"
+                            + " which coordinatorContextPath is added. Required.")
     private String coordinatorUrl;
-    @Metadata(defaultValue = "/lra-coordinator")
+
+    @Metadata(defaultValue = "/lra-coordinator",
+              description = "The context path of the LRA coordinator API, added to coordinatorUrl.")
     private String coordinatorContextPath = "/lra-coordinator";
+
+    @Metadata(description = "The base URL (scheme, host and port) at which the LRA coordinator calls back this application"
+                            + " to complete or compensate, to which localParticipantContextPath is added. Required.")
     private String localParticipantUrl;
-    @Metadata(defaultValue = "/lra-participant")
+
+    @Metadata(defaultValue = "/lra-participant",
+              description = "The context path under which this application serves the participant callbacks for the LRA"
+                            + " coordinator (with the Rest DSL), added to localParticipantUrl.")
     private String localParticipantContextPath = "/lra-participant";
-    @Metadata(label = "security")
+
+    @Metadata(label = "security",
+              description = "Comma-separated URLs, including the context path, of further LRA coordinators whose LRAs may be"
+                            + " joined, completed or compensated. By default, only an LRA hosted by the configured coordinator"
+                            + " is accepted. Use it when participants reach the same coordinator under different URLs, for"
+                            + " example with different host names.")
     private String allowedCoordinatorUrls;
-    @Metadata(label = "security", security = "secret")
+
+    @Metadata(label = "security", security = "secret",
+              description = "Secret used to sign the participant callback URLs that are enlisted with the LRA coordinator,"
+                            + " and to verify them when the coordinator calls back. When set, a compensation or completion"
+                            + " callback with a missing or invalid signature is rejected with HTTP 403. All the instances of a"
+                            + " participant must use the same secret.")
     private String callbackSecret;
 
     public LraConfigurationProperties(MainConfigurationProperties parent) {
@@ -59,7 +83,8 @@ public class LraConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To enable Saga LRA
+     * Whether to enable the LRA saga service of camel-lra, with which the Saga EIP coordinates long running actions
+     * through an LRA coordinator. Setting any other camel.lra option also enables it, unless this option is false.
      */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -70,7 +95,8 @@ public class LraConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The URL for the LRA coordinator service that orchestrates the transactions
+     * The base URL (scheme, host and port) of the LRA coordinator, such as http://localhost:8080, to which
+     * coordinatorContextPath is added. Required.
      */
     public void setCoordinatorUrl(String coordinatorUrl) {
         this.coordinatorUrl = coordinatorUrl;
@@ -81,9 +107,7 @@ public class LraConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The context-path for the LRA coordinator.
-     *
-     * Is default /lra-coordinator
+     * The context path of the LRA coordinator API, added to coordinatorUrl.
      */
     public void setCoordinatorContextPath(String coordinatorContextPath) {
         this.coordinatorContextPath = coordinatorContextPath;
@@ -94,7 +118,8 @@ public class LraConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The URL for the local participant
+     * The base URL (scheme, host and port) at which the LRA coordinator calls back this application to complete or
+     * compensate, to which localParticipantContextPath is added. Required.
      */
     public void setLocalParticipantUrl(String localParticipantUrl) {
         this.localParticipantUrl = localParticipantUrl;
@@ -105,9 +130,8 @@ public class LraConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The context-path for the local participant.
-     *
-     * Is default /lra-participant
+     * The context path under which this application serves the participant callbacks for the LRA coordinator (with the
+     * Rest DSL), added to localParticipantUrl.
      */
     public void setLocalParticipantContextPath(String localParticipantContextPath) {
         this.localParticipantContextPath = localParticipantContextPath;
@@ -140,7 +164,8 @@ public class LraConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The URL for the LRA coordinator service that orchestrates the transactions
+     * The base URL (scheme, host and port) of the LRA coordinator, such as http://localhost:8080, to which
+     * coordinatorContextPath is added. Required.
      */
     public LraConfigurationProperties withCoordinatorUrl(String coordinatorUrl) {
         this.coordinatorUrl = coordinatorUrl;
@@ -148,7 +173,8 @@ public class LraConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * To enable Saga LRA
+     * Whether to enable the LRA saga service of camel-lra, with which the Saga EIP coordinates long running actions
+     * through an LRA coordinator. Setting any other camel.lra option also enables it, unless this option is false.
      */
     public LraConfigurationProperties withEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -156,7 +182,7 @@ public class LraConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The context-path for the LRA coordinator.
+     * The context path of the LRA coordinator API, added to coordinatorUrl.
      */
     public LraConfigurationProperties withCoordinatorContextPath(String coordinatorContextPath) {
         this.coordinatorContextPath = coordinatorContextPath;
@@ -164,7 +190,8 @@ public class LraConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The URL for the local participant
+     * The base URL (scheme, host and port) at which the LRA coordinator calls back this application to complete or
+     * compensate, to which localParticipantContextPath is added. Required.
      */
     public LraConfigurationProperties withLocalParticipantUrl(String localParticipantUrl) {
         this.localParticipantUrl = localParticipantUrl;
@@ -172,7 +199,8 @@ public class LraConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * The context-path for the local participant.
+     * The context path under which this application serves the participant callbacks for the LRA coordinator (with the
+     * Rest DSL), added to localParticipantUrl.
      */
     public LraConfigurationProperties withLocalParticipantContextPath(String localParticipantContextPath) {
         this.localParticipantContextPath = localParticipantContextPath;
@@ -181,7 +209,8 @@ public class LraConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Comma-separated URLs, including the context path, of further LRA coordinators whose LRAs may be joined, completed
-     * or compensated.
+     * or compensated. By default, only an LRA hosted by the configured coordinator is accepted. Use it when
+     * participants reach the same coordinator under different URLs, for example with different host names.
      */
     public LraConfigurationProperties withAllowedCoordinatorUrls(String allowedCoordinatorUrls) {
         this.allowedCoordinatorUrls = allowedCoordinatorUrls;
@@ -190,7 +219,8 @@ public class LraConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Secret used to sign the participant callback URLs that are enlisted with the LRA coordinator, and to verify them
-     * when the coordinator calls back.
+     * when the coordinator calls back. When set, a compensation or completion callback with a missing or invalid
+     * signature is rejected with HTTP 403. All the instances of a participant must use the same secret.
      */
     public LraConfigurationProperties withCallbackSecret(String callbackSecret) {
         this.callbackSecret = callbackSecret;

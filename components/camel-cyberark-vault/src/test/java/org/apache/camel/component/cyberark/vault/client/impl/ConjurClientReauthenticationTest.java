@@ -63,7 +63,13 @@ class ConjurClientReauthenticationTest {
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext("/authn/", exchange -> {
             exchange.getRequestBody().readAllBytes();
-            respond(exchange, 200, "token-" + logins.incrementAndGet());
+            if (exchange.getRequestURI().getPath().endsWith("/login")) {
+                // Step 1 of password auth: return a fixed API key
+                respond(exchange, 200, "api-key-from-login");
+            } else {
+                // Step 2 of password auth (and sole step of API-key auth): return an access token
+                respond(exchange, 200, "token-" + logins.incrementAndGet());
+            }
         });
         server.createContext("/secrets/", exchange -> {
             String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);

@@ -24,7 +24,7 @@
   <parent>
     <groupId>org.apache.camel</groupId>
     <artifactId>components</artifactId>
-    <version>4.24.0-SNAPSHOT</version>
+    <version>4.25.0-SNAPSHOT</version>
   </parent>
 
   <properties>
@@ -37,7 +37,7 @@
   <artifactId>camel-mdc</artifactId>
   <packaging>jar</packaging>
   <name>Camel :: MDC</name>
-  <description>Logging MDC (Mapped Diagnostic Context) Service</description>
+  <description>Put the exchange, message, route, context and correlation ids, and chosen headers and exchange properties, into the logging MDC (Mapped Diagnostic Context) while Camel processes an exchange</description>
 
   <dependencies>
     <dependency>

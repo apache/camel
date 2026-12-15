@@ -32,6 +32,7 @@ import org.apache.camel.util.json.JsonObject;
 
 import org.apache.camel.model.*;
 import org.apache.camel.model.app.*;
+import org.apache.camel.model.chunker.*;
 import org.apache.camel.model.config.*;
 import org.apache.camel.model.dataformat.*;
 import org.apache.camel.model.errorhandler.*;
@@ -66,6 +67,9 @@ public class YamlModelWriter extends YamlModelWriterSupport {
     }
     public JsonObject writeChoiceDefinition(ChoiceDefinition def) {
         return wrapNode("choice", doWriteChoiceDefinition(def));
+    }
+    public JsonObject writeChunkDefinition(ChunkDefinition def) {
+        return wrapNode("chunker", doWriteChunkDefinition(def));
     }
     public JsonObject writeCircuitBreakerDefinition(CircuitBreakerDefinition def) {
         return wrapNode("circuitBreaker", doWriteCircuitBreakerDefinition(def));
@@ -384,6 +388,24 @@ public class YamlModelWriter extends YamlModelWriterSupport {
     }
     public JsonObject writeBeansDefinition(BeansDefinition def) {
         return wrapNode("beans", doWriteBeansDefinition(def));
+    }
+    public JsonObject writeCharacterSplitterDefinition(CharacterSplitterDefinition def) {
+        return wrapNode("character", doWriteCharacterSplitterDefinition(def));
+    }
+    public JsonObject writeLineSplitterDefinition(LineSplitterDefinition def) {
+        return wrapNode("line", doWriteLineSplitterDefinition(def));
+    }
+    public JsonObject writeParagraphSplitterDefinition(ParagraphSplitterDefinition def) {
+        return wrapNode("paragraph", doWriteParagraphSplitterDefinition(def));
+    }
+    public JsonObject writeRecursiveSplitterDefinition(RecursiveSplitterDefinition def) {
+        return wrapNode("recursive", doWriteRecursiveSplitterDefinition(def));
+    }
+    public JsonObject writeSentenceSplitterDefinition(SentenceSplitterDefinition def) {
+        return wrapNode("sentence", doWriteSentenceSplitterDefinition(def));
+    }
+    public JsonObject writeWordSplitterDefinition(WordSplitterDefinition def) {
+        return wrapNode("word", doWriteWordSplitterDefinition(def));
     }
     public JsonObject writeBatchResequencerConfig(BatchResequencerConfig def) {
         return wrapNode("batchConfig", doWriteBatchResequencerConfig(def));
@@ -897,6 +919,21 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         doWriteAttribute(jo, "precondition", def.getPrecondition(), "false");
         doWriteChildList(jo, "when", "when", def.getWhenClauses(), this::doWriteWhenDefinition);
         doWriteChildElement(jo, "otherwise", def.getOtherwise(), this::doWriteOtherwiseDefinition);
+        return jo;
+    }
+    protected JsonObject doWriteChunkDefinition(ChunkDefinition def) {
+        JsonObject jo = new JsonObject();
+        doWriteProcessorDefinitionAttributes(jo, def);
+        if (def.getSplitter() != null) {
+            switch (def.getSplitter().getClass().getSimpleName()) {
+                case "RecursiveSplitterDefinition" -> doWriteChildElement(jo, "recursive", (RecursiveSplitterDefinition) def.getSplitter(), this::doWriteRecursiveSplitterDefinition);
+                case "ParagraphSplitterDefinition" -> doWriteChildElement(jo, "paragraph", (ParagraphSplitterDefinition) def.getSplitter(), this::doWriteParagraphSplitterDefinition);
+                case "LineSplitterDefinition" -> doWriteChildElement(jo, "line", (LineSplitterDefinition) def.getSplitter(), this::doWriteLineSplitterDefinition);
+                case "SentenceSplitterDefinition" -> doWriteChildElement(jo, "sentence", (SentenceSplitterDefinition) def.getSplitter(), this::doWriteSentenceSplitterDefinition);
+                case "WordSplitterDefinition" -> doWriteChildElement(jo, "word", (WordSplitterDefinition) def.getSplitter(), this::doWriteWordSplitterDefinition);
+                case "CharacterSplitterDefinition" -> doWriteChildElement(jo, "character", (CharacterSplitterDefinition) def.getSplitter(), this::doWriteCharacterSplitterDefinition);
+            }
+        }
         return jo;
     }
     protected JsonObject doWriteCircuitBreakerDefinition(CircuitBreakerDefinition def) {
@@ -1618,6 +1655,7 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         doWriteWrappedChildList(jo, "interceptFrom", def.getInterceptFroms(), this::doWriteInterceptFromDefinition);
         doWriteWrappedChildList(jo, "intercept", def.getIntercepts(), this::doWriteInterceptDefinition);
         doWriteChildElement(jo, "errorHandler", def.getErrorHandler(), this::doWriteErrorHandlerDefinition);
+        doWriteChildElement(jo, "transacted", def.getTransacted(), this::doWriteTransactedDefinition);
         return jo;
     }
     protected JsonObject doWriteRouteConfigurationsDefinition(RouteConfigurationsDefinition def) {
@@ -2111,7 +2149,6 @@ public class YamlModelWriter extends YamlModelWriterSupport {
     protected void doWriteBeansDefinitionElements(JsonObject jo, BeansDefinition def) {
         doWriteChildList(jo, null, "component-scan", def.getComponentScanning(), this::doWriteComponentScanDefinition);
         doWriteChildList(jo, null, "bean", def.getBeans(), this::doWriteBeanFactoryDefinition);
-        // @XmlAnyElement - not applicable for YAML
         doWriteChildList(jo, null, "sslContextParameters", def.getSslContextParameters(), this::doWriteSSLContextParametersDefinition);
         doWriteChildList(jo, "dataFormats", "dataFormat", def.getDataFormats(), this::doWriteDataFormatDefinition);
         doWriteChildList(jo, null, "restConfiguration", def.getRestConfigurations(), this::doWriteRestConfigurationDefinition);
@@ -2159,6 +2196,49 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         doWriteAttribute(jo, "secureRandomAlgorithm", def.getSecureRandomAlgorithm(), null);
         doWriteAttribute(jo, "secureRandomProvider", def.getSecureRandomProvider(), null);
         doWriteAttribute(jo, "clientAuthentication", def.getClientAuthentication(), "NONE");
+        return jo;
+    }
+    protected JsonObject doWriteCharacterSplitterDefinition(CharacterSplitterDefinition def) {
+        JsonObject jo = new JsonObject();
+        doWriteDocumentSplitterDefinitionAttributes(jo, def);
+        return jo;
+    }
+    protected void doWriteDocumentSplitterDefinitionAttributes(JsonObject jo, DocumentSplitterDefinition def) {
+        doWriteAttribute(jo, "modelName", def.getModelName(), null);
+        doWriteAttribute(jo, "tokenCountEstimator", def.getTokenCountEstimator(), null);
+        doWriteAttribute(jo, "parser", def.getParser(), null);
+        doWriteAttribute(jo, "maxSegmentSize", def.getMaxSegmentSize(), null);
+        doWriteAttribute(jo, "maxOverlap", def.getMaxOverlap(), "0");
+        doWriteAttribute(jo, "textSegments", def.getTextSegments(), "false");
+    }
+    protected JsonObject doWriteDocumentSplitterDefinition(DocumentSplitterDefinition def) {
+        JsonObject jo = new JsonObject();
+        doWriteDocumentSplitterDefinitionAttributes(jo, def);
+        return jo;
+    }
+    protected JsonObject doWriteLineSplitterDefinition(LineSplitterDefinition def) {
+        JsonObject jo = new JsonObject();
+        doWriteDocumentSplitterDefinitionAttributes(jo, def);
+        return jo;
+    }
+    protected JsonObject doWriteParagraphSplitterDefinition(ParagraphSplitterDefinition def) {
+        JsonObject jo = new JsonObject();
+        doWriteDocumentSplitterDefinitionAttributes(jo, def);
+        return jo;
+    }
+    protected JsonObject doWriteRecursiveSplitterDefinition(RecursiveSplitterDefinition def) {
+        JsonObject jo = new JsonObject();
+        doWriteDocumentSplitterDefinitionAttributes(jo, def);
+        return jo;
+    }
+    protected JsonObject doWriteSentenceSplitterDefinition(SentenceSplitterDefinition def) {
+        JsonObject jo = new JsonObject();
+        doWriteDocumentSplitterDefinitionAttributes(jo, def);
+        return jo;
+    }
+    protected JsonObject doWriteWordSplitterDefinition(WordSplitterDefinition def) {
+        JsonObject jo = new JsonObject();
+        doWriteDocumentSplitterDefinitionAttributes(jo, def);
         return jo;
     }
     protected JsonObject doWriteBatchResequencerConfig(BatchResequencerConfig def) {
@@ -2876,6 +2956,10 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         doWriteAttribute(jo, "allowEmptyDirectory", def.getAllowEmptyDirectory(), null);
         doWriteAttribute(jo, "preservePathElements", def.getPreservePathElements(), null);
         doWriteAttribute(jo, "maxDecompressedSize", def.getMaxDecompressedSize(), "1073741824");
+        doWriteAttribute(jo, "password", def.getPassword(), null);
+        doWriteAttribute(jo, "encryptionMethod", def.getEncryptionMethod(), "AES");
+        doWriteAttribute(jo, "aesKeyStrength", def.getAesKeyStrength(), "256");
+        doWriteAttribute(jo, "allowUnencrypted", def.getAllowUnencrypted(), "false");
         return jo;
     }
     protected JsonObject doWriteDeadLetterChannelDefinition(DeadLetterChannelDefinition def) {
@@ -3711,6 +3795,7 @@ public class YamlModelWriter extends YamlModelWriterSupport {
                 case "CacheDefinition" -> wrapNode("cache", doWriteCacheDefinition((CacheDefinition) v));
                 case "CatchDefinition" -> wrapNode("doCatch", doWriteCatchDefinition((CatchDefinition) v));
                 case "ChoiceDefinition" -> wrapNode("choice", doWriteChoiceDefinition((ChoiceDefinition) v));
+                case "ChunkDefinition" -> wrapNode("chunker", doWriteChunkDefinition((ChunkDefinition) v));
                 case "CircuitBreakerDefinition" -> wrapNode("circuitBreaker", doWriteCircuitBreakerDefinition((CircuitBreakerDefinition) v));
                 case "ClaimCheckDefinition" -> wrapNode("claimCheck", doWriteClaimCheckDefinition((ClaimCheckDefinition) v));
                 case "ConvertBodyDefinition" -> wrapNode("convertBodyTo", doWriteConvertBodyDefinition((ConvertBodyDefinition) v));
@@ -3826,6 +3911,7 @@ public class YamlModelWriter extends YamlModelWriterSupport {
                 case "CacheDefinition" -> wrapNode("cache", doWriteCacheDefinition((CacheDefinition) v));
                 case "CatchDefinition" -> wrapNode("doCatch", doWriteCatchDefinition((CatchDefinition) v));
                 case "ChoiceDefinition" -> wrapNode("choice", doWriteChoiceDefinition((ChoiceDefinition) v));
+                case "ChunkDefinition" -> wrapNode("chunker", doWriteChunkDefinition((ChunkDefinition) v));
                 case "CircuitBreakerDefinition" -> wrapNode("circuitBreaker", doWriteCircuitBreakerDefinition((CircuitBreakerDefinition) v));
                 case "ClaimCheckDefinition" -> wrapNode("claimCheck", doWriteClaimCheckDefinition((ClaimCheckDefinition) v));
                 case "ConvertBodyDefinition" -> wrapNode("convertBodyTo", doWriteConvertBodyDefinition((ConvertBodyDefinition) v));

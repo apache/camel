@@ -188,7 +188,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Delimited or fixed. Is by default false = delimited
+         * Delimited or fixed. Is by default false = delimited.
          */
         public Builder fixed(String fixed) {
             this.fixed = fixed;
@@ -196,7 +196,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Delimited or fixed. Is by default false = delimited
+         * Delimited or fixed. Is by default false = delimited.
          */
         public Builder fixed(boolean fixed) {
             this.fixed = Boolean.toString(fixed);
@@ -204,9 +204,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether the first line is ignored for delimited files (for the column headers).
-         * <p>
-         * Is by default true.
+         * Whether the first line is ignored for delimited files (for the column headers). Is by default true.
          */
         public Builder ignoreFirstRecord(String ignoreFirstRecord) {
             this.ignoreFirstRecord = ignoreFirstRecord;
@@ -214,9 +212,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether the first line is ignored for delimited files (for the column headers).
-         * <p>
-         * Is by default true.
+         * Whether the first line is ignored for delimited files (for the column headers). Is by default true.
          */
         public Builder ignoreFirstRecord(boolean ignoreFirstRecord) {
             this.ignoreFirstRecord = Boolean.toString(ignoreFirstRecord);
@@ -224,9 +220,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * If the text is qualified with a character.
-         * <p>
-         * Uses quote character by default.
+         * If the text is qualified with a character. Uses quote character by default.
          */
         public Builder textQualifier(String textQualifier) {
             this.textQualifier = textQualifier;
@@ -234,7 +228,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The delimiter char (could be ; , or similar)
+         * The delimiter char (could be ; , or similar).
          */
         public Builder delimiter(String delimiter) {
             this.delimiter = delimiter;
@@ -242,7 +236,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Allows for lines to be shorter than expected and ignores the extra characters
+         * Allows for lines to be shorter than expected and ignores the extra characters.
          */
         public Builder allowShortLines(String allowShortLines) {
             this.allowShortLines = allowShortLines;
@@ -250,7 +244,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Allows for lines to be shorter than expected and ignores the extra characters
+         * Allows for lines to be shorter than expected and ignores the extra characters.
          */
         public Builder allowShortLines(boolean allowShortLines) {
             this.allowShortLines = Boolean.toString(allowShortLines);
@@ -274,7 +268,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * References to a custom parser factory to lookup in the registry
+         * References to a custom parser factory to lookup in the registry.
          */
         public Builder parserFactory(String parserFactory) {
             this.parserFactory = parserFactory;

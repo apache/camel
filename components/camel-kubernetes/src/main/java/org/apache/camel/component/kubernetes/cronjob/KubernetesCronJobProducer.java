@@ -36,6 +36,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static org.apache.camel.component.kubernetes.KubernetesHelper.extractNamespace;
+import static org.apache.camel.component.kubernetes.KubernetesHelper.extractOperation;
 import static org.apache.camel.component.kubernetes.KubernetesHelper.prepareOutboundMessage;
 
 public class KubernetesCronJobProducer extends DefaultProducer {
@@ -53,13 +54,7 @@ public class KubernetesCronJobProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
-        String operation;
-
-        if (ObjectHelper.isEmpty(getEndpoint().getKubernetesConfiguration().getOperation())) {
-            operation = exchange.getIn().getHeader(KubernetesConstants.KUBERNETES_OPERATION, String.class);
-        } else {
-            operation = getEndpoint().getKubernetesConfiguration().getOperation();
-        }
+        String operation = extractOperation(getEndpoint(), exchange);
 
         switch (operation) {
 

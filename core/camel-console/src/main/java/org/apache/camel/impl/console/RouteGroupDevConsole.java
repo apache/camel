@@ -42,18 +42,20 @@ import org.apache.camel.util.json.JsonRecordSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@DevConsole(name = "route-group", description = "Route Group information", readOnly = false)
+@DevConsole(name = "route-group",
+            description = "Lists the route groups with their routes, state and exchange statistics, and starts or stops the routes of a group",
+            readOnly = false)
 public class RouteGroupDevConsole extends AbstractDevConsole {
 
     private static final Logger LOG = LoggerFactory.getLogger(RouteGroupDevConsole.class);
 
     public record Statistics(
-            @Metadata(description = "Route coverage (only present when computable)") String coverage,
-            @Metadata(description = "1 minute load average (only present when available)") String load01,
-            @Metadata(description = "5 minute load average (only present when available)") String load05,
-            @Metadata(description = "15 minute load average (only present when available)") String load15,
+            @Metadata(description = "Number of processors of the routes of the group that have processed at least one exchange, as covered/total (only present when computable)") String coverage,
+            @Metadata(description = "Average number of inflight exchanges (not CPU load) over the last minute (only present when available)") String load01,
+            @Metadata(description = "Average number of inflight exchanges (not CPU load) over the last 5 minutes (only present when available)") String load05,
+            @Metadata(description = "Average number of inflight exchanges (not CPU load) over the last 15 minutes (only present when available)") String load15,
             @Metadata(description = "Messages per second throughput (only present when available)") String exchangesThroughput,
-            @Metadata(description = "Epoch time in milliseconds since the route group has been idle") long idleSince,
+            @Metadata(description = "Time in milliseconds the route group has been idle (no inflight exchanges) since the last exchange completed or failed; -1 when not idle or before the first exchange") long idleSince,
             @Metadata(description = "Total number of exchanges") long exchangesTotal,
             @Metadata(description = "Number of failed exchanges") long exchangesFailed,
             @Metadata(description = "Number of inflight exchanges") long exchangesInflight,
@@ -75,7 +77,7 @@ public class RouteGroupDevConsole extends AbstractDevConsole {
             @Metadata(description = "The route group ID") String group,
             @Metadata(description = "Number of routes in this group") int size,
             @Metadata(description = "The route group state") String state,
-            @Metadata(description = "Route uptime, human readable text") String uptime,
+            @Metadata(description = "Uptime of the route group, as human-readable text") String uptime,
             @Metadata(description = "The route IDs within this group") List<String> routeIds,
             @Metadata(description = "Runtime statistics") Statistics statistics) {
     }
@@ -84,18 +86,23 @@ public class RouteGroupDevConsole extends AbstractDevConsole {
             @Metadata(description = "The route groups (only present when no action was requested)") List<RouteGroupEntry> routeGroups) {
     }
 
-    @Metadata(label = "query", description = "Filters the route groups matching by group id", javaType = "java.lang.String")
+    @Metadata(label = "query",
+              description = "Only include the route groups whose name matches this pattern (exact, wildcard such as foo* or regular expression). With action, a comma-separated list of patterns of the groups to act on, all groups when not given",
+              javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Limits the number of entries displayed", javaType = "java.lang.Integer")
+    @Metadata(label = "query", description = "Maximum number of route groups to show", javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
-    @Metadata(label = "query", description = "Action to perform such as start or stop", javaType = "java.lang.String",
+    @Metadata(label = "query",
+              description = "Starts or stops the routes of the route groups that match filter (all groups when no filter is given)",
+              javaType = "java.lang.String",
               enums = "start,stop")
     public static final String ACTION = "action";
 
     public RouteGroupDevConsole() {
-        super("camel", "route-group", "Route Group", "Route Group information");
+        super("camel", "route-group", "Route Group",
+              "Lists the route groups with their routes, state and exchange statistics, and starts or stops the routes of a group");
     }
 
     @Override

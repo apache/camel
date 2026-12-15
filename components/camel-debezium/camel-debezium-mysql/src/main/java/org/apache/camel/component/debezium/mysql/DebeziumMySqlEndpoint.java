@@ -30,7 +30,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 
 /**
- * Capture changes from a MySQL database.
+ * Capture the row changes of tables in a MySQL database with the Debezium MySQL connector.
  */
 @UriEndpoint(firstVersion = "3.0.0", scheme = "debezium-mysql", title = "Debezium MySQL Connector",
              syntax = "debezium-mysql:name", category = { Category.DATABASE }, consumerOnly = true,

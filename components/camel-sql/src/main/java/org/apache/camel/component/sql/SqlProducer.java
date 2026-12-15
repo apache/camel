@@ -142,10 +142,14 @@ public class SqlProducer extends DefaultProducer {
         } else {
             data = processInternal(exchange, statementCreator, sql, preparedQuery, shouldRetrieveGeneratedKeys);
         }
-        if (getEndpoint().getOutputHeader() != null) {
-            exchange.getIn().setHeader(getEndpoint().getOutputHeader(), data == EMPTY_RESULT ? null : data);
-        } else if (data != null && !getEndpoint().isNoop()) {
-            exchange.getIn().setBody(data == EMPTY_RESULT ? null : data);
+        // no data for an update or a batch: leave the message as is
+        if (data != null) {
+            Object value = data == EMPTY_RESULT ? null : data;
+            if (getEndpoint().getOutputHeader() != null) {
+                exchange.getIn().setHeader(getEndpoint().getOutputHeader(), value);
+            } else if (!getEndpoint().isNoop()) {
+                exchange.getIn().setBody(value);
+            }
         }
     }
 
@@ -226,15 +230,7 @@ public class SqlProducer extends DefaultProducer {
                     }
 
                     if (shouldRetrieveGeneratedKeys) {
-                        if (isResultSet) {
-                            // we won't return generated keys for SELECT statements
-                            exchange.getIn().setHeader(SqlConstants.SQL_GENERATED_KEYS_DATA, Collections.emptyList());
-                            exchange.getIn().setHeader(SqlConstants.SQL_GENERATED_KEYS_ROW_COUNT, 0);
-                        } else {
-                            List<?> generatedKeys = getEndpoint().queryForList(ps.getGeneratedKeys(), false);
-                            exchange.getIn().setHeader(SqlConstants.SQL_GENERATED_KEYS_DATA, generatedKeys);
-                            exchange.getIn().setHeader(SqlConstants.SQL_GENERATED_KEYS_ROW_COUNT, generatedKeys.size());
-                        }
+                        setGeneratedKeys(exchange, ps, isResultSet);
                     }
 
                     return data;
@@ -243,6 +239,18 @@ public class SqlProducer extends DefaultProducer {
                 }
             }
         });
+    }
+
+    private void setGeneratedKeys(Exchange exchange, PreparedStatement ps, boolean isResultSet) throws SQLException {
+        if (isResultSet) {
+            // we won't return generated keys for SELECT statements
+            exchange.getIn().setHeader(SqlConstants.SQL_GENERATED_KEYS_DATA, Collections.emptyList());
+            exchange.getIn().setHeader(SqlConstants.SQL_GENERATED_KEYS_ROW_COUNT, 0);
+        } else {
+            List<?> generatedKeys = getEndpoint().queryForList(ps.getGeneratedKeys(), false);
+            exchange.getIn().setHeader(SqlConstants.SQL_GENERATED_KEYS_DATA, generatedKeys);
+            exchange.getIn().setHeader(SqlConstants.SQL_GENERATED_KEYS_ROW_COUNT, generatedKeys.size());
+        }
     }
 
     protected Object processStreamList(
@@ -269,6 +277,9 @@ public class SqlProducer extends DefaultProducer {
             populateStatement(ps, exchange, sql, preparedQuery);
 
             boolean isResultSet = ps.execute();
+            if (exchange.getIn().getHeader(SqlConstants.SQL_RETRIEVE_GENERATED_KEYS, false, Boolean.class)) {
+                setGeneratedKeys(exchange, ps, isResultSet);
+            }
             if (isResultSet) {
                 rs = ps.getResultSet();
                 iterator = getEndpoint().queryForStreamList(con, ds, ps, rs);

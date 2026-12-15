@@ -2,7 +2,7 @@
 :doctitle: Hazelcast SEDA
 :shortname: hazelcast-seda
 :artifactid: camel-hazelcast
-:description: Asynchronously send/receive Exchanges between Camel routes running on potentially distinct JVMs/hosts backed by Hazelcast BlockingQueue.
+:description: Send and receive messages asynchronously between Camel routes, in the same or in different JVMs, through a Hazelcast queue.
 :since: 2.7
 :supportlevel: Stable
 :tabs-sync-option:
@@ -127,4 +127,3 @@ exchange: set `transferExchange=true` on both endpoints to keep the headers and 
         - to:
             uri: mock:result
 ----
-

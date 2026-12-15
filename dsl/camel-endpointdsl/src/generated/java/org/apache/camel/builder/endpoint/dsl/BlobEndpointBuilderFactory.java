@@ -1195,7 +1195,8 @@ public interface BlobEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option is a:
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -1212,7 +1213,8 @@ public interface BlobEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option will be converted to a
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -1227,8 +1229,14 @@ public interface BlobEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option is a: <code>java.lang.Object</code> type.
          * 
@@ -1243,8 +1251,14 @@ public interface BlobEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option will be converted to a <code>java.lang.Object</code> type.
          * 
@@ -1504,7 +1518,7 @@ public interface BlobEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -1530,7 +1544,7 @@ public interface BlobEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -1620,10 +1634,14 @@ public interface BlobEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -1638,10 +1656,14 @@ public interface BlobEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -3894,6 +3916,20 @@ public interface BlobEndpointBuilderFactory {
             return "CamelAzureStorageBlobLastModified";
         }
         /**
+         * The time the blob was last modified, in milliseconds since the epoch,
+         * with second precision (the last three digits are always 0). Set
+         * together with CamelAzureStorageBlobLastModified.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
          * Content type specified for the blob.
          * 
          * The option is a: {@code String} type.
@@ -4261,6 +4297,37 @@ public interface BlobEndpointBuilderFactory {
          */
         public String azureStorageBlobArchiveStatus() {
             return "CamelAzureStorageBlobArchiveStatus";
+        }
+        /**
+         * The SHA-256 hash of the customer-provided key that encrypts the blob,
+         * when the blob is encrypted with such a key. Set by the consumer and
+         * the operations that read the blob or its properties, and by the
+         * operations that upload a block blob or append to a blob.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code
+         * AzureStorageBlobEncryptionKeySha256}.
+         */
+        public String azureStorageBlobEncryptionKeySha256() {
+            return "CamelAzureStorageBlobEncryptionKeySha256";
+        }
+        /**
+         * The name of the encryption scope that encrypts the uploaded content,
+         * when the blob uses one. Set by the operations that upload a block
+         * blob, append to a blob or upload pages.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code
+         * AzureStorageBlobEncryptionScope}.
+         */
+        public String azureStorageBlobEncryptionScope() {
+            return "CamelAzureStorageBlobEncryptionScope";
         }
         /**
          * Datetime when the access tier of the blob last changed.

@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.docling;
 
+import java.util.List;
+
 /**
  * Represents the result of a single document conversion in a batch operation.
  */
@@ -28,6 +30,10 @@ public class BatchConversionResult {
     private String errorMessage;
     private long processingTimeMs;
     private int batchIndex;
+    private String documentStatus;
+    private List<String> documentErrors = List.of();
+    // the exception of a failed document, for the cause of the exception that stops the batch at the first failure
+    private Exception failure;
 
     public BatchConversionResult() {
     }
@@ -128,10 +134,47 @@ public class BatchConversionResult {
         this.batchIndex = batchIndex;
     }
 
+    /**
+     * Gets the status that docling-serve reports for the document: success, partial_success, failure or skipped.
+     *
+     * @return the status of the document, or null if docling-serve did not report one, for example when it could not be
+     *         reached
+     */
+    public String getDocumentStatus() {
+        return documentStatus;
+    }
+
+    public void setDocumentStatus(String documentStatus) {
+        this.documentStatus = documentStatus;
+    }
+
+    /**
+     * Gets the errors that docling-serve reports for the document, such as the reason why it could not convert it, or
+     * converted only part of it.
+     *
+     * @return the errors of the document, empty if docling-serve reported none
+     */
+    public List<String> getDocumentErrors() {
+        return documentErrors;
+    }
+
+    public void setDocumentErrors(List<String> documentErrors) {
+        this.documentErrors = documentErrors != null ? documentErrors : List.of();
+    }
+
+    Exception getFailure() {
+        return failure;
+    }
+
+    void setFailure(Exception failure) {
+        this.failure = failure;
+    }
+
     @Override
     public String toString() {
         return "BatchConversionResult{" + "documentId='" + documentId + '\'' + ", originalPath='" + originalPath + '\''
-               + ", success=" + success + ", processingTimeMs=" + processingTimeMs + ", batchIndex=" + batchIndex + '}';
+               + ", success=" + success + ", documentStatus='" + documentStatus + '\'' + ", processingTimeMs="
+               + processingTimeMs + ", batchIndex=" + batchIndex + '}';
     }
 
 }

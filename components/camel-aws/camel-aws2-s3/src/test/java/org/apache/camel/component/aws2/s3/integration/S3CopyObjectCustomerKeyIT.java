@@ -23,17 +23,23 @@ import java.util.List;
 
 import javax.crypto.KeyGenerator;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.aws2.s3.AWS2S3Component;
 import org.apache.camel.component.aws2.s3.AWS2S3Constants;
 import org.apache.camel.component.aws2.s3.AWS2S3Operations;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.BucketAlreadyOwnedByYouException;
+import software.amazon.awssdk.services.s3.model.EncryptionType;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.ServerSideEncryption;
 import software.amazon.awssdk.utils.Md5Utils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -115,6 +121,29 @@ public class S3CopyObjectCustomerKeyIT extends Aws2S3Base {
         assertEquals(1, response.size());
 
         MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext camelContext = super.createCamelContext();
+        S3Client s3Client = camelContext.getComponent("aws2-s3", AWS2S3Component.class).getConfiguration()
+                .getAmazonS3Client();
+        // AWS blocks SSE-C on new buckets by default (and so do recent Floci versions): unblock it before using SSE-C
+        allowSseCustomerKey(s3Client, "mycamel");
+        allowSseCustomerKey(s3Client, "mycamel1");
+        return camelContext;
+    }
+
+    private static void allowSseCustomerKey(S3Client s3Client, String bucket) {
+        try {
+            s3Client.createBucket(b -> b.bucket(bucket));
+        } catch (BucketAlreadyOwnedByYouException e) {
+            // the bucket is already there, e.g. created by another test using the same service
+        }
+        s3Client.putBucketEncryption(b -> b.bucket(bucket).serverSideEncryptionConfiguration(
+                c -> c.rules(r -> r
+                        .applyServerSideEncryptionByDefault(d -> d.sseAlgorithm(ServerSideEncryption.AES256))
+                        .blockedEncryptionTypes(t -> t.encryptionType(EncryptionType.NONE)))));
     }
 
     @Override

@@ -2,7 +2,7 @@
 :doctitle: Google Mail Stream
 :shortname: google-mail-stream
 :artifactid: camel-google-mail
-:description: Poll for incoming messages in Google Mail.
+:description: Receive the mails of a Google Mail (Gmail) mailbox that match a search query, by polling the Gmail API.
 :since: 2.22
 :supportlevel: Stable
 :tabs-sync-option:

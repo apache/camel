@@ -322,8 +322,8 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     private String postProcessors;
     @UriParam(label = LABEL_NAME, defaultValue = "1528")
     private int databasePort = 1528;
-    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.storage.kafka.history.KafkaSchemaHistory")
-    private String schemaHistoryInternal = "io.debezium.storage.kafka.history.KafkaSchemaHistory";
+    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.storage.file.history.FileSchemaHistory")
+    private String schemaHistoryInternal = "io.debezium.storage.file.history.FileSchemaHistory";
     @UriParam(label = LABEL_NAME)
     private String columnExcludeList;
     @UriParam(label = LABEL_NAME, defaultValue = "0ms", javaType = "java.time.Duration")

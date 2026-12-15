@@ -31,6 +31,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DependencyDownloaderKameletTest {
@@ -78,6 +79,22 @@ class DependencyDownloaderKameletTest {
             // the route is added, but not created: the dependencies of its Kamelet are already downloaded
             assertTrue(downloader.downloaded.contains("org.apache.camel:camel-cxf-soap"), downloader.downloaded.toString());
             assertFalse(downloader.downloaded.contains("org.apache.camel:camel-kamelet"), downloader.downloaded.toString());
+        }
+    }
+
+    @Test
+    void theCamelContextIsNotBuiltWhenTheServiceIsAdded() throws Exception {
+        // KameletMain adds this service before Camel Main has configured the CamelContext, which must not be built yet:
+        // its build creates the type converter registry, with the statistics of camel.main.typeConverterStatisticsEnabled
+        try (DefaultCamelContext context = new DefaultCamelContext(false)) {
+            context.addService(new RecordingDownloader());
+            DependencyDownloaderKamelet service = new DependencyDownloaderKamelet(context, "4.0.0");
+            context.addService(service);
+            assertFalse(context.isBuild());
+
+            // the Kamelet component is created afterwards, and still gets the listener
+            KameletComponent kamelet = context.getComponent("kamelet", KameletComponent.class);
+            assertSame(service, kamelet.getRouteTemplateLoaderListener());
         }
     }
 

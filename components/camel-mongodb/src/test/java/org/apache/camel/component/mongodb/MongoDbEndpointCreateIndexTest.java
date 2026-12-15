@@ -16,8 +16,13 @@
  */
 package org.apache.camel.component.mongodb;
 
+import java.util.List;
+
+import org.bson.Document;
+import org.bson.conversions.Bson;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class MongoDbEndpointCreateIndexTest {
@@ -28,5 +33,16 @@ class MongoDbEndpointCreateIndexTest {
         endpoint.setCollectionIndex("not json");
 
         assertThrows(CamelMongoDbException.class, endpoint::createIndex);
+    }
+
+    @Test
+    void indexesKeepTheOrderOfTheJsonObject() {
+        MongoDbEndpoint endpoint = new MongoDbEndpoint("mongodb:test", new MongoDbComponent());
+        // a HashMap iterates "a" before "b", whatever the order of the JSON object
+        endpoint.setCollectionIndex("{\"b\": 1, \"a\": -1}");
+
+        List<Bson> indexes = endpoint.createIndex();
+
+        assertEquals(List.of(new Document("b", 1), new Document("a", -1)), indexes);
     }
 }

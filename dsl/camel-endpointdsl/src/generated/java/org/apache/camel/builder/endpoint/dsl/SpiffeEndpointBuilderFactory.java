@@ -511,6 +511,20 @@ public interface SpiffeEndpointBuilderFactory {
             return "CamelSpiffeToken";
         }
         /**
+         * The HTTP Authorization header. With validateJwtSvid, when
+         * CamelSpiffeToken is not set, the token after Bearer in its value is
+         * the JWT-SVID to validate; it is tried before the message body.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Authorization}.
+         */
+        public String authorization() {
+            return "Authorization";
+        }
+        /**
          * The SPIFFE ID of the SVID that the operation fetched or validated.
          * 
          * The option is a: {@code String} type.

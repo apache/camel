@@ -66,21 +66,29 @@ public class JdbcProducer extends DefaultProducer {
      */
     @Override
     public void process(Exchange exchange) throws Exception {
-        if (getEndpoint().isResetAutoCommit()) {
-            processingSqlBySettingAutoCommit(exchange);
+        String sql = exchange.getIn().getMandatoryBody(String.class);
+        Connection conn = connectionStrategy.getConnection(dataSource);
+        boolean resetAutoCommit;
+        try {
+            // the connection of a running transaction is committed or rolled back by its transaction manager
+            resetAutoCommit = getEndpoint().isResetAutoCommit()
+                    && !connectionStrategy.isConnectionTransactional(conn, dataSource);
+        } catch (RuntimeException e) {
+            releaseQuietly(conn);
+            throw e;
+        }
+        if (resetAutoCommit) {
+            processingSqlBySettingAutoCommit(exchange, sql, conn);
         } else {
-            processingSqlWithoutSettingAutoCommit(exchange);
+            processingSqlWithoutSettingAutoCommit(exchange, sql, conn);
         }
     }
 
-    private void processingSqlBySettingAutoCommit(Exchange exchange) throws Exception {
-        String sql = exchange.getIn().getMandatoryBody(String.class);
-        Connection conn = null;
+    private void processingSqlBySettingAutoCommit(Exchange exchange, String sql, Connection conn) throws Exception {
         boolean autoCommit = false;
         boolean shouldCloseResources = true;
 
         try {
-            conn = connectionStrategy.getConnection(dataSource);
             autoCommit = conn.getAutoCommit();
             if (autoCommit) {
                 conn.setAutoCommit(false);
@@ -100,7 +108,7 @@ public class JdbcProducer extends DefaultProducer {
         } finally {
             if (shouldCloseResources) {
                 resetAutoCommit(conn, autoCommit);
-                closeQuietly(conn);
+                releaseQuietly(conn);
             } else {
                 final Connection finalConn = conn;
                 final boolean finalAutoCommit = autoCommit;
@@ -121,7 +129,7 @@ public class JdbcProducer extends DefaultProducer {
                     @Override
                     public void onDone(Exchange exchange) {
                         resetAutoCommit(finalConn, finalAutoCommit);
-                        closeQuietly(finalConn);
+                        releaseQuietly(finalConn);
                     }
 
                     @Override
@@ -133,23 +141,20 @@ public class JdbcProducer extends DefaultProducer {
         }
     }
 
-    private void processingSqlWithoutSettingAutoCommit(Exchange exchange) throws Exception {
-        String sql = exchange.getIn().getMandatoryBody(String.class);
-        Connection conn = null;
+    private void processingSqlWithoutSettingAutoCommit(Exchange exchange, String sql, Connection conn) throws Exception {
         boolean shouldCloseResources = true;
 
         try {
-            conn = connectionStrategy.getConnection(dataSource);
             shouldCloseResources = createAndExecuteSqlStatement(exchange, sql, conn);
         } finally {
-            if (shouldCloseResources && !connectionStrategy.isConnectionTransactional(conn, dataSource)) {
-                closeQuietly(conn);
+            if (shouldCloseResources) {
+                releaseQuietly(conn);
             } else {
                 final Connection finalConn = conn;
                 exchange.getExchangeExtension().addOnCompletion(new SynchronizationAdapter() {
                     @Override
                     public void onDone(Exchange exchange) {
-                        closeQuietly(finalConn);
+                        releaseQuietly(finalConn);
                     }
 
                     @Override
@@ -377,13 +382,13 @@ public class JdbcProducer extends DefaultProducer {
         }
     }
 
-    private void closeQuietly(Connection con) {
+    private void releaseQuietly(Connection con) {
         if (con != null) {
             try {
-                // always close, even when isClosed() returns true: a driver closes its connection itself after a
+                // always release, even when isClosed() returns true: a driver closes its connection itself after a
                 // fatal error (e.g. the database session has ended), and a pool whose wrapper reports that state
                 // (e.g. Agroal) gets the connection back only from close()
-                con.close();
+                connectionStrategy.releaseConnection(con, dataSource);
             } catch (Exception sqle) {
                 LOG.debug("Error by closing connection", sqle);
             }

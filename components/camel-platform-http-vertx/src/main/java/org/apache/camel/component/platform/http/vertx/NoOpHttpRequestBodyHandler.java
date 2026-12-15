@@ -28,7 +28,7 @@ class NoOpHttpRequestBodyHandler extends HttpRequestBodyHandler {
     }
 
     @Override
-    void configureRoute(Route route) {
+    void configureRoute(Route route, String consumes) {
     }
 
     @Override

@@ -339,7 +339,9 @@ public class Run extends CamelCommand implements CommandLifecycle {
     // port, managementPort, console, health, metrics, observe options are in ServerOptions @Mixin
 
     @Option(name = "modeline", hasValue = false,
-            description = "Whether to support JBang style //DEPS to specify additional dependencies", defaultValue = "true")
+            description = "Whether to support JBang style //DEPS to specify additional dependencies (deprecated: use"
+                          + " camel.jbang.dependencies in application.properties or --dep instead)",
+            defaultValue = "true")
     boolean modeline = true;
 
     @Option(name = "open-api", description = "Adds an OpenAPI spec from the given file (json or yaml file)")
@@ -1010,7 +1012,7 @@ public class Run extends CamelCommand implements CommandLifecycle {
      */
     private int runWithMaven() throws Exception {
         RunRequest request = toRunRequest(exportBaseDir);
-        ExportBaseCommand.applySystemProperties(request);
+        ExportOptions.applySystemProperties(request);
         RunningIntegration integration = new ProjectRunner(runContext()).start(request);
         this.spawnPid = integration.pid();
         // wait for the application to exit as we run in foreground

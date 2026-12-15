@@ -18,6 +18,7 @@ import org.apache.camel.model.BeanFactoryDefinition;
 import org.apache.camel.model.CacheDefinition;
 import org.apache.camel.model.CatchDefinition;
 import org.apache.camel.model.ChoiceDefinition;
+import org.apache.camel.model.ChunkDefinition;
 import org.apache.camel.model.CircuitBreakerDefinition;
 import org.apache.camel.model.ClaimCheckDefinition;
 import org.apache.camel.model.ContextScanDefinition;
@@ -120,6 +121,12 @@ import org.apache.camel.model.app.BeanPropertiesDefinition;
 import org.apache.camel.model.app.BeanPropertyDefinition;
 import org.apache.camel.model.app.ComponentScanDefinition;
 import org.apache.camel.model.app.SSLContextParametersDefinition;
+import org.apache.camel.model.chunker.CharacterSplitterDefinition;
+import org.apache.camel.model.chunker.LineSplitterDefinition;
+import org.apache.camel.model.chunker.ParagraphSplitterDefinition;
+import org.apache.camel.model.chunker.RecursiveSplitterDefinition;
+import org.apache.camel.model.chunker.SentenceSplitterDefinition;
+import org.apache.camel.model.chunker.WordSplitterDefinition;
 import org.apache.camel.model.config.BatchResequencerConfig;
 import org.apache.camel.model.config.StreamResequencerConfig;
 import org.apache.camel.model.dataformat.ASN1DataFormat;
@@ -430,17 +437,17 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "aggregationStrategy", type = "string", required = true, description = "The AggregationStrategy to use. Required. Merges each incoming exchange with the existing already merged exchanges. At first call the oldExchange parameter is null.", displayName = "Aggregation Strategy"),
                     @YamlProperty(name = "aggregationStrategyMethodAllowNull", type = "boolean", defaultValue = "false", description = "If true then null is used as the oldExchange at the very first aggregation, when using POJOs as the AggregationStrategy.", displayName = "Aggregation Strategy Method Allow Null"),
                     @YamlProperty(name = "aggregationStrategyMethodName", type = "string", description = "The method name to use when using a POJO as the AggregationStrategy.", displayName = "Aggregation Strategy Method Name"),
-                    @YamlProperty(name = "closeCorrelationKeyOnCompletion", type = "number", description = "Closes a correlation key when its complete. Late arriving exchanges with a closed correlation key will throw a ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded.", displayName = "Close Correlation Key On Completion"),
+                    @YamlProperty(name = "closeCorrelationKeyOnCompletion", type = "number", description = "Closes a correlation key when it is complete. Late arriving exchanges with a closed correlation key will throw a ClosedCorrelationKeyException. The value is the maximum cache size of closed keys. Use 0 for unbounded.", displayName = "Close Correlation Key On Completion"),
                     @YamlProperty(name = "completeAllOnStop", type = "boolean", defaultValue = "false", description = "If enabled then waits to complete all current and partial (pending) aggregated exchanges when the context is stopped, ensuring the aggregation repository is empty before shutdown.", displayName = "Complete All On Stop"),
-                    @YamlProperty(name = "completionFromBatchConsumer", type = "boolean", defaultValue = "false", description = "Enables batch completion mode where aggregation completes based on the total number of exchanges reported by a batch consumer. Cannot be used together with discardOnAggregationFailure.", displayName = "Completion From Batch Consumer"),
+                    @YamlProperty(name = "completionFromBatchConsumer", type = "boolean", defaultValue = "false", description = "Enables batch completion mode where aggregation completes based on the total number of exchanges reported by a batch consumer. Cannot be used together with discardOnAggregationFailure. Enable eagerCheckCompletion as well, so the batch completion is detected on each incoming exchange.", displayName = "Completion From Batch Consumer"),
                     @YamlProperty(name = "completionInterval", type = "string", description = "A repeating period by which the aggregator will complete all current aggregated exchanges. Cannot be used together with completionTimeout.", displayName = "Completion Interval"),
                     @YamlProperty(name = "completionOnNewCorrelationGroup", type = "boolean", defaultValue = "false", description = "Enables completion on all previous groups when a new incoming correlation group starts. Only one correlation group can be in progress at a time.", displayName = "Completion On New Correlation Group"),
                     @YamlProperty(name = "completionPredicate", type = "object:org.apache.camel.model.ExpressionSubElementDefinition", description = "A predicate to indicate when an aggregated exchange is complete. If not specified and the AggregationStrategy implements Predicate, it will be used as the completionPredicate.", displayName = "Completion Predicate"),
                     @YamlProperty(name = "completionSize", type = "number", description = "Number of messages aggregated before the aggregation is complete. Can also be set as an expression via completionSizeExpression.", displayName = "Completion Size"),
                     @YamlProperty(name = "completionSizeExpression", type = "object:org.apache.camel.model.ExpressionSubElementDefinition", description = "Number of messages aggregated before the aggregation is complete, evaluated as an expression allowing dynamic size values.", displayName = "Completion Size Expression"),
-                    @YamlProperty(name = "completionTimeout", type = "string", description = "Time that an aggregated exchange should be inactive before its complete (timeout). Cannot be used together with completionInterval.", displayName = "Completion Timeout"),
+                    @YamlProperty(name = "completionTimeout", type = "string", description = "Time that an aggregated exchange should be inactive before it is complete (timeout). Cannot be used together with completionInterval. The timeout is an approximation, and there is no guarantee that it triggers exactly after the timeout value.", displayName = "Completion Timeout"),
                     @YamlProperty(name = "completionTimeoutCheckerInterval", type = "string", defaultValue = "1000", description = "Interval in millis for the background task that checks for completion timeouts. Default is 1000 (1 second).", displayName = "Completion Timeout Checker Interval"),
-                    @YamlProperty(name = "completionTimeoutExpression", type = "object:org.apache.camel.model.ExpressionSubElementDefinition", description = "Time in millis that an aggregated exchange should be inactive before its complete (timeout), evaluated as an expression allowing dynamic timeout values.", displayName = "Completion Timeout Expression"),
+                    @YamlProperty(name = "completionTimeoutExpression", type = "object:org.apache.camel.model.ExpressionSubElementDefinition", description = "Time in millis that an aggregated exchange should be inactive before it is complete (timeout), evaluated as an expression allowing dynamic timeout values.", displayName = "Completion Timeout Expression"),
                     @YamlProperty(name = "correlationExpression", type = "object:org.apache.camel.model.ExpressionSubElementDefinition", description = "The expression used to calculate the correlation key to use for aggregation. Exchanges with the same correlation key are aggregated together. If the correlation key cannot be evaluated an Exception is thrown.", displayName = "Correlation Expression"),
                     @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
                     @YamlProperty(name = "disabled", type = "boolean", defaultValue = "false", description = "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.", displayName = "Disabled"),
@@ -454,7 +461,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "note", type = "string", description = "The note for this node", displayName = "Note"),
                     @YamlProperty(name = "optimisticLockRetryPolicy", type = "object:org.apache.camel.model.OptimisticLockRetryPolicyDefinition", description = "Configures retry settings when using optimistic locking.", displayName = "Optimistic Lock Retry Policy"),
                     @YamlProperty(name = "optimisticLocking", type = "boolean", defaultValue = "false", description = "Turns on optimistic locking, which requires the aggregation repository to implement OptimisticLockingAggregationRepository.", displayName = "Optimistic Locking"),
-                    @YamlProperty(name = "optimisticLockingSyncRetry", type = "boolean", defaultValue = "false", description = "When optimistic locking is enabled, retries happen synchronously in the same thread instead of being scheduled on a background thread. This preserves transaction context for repositories that require single-thread transactional guarantees.", displayName = "Optimistic Locking Sync Retry"),
+                    @YamlProperty(name = "optimisticLockingSyncRetry", type = "boolean", defaultValue = "false", description = "When optimistic locking is enabled, retries happen synchronously in the same thread instead of being scheduled on a background thread. This preserves transaction context for repositories that require single-thread transactional guarantees. Only takes effect when optimisticLocking is enabled.", displayName = "Optimistic Locking Sync Retry"),
                     @YamlProperty(name = "parallelProcessing", type = "boolean", defaultValue = "false", description = "When completed exchanges are sent out of the aggregator, this option indicates whether Camel should use a thread pool with multiple threads for concurrency.", displayName = "Parallel Processing"),
                     @YamlProperty(name = "steps", type = "array:org.apache.camel.model.ProcessorDefinition"),
                     @YamlProperty(name = "timeoutCheckerExecutorService", type = "string", description = "Reference to a custom thread pool for the background completion timeout checker.", displayName = "Timeout Checker Executor Service")
@@ -731,8 +738,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "autoDiscoverSchemaResolver", type = "boolean", defaultValue = "true", description = "When not disabled, the SchemaResolver will be looked up into the registry.", displayName = "Auto Discover Schema Resolver"),
                     @YamlProperty(name = "collectionType", type = "string", description = "Refers to a custom collection type to lookup in the registry to use.", displayName = "Collection Type"),
                     @YamlProperty(name = "contentTypeHeader", type = "boolean", defaultValue = "true", description = "Whether the data format should set the Content-Type header with the type from the data format. For example application/xml for data formats marshalling to XML, or application/json for data formats marshalling to JSON", displayName = "Content Type Header"),
-                    @YamlProperty(name = "disableFeatures", type = "string", description = "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma.", displayName = "Disable Features"),
-                    @YamlProperty(name = "enableFeatures", type = "string", description = "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma.", displayName = "Enable Features"),
+                    @YamlProperty(name = "disableFeatures", type = "string", description = "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.", displayName = "Disable Features"),
+                    @YamlProperty(name = "enableFeatures", type = "string", description = "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.", displayName = "Enable Features"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "include", type = "string", description = "If you want to marshal a pojo to JSON, and the pojo has some fields with null values. And you want to skip these null values, you can set this option to NON_NULL.", displayName = "Include"),
                     @YamlProperty(name = "instanceClassName", type = "string", description = "Class name to use for marshal and unmarshalling.", displayName = "Instance Class Name"),
@@ -1474,7 +1481,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             description = "Marshal and unmarshal Java beans to and from flat files (such as CSV, delimited, or fixed length formats)",
             deprecated = false,
             properties = {
-                    @YamlProperty(name = "beanReaderErrorHandlerType", type = "string", description = "To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the fully qualified class name of the error handler.", displayName = "Bean Reader Error Handler Type"),
+                    @YamlProperty(name = "beanReaderErrorHandlerType", type = "string", description = "To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the fully qualified class name of the error handler. The options ignoreUnidentifiedRecords, ignoreUnexpectedRecords and ignoreInvalidRecords may not be in use with a custom error handler.", displayName = "Bean Reader Error Handler Type"),
                     @YamlProperty(name = "encoding", type = "string", description = "The charset to use. Is by default the JVM platform default charset.", displayName = "Encoding"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "ignoreInvalidRecords", type = "boolean", defaultValue = "false", description = "Whether to ignore invalid records.", displayName = "Ignore Invalid Records"),
@@ -1690,8 +1697,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "allowJmsType", type = "boolean", defaultValue = "false", description = "Used for JMS users to allow the JMSType header from the JMS spec to specify a FQN classname to use to unmarshal to.", displayName = "Allow Jms Type"),
                     @YamlProperty(name = "allowUnmarshallType", type = "boolean", defaultValue = "false", description = "If enabled then Jackson CBOR is allowed to attempt to use the CamelCBORUnmarshalType header during the unmarshalling.", displayName = "Allow Unmarshall Type"),
                     @YamlProperty(name = "collectionType", type = "string", description = "Refers to a custom collection type to lookup in the registry to use.", displayName = "Collection Type"),
-                    @YamlProperty(name = "disableFeatures", type = "string", description = "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma.", displayName = "Disable Features"),
-                    @YamlProperty(name = "enableFeatures", type = "string", description = "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma.", displayName = "Enable Features"),
+                    @YamlProperty(name = "disableFeatures", type = "string", description = "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.", displayName = "Disable Features"),
+                    @YamlProperty(name = "enableFeatures", type = "string", description = "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.", displayName = "Enable Features"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "objectMapper", type = "string", description = "Lookup and use the existing CBOR ObjectMapper with the given id when using Jackson.", displayName = "Object Mapper"),
                     @YamlProperty(name = "prettyPrint", type = "boolean", defaultValue = "false", description = "To enable pretty printing output nicely formatted. Is by default false.", displayName = "Pretty Print"),
@@ -1950,6 +1957,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
     }
 
     @YamlType(
+            nodes = "character",
+            types = org.apache.camel.model.chunker.CharacterSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Character Splitter",
+            description = "Splits text into characters and fits as many characters as possible into a segment",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class CharacterSplitterDefinitionDeserializer extends YamlDeserializerBase<CharacterSplitterDefinition> {
+        public CharacterSplitterDefinitionDeserializer() {
+            super(CharacterSplitterDefinition.class);
+        }
+
+        @Override
+        protected CharacterSplitterDefinition newInstance() {
+            return new CharacterSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(CharacterSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
+                    break;
+                }
+                default: {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
             nodes = "choice",
             types = org.apache.camel.model.ChoiceDefinition.class,
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
@@ -1999,6 +2075,104 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 case "when": {
                     java.util.List<org.apache.camel.model.WhenDefinition> val = asFlatList(node, org.apache.camel.model.WhenDefinition.class);
                     target.setWhenClauses(val);
+                    break;
+                }
+                case "id": {
+                    String val = asText(node);
+                    target.setId(val);
+                    break;
+                }
+                case "description": {
+                    String val = asText(node);
+                    target.setDescription(val);
+                    break;
+                }
+                case "note": {
+                    String val = asText(node);
+                    target.setNote(val);
+                    break;
+                }
+                default: {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
+            nodes = "chunker",
+            types = org.apache.camel.model.ChunkDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Chunk",
+            description = "Chunks a text or a document (such as a PDF or an Office file) into an ordered list of segments of bounded size, for embedding and retrieval-augmented generation (RAG), with the document splitters of LangChain4j",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "character", type = "object:org.apache.camel.model.chunker.CharacterSplitterDefinition", required = true, oneOf = "splitter"),
+                    @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
+                    @YamlProperty(name = "disabled", type = "boolean", defaultValue = "false", description = "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.", displayName = "Disabled"),
+                    @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
+                    @YamlProperty(name = "line", type = "object:org.apache.camel.model.chunker.LineSplitterDefinition", required = true, oneOf = "splitter"),
+                    @YamlProperty(name = "note", type = "string", description = "The note for this node", displayName = "Note"),
+                    @YamlProperty(name = "paragraph", type = "object:org.apache.camel.model.chunker.ParagraphSplitterDefinition", required = true, oneOf = "splitter"),
+                    @YamlProperty(name = "recursive", type = "object:org.apache.camel.model.chunker.RecursiveSplitterDefinition", required = true, oneOf = "splitter"),
+                    @YamlProperty(name = "sentence", type = "object:org.apache.camel.model.chunker.SentenceSplitterDefinition", required = true, oneOf = "splitter"),
+                    @YamlProperty(name = "word", type = "object:org.apache.camel.model.chunker.WordSplitterDefinition", required = true, oneOf = "splitter")
+            }
+    )
+    public static class ChunkDefinitionDeserializer extends YamlDeserializerBase<ChunkDefinition> {
+        public ChunkDefinitionDeserializer() {
+            super(ChunkDefinition.class);
+        }
+
+        @Override
+        protected ChunkDefinition newInstance() {
+            return new ChunkDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(ChunkDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "disabled": {
+                    String val = asText(node);
+                    target.setDisabled(val);
+                    break;
+                }
+                case "splitter": {
+                    MappingNode val = asMappingNode(node);
+                    setProperties(target, val);
+                    break;
+                }
+                case "recursive": {
+                    org.apache.camel.model.chunker.RecursiveSplitterDefinition val = asType(node, org.apache.camel.model.chunker.RecursiveSplitterDefinition.class);
+                    target.setSplitter(val);
+                    break;
+                }
+                case "paragraph": {
+                    org.apache.camel.model.chunker.ParagraphSplitterDefinition val = asType(node, org.apache.camel.model.chunker.ParagraphSplitterDefinition.class);
+                    target.setSplitter(val);
+                    break;
+                }
+                case "line": {
+                    org.apache.camel.model.chunker.LineSplitterDefinition val = asType(node, org.apache.camel.model.chunker.LineSplitterDefinition.class);
+                    target.setSplitter(val);
+                    break;
+                }
+                case "sentence": {
+                    org.apache.camel.model.chunker.SentenceSplitterDefinition val = asType(node, org.apache.camel.model.chunker.SentenceSplitterDefinition.class);
+                    target.setSplitter(val);
+                    break;
+                }
+                case "word": {
+                    org.apache.camel.model.chunker.WordSplitterDefinition val = asType(node, org.apache.camel.model.chunker.WordSplitterDefinition.class);
+                    target.setSplitter(val);
+                    break;
+                }
+                case "character": {
+                    org.apache.camel.model.chunker.CharacterSplitterDefinition val = asType(node, org.apache.camel.model.chunker.CharacterSplitterDefinition.class);
+                    target.setSplitter(val);
                     break;
                 }
                 case "id": {
@@ -5054,7 +5228,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "ignoreInvalidEndpoint", type = "boolean", defaultValue = "false", description = "Whether to ignore an invalid endpoint URI when trying to create a producer with that endpoint.", displayName = "Ignore Invalid Endpoint"),
                     @YamlProperty(name = "note", type = "string", description = "The note for this node", displayName = "Note"),
                     @YamlProperty(name = "shareUnitOfWork", type = "boolean", defaultValue = "false", description = "Shares the UnitOfWork with the parent and the resource exchange. Enrich will by default not share unit of work between the parent exchange and the resource exchange. This means the resource exchange has its own individual unit of work.", displayName = "Share Unit Of Work"),
-                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Receive"),
+                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message.", displayName = "Variable Receive"),
                     @YamlProperty(name = "variableSend", type = "string", description = "To use a variable as the source for the message body to send. When using send variable then the message body is taken from this variable instead of the current message, however the headers from the message will still be used as well.", displayName = "Variable Send")
             }
     )
@@ -5520,7 +5694,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "fhirVersion", type = "enum:DSTU2,DSTU2_HL7ORG,DSTU2_1,DSTU3,R4,R5", defaultValue = "R4", description = "The version of FHIR to use. Possible values are: DSTU2, DSTU2_HL7ORG, DSTU2_1, DSTU3, R4, R5.", displayName = "Fhir Version"),
                     @YamlProperty(name = "forceResourceId", type = "string", description = "When encoding, force this resource ID to be encoded as the resource ID. Reference to object of type org.hl7.fhir.instance.model.api.IIdType.", displayName = "Force Resource Id"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
-                    @YamlProperty(name = "omitResourceId", type = "boolean", defaultValue = "false", description = "If set to true (default is false) the ID of any resources being encoded will not be included in the output.", displayName = "Omit Resource Id"),
+                    @YamlProperty(name = "omitResourceId", type = "boolean", defaultValue = "false", description = "If set to true (default is false) the ID of any resources being encoded will not be included in the output. This applies only to root resources, not to contained resources.", displayName = "Omit Resource Id"),
                     @YamlProperty(name = "overrideResourceIdWithBundleEntryFullUrl", type = "boolean", defaultValue = "false", description = "If set to true (which is the default), the Bundle.entry.fullUrl will override the Bundle.entry.resource's resource id if the fullUrl is defined.", displayName = "Override Resource Id With Bundle Entry Full Url"),
                     @YamlProperty(name = "parserErrorHandler", type = "string", description = "Registers an error handler which will be invoked when any parse errors are found. Reference to object of type ca.uhn.fhir.parser.IParserErrorHandler.", displayName = "Parser Error Handler"),
                     @YamlProperty(name = "parserOptions", type = "string", description = "Sets the parser options object which will be used to supply default options to newly created parsers. Reference to object of type ca.uhn.fhir.context.ParserOptions.", displayName = "Parser Options"),
@@ -5667,7 +5841,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "fhirVersion", type = "enum:DSTU2,DSTU2_HL7ORG,DSTU2_1,DSTU3,R4,R5", defaultValue = "R4", description = "The version of FHIR to use. Possible values are: DSTU2, DSTU2_HL7ORG, DSTU2_1, DSTU3, R4, R5.", displayName = "Fhir Version"),
                     @YamlProperty(name = "forceResourceId", type = "string", description = "When encoding, force this resource ID to be encoded as the resource ID. Reference to object of type org.hl7.fhir.instance.model.api.IIdType.", displayName = "Force Resource Id"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
-                    @YamlProperty(name = "omitResourceId", type = "boolean", defaultValue = "false", description = "If set to true (default is false) the ID of any resources being encoded will not be included in the output.", displayName = "Omit Resource Id"),
+                    @YamlProperty(name = "omitResourceId", type = "boolean", defaultValue = "false", description = "If set to true (default is false) the ID of any resources being encoded will not be included in the output. This applies only to root resources, not to contained resources.", displayName = "Omit Resource Id"),
                     @YamlProperty(name = "overrideResourceIdWithBundleEntryFullUrl", type = "boolean", defaultValue = "false", description = "If set to true (which is the default), the Bundle.entry.fullUrl will override the Bundle.entry.resource's resource id if the fullUrl is defined.", displayName = "Override Resource Id With Bundle Entry Full Url"),
                     @YamlProperty(name = "parserErrorHandler", type = "string", description = "Registers an error handler which will be invoked when any parse errors are found. Reference to object of type ca.uhn.fhir.parser.IParserErrorHandler.", displayName = "Parser Error Handler"),
                     @YamlProperty(name = "parserOptions", type = "string", description = "Sets the parser options object which will be used to supply default options to newly created parsers. Reference to object of type ca.uhn.fhir.context.ParserOptions.", displayName = "Parser Options"),
@@ -7064,7 +7238,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             deprecated = false,
             properties = {
                     @YamlProperty(name = "__extends", type = "object:org.apache.camel.model.language.ExpressionDefinition", required = true, oneOf = "expression"),
-                    @YamlProperty(name = "completionEager", type = "boolean", defaultValue = "false", description = "Sets whether to complete the idempotent consumer eager or when the exchange is done.", displayName = "Completion Eager"),
+                    @YamlProperty(name = "completionEager", type = "boolean", defaultValue = "false", description = "Sets whether to complete the idempotent consumer eager or when the exchange is done. If eager, then what happens to the exchange after the idempotent consumer block does not affect the state; otherwise a later failure rolls back the state.", displayName = "Completion Eager"),
                     @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
                     @YamlProperty(name = "disabled", type = "boolean", defaultValue = "false", description = "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.", displayName = "Disabled"),
                     @YamlProperty(name = "eager", type = "boolean", defaultValue = "true", description = "Sets whether to eagerly add the key to the idempotent repository or wait until the exchange is complete. Eager is default enabled.", displayName = "Eager"),
@@ -7073,7 +7247,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "idempotentRepository", type = "string", required = true, description = "Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates.", displayName = "Idempotent Repository"),
                     @YamlProperty(name = "note", type = "string", description = "The note for this node", displayName = "Note"),
                     @YamlProperty(name = "removeOnFailure", type = "boolean", defaultValue = "true", description = "Sets whether to remove or keep the key on failure. The default behavior is to remove the key on failure.", displayName = "Remove On Failure"),
-                    @YamlProperty(name = "skipDuplicate", type = "boolean", defaultValue = "true", description = "Sets whether to skip duplicates or not. The default behavior is to skip duplicates.", displayName = "Skip Duplicate"),
+                    @YamlProperty(name = "skipDuplicate", type = "boolean", defaultValue = "true", description = "Sets whether to skip duplicates or not. The default behavior is to skip duplicates. A duplicate message has the exchange property CamelDuplicateMessage set to true.", displayName = "Skip Duplicate"),
                     @YamlProperty(name = "steps", type = "array:org.apache.camel.model.ProcessorDefinition")
             }
     )
@@ -7233,7 +7407,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             types = org.apache.camel.model.InterceptDefinition.class,
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "Intercept",
-            description = "Intercepts each message at every processing step in the route, allowing cross-cutting logic such as logging or auditing",
+            description = "Intercepts each message at every processing step of the main route path, allowing cross-cutting logic such as logging or auditing",
             deprecated = false,
             properties = {
                     @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
@@ -7925,7 +8099,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             description = "Unmarshal XML payloads to POJOs and back using JAXB2 XML marshalling standard",
             deprecated = false,
             properties = {
-                    @YamlProperty(name = "accessExternalSchemaProtocols", type = "string", description = "Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element.", displayName = "Access External Schema Protocols"),
+                    @YamlProperty(name = "accessExternalSchemaProtocols", type = "string", description = "Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element. Use false or none to deny all access, a protocol such as file to allow only that protocol, or all to allow all protocols.", displayName = "Access External Schema Protocols"),
                     @YamlProperty(name = "allowPartClassFromHeader", type = "boolean", defaultValue = "false", description = "Whether the CamelJaxbPartClass and CamelJaxbPartNamespace headers are used, when set, instead of the partClass and partNamespace options when marshalling and unmarshalling. Enable it only when the route sets these headers itself, not on routes that receive them from external systems.", displayName = "Allow Part Class From Header"),
                     @YamlProperty(name = "contentTypeHeader", type = "boolean", defaultValue = "true", description = "Whether the data format should set the Content-Type header with the type from the data format. For example application/xml for data formats marshalling to XML, or application/json for data formats marshalling to JSON", displayName = "Content Type Header"),
                     @YamlProperty(name = "contextPath", type = "string", required = true, description = "Package name where your JAXB classes are located. The package must have an ObjectFactory class or a jaxb.index file that lists the classes. To use a class name instead, set contextPathIsClassName to true.", displayName = "Context Path"),
@@ -8234,8 +8408,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "combineUnicodeSurrogates", type = "boolean", defaultValue = "false", description = "Force generator that outputs JSON content to combine surrogate pairs (if any) into 4-byte characters. This should be preferred when using 4-byte characters such as Japanese.", displayName = "Combine Unicode Surrogates"),
                     @YamlProperty(name = "contentTypeHeader", type = "boolean", defaultValue = "true", description = "Whether the data format should set the Content-Type header with the type from the data format. For example application/xml for data formats marshalling to XML, or application/json for data formats marshalling to JSON", displayName = "Content Type Header"),
                     @YamlProperty(name = "dateFormatPattern", type = "string", description = "To configure the date format while marshall or unmarshall Date fields in JSON using Gson", displayName = "Date Format Pattern"),
-                    @YamlProperty(name = "disableFeatures", type = "string", description = "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name.", displayName = "Disable Features"),
-                    @YamlProperty(name = "enableFeatures", type = "string", description = "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name.", displayName = "Enable Features"),
+                    @YamlProperty(name = "disableFeatures", type = "string", description = "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.", displayName = "Disable Features"),
+                    @YamlProperty(name = "enableFeatures", type = "string", description = "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.", displayName = "Enable Features"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "include", type = "string", description = "If you want to marshal a POJO to JSON, and the POJO has some fields with null values. And you want to skip these null values, you can set this option to NON_NULL.", displayName = "Include"),
                     @YamlProperty(name = "jsonView", type = "string", description = "When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use JSON views to accomplish this. This option is to refer to the class which has JsonView annotations.", displayName = "Json View"),
@@ -8247,7 +8421,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "objectMapper", type = "string", description = "Lookup and use the existing ObjectMapper with the given id when using Jackson.", displayName = "Object Mapper"),
                     @YamlProperty(name = "prettyPrint", type = "boolean", defaultValue = "false", description = "To enable pretty printing output nicely formatted. Is by default false.", displayName = "Pretty Print"),
                     @YamlProperty(name = "schemaResolver", type = "string", description = "Optional schema resolver used to lookup schemas for the data in transit.", displayName = "Schema Resolver"),
-                    @YamlProperty(name = "timezone", type = "string", description = "If set then Jackson will use the Timezone when marshalling/unmarshalling.", displayName = "Timezone"),
+                    @YamlProperty(name = "timezone", type = "string", description = "If set then Jackson will use the Timezone when marshalling/unmarshalling. Has no effect on the other JSON libraries, such as Gson and Fastjson.", displayName = "Timezone"),
                     @YamlProperty(name = "unmarshalType", type = "string", description = "Class name of the java type to use when unmarshalling.", displayName = "Unmarshal Type"),
                     @YamlProperty(name = "useDefaultObjectMapper", type = "boolean", defaultValue = "true", description = "Whether to lookup and use default Jackson ObjectMapper from the registry. The registry is only searched when autoDiscoverObjectMapper is true as well.", displayName = "Use Default Object Mapper"),
                     @YamlProperty(name = "useList", type = "boolean", defaultValue = "false", description = "To unmarshal to a List of Map or a List of Pojo.", displayName = "Use List")
@@ -8695,7 +8869,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "LangChain4J Tokenizer with character splitter",
             description = "Splits text into chunks by character count, using LangChain4j's character tokenizer for AI text processing",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxOverlap", type = "number", required = true, description = "The maximum number of tokens that can overlap in each segment.", displayName = "Max Overlap"),
@@ -8758,7 +8932,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "LangChain4J Tokenizer with line splitter",
             description = "Splits text into chunks line by line, using LangChain4j's line tokenizer for AI text processing",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxOverlap", type = "number", required = true, description = "The maximum number of tokens that can overlap in each segment.", displayName = "Max Overlap"),
@@ -8821,7 +8995,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "LangChain4J Tokenizer with paragraph splitter",
             description = "Splits text into chunks by paragraph boundaries, using LangChain4j's paragraph tokenizer for AI text processing",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxOverlap", type = "number", required = true, description = "The maximum number of tokens that can overlap in each segment.", displayName = "Max Overlap"),
@@ -8884,7 +9058,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "LangChain4J Tokenizer with sentence splitter",
             description = "Splits text into chunks by sentence boundaries, using LangChain4j's sentence tokenizer for AI text processing",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxOverlap", type = "number", required = true, description = "The maximum number of tokens that can overlap in each segment.", displayName = "Max Overlap"),
@@ -9006,7 +9180,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "LangChain4J Tokenizer with word splitter",
             description = "Splits text into chunks by word boundaries, using LangChain4j's word tokenizer for AI text processing",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxOverlap", type = "number", required = true, description = "The maximum number of tokens that can overlap in each segment.", displayName = "Max Overlap"),
@@ -9130,6 +9304,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     } else {
                         return false;
                     }
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
+            nodes = "line",
+            types = org.apache.camel.model.chunker.LineSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Line Splitter",
+            description = "Splits text at line breaks and fits as many lines as possible into a segment; a line that is too long is split by sentences",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class LineSplitterDefinitionDeserializer extends YamlDeserializerBase<LineSplitterDefinition> {
+        public LineSplitterDefinitionDeserializer() {
+            super(LineSplitterDefinition.class);
+        }
+
+        @Override
+        protected LineSplitterDefinition newInstance() {
+            return new LineSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(LineSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
+                    break;
+                }
+                default: {
+                    return false;
                 }
             }
             return true;
@@ -9575,8 +9818,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "univocityCsv", type = "object:org.apache.camel.model.dataformat.UniVocityCsvDataFormat", required = true, oneOf = "dataFormatType"),
                     @YamlProperty(name = "univocityFixed", type = "object:org.apache.camel.model.dataformat.UniVocityFixedDataFormat", required = true, oneOf = "dataFormatType"),
                     @YamlProperty(name = "univocityTsv", type = "object:org.apache.camel.model.dataformat.UniVocityTsvDataFormat", required = true, oneOf = "dataFormatType"),
-                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Receive"),
-                    @YamlProperty(name = "variableSend", type = "string", description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Send"),
+                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message.", displayName = "Variable Receive"),
+                    @YamlProperty(name = "variableSend", type = "string", description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The headers of the current message are still used.", displayName = "Variable Send"),
                     @YamlProperty(name = "xmlSecurity", type = "object:org.apache.camel.model.dataformat.XMLSecurityDataFormat", required = true, oneOf = "dataFormatType"),
                     @YamlProperty(name = "xsdJson", type = "object:org.apache.camel.model.dataformat.XsdJsonDataFormat", required = true, oneOf = "dataFormatType"),
                     @YamlProperty(name = "yaml", type = "object:org.apache.camel.model.dataformat.YAMLDataFormat", required = true, oneOf = "dataFormatType"),
@@ -9917,7 +10160,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "ref", type = "string", description = "Reference to an existing bean (bean id) to lookup in the registry.", displayName = "Ref"),
                     @YamlProperty(name = "resolveResource", type = "boolean", defaultValue = "false", description = "Whether a result of the expression that is a String starting with resource: is loaded as a resource and its content becomes the result, e.g. a script that returns resource:templates/order.json. The name has no scheme and is loaded from the classpath: camel run puts the files given on the command line on the classpath and export puts them in src/main/resources, so the same name works in both. A name with a scheme (file:, http: ...) or with .. fails. Let the route choose the name, such as a fixed folder with a name picked by the route, and do not take it straight from the message. Off by default; the resource: prefix on the expression text itself is always resolved. Applies to the expression used as a value, not as a predicate.", displayName = "Resolve Resource"),
                     @YamlProperty(name = "resultType", type = "string", description = "The class of the result type (type from output).", displayName = "Result Type"),
-                    @YamlProperty(name = "scope", type = "enum:Singleton,Request,Prototype", defaultValue = "Singleton", description = "Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint.", displayName = "Scope"),
+                    @YamlProperty(name = "scope", type = "enum:Singleton,Request,Prototype", defaultValue = "Singleton", description = "Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint. A singleton bean must be thread-safe. Request scope creates or looks up the bean once per exchange, and prototype scope on every call (a lookup then depends on the bean registry).", displayName = "Scope"),
                     @YamlProperty(name = "trim", type = "boolean", defaultValue = "true", description = "Whether to trim the source code to remove leading and trailing whitespaces and line breaks.", displayName = "Trim"),
                     @YamlProperty(name = "validate", type = "boolean", defaultValue = "true", description = "Whether to validate the bean has the configured method.", displayName = "Validate")
             }
@@ -10091,14 +10334,14 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "note", type = "string", description = "The note for this node", displayName = "Note"),
                     @YamlProperty(name = "onPrepare", type = "string", description = "Reference to a processor for preparing the exchange to be sent. Can be used to deep-clone messages that should be sent.", displayName = "On Prepare"),
-                    @YamlProperty(name = "parallelAggregate", type = "boolean", deprecated = true, defaultValue = "false", description = "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive higher performance when the AggregationStrategy is implemented as thread-safe.", displayName = "Parallel Aggregate"),
+                    @YamlProperty(name = "parallelAggregate", type = "boolean", deprecated = true, defaultValue = "false", description = "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve higher performance when the AggregationStrategy is implemented as thread-safe.", displayName = "Parallel Aggregate"),
                     @YamlProperty(name = "parallelProcessing", type = "boolean", defaultValue = "false", description = "If enabled then sending messages to the multicasts occurs concurrently. The caller thread still waits until all messages are fully processed before it continues.", displayName = "Parallel Processing"),
                     @YamlProperty(name = "shareUnitOfWork", type = "boolean", defaultValue = "false", description = "Shares the unit of work with the parent and each of the multicast exchanges. By default each multicast exchange has its own individual unit of work.", displayName = "Share Unit Of Work"),
                     @YamlProperty(name = "steps", type = "array:org.apache.camel.model.ProcessorDefinition"),
-                    @YamlProperty(name = "stopOnException", type = "boolean", defaultValue = "false", description = "If enabled then stops further multicast processing if an exception or failure occurred during processing of an exchange, and the caused exception will be thrown. The default behavior is to not stop but continue processing till the end.", displayName = "Stop On Exception"),
+                    @YamlProperty(name = "stopOnException", type = "boolean", defaultValue = "false", description = "If enabled then stops further multicast processing if an exception or failure occurred during processing of an exchange, and the caused exception will be thrown. It also stops when the exception was handled by the error handler, such as by onException. The default behavior is to not stop but continue processing till the end.", displayName = "Stop On Exception"),
                     @YamlProperty(name = "streaming", type = "boolean", defaultValue = "false", description = "If enabled then Camel will process replies out-of-order, in the order they come back. If disabled, Camel will process replies in the same order as defined by the multicast.", displayName = "Streaming"),
                     @YamlProperty(name = "synchronous", type = "boolean", defaultValue = "false", description = "When enabled then the same thread is used to continue routing after the multicast is complete, even if parallel processing is enabled.", displayName = "Synchronous"),
-                    @YamlProperty(name = "timeout", type = "string", defaultValue = "0", description = "Total timeout in millis when using parallel processing. If the multicast has not been able to process all replies within the given timeframe, then the timeout triggers and the multicast breaks out and continues.", displayName = "Timeout")
+                    @YamlProperty(name = "timeout", type = "string", defaultValue = "0", description = "Total timeout in millis when using parallel processing. If the multicast has not been able to process all replies within the given timeframe, then the timeout triggers and the multicast breaks out and continues. Tasks that are still running when the timeout is reached may continue to run.", displayName = "Timeout")
             }
     )
     public static class MulticastDefinitionDeserializer extends YamlDeserializerBase<MulticastDefinition> {
@@ -10545,7 +10788,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "onWhen", type = "object:org.apache.camel.model.OnWhenDefinition", description = "To use an expression to only trigger routing this completion steps in specific situations", displayName = "On When"),
                     @YamlProperty(name = "parallelProcessing", type = "boolean", defaultValue = "false", description = "If enabled then the on completion process will run asynchronously by a separate thread from a thread pool. By default this is false, meaning the on completion process will run synchronously using the same caller thread as from the route.", displayName = "Parallel Processing"),
                     @YamlProperty(name = "steps", type = "array:org.apache.camel.model.ProcessorDefinition"),
-                    @YamlProperty(name = "useOriginalMessage", type = "boolean", defaultValue = "false", description = "Will use the original input message when an Exchange for this on completion. By default this feature is off.", displayName = "Use Original Message")
+                    @YamlProperty(name = "useOriginalMessage", type = "boolean", defaultValue = "false", description = "Will use the original input message when an Exchange for this on completion. By default this feature is off. The original message is the input of the current unit of work, which typically spans one route, or several routes connected by internal endpoints such as direct or seda.", displayName = "Use Original Message")
             }
     )
     public static class OnCompletionDefinitionDeserializer extends YamlDeserializerBase<OnCompletionDefinition> {
@@ -10653,8 +10896,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "redeliveryPolicyRef", type = "string", description = "Sets a reference to a redelivery policy to lookup in the registry to be used.", displayName = "Redelivery Policy Ref"),
                     @YamlProperty(name = "retryWhile", type = "object:org.apache.camel.model.ExpressionSubElementDefinition", description = "Sets a predicate to control whether redelivery should continue. Redelivery continues as long as the predicate evaluates to true.", displayName = "Retry While"),
                     @YamlProperty(name = "steps", type = "array:org.apache.camel.model.ProcessorDefinition"),
-                    @YamlProperty(name = "useOriginalBody", type = "boolean", defaultValue = "false", description = "If enabled, uses the original input message body (but not headers) when the exchange is moved to the dead letter queue after all redelivery attempts have been exhausted. This allows enriching the message with custom headers while keeping the original body. Cannot be used together with useOriginalMessage.", displayName = "Use Original Body"),
-                    @YamlProperty(name = "useOriginalMessage", type = "boolean", defaultValue = "false", description = "If enabled, uses the original input message (body and headers) when the exchange is moved to the dead letter queue after all redelivery attempts have been exhausted. Cannot be used together with useOriginalBody.", displayName = "Use Original Message")
+                    @YamlProperty(name = "useOriginalBody", type = "boolean", defaultValue = "false", description = "If enabled, the steps of this onException get the original input message body (but not headers) instead of the body as the route changed it before the failure, and so does a dead letter queue. Inside a Splitter, the original body is the split message, such as the line being processed. This allows enriching the message with custom headers while keeping the original body. Cannot be used together with useOriginalMessage.", displayName = "Use Original Body"),
+                    @YamlProperty(name = "useOriginalMessage", type = "boolean", defaultValue = "false", description = "If enabled, the steps of this onException get the original input message (body and headers) instead of the message as the route changed it before the failure, and so does a dead letter queue. Inside a Splitter, the original message is the split message, such as the line being processed. Cannot be used together with useOriginalBody.", displayName = "Use Original Message")
             }
     )
     public static class OnExceptionDefinitionDeserializer extends YamlDeserializerBase<OnExceptionDefinition> {
@@ -11302,13 +11545,13 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "keyFileName", type = "string", description = "Filename of the keyring; must be accessible as a classpath resource (but you can specify a location in the file system by using the file: prefix).", displayName = "Key File Name"),
                     @YamlProperty(name = "keyUserid", type = "string", description = "The user ID of the key in the PGP keyring used during encryption. Can also be only a part of a user ID.", displayName = "Key Userid"),
                     @YamlProperty(name = "password", type = "string", description = "Password used when opening the private key (not used for encryption).", displayName = "Password"),
-                    @YamlProperty(name = "provider", type = "string", description = "Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the IAIK JCE provider.", displayName = "Provider"),
+                    @YamlProperty(name = "provider", type = "string", description = "Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the IAIK JCE provider. The Sun JCE provider does not work.", displayName = "Provider"),
                     @YamlProperty(name = "requireIntegrityProtection", type = "boolean", defaultValue = "true", description = "Whether a message must be integrity protected in order to be decrypted. The legacy symmetrically encrypted data packet carries no modification detection code, and the packet type is chosen by whoever produced the message, so accepting it lets the sender decide whether the integrity check applies. Set to false only to interoperate with a sender that still emits the legacy packet.", displayName = "Require Integrity Protection"),
                     @YamlProperty(name = "signatureKeyFileName", type = "string", description = "Filename of the keyring to use for signing (during encryption) or for signature verification (during decryption); must be accessible as a classpath resource (but you can specify a location in the file system by using the file: prefix).", displayName = "Signature Key File Name"),
                     @YamlProperty(name = "signatureKeyRing", type = "string", description = "Keyring used for signing/verifying as byte array. You cannot set the signatureKeyFileName and signatureKeyRing at the same time.", displayName = "Signature Key Ring"),
-                    @YamlProperty(name = "signatureKeyUserid", type = "string", description = "User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during decryption).", displayName = "Signature Key Userid"),
+                    @YamlProperty(name = "signatureKeyUserid", type = "string", description = "User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during decryption). If no User ID is set for the signature verification, then any public key of the public keyring can be used.", displayName = "Signature Key Userid"),
                     @YamlProperty(name = "signaturePassword", type = "string", description = "Password used when opening the private key used for signing (during encryption).", displayName = "Signature Password"),
-                    @YamlProperty(name = "signatureVerificationOption", type = "string", description = "Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore, no_signature_allowed.", displayName = "Signature Verification Option")
+                    @YamlProperty(name = "signatureVerificationOption", type = "string", description = "Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore, no_signature_allowed. optional verifies the signatures when there are any, required fails without a signature, ignore skips the verification, and no_signature_allowed fails when the message is signed.", displayName = "Signature Verification Option")
             }
     )
     public static class PGPDataFormatDeserializer extends YamlDeserializerBase<PGPDataFormat> {
@@ -11541,6 +11784,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
     }
 
     @YamlType(
+            nodes = "paragraph",
+            types = org.apache.camel.model.chunker.ParagraphSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Paragraph Splitter",
+            description = "Splits text at blank lines and fits as many paragraphs as possible into a segment; a paragraph that is too long is split by sentences",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class ParagraphSplitterDefinitionDeserializer extends YamlDeserializerBase<ParagraphSplitterDefinition> {
+        public ParagraphSplitterDefinitionDeserializer() {
+            super(ParagraphSplitterDefinition.class);
+        }
+
+        @Override
+        protected ParagraphSplitterDefinition newInstance() {
+            return new ParagraphSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(ParagraphSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
+                    break;
+                }
+                default: {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
             nodes = "param",
             types = org.apache.camel.model.rest.ParamDefinition.class,
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
@@ -11551,7 +11863,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "allowableValues", type = "array:org.apache.camel.model.ValueDefinition", description = "List of allowable values for the parameter (enum).", displayName = "Allowable Values"),
                     @YamlProperty(name = "arrayType", type = "string", defaultValue = "string", description = "Sets the parameter array type. Required if data type is array. Describes the type of items in the array.", displayName = "Array Type"),
                     @YamlProperty(name = "collectionFormat", type = "enum:csv,multi,pipes,ssv,tsv", defaultValue = "csv", description = "Sets the parameter collection format.", displayName = "Collection Format"),
-                    @YamlProperty(name = "dataFormat", type = "string", description = "The data format of the parameter such as binary, date, date-time, or password.", displayName = "Data Format"),
+                    @YamlProperty(name = "dataFormat", type = "string", description = "The data format of the parameter such as binary, date, date-time, or password. The format is usually derived from the dataType alone.", displayName = "Data Format"),
                     @YamlProperty(name = "dataType", type = "string", defaultValue = "string", description = "Sets the parameter data type such as string, integer, or boolean.", displayName = "Data Type"),
                     @YamlProperty(name = "defaultValue", type = "string", description = "The default value of the parameter.", displayName = "Default Value"),
                     @YamlProperty(name = "description", type = "string", description = "Description of the parameter.", displayName = "Description"),
@@ -11884,7 +12196,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "disabled", type = "boolean", defaultValue = "false", description = "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.", displayName = "Disabled"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "note", type = "string", description = "The note for this node", displayName = "Note"),
-                    @YamlProperty(name = "untilCheck", type = "string", required = true, description = "Predicate to evaluate whether the processing can resume. Returns true if consumption can resume, or false otherwise.", displayName = "Until Check")
+                    @YamlProperty(name = "untilCheck", type = "string", required = true, description = "Predicate to evaluate whether the processing can resume. Returns true if consumption can resume, or false otherwise. When the predicate is called depends on the component.", displayName = "Until Check")
             }
     )
     public static class PausableDefinitionDeserializer extends YamlDeserializerBase<PausableDefinition> {
@@ -12086,7 +12398,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "parameters", type = "object"),
                     @YamlProperty(name = "timeout", type = "string", defaultValue = "20000", description = "Timeout in millis when polling from the external service. The default value is 20000 (20 seconds).", displayName = "Timeout"),
                     @YamlProperty(name = "uri", type = "string", required = true, description = "The uri of the endpoint to poll a single message from. The result is stored in the original message body (or in a variable if variableReceive is set).", displayName = "Uri"),
-                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Receive")
+                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message.", displayName = "Variable Receive")
             }
     )
     public static class PollDefinitionDeserializer extends YamlDeserializerEndpointAwareBase<PollDefinition> {
@@ -12181,8 +12493,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "ignoreInvalidEndpoint", type = "boolean", defaultValue = "false", description = "Whether to ignore an invalid endpoint URI when trying to create a consumer with that endpoint.", displayName = "Ignore Invalid Endpoint"),
                     @YamlProperty(name = "note", type = "string", description = "The note for this node", displayName = "Note"),
-                    @YamlProperty(name = "timeout", type = "string", defaultValue = "-1", description = "Timeout in millis when polling from the external service. A negative value waits until a message is available (could block indefinitely). Zero attempts to receive immediately without waiting. A positive value waits up to the given timeout.", displayName = "Timeout"),
-                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Receive")
+                    @YamlProperty(name = "timeout", type = "string", defaultValue = "-1", description = "Timeout in millis when polling from the external service. A negative value waits until a message is available (could block indefinitely). Zero attempts to receive immediately without waiting. A positive value waits up to the given timeout. As the default (-1) can block indefinitely, it is recommended to set a timeout.", displayName = "Timeout"),
+                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message.", displayName = "Variable Receive")
             }
     )
     public static class PollEnrichDefinitionDeserializer extends YamlDeserializerBase<PollEnrichDefinition> {
@@ -13314,7 +13626,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             deprecated = false,
             properties = {
                     @YamlProperty(name = "__extends", type = "object:org.apache.camel.model.language.ExpressionDefinition", required = true, oneOf = "expression"),
-                    @YamlProperty(name = "aggregationStrategy", type = "string", description = "Sets the AggregationStrategy to be used to assemble the replies from the recipients, into a single outgoing message.", displayName = "Aggregation Strategy"),
+                    @YamlProperty(name = "aggregationStrategy", type = "string", description = "Sets the AggregationStrategy to be used to assemble the replies from the recipients, into a single outgoing message. By default Camel uses the last reply as the outgoing message.", displayName = "Aggregation Strategy"),
                     @YamlProperty(name = "aggregationStrategyMethodAllowNull", type = "boolean", defaultValue = "false", description = "If this option is false then the aggregate method is not used if there was no data to enrich. If this option is true then null values is used as the oldExchange (when no data to enrich), when using POJOs as the AggregationStrategy.", displayName = "Aggregation Strategy Method Allow Null"),
                     @YamlProperty(name = "aggregationStrategyMethodName", type = "string", description = "This option can be used to explicitly declare the method name to use, when using POJOs as the AggregationStrategy.", displayName = "Aggregation Strategy Method Name"),
                     @YamlProperty(name = "allowedSchemes", type = "string", description = "Sets an optional comma-separated allow-list of component schemes that the dynamic recipient may resolve to (e.g. http,https). When set, a dynamic endpoint whose scheme is not in the list is rejected. This is a defence-in-depth restriction, useful for low-code / Kamelet deployments; by default (unset) any scheme is allowed.", displayName = "Allowed Schemes"),
@@ -13328,13 +13640,13 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "ignoreInvalidEndpoints", type = "boolean", defaultValue = "false", description = "Whether to ignore an invalid endpoint URI when trying to create a producer with that endpoint.", displayName = "Ignore Invalid Endpoints"),
                     @YamlProperty(name = "note", type = "string", description = "The note for this node", displayName = "Note"),
                     @YamlProperty(name = "onPrepare", type = "string", description = "Uses the Processor when preparing the exchange to be sent. This can be used to deep-clone messages that should be sent, or any custom logic needed before the exchange is sent.", displayName = "On Prepare"),
-                    @YamlProperty(name = "parallelAggregate", type = "boolean", deprecated = true, defaultValue = "false", description = "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive higher performance when the AggregationStrategy is implemented as thread-safe.", displayName = "Parallel Aggregate"),
+                    @YamlProperty(name = "parallelAggregate", type = "boolean", deprecated = true, defaultValue = "false", description = "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve higher performance when the AggregationStrategy is implemented as thread-safe.", displayName = "Parallel Aggregate"),
                     @YamlProperty(name = "parallelProcessing", type = "boolean", defaultValue = "false", description = "If enabled then sending messages to the recipients occurs concurrently. Note the caller thread will still wait until all messages has been fully processed, before it continues.", displayName = "Parallel Processing"),
                     @YamlProperty(name = "shareUnitOfWork", type = "boolean", defaultValue = "false", description = "Shares the UnitOfWork with the parent and each of the sub messages. Recipient List will by default not share unit of work between the parent exchange and each recipient exchange. This means each sub exchange has its own individual unit of work.", displayName = "Share Unit Of Work"),
-                    @YamlProperty(name = "stopOnException", type = "boolean", defaultValue = "false", description = "Stops further processing if an exception or failure occurred during processing of an exchange and the caused exception will be thrown.", displayName = "Stop On Exception"),
+                    @YamlProperty(name = "stopOnException", type = "boolean", defaultValue = "false", description = "Stops further processing if an exception or failure occurred during processing of an exchange and the caused exception will be thrown. It also stops when the exception was handled by the error handler, such as by onException.", displayName = "Stop On Exception"),
                     @YamlProperty(name = "streaming", type = "boolean", defaultValue = "false", description = "If enabled then Camel will process replies out-of-order, eg in the order they come back. If disabled, Camel will process replies in the same order as defined by the recipient list.", displayName = "Streaming"),
                     @YamlProperty(name = "synchronous", type = "boolean", defaultValue = "false", description = "Sets whether synchronous processing should be strictly used. When enabled then the same thread is used to continue routing after the recipient list is complete, even if parallel processing is enabled.", displayName = "Synchronous"),
-                    @YamlProperty(name = "timeout", type = "string", defaultValue = "0", description = "Sets a total timeout specified in millis, when using parallel processing. If the Recipient List hasn't been able to send and process all replies within the given timeframe, then the timeout triggers and the Recipient List breaks out and continues.", displayName = "Timeout")
+                    @YamlProperty(name = "timeout", type = "string", defaultValue = "0", description = "Sets a total timeout specified in millis, when using parallel processing. If the Recipient List hasn't been able to send and process all replies within the given timeframe, then the timeout triggers and the Recipient List breaks out and continues. Tasks that are still running when the timeout is reached may continue to run.", displayName = "Timeout")
             }
     )
     public static class RecipientListDefinitionDeserializer extends YamlDeserializerBase<RecipientListDefinition> {
@@ -13469,6 +13781,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     } else {
                         return false;
                     }
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
+            nodes = "recursive",
+            types = org.apache.camel.model.chunker.RecursiveSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Recursive Splitter",
+            description = "Splits text by paragraphs first and fits as many as possible into a segment; a paragraph that is too long is split by lines, then sentences, words and characters, as LangChain4j's recommended splitter for generic text does",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class RecursiveSplitterDefinitionDeserializer extends YamlDeserializerBase<RecursiveSplitterDefinition> {
+        public RecursiveSplitterDefinitionDeserializer() {
+            super(RecursiveSplitterDefinition.class);
+        }
+
+        @Override
+        protected RecursiveSplitterDefinition newInstance() {
+            return new RecursiveSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(RecursiveSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
+                    break;
+                }
+                default: {
+                    return false;
                 }
             }
             return true;
@@ -14256,7 +14637,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "bulkheadMaxConcurrentCalls", type = "number", defaultValue = "25", description = "Configures the max amount of concurrent calls the bulkhead will support.", displayName = "Bulkhead Max Concurrent Calls"),
                     @YamlProperty(name = "bulkheadMaxWaitDuration", type = "string", defaultValue = "0", description = "Configures a maximum amount of time which the calling thread will wait to enter the bulkhead. The default is 0 (no waiting).", displayName = "Bulkhead Max Wait Duration"),
                     @YamlProperty(name = "circuitBreaker", type = "string", description = "Refers to an existing io.github.resilience4j.circuitbreaker.CircuitBreaker instance to lookup and use from the registry. When using this, then any other circuit breaker options are not in use.", displayName = "Circuit Breaker"),
-                    @YamlProperty(name = "config", type = "string", description = "Refers to an existing io.github.resilience4j.circuitbreaker.CircuitBreakerConfig instance to lookup and use from the registry.", displayName = "Config"),
+                    @YamlProperty(name = "config", type = "string", description = "Refers to an existing io.github.resilience4j.circuitbreaker.CircuitBreakerConfig instance to lookup and use from the registry. It is used as the base configuration, and the other circuit breaker options that are configured are applied on top of it. When recordExceptions or ignoreExceptions are also set, they replace a custom record or ignore exception predicate of the referenced config instead of combining with it, while its exception classes are kept. When the circuitBreaker option is also set, that circuit breaker keeps its own configuration, and only the record and ignore exceptions of this config decide whether the fallback runs.", displayName = "Config"),
                     @YamlProperty(name = "failureRateThreshold", type = "number", defaultValue = "50", description = "Configures the failure rate threshold in percentage. If the failure rate is equal or greater than the threshold the CircuitBreaker transitions to open and starts short-circuiting calls.", displayName = "Failure Rate Threshold"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "ignoreException", type = "array:string", description = "Configure a list of exceptions that are ignored and neither count as a failure nor success. Any exception matching or inheriting from one of the list will not count as a failure nor success, even if the exception is part of recordExceptions.", displayName = "Ignore Exception"),
@@ -14453,7 +14834,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "allowableValues", type = "array:org.apache.camel.model.ValueDefinition", description = "List of allowable values for the header (enum).", displayName = "Allowable Values"),
                     @YamlProperty(name = "arrayType", type = "string", defaultValue = "string", description = "Sets the parameter array type. Required if data type is array. Describes the type of items in the array.", displayName = "Array Type"),
                     @YamlProperty(name = "collectionFormat", type = "enum:csv,multi,pipes,ssv,tsv", defaultValue = "csv", description = "Sets the parameter collection format.", displayName = "Collection Format"),
-                    @YamlProperty(name = "dataFormat", type = "string", description = "The data format of the header such as binary, date, date-time, or password.", displayName = "Data Format"),
+                    @YamlProperty(name = "dataFormat", type = "string", description = "The data format of the header such as binary, date, date-time, or password. The format is usually derived from the dataType alone.", displayName = "Data Format"),
                     @YamlProperty(name = "dataType", type = "string", defaultValue = "string", description = "Sets the header data type such as string, integer, or boolean.", displayName = "Data Type"),
                     @YamlProperty(name = "description", type = "string", description = "Description of the response header.", displayName = "Description"),
                     @YamlProperty(name = "example", type = "string", description = "An example value of this response header.", displayName = "Example"),
@@ -14722,11 +15103,11 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "apiContextRouteId", type = "string", description = "Sets the route id to use for the route that services the REST API. The route will by default use an auto assigned route id.", displayName = "Api Context Route Id"),
                     @YamlProperty(name = "apiHost", type = "string", description = "To use a specific hostname for the API documentation (such as swagger or openapi). This can be used to override the generated host with this configured hostname.", displayName = "Api Host"),
                     @YamlProperty(name = "apiProperty", type = "array:org.apache.camel.model.rest.RestPropertyDefinition", description = "Allows to configure as many additional properties for the api documentation.", displayName = "Api Property"),
-                    @YamlProperty(name = "apiVendorExtension", type = "boolean", defaultValue = "false", description = "Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as vendor extension (eg keys starting with x-) such as route ids, class names etc.", displayName = "Api Vendor Extension"),
+                    @YamlProperty(name = "apiVendorExtension", type = "boolean", defaultValue = "false", description = "Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as vendor extension (eg keys starting with x-) such as route ids, class names etc. Turn it off if the API tooling does not support vendor extensions.", displayName = "Api Vendor Extension"),
                     @YamlProperty(name = "bindingMode", type = "enum:auto,json,json_xml,off,xml", defaultValue = "off", description = "Sets the binding mode for automatic marshalling and unmarshalling of request and response bodies. off (default) disables binding. auto detects JSON or XML from the Content-Type header. json binds using a JSON data format only. xml binds using an XML data format only. json_xml supports both JSON and XML.", displayName = "Binding Mode"),
                     @YamlProperty(name = "bindingPackageScan", type = "string", description = "Package name to use as base (offset) for classpath scanning of POJO classes are located when using binding mode is enabled for JSon or XML. Multiple package names can be separated by comma.", displayName = "Binding Package Scan"),
-                    @YamlProperty(name = "clientRequestValidation", type = "boolean", defaultValue = "false", description = "Whether to enable validation of the client request to check whether Content-Type/Accept headers, required parameters, and message body are valid.", displayName = "Client Request Validation"),
-                    @YamlProperty(name = "clientResponseValidation", type = "boolean", defaultValue = "false", description = "Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and headers match the Rest DSL response definition.", displayName = "Client Response Validation"),
+                    @YamlProperty(name = "clientRequestValidation", type = "boolean", defaultValue = "false", description = "Whether to enable validation of the client request to check whether Content-Type/Accept headers, required parameters, and message body are valid. A validation error returns HTTP status 415 (Content-Type), 406 (Accept) or 400 (missing required data or an invalid body).", displayName = "Client Request Validation"),
+                    @YamlProperty(name = "clientResponseValidation", type = "boolean", defaultValue = "false", description = "Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and headers match the Rest DSL response definition. A validation error returns HTTP status 500.", displayName = "Client Response Validation"),
                     @YamlProperty(name = "component", type = "enum:platform-http,servlet,jetty,undertow,netty-http,coap", description = "The Camel Rest component to use for the REST transport (consumer), such as platform-http, netty-http, jetty, servlet, undertow.", displayName = "Component"),
                     @YamlProperty(name = "componentProperty", type = "array:org.apache.camel.model.rest.RestPropertyDefinition", description = "Allows to configure as many additional properties for the rest component in use.", displayName = "Component Property"),
                     @YamlProperty(name = "consumerProperty", type = "array:org.apache.camel.model.rest.RestPropertyDefinition", description = "Allows to configure as many additional properties for the rest consumer in use.", displayName = "Consumer Property"),
@@ -14738,10 +15119,10 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "endpointProperty", type = "array:org.apache.camel.model.rest.RestPropertyDefinition", description = "Allows to configure as many additional properties for the rest endpoint in use.", displayName = "Endpoint Property"),
                     @YamlProperty(name = "host", type = "string", description = "The hostname to use for exposing the REST service.", displayName = "Host"),
                     @YamlProperty(name = "hostNameResolver", type = "enum:allLocalIp,localHostName,localIp,none", defaultValue = "allLocalIp", description = "If no hostname has been explicit configured, then this resolver is used to compute the hostname the REST service will be using.", displayName = "Host Name Resolver"),
-                    @YamlProperty(name = "inlineRoutes", type = "boolean", defaultValue = "true", description = "Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline this as a single route, however this requires to use direct endpoints, which must be unique per service.", displayName = "Inline Routes"),
+                    @YamlProperty(name = "inlineRoutes", type = "boolean", defaultValue = "true", description = "Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline this as a single route, however this requires to use direct endpoints, which must be unique per service. A rest service whose route does not start with a direct endpoint is not inlined.", displayName = "Inline Routes"),
                     @YamlProperty(name = "jsonDataFormat", type = "enum:jackson,jsonb,fastjson,gson", defaultValue = "jackson", description = "Name of specific json data format to use. By default jackson will be used. Important: This option is only for setting a custom name of the data format, not to refer to an existing data format instance.", displayName = "Json Data Format"),
                     @YamlProperty(name = "port", type = "string", description = "The port number to use for exposing the REST service.", displayName = "Port"),
-                    @YamlProperty(name = "producerApiDoc", type = "string", description = "Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid according to the api document.", displayName = "Producer Api Doc"),
+                    @YamlProperty(name = "producerApiDoc", type = "string", description = "Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid according to the api document. The document is loaded from the classpath by default; use file: or http: to load it from elsewhere.", displayName = "Producer Api Doc"),
                     @YamlProperty(name = "producerComponent", type = "enum:vertx-http,http,undertow,netty-http", description = "Sets the name of the Camel component to use as the REST producer.", displayName = "Producer Component"),
                     @YamlProperty(name = "scheme", type = "string", description = "The scheme to use for exposing the REST service. Usually http or https is supported.", displayName = "Scheme"),
                     @YamlProperty(name = "skipBindingOnErrorCode", type = "boolean", defaultValue = "true", description = "Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error messages that do not bind to json / xml etc, as success messages otherwise will do.", displayName = "Skip Binding On Error Code"),
@@ -16176,7 +16557,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             properties = {
                     @YamlProperty(name = "compensation", type = "string", description = "The compensation endpoint URI that must be called to compensate all changes done in the route. The route corresponding to the compensation URI must perform compensation and complete without error.", displayName = "Compensation"),
                     @YamlProperty(name = "completion", type = "string", description = "The completion endpoint URI that will be called when the Saga is completed successfully. The route corresponding to the completion URI must perform completion tasks and terminate without error.", displayName = "Completion"),
-                    @YamlProperty(name = "completionMode", type = "enum:AUTO,MANUAL", defaultValue = "AUTO", description = "Determine how the saga should be considered complete. When set to AUTO, the saga is completed when the exchange is processed successfully, or compensated when it completes exceptionally. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.", displayName = "Completion Mode"),
+                    @YamlProperty(name = "completionMode", type = "enum:AUTO,MANUAL", defaultValue = "AUTO", description = "Determine how the saga should be considered complete. When set to AUTO, a saga started by this block is completed when the block ends successfully, or compensated when a step of the block fails. When set to MANUAL, the user must complete or compensate the saga using the saga:complete or saga:compensate endpoints.", displayName = "Completion Mode"),
                     @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
                     @YamlProperty(name = "disabled", type = "boolean", defaultValue = "false", description = "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.", displayName = "Disabled"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
@@ -16454,6 +16835,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 case "scopes": {
                     String val = asText(node);
                     target.setScopes(val);
+                    break;
+                }
+                default: {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
+            nodes = "sentence",
+            types = org.apache.camel.model.chunker.SentenceSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Sentence Splitter",
+            description = "Splits text into sentences and fits as many sentences as possible into a segment; a sentence that is too long is split by words",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class SentenceSplitterDefinitionDeserializer extends YamlDeserializerBase<SentenceSplitterDefinition> {
+        public SentenceSplitterDefinitionDeserializer() {
+            super(SentenceSplitterDefinition.class);
+        }
+
+        @Override
+        protected SentenceSplitterDefinition newInstance() {
+            return new SentenceSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(SentenceSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
                     break;
                 }
                 default: {
@@ -17131,10 +17581,10 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             deprecated = false,
             properties = {
                     @YamlProperty(name = "contextPath", type = "string", required = true, description = "Package name where your JAXB classes are located.", displayName = "Context Path"),
-                    @YamlProperty(name = "elementNameStrategy", type = "string", description = "Refers to an element strategy to lookup from the registry.", displayName = "Element Name Strategy"),
+                    @YamlProperty(name = "elementNameStrategy", type = "string", description = "Refers to an element strategy to lookup from the registry. Out of the box there are QNameStrategy, TypeNameStrategy and ServiceInterfaceStrategy (for stub code generated with cxf-codegen) in the package org.apache.camel.dataformat.soap.name.", displayName = "Element Name Strategy"),
                     @YamlProperty(name = "encoding", type = "string", description = "To overrule and use a specific encoding.", displayName = "Encoding"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
-                    @YamlProperty(name = "ignoreUnmarshalledHeaders", type = "boolean", defaultValue = "false", description = "Whether to ignore headers that were not unmarshalled.", displayName = "Ignore Unmarshalled Headers"),
+                    @YamlProperty(name = "ignoreUnmarshalledHeaders", type = "boolean", defaultValue = "false", description = "Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST.", displayName = "Ignore Unmarshalled Headers"),
                     @YamlProperty(name = "namespacePrefix", type = "string", description = "When marshalling using JAXB or SOAP then the JAXB implementation will automatic assign namespace prefixes. To control this mapping, Camel allows you to refer to a map which contains the desired mapping.", displayName = "Namespace Prefix"),
                     @YamlProperty(name = "schema", type = "string", description = "To validate against an existing schema. You can use the prefix classpath:, file: or http: to specify how the resource should be resolved. You can separate multiple schema files by using the ',' character.", displayName = "Schema"),
                     @YamlProperty(name = "version", type = "enum:1.1,1.2", defaultValue = "1.1", description = "SOAP version should either be 1.1 or 1.2. Is by default 1.1.", displayName = "Version")
@@ -17382,23 +17832,23 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "delimiter", type = "string", defaultValue = ",", description = "Delimiter used in splitting messages. Can be turned off using the value false. To force not splitting then the delimiter can be set to single to use the value as a single list. The default value is comma.", displayName = "Delimiter"),
                     @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
                     @YamlProperty(name = "disabled", type = "boolean", defaultValue = "false", description = "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.", displayName = "Disabled"),
-                    @YamlProperty(name = "errorThreshold", type = "number", description = "Sets the error threshold as a fraction (0.0-1.0) of failed items before aborting the split operation. For example, 0.1 means abort if more than 10% of items fail. When the threshold is exceeded, a org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException . When set, individual item failures are tracked but processing continues until the threshold is exceeded. Note: When combined with parallelProcessing , the failure ratio may vary between runs because parallel items complete in non-deterministic order. For deterministic abort behavior with parallel processing, prefer maxFailedRecords (absolute count) over errorThreshold (ratio).", displayName = "Error Threshold"),
+                    @YamlProperty(name = "errorThreshold", type = "number", description = "Sets the error threshold as a fraction (0.0-1.0) of failed items before aborting the split operation. For example, 0.1 means abort if more than 10% of items fail. When the threshold is exceeded, a org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. When set, individual item failures are tracked but processing continues until the threshold is exceeded. Note: When combined with parallelProcessing, the failure ratio may vary between runs because parallel items complete in non-deterministic order. For deterministic abort behavior with parallel processing, prefer maxFailedRecords (absolute count) over errorThreshold (ratio).", displayName = "Error Threshold"),
                     @YamlProperty(name = "executorService", type = "string", description = "Reference to a custom thread pool to use for parallel processing. Setting this option implies parallel processing.", displayName = "Executor Service"),
                     @YamlProperty(name = "expression", type = "object:org.apache.camel.model.language.ExpressionDefinition", required = true, description = "The expression that returns the value to use for splitting. The result can be an Iterator, Iterable, Array, Collection, Map, NodeList, or a delimited String.", displayName = "Expression", oneOf = "expression"),
                     @YamlProperty(name = "group", type = "number", description = "Groups N split messages into a single message with a java.util.List body. This allows processing items in chunks instead of one at a time.", displayName = "Group"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
-                    @YamlProperty(name = "maxFailedRecords", type = "number", description = "Sets the maximum number of failed records before aborting the split operation. When the count is exceeded, a org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException . Can be combined with errorThreshold processing aborts when either threshold is exceeded.", displayName = "Max Failed Records"),
+                    @YamlProperty(name = "maxFailedRecords", type = "number", description = "Sets the maximum number of failed records before aborting the split operation. When the count is exceeded, a org.apache.camel.CamelExchangeException is thrown. This option is mutually exclusive with stopOnException. Can be combined with errorThreshold: processing aborts when either threshold is exceeded.", displayName = "Max Failed Records"),
                     @YamlProperty(name = "note", type = "string", description = "The note for this node", displayName = "Note"),
                     @YamlProperty(name = "onPrepare", type = "string", description = "Reference to a processor for preparing the exchange to be sent. Can be used to deep-clone messages that should be sent.", displayName = "On Prepare"),
-                    @YamlProperty(name = "parallelAggregate", type = "boolean", deprecated = true, defaultValue = "false", description = "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to archive higher performance when the AggregationStrategy is implemented as thread-safe.", displayName = "Parallel Aggregate"),
+                    @YamlProperty(name = "parallelAggregate", type = "boolean", deprecated = true, defaultValue = "false", description = "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to achieve higher performance when the AggregationStrategy is implemented as thread-safe.", displayName = "Parallel Aggregate"),
                     @YamlProperty(name = "parallelProcessing", type = "boolean", defaultValue = "false", description = "If enabled then processing each split message occurs concurrently. The caller thread still waits until all messages are fully processed before it continues.", displayName = "Parallel Processing"),
-                    @YamlProperty(name = "resumeStrategy", type = "string", description = "Sets a ResumeStrategy for resume-from-last-position support. The watermark key must also be configured via watermarkKey(String) .", displayName = "Resume Strategy"),
+                    @YamlProperty(name = "resumeStrategy", type = "string", description = "Sets a ResumeStrategy for resume-from-last-position support. The watermark key must also be configured via watermarkKey.", displayName = "Resume Strategy"),
                     @YamlProperty(name = "shareUnitOfWork", type = "boolean", defaultValue = "false", description = "Shares the unit of work with the parent and each of the split messages. By default each split exchange has its own individual unit of work.", displayName = "Share Unit Of Work"),
                     @YamlProperty(name = "steps", type = "array:org.apache.camel.model.ProcessorDefinition"),
-                    @YamlProperty(name = "stopOnException", type = "boolean", defaultValue = "false", description = "If enabled then stops further split processing if an exception or failure occurred during processing of a split message, and the caused exception will be thrown. The default behavior is to not stop but continue processing till the end.", displayName = "Stop On Exception"),
-                    @YamlProperty(name = "streaming", type = "boolean", defaultValue = "false", description = "When enabled then the splitter splits the original message on-demand, and each split message is processed one by one. This reduces memory usage as the splitter does not split all messages first.", displayName = "Streaming"),
+                    @YamlProperty(name = "stopOnException", type = "boolean", defaultValue = "false", description = "If enabled then stops further split processing if an exception or failure occurred during processing of a split message, and the caused exception will be thrown. It also stops when the exception was handled by the error handler, such as by onException. The default behavior is to not stop but continue processing till the end.", displayName = "Stop On Exception"),
+                    @YamlProperty(name = "streaming", type = "boolean", defaultValue = "false", description = "When enabled then the splitter splits the original message on-demand, and each split message is processed one by one. This reduces memory usage as the splitter does not split all messages first. In streaming mode the total size (exchange property CamelSplitSize) is only known on the last split message, and replies are aggregated in the order they come back.", displayName = "Streaming"),
                     @YamlProperty(name = "synchronous", type = "boolean", defaultValue = "false", description = "When enabled then the same thread is used to continue routing after the split is complete, even if parallel processing is enabled.", displayName = "Synchronous"),
-                    @YamlProperty(name = "timeout", type = "string", defaultValue = "0", description = "Total timeout in millis when using parallel processing. If the splitter has not been able to process all replies within the given timeframe, then the timeout triggers and the splitter breaks out and continues.", displayName = "Timeout"),
+                    @YamlProperty(name = "timeout", type = "string", defaultValue = "0", description = "Total timeout in millis when using parallel processing. If the splitter has not been able to process all replies within the given timeframe, then the timeout triggers and the splitter breaks out and continues. Tasks that are still running when the timeout is reached may continue to run.", displayName = "Timeout"),
                     @YamlProperty(name = "watermarkExpression", type = "string", description = "Sets a Simple expression to evaluate on each completed sub-exchange to determine the new watermark value. When set, enables value-based watermarking instead of index-based. The expression is evaluated using the Simple language.", displayName = "Watermark Expression"),
                     @YamlProperty(name = "watermarkKey", type = "string", description = "Sets the key to use in the watermark store.", displayName = "Watermark Key")
             }
@@ -18474,7 +18924,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             deprecated = false,
             properties = {
                     @YamlProperty(name = "allowCoreThreadTimeOut", type = "boolean", defaultValue = "false", description = "Whether idle core threads are allowed to timeout and therefore can shrink the pool size below the core pool size", displayName = "Allow Core Thread Time Out"),
-                    @YamlProperty(name = "callerRunsWhenRejected", type = "boolean", defaultValue = "true", description = "Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when its full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no configured rejection handler.", displayName = "Caller Runs When Rejected"),
+                    @YamlProperty(name = "callerRunsWhenRejected", type = "boolean", defaultValue = "true", description = "Whether to use the caller thread as fallback when a task is rejected being added to the thread pool (when it is full). This is only used as fallback if no rejectedPolicy has been configured, or the thread pool has no configured rejection handler.", displayName = "Caller Runs When Rejected"),
                     @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
                     @YamlProperty(name = "disabled", type = "boolean", defaultValue = "false", description = "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.", displayName = "Disabled"),
                     @YamlProperty(name = "executorService", type = "string", description = "To refer to a custom thread pool or use a thread pool profile (as overlay)", displayName = "Executor Service"),
@@ -18852,8 +19302,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "parameters", type = "object"),
                     @YamlProperty(name = "pattern", type = "enum:InOnly,InOut", description = "Sets the optional ExchangePattern to use. If not specified the default exchange pattern is used.", displayName = "Pattern"),
                     @YamlProperty(name = "uri", type = "string", required = true, description = "The uri of the endpoint to send to.", displayName = "Uri"),
-                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Receive"),
-                    @YamlProperty(name = "variableSend", type = "string", description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Send")
+                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message.", displayName = "Variable Receive"),
+                    @YamlProperty(name = "variableSend", type = "string", description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The headers of the current message are still used.", displayName = "Variable Send")
             }
     )
     public static class ToDefinitionDeserializer extends YamlDeserializerEndpointAwareBase<ToDefinition> {
@@ -18951,8 +19401,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "parameters", type = "object"),
                     @YamlProperty(name = "pattern", type = "enum:InOnly,InOut", description = "Sets the optional ExchangePattern used to invoke this endpoint.", displayName = "Pattern"),
                     @YamlProperty(name = "uri", type = "string", required = true, description = "The uri of the endpoint to send to. The uri can be dynamic computed using the simple language.", displayName = "Uri"),
-                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Receive"),
-                    @YamlProperty(name = "variableSend", type = "string", description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Send")
+                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message.", displayName = "Variable Receive"),
+                    @YamlProperty(name = "variableSend", type = "string", description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The headers of the current message are still used.", displayName = "Variable Send")
             }
     )
     public static class ToDynamicDefinitionDeserializer extends YamlDeserializerEndpointAwareBase<ToDynamicDefinition> {
@@ -19060,7 +19510,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
             displayName = "Specialized tokenizer for AI applications",
             description = "Tokenizes the message body for AI processing, splitting text into chunks suitable for embedding or LLM input",
-            deprecated = false,
+            deprecated = true,
             properties = {
                     @YamlProperty(name = "description", type = "string", description = "The description for this node", displayName = "Description"),
                     @YamlProperty(name = "disabled", type = "boolean", defaultValue = "false", description = "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.", displayName = "Disabled"),
@@ -20346,8 +20796,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "univocityCsv", type = "object:org.apache.camel.model.dataformat.UniVocityCsvDataFormat", required = true, oneOf = "dataFormatType"),
                     @YamlProperty(name = "univocityFixed", type = "object:org.apache.camel.model.dataformat.UniVocityFixedDataFormat", required = true, oneOf = "dataFormatType"),
                     @YamlProperty(name = "univocityTsv", type = "object:org.apache.camel.model.dataformat.UniVocityTsvDataFormat", required = true, oneOf = "dataFormatType"),
-                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Receive"),
-                    @YamlProperty(name = "variableSend", type = "string", description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Send"),
+                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message.", displayName = "Variable Receive"),
+                    @YamlProperty(name = "variableSend", type = "string", description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The headers of the current message are still used.", displayName = "Variable Send"),
                     @YamlProperty(name = "xmlSecurity", type = "object:org.apache.camel.model.dataformat.XMLSecurityDataFormat", required = true, oneOf = "dataFormatType"),
                     @YamlProperty(name = "xsdJson", type = "object:org.apache.camel.model.dataformat.XsdJsonDataFormat", required = true, oneOf = "dataFormatType"),
                     @YamlProperty(name = "yaml", type = "object:org.apache.camel.model.dataformat.YAMLDataFormat", required = true, oneOf = "dataFormatType"),
@@ -20687,7 +21137,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "expression", type = "object:org.apache.camel.model.language.ExpressionDefinition", required = true, description = "The predicate expression to validate against the current message. If the predicate returns false, a PredicateValidationException is thrown.", displayName = "Expression", oneOf = "expression"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "note", type = "string", description = "The note for this node", displayName = "Note"),
-                    @YamlProperty(name = "predicateExceptionFactory", type = "string", description = "Reference to a custom PredicateExceptionFactory for creating the exception when validation fails.", displayName = "Predicate Exception Factory")
+                    @YamlProperty(name = "predicateExceptionFactory", type = "string", description = "Reference to a custom PredicateExceptionFactory for creating the exception when validation fails. By default Camel throws PredicateValidationException.", displayName = "Predicate Exception Factory")
             }
     )
     public static class ValidateDefinitionDeserializer extends YamlDeserializerBase<ValidateDefinition> {
@@ -21100,8 +21550,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "onPrepare", type = "string", description = "Uses a processor when preparing the exchange to be sent. This can be used to deep-clone messages, or any custom logic needed before the exchange is sent.", displayName = "On Prepare"),
                     @YamlProperty(name = "parameters", type = "object"),
                     @YamlProperty(name = "uri", type = "string", required = true, description = "The uri of the endpoint to send to. The uri can be dynamic computed using the simple language.", displayName = "Uri"),
-                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Receive"),
-                    @YamlProperty(name = "variableSend", type = "string", description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.", displayName = "Variable Send")
+                    @YamlProperty(name = "variableReceive", type = "string", description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message.", displayName = "Variable Receive"),
+                    @YamlProperty(name = "variableSend", type = "string", description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The headers of the current message are still used.", displayName = "Variable Send")
             }
     )
     public static class WireTapDefinitionDeserializer extends YamlDeserializerEndpointAwareBase<WireTapDefinition> {
@@ -21203,6 +21653,75 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 case "note": {
                     String val = asText(node);
                     target.setNote(val);
+                    break;
+                }
+                default: {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    @YamlType(
+            nodes = "word",
+            types = org.apache.camel.model.chunker.WordSplitterDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            displayName = "Word Splitter",
+            description = "Splits text at whitespace and fits as many words as possible into a segment; a word that is too long is split by characters",
+            deprecated = false,
+            properties = {
+                    @YamlProperty(name = "maxOverlap", type = "number", defaultValue = "0", description = "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.", displayName = "Max Overlap"),
+                    @YamlProperty(name = "maxSegmentSize", type = "number", required = true, description = "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.", displayName = "Max Segment Size"),
+                    @YamlProperty(name = "modelName", type = "string", description = "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.", displayName = "Model Name"),
+                    @YamlProperty(name = "parser", type = "string", description = "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.", displayName = "Parser"),
+                    @YamlProperty(name = "textSegments", type = "boolean", defaultValue = "false", description = "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.", displayName = "Text Segments"),
+                    @YamlProperty(name = "tokenCountEstimator", type = "string", description = "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.", displayName = "Token Count Estimator")
+            }
+    )
+    public static class WordSplitterDefinitionDeserializer extends YamlDeserializerBase<WordSplitterDefinition> {
+        public WordSplitterDefinitionDeserializer() {
+            super(WordSplitterDefinition.class);
+        }
+
+        @Override
+        protected WordSplitterDefinition newInstance() {
+            return new WordSplitterDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(WordSplitterDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "maxOverlap": {
+                    String val = asText(node);
+                    target.setMaxOverlap(val);
+                    break;
+                }
+                case "maxSegmentSize": {
+                    String val = asText(node);
+                    target.setMaxSegmentSize(val);
+                    break;
+                }
+                case "modelName": {
+                    String val = asText(node);
+                    target.setModelName(val);
+                    break;
+                }
+                case "parser": {
+                    String val = asText(node);
+                    target.setParser(val);
+                    break;
+                }
+                case "textSegments": {
+                    String val = asText(node);
+                    target.setTextSegments(val);
+                    break;
+                }
+                case "tokenCountEstimator": {
+                    String val = asText(node);
+                    target.setTokenCountEstimator(val);
                     break;
                 }
                 default: {
@@ -21463,13 +21982,13 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "namespaceMappings", type = "string", description = "The XML Namespaces of prefix to uri mappings in one string, such as p1=uri1,p2=uri2. The mappings are separated by commas or new lines, and the prefix and the uri by the first =. This allows to configure several namespaces from one property placeholder.", displayName = "Namespace Mappings"),
                     @YamlProperty(name = "namespacesRef", type = "string", description = "Reference to a org.apache.camel.support.builder.Namespaces bean in the registry to use for the XML Namespaces of prefix to uri mappings.", displayName = "Namespaces Ref"),
                     @YamlProperty(name = "objectModel", type = "string", description = "The XPath object model to use.", displayName = "Object Model"),
-                    @YamlProperty(name = "preCompile", type = "boolean", defaultValue = "true", description = "Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default.", displayName = "Pre Compile"),
+                    @YamlProperty(name = "preCompile", type = "boolean", defaultValue = "true", description = "Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default. Turn it off when the application is compiled ahead of time, such as with camel-quarkus, so the XPath factory of the runtime is used.", displayName = "Pre Compile"),
                     @YamlProperty(name = "resolveResource", type = "boolean", defaultValue = "false", description = "Whether a result of the expression that is a String starting with resource: is loaded as a resource and its content becomes the result, e.g. a script that returns resource:templates/order.json. The name has no scheme and is loaded from the classpath: camel run puts the files given on the command line on the classpath and export puts them in src/main/resources, so the same name works in both. A name with a scheme (file:, http: ...) or with .. fails. Let the route choose the name, such as a fixed folder with a name picked by the route, and do not take it straight from the message. Off by default; the resource: prefix on the expression text itself is always resolved. Applies to the expression used as a value, not as a predicate.", displayName = "Resolve Resource"),
                     @YamlProperty(name = "resultQName", type = "enum:NUMBER,STRING,BOOLEAN,NODESET,NODE", defaultValue = "NODESET", description = "Sets the output type supported by XPath.", displayName = "Result QName"),
                     @YamlProperty(name = "resultType", type = "string", description = "The class of the result type (type from output).", displayName = "Result Type"),
                     @YamlProperty(name = "saxon", type = "boolean", defaultValue = "false", description = "Whether to use Saxon.", displayName = "Saxon"),
                     @YamlProperty(name = "source", type = "string", description = "Source to use, instead of message body. You can prefix with variable:, header:, or property: to specify kind of source. Otherwise, the source is assumed to be a variable. Use empty or null to use default source, which is the message body.", displayName = "Source"),
-                    @YamlProperty(name = "threadSafety", type = "boolean", defaultValue = "false", description = "Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as the result type, and the returned set has multiple elements.", displayName = "Thread Safety"),
+                    @YamlProperty(name = "threadSafety", type = "boolean", defaultValue = "false", description = "Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as the result type, and the returned set has multiple elements. Enable it when the NODESET is processed concurrently, such as in a parallel Splitter, or when using Saxon.", displayName = "Thread Safety"),
                     @YamlProperty(name = "trim", type = "boolean", defaultValue = "true", description = "Whether to trim the source code to remove leading and trailing whitespaces and line breaks.", displayName = "Trim")
             }
     )
@@ -21955,9 +22474,13 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
             description = "Compression and decompress streams using java.util.zip.Zip*Stream",
             deprecated = false,
             properties = {
+                    @YamlProperty(name = "aesKeyStrength", type = "enum:128,256", defaultValue = "256", description = "The AES key strength in bits, used when encrypting with the AES method (marshal only). When decrypting, the key strength is detected from the zip file. An unsupported value fails at startup.", displayName = "Aes Key Strength"),
                     @YamlProperty(name = "allowEmptyDirectory", type = "boolean", defaultValue = "false", description = "If the zip file has more than one entry, setting this option to true, allows to get the iterator even if the directory is empty.", displayName = "Allow Empty Directory"),
+                    @YamlProperty(name = "allowUnencrypted", type = "boolean", defaultValue = "false", description = "When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry fails, so that the password makes sure the content was encrypted with it.", displayName = "Allow Unencrypted"),
+                    @YamlProperty(name = "encryptionMethod", type = "enum:AES,ZIP_STANDARD", defaultValue = "AES", description = "The encryption method used to encrypt the zip file when a password is set (marshal only). ZIP_STANDARD (ZipCrypto) is a legacy method with known weaknesses; prefer AES. When decrypting, the method is detected from the zip file. An unsupported value fails at startup.", displayName = "Encryption Method"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "maxDecompressedSize", type = "number", defaultValue = "1073741824", description = "Set the maximum decompressed size of a zip file (in bytes). The default value if not specified corresponds to 1 gigabyte. Set to -1 to disable setting a maximum decompressed size.", displayName = "Max Decompressed Size"),
+                    @YamlProperty(name = "password", type = "string", format = "password", description = "Password used to encrypt the zip file (marshal) or to decrypt it (unmarshal). The CamelZipFilePassword header, when present, takes precedence over this option. When neither is set, the zip file is not encrypted, and an encrypted zip file cannot be read. An empty password fails.", displayName = "Password"),
                     @YamlProperty(name = "preservePathElements", type = "boolean", defaultValue = "false", description = "If the file name contains path elements, setting this option to true, allows the path to be maintained in the zip file.", displayName = "Preserve Path Elements"),
                     @YamlProperty(name = "usingIterator", type = "boolean", defaultValue = "false", description = "If the zip file has more than one entry, the setting this option to true, allows working with the splitter EIP, to split the data using an iterator in a streaming mode.", displayName = "Using Iterator")
             }
@@ -21977,9 +22500,24 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 String propertyName, Node node) {
             propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
             switch(propertyKey) {
+                case "aesKeyStrength": {
+                    String val = asText(node);
+                    target.setAesKeyStrength(val);
+                    break;
+                }
                 case "allowEmptyDirectory": {
                     String val = asText(node);
                     target.setAllowEmptyDirectory(val);
+                    break;
+                }
+                case "allowUnencrypted": {
+                    String val = asText(node);
+                    target.setAllowUnencrypted(val);
+                    break;
+                }
+                case "encryptionMethod": {
+                    String val = asText(node);
+                    target.setEncryptionMethod(val);
                     break;
                 }
                 case "id": {
@@ -21990,6 +22528,11 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 case "maxDecompressedSize": {
                     String val = asText(node);
                     target.setMaxDecompressedSize(val);
+                    break;
+                }
+                case "password": {
+                    String val = asText(node);
+                    target.setPassword(val);
                     break;
                 }
                 case "preservePathElements": {

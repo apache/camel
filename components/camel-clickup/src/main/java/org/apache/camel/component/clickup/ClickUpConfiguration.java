@@ -28,23 +28,31 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class ClickUpConfiguration {
 
-    @UriPath(description = "The WorkspaceID.")
+    @UriPath(description = "The ID of the ClickUp Workspace whose events are received, called team_id in the ClickUp API.")
     @Metadata(required = true)
     private Long workspaceId;
 
-    @UriParam(description = "Can be used to set an alternative base URL, e.g. when you want to test the component against a mock ClickUp API",
+    @UriParam(description = "The base URL of the ClickUp API, used to register, list and delete the webhook."
+                            + " If not set, https://api.clickup.com/api/v2 is used. Set it to use another server, for"
+                            + " example a mock of the ClickUp API in tests.",
               label = "advanced")
     private String baseUrl;
 
-    @UriParam(description = "The authorization token for authenticating against the ClickUp API.", label = "security",
-              security = "secret")
+    @UriParam(description = "The token that is sent as is in the Authorization header of the ClickUp API calls that"
+                            + " register, list and delete the webhook, for example a personal API token (pk_...). The"
+                            + " endpoint cannot be created without it.",
+              label = "security", security = "secret")
     private String authorizationToken;
 
-    @UriParam(description = "The shared secret obtained in the webhook creation response.", label = "security",
-              security = "secret")
+    @UriParam(description = "The shared secret of the webhook, which ClickUp returns when the webhook is created. Set it"
+                            + " when the webhook is created outside Camel (webhookAutoRegister=false). When Camel"
+                            + " registers the webhook, it uses the secret of the registration response instead.",
+              label = "security", security = "secret")
     private String webhookSecret;
 
-    @UriParam(description = "The comma separated list of events to which the webhook must subscribe")
+    @UriParam(description = "The comma-separated list of the ClickUp events that the webhook subscribes to, without"
+                            + " spaces. Only taskTimeTrackedUpdated is supported: the endpoint cannot be created with any"
+                            + " other event.")
     @Metadata(required = true)
     private String events;
 

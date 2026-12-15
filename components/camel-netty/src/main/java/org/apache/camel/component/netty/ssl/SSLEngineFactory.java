@@ -29,6 +29,8 @@ import javax.net.ssl.TrustManagerFactory;
 import org.apache.camel.CamelContext;
 import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.support.jsse.JsseParametersHelper;
+import org.apache.camel.support.jsse.SSLContextClientParameters;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.util.IOHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +40,25 @@ public final class SSLEngineFactory {
     private static final Logger LOG = LoggerFactory.getLogger(SSLEngineFactory.class);
 
     private static final String SSL_PROTOCOL = "TLSv1.3";
+
+    /**
+     * The endpoint identification algorithm for a client engine: {@code HTTPS} when {@code hostnameVerification} is
+     * enabled, otherwise the {@code endpointIdentificationAlgorithm} of the client parameters of the
+     * {@code sslContextParameters}, if set, or {@code null} for no host name verification.
+     * <p/>
+     * An {@code SSLEngine} starts in server mode, so {@code SSLContextParameters} does not apply the algorithm to the
+     * engines of its context: the client applies it once its engine is in client mode.
+     */
+    public static String getClientEndpointIdentificationAlgorithm(
+            CamelContext camelContext, boolean hostnameVerification, SSLContextParameters parameters) {
+        if (hostnameVerification) {
+            return "HTTPS";
+        }
+        SSLContextClientParameters clientParameters = parameters != null ? parameters.getClientParameters() : null;
+        String algorithm = clientParameters != null ? clientParameters.getEndpointIdentificationAlgorithm() : null;
+        // the algorithm may use a property placeholder
+        return algorithm != null ? camelContext.resolvePropertyPlaceholders(algorithm) : null;
+    }
 
     public SSLEngineFactory() {
     }

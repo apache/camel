@@ -2,7 +2,7 @@
 :doctitle: ClickUp
 :shortname: clickup
 :artifactid: camel-clickup
-:description: Receives events from ClickUp
+:description: Receive events from a ClickUp Workspace through a webhook.
 :since: 4.9
 :supportlevel: Preview
 :tabs-sync-option:

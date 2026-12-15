@@ -31,6 +31,12 @@ public final class SpringBatchConstants {
               javaType = "String")
     public static final String JOB_NAME = "CamelSpringBatchJobName";
 
+    @Metadata(description = "Whether the JobExecution in the body is sent before the job runs (BEFORE) or after it ran"
+                            + " (AFTER). Set by the CamelJobExecutionListener on the message that it sends to its"
+                            + " endpoint, not by a spring-batch endpoint.",
+              javaType = "String", enums = "BEFORE,AFTER")
+    public static final String JOB_EVENT_TYPE = "SPRING_BATCH_JOB_EVENT_TYPE";
+
     private SpringBatchConstants() {
     }
 

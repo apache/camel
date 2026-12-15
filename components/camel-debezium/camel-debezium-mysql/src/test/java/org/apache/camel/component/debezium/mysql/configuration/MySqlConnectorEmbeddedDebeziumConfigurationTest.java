@@ -84,7 +84,7 @@ public class MySqlConnectorEmbeddedDebeziumConfigurationTest {
         configuration.setDatabaseServerId(123);
         configuration.setTopicPrefix("test_server");
         configuration.setOffsetStorageFileName("target/offset-file");
-        configuration.setSchemaHistoryInternalFileFilename("/database_history/file");
+        configuration.setSchemaHistoryInternalFileFilename("target/database_history.dat");
 
         final ConfigurationValidation validation = configuration.validateConfiguration();
         assertTrue(validation.isValid());
@@ -96,7 +96,7 @@ public class MySqlConnectorEmbeddedDebeziumConfigurationTest {
         assertEquals(123, configuration.getDatabaseServerId());
         assertEquals("test_server", configuration.getTopicPrefix());
         assertEquals("target/offset-file", configuration.getOffsetStorageFileName());
-        assertEquals("/database_history/file", configuration.getSchemaHistoryInternalFileFilename());
+        assertEquals("target/database_history.dat", configuration.getSchemaHistoryInternalFileFilename());
     }
 
 }

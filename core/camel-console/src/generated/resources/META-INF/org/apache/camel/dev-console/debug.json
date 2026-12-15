@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "debug",
     "title": "Debug",
-    "description": "Camel route debugger",
+    "description": "The route debugger: its settings, breakpoints and the messages suspended at a breakpoint, with source code and message history, and commands to add breakpoints, step and resume",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.impl.console.DebugDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "breakpoint": {
@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "The breakpoint node id"
+      "description": "The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all breakpoints"
     },
     "codeLimit": {
       "index": 1,
@@ -40,7 +40,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 5,
-      "description": "Number of source code lines around the breakpoint to include"
+      "description": "Number of source code lines around each suspended breakpoint to include; 0 leaves the source code out"
     },
     "command": {
       "index": 2,
@@ -54,7 +54,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Action command to execute on the debugger"
+      "description": "The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add or remove (case insensitive). When set, the command runs and the console returns no state"
     },
     "history": {
       "index": 3,
@@ -69,7 +69,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include message history"
+      "description": "Whether to include the message history of each suspended message"
     },
     "position": {
       "index": 4,
@@ -83,7 +83,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "The position to step to"
+      "description": "For the step command without a breakpoint, in single-step mode: the position in the message history to step forward to. 0 or unset steps once"
     }
   },
   "response": {
@@ -99,19 +99,19 @@
       },
       "standby": {
         "type": "boolean",
-        "description": "Whether the debugger is in standby mode (only present when a backlog debugger is available)"
+        "description": "Whether the debugger is in standby: installed at startup, ready to be enabled (only present when a backlog debugger is available)"
       },
       "suspendedMode": {
         "type": "boolean",
-        "description": "Whether suspended mode is active (only present when a backlog debugger is available)"
+        "description": "Whether the debugger suspends the messages until a remote debugger (such as an IDE) attaches (only present when a backlog debugger is available)"
       },
       "fallbackTimeout": {
         "type": "integer",
-        "description": "Fallback timeout in seconds (only present when a backlog debugger is available)"
+        "description": "Maximum time in seconds a message stays suspended at a breakpoint before it continues on its own (only present when a backlog debugger is available)"
       },
       "loggingLevel": {
         "type": "string",
-        "description": "The logging level (only present when a backlog debugger is available)"
+        "description": "The logging level of the debugger activity (only present when a backlog debugger is available)"
       },
       "includeExchangeProperties": {
         "type": "boolean",
@@ -127,15 +127,15 @@
       },
       "maxChars": {
         "type": "integer",
-        "description": "Maximum size of the message body to include (only present when a backlog debugger is available)"
+        "description": "Maximum number of characters of the message body in the suspended messages; 0 or negative means no limit (only present when a backlog debugger is available)"
       },
       "debugCounter": {
         "type": "integer",
-        "description": "Total number of times a breakpoint has been hit (only present when a backlog debugger is available)"
+        "description": "Total number of times a breakpoint or a step has been hit (only present when a backlog debugger is available)"
       },
       "singleStepMode": {
         "type": "boolean",
-        "description": "Whether single-step mode is active (only present when a backlog debugger is available)"
+        "description": "Whether the debugger is stepping through the route one node at a time (only present when a backlog debugger is available)"
       },
       "breakpoints": {
         "type": "array",
@@ -144,11 +144,11 @@
           "properties": {
             "nodeId": {
               "type": "string",
-              "description": "The breakpoint node ID"
+              "description": "The ID of the node the breakpoint is on"
             },
             "suspended": {
               "type": "boolean",
-              "description": "Whether the breakpoint is currently suspended"
+              "description": "Whether a message is suspended at this breakpoint now"
             }
           },
           "required": [

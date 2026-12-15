@@ -32,18 +32,18 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.util.json.Jsoner;
 
-@DevConsole(name = "bean", description = "Displays Java beans from the registry")
+@DevConsole(name = "bean", description = "The beans in the registry, with their class and property values")
 public class BeanDevConsole extends AbstractDevConsole {
 
     public record PropertyEntry(
             @Metadata(description = "The property name") String name,
-            @Metadata(description = "The property type (only present when the value is not null)") String type,
-            @Metadata(description = "The property value") Object value) {
+            @Metadata(description = "The class name of the property value (only present when the value is not null)") String type,
+            @Metadata(description = "The property value (its toString() text when it cannot be written as JSON)") Object value) {
     }
 
     public record BeanEntry(
             @Metadata(description = "The bean name") String name,
-            @Metadata(description = "The bean class type") String type,
+            @Metadata(description = "The fully qualified class name of the bean") String type,
             @Metadata(description = "The bean properties (only present when properties were requested and the bean has some)") List<PropertyEntry> properties) {
     }
 
@@ -51,21 +51,26 @@ public class BeanDevConsole extends AbstractDevConsole {
     }
 
     public BeanDevConsole() {
-        super("camel", "bean", "Bean", "Displays Java beans from the registry");
+        super("camel", "bean", "Bean", "The beans in the registry, with their class and property values");
     }
 
-    @Metadata(label = "query", description = "Filters the beans matching by name", javaType = "java.lang.String")
+    @Metadata(label = "query",
+              description = "Filters the beans by bean name, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive)",
+              javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Whether to include bean properties", javaType = "java.lang.Boolean",
+    @Metadata(label = "query", description = "Whether to include the properties of each bean, with their values",
+              javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String PROPERTIES = "properties";
 
-    @Metadata(label = "query", description = "Whether to include null values", javaType = "java.lang.Boolean",
+    @Metadata(label = "query", description = "Whether to include the properties that have a null value",
+              javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String NULLS = "nulls";
 
-    @Metadata(label = "query", description = "Whether to include internal Camel beans", javaType = "java.lang.Boolean",
+    @Metadata(label = "query", description = "Whether to include the beans whose class is in an org.apache.camel package",
+              javaType = "java.lang.Boolean",
               defaultValue = "true")
     public static final String INTERNAL = "internal";
 

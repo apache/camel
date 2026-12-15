@@ -32,7 +32,7 @@ public class WordpressComponent extends HealthCheckComponent {
 
     private static final String OP_SEPARATOR = ":";
 
-    @Metadata(description = "Wordpress configuration")
+    @Metadata(description = "The configuration whose values are the defaults of every endpoint of this component.")
     private WordpressConfiguration configuration;
 
     public WordpressComponent() {

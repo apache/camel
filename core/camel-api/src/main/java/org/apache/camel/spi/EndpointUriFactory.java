@@ -87,6 +87,32 @@ public interface EndpointUriFactory extends CamelContextAware {
     }
 
     /**
+     * Returns the names of the properties that the endpoint evaluates as an expression (such as the Simple language)
+     * for each message, such as a file name or a meter name with <tt>${header.name}</tt> in it.
+     * <p>
+     * A multi-valued property is returned by its prefix (such as <tt>tags.</tt>), and the path properties are included
+     * as well. A dynamic endpoint uri (such as <tt>toD</tt>) keeps the text that is written in its uri for these
+     * properties, so the endpoint evaluates that text, and not the result of the dynamic uri.
+     *
+     * @since 4.25
+     */
+    default Set<String> expressionPropertyNames() {
+        return Collections.emptySet();
+    }
+
+    /**
+     * The syntax of the path of the endpoint uri (what follows the scheme), such as <tt>:metricsType:metricsName</tt>,
+     * when one of the path properties is evaluated as an expression for each message (see
+     * {@link #expressionPropertyNames()}), or <tt>null</tt> otherwise. A dynamic endpoint uri keeps the text that is
+     * written in its uri for those path properties, and computes the other path properties as before.
+     *
+     * @since 4.25
+     */
+    default String expressionPathSyntax() {
+        return null;
+    }
+
+    /**
      * Returns the prefixes (option name = prefix) of the multi-valued properties this endpoint supports.
      */
     Map<String, String> multiValuePrefixes();

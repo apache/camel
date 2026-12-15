@@ -31,13 +31,14 @@ import org.apache.camel.support.builder.ExpressionBuilder;
  * This aggregation strategy can used in combination with {@link org.apache.camel.processor.Splitter} to batch messages
  */
 @Metadata(label = "bean",
-          description = "Aggregate result of pick expression into a single combined Exchange holding all the aggregated bodies in a"
-                        + " String as the message body. This aggregation strategy can used in combination with Splitter to batch messages",
+          description = "Concatenates the message bodies (or the String results of a pick expression set in Java), separated"
+                        + " by the delimiter, into one String that becomes the message body of the aggregated exchange.",
           annotations = { "interfaceName=org.apache.camel.AggregationStrategy" })
 @Configurer(metadataOnly = true)
 public class StringAggregationStrategy implements AggregationStrategy {
 
-    @Metadata(description = "Delimiter used for joining strings together.")
+    @Metadata(description = "The text placed between two aggregated strings. Empty by default, so the strings are"
+                            + " concatenated directly.")
     private String delimiter = "";
     private Expression pickExpression = ExpressionBuilder.bodyExpression();
 
@@ -105,19 +106,22 @@ public class StringAggregationStrategy implements AggregationStrategy {
     @Override
     public void onCompletion(Exchange exchange) {
         if (exchange != null) {
-            StringBuffer stringBuffer = (StringBuffer) exchange.removeProperty(ExchangePropertyKey.GROUPED_EXCHANGE);
-            if (stringBuffer != null) {
-                exchange.getIn().setBody(stringBuffer.toString());
+            // a String when the group comes from an aggregation repository, such as on a completion timeout
+            Object text = exchange.removeProperty(ExchangePropertyKey.GROUPED_EXCHANGE);
+            if (text != null) {
+                exchange.getIn().setBody(text.toString());
             }
         }
     }
 
     private static StringBuffer getStringBuffer(Exchange exchange) {
-        StringBuffer stringBuffer = exchange.getProperty(ExchangePropertyKey.GROUPED_EXCHANGE, StringBuffer.class);
-        if (stringBuffer == null) {
-            stringBuffer = new StringBuffer();
-            exchange.setProperty(ExchangePropertyKey.GROUPED_EXCHANGE, stringBuffer);
+        Object text = exchange.getProperty(ExchangePropertyKey.GROUPED_EXCHANGE);
+        if (text instanceof StringBuffer stringBuffer) {
+            return stringBuffer;
         }
+        // an aggregation repository that stores a copy of the exchange gives the text back as a String: continue from it
+        StringBuffer stringBuffer = text instanceof CharSequence chars ? new StringBuffer(chars) : new StringBuffer();
+        exchange.setProperty(ExchangePropertyKey.GROUPED_EXCHANGE, stringBuffer);
         return stringBuffer;
     }
 

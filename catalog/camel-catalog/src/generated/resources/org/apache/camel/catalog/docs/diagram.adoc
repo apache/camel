@@ -2,7 +2,7 @@
 :doctitle: Diagram
 :shortname: diagram
 :artifactid: camel-diagram
-:description: Camel Route Diagram rendering
+:description: Render routes as diagrams, as PNG images or ASCII art text, for the Camel API, the Camel CLI and a developer console
 :since: 4.21
 :supportlevel: Stable
 :tabs-sync-option:

@@ -26,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
+import org.apache.camel.Component;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.kamelet.Kamelet;
@@ -43,6 +44,7 @@ import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.spi.Resource;
 import org.apache.camel.spi.ResourceLoader;
 import org.apache.camel.spi.RouteTemplateLoaderListener;
+import org.apache.camel.support.LifecycleStrategySupport;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.support.service.ServiceSupport;
@@ -93,10 +95,19 @@ public final class DependencyDownloaderKamelet extends ServiceSupport
 
     @Override
     protected void doBuild() throws Exception {
-        var comp = camelContext.getComponent("kamelet");
-        if (comp instanceof KameletComponent kc) {
+        // do not use getComponent: it builds the CamelContext, and KameletMain adds this service before Camel Main has
+        // configured the CamelContext (for example camel.main.typeConverterStatisticsEnabled is only used by build)
+        if (camelContext.hasComponent("kamelet") instanceof KameletComponent kc) {
             kc.setRouteTemplateLoaderListener(this);
         }
+        camelContext.addLifecycleStrategy(new LifecycleStrategySupport() {
+            @Override
+            public void onComponentAdd(String name, Component component) {
+                if (component instanceof KameletComponent kc) {
+                    kc.setRouteTemplateLoaderListener(DependencyDownloaderKamelet.this);
+                }
+            }
+        });
         if (camelContext instanceof ModelCamelContext mcc) {
             mcc.addModelLifecycleStrategy(this);
         }

@@ -81,6 +81,24 @@ public final class ApprovalRequest implements Serializable {
     }
 
     /**
+     * Creates a full copy of this {@link ApprovalRequest}. Unlike {@link #applyTemplate}, this method copies all fields
+     * including the primitive {@code skipEntryCriteria} field, so a {@code true} value is preserved.
+     *
+     * @return a new {@link ApprovalRequest} with all fields copied from this instance
+     */
+    public ApprovalRequest copy() {
+        final ApprovalRequest copy = new ApprovalRequest();
+        copy.actionType = actionType;
+        copy.contextActorId = contextActorId;
+        copy.contextId = contextId;
+        copy.comments = comments;
+        copy.nextApproverIds = nextApproverIds != null ? new ArrayList<>(nextApproverIds) : null;
+        copy.processDefinitionNameOrId = processDefinitionNameOrId;
+        copy.skipEntryCriteria = skipEntryCriteria;
+        return copy;
+    }
+
+    /**
      * Creates new {@link ApprovalRequest} by combining values from the given template with the values currently
      * present. If the value is not present and the template has the corresponding value, then the template value is
      * set. The net result is that all set values of an {@link ApprovalRequest} are preserved, while the values set on

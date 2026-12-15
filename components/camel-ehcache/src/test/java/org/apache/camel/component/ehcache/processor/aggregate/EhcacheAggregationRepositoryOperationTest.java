@@ -34,15 +34,15 @@ public class EhcacheAggregationRepositoryOperationTest extends EhcacheTestSuppor
     private EhcacheAggregationRepository aggregationRepository;
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
 
         aggregationRepository = createAggregateRepository();
         aggregationRepository.start();
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         aggregationRepository.stop();
     }
 

@@ -46,7 +46,9 @@ public interface MicrometerEndpointBuilderFactory {
         }
 
         /**
-         * Action expression when using timer type.
+         * The action for the timer type: start begins a timer sample on the
+         * exchange, and stop records the time since the start in the timer. If
+         * not set, the timer is not updated.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -60,7 +62,11 @@ public interface MicrometerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Decrement value expression when using counter type.
+         * The amount to subtract from the counter for the counter type, as a
+         * number or a Simple expression that gives one. Micrometer counters are
+         * meant to only increase, and some registries, such as Prometheus,
+         * ignore a decrement. Deprecated: use a gauge instead for values that
+         * can decrease.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -69,12 +75,16 @@ public interface MicrometerEndpointBuilderFactory {
          * @param decrement the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default MicrometerEndpointBuilder decrement(String decrement) {
             doSetProperty("decrement", decrement);
             return this;
         }
         /**
-         * Increment value expression when using counter type.
+         * The amount to add to the counter for the counter type, as a number or
+         * a Simple expression that gives one. If neither increment nor
+         * decrement is set, the counter is incremented by 1. If both are set,
+         * increment is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -88,7 +98,8 @@ public interface MicrometerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Description of metrics.
+         * The description of the meter. Micrometer uses it only when the meter
+         * is first registered.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -102,7 +113,10 @@ public interface MicrometerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Tags of metrics. This is a multi-value option with prefix: tags.
+         * The tags of the meter, one tags.key=value parameter per tag. The keys
+         * and values support Simple expressions. Camel also adds the
+         * camelContext tag with the name of the CamelContext. This is a
+         * multi-value option with prefix: tags.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.String&gt;</code> type.
@@ -121,7 +135,10 @@ public interface MicrometerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Tags of metrics. This is a multi-value option with prefix: tags.
+         * The tags of the meter, one tags.key=value parameter per tag. The keys
+         * and values support Simple expressions. Camel also adds the
+         * camelContext tag with the name of the CamelContext. This is a
+         * multi-value option with prefix: tags.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.String&gt;</code> type.
@@ -139,7 +156,9 @@ public interface MicrometerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Value expression when using histogram type.
+         * The value to record in the distribution summary for the summary type,
+         * as a number or a Simple expression that gives one. If not set,
+         * nothing is recorded. Micrometer ignores negative values.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -239,13 +258,14 @@ public interface MicrometerEndpointBuilderFactory {
          * Syntax: <code>micrometer:metricsType:metricsName</code>
          * 
          * Path parameter: metricsType
-         * Type of metrics
+         * The type of meter to update: counter, summary (a distribution
+         * summary) or timer.
          * Default value: counter
          * There are 3 enums and the value can be one of: counter, summary,
          * timer
          * 
          * Path parameter: metricsName (required)
-         * Name of metrics
+         * The name of the meter.
          * 
          * @param path metricsType:metricsName
          * @return the dsl builder
@@ -265,13 +285,14 @@ public interface MicrometerEndpointBuilderFactory {
          * Syntax: <code>micrometer:metricsType:metricsName</code>
          * 
          * Path parameter: metricsType
-         * Type of metrics
+         * The type of meter to update: counter, summary (a distribution
+         * summary) or timer.
          * Default value: counter
          * There are 3 enums and the value can be one of: counter, summary,
          * timer
          * 
          * Path parameter: metricsName (required)
-         * Name of metrics
+         * The name of the meter.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -294,7 +315,7 @@ public interface MicrometerEndpointBuilderFactory {
         public static final MicrometerHeaderNameBuilder INSTANCE = new MicrometerHeaderNameBuilder();
 
         /**
-         * Override timer action in URI.
+         * The timer action, start or stop, which overrides the action option.
          * 
          * The option is a: {@code
          * org.apache.camel.component.micrometer.MicrometerTimerAction} type.
@@ -307,7 +328,8 @@ public interface MicrometerEndpointBuilderFactory {
             return "CamelMetricsTimerAction";
         }
         /**
-         * Override histogram value in URI.
+         * The value to record in the distribution summary, which overrides the
+         * value option.
          * 
          * The option is a: {@code Double} type.
          * 
@@ -319,7 +341,8 @@ public interface MicrometerEndpointBuilderFactory {
             return "CamelMetricsHistogramValue";
         }
         /**
-         * Override decrement value in URI.
+         * The amount to subtract from the counter, which overrides the
+         * decrement option.
          * 
          * The option is a: {@code Double} type.
          * 
@@ -331,7 +354,8 @@ public interface MicrometerEndpointBuilderFactory {
             return "CamelMetricsCounterDecrement";
         }
         /**
-         * Override increment value in URI.
+         * The amount to add to the counter, which overrides the increment
+         * option.
          * 
          * The option is a: {@code Double} type.
          * 
@@ -343,7 +367,7 @@ public interface MicrometerEndpointBuilderFactory {
             return "CamelMetricsCounterIncrement";
         }
         /**
-         * Override name value in URI.
+         * The name of the meter, which overrides the metricsName in the URI.
          * 
          * The option is a: {@code String} type.
          * 
@@ -355,7 +379,8 @@ public interface MicrometerEndpointBuilderFactory {
             return "CamelMetricsName";
         }
         /**
-         * Override description value in URI.
+         * The description of the meter, which overrides the metricsDescription
+         * option.
          * 
          * The option is a: {@code String} type.
          * 

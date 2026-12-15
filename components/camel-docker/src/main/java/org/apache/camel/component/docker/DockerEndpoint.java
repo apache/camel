@@ -36,7 +36,7 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Manage Docker containers.
+ * Manage Docker containers, images and networks, and receive Docker events and container statistics.
  */
 @UriEndpoint(firstVersion = "2.15.0", scheme = "docker", title = "Docker", syntax = "docker:operation",
              category = { Category.CLOUD, Category.CONTAINER }, lenientProperties = true,

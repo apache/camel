@@ -16,12 +16,18 @@
  */
 package org.apache.camel.component.zendesk.internal;
 
+import org.apache.camel.spi.Metadata;
+
 /**
  * Constants for Zendesk component.
  */
 public interface ZendeskConstants {
 
     // suffix for parameters when passed as exchange header properties
+    @Metadata(label = "producer",
+              description = "The prefix of the headers that carry the parameters of the API method: the header CamelZendesk.ticketId holds the ticketId parameter."
+                            + " The name without the dot, such as CamelZendeskTicketId, works too.",
+              javaType = "Object")
     String PROPERTY_PREFIX = "CamelZendesk.";
 
     // thread profile name for this component

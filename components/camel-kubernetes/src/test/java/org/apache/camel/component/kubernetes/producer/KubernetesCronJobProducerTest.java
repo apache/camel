@@ -208,6 +208,20 @@ public class KubernetesCronJobProducerTest extends KubernetesTestSupport {
         assertNotNull(ex.getMessage());
     }
 
+    @Test
+    void missingOperationThrowsIllegalArgumentException() {
+        // CAMEL-27910: switch on null caused NPE; now throws IllegalArgumentException
+        Exchange ex = template.request("direct:noOperation", exchange -> {
+        });
+        assertNotNull(ex.getException(), "Expected an exception when no operation is set");
+        Throwable cause = ex.getException();
+        // Unwrap one level if Camel wrapped it
+        if (cause.getCause() instanceof IllegalArgumentException) {
+            cause = cause.getCause();
+        }
+        assertEquals(IllegalArgumentException.class, cause.getClass());
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -221,6 +235,8 @@ public class KubernetesCronJobProducerTest extends KubernetesTestSupport {
                 from("direct:create").to("kubernetes-cronjob:foo?operation=createCronJob");
                 from("direct:update").to("kubernetes-cronjob:foo?operation=updateCronJob");
                 from("direct:delete").to("kubernetes-cronjob:foo?operation=deleteCronJob");
+                // CAMEL-27910: no operation set — must throw IllegalArgumentException, not NPE
+                from("direct:noOperation").to("kubernetes-cronjob:foo");
             }
         };
     }

@@ -40,10 +40,12 @@ import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.BasicHttpEntity;
 import org.apache.hc.core5.http.message.BasicClassicHttpRequest;
 import org.bouncycastle.cms.CMSAlgorithm;
+import org.bouncycastle.cms.CMSCompressedDataGenerator;
 import org.bouncycastle.cms.CMSEnvelopedDataGenerator;
 import org.bouncycastle.cms.CMSProcessableByteArray;
 import org.bouncycastle.cms.jcajce.JceCMSContentEncryptorBuilder;
 import org.bouncycastle.cms.jcajce.JceKeyTransRecipientInfoGenerator;
+import org.bouncycastle.cms.jcajce.ZlibCompressor;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -337,6 +339,45 @@ class MultipartSignedEntityAsReceivedTest {
         assertArrayEquals(signedPart, multipartSignedEntity.getSignedDataRaw());
         assertTrue(SigningUtils.isValid(multipartSignedEntity, new Certificate[] { signingCert }),
                 "a signature over the part as transmitted must verify after decryption too");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "base64", "quoted-printable", "binary" })
+    void micOfASignedThenCompressedThenEncryptedMessageIsComputedOverThePartAsReceived(String transferEncoding)
+            throws Exception {
+        byte[] signedPart = signedPart(transferEncoding);
+        byte[] signature = sign(signedPart);
+
+        // signed, then compressed, then encrypted: the compressed-data entity holding the multipart/signed is the
+        // enveloped content
+        byte[] compressed = new CMSCompressedDataGenerator()
+                .generate(new CMSProcessableByteArray(multipartSignedEntity(signedPart, signature)), new ZlibCompressor())
+                .getEncoded();
+        byte[] compressedEntity = ("Content-Type: application/pkcs7-mime; smime-type=compressed-data; name=smime.p7z\r\n"
+                                   + "Content-Transfer-Encoding: base64\r\n"
+                                   + "\r\n"
+                                   + wrap(Base64.getEncoder().encodeToString(compressed), 76))
+                .getBytes(StandardCharsets.US_ASCII);
+        CMSEnvelopedDataGenerator envelopedDataGenerator = new CMSEnvelopedDataGenerator();
+        envelopedDataGenerator.addRecipientInfoGenerator(new JceKeyTransRecipientInfoGenerator(signingCert));
+        byte[] encrypted = envelopedDataGenerator.generate(
+                new CMSProcessableByteArray(compressedEntity),
+                new JceCMSContentEncryptorBuilder(CMSAlgorithm.AES256_CBC).build()).getEncoded();
+
+        String envelopedContentType = "application/pkcs7-mime; smime-type=enveloped-data; name=smime.p7m";
+        BasicClassicHttpRequest request = new BasicClassicHttpRequest("POST", "/");
+        request.addHeader(AS2Header.CONTENT_TYPE, envelopedContentType);
+        request.addHeader(AS2Header.DISPOSITION_NOTIFICATION_OPTIONS, DISPOSITION_NOTIFICATION_OPTIONS);
+        request.setEntity(new BasicHttpEntity(
+                new ByteArrayInputStream(encrypted), ContentType.parse(envelopedContentType)));
+
+        MicUtils.ReceivedContentMic mic = MicUtils.createReceivedContentMic(
+                request, new Certificate[] { signingCert }, signingKP.getPrivate());
+
+        assertNotNull(mic, "a MIC must be created");
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(signedPart);
+        assertEquals(Base64.getEncoder().encodeToString(digest), mic.getEncodedMessageDigest(),
+                "the MIC must cover the signed part as transmitted, also when the signed message was compressed and encrypted");
     }
 
     @Test

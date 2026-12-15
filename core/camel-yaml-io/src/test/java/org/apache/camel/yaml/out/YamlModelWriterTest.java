@@ -27,6 +27,7 @@ import org.apache.camel.model.BeanDefinition;
 import org.apache.camel.model.BeanFactoryDefinition;
 import org.apache.camel.model.CatchDefinition;
 import org.apache.camel.model.ChoiceDefinition;
+import org.apache.camel.model.ChunkDefinition;
 import org.apache.camel.model.CircuitBreakerDefinition;
 import org.apache.camel.model.ClaimCheckDefinition;
 import org.apache.camel.model.ConvertBodyDefinition;
@@ -89,6 +90,7 @@ import org.apache.camel.model.ValidateDefinition;
 import org.apache.camel.model.WhenDefinition;
 import org.apache.camel.model.WireTapDefinition;
 import org.apache.camel.model.app.BeansDefinition;
+import org.apache.camel.model.chunker.WordSplitterDefinition;
 import org.apache.camel.model.config.BatchResequencerConfig;
 import org.apache.camel.model.dataformat.CsvDataFormat;
 import org.apache.camel.model.dataformat.JsonDataFormat;
@@ -1282,5 +1284,34 @@ public class YamlModelWriterTest {
         String out = writer.printAsYaml(List.of(jo));
         String expected = stripLineComments(Paths.get("src/test/resources/yaml-beans-with-route.yaml"), "#", true);
         Assertions.assertEquals(expected, out);
+    }
+
+    @Test
+    public void testChunker() throws Exception {
+        RouteDefinition route = new RouteDefinition();
+        route.setId("myRoute");
+        route.setInput(new FromDefinition("direct:start"));
+        WordSplitterDefinition word = new WordSplitterDefinition();
+        word.setMaxSegmentSize("{{chunk.size}}");
+        word.setMaxOverlap("10");
+        word.setParser("#myParser");
+        word.setTextSegments("true");
+        ChunkDefinition chunk = new ChunkDefinition(word);
+        chunk.setId("chunk1");
+        route.addOutput(chunk);
+        route.addOutput(new ToDefinition("mock:result"));
+
+        YamlModelWriter writer = new YamlModelWriter();
+        String out = writer.printAsYaml(List.of(writer.writeRouteDefinition(route)));
+        Assertions.assertTrue(out.contains("""
+                        - chunker:
+                            customId: true
+                            id: chunk1
+                            word:
+                              parser: "#myParser"
+                              maxSegmentSize: "{{chunk.size}}"
+                              maxOverlap: 10
+                              textSegments: true
+                """), out);
     }
 }

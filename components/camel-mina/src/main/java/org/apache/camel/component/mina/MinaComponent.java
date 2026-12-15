@@ -35,9 +35,13 @@ import org.apache.mina.core.filterchain.IoFilter;
 @Component("mina")
 public class MinaComponent extends DefaultComponent implements SSLContextParametersAware {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The shared configuration that the endpoints of this component start from. The options in the"
+                            + " endpoint URI override it.")
     private MinaConfiguration configuration;
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Whether to use the global SSL context parameters of the CamelContext when an endpoint does not"
+                            + " set sslContextParameters.")
     private boolean useGlobalSslContextParameters;
 
     public MinaComponent() {
@@ -49,9 +53,6 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
 
     @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
-        // Using the configuration which set by the component as a default one
-        // Since the configuration's properties will be set by the URI
-        // we need to copy or create a new MinaConfiguration here
         // Using the configuration which set by the component as a default one
         // Since the configuration's properties will be set by the URI
         // we need to copy or create a new MinaConfiguration here
@@ -68,8 +69,14 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         config.setProtocol(u.getScheme());
         config.setFilters(resolveAndRemoveReferenceListParameter(parameters, "filters", IoFilter.class));
 
-        Endpoint endpoint = createEndpoint(uri, config);
+        // an exchangePattern in the uri takes precedence over the one that sync implies
+        boolean exchangePatternInUri = parameters.keySet().stream().anyMatch("exchangePattern"::equalsIgnoreCase);
+        MinaEndpoint endpoint = createEndpoint(uri, config);
         setProperties(endpoint, parameters);
+        if (!exchangePatternInUri) {
+            // the uri options can set sync, so set the exchange pattern after them
+            setExchangePatternFromSync(endpoint);
+        }
 
         if (config.getSslContextParameters() == null) {
             config.setSslContextParameters(retrieveGlobalSslContextParameters());
@@ -82,7 +89,7 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         return createEndpoint(config.getUriString(), config);
     }
 
-    private Endpoint createEndpoint(String uri, MinaConfiguration config) throws Exception {
+    private MinaEndpoint createEndpoint(String uri, MinaConfiguration config) throws Exception {
         ObjectHelper.notNull(getCamelContext(), "camelContext");
         String protocol = config.getProtocol();
         // if mistyped uri then protocol can be null
@@ -99,13 +106,14 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         }
 
         // set sync or async mode after endpoint is created
-        if (config.isSync()) {
-            endpoint.setExchangePattern(ExchangePattern.InOut);
-        } else {
-            endpoint.setExchangePattern(ExchangePattern.InOnly);
-        }
+        setExchangePatternFromSync(endpoint);
 
         return endpoint;
+    }
+
+    private static void setExchangePatternFromSync(MinaEndpoint endpoint) {
+        endpoint.setExchangePattern(
+                endpoint.getConfiguration().isSync() ? ExchangePattern.InOut : ExchangePattern.InOnly);
     }
 
     // Properties
@@ -115,7 +123,8 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
     }
 
     /**
-     * To use the shared mina configuration.
+     * The shared configuration that the endpoints of this component start from. The options in the endpoint URI
+     * override it.
      */
     public void setConfiguration(MinaConfiguration configuration) {
         this.configuration = configuration;
@@ -127,7 +136,8 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
     }
 
     /**
-     * Enable usage of global SSL context parameters.
+     * Whether to use the global SSL context parameters of the CamelContext when an endpoint does not set
+     * sslContextParameters.
      */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {

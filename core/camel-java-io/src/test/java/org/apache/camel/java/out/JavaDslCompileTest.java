@@ -85,7 +85,8 @@ public class JavaDslCompileTest {
             "barRest.xml", "simpleRest.xml", "simpleRestToD.xml", "restAllowedValues.xml",
             "barTemplate.xml", "barTemplatedRoute.xml", "barRestConfiguration.xml",
             "simpleRestConfiguration.xml",
-            "errorHandlerConfiguration.xml", "errorHandlerConfigurationRedeliveryPolicyRef.xml");
+            "errorHandlerConfiguration.xml", "errorHandlerConfigurationRedeliveryPolicyRef.xml",
+            "routeConfigurationTransacted.xml", "routeConfigurationCrossCutting.xml");
 
     // REST XML files to test (subset of NON_ROUTE_FILES that contain <rests>)
     private static final Set<String> REST_FILES = Set.of(
@@ -102,7 +103,8 @@ public class JavaDslCompileTest {
 
     // Route configuration XML files to test (inside <routeConfigurations> root)
     private static final Set<String> ROUTE_CONFIGURATION_FILES = Set.of(
-            "errorHandlerConfiguration.xml", "errorHandlerConfigurationRedeliveryPolicyRef.xml");
+            "errorHandlerConfiguration.xml", "errorHandlerConfigurationRedeliveryPolicyRef.xml",
+            "routeConfigurationTransacted.xml", "routeConfigurationCrossCutting.xml");
 
     // Files that don't compile yet due to unsupported constructs in the writer.
     // Categorized by root cause — as the writer improves, move files out of this set.
@@ -469,6 +471,7 @@ public class JavaDslCompileTest {
     private static String wrapInRouteConfigurationBuilder(String className, List<String> snippets) {
         StringBuilder sb = new StringBuilder();
         sb.append("package test.generated;\n\n");
+        sb.append("import org.apache.camel.Predicate;\n");
         sb.append("import org.apache.camel.builder.RouteConfigurationBuilder;\n\n");
         sb.append("public class ").append(className).append(" extends RouteConfigurationBuilder {\n");
         sb.append("    @Override\n");

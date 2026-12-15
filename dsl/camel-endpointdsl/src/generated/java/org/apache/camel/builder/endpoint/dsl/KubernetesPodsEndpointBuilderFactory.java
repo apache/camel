@@ -165,91 +165,6 @@ public interface KubernetesPodsEndpointBuilderFactory {
             return this;
         }
         /**
-         * The API group of the custom resource, such as sources.knative.dev.
-         * Used only by kubernetes-custom-resources: the consumer requires it,
-         * and the producer uses the CamelKubernetesCRDGroup header when it is
-         * not set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param crdGroup the value to set
-         * @return the dsl builder
-         */
-        default KubernetesPodsEndpointConsumerBuilder crdGroup(String crdGroup) {
-            doSetProperty("crdGroup", crdGroup);
-            return this;
-        }
-        /**
-         * The name of the custom resource definition (CRD), such as
-         * githubsources.sources.knative.dev. Used only by
-         * kubernetes-custom-resources: the consumer requires it, and the
-         * producer uses the CamelKubernetesCRDName header when it is not set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param crdName the value to set
-         * @return the dsl builder
-         */
-        default KubernetesPodsEndpointConsumerBuilder crdName(String crdName) {
-            doSetProperty("crdName", crdName);
-            return this;
-        }
-        /**
-         * The plural name of the custom resource, as used in its API path, such
-         * as githubsources. Used only by kubernetes-custom-resources: the
-         * consumer requires it, and the producer uses the
-         * CamelKubernetesCRDPlural header when it is not set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param crdPlural the value to set
-         * @return the dsl builder
-         */
-        default KubernetesPodsEndpointConsumerBuilder crdPlural(String crdPlural) {
-            doSetProperty("crdPlural", crdPlural);
-            return this;
-        }
-        /**
-         * The scope of the custom resource: Namespaced or Cluster (the client
-         * takes any value other than Namespaced as cluster-scoped). Used only
-         * by kubernetes-custom-resources: the consumer requires it, and the
-         * producer uses the CamelKubernetesCRDScope header when it is not set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param crdScope the value to set
-         * @return the dsl builder
-         */
-        default KubernetesPodsEndpointConsumerBuilder crdScope(String crdScope) {
-            doSetProperty("crdScope", crdScope);
-            return this;
-        }
-        /**
-         * The version of the custom resource API, such as v1alpha1. Used only
-         * by kubernetes-custom-resources: the consumer requires it, and the
-         * producer uses the CamelKubernetesCRDVersion header when it is not
-         * set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer
-         * 
-         * @param crdVersion the value to set
-         * @return the dsl builder
-         */
-        default KubernetesPodsEndpointConsumerBuilder crdVersion(String crdVersion) {
-            doSetProperty("crdVersion", crdVersion);
-            return this;
-        }
-        /**
          * The label key that the consumer filters the watched resources on.
          * Used only together with labelValue, and it takes precedence over
          * resourceName. Not used by kubernetes-custom-resources.
@@ -555,7 +470,7 @@ public interface KubernetesPodsEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -581,7 +496,7 @@ public interface KubernetesPodsEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component

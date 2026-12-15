@@ -29,7 +29,7 @@ public class FileDelayTest extends BaseEndpointDslTest {
     private static final String TEST_DATA_DIR = BaseEndpointDslTest.generateUniquePath(BaseEndpointDslTest.class);
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         deleteDirectory(TEST_DATA_DIR);
     }
 

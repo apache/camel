@@ -18,6 +18,7 @@ package org.apache.camel.component.netty.http;
 
 import java.net.URI;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -66,13 +67,19 @@ public class NettyHttpComponent extends NettyComponent
     // factories which is created by this component and therefore manage their lifecycles
     private final Map<String, HttpServerConsumerChannelFactory> multiplexChannelHandlers = new ConcurrentHashMap<>();
     private final Map<String, HttpServerBootstrapFactory> bootstrapFactories = new ConcurrentHashMap<>();
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "To use a custom org.apache.camel.component.netty.http.NettyHttpBinding for binding "
+                            + "to/from Netty and Camel Message API.")
     private NettyHttpBinding nettyHttpBinding;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter headers.")
     private HeaderFilterStrategy headerFilterStrategy;
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "Refers to a org.apache.camel.component.netty.http.NettyHttpSecurityConfiguration for "
+                            + "configuring secure web resources.")
     private NettyHttpSecurityConfiguration securityConfiguration;
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Enable usage of global SSL context parameters.")
     private boolean useGlobalSslContextParameters;
 
     public NettyHttpComponent() {
@@ -140,6 +147,8 @@ public class NettyHttpComponent extends NettyComponent
             // must have double slash after protocol
             if (remaining.startsWith("http:")) {
                 remaining = "http://" + remaining.substring(5);
+            } else if (remaining.startsWith("proxy:")) {
+                remaining = "proxy://" + remaining.substring(6);
             } else {
                 remaining = "https://" + remaining.substring(6);
             }
@@ -216,6 +225,30 @@ public class NettyHttpComponent extends NettyComponent
 
         // configure any security options
         if (securityOptions != null && !securityOptions.isEmpty()) {
+            // the securityAuthenticator and securityConstraint are reference-type objects that the copy() above
+            // shares with the component and with the other endpoints created from it. A nested endpoint option that
+            // navigates into one of them (for example securityConfiguration.securityAuthenticator.name or
+            // securityConfiguration.securityConstraint.inclusions) would change that shared instance for every other
+            // endpoint, so it is not allowed; only a whole-object reference, which repoints this endpoint's own
+            // field, is accepted.
+            for (String key : securityOptions.keySet()) {
+                // compare case-insensitively: the property binder below resolves these option names ignoring case,
+                // so a different-case nested path would otherwise slip past this guard and still reach the shared object
+                String lower = key.toLowerCase(Locale.ROOT);
+                // a leading '?' marks the option as optional; the property binder strips it before walking the path,
+                // so strip it here too, otherwise '?securityAuthenticator.name' would slip past this guard
+                if (lower.startsWith("?")) {
+                    lower = lower.substring(1);
+                }
+                if (lower.startsWith("securityauthenticator.") || lower.startsWith("securityconstraint.")) {
+                    throw new IllegalArgumentException(
+                            "Cannot bind endpoint option securityConfiguration." + key
+                                                       + " because the securityAuthenticator and securityConstraint are shared with the component and the other endpoints."
+                                                       + " Set a complete securityConfiguration.securityAuthenticator or securityConfiguration.securityConstraint object by reference instead"
+                                                       + " (for example securityConfiguration.securityAuthenticator=#myAuthenticator).");
+                }
+            }
+
             securityConfiguration = answer.getSecurityConfiguration();
             if (securityConfiguration == null) {
                 securityConfiguration = new NettyHttpSecurityConfiguration();
@@ -274,6 +307,12 @@ public class NettyHttpComponent extends NettyComponent
         return (NettyHttpConfiguration) super.getConfiguration();
     }
 
+    /**
+     * The configuration with the default settings of the endpoints that this component creates; each endpoint gets a
+     * copy of it.
+     */
+    @Metadata(description = "The configuration with the default settings of the endpoints that this component creates; each"
+                            + " endpoint gets a copy of it.")
     public void setConfiguration(NettyHttpConfiguration configuration) {
         super.setConfiguration(configuration);
     }

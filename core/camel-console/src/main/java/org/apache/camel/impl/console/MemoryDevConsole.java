@@ -31,29 +31,31 @@ import org.apache.camel.util.json.JsonRecordSupport;
 
 import static org.apache.camel.util.UnitUtils.printUnitFromBytesDot;
 
-@DevConsole(name = "memory", displayName = "JVM Memory", description = "Displays JVM memory information")
+@DevConsole(name = "memory", displayName = "JVM Memory",
+            description = "The JVM heap and non-heap memory (initial, used, committed and maximum size), and the used, committed and maximum size of the old generation and Metaspace memory pools")
 @Configurer(extended = true)
 public class MemoryDevConsole extends AbstractDevConsole {
 
     public record Response(
-            @Metadata(description = "Heap memory initial size") String heapMemoryInit,
-            @Metadata(description = "Heap memory max size") String heapMemoryMax,
-            @Metadata(description = "Heap memory used") String heapMemoryUsed,
-            @Metadata(description = "Heap memory committed") String heapMemoryCommitted,
-            @Metadata(description = "Non-heap memory initial size") String nonHeapMemoryInit,
-            @Metadata(description = "Non-heap memory max size") String nonHeapMemoryMax,
-            @Metadata(description = "Non-heap memory used") String nonHeapMemoryUsed,
-            @Metadata(description = "Non-heap memory committed") String nonHeapMemoryCommitted,
-            @Metadata(description = "Old generation memory pool used (only present when such a pool exists)") String oldGenUsed,
-            @Metadata(description = "Old generation memory pool committed (only present when such a pool exists)") String oldGenCommitted,
-            @Metadata(description = "Old generation memory pool max (only present when such a pool exists)") String oldGenMax,
-            @Metadata(description = "Metaspace memory pool used (only present when such a pool exists)") String metaspaceUsed,
-            @Metadata(description = "Metaspace memory pool committed (only present when such a pool exists)") String metaspaceCommitted,
-            @Metadata(description = "Metaspace memory pool max (only present when such a pool exists)") String metaspaceMax) {
+            @Metadata(description = "Initial heap size, as text such as 256.0 MB") String heapMemoryInit,
+            @Metadata(description = "Maximum heap size, as text such as 4.2 GB; empty when not defined") String heapMemoryMax,
+            @Metadata(description = "Used heap memory, as text such as 120.5 MB") String heapMemoryUsed,
+            @Metadata(description = "Heap memory committed by the JVM (available to it), as text such as 256.0 MB") String heapMemoryCommitted,
+            @Metadata(description = "Initial non-heap memory size, as text such as 7.5 MB") String nonHeapMemoryInit,
+            @Metadata(description = "Maximum non-heap memory size, as text; empty when not defined") String nonHeapMemoryMax,
+            @Metadata(description = "Used non-heap memory, as text such as 80.1 MB") String nonHeapMemoryUsed,
+            @Metadata(description = "Non-heap memory committed by the JVM (available to it), as text such as 85.0 MB") String nonHeapMemoryCommitted,
+            @Metadata(description = "Used memory of the old generation (tenured) heap pool, as text (only present when such a pool exists)") String oldGenUsed,
+            @Metadata(description = "Committed memory of the old generation (tenured) heap pool, as text (only present when such a pool exists)") String oldGenCommitted,
+            @Metadata(description = "Maximum size of the old generation (tenured) heap pool, as text, or - when not defined (only present when such a pool exists)") String oldGenMax,
+            @Metadata(description = "Used memory of the Metaspace pool, as text (only present when such a pool exists)") String metaspaceUsed,
+            @Metadata(description = "Committed memory of the Metaspace pool, as text (only present when such a pool exists)") String metaspaceCommitted,
+            @Metadata(description = "Maximum size of the Metaspace pool, as text, or - when not defined (only present when such a pool exists)") String metaspaceMax) {
     }
 
     public MemoryDevConsole() {
-        super("jvm", "memory", "JVM Memory", "Displays JVM memory information");
+        super("jvm", "memory", "JVM Memory",
+              "The JVM heap and non-heap memory (initial, used, committed and maximum size), and the used, committed and maximum size of the old generation and Metaspace memory pools");
     }
 
     @Override

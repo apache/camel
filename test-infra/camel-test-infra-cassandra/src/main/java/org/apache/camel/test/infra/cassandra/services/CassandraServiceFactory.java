@@ -16,6 +16,9 @@
  */
 package org.apache.camel.test.infra.cassandra.services;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import org.apache.camel.test.infra.common.services.SimpleTestServiceBuilder;
 import org.apache.camel.test.infra.common.services.SingletonService;
 
@@ -74,6 +77,24 @@ public final class CassandraServiceFactory {
     public static CassandraService createSingletonService() {
         return SingletonServiceHolder.INSTANCE;
     }
+
+    /**
+     * Creates a Cassandra service shared by all the test classes of the JVM, whose container executes the given init
+     * script when it starts. The same instance is returned for the same init script.
+     *
+     * @param initScript the classpath resource of the CQL script to execute when the container starts
+     */
+    public static CassandraService createSingletonService(String initScript) {
+        return SINGLETONS_WITH_INIT_SCRIPT.computeIfAbsent(initScript, script -> {
+            SimpleTestServiceBuilder<CassandraService> instance = builder();
+            instance.addLocalMapping(() -> new SingletonCassandraService(
+                    createLocalService(script), "cassandra-" + script))
+                    .addRemoteMapping(RemoteCassandraService::new);
+            return instance.build();
+        });
+    }
+
+    private static final Map<String, CassandraService> SINGLETONS_WITH_INIT_SCRIPT = new ConcurrentHashMap<>();
 
     private static class SingletonServiceHolder {
         static final CassandraService INSTANCE;

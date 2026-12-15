@@ -35,7 +35,7 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.athena.AthenaClient;
 
 /**
- * Access AWS Athena.
+ * Run SQL queries with AWS Athena and read the state and the results of query executions.
  */
 @UriEndpoint(firstVersion = "3.4.0", scheme = "aws2-athena", title = "AWS Athena", syntax = "aws2-athena:label",
              producerOnly = true, category = { Category.CLOUD, Category.DATABASE }, headersClass = Athena2Constants.class)

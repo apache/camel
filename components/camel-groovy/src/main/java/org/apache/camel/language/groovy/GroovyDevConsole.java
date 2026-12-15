@@ -26,27 +26,29 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "groovy", displayName = "Groovy", description = "Groovy Language")
+@DevConsole(name = "groovy", displayName = "Groovy",
+            description = "Shows the compiler of the Groovy source files of camel.main.groovyScriptPattern: compiled and pre-loaded counts, compile time and the compiled classes")
 public class GroovyDevConsole extends AbstractDevConsole {
 
     public record CompilerInfo(
-            @Metadata(description = "The script file name pattern") String scriptPattern,
-            @Metadata(description = "Number of scripts compiled") int compiledCounter,
-            @Metadata(description = "Number of scripts pre-loaded") int preloadedCounter,
+            @Metadata(description = "The patterns of the Groovy source files, comma separated") String scriptPattern,
+            @Metadata(description = "Number of Groovy source files compiled") int compiledCounter,
+            @Metadata(description = "Number of already compiled classes loaded instead of compiled (camel.main.groovyPreloadCompiled)") int preloadedCounter,
             @Metadata(description = "Number of compiled classes") int classesSize,
             @Metadata(description = "Total compile time in milliseconds") long compiledTime,
             @Metadata(description = "Whether re-compilation is enabled") boolean recompileEnabled,
-            @Metadata(description = "Epoch time in milliseconds of the last compilation") long lastCompilationTimestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last compilation (0 when nothing was compiled)") long lastCompilationTimestamp,
             @Metadata(description = "The work directory (only present when configured)") String workDir,
             @Metadata(description = "The compiled class names (only present when there are any)") List<String> classes) {
     }
 
     public record Response(
-            @Metadata(description = "The Groovy compiler information (only present when the compiler is active)") CompilerInfo compiler) {
+            @Metadata(description = "The Groovy source compiler (only present when there are Groovy source files matching camel.main.groovyScriptPattern)") CompilerInfo compiler) {
     }
 
     public GroovyDevConsole() {
-        super("camel", "groovy", "Groovy", "Groovy Language");
+        super("camel", "groovy", "Groovy",
+              "Shows the compiler of the Groovy source files of camel.main.groovyScriptPattern: compiled and pre-loaded counts, compile time and the compiled classes");
     }
 
     @Override

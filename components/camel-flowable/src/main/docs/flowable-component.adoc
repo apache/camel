@@ -2,7 +2,7 @@
 :doctitle: Flowable
 :shortname: flowable
 :artifactid: camel-flowable
-:description: Send and receive messages from the Flowable BPMN and CMMN engines.
+:description: Send events to and receive events from Flowable BPMN processes and CMMN cases through the channels of the Flowable Event Registry.
 :since: 4.9
 :supportlevel: Stable
 :tabs-sync-option:

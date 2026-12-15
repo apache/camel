@@ -398,7 +398,7 @@ public interface CxfRsEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -424,7 +424,7 @@ public interface CxfRsEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -2851,6 +2851,34 @@ public interface CxfRsEndpointBuilderFactory {
          */
         public String cxfRsOperationResourceInfoStack() {
             return "CamelCxfRsOperationResourceInfoStack";
+        }
+        /**
+         * The URI of the request, for example /services/customers: the path
+         * without the scheme, host and query. The consumer sets it when the CXF
+         * transport gives the request URI, as the HTTP transport does.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpUri}.
+         */
+        public String httpUri() {
+            return "CamelHttpUri";
+        }
+        /**
+         * The character encoding of the request body, which CXF takes from the
+         * charset of the Content-Type. The consumer sets it when the CXF
+         * message has an encoding.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpCharacterEncoding}.
+         */
+        public String httpCharacterEncoding() {
+            return "CamelHttpCharacterEncoding";
         }
     }
     static CxfRsEndpointBuilder endpointBuilder(String componentName, String path) {

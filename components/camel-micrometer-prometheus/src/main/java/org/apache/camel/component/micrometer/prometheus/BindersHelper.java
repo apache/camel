@@ -55,7 +55,11 @@ public final class BindersHelper {
             LOG.debug("Found {} MeterBinder classes from {}", classes.size(), JANDEX_INDEX);
 
             for (String binder : names.split(",")) {
-                binder = binder.trim();
+                String originalName = binder.trim();
+                if (originalName.isEmpty()) {
+                    continue;
+                }
+                binder = originalName;
                 binder = StringHelper.dashToCamelCase(binder);
                 binder = binder.toLowerCase();
 
@@ -69,6 +73,9 @@ public final class BindersHelper {
                 if (found.isPresent()) {
                     String fqn = found.get().name().toString();
                     answer.add(fqn);
+                } else {
+                    LOG.warn("Unknown MeterBinder name: {}. Skipping. Check the binders configuration for valid names.",
+                            originalName);
                 }
             }
         }

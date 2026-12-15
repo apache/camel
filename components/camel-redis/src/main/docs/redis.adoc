@@ -2,14 +2,15 @@
 :doctitle: Redis
 :shortname: redis
 :artifactid: camel-redis
-:description: Aggregation repository using Redis as datastore
+:description: Aggregation repository and key-value repository that store their data in Redis with the Redisson client
 :since: 3.5
 :supportlevel: Stable
 :tabs-sync-option:
 
 *Since Camel {since}*
 
-The Redis component provides an `AggregationStrategy` to use Redis as the backend datastore.
+The Redis component provides an aggregation repository (`RedisAggregationRepository`) and a key-value repository
+(`RedisKeyValueRepository`) that use Redis as the backend datastore.
 
 == Storage format
 

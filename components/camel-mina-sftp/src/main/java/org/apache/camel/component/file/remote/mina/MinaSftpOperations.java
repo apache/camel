@@ -80,7 +80,6 @@ import org.apache.sshd.common.kex.KeyExchangeFactory;
 import org.apache.sshd.common.signature.BuiltinSignatures;
 import org.apache.sshd.common.signature.Signature;
 import org.apache.sshd.core.CoreModuleProperties;
-import org.apache.sshd.sftp.SftpModuleProperties;
 import org.apache.sshd.sftp.client.SftpClient;
 import org.apache.sshd.sftp.client.SftpClient.CloseableHandle;
 import org.apache.sshd.sftp.client.SftpClient.DirEntry;
@@ -127,6 +126,12 @@ public class MinaSftpOperations
     private final Lock lock = new ReentrantLock();
     // whether connect, with its reconnect attempts, holds the lock
     private volatile boolean connecting;
+    // Effective buffer sizes passed directly to SftpClient.read()/write() calls.
+    // SftpModuleProperties on the session are only consulted by SftpFileSystemProvider,
+    // not by SftpClient.read()/write() — so we capture them here and pass them explicitly.
+    private int effectiveReadBufferSize;
+    private int effectiveWriteBufferSize;
+
     /**
      * Tracks the current working directory for stepwise navigation.
      * <p/>
@@ -177,7 +182,7 @@ public class MinaSftpOperations
 
             BlockingTask task = Tasks.foregroundTask()
                     .withBudget(Budgets.iterationBudget()
-                            .withMaxIterations(Budgets.atLeastOnce(endpoint.getMaximumReconnectAttempts()))
+                            .withMaxIterations(endpoint.maximumConnectAttempts())
                             .withInterval(Duration.ofMillis(endpoint.getReconnectDelay()))
                             .build())
                     .build();
@@ -253,6 +258,11 @@ public class MinaSftpOperations
     private ClientSession createSession(RemoteFileConfiguration configuration) throws IOException {
         MinaSftpConfiguration sftpConfig = getMinaSftpConfiguration();
 
+        // Validate buffer sizes before connecting — configureBufferSizes() does not use the session,
+        // so running it here (before connectToServer) avoids leaking an authenticated SSH session when
+        // an invalid buffer size is configured. If it throws, no TCP connection has been opened yet.
+        configureBufferSizes(sftpConfig);
+
         // Create and configure SSH client if not already done
         if (sshClient == null) {
             sshClient = createAndConfigureSshClient(sftpConfig);
@@ -268,7 +278,6 @@ public class MinaSftpOperations
         if (sftpConfig.getCompression() > 0) {
             logCompressionNegotiationResult(newSession, sftpConfig);
         }
-        configureBufferSizes(newSession, sftpConfig);
 
         return newSession;
     }
@@ -378,7 +387,40 @@ public class MinaSftpOperations
             if (!kexFactories.isEmpty()) {
                 client.setKeyExchangeFactories(kexFactories);
             }
+        } else {
+            client.setKeyExchangeFactories(preferMlKem(client.getKeyExchangeFactories()));
         }
+    }
+
+    /**
+     * Moves {@code mlkem768x25519-sha256} just before the first {@code sntrup761x25519-sha512} key exchange, under
+     * either of its names, keeping the rest of the order. Apache MINA SSHD proposes sntrup761 first, and its pure-Java
+     * implementation costs tens of milliseconds of CPU per key exchange, while ML-KEM costs a few milliseconds. OpenSSH
+     * 10 proposes ML-KEM first as well.
+     *
+     * @param  factories the key exchange factories in the order they are proposed
+     * @return           a copy with {@code mlkem768x25519-sha256} just before the first sntrup761 entry, or
+     *                   {@code factories} itself when either is missing or ML-KEM already comes first
+     */
+    static List<KeyExchangeFactory> preferMlKem(List<KeyExchangeFactory> factories) {
+        int mlkem = -1;
+        int sntrup = -1;
+        for (int i = 0; i < factories.size(); i++) {
+            String name = factories.get(i).getName();
+            if (BuiltinDHFactories.mlkem768x25519.getName().equals(name)) {
+                mlkem = i;
+            } else if (sntrup < 0 && (BuiltinDHFactories.sntrup761x25519.getName().equals(name)
+                    || BuiltinDHFactories.sntrup761x25519_openssh.getName().equals(name))) {
+                sntrup = i;
+            }
+        }
+        if (mlkem < 0 || sntrup < 0 || mlkem < sntrup) {
+            return factories;
+        }
+        LOG.debug("Proposing {} ahead of {}", factories.get(mlkem).getName(), factories.get(sntrup).getName());
+        List<KeyExchangeFactory> reordered = new ArrayList<>(factories);
+        reordered.add(sntrup, reordered.remove(mlkem));
+        return reordered;
     }
 
     /**
@@ -490,9 +532,17 @@ public class MinaSftpOperations
      * {@link #BULK_REQUEST_SIZE} bytes.
      * <p/>
      * The maximum buffer size is capped at {@link #MAX_BUFFER_SIZE} to avoid data corruption issues in MINA SSHD.
+     * <p/>
+     * The resulting sizes are stored in {@link #effectiveReadBufferSize} and {@link #effectiveWriteBufferSize} and
+     * passed directly to {@link SftpClient#read(String, int, java.util.Collection)} and
+     * {@link SftpClient#write(String, int, java.util.Collection)} on each transfer. Setting
+     * {@code SftpModuleProperties} on the session does not affect those calls — the module properties are only
+     * consulted by {@code SftpFileSystemProvider}, not by the {@code SftpClient} stream methods.
+     *
+     * @param config the SFTP configuration
      */
-    private void configureBufferSizes(ClientSession session, MinaSftpConfiguration config) {
-        // Priority: explicit buffer sizes > bulkRequests (deprecated) > defaults
+    private void configureBufferSizes(MinaSftpConfiguration config) {
+        // Priority: explicit buffer sizes > bulkRequests (deprecated) > 0 (let MINA SSHD use its own default)
         Integer readBuffer = config.getReadBufferSize();
         Integer writeBuffer = config.getWriteBufferSize();
 
@@ -513,16 +563,29 @@ public class MinaSftpOperations
             }
         }
 
-        // Apply read buffer size
-        if (readBuffer != null && readBuffer > 0) {
-            LOG.debug("Configuring read buffer size: {} bytes", readBuffer);
-            SftpModuleProperties.READ_BUFFER_SIZE.set(session, readBuffer);
+        // Store the effective sizes, capped at MAX_BUFFER_SIZE; 0 means "use MINA SSHD's default"
+        effectiveReadBufferSize = (readBuffer != null && readBuffer > 0) ? Math.min(readBuffer, MAX_BUFFER_SIZE) : 0;
+        effectiveWriteBufferSize = (writeBuffer != null && writeBuffer > 0) ? Math.min(writeBuffer, MAX_BUFFER_SIZE) : 0;
+
+        // Validate minimum: values 1-255 are below MINA SSHD's MIN_READ/WRITE_BUFFER_SIZE (256)
+        if (effectiveReadBufferSize > 0 && effectiveReadBufferSize < 256) {
+            throw new GenericFileOperationFailedException(
+                    "readBufferSize " + effectiveReadBufferSize
+                                                          + " is below the minimum of 256 bytes required by MINA SSHD."
+                                                          + " Use 0 for the MINA SSHD default or at least 256.");
+        }
+        if (effectiveWriteBufferSize > 0 && effectiveWriteBufferSize < 256) {
+            throw new GenericFileOperationFailedException(
+                    "writeBufferSize " + effectiveWriteBufferSize
+                                                          + " is below the minimum of 256 bytes required by MINA SSHD."
+                                                          + " Use 0 for the MINA SSHD default or at least 256.");
         }
 
-        // Apply write buffer size
-        if (writeBuffer != null && writeBuffer > 0) {
-            LOG.debug("Configuring write buffer size: {} bytes", writeBuffer);
-            SftpModuleProperties.WRITE_BUFFER_SIZE.set(session, writeBuffer);
+        if (effectiveReadBufferSize > 0) {
+            LOG.debug("Effective read buffer size: {} bytes", effectiveReadBufferSize);
+        }
+        if (effectiveWriteBufferSize > 0) {
+            LOG.debug("Effective write buffer size: {} bytes", effectiveWriteBufferSize);
         }
     }
 
@@ -1421,7 +1484,7 @@ public class MinaSftpOperations
                     = (GenericFile<SftpRemoteFile>) exchange.getProperty(FileComponent.FILE_EXCHANGE_FILE);
             ObjectHelper.notNull(target, "Exchange should have the " + FileComponent.FILE_EXCHANGE_FILE + " set");
 
-            InputStream is = sftpClient.read(name);
+            InputStream is = sftpClient.read(name, effectiveReadBufferSize);
 
             if (endpoint.getConfiguration().isStreamDownload()) {
                 // Streaming mode: pass InputStream directly to downstream processors
@@ -1487,7 +1550,7 @@ public class MinaSftpOperations
             // producer moves it to the target instead of copying it
             exchange.getIn().setHeader(FtpConstants.FILE_LOCAL_WORK_PATH, local.getPath());
 
-            try (InputStream is = sftpClient.read(name);
+            try (InputStream is = sftpClient.read(name, effectiveReadBufferSize);
                  OutputStream os = new FileOutputStream(temp)) {
                 IOHelper.copy(is, os);
             } catch (IOException e) {
@@ -1604,7 +1667,7 @@ public class MinaSftpOperations
                 modes = EnumSet.of(OpenMode.Write, OpenMode.Create, OpenMode.Truncate);
             }
 
-            try (OutputStream os = sftpClient.write(name, modes)) {
+            try (OutputStream os = sftpClient.write(name, effectiveWriteBufferSize, modes)) {
                 IOHelper.copy(is, os);
             } finally {
                 IOHelper.close(is);
@@ -1627,7 +1690,7 @@ public class MinaSftpOperations
             LOG.debug("Storing file directly: {}", name);
             reconnectIfNecessary(null);
 
-            try (OutputStream os = sftpClient.write(name)) {
+            try (OutputStream os = sftpClient.write(name, effectiveWriteBufferSize)) {
                 os.write(payload.getBytes());
             }
             return true;

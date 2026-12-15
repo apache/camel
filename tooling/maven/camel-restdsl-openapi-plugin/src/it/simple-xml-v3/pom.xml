@@ -47,7 +47,6 @@
               <goal>generate-xml</goal>
             </goals>
             <configuration>
-              <blueprint>true</blueprint>
               <filterOperation>find*,deletePet,updatePet</filterOperation>
             </configuration>
           </execution>

@@ -25,16 +25,21 @@ import org.apache.camel.spi.UriParams;
 @UriParams
 public class HazelcastQueueConfiguration {
 
-    @UriParam(label = "consumer", defaultValue = "10000")
+    @UriParam(label = "consumer", defaultValue = "10000",
+              description = "Milliseconds that a poll of the consumer in poll mode waits for an item, at most 1000: a"
+                            + " longer value has the effect of 1000. When no item arrives, the consumer polls again. After"
+                            + " a poll fails, the consumer waits this long, and at least 1 second, before it polls again.")
     private long pollingTimeout = 10000L;
-    @UriParam(label = "consumer", defaultValue = "listen")
+    @UriParam(label = "consumer", defaultValue = "listen",
+              description = "How the consumer receives the items. listen registers an item listener: the consumer"
+                            + " receives an event for each item added to or removed from the queue, and the items stay on"
+                            + " the queue. poll takes the items off the queue, one at a time.")
     private HazelcastQueueConsumerMode queueConsumerMode = HazelcastQueueConsumerMode.LISTEN;
-    @UriParam(label = "consumer", defaultValue = "1")
+    @UriParam(label = "consumer", defaultValue = "1",
+              description = "The number of threads of the thread pool of the consumer in poll mode. The consumer polls"
+                            + " the queue with a single task, so it uses one thread.")
     private int poolSize = 1;
 
-    /**
-     * Define the polling timeout of the Queue consumer in Poll mode
-     */
     public long getPollingTimeout() {
         return pollingTimeout;
     }
@@ -43,9 +48,6 @@ public class HazelcastQueueConfiguration {
         this.pollingTimeout = pollingTimeout;
     }
 
-    /**
-     * Define the Queue Consumer mode: listen or poll
-     */
     public HazelcastQueueConsumerMode getQueueConsumerMode() {
         return queueConsumerMode;
     }
@@ -54,9 +56,6 @@ public class HazelcastQueueConfiguration {
         this.queueConsumerMode = queueConsumerMode;
     }
 
-    /**
-     * Define the Pool size for Queue Consumer Executor
-     */
     public int getPoolSize() {
         return poolSize;
     }

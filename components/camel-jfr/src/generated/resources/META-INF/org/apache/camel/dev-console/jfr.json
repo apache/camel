@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "jfr",
     "title": "JFR Runtime Instrumentation",
-    "description": "Status and live control of camel-jfr runtime instrumentation",
+    "description": "Status and live control of the camel-jfr runtime events in JFR recordings, with snapshot statistics of routes, processors and endpoints",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.runtime.jfr.CamelJfrDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-jfr",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "command": {
@@ -33,7 +33,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "status",
-      "description": "Command to perform"
+      "description": "What to do: status shows the active recordings and which events are on, enable and disable turn events on or off in the running recordings, jfc generates a .jfc settings file, and snapshot takes duration statistics, failures and redeliveries from the recorded data"
     },
     "disable": {
       "index": 1,
@@ -47,7 +47,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Comma separated list of events to disable in the generated jfc settings overlay"
+      "description": "The events to turn off in the .jfc settings that the jfc command generates, comma separated"
     },
     "event": {
       "index": 2,
@@ -71,7 +71,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "all",
-      "description": "The runtime event to enable or disable, or all for every event"
+      "description": "The runtime event that the enable and disable commands change, or all for every event"
     },
     "limit": {
       "index": 3,
@@ -86,7 +86,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 50,
-      "description": "Maximum number of failure and redelivery entries to return in a snapshot"
+      "description": "The maximum number of failures, and of redeliveries, to return in a snapshot, the newest first"
     },
     "routeId": {
       "index": 4,
@@ -100,7 +100,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filter snapshot results to the given route id"
+      "description": "Only count the events of this route in a snapshot (the endpoint statistics are not filtered)"
     }
   },
   "response": {
@@ -301,7 +301,7 @@
           "properties": {
             "timestamp": {
               "type": "string",
-              "description": "The failure timestamp"
+              "description": "When the failure happened, as an ISO-8601 instant"
             },
             "exchangeId": {
               "type": "string",
@@ -330,7 +330,7 @@
           "properties": {
             "timestamp": {
               "type": "string",
-              "description": "The redelivery timestamp"
+              "description": "When the redelivery happened, as an ISO-8601 instant"
             },
             "exchangeId": {
               "type": "string",

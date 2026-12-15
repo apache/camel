@@ -31,7 +31,8 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "event", displayName = "Camel Events", description = "The most recent Camel events")
+@DevConsole(name = "event", displayName = "Camel Events",
+            description = "The most recent Camel events, oldest first, in three lists: route events, exchange events and the other events, such as CamelContext started")
 @Configurer(extended = true)
 public class EventConsole extends AbstractDevConsole {
 
@@ -39,18 +40,18 @@ public class EventConsole extends AbstractDevConsole {
             @Metadata(description = "The event type") String type,
             @Metadata(description = "Epoch time in milliseconds (only present when known)") Long timestamp,
             @Metadata(description = "The exchange ID (only present for exchange events)") String exchangeId,
-            @Metadata(description = "The event's string representation") String message,
-            @Metadata(description = "Structured event metadata as JSON") Map<String, Object> details) {
+            @Metadata(description = "The event as text") String message,
+            @Metadata(description = "All the fields of the event, as JSON") Map<String, Object> details) {
     }
 
     public record Response(
-            @Metadata(description = "The most recent Camel events (only present when there are any)") List<EventEntry> events,
-            @Metadata(description = "The most recent route events (only present when there are any)") List<EventEntry> routeEvents,
-            @Metadata(description = "The most recent exchange events (only present when there are any)") List<EventEntry> exchangeEvents) {
+            @Metadata(description = "The most recent events that are not route or exchange events, such as CamelContext started, oldest first (only present when there are any)") List<EventEntry> events,
+            @Metadata(description = "The most recent route events, oldest first (only present when there are any)") List<EventEntry> routeEvents,
+            @Metadata(description = "The most recent exchange events, oldest first (only present when there are any)") List<EventEntry> exchangeEvents) {
     }
 
     @Metadata(defaultValue = "25",
-              description = "Maximum capacity of last number of events to capture (capacity must be between 25 and 1000)")
+              description = "Number of most recent events to keep in each of the three lists (route, exchange and other events), between 25 and 1000")
     private int capacity = 25;
 
     private volatile CamelEvent[] events;
@@ -62,7 +63,8 @@ public class EventConsole extends AbstractDevConsole {
     private final ConsoleEventNotifier listener = new ConsoleEventNotifier();
 
     public EventConsole() {
-        super("camel", "event", "Camel Events", "The most recent Camel events");
+        super("camel", "event", "Camel Events",
+              "The most recent Camel events, oldest first, in three lists: route events, exchange events and the other events, such as CamelContext started");
     }
 
     public int getCapacity() {

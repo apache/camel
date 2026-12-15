@@ -35,6 +35,7 @@ public class GetGroupUsersTest extends CamelTestSupport {
     @BindToRegistry("iamClient")
     IAMMockClient mockClient = new IAMMockClient(null);
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override

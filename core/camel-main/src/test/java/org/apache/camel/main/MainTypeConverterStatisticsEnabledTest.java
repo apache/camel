@@ -105,6 +105,31 @@ public class MainTypeConverterStatisticsEnabledTest {
         }
     }
 
+    @Test
+    public void testSystemPropertyIgnoredWhenSystemPropertiesDisabled() throws Exception {
+        // the JVM system properties are disabled in the properties, so the early lookup must not use them either
+        System.setProperty("camel.main.typeConverterStatisticsEnabled", "true");
+        try {
+            Main main = new Main();
+            main.addInitialProperty("camel.main.autoConfigurationSystemPropertiesEnabled", "false");
+            main.start();
+            try {
+                CamelContext context = main.getCamelContext();
+                TypeConverterRegistry.Statistics statistics = context.getTypeConverterRegistry().getStatistics();
+                long before = statistics.getAttemptCounter();
+
+                assertEquals(123, context.getTypeConverter().convertTo(int.class, "123"));
+
+                assertFalse(context.isTypeConverterStatisticsEnabled());
+                assertEquals(before, statistics.getAttemptCounter());
+            } finally {
+                main.stop();
+            }
+        } finally {
+            System.clearProperty("camel.main.typeConverterStatisticsEnabled");
+        }
+    }
+
     private static void assertStatisticsEnabled(Main main) throws Exception {
         main.start();
         try {

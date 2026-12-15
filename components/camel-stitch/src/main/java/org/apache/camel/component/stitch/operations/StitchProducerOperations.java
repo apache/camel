@@ -173,14 +173,27 @@ public class StitchProducerOperations {
         return configuration.getStitchSchema();
     }
 
+    @SuppressWarnings("unchecked")
     private Collection<String> getKeyNames(final Message message) {
-        final String keys = getOption(message, StitchConstants.KEY_NAMES, configuration::getKeyNames, String.class);
-
-        if (ObjectHelper.isNotEmpty(keys)) {
-            return Arrays.asList(keys.split(",").clone());
+        final Object header = message.getHeader(StitchConstants.KEY_NAMES);
+        if (ObjectHelper.isNotEmpty(header)) {
+            if (header instanceof Collection) {
+                return (Collection<String>) header;
+            }
+            final String keys = header.toString();
+            if (ObjectHelper.isNotEmpty(keys)) {
+                return splitKeys(keys);
+            }
         }
-
+        final String keys = configuration.getKeyNames();
+        if (ObjectHelper.isNotEmpty(keys)) {
+            return splitKeys(keys);
+        }
         return Collections.emptyList();
+    }
+
+    private static Collection<String> splitKeys(final String csv) {
+        return Arrays.asList(csv.split(",").clone());
     }
 
     private <R> R getOption(

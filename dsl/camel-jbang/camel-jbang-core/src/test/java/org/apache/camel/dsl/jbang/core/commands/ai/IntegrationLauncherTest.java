@@ -143,7 +143,7 @@ class IntegrationLauncherTest {
     void failureOutputKeepsTheCauseNotTheFrames(@TempDir Path dir) throws Exception {
         StringBuilder out = new StringBuilder();
         out.append("2026-10-06 01:12:03.101  INFO 81990 --- [           main] org.apache.camel.main.MainSupport  :"
-                   + " Apache Camel (JBang) 4.24.0-SNAPSHOT is starting\n");
+                   + " Apache Camel (JBang) 4.25.0-SNAPSHOT is starting\n");
         out.append("2026-10-06 01:12:04.552 ERROR 81990 --- [           main] org.apache.camel.main.MainSupport  :"
                    + " Failed to create route: order-generator at: >>> Bean[ref:orderNumber method:next] <<<\n");
         out.append("org.apache.camel.FailedToCreateRouteException: Failed to create route: order-generator\n");
@@ -179,7 +179,7 @@ class IntegrationLauncherTest {
         StringBuilder out = new StringBuilder();
         out.append("Running integration with the following configuration:\n    --kamelets-version=4.22.1\n");
         out.append("2026-10-17 11:03:43.201  INFO 81710 --- [           main] org.apache.camel.main.MainSupport   :"
-                   + " Apache Camel (JBang) 4.24.0-SNAPSHOT is starting\n");
+                   + " Apache Camel (JBang) 4.25.0-SNAPSHOT is starting\n");
         out.append("2026-10-17 11:03:43.640  WARN 81710 --- [           main] sl.yaml.common.YamlDeserializerBase :"
                    + " YAML DSL compact notation detected in: file:./beans.yaml\n");
         out.append("2026-10-17 11:03:43.652 ERROR 81710 --- [           main] org.apache.camel.main.MainSupport   :"
@@ -200,7 +200,7 @@ class IntegrationLauncherTest {
     void failureCauseWithoutTheErrorLineIsTheFirstLoggedException(@TempDir Path dir) throws Exception {
         Path output = dir.resolve("camel-launch.log");
         Files.writeString(output, "2026-10-06 01:12:03.101  INFO 81990 --- [           main] o.a.c.main.MainSupport  :"
-                                  + " Apache Camel (JBang) 4.24.0-SNAPSHOT is starting\n"
+                                  + " Apache Camel (JBang) 4.25.0-SNAPSHOT is starting\n"
                                   + "2026-10-06 01:12:04.552 ERROR 81990 --- [           main] o.a.c.main.MainSupport  :"
                                   + " Failed to create route: order-generator\n"
                                   + "org.apache.camel.FailedToCreateRouteException: Failed to create route: order-generator"

@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.shiro.security;
 
+import java.util.Map;
+
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelAuthorizationException;
 import org.apache.camel.CamelExchangeException;
@@ -33,7 +35,6 @@ import org.apache.shiro.lang.codec.Base64;
 import org.apache.shiro.lang.util.ByteSource;
 import org.apache.shiro.subject.Subject;
 import org.apache.shiro.subject.support.DelegatingSubject;
-import org.apache.shiro.subject.support.SubjectThreadState;
 import org.apache.shiro.util.ThreadContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -120,7 +121,8 @@ public class ShiroSecurityProcessor extends DelegateAsyncProcessor {
         ByteSourceBroker decryptedToken = policy.getCipherService().decrypt(encryptedToken.getBytes(), policy.getPassPhrase());
         ShiroSecurityToken securityToken = ShiroSecurityHelper.deserialize(decryptedToken.getClonedBytes());
 
-        SubjectThreadState threadState = null;
+        Map<Object, Object> originalResources = null;
+        boolean bound = false;
         Subject currentUser = null;
         boolean success = false;
 
@@ -136,8 +138,14 @@ public class ShiroSecurityProcessor extends DelegateAsyncProcessor {
 
                 if (policy.getSecurityManager() != null) {
                     currentUser = new Subject.Builder(policy.getSecurityManager()).buildSubject();
-                    threadState = new SubjectThreadState(currentUser);
-                    threadState.bind();
+                    // Bind the subject on the thread, and restore the previous resources afterwards. This is what
+                    // SubjectThreadState does, which Shiro refuses to be used on JDK 25 or later (ScopedValues).
+                    // The subject is not bound for a scope only, as it stays bound when alwaysReauthenticate=false.
+                    originalResources = ThreadContext.getResources();
+                    bound = true;
+                    ThreadContext.remove();
+                    ThreadContext.bind(currentUser);
+                    ThreadContext.bind(policy.getSecurityManager());
                 } else {
                     currentUser = SecurityUtils.getSubject();
                 }
@@ -158,8 +166,10 @@ public class ShiroSecurityProcessor extends DelegateAsyncProcessor {
                 } finally {
                     ThreadContext.remove(MANAGED_SUBJECT);
                     ThreadContext.remove(MANAGED_EXCHANGE);
-                    if (threadState != null) {
-                        threadState.restore();
+                    if (bound) {
+                        ThreadContext.remove();
+                        // setResources ignores an empty map
+                        ThreadContext.setResources(originalResources);
                     } else {
                         ThreadContext.unbindSubject();
                         ThreadContext.unbindSecurityManager();

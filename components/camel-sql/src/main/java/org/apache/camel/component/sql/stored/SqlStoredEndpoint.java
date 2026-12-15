@@ -96,15 +96,18 @@ public class SqlStoredEndpoint extends DefaultEndpoint implements EndpointServic
                             + " Map is one item. Only IN parameters are supported. The body is not changed, and the"
                             + " CamelSqlStoredUpdateCount header holds the sum of the update counts.")
     private boolean batch;
-    @UriParam(description = "Whether the producer calls the template in the message body instead of the template of the"
+    @UriParam(label = "security", security = "insecure:dev", insecureValue = "true",
+              description = "Whether the producer calls the template in the message body instead of the template of the"
                             + " endpoint; it is not loaded as a resource. The IN parameters then take their values from the"
-                            + " CamelSqlStoredParameters header instead of the body.")
+                            + " CamelSqlStoredParameters header instead of the body. The ${...} values in the template are"
+                            + " evaluated as Simple expressions, so enable it only when the message body is trusted, since it"
+                            + " lets a message choose the stored procedure and its arguments.")
     private boolean useMessageBodyForTemplate;
     @UriParam(defaultValue = "false", label = "security", security = "insecure:dev", insecureValue = "true",
               description = "Whether to allow overriding the endpoint-configured stored-procedure template with the"
                             + " CamelSqlStoredTemplate header. Disabled by default; a header-supplied template is"
                             + " resolved with placeholders only, never as a file:, http:, https: or classpath:"
-                            + " resource.")
+                            + " resource. The ${...} values in it are evaluated as Simple expressions.")
     private boolean allowTemplateFromHeader;
     @UriParam(description = "Whether the producer leaves the message body unchanged instead of setting the result (the Map of"
                             + " the OUT parameters) in it. The CamelSqlStoredUpdateCount header is still set. Takes precedence"

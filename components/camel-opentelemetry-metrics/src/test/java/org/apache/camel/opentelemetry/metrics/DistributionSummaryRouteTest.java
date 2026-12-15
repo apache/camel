@@ -17,11 +17,13 @@
 package org.apache.camel.opentelemetry.metrics;
 
 import java.util.Collection;
+import java.util.Map;
 
 import io.opentelemetry.api.metrics.Meter;
 import io.opentelemetry.sdk.metrics.data.HistogramPointData;
 import io.opentelemetry.sdk.metrics.data.PointData;
 import org.apache.camel.BindToRegistry;
+import org.apache.camel.CamelExecutionException;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -32,6 +34,8 @@ import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.HEAD
 import static org.apache.camel.opentelemetry.metrics.OpenTelemetryConstants.HEADER_METRIC_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DistributionSummaryRouteTest extends CamelTestSupport {
 
@@ -56,6 +60,14 @@ public class DistributionSummaryRouteTest extends CamelTestSupport {
                 from("direct:in3")
                         .setHeader(OpenTelemetryConstants.HEADER_HISTOGRAM_VALUE, constant(992))
                         .to("opentelemetry-metrics:summary:C?value=700")
+                        .to("mock:out");
+
+                from("direct:in4")
+                        .to("opentelemetry-metrics:summary:D?value=${body}")
+                        .to("mock:out");
+
+                from("direct:in5")
+                        .to("opentelemetry-metrics:summary:E?value=${header.missing}")
                         .to("mock:out");
             }
         };
@@ -154,6 +166,68 @@ public class DistributionSummaryRouteTest extends CamelTestSupport {
         assertEquals(1L, hpd.getCount());
         assertEquals(992.0, hpd.getSum());
         MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    public void testValueFromBody() throws Exception {
+        MockEndpoint mockEndpoint = getMockEndpoint("mock:out");
+        mockEndpoint.expectedMessageCount(1);
+        template.sendBody("direct:in4", "150");
+
+        HistogramPointData hpd = getMetric("D");
+        assertEquals(1L, hpd.getCount());
+        assertEquals(150.0, hpd.getSum());
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    public void testValueFromBodyNotNumber() throws Exception {
+        MockEndpoint mockEndpoint = getMockEndpoint("mock:out");
+        mockEndpoint.expectedMessageCount(0);
+
+        CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                () -> template.sendBody("direct:in4", Map.of("value", 5)));
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertEquals("The value (${body}) of summary D did not evaluate to a number",
+                e.getCause().getMessage());
+        assertNull(findMetric("D"));
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    public void testValueFromBodyNull() throws Exception {
+        MockEndpoint mockEndpoint = getMockEndpoint("mock:out");
+        mockEndpoint.expectedMessageCount(0);
+
+        CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                () -> template.sendBody("direct:in4", null));
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertEquals("The value (${body}) of summary D did not evaluate to a number",
+                e.getCause().getMessage());
+        assertNull(findMetric("D"));
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    public void testValueFromHeaderMissing() throws Exception {
+        MockEndpoint mockEndpoint = getMockEndpoint("mock:out");
+        mockEndpoint.expectedMessageCount(0);
+
+        CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                () -> template.sendBody("direct:in5", "Hello"));
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertEquals("The value (${header.missing}) of summary E did not evaluate to a number",
+                e.getCause().getMessage());
+        assertNull(findMetric("E"));
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    protected HistogramPointData findMetric(String metricName) {
+        return (HistogramPointData) otelExtension.getMetrics().stream()
+                .filter(d -> d.getName().equals(metricName))
+                .map(metricData -> metricData.getData().getPoints())
+                .flatMap(Collection::stream)
+                .findFirst().orElse(null);
     }
 
     protected HistogramPointData getMetric(String metricName) {

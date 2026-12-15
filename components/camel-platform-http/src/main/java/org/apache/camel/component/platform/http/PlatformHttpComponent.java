@@ -92,6 +92,8 @@ public class PlatformHttpComponent extends HeaderFilterStrategyComponent
     private final Set<HttpEndpointModel> httpManagementEndpoints = new LinkedHashSet<>();
     private final List<PlatformHttpListener> listeners = new ArrayList<>();
     private volatile boolean localEngine;
+    private volatile String serverUrl;
+    private volatile String managementServerUrl;
 
     public PlatformHttpComponent() {
         this(null);
@@ -268,6 +270,31 @@ public class PlatformHttpComponent extends HeaderFilterStrategyComponent
      */
     public Set<HttpEndpointModel> getHttpManagementEndpoints() {
         return Collections.unmodifiableSet(httpManagementEndpoints);
+    }
+
+    /**
+     * The base URL (scheme, host and port) of the HTTP server that serves the http endpoints, or null when the HTTP
+     * server does not tell. Set by the embedded HTTP server (camel-platform-http-main), and shown by the dev console.
+     */
+    public String getServerUrl() {
+        return serverUrl;
+    }
+
+    public void setServerUrl(String serverUrl) {
+        this.serverUrl = serverUrl;
+    }
+
+    /**
+     * The base URL (scheme, host and port) of the HTTP server that serves the http management endpoints, or null when
+     * the HTTP server does not tell. Set by the embedded HTTP management server (camel-platform-http-main), and shown
+     * by the dev console.
+     */
+    public String getManagementServerUrl() {
+        return managementServerUrl;
+    }
+
+    public void setManagementServerUrl(String managementServerUrl) {
+        this.managementServerUrl = managementServerUrl;
     }
 
     @Override

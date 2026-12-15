@@ -33,7 +33,7 @@ import org.apache.camel.spi.UriEndpoint;
 import static org.apache.camel.component.hazelcast.HazelcastConstants.SCHEME_REPLICATED_MAP;
 
 /**
- * Perform operations on <a href="http://www.hazelcast.com/">Hazelcast</a> replicated map.
+ * Put, get and remove the entries of a Hazelcast replicated map, and receive an event when an entry changes.
  */
 @UriEndpoint(firstVersion = "2.16.0", scheme = SCHEME_REPLICATED_MAP, title = "Hazelcast Replicated Map",
              syntax = "hazelcast-replicatedmap:cacheName", category = { Category.CACHE, Category.CLUSTERING },

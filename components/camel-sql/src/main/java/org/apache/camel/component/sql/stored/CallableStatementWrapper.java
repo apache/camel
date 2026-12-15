@@ -27,6 +27,7 @@ import java.util.Map;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.component.sql.stored.template.ast.InParameter;
+import org.apache.camel.support.ExchangeHelper;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.CallableStatementCallback;
 import org.springframework.jdbc.core.CallableStatementCreator;
@@ -109,11 +110,26 @@ public class CallableStatementWrapper implements StatementWrapper {
             this.batchFactory = factory.getTemplateForBatch(template);
         }
 
-        Map<String, Object> batchValues = new HashMap<>();
         //only IN-parameters supported by template
+        List<InParameter> params = new ArrayList<>();
+        boolean simpleExpression = false;
         for (Object param : this.batchFactory.getTemplate().getParameterList()) {
             InParameter inputParameter = (InParameter) param;
-            Object paramValue = inputParameter.getValueExtractor().eval(exchange, value);
+            params.add(inputParameter);
+            simpleExpression |= inputParameter.isSimpleExpression();
+        }
+
+        // a simple expression such as ${body} must refer to the batch item and not to the whole message body, so
+        // evaluate it on a copy of the exchange with the item as body; the copy is not needed for :#name parameters
+        Exchange itemExchange = exchange;
+        if (simpleExpression) {
+            itemExchange = ExchangeHelper.createCopy(exchange, true);
+            itemExchange.getMessage().setBody(value);
+        }
+
+        Map<String, Object> batchValues = new HashMap<>();
+        for (InParameter inputParameter : params) {
+            Object paramValue = inputParameter.getValueExtractor().eval(itemExchange, value);
             batchValues.put(inputParameter.getName(), paramValue);
         }
         if (this.batchItems == null) {

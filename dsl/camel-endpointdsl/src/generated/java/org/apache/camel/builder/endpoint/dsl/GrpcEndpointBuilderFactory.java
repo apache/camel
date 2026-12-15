@@ -1060,7 +1060,7 @@ public interface GrpcEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -1086,7 +1086,7 @@ public interface GrpcEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -2543,6 +2543,19 @@ public interface GrpcEndpointBuilderFactory {
          */
         public String grpcUserAgent() {
             return "CamelGrpcUserAgent";
+        }
+        /**
+         * The content type of the call, from the content-type header of the
+         * request, such as application/grpc. The consumer sets it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
         }
         /**
          * The event of the stream: onNext for a message, onCompleted when the

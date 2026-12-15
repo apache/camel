@@ -209,7 +209,7 @@ class ManifestFetcherTest {
                 <release></release>
                 <versions>
                   <version>4.14.10-SNAPSHOT</version>
-                  <version>4.24.0-SNAPSHOT</version>
+                  <version>4.25.0-SNAPSHOT</version>
                   <version>4.22.3-SNAPSHOT</version>
                   <version>4.9.0</version>
                 </versions>
@@ -254,13 +254,13 @@ class ManifestFetcherTest {
     void latestSnapshotVersionIsTheHighestNotTheLastDeployed() {
         // <latest> names whatever deployed last, which can be a maintenance branch
         assertThat(ManifestFetcher.parseLatestSnapshotVersion(ROOT_METADATA.getBytes(StandardCharsets.UTF_8)))
-                .isEqualTo("4.24.0-SNAPSHOT");
+                .isEqualTo("4.25.0-SNAPSHOT");
     }
 
     @Test
     void snapshotVersionsAreTheSnapshotEntriesInListedOrder() {
         assertThat(ManifestFetcher.parseSnapshotVersions(ROOT_METADATA.getBytes(StandardCharsets.UTF_8)))
-                .containsExactly("4.14.10-SNAPSHOT", "4.24.0-SNAPSHOT", "4.22.3-SNAPSHOT");
+                .containsExactly("4.14.10-SNAPSHOT", "4.25.0-SNAPSHOT", "4.22.3-SNAPSHOT");
     }
 
     @Test
@@ -274,9 +274,9 @@ class ManifestFetcherTest {
 
     @Test
     void newestBuildIsTheValueOfTheLauncherArchive() {
-        byte[] metadata = versionMetadata("4.24.0-SNAPSHOT", "4.24.0-20261108.143653-24").getBytes(StandardCharsets.UTF_8);
+        byte[] metadata = versionMetadata("4.25.0-SNAPSHOT", "4.25.0-20261108.143653-24").getBytes(StandardCharsets.UTF_8);
 
-        assertThat(ManifestFetcher.parseNewestBuild(metadata, "4.24.0-SNAPSHOT")).isEqualTo("4.24.0-20261108.143653-24");
+        assertThat(ManifestFetcher.parseNewestBuild(metadata, "4.25.0-SNAPSHOT")).isEqualTo("4.25.0-20261108.143653-24");
     }
 
     // Nexus 2 serves this Maven 2 metadata to the JDK HTTP client: no <snapshotVersions>
@@ -287,7 +287,7 @@ class ManifestFetcherTest {
                 <metadata>
                   <groupId>org.apache.camel</groupId>
                   <artifactId>camel-launcher</artifactId>
-                  <version>4.24.0-SNAPSHOT</version>
+                  <version>4.25.0-SNAPSHOT</version>
                   <versioning>
                     <snapshot>
                       <timestamp>20261108.143653</timestamp>
@@ -298,8 +298,8 @@ class ManifestFetcherTest {
                 </metadata>
                 """;
 
-        assertThat(ManifestFetcher.parseNewestBuild(metadata.getBytes(StandardCharsets.UTF_8), "4.24.0-SNAPSHOT"))
-                .isEqualTo("4.24.0-20261108.143653-24");
+        assertThat(ManifestFetcher.parseNewestBuild(metadata.getBytes(StandardCharsets.UTF_8), "4.25.0-SNAPSHOT"))
+                .isEqualTo("4.25.0-20261108.143653-24");
     }
 
     // a bin tar.gz entry without a <value> falls back to the <snapshot>, as when there is no entry
@@ -308,7 +308,7 @@ class ManifestFetcherTest {
         String metadata = """
                 <?xml version="1.0" encoding="UTF-8"?>
                 <metadata modelVersion="1.1.0">
-                  <version>4.24.0-SNAPSHOT</version>
+                  <version>4.25.0-SNAPSHOT</version>
                   <versioning>
                     <snapshot>
                       <timestamp>20261108.143653</timestamp>
@@ -324,8 +324,8 @@ class ManifestFetcherTest {
                 </metadata>
                 """;
 
-        assertThat(ManifestFetcher.parseNewestBuild(metadata.getBytes(StandardCharsets.UTF_8), "4.24.0-SNAPSHOT"))
-                .isEqualTo("4.24.0-20261108.143653-24");
+        assertThat(ManifestFetcher.parseNewestBuild(metadata.getBytes(StandardCharsets.UTF_8), "4.25.0-SNAPSHOT"))
+                .isEqualTo("4.25.0-20261108.143653-24");
     }
 
     @ParameterizedTest
@@ -335,18 +335,18 @@ class ManifestFetcherTest {
                           + "</timestamp><buildNumber>24</buildNumber></snapshot></versioning></metadata>";
 
         assertThatThrownBy(() -> ManifestFetcher.parseNewestBuild(metadata.getBytes(StandardCharsets.UTF_8),
-                "4.24.0-SNAPSHOT"))
+                "4.25.0-SNAPSHOT"))
                 .isInstanceOf(SelfUpdateException.class);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "4.24.0-20261108.143653-24/../../x", "4.22.3-20261108.143653-24", "4.24.0-SNAPSHOT", "" })
+    @ValueSource(strings = { "4.25.0-20261108.143653-24/../../x", "4.22.3-20261108.143653-24", "4.25.0-SNAPSHOT", "" })
     void rejectsAnInvalidOrForeignBuild(String build) {
-        byte[] metadata = versionMetadata("4.24.0-SNAPSHOT", build).getBytes(StandardCharsets.UTF_8);
+        byte[] metadata = versionMetadata("4.25.0-SNAPSHOT", build).getBytes(StandardCharsets.UTF_8);
 
-        assertThatThrownBy(() -> ManifestFetcher.parseNewestBuild(metadata, "4.24.0-SNAPSHOT"))
+        assertThatThrownBy(() -> ManifestFetcher.parseNewestBuild(metadata, "4.25.0-SNAPSHOT"))
                 .isInstanceOf(SelfUpdateException.class)
-                .hasMessageContaining("invalid nightly build of 4.24.0-SNAPSHOT");
+                .hasMessageContaining("invalid nightly build of 4.25.0-SNAPSHOT");
     }
 
     @Test
@@ -363,16 +363,16 @@ class ManifestFetcherTest {
     void fetchesTheNewestBuildOverHttp() throws Exception {
         HttpServer server = serve(Map.of(
                 "/snapshots/maven-metadata.xml", ROOT_METADATA,
-                "/snapshots/4.24.0-SNAPSHOT/maven-metadata.xml",
-                versionMetadata("4.24.0-SNAPSHOT", "4.24.0-20261108.143653-24")));
+                "/snapshots/4.25.0-SNAPSHOT/maven-metadata.xml",
+                versionMetadata("4.25.0-SNAPSHOT", "4.25.0-20261108.143653-24")));
         try {
             String base = "http://127.0.0.1:" + server.getAddress().getPort();
             ManifestFetcher fetcher = new ManifestFetcher(base + "/releases", base + "/maven2", base + "/snapshots");
 
             String snapshotVersion = fetcher.fetchLatestSnapshotVersion();
 
-            assertThat(snapshotVersion).isEqualTo("4.24.0-SNAPSHOT");
-            assertThat(fetcher.fetchNewestBuild(snapshotVersion)).isEqualTo("4.24.0-20261108.143653-24");
+            assertThat(snapshotVersion).isEqualTo("4.25.0-SNAPSHOT");
+            assertThat(fetcher.fetchNewestBuild(snapshotVersion)).isEqualTo("4.25.0-20261108.143653-24");
             assertThatThrownBy(() -> fetcher.fetchNewestBuild("4.22.3-SNAPSHOT"))
                     .isInstanceOf(SelfUpdateException.class)
                     .hasMessageContaining("no nightly builds of 4.22.3-SNAPSHOT at");

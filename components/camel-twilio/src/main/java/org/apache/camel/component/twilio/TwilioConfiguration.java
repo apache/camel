@@ -30,10 +30,14 @@ import org.apache.camel.spi.UriPath;
 @Configurer(extended = true)
 public class TwilioConfiguration implements Cloneable {
 
-    @UriPath
+    @UriPath(description = "The Twilio resource to use, such as message, call or incoming-phone-number. Each API is a"
+                           + " resource class of the Twilio Java SDK under the com.twilio.rest.api.v2010 package, for"
+                           + " example message is com.twilio.rest.api.v2010.account.Message.")
     @Metadata(required = true)
     private TwilioApiName apiName;
-    @UriPath(enums = "create,delete,fetch,read,update")
+    @UriPath(enums = "create,delete,fetch,read,update",
+             description = "The operation on the resource: create, delete, fetch, read or update (the creator, deleter,"
+                           + " fetcher, reader and updater methods of the SDK). Not every API has every operation.")
     @Metadata(required = true)
     private String methodName;
 
@@ -48,38 +52,18 @@ public class TwilioConfiguration implements Cloneable {
         }
     }
 
-    /**
-     * What kind of operation to perform
-     *
-     * @return the API Name
-     */
     public TwilioApiName getApiName() {
         return apiName;
     }
 
-    /**
-     * What kind of operation to perform
-     *
-     * @param apiName the API Name to set
-     */
     public void setApiName(TwilioApiName apiName) {
         this.apiName = apiName;
     }
 
-    /**
-     * What sub operation to use for the selected operation
-     *
-     * @return the methodName
-     */
     public String getMethodName() {
         return methodName;
     }
 
-    /**
-     * What sub operation to use for the selected operation
-     *
-     * @param methodName the methodName to set
-     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }

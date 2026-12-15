@@ -30,15 +30,16 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "type-converters", description = "Camel Type Converter information")
+@DevConsole(name = "type-converters",
+            description = "Lists the registered type converters with their from and to types, and the conversion statistics when enabled")
 public class TypeConverterConsole extends AbstractDevConsole {
 
     public record Statistics(
-            @Metadata(description = "Number of attempted conversions") long attemptCounter,
-            @Metadata(description = "Number of successful conversions (cache hit)") long hitCounter,
-            @Metadata(description = "Number of cache misses") long missCounter,
-            @Metadata(description = "Number of failed conversions") long failedCounter,
-            @Metadata(description = "Number of noop conversions") long noopCounter) {
+            @Metadata(description = "Number of conversions that needed a type converter (conversions through tryConvertTo are not counted)") long attemptCounter,
+            @Metadata(description = "Number of successful conversions, including the ones where no conversion was needed") long hitCounter,
+            @Metadata(description = "Number of conversions that failed as no suitable type converter exists") long missCounter,
+            @Metadata(description = "Number of conversions where the type converter threw an exception") long failedCounter,
+            @Metadata(description = "Number of conversions where no conversion was needed, as the value was null or already of the target type") long noopCounter) {
     }
 
     public record Converter(
@@ -49,14 +50,15 @@ public class TypeConverterConsole extends AbstractDevConsole {
 
     public record Response(
             @Metadata(description = "Number of registered type converters") int size,
-            @Metadata(description = "Whether a type converter must exist or not") String exists,
-            @Metadata(description = "Logging level used when a type converter does not exist") String existsLoggingLevel,
+            @Metadata(description = "What happens when a duplicate type converter is added: Override, Ignore or Fail") String exists,
+            @Metadata(description = "The logging level used when a duplicate type converter is added") String existsLoggingLevel,
             @Metadata(description = "Type converter usage statistics (only present when statistics are enabled)") Statistics statistics,
             @Metadata(description = "The registered type converters") List<Converter> converters) {
     }
 
     public TypeConverterConsole() {
-        super("camel", "type-converters", "Type Converters", "Camel Type Converter information");
+        super("camel", "type-converters", "Type Converters",
+              "Lists the registered type converters with their from and to types, and the conversion statistics when enabled");
     }
 
     @Override

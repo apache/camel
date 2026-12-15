@@ -43,7 +43,8 @@ import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.util.json.Jsoner;
 
-@DevConsole(name = "top", displayName = "Top Routes", description = "Display the top routes")
+@DevConsole(name = "top", displayName = "Top Routes",
+            description = "Lists the routes sorted by mean processing time, slowest first, with their exchange counts and processing times; with a route in the path, the processors of that route instead")
 public class TopDevConsole extends AbstractDevConsole {
 
     public record Statistics(
@@ -64,7 +65,7 @@ public class TopDevConsole extends AbstractDevConsole {
 
     public record CodeLine(
             @Metadata(description = "The source line number") int line,
-            @Metadata(description = "Whether this is the matched line (only present when true)") Boolean match,
+            @Metadata(description = "Whether this is the line of the processor (only present when true)") Boolean match,
             @Metadata(description = "The source code line") String code) {
     }
 
@@ -81,26 +82,27 @@ public class TopDevConsole extends AbstractDevConsole {
             @Metadata(description = "The route ID") String routeId,
             @Metadata(description = "The processor ID") String processorId,
             @Metadata(description = "The source location, optionally with a line number suffix (only present when known)") String location,
-            @Metadata(description = "A snippet of source code around the processor (only present when known)") List<CodeLine> code,
+            @Metadata(description = "The source lines around the processor, from two lines before to two lines after (only present when known)") List<CodeLine> code,
             @Metadata(description = "Runtime statistics") Statistics statistics) {
     }
 
     public record Response(
-            @Metadata(description = "The top routes (only present when no processor path was requested)") List<RouteEntry> routes,
-            @Metadata(description = "The top processors of a route (only present when a processor path was requested)") List<ProcessorEntry> processors) {
+            @Metadata(description = "The routes, slowest first (only present when the path names no route)") List<RouteEntry> routes,
+            @Metadata(description = "The processors of the routes the path names, slowest first (only present when the path names a route)") List<ProcessorEntry> processors) {
     }
 
     @Metadata(label = "query",
-              description = "Filters the routes and processors matching by route id, route uri, processor id, and source location",
+              description = "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern, or, with a route in the path, the processors whose id or source location matches it (exact, wildcard such as foo* or regular expression)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Limits the number of entries displayed",
+    @Metadata(label = "query", description = "Maximum number of routes, or processors, to show",
               javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
     public TopDevConsole() {
-        super("camel", "top", "Top Routes", "Display the top routes");
+        super("camel", "top", "Top Routes",
+              "Lists the routes sorted by mean processing time, slowest first, with their exchange counts and processing times; with a route in the path, the processors of that route instead");
     }
 
     @Override

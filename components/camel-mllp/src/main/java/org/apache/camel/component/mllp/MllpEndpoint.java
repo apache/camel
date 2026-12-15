@@ -42,7 +42,7 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 import org.slf4j.Logger;
 
 /**
- * Communicate with external systems using the MLLP protocol.
+ * Send and receive HL7 messages over TCP with the MLLP (Minimal Lower Layer Protocol) framing.
  *
  * <p/>
  * NOTE: MLLP payloads are not logged unless the logging level is set to DEBUG or TRACE to avoid introducing PHI into
@@ -74,11 +74,13 @@ import org.slf4j.Logger;
                                                  + " CamelMllpAcknowledgementString headers"))
 public class MllpEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
-    @UriPath
+    @UriPath(description = "The host name or IP address. The consumer binds its server socket to it, or to all local"
+                           + " addresses when not set (such as mllp:8888). The producer connects to it, or to the local host"
+                           + " when not set.")
     @Metadata(required = true)
     String hostname;
 
-    @UriPath
+    @UriPath(description = "The TCP port: the consumer listens on it, and the producer connects to it.")
     @Metadata(required = true)
     int port = -1;
 
@@ -189,11 +191,8 @@ public class MllpEndpoint extends DefaultEndpoint implements EndpointServiceLoca
     }
 
     /**
-     * Hostname or IP for connection for the TCP connection.
-     *
-     * The default value is null, which means any local IP address
-     *
-     * @param hostname Hostname or IP
+     * The host name or IP address. The consumer binds its server socket to it, or to all local addresses when not set
+     * (such as mllp:8888). The producer connects to it, or to the local host when not set.
      */
     public void setHostname(String hostname) {
         this.hostname = hostname;
@@ -204,9 +203,7 @@ public class MllpEndpoint extends DefaultEndpoint implements EndpointServiceLoca
     }
 
     /**
-     * Port number for the TCP connection
-     *
-     * @param port TCP port
+     * The TCP port: the consumer listens on it, and the producer connects to it.
      */
     public void setPort(int port) {
         this.port = port;

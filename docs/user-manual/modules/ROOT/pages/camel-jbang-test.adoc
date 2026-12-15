@@ -2,7 +2,8 @@
 
 Write and run automated tests for Camel integrations using the https://citrusframework.org/[Citrus] test framework.
 
-Enable the plugin:
+The `camel test` commands are provided by the `test` plugin. The Camel CLI installer has it built in, and a Camel CLI
+installed with JBang adds it the first time you run `camel test`. To add it ahead of time:
 
 [source,bash]
 ----

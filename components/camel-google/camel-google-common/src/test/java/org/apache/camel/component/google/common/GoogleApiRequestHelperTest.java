@@ -42,11 +42,35 @@ class GoogleApiRequestHelperTest {
         }
     }
 
+    @Test
+    void shouldNotSetTheOAuthTokenKeyQuotaUserUserIpOrCallbackWhateverTheirCase() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.start();
+            Request request = new Request();
+
+            GoogleApiRequestHelper.configureRequest(context, request,
+                    Map.of("oauthToken", "otoken", "Key", "akey", "quotaUser", "user", "UserIp", "ip", "callback", "cb",
+                            "fields", "id"));
+
+            assertEquals("id", request.getFields());
+            assertNull(request.getOauthToken());
+            assertNull(request.getKey());
+            assertNull(request.getQuotaUser());
+            assertNull(request.getUserIp());
+            assertNull(request.getCallback());
+        }
+    }
+
     public static class Request {
 
         private String accessToken;
         private String clientSecret;
         private String fields;
+        private String oauthToken;
+        private String key;
+        private String quotaUser;
+        private String userIp;
+        private String callback;
 
         public String getAccessToken() {
             return accessToken;
@@ -70,6 +94,46 @@ class GoogleApiRequestHelperTest {
 
         public void setFields(String fields) {
             this.fields = fields;
+        }
+
+        public String getOauthToken() {
+            return oauthToken;
+        }
+
+        public void setOauthToken(String oauthToken) {
+            this.oauthToken = oauthToken;
+        }
+
+        public String getKey() {
+            return key;
+        }
+
+        public void setKey(String key) {
+            this.key = key;
+        }
+
+        public String getQuotaUser() {
+            return quotaUser;
+        }
+
+        public void setQuotaUser(String quotaUser) {
+            this.quotaUser = quotaUser;
+        }
+
+        public String getUserIp() {
+            return userIp;
+        }
+
+        public void setUserIp(String userIp) {
+            this.userIp = userIp;
+        }
+
+        public String getCallback() {
+            return callback;
+        }
+
+        public void setCallback(String callback) {
+            this.callback = callback;
         }
     }
 }

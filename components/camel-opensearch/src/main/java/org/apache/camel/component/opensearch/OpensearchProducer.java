@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.opensearch;
 
+import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.KeyStore;
@@ -24,6 +25,7 @@ import java.security.cert.CertificateFactory;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -74,6 +76,8 @@ import org.opensearch.client.opensearch.core.UpdateResponse;
 import org.opensearch.client.opensearch.indices.DeleteIndexRequest;
 import org.opensearch.client.opensearch.indices.DeleteIndexResponse;
 import org.opensearch.client.opensearch.indices.ExistsRequest;
+import org.opensearch.client.sniff.OpenSearchNodesSniffer;
+import org.opensearch.client.sniff.SniffOnFailureListener;
 import org.opensearch.client.sniff.Sniffer;
 import org.opensearch.client.sniff.SnifferBuilder;
 import org.opensearch.client.transport.OpenSearchTransport;
@@ -162,6 +166,7 @@ class OpensearchProducer extends DefaultAsyncProducer {
 
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
+        ActionContext ctx = null;
         try {
             OpenSearchTransport transport;
             if (openSearchClient != null) {
@@ -217,12 +222,9 @@ class OpensearchProducer extends DefaultAsyncProducer {
                 configWaitForActiveShards = true;
             }
 
-            Class<?> documentClass = message.getHeader(OpensearchConstants.PARAM_DOCUMENT_CLASS, Class.class);
-            if (documentClass == null) {
-                documentClass = configuration.getDocumentClass();
-            }
+            Class<?> documentClass = resolveDocumentClass(message);
 
-            ActionContext ctx = new ActionContext(
+            ctx = new ActionContext(
                     exchange, callback, transport, configIndexName, configWaitForActiveShards, configSize, configFrom);
 
             switch (operation) {
@@ -250,6 +252,11 @@ class OpensearchProducer extends DefaultAsyncProducer {
                         OpensearchScrollRequestIterator<?> scrollRequestIterator = new OpensearchScrollRequestIterator<>( // NOSONAR
                                 searchRequestBuilder, new OpenSearchClient(transport), scrollKeepAliveMs, exchange,
                                 documentClass);
+                        if (configuration.isDisconnect() && clientCreated) {
+                            // the iterator sends the next scroll requests while the body is read, so it closes the
+                            // client when it is closed, and the next exchange creates a new client
+                            scrollRequestIterator.closeOnClose(detachClient(ctx.transport()));
+                        }
                         exchange.getIn().setBody(scrollRequestIterator);
                         cleanup(ctx);
                         callback.done(true);
@@ -269,6 +276,9 @@ class OpensearchProducer extends DefaultAsyncProducer {
             }
         } catch (Exception e) {
             exchange.setException(e);
+            if (ctx != null) {
+                cleanup(ctx);
+            }
             callback.done(true);
             return true;
         }
@@ -283,6 +293,23 @@ class OpensearchProducer extends DefaultAsyncProducer {
                 ctx.getClient().ping()
                         .thenApply(BooleanResponse::value),
                 ctx);
+    }
+
+    /**
+     * The class to use when deserializing the documents: the document class header when allowDocumentClassFromHeader is
+     * enabled and the header is set, otherwise the documentClass option.
+     */
+    private Class<?> resolveDocumentClass(Message message) {
+        if (configuration.isAllowDocumentClassFromHeader()) {
+            Class<?> documentClass = message.getHeader(OpensearchConstants.PARAM_DOCUMENT_CLASS, Class.class);
+            if (documentClass != null) {
+                return documentClass;
+            }
+        } else if (message.getHeader(OpensearchConstants.PARAM_DOCUMENT_CLASS) != null) {
+            LOG.debug("Ignoring the {} header because allowDocumentClassFromHeader is not enabled",
+                    OpensearchConstants.PARAM_DOCUMENT_CLASS);
+        }
+        return configuration.getDocumentClass();
     }
 
     /**
@@ -425,19 +452,20 @@ class OpensearchProducer extends DefaultAsyncProducer {
      */
     private <T> void onComplete(CompletableFuture<T> future, ActionContext ctx) {
         final Exchange exchange = ctx.exchange();
-        future.thenAccept(r -> exchange.getIn().setBody(r))
-                .thenAccept(r -> cleanup(ctx))
-                .whenComplete(
-                        (r, e) -> {
-                            try {
-                                if (e != null) {
-                                    exchange.setException(new CamelExchangeException(
-                                            "An error occurred while executing the action", exchange, e));
-                                }
-                            } finally {
-                                ctx.callback().done(false);
-                            }
-                        });
+        future.whenComplete(
+                (r, e) -> {
+                    try {
+                        if (e != null) {
+                            exchange.setException(new CamelExchangeException(
+                                    "An error occurred while executing the action", exchange, e));
+                        } else {
+                            exchange.getIn().setBody(r);
+                        }
+                    } finally {
+                        cleanup(ctx);
+                        ctx.callback().done(false);
+                    }
+                });
     }
 
     /**
@@ -481,6 +509,12 @@ class OpensearchProducer extends DefaultAsyncProducer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        if (openSearchClient == null && client == null) {
+            if (ObjectHelper.isEmpty(configuration.getHostAddressesList())) {
+                throw new IllegalArgumentException(
+                        "hostAddresses, client or openSearchClient must be configured");
+            }
+        }
         if (!configuration.isDisconnect() && openSearchClient == null) {
             startClient();
         }
@@ -492,13 +526,8 @@ class OpensearchProducer extends DefaultAsyncProducer {
             try {
                 if (client == null) {
                     LOG.info("Connecting to the OpenSearch cluster: {}", configuration.getClusterName());
-                    if (ObjectHelper.isNotEmpty(configuration.getHostAddressesList())
-                            && !configuration.getHostAddressesList().isEmpty()) {
-                        client = createClient();
-                        clientCreated = true;
-                    } else {
-                        LOG.warn("Incorrect ip address and port parameters settings for OpenSearch cluster");
-                    }
+                    client = createClient();
+                    clientCreated = true;
                 }
             } finally {
                 lock.unlock();
@@ -507,6 +536,8 @@ class OpensearchProducer extends DefaultAsyncProducer {
     }
 
     RestClient createClient() {
+        final OpenSearchNodesSniffer.Scheme sniffedNodesScheme
+                = configuration.isEnableSniffer() ? sniffedNodesScheme(configuration.getHostAddressesList()) : null;
         final RestClientBuilder builder = RestClient.builder(configuration.getHostAddressesList().toArray(new HttpHost[0]));
         // the credentials provider reads the nodes from the client, as the sniffer can change them
         final AtomicReference<RestClient> restClientRef = new AtomicReference<>();
@@ -522,7 +553,10 @@ class OpensearchProducer extends DefaultAsyncProducer {
             }
             if (ObjectHelper.isNotEmpty(configuration.getApiKey())) {
                 httpClientBuilder.addRequestInterceptorLast(
-                        new NodeScopedApiKeyInterceptor(configuration.getApiKey(), () -> nodeHosts(restClientRef.get())));
+                        new NodeScopedApiKeyInterceptor(
+                                configuration.getApiKey(),
+                                NodeScopedCredentialsProvider.schemesOf(configuration.getHostAddressesList()),
+                                () -> nodeHosts(restClientRef.get())));
             }
 
             // Configure SSL if enabled
@@ -559,6 +593,8 @@ class OpensearchProducer extends DefaultAsyncProducer {
 
                 TlsStrategy tlsStrategy = tlsStrategyBuilder.build();
 
+                // Set the same pool sizes as RestClient's default (10 per route, 30 total); replacing the connection
+                // manager would otherwise reset them to the HttpClient defaults (5 and 25)
                 final PoolingAsyncClientConnectionManager connectionManager
                         = PoolingAsyncClientConnectionManagerBuilder.create()
                                 .setTlsStrategy(tlsStrategy)
@@ -567,33 +603,60 @@ class OpensearchProducer extends DefaultAsyncProducer {
                                                 Timeout.of(Duration.ofMillis(configuration.getConnectionTimeout())))
                                         .setSocketTimeout(Timeout.of(Duration.ofMillis(configuration.getSocketTimeout())))
                                         .build())
+                                .setMaxConnPerRoute(RestClientBuilder.DEFAULT_MAX_CONN_PER_ROUTE)
+                                .setMaxConnTotal(RestClientBuilder.DEFAULT_MAX_CONN_TOTAL)
                                 .build();
                 httpClientBuilder.setConnectionManager(connectionManager);
             }
             return httpClientBuilder;
         });
 
-        final RestClient restClient = builder.build();
-        restClientRef.set(restClient);
         if (configuration.isEnableSniffer()) {
+            SniffOnFailureListener sniffOnFailureListener = new SniffOnFailureListener();
+            builder.setFailureListener(sniffOnFailureListener);
+            final RestClient restClient = builder.build();
+            restClientRef.set(restClient);
             SnifferBuilder snifferBuilder = Sniffer.builder(restClient);
+            snifferBuilder.setNodesSniffer(new OpenSearchNodesSniffer(
+                    restClient, OpenSearchNodesSniffer.DEFAULT_SNIFF_REQUEST_TIMEOUT, sniffedNodesScheme));
             snifferBuilder.setSniffIntervalMillis(configuration.getSnifferInterval());
             snifferBuilder.setSniffAfterFailureDelayMillis(configuration.getSniffAfterFailureDelay());
             sniffer = snifferBuilder.build();
+            sniffOnFailureListener.setSniffer(sniffer);
+            return restClient;
+        } else {
+            final RestClient restClient = builder.build();
+            restClientRef.set(restClient);
+            return restClient;
         }
-        return restClient;
+    }
+
+    /**
+     * The scheme of the nodes that the sniffer finds: the scheme of the configured hosts. The sniffer gives the same
+     * scheme to every node, so the configured hosts must not mix http and https.
+     */
+    static OpenSearchNodesSniffer.Scheme sniffedNodesScheme(Collection<HttpHost> hosts) {
+        Set<String> schemes = NodeScopedCredentialsProvider.schemesOf(hosts);
+        if (schemes.size() > 1) {
+            throw new IllegalArgumentException(
+                    "The hosts " + hosts + " mix http and https, which enableSniffer does not support:"
+                                               + " the nodes that the sniffer finds all get the same scheme");
+        }
+        return schemes.contains("https") ? OpenSearchNodesSniffer.Scheme.HTTPS : OpenSearchNodesSniffer.Scheme.HTTP;
     }
 
     /**
      * Creates the provider of the configured user and password, which offers them only to the given nodes - every node
-     * of the cluster, not only the first configured host - or returns null when no credentials are configured.
+     * of the cluster, not only the first configured host - over the schemes of the configured hosts, or returns null
+     * when no credentials are configured.
      */
     CredentialsProvider createCredentialsProvider(Supplier<? extends Collection<HttpHost>> nodes) {
         if (ObjectHelper.isEmpty(configuration.getUser()) || ObjectHelper.isEmpty(configuration.getPassword())) {
             return null;
         }
         return new NodeScopedCredentialsProvider(
-                new UsernamePasswordCredentials(configuration.getUser(), configuration.getPassword().toCharArray()), nodes);
+                new UsernamePasswordCredentials(configuration.getUser(), configuration.getPassword().toCharArray()),
+                NodeScopedCredentialsProvider.schemesOf(configuration.getHostAddressesList()), nodes);
     }
 
     private List<HttpHost> nodeHosts(RestClient restClient) {
@@ -610,6 +673,25 @@ class OpensearchProducer extends DefaultAsyncProducer {
             closeClient();
         }
         super.doStop();
+    }
+
+    private Closeable detachClient(OpenSearchTransport transport) {
+        lock.lock();
+        try {
+            final Sniffer detachedSniffer = sniffer;
+            final RestClient detachedClient = client;
+            sniffer = null;
+            client = null;
+            clientCreated = false;
+            return () -> {
+                // the sniffer is closed first, it uses the client
+                IOHelper.close(detachedSniffer);
+                IOHelper.close(detachedClient);
+                IOHelper.close(transport);
+            };
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**

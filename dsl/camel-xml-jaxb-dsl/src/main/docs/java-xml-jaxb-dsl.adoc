@@ -3,7 +3,7 @@
 //Header attributes written by hand.
 :doctitle: Jaxb XML Dsl
 :artifactid: camel-xml-jaxb-dsl
-:description: Camel DSL with XML using camel-jaxb
+:description: Load routes, route templates and REST DSL from XML files (.xml, .camel.xml) with JAXB, slower than the parser of camel-xml-io-dsl
 :since: 3.9
 :supportlevel: Stable
 //Manually maintained attributes

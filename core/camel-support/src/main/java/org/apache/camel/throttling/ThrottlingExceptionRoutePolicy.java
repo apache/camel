@@ -63,8 +63,8 @@ import org.slf4j.LoggerFactory;
  * be open are now available
  */
 @Metadata(label = "bean",
-          description = "A throttle based RoutePolicy which is modelled after the circuit breaker and will stop consuming"
-                        + " from an endpoint based on the type of exceptions that are thrown and the threshold settings.",
+          description = "A circuit breaker for routes: suspends the consumer of the route when too many exchanges fail"
+                        + " within a time window, and resumes it when a check after halfOpenAfter succeeds.",
           annotations = { "interfaceName=org.apache.camel.spi.RoutePolicy" })
 @Configurer(metadataOnly = true)
 public class ThrottlingExceptionRoutePolicy extends RoutePolicySupport implements CamelContextAware, RouteAware {
@@ -81,26 +81,37 @@ public class ThrottlingExceptionRoutePolicy extends RoutePolicySupport implement
     private CamelLogger stateLogger;
 
     // configuration
-    @Metadata(description = "How many failed messages within the window would trigger the circuit breaker to open",
+    @Metadata(description = "The number of failed exchanges within failureWindow that opens the circuit, which suspends the"
+                            + " consumer of the route (or stops it when it cannot be suspended).",
               defaultValue = "50")
     private volatile int failureThreshold = 50;
-    @Metadata(description = "Sliding window for how long time to go back (in millis) when counting number of failures",
+    @Metadata(description = "The sliding time window, in milliseconds, within which failureThreshold failures open the"
+                            + " circuit.",
               defaultValue = "60000")
     private volatile long failureWindow = 60000;
-    @Metadata(description = "Interval (in millis) for how often to check whether a currently open circuit breaker may work again",
+    @Metadata(description = "The time in milliseconds after which an open circuit is checked: the consumer is resumed and"
+                            + " the next exchange closes the circuit when it succeeds or opens it again when it fails (or"
+                            + " halfOpenHandler decides). Must be greater than 0.",
               defaultValue = "30000")
     private volatile long halfOpenAfter = 30000;
-    @Metadata(description = "Whether to always keep the circuit breaker open (never closes). This is only intended for development and testing purposes.")
+    @Metadata(description = "Whether to open the circuit and keep it open, so that the consumer of the route stays suspended"
+                            + " until this is set to false again. Meant for development and testing.")
     private boolean keepOpen;
-    @Metadata(description = "Allows to only throttle based on certain types of exceptions. Multiple exceptions (use FQN class name) can be separated by comma.")
+    @Metadata(description = "Comma-separated fully qualified class names of the exceptions that count as failures; an"
+                            + " exception counts when it, or one of its causes, is an instance of one of them. When not set,"
+                            + " every exception counts.")
     private String exceptions;
-    @Metadata(description = "Logging level for state changes", defaultValue = "DEBUG")
+    @Metadata(description = "The logging level of the state of the circuit (the state and the number of failures), logged"
+                            + " for each completed exchange and each change of state.",
+              defaultValue = "DEBUG")
     private LoggingLevel stateLoggingLevel = LoggingLevel.DEBUG;
     private List<Class<?>> throttledExceptions;
     // handler for half open circuit can be used instead of resuming route to check on resources
     @Metadata(label = "advanced",
-              description = "Custom check to perform whether the circuit breaker can move to half-open state."
-                            + " If set then this is used instead of resuming the route.")
+              description = "A custom check (ThrottlingExceptionHalfOpenHandler) that decides, after halfOpenAfter, whether"
+                            + " the open circuit closes, instead of resuming the consumer and letting the next exchange"
+                            + " decide. When it returns false, the circuit stays open and is checked again after"
+                            + " halfOpenAfter.")
     private ThrottlingExceptionHalfOpenHandler halfOpenHandler;
 
     // stateful information
@@ -776,7 +787,8 @@ public class ThrottlingExceptionRoutePolicy extends RoutePolicySupport implement
     }
 
     /**
-     * Sets the interval (in millis) for how often to check whether a currently open circuit breaker may work again.
+     * The time in milliseconds after which an open circuit is checked: the consumer is resumed and the next exchange
+     * closes the circuit when it succeeds or opens it again when it fails (or the halfOpenHandler decides).
      *
      * @throws IllegalArgumentException if the interval is 0 or less
      */

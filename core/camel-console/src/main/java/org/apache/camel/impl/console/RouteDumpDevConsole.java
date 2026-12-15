@@ -41,7 +41,8 @@ import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.util.json.Jsoner;
 
-@DevConsole(name = "route-dump", description = "Dump route in XML, YAML, or Java DSL format")
+@DevConsole(name = "route-dump",
+            description = "Dumps the routes in XML, YAML or Java DSL as Camel holds them in its model, with the source line number of each step")
 public class RouteDumpDevConsole extends AbstractDevConsole {
 
     public record CodeLine(
@@ -54,8 +55,8 @@ public class RouteDumpDevConsole extends AbstractDevConsole {
             @Metadata(description = "The route's endpoint URI") String from,
             @Metadata(description = "The source location (only present when known)") String source,
             @Metadata(description = "The checksum of the route as written, the same in every run: the dump is of this version of the route (only present when known, as it needs camel-xml-io)") String checksum,
-            @Metadata(description = "The dump format, xml/yaml/java (only present when the dump succeeded)") String format,
-            @Metadata(description = "The dumped route source code (only present when the dump succeeded)") List<CodeLine> code) {
+            @Metadata(description = "The dump format: xml, yaml or java (absent when the format option has another value)") String format,
+            @Metadata(description = "The dumped route, one entry per line (only present when the dump succeeded)") List<CodeLine> code) {
     }
 
     public record Response(@Metadata(description = "The routes") List<RouteEntry> routes) {
@@ -64,23 +65,27 @@ public class RouteDumpDevConsole extends AbstractDevConsole {
     private static final Pattern XML_SOURCE_LOCATION_PATTERN = Pattern.compile("(\\ssourceLocation=\"(.*?)\")");
     private static final Pattern XML_SOURCE_LINE_PATTERN = Pattern.compile("(\\ssourceLineNumber=\"(.*?)\")");
 
-    @Metadata(label = "query", description = "To output in either xml, yaml, or java format", javaType = "java.lang.String",
+    @Metadata(label = "query", description = "The DSL to dump the routes in: xml (default), yaml or java",
+              javaType = "java.lang.String",
               enums = "xml,yaml,java")
     public static final String FORMAT = "format";
 
-    @Metadata(label = "query", description = "Filters the routes matching by route id, route uri, and source location",
+    @Metadata(label = "query",
+              description = "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Limits the number of entries displayed", javaType = "java.lang.Integer")
+    @Metadata(label = "query", description = "Maximum number of routes to dump", javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
-    @Metadata(label = "query", description = "Whether to expand URIs into separated key/value parameters",
+    @Metadata(label = "query",
+              description = "Whether to write the endpoint URIs as separate key/value parameters (yaml format only)",
               javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String URI_AS_PARAMETERS = "uriAsParameters";
 
     public RouteDumpDevConsole() {
-        super("camel", "route-dump", "Route Dump", "Dump route in XML, YAML, or Java DSL format");
+        super("camel", "route-dump", "Route Dump",
+              "Dumps the routes in XML, YAML or Java DSL as Camel holds them in its model, with the source line number of each step");
     }
 
     @Override

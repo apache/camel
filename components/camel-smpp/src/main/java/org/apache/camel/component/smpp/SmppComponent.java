@@ -33,7 +33,8 @@ public class SmppComponent extends DefaultComponent implements SSLContextParamet
               description = "A shared SmppConfiguration as the base of the endpoints: each endpoint uses a copy of it, which"
                             + " the options of its URI change.")
     private SmppConfiguration configuration;
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Enable usage of global SSL context parameters.")
     private boolean useGlobalSslContextParameters;
 
     public SmppComponent() {
@@ -87,6 +88,10 @@ public class SmppComponent extends DefaultComponent implements SSLContextParamet
         return configuration;
     }
 
+    /**
+     * A shared SmppConfiguration as the base of the endpoints: each endpoint uses a copy of it, which the options of
+     * its URI change.
+     */
     public void setConfiguration(SmppConfiguration configuration) {
         this.configuration = configuration;
     }

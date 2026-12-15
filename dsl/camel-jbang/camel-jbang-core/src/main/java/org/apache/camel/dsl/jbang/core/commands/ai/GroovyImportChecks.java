@@ -24,7 +24,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.countLeadingSpaces;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.countLeadingSpaces;
 
 /**
  * Checks on the imports of the Groovy expressions of a YAML route (CAMEL-24843). A Groovy script compiles against the
@@ -127,7 +127,7 @@ public final class GroovyImportChecks {
                 errors.add("Line " + lineNum + ": the Groovy import " + fqcn + " is not a class of the JDK, Groovy, Camel"
                            + " or this project, and not a known library: declare the library that provides it as a"
                            + " dependency (with the Camel CLI camel.jbang.dependencies=groupId:artifactId:version in"
-                           + " application.properties or a //DEPS line; in a Maven project a pom dependency), or put"
+                           + " application.properties, or --dep; in a Maven project a pom dependency), or put"
                            + " the class in a .groovy or .java file next to the route");
             }
         }

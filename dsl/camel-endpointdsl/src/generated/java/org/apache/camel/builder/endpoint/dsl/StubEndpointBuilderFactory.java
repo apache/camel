@@ -88,8 +88,8 @@ public interface StubEndpointBuilderFactory {
          * The number of threads that poll the queue and process the messages
          * (at most 500, unless limitConcurrentConsumers is disabled). When
          * virtualThreadPerTask is enabled, it is instead the maximum number of
-         * messages processed at the same time, where 0 means no limit, and the
-         * value 1 (the default) is changed to 0.
+         * messages processed at the same time, where 0 means no limit; when not
+         * set explicitly, the default of 1 is changed to 0 (no limit).
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -107,8 +107,8 @@ public interface StubEndpointBuilderFactory {
          * The number of threads that poll the queue and process the messages
          * (at most 500, unless limitConcurrentConsumers is disabled). When
          * virtualThreadPerTask is enabled, it is instead the maximum number of
-         * messages processed at the same time, where 0 means no limit, and the
-         * value 1 (the default) is changed to 0.
+         * messages processed at the same time, where 0 means no limit; when not
+         * set explicitly, the default of 1 is changed to 0 (no limit).
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -135,7 +135,7 @@ public interface StubEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -161,7 +161,7 @@ public interface StubEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component

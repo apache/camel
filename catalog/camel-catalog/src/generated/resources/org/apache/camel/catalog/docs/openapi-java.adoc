@@ -2,7 +2,7 @@
 :doctitle: Openapi Java
 :shortname: openapi-java
 :artifactid: camel-openapi-java
-:description: Rest DSL support for using OpenApi doc
+:description: Generate the OpenAPI 3 specification of the Rest DSL services and serve it at the api context path of the Rest DSL
 :since: 3.1
 :supportlevel: Stable
 :tabs-sync-option:

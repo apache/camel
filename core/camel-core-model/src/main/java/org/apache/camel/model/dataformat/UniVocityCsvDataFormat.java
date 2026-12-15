@@ -140,7 +140,7 @@ public class UniVocityCsvDataFormat extends UniVocityAbstractDataFormat {
         }
 
         /**
-         * The quote escape symbol
+         * The quote escape symbol.
          */
         public Builder quoteEscape(String quoteEscape) {
             this.quoteEscape = quoteEscape;
@@ -148,7 +148,7 @@ public class UniVocityCsvDataFormat extends UniVocityAbstractDataFormat {
         }
 
         /**
-         * The delimiter of values
+         * The delimiter of values.
          */
         public Builder delimiter(String delimiter) {
             this.delimiter = delimiter;

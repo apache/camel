@@ -16,12 +16,16 @@
  */
 package org.apache.camel.support.jsse;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.Security;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.Enumeration;
 import java.util.LinkedList;
 import java.util.List;
@@ -31,11 +35,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * A representation of configuration options for creating and loading a {@link KeyStore} instance.
+ * A representation of configuration options for creating and loading a {@link KeyStore} instance. A resource beginning
+ * with {@code pem:} is parsed as PEM material and loaded into an in-memory key store. PEM input may contain X.509
+ * certificates and a PKCS#8, RSA PKCS#1 or EC SEC1 private key. Encrypted PKCS#8 material uses
+ * {@link KeyManagersParameters#getKeyPassword()} when provided, otherwise this configuration's password.
  */
 public class KeyStoreParameters extends JsseParameters {
 
     private static final Logger LOG = LoggerFactory.getLogger(KeyStoreParameters.class);
+
+    private static final String BASE64_RESOURCE_PREFIX = "base64:";
+    private static final String PEM_RESOURCE_PREFIX = "pem:";
+    private static final String PEM_BASE64_RESOURCE_PREFIX = "pem-base64:";
 
     protected @Nullable String type;
     protected @Nullable String password;
@@ -61,7 +72,9 @@ public class KeyStoreParameters extends JsseParameters {
     }
 
     /**
-     * The password for reading/opening/verifying the key store.
+     * The password for reading/opening/verifying the key store. For a {@code pem:} resource, this is the fallback
+     * password for the in-memory key entry and an {@code ENCRYPTED PRIVATE KEY} block when
+     * {@link KeyManagersParameters#getKeyPassword()} is not set.
      */
     public void setPassword(@Nullable String value) {
         this.password = value;
@@ -91,7 +104,12 @@ public class KeyStoreParameters extends JsseParameters {
      *
      * file:nameOfFile (to refer to the file system) classpath:nameOfFile (to refer to the classpath; default) http:uri
      * (to load the resource using HTTP) ref:nameOfBean (to lookup an existing KeyStore instance from the registry, for
-     * example for testing and development).
+     * example for testing and development). A resource beginning with {@code base64:} is decoded and loaded directly
+     * from memory. This is useful when the keystore is stored as Base64-encoded secret content and referenced through a
+     * Camel property placeholder. A {@code pem-base64:} resource decodes a Base64-encoded PEM document, while
+     * {@code pem:} accepts the PEM document directly. Camel Vault property functions resolve values as strings; native
+     * binary secret values are not supported by that path and must be Base64-encoded. Use {@code base64:} for binary
+     * JKS/PKCS12 content and {@code pem-base64:} for Base64-encoded PEM content.
      */
     public void setResource(@Nullable String value) {
         this.resource = value;
@@ -118,12 +136,20 @@ public class KeyStoreParameters extends JsseParameters {
      * @throws IOException              if there is an error resolving the configured resource to an input stream
      */
     public KeyStore createKeyStore() throws GeneralSecurityException, IOException {
-        if (this.resource != null) {
-            this.resource = this.parsePropertyValue(this.resource);
-        }
+        return createKeyStore(null);
+    }
 
-        if (this.keyStore == null && this.resource != null && this.resource.startsWith("ref:")) {
-            String ref = this.resource.substring(4);
+    /**
+     * Creates the key store using an optional private-key password supplied by KeyManagersParameters. The keystore
+     * password continues to protect the keystore itself; the private-key password takes precedence only for PEM
+     * decryption and the in-memory private-key entry.
+     */
+    KeyStore createKeyStore(char[] privateKeyPassword) throws GeneralSecurityException, IOException {
+        // Resolve placeholders into a local variable. Do not retain resolved secret material in this configuration.
+        String resolvedResource = this.parsePropertyValue(this.resource);
+
+        if (this.keyStore == null && resolvedResource != null && resolvedResource.startsWith("ref:")) {
+            String ref = resolvedResource.substring(4);
             if (getCamelContext() != null) {
                 this.keyStore = getCamelContext().getRegistry().lookupByNameAndType(ref, KeyStore.class);
             }
@@ -158,12 +184,47 @@ public class KeyStoreParameters extends JsseParameters {
             ks = KeyStore.getInstance(ksType, this.parsePropertyValue(this.provider));
         }
 
-        if (this.resource == null) {
+        if (resolvedResource == null) {
             ks.load(null, ksPassword);
+        } else if (resolvedResource.startsWith(BASE64_RESOURCE_PREFIX)) {
+            // Vault property functions return strings. A Base64 resource lets them carry binary JKS/PKCS12
+            // content without writing secret material to a temporary file.
+            String encoded = resolvedResource.substring(BASE64_RESOURCE_PREFIX.length()).replaceAll("\\s", "");
+            byte[] bytes;
+            try {
+                bytes = Base64.getDecoder().decode(encoded);
+            } catch (IllegalArgumentException e) {
+                // Do not include the supplied value in the exception: it may contain secret material.
+                throw new IOException("The Base64-encoded keystore resource could not be decoded", e);
+            }
+            try (InputStream is = new ByteArrayInputStream(bytes)) {
+                ks.load(is, ksPassword);
+            } finally {
+                Arrays.fill(bytes, (byte) 0);
+            }
+        } else if (resolvedResource.startsWith(PEM_BASE64_RESOURCE_PREFIX)) {
+            // A Vault property function returns text; this form carries a whole PEM document as Base64.
+            String encoded = resolvedResource.substring(PEM_BASE64_RESOURCE_PREFIX.length()).replaceAll("\\s", "");
+            byte[] bytes = null;
+            try {
+                bytes = Base64.getDecoder().decode(encoded);
+                String pem = new String(bytes, StandardCharsets.UTF_8);
+                PemKeyStoreParser.load(ks, pem, ksPassword, privateKeyPassword);
+            } catch (IllegalArgumentException e) {
+                throw new IOException("The Base64-encoded PEM resource could not be decoded", e);
+            } finally {
+                if (bytes != null) {
+                    Arrays.fill(bytes, (byte) 0);
+                }
+            }
+        } else if (resolvedResource.startsWith(PEM_RESOURCE_PREFIX)) {
+            // PEM material is converted to an in-memory KeyStore; no temporary files are created.
+            String pem = resolvedResource.substring(PEM_RESOURCE_PREFIX.length());
+            PemKeyStoreParser.load(ks, pem, ksPassword, privateKeyPassword);
         } else {
-            InputStream is = this.resolveResource(this.resource);
+            InputStream is = this.resolveResource(resolvedResource);
             if (is == null) {
-                LOG.warn("No keystore could be found at {}.", this.resource);
+                LOG.warn("No keystore could be found at {}.", resolvedResource);
             } else {
                 try (is) {
                     ks.load(is, ksPassword);
@@ -207,7 +268,15 @@ public class KeyStoreParameters extends JsseParameters {
         builder.append(", provider=");
         builder.append(provider);
         builder.append(", resource=");
-        builder.append(resource);
+        if (resource != null && (resource.startsWith(BASE64_RESOURCE_PREFIX)
+                || resource.startsWith(PEM_RESOURCE_PREFIX) || resource.startsWith(PEM_BASE64_RESOURCE_PREFIX))) {
+            // The resource may contain private-key-bearing material. Never include it in diagnostics.
+            String prefix = resource.startsWith(PEM_BASE64_RESOURCE_PREFIX) ? PEM_BASE64_RESOURCE_PREFIX
+                    : resource.startsWith(PEM_RESOURCE_PREFIX) ? PEM_RESOURCE_PREFIX : BASE64_RESOURCE_PREFIX;
+            builder.append(prefix).append("********");
+        } else {
+            builder.append(resource);
+        }
         builder.append("]");
         return builder.toString();
     }

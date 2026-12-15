@@ -40,6 +40,7 @@ public class DefaultServerInitializerFactory extends ServerInitializerFactory {
 
     private NettyConsumer consumer;
     private SSLContext sslContext;
+    private String clientEndpointIdentificationAlgorithm;
 
     public DefaultServerInitializerFactory(NettyConsumer consumer) {
         this.consumer = consumer;
@@ -51,6 +52,13 @@ public class DefaultServerInitializerFactory extends ServerInitializerFactory {
 
         if (sslContext != null) {
             LOG.info("Created SslContext {}", sslContext);
+            if (consumer.getConfiguration().isClientMode()) {
+                // in client mode the consumer connects to a server, and checks its certificate as a producer does
+                this.clientEndpointIdentificationAlgorithm
+                        = SSLEngineFactory.getClientEndpointIdentificationAlgorithm(consumer.getContext(),
+                                consumer.getConfiguration().isHostnameVerification(),
+                                consumer.getConfiguration().getSslContextParameters());
+            }
         }
     }
 
@@ -132,7 +140,8 @@ public class DefaultServerInitializerFactory extends ServerInitializerFactory {
 
     /**
      * Creates the engine, carrying the host and port when this consumer connects as a client with host name
-     * verification enabled.
+     * verification enabled, by {@code hostnameVerification} or by the {@code endpointIdentificationAlgorithm} of the
+     * client parameters of the {@code sslContextParameters}.
      * <p/>
      * The JDK reads the name to match from {@code SSLSession.getPeerHost()}, which the no-arg factory method leaves
      * {@code null} - and then {@code HostnameChecker.match} throws
@@ -147,7 +156,7 @@ public class DefaultServerInitializerFactory extends ServerInitializerFactory {
      */
     private SSLEngine createServerSSLEngine() {
         NettyConfiguration configuration = consumer.getConfiguration();
-        if (configuration.isClientMode() && configuration.isHostnameVerification()) {
+        if (clientEndpointIdentificationAlgorithm != null) {
             return sslContext.createSSLEngine(configuration.getHost(), configuration.getPort());
         }
         return sslContext.createSSLEngine();
@@ -168,9 +177,9 @@ public class DefaultServerInitializerFactory extends ServerInitializerFactory {
                 // REQUIRE or WANT) when needClientAuth is not enabled
                 engine.setNeedClientAuth(true);
             }
-            if (consumer.getConfiguration().isClientMode() && consumer.getConfiguration().isHostnameVerification()) {
+            if (clientEndpointIdentificationAlgorithm != null) {
                 SSLParameters sslParams = engine.getSSLParameters();
-                sslParams.setEndpointIdentificationAlgorithm("HTTPS");
+                sslParams.setEndpointIdentificationAlgorithm(clientEndpointIdentificationAlgorithm);
                 engine.setSSLParameters(sslParams);
             }
             if (consumer.getConfiguration().getSslContextParameters() == null) {

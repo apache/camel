@@ -29,14 +29,15 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "gc", displayName = "Garbage Collector", description = "Displays Garbage Collector information")
+@DevConsole(name = "gc", displayName = "Garbage Collector",
+            description = "The JVM garbage collectors, with the number of collections, the time spent collecting and the memory pools they manage")
 @Configurer(extended = true)
 public class GarbageCollectorDevConsole extends AbstractDevConsole {
 
     public record CollectorEntry(
             @Metadata(description = "The garbage collector name") String name,
-            @Metadata(description = "Number of collections") long collectionCount,
-            @Metadata(description = "Total collection time in milliseconds") long collectionTime,
+            @Metadata(description = "Total number of collections since the JVM started") long collectionCount,
+            @Metadata(description = "Approximate total time spent collecting since the JVM started, in milliseconds") long collectionTime,
             @Metadata(description = "Comma separated list of memory pool names managed by this collector") String memoryPoolNames) {
     }
 
@@ -44,7 +45,8 @@ public class GarbageCollectorDevConsole extends AbstractDevConsole {
     }
 
     public GarbageCollectorDevConsole() {
-        super("jvm", "gc", "Garbage Collector", "Displays Garbage Collector information");
+        super("jvm", "gc", "Garbage Collector",
+              "The JVM garbage collectors, with the number of collections, the time spent collecting and the memory pools they manage");
     }
 
     @Override

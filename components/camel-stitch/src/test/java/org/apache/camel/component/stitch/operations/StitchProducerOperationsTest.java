@@ -86,6 +86,55 @@ class StitchProducerOperationsTest extends CamelTestSupport {
     }
 
     @Test
+    void testKeyNamesAsCollectionHeader() {
+        // CAMEL-28019: CamelStitchKeyNames set as List<String> must not produce broken key names like "[a, b]"
+        final StitchConfiguration configuration = new StitchConfiguration();
+        configuration.setTableName("test_table");
+        configuration.setStitchSchema(StitchSchema.builder().addKeyword("field_1", "integer").build());
+
+        final StitchMessage message = StitchMessage.builder()
+                .withData("field_1", "data")
+                .withSequence(0)
+                .build();
+
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody(message);
+        // Set the header as a List<String> as documented in the catalog (Collection<String>)
+        exchange.getMessage().setHeader(StitchConstants.KEY_NAMES, List.of("field_1", "field_2"));
+
+        final StitchProducerOperations operations = new StitchProducerOperations(new TestClient(), configuration);
+
+        assertEquals(
+                "{\"table_name\":\"test_table\",\"schema\":{\"field_1\":\"integer\"},\"messages\":[{\"action\":\"upsert\","
+                     + "\"sequence\":0,\"data\":{\"field_1\":\"data\"}}],\"key_names\":[\"field_1\",\"field_2\"]}",
+                JsonUtils.convertMapToJson(operations.createStitchRequestBody(exchange.getMessage()).toMap()));
+    }
+
+    @Test
+    void testKeyNamesAsStringHeader() {
+        // CamelStitchKeyNames set as a comma-separated String via header (backward-compatible path)
+        final StitchConfiguration configuration = new StitchConfiguration();
+        configuration.setTableName("test_table");
+        configuration.setStitchSchema(StitchSchema.builder().addKeyword("field_1", "integer").build());
+
+        final StitchMessage message = StitchMessage.builder()
+                .withData("field_1", "data")
+                .withSequence(0)
+                .build();
+
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody(message);
+        exchange.getMessage().setHeader(StitchConstants.KEY_NAMES, "field_1,field_2");
+
+        final StitchProducerOperations operations = new StitchProducerOperations(new TestClient(), configuration);
+
+        assertEquals(
+                "{\"table_name\":\"test_table\",\"schema\":{\"field_1\":\"integer\"},\"messages\":[{\"action\":\"upsert\","
+                     + "\"sequence\":0,\"data\":{\"field_1\":\"data\"}}],\"key_names\":[\"field_1\",\"field_2\"]}",
+                JsonUtils.convertMapToJson(operations.createStitchRequestBody(exchange.getMessage()).toMap()));
+    }
+
+    @Test
     void testIfCreateIfStitchRequestBodySet() {
         final StitchConfiguration configuration = new StitchConfiguration();
         configuration.setTableName("table_2");

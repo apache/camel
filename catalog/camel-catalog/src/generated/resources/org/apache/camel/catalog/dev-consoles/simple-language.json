@@ -4,20 +4,20 @@
     "group": "camel",
     "name": "simple-language",
     "title": "Simple Language",
-    "description": "Display simple language details",
+    "description": "Lists the functions of the simple language: the built-in ones and the custom ones",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.impl.console.SimpleLanguageDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "response": {
     "type": "object",
     "properties": {
       "coreSize": {
         "type": "integer",
-        "description": "Number of core simple functions"
+        "description": "Number of built-in simple functions"
       },
       "customSize": {
         "type": "integer",
@@ -28,7 +28,7 @@
         "items": {
           "type": "string"
         },
-        "description": "The core function names (only present when there are any)"
+        "description": "The names of the built-in functions (only present when there are any)"
       },
       "customFunctions": {
         "type": "array",

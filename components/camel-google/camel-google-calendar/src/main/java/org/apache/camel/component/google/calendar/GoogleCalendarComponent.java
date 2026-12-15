@@ -29,9 +29,11 @@ import org.apache.camel.support.component.AbstractApiComponent;
 public class GoogleCalendarComponent
         extends AbstractApiComponent<GoogleCalendarApiName, GoogleCalendarConfiguration, GoogleCalendarApiCollection> {
 
-    @Metadata
+    @Metadata(description = "Shared configuration, whose options are the defaults of every endpoint of this component.")
     GoogleCalendarConfiguration configuration;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The factory that creates the Google Calendar client of each endpoint. The default is"
+                            + " BatchGoogleCalendarClientFactory.")
     private GoogleCalendarClientFactory clientFactory;
 
     public GoogleCalendarComponent() {
@@ -82,18 +84,11 @@ public class GoogleCalendarComponent
         return super.getConfiguration();
     }
 
-    /**
-     * To use the shared configuration
-     */
     @Override
     public void setConfiguration(GoogleCalendarConfiguration configuration) {
         super.setConfiguration(configuration);
     }
 
-    /**
-     * To use the GoogleCalendarClientFactory as factory for creating the client. Will by default use
-     * {@link BatchGoogleCalendarClientFactory}
-     */
     public void setClientFactory(GoogleCalendarClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

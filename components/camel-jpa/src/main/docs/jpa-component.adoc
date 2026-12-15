@@ -195,8 +195,10 @@ For example, you can instantiate a JPA component that references the
 The `JpaComponent` looks up automatically the
 `EntityManagerFactory` from the Registry which means
 you do not need to configure this on the `JpaComponent` as shown above.
-You only need to do so if there is ambiguity, in which case Camel will
-log a WARN.
+You only need to do so if there is ambiguity: when the Registry has more than
+one `EntityManagerFactory`, none of them is used automatically.
+When the `JpaComponent` has no `EntityManagerFactory`, Camel logs a WARN
+and each endpoint creates its own.
 
 === Configuring TransactionStrategy
 

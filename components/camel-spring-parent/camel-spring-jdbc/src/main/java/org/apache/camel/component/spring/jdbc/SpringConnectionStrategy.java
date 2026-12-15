@@ -34,4 +34,9 @@ public class SpringConnectionStrategy implements ConnectionStrategy {
     public boolean isConnectionTransactional(Connection connection, DataSource dataSource) {
         return DataSourceUtils.isConnectionTransactional(connection, dataSource);
     }
+
+    @Override
+    public void releaseConnection(Connection connection, DataSource dataSource) {
+        DataSourceUtils.releaseConnection(connection, dataSource);
+    }
 }

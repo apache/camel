@@ -183,7 +183,7 @@ public class DaprExchangeHeaders {
     }
 
     public static Duration getTimeoutFromHeaders(final Exchange exchange) {
-        return getObjectFromHeaders(exchange, DaprConstants.GET_WORKFLOW_IO, Duration.class);
+        return getObjectFromHeaders(exchange, DaprConstants.TIMEOUT, Duration.class);
     }
 
     public static String getEventNameFromHeaders(final Exchange exchange) {

@@ -5,11 +5,11 @@
     "javaType": "org.apache.camel.support.KeyValueIdempotentRepository",
     "interfaceType": "org.apache.camel.spi.IdempotentRepository",
     "title": "Key Value Idempotent Repository",
-    "description": "An IdempotentRepository backed by a KeyValueRepository (defaults to in-memory).",
+    "description": "Idempotent repository that stores the message ids in a KeyValueRepository, in memory (MemoryKeyValueRepository) unless another repository is set.",
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-support",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }
 

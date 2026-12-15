@@ -246,9 +246,11 @@ public interface JdbcEndpointBuilderFactory {
          * or the rollback when the exchange fails, happens when the exchange is
          * done. When false, the producer neither changes the auto-commit mode
          * nor commits or rolls back: the auto-commit mode of the connection, or
-         * a transaction manager (XA or Spring), ends the transaction. Set it to
-         * false also for a driver that does not support changing the
-         * auto-commit mode.
+         * a transaction manager (XA or Spring), ends the transaction. A
+         * connection that takes part in a transaction of the connectionStrategy
+         * (such as a Spring transaction with the spring-jdbc component) is
+         * always left to its transaction manager. Set it to false also for a
+         * driver that does not support changing the auto-commit mode.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -272,9 +274,11 @@ public interface JdbcEndpointBuilderFactory {
          * or the rollback when the exchange fails, happens when the exchange is
          * done. When false, the producer neither changes the auto-commit mode
          * nor commits or rolls back: the auto-commit mode of the connection, or
-         * a transaction manager (XA or Spring), ends the transaction. Set it to
-         * false also for a driver that does not support changing the
-         * auto-commit mode.
+         * a transaction manager (XA or Spring), ends the transaction. A
+         * connection that takes part in a transaction of the connectionStrategy
+         * (such as a Spring transaction with the spring-jdbc component) is
+         * always left to its transaction manager. Set it to false also for a
+         * driver that does not support changing the auto-commit mode.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -541,10 +545,11 @@ public interface JdbcEndpointBuilderFactory {
         /**
          * A custom ConnectionStrategy that gets the java.sql.Connection from
          * the DataSource (the default calls DataSource.getConnection()) and
-         * tells whether the connection takes part in a transaction: with
-         * resetAutoCommit=false such a connection is closed only when the
-         * exchange is done. Do not set it with the spring-jdbc component, whose
-         * strategy takes part in Spring transactions.
+         * tells whether the connection takes part in a transaction: the
+         * producer does not commit or roll back such a connection, and gives it
+         * back with ConnectionStrategy.releaseConnection (the default closes
+         * it). Do not set it with the spring-jdbc component, whose strategy
+         * takes part in Spring transactions.
          * 
          * The option is a:
          * <code>org.apache.camel.component.jdbc.ConnectionStrategy</code> type.
@@ -561,10 +566,11 @@ public interface JdbcEndpointBuilderFactory {
         /**
          * A custom ConnectionStrategy that gets the java.sql.Connection from
          * the DataSource (the default calls DataSource.getConnection()) and
-         * tells whether the connection takes part in a transaction: with
-         * resetAutoCommit=false such a connection is closed only when the
-         * exchange is done. Do not set it with the spring-jdbc component, whose
-         * strategy takes part in Spring transactions.
+         * tells whether the connection takes part in a transaction: the
+         * producer does not commit or roll back such a connection, and gives it
+         * back with ConnectionStrategy.releaseConnection (the default closes
+         * it). Do not set it with the spring-jdbc component, whose strategy
+         * takes part in Spring transactions.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.jdbc.ConnectionStrategy</code> type.

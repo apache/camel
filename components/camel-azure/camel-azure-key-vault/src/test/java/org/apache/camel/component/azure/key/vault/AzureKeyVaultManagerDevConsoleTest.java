@@ -26,10 +26,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class AzureKeyVaultManagerDevConsoleTest extends CamelTestSupport {
+class AzureKeyVaultManagerDevConsoleTest extends CamelTestSupport {
 
     @Test
-    public void testAzureSecretsConsoleNoPropertiesFunction() {
+    void testAzureSecretsConsoleNoPropertiesFunction() {
         DevConsole con = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("azure-secrets");
         assertNotNull(con);
         assertEquals("camel", con.getGroup());
@@ -41,5 +41,64 @@ public class AzureKeyVaultManagerDevConsoleTest extends CamelTestSupport {
         JsonObject out = (JsonObject) con.call(DevConsole.MediaType.JSON);
         assertNotNull(out);
         assertTrue(out.isEmpty());
+    }
+
+    @Test
+    void testConsoleLoginMethodWithAzureIdentityEnabled() throws Exception {
+        // Register a stub properties function that reports azureIdentityEnabled=true
+        // without making real Azure calls
+        KeyVaultPropertiesFunction stubFunction = new KeyVaultPropertiesFunction() {
+            @Override
+            public boolean isAzureIdentityEnabled() {
+                return true;
+            }
+
+            @Override
+            protected void doStart() {
+                // skip Azure credential resolution — we are testing the console, not the function
+            }
+        };
+        stubFunction.setCamelContext(context);
+        context.getPropertiesComponent().addPropertiesFunction(stubFunction);
+        stubFunction.start();
+
+        AzureKeyVaultManagerDevConsole con = new AzureKeyVaultManagerDevConsole();
+        con.setCamelContext(context);
+        con.start();
+
+        JsonObject out = (JsonObject) con.call(DevConsole.MediaType.JSON);
+        assertNotNull(out);
+        assertEquals("Azure Identity", out.get("login"));
+
+        con.stop();
+    }
+
+    @Test
+    void testConsoleLoginMethodWithClientIdClientSecret() throws Exception {
+        // Register a stub properties function that reports azureIdentityEnabled=false
+        KeyVaultPropertiesFunction stubFunction = new KeyVaultPropertiesFunction() {
+            @Override
+            public boolean isAzureIdentityEnabled() {
+                return false;
+            }
+
+            @Override
+            protected void doStart() {
+                // skip Azure credential resolution
+            }
+        };
+        stubFunction.setCamelContext(context);
+        context.getPropertiesComponent().addPropertiesFunction(stubFunction);
+        stubFunction.start();
+
+        AzureKeyVaultManagerDevConsole con = new AzureKeyVaultManagerDevConsole();
+        con.setCamelContext(context);
+        con.start();
+
+        JsonObject out = (JsonObject) con.call(DevConsole.MediaType.JSON);
+        assertNotNull(out);
+        assertEquals("Client Id/Client Secret", out.get("login"));
+
+        con.stop();
     }
 }

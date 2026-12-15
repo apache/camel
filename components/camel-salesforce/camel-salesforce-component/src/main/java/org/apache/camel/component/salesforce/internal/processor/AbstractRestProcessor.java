@@ -37,6 +37,7 @@ import org.apache.camel.Message;
 import org.apache.camel.TypeConverter;
 import org.apache.camel.component.salesforce.NotFoundBehaviour;
 import org.apache.camel.component.salesforce.SalesforceComponent;
+import org.apache.camel.component.salesforce.SalesforceConstants;
 import org.apache.camel.component.salesforce.SalesforceEndpoint;
 import org.apache.camel.component.salesforce.SalesforceEndpointConfig;
 import org.apache.camel.component.salesforce.api.NoSuchSObjectException;
@@ -248,7 +249,15 @@ public abstract class AbstractRestProcessor extends AbstractSalesforceProcessor 
 
         // find if there is a ApprovalRequest as `approval` in the message
         // header
-        final ApprovalRequest approvalHeader = Optional.ofNullable(approvalRequestFromHeader).orElse(new ApprovalRequest());
+        // Work on a copy so that processApprovalHeaderValues() mutations via setPropertyValue()
+        // do not bleed back into the shared endpoint config's ApprovalRequest instance.
+        // Use copy() rather than new ApprovalRequest().applyTemplate(r): applyTemplate() checks
+        // currentValue == null to decide whether to inherit the template value, but skipEntryCriteria
+        // is a primitive boolean whose default is false (not null), so a template value of true would
+        // never be copied. copy() copies all fields directly, including primitives.
+        final ApprovalRequest approvalHeader
+                = Optional.ofNullable(approvalRequestFromHeader).map(ApprovalRequest::copy)
+                        .orElse(new ApprovalRequest());
 
         final Message incomingMessage = exchange.getIn();
 
@@ -313,22 +322,23 @@ public abstract class AbstractRestProcessor extends AbstractSalesforceProcessor 
         // loop through all header values, find those that start with `approval.`
         // set the property value to the given approvalRequest and return if
         // any value was set
-        return incomingHeaderValues.entrySet().stream().filter(kv -> kv.getKey().startsWith("approval.")).map(kv -> {
-            final String property = kv.getKey().substring(9);
-            Object value = kv.getValue();
+        return incomingHeaderValues.entrySet().stream()
+                .filter(kv -> kv.getKey().startsWith(SalesforceConstants.APPROVAL_PREFIX)).map(kv -> {
+                    final String property = kv.getKey().substring(SalesforceConstants.APPROVAL_PREFIX.length());
+                    Object value = kv.getValue();
 
-            if (value != null) {
-                try {
-                    setPropertyValue(approvalRequest, property, value);
+                    if (value != null) {
+                        try {
+                            setPropertyValue(approvalRequest, property, value);
 
-                    return true;
-                } catch (SalesforceException e) {
-                    throw new IllegalArgumentException(e);
-                }
-            }
+                            return true;
+                        } catch (SalesforceException e) {
+                            throw new IllegalArgumentException(e);
+                        }
+                    }
 
-            return false;
-        }).reduce(false, (a, b) -> a || b);
+                    return false;
+                }).reduce(false, (a, b) -> a || b);
     }
 
     private void processApprovals(final Exchange exchange, final AsyncCallback callback) {

@@ -32,7 +32,6 @@ import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
 import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
-import dev.langchain4j.store.embedding.EmbeddingSearchRequest.EmbeddingSearchRequestBuilder;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.filter.Filter;
 import org.apache.camel.CamelContext;
@@ -179,6 +178,8 @@ public class LangChain4jEmbeddingStoreProducer extends DefaultProducer {
                 && in.getHeader(LangChain4jEmbeddingsHeaders.TEXT_SEGMENT) == null
                 && in.getBody() instanceof Collection<?> collection) {
             List<TextSegment> textSegments = toTextSegments(collection);
+            List<String> callerIds = in.getHeader(LangChain4jEmbeddingStoreHeaders.EMBEDDING_IDS, List.class);
+            validateCallerIds(callerIds, textSegments.size());
             List<Embedding> embedded = config.getEmbeddingModel().embedAll(textSegments).content();
             addBatch(in, store, embedded, textSegments);
             return;
@@ -247,11 +248,7 @@ public class LangChain4jEmbeddingStoreProducer extends DefaultProducer {
             Message in, EmbeddingStore<TextSegment> store, List<Embedding> embeddings, List<TextSegment> textSegments) {
         List<String> callerIds = in.getHeader(LangChain4jEmbeddingStoreHeaders.EMBEDDING_IDS, List.class);
 
-        // Validate sizes match when caller IDs are provided
-        if (callerIds != null && callerIds.size() != embeddings.size()) {
-            throw new IllegalArgumentException(
-                    "EMBEDDING_IDS size (" + callerIds.size() + ") must match EMBEDDINGS size (" + embeddings.size() + ")");
-        }
+        validateCallerIds(callerIds, embeddings.size());
         if (textSegments != null && textSegments.size() != embeddings.size()) {
             throw new IllegalArgumentException(
                     "TEXT_SEGMENTS size (" + textSegments.size() + ") must match EMBEDDINGS size (" + embeddings.size() + ")");
@@ -274,6 +271,13 @@ public class LangChain4jEmbeddingStoreProducer extends DefaultProducer {
         }
 
         in.setBody(ids);
+    }
+
+    private static void validateCallerIds(List<String> callerIds, int expectedSize) {
+        if (callerIds != null && callerIds.size() != expectedSize) {
+            throw new IllegalArgumentException(
+                    "EMBEDDING_IDS size (" + callerIds.size() + ") must match EMBEDDINGS size (" + expectedSize + ")");
+        }
     }
 
     /**
@@ -362,33 +366,32 @@ public class LangChain4jEmbeddingStoreProducer extends DefaultProducer {
         final Message in = exchange.getMessage();
         LangChain4jEmbeddingStoreConfiguration config = getEndpoint().getConfiguration();
 
-        Embedding embedding = resolveEmbedding(exchange).embedding();
-
         // Get maxResults from header, fallback to endpoint config
         Integer maxResults = in.getHeader(LangChain4jEmbeddingStoreHeaders.MAX_RESULTS, Integer.class);
         if (maxResults == null) {
             maxResults = config.getMaxResults();
         }
 
-        EmbeddingSearchRequestBuilder esrb = EmbeddingSearchRequest.builder()
-                .queryEmbedding(embedding)
-                .maxResults(maxResults);
+        if (maxResults != null && maxResults <= 0) {
+            throw new IllegalArgumentException("maxResults must be greater than zero");
+        }
 
         // Get minScore from header, fallback to endpoint config
         Double minScore = in.getHeader(LangChain4jEmbeddingStoreHeaders.MIN_SCORE, Double.class);
         if (minScore == null) {
             minScore = config.getMinScore();
         }
-        if (minScore != null) {
-            esrb = esrb.minScore(minScore);
+        if (minScore != null && !(minScore >= 0 && minScore <= 1)) {
+            throw new IllegalArgumentException("minScore must be between 0 and 1");
         }
 
         Filter filter = in.getHeader(LangChain4jEmbeddingStoreHeaders.FILTER, Filter.class);
-        if (filter != null) {
-            esrb = esrb.filter(filter);
-        }
-
-        EmbeddingSearchRequest embeddingSearchRequest = esrb.build();
+        EmbeddingSearchRequest embeddingSearchRequest = EmbeddingSearchRequest.builder()
+                .queryEmbedding(resolveEmbedding(exchange).embedding())
+                .maxResults(maxResults)
+                .minScore(minScore)
+                .filter(filter)
+                .build();
         List<EmbeddingMatch<TextSegment>> matches
                 = config.getEmbeddingStore().search(embeddingSearchRequest).matches();
 

@@ -54,7 +54,7 @@ class KeycloakConsumerLatestEventsTest extends CamelTestSupport {
     private final List<AdminEventRepresentation> adminEvents = new ArrayList<>();
 
     @Override
-    protected void doPreSetup() {
+    protected void setupResources() {
         when(keycloakClient.realm(anyString())).thenReturn(realmResource);
         when(realmResource.getEvents(any(), any(), any(), any(), any(), any(), anyInt(), anyInt()))
                 .thenAnswer(invocation -> new ArrayList<>(events));

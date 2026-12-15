@@ -67,6 +67,7 @@ public class StubComponent extends SedaComponent {
         // Don't validate so we can stub any URI
     }
 
+    @Override
     protected void setProperties(Endpoint endpoint, Map<String, Object> parameters) throws Exception {
         // Don't configure extra properties
     }

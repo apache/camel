@@ -30,10 +30,10 @@ import org.apache.camel.spi.AsPredicate;
 import org.apache.camel.spi.Metadata;
 
 /**
- * Intercepts a message at each step in the route
+ * Intercepts a message at each step of the main route path
  */
 @Metadata(label = "configuration",
-          description = "Intercepts each message at every processing step in the route, allowing cross-cutting logic such as logging or auditing")
+          description = "Intercepts each message at every processing step of the main route path, allowing cross-cutting logic such as logging or auditing")
 @XmlRootElement(name = "intercept")
 @XmlAccessorType(XmlAccessType.FIELD)
 public class InterceptDefinition extends OutputDefinition<InterceptDefinition> {

@@ -131,8 +131,9 @@ public class JavaSourceApiMethodGeneratorMojo extends AbstractApiMethodGenerator
 
                         String signature = method;
                         method = method.replace("public ", "");
-                        int whitespace = method.indexOf(' ');
                         int leftBracket = method.indexOf('(');
+                        // the last space before the name, as the return type may have spaces (Result<? extends Foo>)
+                        int whitespace = method.lastIndexOf(' ', leftBracket);
                         String name = method.substring(whitespace + 1, leftBracket);
 
                         SignatureModel model = new SignatureModel();

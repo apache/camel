@@ -187,6 +187,24 @@ public class HashicorpVaultConfigurationProperties extends HashicorpVaultConfigu
     }
 
     /**
+     * The service account to sign the JWT of the gcp-iam login as, by its email or unique ID. It can be left out when
+     * the credentials are a service account key, which names its service account.
+     */
+    public HashicorpVaultConfigurationProperties withGcpServiceAccountId(String gcpServiceAccountId) {
+        setGcpServiceAccountId(gcpServiceAccountId);
+        return this;
+    }
+
+    /**
+     * The file with the Google credentials of the gcp-iam login: a service account key, or an external account
+     * configuration. When not set, the credentials of the Google default chain.
+     */
+    public HashicorpVaultConfigurationProperties withGcpCredentialsFile(String gcpCredentialsFile) {
+        setGcpCredentialsFile(gcpCredentialsFile);
+        return this;
+    }
+
+    /**
      * The Hashicorp Vault host
      */
     public HashicorpVaultConfigurationProperties withHost(String host) {
@@ -203,7 +221,7 @@ public class HashicorpVaultConfigurationProperties extends HashicorpVaultConfigu
     }
 
     /**
-     * The Hashicorp Vault scheme
+     * The scheme to access hashicorp vault: http or https.
      */
     public HashicorpVaultConfigurationProperties withScheme(String scheme) {
         setScheme(scheme);
@@ -211,7 +229,7 @@ public class HashicorpVaultConfigurationProperties extends HashicorpVaultConfigu
     }
 
     /**
-     * The Hashicorp Vault Cloud deployment
+     * Whether hashicorp vault runs on HashiCorp Cloud Platform: Camel then logs in and reads the secrets in namespace.
      */
     public HashicorpVaultConfigurationProperties withCloud(boolean cloud) {
         setCloud(cloud);
@@ -219,7 +237,8 @@ public class HashicorpVaultConfigurationProperties extends HashicorpVaultConfigu
     }
 
     /**
-     * The Hashicorp Vault Cloud deployment Namespace
+     * The namespace of hashicorp vault on HashiCorp Cloud Platform, used when cloud is enabled: Camel logs in to the
+     * namespace, and reads the secrets with the namespace as prefix of their path.
      */
     public HashicorpVaultConfigurationProperties withNamespace(String namespace) {
         setNamespace(namespace);
@@ -227,7 +246,8 @@ public class HashicorpVaultConfigurationProperties extends HashicorpVaultConfigu
     }
 
     /**
-     * Whether to automatically reload Camel upon secrets being updated in Hashicorp Vault
+     * Whether to reload the CamelContext when a new version of a secret is written in hashicorp vault. Camel reads the
+     * current version of each secret from its metadata (KV secrets engine version 2) every refreshPeriod.
      */
     public HashicorpVaultConfigurationProperties withRefreshEnabled(boolean refreshEnabled) {
         setRefreshEnabled(refreshEnabled);
@@ -243,7 +263,8 @@ public class HashicorpVaultConfigurationProperties extends HashicorpVaultConfigu
     }
 
     /**
-     * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma
+     * The secrets to check for a new version, separated by comma: the name of a secret, or engine:name for a secret of
+     * another engine than secret. The secrets that the hashicorp: property placeholders have read are checked as well.
      */
     public HashicorpVaultConfigurationProperties withSecrets(String secrets) {
         setSecrets(secrets);

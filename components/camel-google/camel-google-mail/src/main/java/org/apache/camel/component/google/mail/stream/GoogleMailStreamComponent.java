@@ -33,9 +33,11 @@ import org.apache.camel.support.HealthCheckComponent;
 @Component("google-mail-stream")
 public class GoogleMailStreamComponent extends HealthCheckComponent {
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced", description = "To use a custom GoogleMailClientFactory as factory for creating the client."
+                                                + " The default is BatchGoogleMailClientFactory.")
     private GoogleMailClientFactory clientFactory;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced", description = "The shared configuration of the component, whose options are the defaults"
+                                                + " of the options of each endpoint.")
     private GoogleMailStreamConfiguration configuration;
 
     public GoogleMailStreamComponent() {
@@ -67,9 +69,6 @@ public class GoogleMailStreamComponent extends HealthCheckComponent {
         }
     }
 
-    /**
-     * The client Factory
-     */
     public GoogleMailClientFactory getClientFactory() {
         if (clientFactory == null) {
             clientFactory = new BatchGoogleMailClientFactory();
@@ -81,9 +80,6 @@ public class GoogleMailStreamComponent extends HealthCheckComponent {
         return configuration;
     }
 
-    /**
-     * The configuration
-     */
     public void setConfiguration(GoogleMailStreamConfiguration configuration) {
         this.configuration = configuration;
     }

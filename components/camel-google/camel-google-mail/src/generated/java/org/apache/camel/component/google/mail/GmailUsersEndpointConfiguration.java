@@ -17,16 +17,16 @@ import org.apache.camel.spi.UriParams;
  */
 @ApiParams(apiName = "users", 
            description = "The users collection of methods",
-           apiMethods = {@ApiMethod(methodName = "getProfile", description="Gets the current user's Gmail profile", signatures={"com.google.api.services.gmail.Gmail$Users$GetProfile getProfile(String userId)"}), @ApiMethod(methodName = "stop", description="Stop receiving push notifications for the given user mailbox", signatures={"com.google.api.services.gmail.Gmail$Users$Stop stop(String userId)"}), @ApiMethod(methodName = "watch", description="Set up or update a push notification watch on the given user mailbox", signatures={"com.google.api.services.gmail.Gmail$Users$Watch watch(String userId, com.google.api.services.gmail.model.WatchRequest content)"})}, aliases = {})
+           apiMethods = {@ApiMethod(methodName = "getProfile", description="Gets the current user's Gmail profile", signatures={"com.google.api.services.gmail.Gmail$Users$GetProfile getProfile(String userId)"}), @ApiMethod(methodName = "stop", description="Stops receiving push notifications for the given user mailbox", signatures={"com.google.api.services.gmail.Gmail$Users$Stop stop(String userId)"}), @ApiMethod(methodName = "watch", description="Sets up or updates a push notification watch on the given user mailbox", signatures={"com.google.api.services.gmail.Gmail$Users$Watch watch(String userId, com.google.api.services.gmail.model.WatchRequest content)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class GmailUsersEndpointConfiguration extends GoogleMailConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "watch", description="The com.google.api.services.gmail.model.WatchRequest")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "watch", description="The watch request, with the Cloud Pub/Sub topicName that receives the notifications and optionally the labelIds to watch")})
     private com.google.api.services.gmail.model.WatchRequest content;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "getProfile", description="The user's email address. The special value me can be used to indicate the authenticated user. [default: me]"), @ApiMethod(methodName = "stop", description="The user's email address. The special value me can be used to indicate the authenticated user. [default: me]"), @ApiMethod(methodName = "watch", description="The user's email address. The special value me can be used to indicate the authenticated user. [default: me]")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "getProfile", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "stop", description="The user's email address, or the special value me for the authenticated user"), @ApiMethod(methodName = "watch", description="The user's email address, or the special value me for the authenticated user")})
     private String userId;
 
     public com.google.api.services.gmail.model.WatchRequest getContent() {

@@ -4,7 +4,7 @@ Most steps are the same for all releases, although some details may vary.
 There are several cases:
 
 * A single repository release, such as `camel-kafka-connector`.
-* A set of separately versioned repositories, such as `camel-k`, `camel-k-runtime`, and `camel-kamelets`.
+* A set of separately versioned repositories, such as `camel-k` and `camel-kamelets`.
 * The set of main `camel` and `camel-spring-boot` which are versioned together.
 
 Changes in the content repositories may be done as part of release preparation, or later. Changes in the `camel-website` `antora-playbook.yml` can be supplied in a PR at any time but should be merged only after the release is voted on and approved.
@@ -50,7 +50,6 @@ nav:
 asciidoc:
   attributes:
     camel-version: 3.12.x
-    camel-k-runtime-version: 1.8.0
     camel-kamelets-version: 0.3.0
     prerelease: true
 ----

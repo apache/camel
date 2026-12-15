@@ -23,7 +23,7 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-debezium-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-debezium-oracle</artifactId>
@@ -95,6 +95,7 @@
                     <connectorConfigClassName>io.debezium.connector.oracle.OracleConnectorConfig</connectorConfigClassName>
                     <packageName>org.apache.camel.component.debezium.oracle.configuration</packageName>
                     <fields>
+                        <schema.history.internal>io.debezium.storage.file.history.FileSchemaHistory</schema.history.internal>
                         <tombstones.on.delete>false</tombstones.on.delete>
                     </fields>
                     <requiredFields>

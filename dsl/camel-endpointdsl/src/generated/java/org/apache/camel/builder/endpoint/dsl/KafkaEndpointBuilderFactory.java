@@ -854,9 +854,9 @@ public interface KafkaEndpointBuilderFactory {
          * offset: the failed record is consumed again, and so are the records
          * after the last commit. A record that always fails is consumed again
          * and again, so handle such errors with the Camel error handler. In
-         * batching mode, nothing is committed with allowManualCommit, and
-         * without it the failed batch is committed, so it is not consumed
-         * again.
+         * batching mode, nothing is committed with allowManualCommit; without
+         * it the offset of the first record of the failed batch is committed,
+         * so the whole batch is consumed again.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -884,9 +884,9 @@ public interface KafkaEndpointBuilderFactory {
          * offset: the failed record is consumed again, and so are the records
          * after the last commit. A record that always fails is consumed again
          * and again, so handle such errors with the Camel error handler. In
-         * batching mode, nothing is committed with allowManualCommit, and
-         * without it the failed batch is committed, so it is not consumed
-         * again.
+         * batching mode, nothing is committed with allowManualCommit; without
+         * it the offset of the first record of the failed batch is committed,
+         * so the whole batch is consumed again.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2672,7 +2672,7 @@ public interface KafkaEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -2698,7 +2698,7 @@ public interface KafkaEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -7095,7 +7095,9 @@ public interface KafkaEndpointBuilderFactory {
         public static final KafkaHeaderNameBuilder INSTANCE = new KafkaHeaderNameBuilder();
 
         /**
-         * Explicitly specify the partition.
+         * The partition (0-based) to send the record to. The partitionKey
+         * option takes precedence. If neither is set, the partitioner chooses
+         * the partition.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -7119,9 +7121,12 @@ public interface KafkaEndpointBuilderFactory {
             return "CamelKafkaPartition";
         }
         /**
-         * Producer: The key of the message in order to ensure that all related
-         * message goes in the same partition. Consumer: The key of the message
-         * if configured.
+         * Producer: the key of the record, converted for the keySerializer. The
+         * key option takes precedence, except for an element of an Iterable
+         * body that is an Exchange or a Message with this header. The default
+         * partitioner sends the records with the same key to the same partition
+         * (unless partitionerIgnoreKeys is true). Consumer: the key of the
+         * record. The header is not set when the record has no key.
          * 
          * The option is a: {@code Object} type.
          * 
@@ -7146,8 +7151,8 @@ public interface KafkaEndpointBuilderFactory {
             return "CamelKafkaTopic";
         }
         /**
-         * The topic to which send the message (override and takes precedence),
-         * and the header is not preserved.
+         * The topic to send the record to, instead of the topic of the
+         * endpoint. The producer removes the header from the message.
          * 
          * The option is a: {@code String} type.
          * 
@@ -7171,7 +7176,9 @@ public interface KafkaEndpointBuilderFactory {
             return "CamelKafkaOffset";
         }
         /**
-         * The record headers.
+         * The headers of the record, as the Kafka Headers object. The headers
+         * are also mapped one by one to message headers, through the
+         * headerFilterStrategy and the headerDeserializer.
          * 
          * The option is a: {@code org.apache.kafka.common.header.Headers} type.
          * 
@@ -7183,8 +7190,9 @@ public interface KafkaEndpointBuilderFactory {
             return "CamelKafkaHeaders";
         }
         /**
-         * Whether or not it's the last record before commit (only available if
-         * autoCommitEnable endpoint parameter is false).
+         * Whether the record is the last record of its partition in the current
+         * poll. Only set when autoCommitEnable is false or offsetRepository is
+         * set, and not in batching mode.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -7196,9 +7204,9 @@ public interface KafkaEndpointBuilderFactory {
             return "CamelKafkaLastRecordBeforeCommit";
         }
         /**
-         * Indicates the last record within the current poll request (only
-         * available if autoCommitEnable endpoint parameter is false or
-         * allowManualCommit is true).
+         * Whether the record is the last record of the current poll. Only set
+         * when autoCommitEnable is false, offsetRepository is set or
+         * allowManualCommit is true, and not in batching mode.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -7210,7 +7218,8 @@ public interface KafkaEndpointBuilderFactory {
             return "CamelKafkaLastPollRecord";
         }
         /**
-         * The timestamp of the message.
+         * The timestamp of the record, in milliseconds since the epoch: the
+         * create time or the log append time, as configured on the topic.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -7222,9 +7231,24 @@ public interface KafkaEndpointBuilderFactory {
             return "CamelKafkaTimestamp";
         }
         /**
-         * The ProducerRecord also has an associated timestamp. If the user did
-         * provide a timestamp, the producer will stamp the record with the
-         * provided timestamp and the header is not preserved.
+         * The timestamp of the record, in milliseconds since the epoch, the
+         * same value as the CamelKafkaTimestamp header.
+         * Message.getMessageTimestamp() returns it.
+         * 
+         * The option is a: {@code Long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
+         * The timestamp of the record, in milliseconds since the epoch. If not
+         * set, the Kafka producer uses the current time. On a topic with the
+         * LogAppendTime timestamp type, the broker replaces it with its own
+         * time. The producer removes the header from the message.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -7236,8 +7260,9 @@ public interface KafkaEndpointBuilderFactory {
             return "CamelKafkaOverrideTimestamp";
         }
         /**
-         * The metadata (only configured if recordMetadata endpoint parameter is
-         * true).
+         * The RecordMetadata (topic, partition, offset and timestamp) that
+         * Kafka returned for the sent records. Only set when the recordMetadata
+         * option is true.
          * 
          * The option is a: {@code List<RecordMetadata>} type.
          * 
@@ -7249,8 +7274,9 @@ public interface KafkaEndpointBuilderFactory {
             return "CamelKafkaRecordMeta";
         }
         /**
-         * Can be used for forcing manual offset commit when using Kafka
-         * consumer.
+         * The KafkaManualCommit whose commit() method commits the offset of the
+         * record (in batching mode, the batch exchange has the one of the last
+         * record). Only set when allowManualCommit is true.
          * 
          * The option is a: {@code
          * org.apache.camel.component.kafka.consumer.KafkaManualCommit} type.

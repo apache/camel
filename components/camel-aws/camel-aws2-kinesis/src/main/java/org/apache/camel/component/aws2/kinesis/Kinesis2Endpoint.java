@@ -38,7 +38,7 @@ import software.amazon.awssdk.services.kinesis.model.ShardIteratorType;
 import static software.amazon.awssdk.core.SdkSystemSetting.CBOR_ENABLED;
 
 /**
- * Consume and produce records from and to AWS Kinesis Streams.
+ * Send records to and receive records from Amazon Kinesis Data Streams.
  */
 @UriEndpoint(firstVersion = "3.2.0", scheme = "aws2-kinesis", title = "AWS Kinesis", syntax = "aws2-kinesis:streamName",
              category = { Category.CLOUD, Category.MESSAGING }, headersClass = Kinesis2Constants.class)

@@ -22,23 +22,30 @@ import org.apache.camel.Traceable;
 import org.apache.camel.spi.IdAware;
 import org.apache.camel.spi.RouteIdAware;
 import org.apache.camel.spi.StepIdAware;
+import org.apache.camel.support.ExchangeHelper;
 
 /**
  * A processor which removes the header from the IN or OUT message
  */
 public class RemoveHeaderProcessor extends BaseProcessorSupport implements Traceable, IdAware, RouteIdAware, StepIdAware {
     private final String headerName;
+    private final boolean breadcrumb;
     private String id;
     private String routeId;
     private String stepId;
 
     public RemoveHeaderProcessor(String headerName) {
         this.headerName = headerName;
+        this.breadcrumb = Exchange.BREADCRUMB_ID.equalsIgnoreCase(headerName);
     }
 
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
         try {
+            if (breadcrumb) {
+                // the exchange remembers the current breadcrumb, as its header is removed
+                ExchangeHelper.rememberBreadcrumbId(exchange);
+            }
             exchange.getMessage().removeHeader(headerName);
         } catch (Exception e) {
             exchange.setException(e);

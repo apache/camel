@@ -47,8 +47,8 @@ import dev.tamboui.widgets.table.Row;
 import dev.tamboui.widgets.table.Table;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
-import org.apache.camel.dsl.jbang.core.commands.ai.KameletDefinitions;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
 import org.apache.camel.dsl.jbang.run.common.CatalogLoader;
 import org.apache.camel.tooling.model.ArtifactModel;
 import org.apache.camel.tooling.model.EipModel;
@@ -763,7 +763,9 @@ class CatalogTab extends AbstractTableTab {
             Set<String> skipEips = Set.of("when", "otherwise",
                     "langChain4jCharacterTokenizer", "langChain4jLineTokenizer",
                     "langChain4jParagraphTokenizer", "langChain4jSentenceTokenizer",
-                    "langChain4jWordTokenizer");
+                    "langChain4jWordTokenizer",
+                    // the document splitters of the chunker, not steps of their own
+                    "recursive", "paragraph", "line", "sentence", "word", "character");
             for (String name : eipNames) {
                 if (skipEips.contains(name)) {
                     continue;

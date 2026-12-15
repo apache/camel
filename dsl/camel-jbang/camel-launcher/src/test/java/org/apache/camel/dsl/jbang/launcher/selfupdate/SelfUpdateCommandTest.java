@@ -48,26 +48,26 @@ class SelfUpdateCommandTest {
 
     @Test
     void nightlyPinRefusalNamesTheWaysToMoveOn() {
-        assertThat(SelfUpdateCommand.nightlyPinRefusal(Pin.parse("4.24.0-20261108.143653-24")))
-                .isEqualTo("this install is pinned to nightly build 4.24.0-20261108.143653-24 - run camel self-update"
-                           + " --version 4.24.0-SNAPSHOT (or --version SNAPSHOT) to follow the nightly builds, or"
+        assertThat(SelfUpdateCommand.nightlyPinRefusal(Pin.parse("4.25.0-20261108.143653-24")))
+                .isEqualTo("this install is pinned to nightly build 4.25.0-20261108.143653-24 - run camel self-update"
+                           + " --version 4.25.0-SNAPSHOT (or --version SNAPSHOT) to follow the nightly builds, or"
                            + " --version LTS to go back to the releases");
     }
 
     @Test
     void waysOutOfAReleasedSnapshotVersionNameTheReleaseTheNextSnapshotAndMain() {
-        List<String> published = List.of("4.22.4-SNAPSHOT", "4.24.0-SNAPSHOT", "4.23.1-SNAPSHOT", "4.22.5-SNAPSHOT");
+        List<String> published = List.of("4.22.4-SNAPSHOT", "4.25.0-SNAPSHOT", "4.23.1-SNAPSHOT", "4.22.5-SNAPSHOT");
 
-        assertThat(SelfUpdateCommand.waysOut("4.22.3-SNAPSHOT", true, published, "4.24.0-SNAPSHOT"))
+        assertThat(SelfUpdateCommand.waysOut("4.22.3-SNAPSHOT", true, published, "4.25.0-SNAPSHOT"))
                 .isEqualTo("camel self-update --version 4.22.3 installs the release, --version 4.22.4-SNAPSHOT follows"
                            + " the nightly builds of 4.22.4-SNAPSHOT, --version SNAPSHOT follows the nightly builds of"
-                           + " main (4.24.0-SNAPSHOT), and --version LTS installs the newest LTS release");
+                           + " main (4.25.0-SNAPSHOT), and --version LTS installs the newest LTS release");
     }
 
     @Test
     void waysOutOfMainsOldSnapshotVersionNameOnlyMain() {
-        assertThat(SelfUpdateCommand.waysOut("4.23.0-SNAPSHOT", false, List.of("4.24.0-SNAPSHOT"), "4.24.0-SNAPSHOT"))
-                .isEqualTo("camel self-update --version SNAPSHOT follows the nightly builds of main (4.24.0-SNAPSHOT),"
+        assertThat(SelfUpdateCommand.waysOut("4.23.0-SNAPSHOT", false, List.of("4.25.0-SNAPSHOT"), "4.25.0-SNAPSHOT"))
+                .isEqualTo("camel self-update --version SNAPSHOT follows the nightly builds of main (4.25.0-SNAPSHOT),"
                            + " and --version LTS installs the newest LTS release");
     }
 

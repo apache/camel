@@ -44,6 +44,11 @@ include::partial$component-endpoint-headers.adoc[]
 
 == Usage
 
+Set `rpcDeadline` in milliseconds to limit how long each gRPC call may run. For example,
+`rpcDeadline=5000` sets a five-second deadline starting with each call. The default, `0`, leaves
+the deadline unset. If a call exceeds its deadline, the exchange fails with the gRPC status
+`DEADLINE_EXCEEDED`.
+
 The component supports the following APIs.
 
 ----
@@ -203,7 +208,7 @@ YAML::
             name: CamelTensorFlowServingModelVersion
             expression:
               constant:
-                expression: 123
+                expression: "123"
         - to:
             uri: tensorflow-serving:model-status
         - log:
@@ -310,7 +315,7 @@ YAML::
             name: CamelTensorFlowServingModelVersion
             expression:
               constant:
-                expression: 123
+                expression: "123"
         - to:
             uri: tensorflow-serving:model-metadata
         - log:

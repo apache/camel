@@ -34,16 +34,32 @@ import org.apache.camel.support.DefaultEndpoint;
 public abstract class HazelcastDefaultEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
     protected HazelcastCommand command;
-    @UriPath
+    @UriPath(description = "The name of the Hazelcast data structure: the map, multimap, replicated map, list, set,"
+                           + " queue, topic, ringbuffer or PN counter, or the queue of hazelcast-seda. hazelcast-instance"
+                           + " does not use it.")
     @Metadata(required = true)
     protected String cacheName;
-    @UriParam
+    @UriParam(description = "The Hazelcast instance to use. It takes precedence over hazelcastInstanceName,"
+                            + " hazelcastConfig, hazelcastConfigUri and the hazelcastInstance option of the component."
+                            + " Camel does not shut it down.")
     protected HazelcastInstance hazelcastInstance;
-    @UriParam
+    @UriParam(description = "The name of a Hazelcast instance that is already running in this JVM: a member, or a client"
+                            + " when hazelcastMode is client. It takes precedence over hazelcastConfig and"
+                            + " hazelcastConfigUri. When no instance has this name, the endpoint gets its instance as if"
+                            + " this option was not set.")
     protected String hazelcastInstanceName;
-    @UriParam
+    @UriParam(description = "The operation to perform when the message has no CamelHazelcastOperationType header."
+                            + " Each data structure supports only some of the operations, and another one fails."
+                            + " hazelcast-queue uses add and hazelcast-topic publish when it is not set, and the"
+                            + " producers of the other data structures fail without an operation. hazelcast-seda and"
+                            + " hazelcast-instance do not use it.")
     private HazelcastOperation defaultOperation;
-    @UriParam
+    @UriParam(description = "The location of a Hazelcast XML configuration file (a client configuration when"
+                            + " hazelcastMode is client), from which Camel starts a Hazelcast instance for the endpoint."
+                            + " A member configuration that sets an instance name reuses the running member of that"
+                            + " name. The file is on the classpath by default; use the file: prefix for a file. Used only"
+                            + " when neither hazelcastInstance nor hazelcastInstanceName gives an instance, and when"
+                            + " hazelcastConfig is not set.")
     @Metadata(supportFileReference = true)
     private String hazelcastConfigUri;
 
@@ -96,9 +112,6 @@ public abstract class HazelcastDefaultEndpoint extends DefaultEndpoint implement
         return cacheName;
     }
 
-    /**
-     * The name of the cache
-     */
     public void setCacheName(String cacheName) {
         this.cacheName = cacheName;
     }
@@ -107,9 +120,6 @@ public abstract class HazelcastDefaultEndpoint extends DefaultEndpoint implement
         return hazelcastInstance;
     }
 
-    /**
-     * The hazelcast instance reference which can be used for hazelcast endpoint.
-     */
     public void setHazelcastInstance(HazelcastInstance hazelcastInstance) {
         this.hazelcastInstance = hazelcastInstance;
     }
@@ -118,17 +128,10 @@ public abstract class HazelcastDefaultEndpoint extends DefaultEndpoint implement
         return hazelcastInstanceName;
     }
 
-    /**
-     * The hazelcast instance reference name which can be used for hazelcast endpoint. If you don't specify the instance
-     * reference, camel use the default hazelcast instance from the camel-hazelcast instance.
-     */
     public void setHazelcastInstanceName(String hazelcastInstanceName) {
         this.hazelcastInstanceName = hazelcastInstanceName;
     }
 
-    /**
-     * To specify a default operation to use, if no operation header has been provided.
-     */
     public void setDefaultOperation(HazelcastOperation defaultOperation) {
         this.defaultOperation = defaultOperation;
     }
@@ -141,9 +144,6 @@ public abstract class HazelcastDefaultEndpoint extends DefaultEndpoint implement
         return hazelcastConfigUri;
     }
 
-    /**
-     * Hazelcast configuration file.
-     */
     public void setHazelcastConfigUri(String hazelcastConfigUri) {
         this.hazelcastConfigUri = hazelcastConfigUri;
     }

@@ -28,14 +28,15 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "java-security", description = "Displays Java Security (JSSE) information")
+@DevConsole(name = "java-security",
+            description = "The Java security providers (JCA) installed in the JVM, with their version and the services and algorithms each one offers")
 @Configurer(extended = true)
 public class JavaSecurityDevConsole extends AbstractDevConsole {
 
     public record ServiceEntry(
-            @Metadata(description = "The service type") String type,
-            @Metadata(description = "The algorithm") String algorithm,
-            @Metadata(description = "The implementation class name") String className) {
+            @Metadata(description = "The service type, such as MessageDigest, Cipher or KeyStore") String type,
+            @Metadata(description = "The algorithm or type name, such as SHA-256 or PKCS12") String algorithm,
+            @Metadata(description = "The class that implements the service") String className) {
     }
 
     public record ProviderEntry(
@@ -46,11 +47,12 @@ public class JavaSecurityDevConsole extends AbstractDevConsole {
     }
 
     public record Response(
-            @Metadata(description = "The security providers (only present when any are registered)") List<ProviderEntry> securityProviders) {
+            @Metadata(description = "The security providers, in their order of preference (only present when any are installed)") List<ProviderEntry> securityProviders) {
     }
 
     public JavaSecurityDevConsole() {
-        super("jvm", "java-security", "Java Security", "Displays Java Security (JSSE) information");
+        super("jvm", "java-security", "Java Security",
+              "The Java security providers (JCA) installed in the JVM, with their version and the services and algorithms each one offers");
     }
 
     @Override

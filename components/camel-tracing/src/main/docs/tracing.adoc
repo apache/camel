@@ -2,7 +2,7 @@
 :doctitle: Tracing
 :shortname: tracing
 :artifactid: camel-tracing
-:description: Distributed tracing common interfaces
+:description: Common tracing API of camel-opentelemetry and camel-observation, not used directly
 :since: 3.5
 :supportlevel: Stable-deprecated
 :deprecated: *deprecated*

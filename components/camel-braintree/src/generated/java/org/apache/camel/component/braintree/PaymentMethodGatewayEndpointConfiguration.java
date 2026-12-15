@@ -16,23 +16,23 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.braintreegateway.PaymentMethodGateway}.
  */
 @ApiParams(apiName = "paymentMethod", 
-           description = "Provides methods to interact with payments",
-           apiMethods = {@ApiMethod(methodName = "create", signatures={"com.braintreegateway.Result<com.braintreegateway.? extends PaymentMethod> create(com.braintreegateway.PaymentMethodRequest request)"}), @ApiMethod(methodName = "delete", signatures={"com.braintreegateway.Result<com.braintreegateway.? extends PaymentMethod> delete(String token)", "com.braintreegateway.Result<com.braintreegateway.? extends PaymentMethod> delete(String token, com.braintreegateway.PaymentMethodDeleteRequest deleteRequest)"}), @ApiMethod(methodName = "find", signatures={"com.braintreegateway.PaymentMethod find(String token)"}), @ApiMethod(methodName = "grant", signatures={"com.braintreegateway.Result<com.braintreegateway.PaymentMethodNonce> grant(String token)", "com.braintreegateway.Result<com.braintreegateway.PaymentMethodNonce> grant(String token, com.braintreegateway.PaymentMethodGrantRequest grantRequest)"}), @ApiMethod(methodName = "revoke", signatures={"com.braintreegateway.Result<com.braintreegateway.? extends PaymentMethod> revoke(String token)"}), @ApiMethod(methodName = "update", signatures={"com.braintreegateway.Result<com.braintreegateway.? extends PaymentMethod> update(String token, com.braintreegateway.PaymentMethodRequest request)"})}, aliases = {})
+           description = "Provides methods to create, delete, find, update, grant and revoke payment methods",
+           apiMethods = {@ApiMethod(methodName = "create", description="Creates a payment method in the Vault, usually from a payment method nonce", signatures={"com.braintreegateway.Result<? extends com.braintreegateway.PaymentMethod> create(com.braintreegateway.PaymentMethodRequest request)"}), @ApiMethod(methodName = "delete", description="Deletes a payment method from the Vault; the subscriptions of the payment method are canceled", signatures={"com.braintreegateway.Result<? extends com.braintreegateway.PaymentMethod> delete(String token)", "com.braintreegateway.Result<? extends com.braintreegateway.PaymentMethod> delete(String token, com.braintreegateway.PaymentMethodDeleteRequest deleteRequest)"}), @ApiMethod(methodName = "find", description="Finds a payment method by its token", signatures={"com.braintreegateway.PaymentMethod find(String token)"}), @ApiMethod(methodName = "grant", description="Grants another merchant access to a payment method and returns a payment method nonce for that merchant", signatures={"com.braintreegateway.Result<com.braintreegateway.PaymentMethodNonce> grant(String token)", "com.braintreegateway.Result<com.braintreegateway.PaymentMethodNonce> grant(String token, com.braintreegateway.PaymentMethodGrantRequest grantRequest)"}), @ApiMethod(methodName = "revoke", description="Revokes the grant of a payment method to another merchant", signatures={"com.braintreegateway.Result<? extends com.braintreegateway.PaymentMethod> revoke(String token)"}), @ApiMethod(methodName = "update", description="Updates a payment method", signatures={"com.braintreegateway.Result<? extends com.braintreegateway.PaymentMethod> update(String token, com.braintreegateway.PaymentMethodRequest request)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class PaymentMethodGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "delete", description="The delete options: revokeAllGrants also revokes the grants of the payment method to other merchants (default false)", optional = true)})
     private com.braintreegateway.PaymentMethodDeleteRequest deleteRequest;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "grant")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "grant", description="The grant options, such as allowVaulting, includeBillingPostalCode and revokeAfter", optional = true)})
     private com.braintreegateway.PaymentMethodGrantRequest grantRequest;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create"), @ApiMethod(methodName = "update")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The request with the customer ID, the payment method nonce and the options of the payment method"), @ApiMethod(methodName = "update", description="The request with the attributes of the payment method to update")})
     private com.braintreegateway.PaymentMethodRequest request;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete"), @ApiMethod(methodName = "find"), @ApiMethod(methodName = "grant"), @ApiMethod(methodName = "revoke"), @ApiMethod(methodName = "update")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The token of the payment method"), @ApiMethod(methodName = "find", description="The token of the payment method"), @ApiMethod(methodName = "grant", description="The token of the payment method"), @ApiMethod(methodName = "revoke", description="The token of the payment method"), @ApiMethod(methodName = "update", description="The token of the payment method")})
     private String token;
 
     public com.braintreegateway.PaymentMethodDeleteRequest getDeleteRequest() {

@@ -185,7 +185,8 @@ xref:jms-component.adoc[JMS] component.
 
 *Enabling AMQP specific options*
 
-If you, for example, need to enable `amqp.traceFrames` you can do that by appending the option to your URI, like the following example:
+The options of the Qpid JMS client, such as `amqp.traceFrames`, are not options of the Camel endpoint: append them to
+the connection URI of the broker, which is the `brokerUrl` option or the URI given to `AMQPComponent.amqpComponent`:
 
 ._Java-only: Java programmatic component factory_
 [source,java]
@@ -193,7 +194,12 @@ If you, for example, need to enable `amqp.traceFrames` you can do that by append
 AMQPComponent amqp = AMQPComponent.amqpComponent("amqp://localhost:5672?amqp.traceFrames=true");
 ----
 
-For reference, take a look at the https://qpid.apache.org/releases/qpid-jms-1.7.0/docs/index.html[QPID JMS client configuration]
+[source,properties]
+----
+camel.component.amqp.broker-url = amqp://localhost:5672?amqp.traceFrames=true
+----
+
+For reference, take a look at the https://qpid.apache.org/releases/qpid-jms-2.11.0/docs/index.html[QPID JMS client configuration]
 
 == Using topics
 

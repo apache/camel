@@ -2,7 +2,7 @@
 :doctitle: Stripe
 :shortname: stripe
 :artifactid: camel-stripe
-:description: Interact with the Stripe payment platform.
+:description: Create, retrieve, update, delete and list Stripe objects, such as customers, payment intents and subscriptions.
 :since: 4.17
 :supportlevel: Preview
 :tabs-sync-option:
@@ -234,7 +234,7 @@ mvn camel:run -DSTRIPE_API_KEY=sk_test_...
 == Usage Examples
 
 The Stripe component accepts both Map objects and JSON strings as input, providing flexibility for different integration scenarios.
-Other bodies, such as the byte array or stream of an HTTP request, are not converted: convert them to a String first.
+The JSON can also be bytes or a stream, such as the body of an HTTP request.
 
 === Creating a Customer
 
@@ -554,7 +554,7 @@ The Stripe component includes comprehensive integration tests that verify functi
 
 . A Stripe account (free to create)
 . A test API key (obtained from the Stripe Dashboard as described above)
-. Maven 3.x and Java 11 or higher
+. Maven 3.x and Java 21 or higher
 
 === Running the Tests
 

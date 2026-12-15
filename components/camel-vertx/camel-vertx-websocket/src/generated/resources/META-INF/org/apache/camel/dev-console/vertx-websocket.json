@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "vertx-websocket",
     "title": "Vert.x WebSocket",
-    "description": "Vert.x WebSocket consumer details",
+    "description": "Lists the Vert.x WebSocket consumers by host and path, with their connected peers",
     "deprecated": false,
     "readOnly": true,
     "javaType": "org.apache.camel.component.vertx.websocket.VertxWebsocketDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-vertx-websocket",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "includeHeaders": {
@@ -26,7 +26,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": true,
-      "description": "Whether to include WebSocket peer connection header details in the output"
+      "description": "Whether to include the HTTP headers of the WebSocket handshake request of each peer"
     }
   },
   "response": {
@@ -39,7 +39,7 @@
           "properties": {
             "host": {
               "type": "string",
-              "description": "The host"
+              "description": "The host and port the consumers listen on"
             },
             "paths": {
               "type": "array",
@@ -69,7 +69,7 @@
                         },
                         "hostAddress": {
                           "type": "string",
-                          "description": "The local host address"
+                          "description": "The local address of the connection, or Unknown"
                         },
                         "subProtocol": {
                           "type": "string",
@@ -80,7 +80,7 @@
                           "additionalProperties": {
                             "type": "string"
                           },
-                          "description": "The connection headers (only present when includeHeaders is enabled)"
+                          "description": "The HTTP headers of the WebSocket handshake request (only present when includeHeaders is enabled)"
                         }
                       }
                     },

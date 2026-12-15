@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.cedar;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -42,6 +43,8 @@ import com.cedarpolicy.model.schema.Schema;
 import com.cedarpolicy.value.EntityUID;
 import com.cedarpolicy.value.Value;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
@@ -54,6 +57,8 @@ import org.slf4j.LoggerFactory;
 public final class CedarEvaluator extends ServiceSupport {
     private static final Logger LOG = LoggerFactory.getLogger(CedarEvaluator.class);
     private static final TypeReference<Map<String, Value>> CONTEXT_TYPE = new TypeReference<>() {
+    };
+    private static final TypeReference<Set<Entity>> ENTITIES_TYPE = new TypeReference<>() {
     };
     private final CamelContext camelContext;
     private final CedarConfiguration configuration;
@@ -161,7 +166,7 @@ public final class CedarEvaluator extends ServiceSupport {
             }
             step = "parsing";
             option = "entitiesResource";
-            Entities entities = Entities.parse(entitiesText);
+            Entities entities = new Entities(parseEntities(entitiesText));
             step = "validating";
             engine.validateEntities(new EntityValidationRequest(schema, new ArrayList<>(entities.getEntities())));
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -234,7 +239,9 @@ public final class CedarEvaluator extends ServiceSupport {
                     if (value == null) {
                         throw new Rejected("the context expression yielded null");
                     }
-                    context = CedarJson.objectMapper().convertValue(value, CONTEXT_TYPE);
+                    JsonNode tree = CedarJson.objectMapper().valueToTree(value);
+                    rejectNonWholeNumbers(tree);
+                    context = CedarJson.objectMapper().convertValue(tree, CONTEXT_TYPE);
                     if (CedarJson.objectMapper().writeValueAsBytes(context).length > configuration.getMaxResourceSize()) {
                         throw new Rejected("the context is larger than maxResourceSize");
                     }
@@ -295,7 +302,7 @@ public final class CedarEvaluator extends ServiceSupport {
         }
         Set<EntityUID> ids = new HashSet<>();
         entities.forEach(entity -> ids.add(entity.getEUID()));
-        for (Entity entity : Entities.parse(json).getEntities()) {
+        for (Entity entity : parseEntities(json)) {
             if (!ids.add(entity.getEUID())) {
                 throw new Rejected("the entity provider returned an entity UID that is already defined");
             }
@@ -305,6 +312,40 @@ public final class CedarEvaluator extends ServiceSupport {
         Entities requestEntities = new Entities(entities);
         engine.validateEntities(new EntityValidationRequest(current.schema(), new ArrayList<>(entities)));
         return requestEntities;
+    }
+
+    /**
+     * Reads Cedar entities JSON, the static entities and the entities of a provider alike, as
+     * {@link Entities#parse(String)} does. The document is read once: the tree that is checked for numbers that are not
+     * whole is the tree the entities are made from.
+     */
+    private static Set<Entity> parseEntities(String json) throws IOException {
+        // the Cedar Java deserializers need the object mapper itself as the codec of the parser they read from
+        ObjectMapper mapper = CedarJson.objectMapper();
+        JsonNode tree = mapper.readTree(json);
+        if (tree == null || tree.isMissingNode() || tree.isNull()) {
+            throw new Rejected("the entities JSON is empty");
+        }
+        rejectNonWholeNumbers(tree);
+        return mapper.readValue(mapper.treeAsTokens(tree), ENTITIES_TYPE);
+    }
+
+    /**
+     * Rejects a JSON number that is not a whole number anywhere in the tree. Cedar has no floating-point type: its
+     * value deserializer reads every in-range JSON number as a Long, so a number with a fractional part would be
+     * truncated toward zero rather than carried faithfully, and such input is rejected instead. A whole-valued number
+     * such as 100 or 100.0 is accepted, and a Cedar Decimal, whose digits are carried as a String, is unaffected.
+     */
+    private static void rejectNonWholeNumbers(JsonNode node) {
+        if (node.isNumber()) {
+            if (!node.canConvertToExactIntegral()) {
+                throw new Rejected("a number is not a whole number; Cedar has no floating-point type");
+            }
+        } else if (node.isContainerNode()) {
+            for (JsonNode child : node) {
+                rejectNonWholeNumbers(child);
+            }
+        }
     }
 
     private static EntityUID uid(Expression expression, Exchange exchange) {

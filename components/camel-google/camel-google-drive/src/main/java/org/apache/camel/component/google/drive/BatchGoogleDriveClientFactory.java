@@ -29,11 +29,8 @@ import com.google.api.services.drive.Drive;
 import org.apache.camel.CamelContext;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.google.common.GoogleCredentialsHelper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class BatchGoogleDriveClientFactory implements GoogleDriveClientFactory {
-    private static final Logger LOG = LoggerFactory.getLogger(BatchGoogleDriveClientFactory.class);
     private NetHttpTransport transport;
     private JacksonFactory jsonFactory;
 
@@ -50,7 +47,7 @@ public class BatchGoogleDriveClientFactory implements GoogleDriveClientFactory {
             this.transport = new NetHttpTransport.Builder().setProxy(proxy).build();
             this.jsonFactory = new JacksonFactory();
         } catch (UnknownHostException e) {
-            LOG.error("Unknow proxy host", e);
+            throw new IllegalArgumentException("Unknown proxy host: " + proxyHost, e);
         }
     }
 

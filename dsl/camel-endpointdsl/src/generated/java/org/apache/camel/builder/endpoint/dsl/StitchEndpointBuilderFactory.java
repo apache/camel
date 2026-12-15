@@ -430,8 +430,9 @@ public interface StitchEndpointBuilderFactory {
             return "CamelStitchSchema";
         }
         /**
-         * The Primary Key fields of the source table, as a comma separated
-         * String without spaces. It overrides the keyNames option.
+         * The Primary Key fields of the source table. It overrides the keyNames
+         * option. Accepted as a Collection of String or as a comma-separated
+         * String without spaces.
          * 
          * The option is a: {@code Collection<String>} type.
          * 

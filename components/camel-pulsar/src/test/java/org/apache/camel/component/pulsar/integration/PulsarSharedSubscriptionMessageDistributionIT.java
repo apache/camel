@@ -29,7 +29,6 @@ import org.apache.pulsar.client.api.Producer;
 import org.apache.pulsar.client.api.PulsarClient;
 import org.apache.pulsar.client.api.PulsarClientException;
 import org.apache.pulsar.client.api.Schema;
-import org.apache.pulsar.client.impl.ClientBuilderImpl;
 import org.awaitility.core.ConditionTimeoutException;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -103,7 +102,7 @@ public class PulsarSharedSubscriptionMessageDistributionIT extends PulsarITSuppo
     }
 
     private PulsarClient concurrentPulsarClient() throws PulsarClientException {
-        return new ClientBuilderImpl().serviceUrl(getPulsarBrokerUrl()).ioThreads(5).listenerThreads(5).build();
+        return PulsarClient.builder().serviceUrl(getPulsarBrokerUrl()).ioThreads(5).listenerThreads(5).build();
     }
 
     @Test

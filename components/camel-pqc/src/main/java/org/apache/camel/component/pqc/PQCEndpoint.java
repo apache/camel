@@ -29,7 +29,8 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultEndpoint;
 
 /**
- * Post Quantum Cryptography Signature and Verification component.
+ * Sign and verify messages, encapsulate and extract secret keys, and manage keys with post-quantum cryptography (PQC)
+ * algorithms.
  */
 @UriEndpoint(firstVersion = "4.12.0", scheme = "pqc", title = "PQC Algorithms",
              syntax = "pqc:label", producerOnly = true, category = { Category.SECURITY },

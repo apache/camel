@@ -40,18 +40,6 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
-
-== Headers
-
-[width="100%",cols="10%,10%,10%,70%",options="header",]
-|=======================================================================
-|Name |Description |Type |In/Out
-
-|CamelSchematronValidationStatus |The schematron validation status: SUCCESS / FAILED |String |OUT
-
-|CamelSchematronValidationReport |The schematron report body in XML format. See an example below |String |OUT
-|=======================================================================
-
 == Message body
 
 The message body is the XML document to validate. A message without a body fails with an `InvalidPayloadException`.

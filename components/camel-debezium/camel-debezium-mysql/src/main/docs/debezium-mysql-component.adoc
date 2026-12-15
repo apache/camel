@@ -2,7 +2,7 @@
 :doctitle: Debezium MySQL Connector
 :shortname: debezium-mysql
 :artifactid: camel-debezium-mysql
-:description: Capture changes from a MySQL database.
+:description: Capture the row changes of tables in a MySQL database with the Debezium MySQL connector.
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:

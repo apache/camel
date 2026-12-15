@@ -18,6 +18,7 @@ package org.apache.camel.component.grpc;
 
 import io.grpc.Context;
 import io.grpc.Metadata;
+import org.apache.camel.Exchange;
 
 /**
  * gRPC component constants
@@ -53,6 +54,11 @@ public interface GrpcConstants {
                                                  + " of the request. The consumer sets it.",
                                    javaType = "String")
     String GRPC_USER_AGENT_HEADER = "CamelGrpcUserAgent";
+    @org.apache.camel.spi.Metadata(label = "consumer",
+                                   description = "The content type of the call, from the content-type header of the request,"
+                                                 + " such as application/grpc. The consumer sets it.",
+                                   javaType = "String")
+    String CONTENT_TYPE = Exchange.CONTENT_TYPE;
     @org.apache.camel.spi.Metadata(label = "consumer",
                                    description = "The event of the stream: onNext for a message, onCompleted when the stream"
                                                  + " completes, or onError when it fails. The consumer sets it for client and"

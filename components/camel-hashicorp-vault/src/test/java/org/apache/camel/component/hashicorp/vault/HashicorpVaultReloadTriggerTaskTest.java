@@ -229,4 +229,14 @@ class HashicorpVaultReloadTriggerTaskTest extends CamelTestSupport {
 
         assertTrue(task.getUpdates().isEmpty(), "no secret changed, updates: " + task.getUpdates());
     }
+
+    @Test
+    void configuredSecretsAreTrimmed() {
+        VERSIONS.put("secret/api", 1);
+        // the names are separated by a comma, with or without spaces around it
+        context.getVaultConfiguration().hashicorp().setSecrets("other,, api");
+        startTask();
+        task.run();
+        assertEquals(Set.of("secret/metadata/other", "secret/metadata/api"), Set.copyOf(METADATA_READS));
+    }
 }

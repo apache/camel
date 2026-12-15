@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "platform-http-main",
     "title": "Platform Http Main",
-    "description": "Platform HTTP for standalone Camel Main applications",
+    "description": "Embedded HTTP server (Vert.x) for Camel Main that serves the platform-http and Rest DSL routes, and the health, metrics and developer console endpoints on the management server",
     "deprecated": false,
     "firstVersion": "4.0.0",
     "label": "http",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-platform-http-main",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

@@ -30,9 +30,11 @@ import org.apache.camel.support.component.AbstractApiComponent;
 public class GoogleSheetsComponent
         extends AbstractApiComponent<GoogleSheetsApiName, GoogleSheetsConfiguration, GoogleSheetsApiCollection> {
 
-    @Metadata
+    @Metadata(description = "The shared configuration, whose options the endpoints use as defaults.")
     GoogleSheetsConfiguration configuration;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The factory that creates the Google Sheets client of each endpoint. By default,"
+                            + " BatchGoogleSheetsClientFactory.")
     private GoogleSheetsClientFactory clientFactory;
 
     public GoogleSheetsComponent() {
@@ -71,9 +73,6 @@ public class GoogleSheetsComponent
         return clientFactory;
     }
 
-    /**
-     * To use the shared configuration
-     */
     @Override
     public void setConfiguration(GoogleSheetsConfiguration configuration) {
         super.setConfiguration(configuration);
@@ -87,10 +86,6 @@ public class GoogleSheetsComponent
         return super.getConfiguration();
     }
 
-    /**
-     * To use the GoogleSheetsClientFactory as factory for creating the client. Will by default use
-     * {@link BatchGoogleSheetsClientFactory}
-     */
     public void setClientFactory(GoogleSheetsClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

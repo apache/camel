@@ -37,11 +37,12 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "consumer", displayName = "Consumers", description = "Display information about Camel consumers")
+@DevConsole(name = "consumer", displayName = "Consumers",
+            description = "The consumers of the routes, with their state, inflight exchanges, polling or timer settings and counters, and the exchange statistics of their route")
 public class ConsumerDevConsole extends AbstractDevConsole {
 
     public record Statistics(
-            @Metadata(description = "Epoch time in milliseconds since the route has been idle") long idleSince,
+            @Metadata(description = "How long the route has been idle, in milliseconds since the last exchange completed or failed; -1 when an exchange is inflight or none has completed yet") long idleSince,
             @Metadata(description = "Total number of exchanges") long exchangesTotal,
             @Metadata(description = "Number of failed exchanges") long exchangesFailed,
             @Metadata(description = "Number of inflight exchanges") long exchangesInflight,
@@ -63,35 +64,35 @@ public class ConsumerDevConsole extends AbstractDevConsole {
             @Metadata(description = "The route ID") String id,
             @Metadata(description = "The endpoint URI") String uri,
             @Metadata(description = "The consumer state") String state,
-            @Metadata(description = "The consumer service type") String clazz,
-            @Metadata(description = "Whether the endpoint is remote") boolean remote,
-            @Metadata(description = "Whether the consumer is a hosted service") boolean hosted,
+            @Metadata(description = "The simple class name of the consumer, such as TimerConsumer") String clazz,
+            @Metadata(description = "Whether the endpoint connects to a remote system") boolean remote,
+            @Metadata(description = "Whether the consumer hosts a service, such as an HTTP server") boolean hosted,
             @Metadata(description = "Number of inflight exchanges") int inflight,
             @Metadata(description = "Whether the consumer is scheduled (a scheduled poll consumer or a timer consumer)") boolean scheduled,
-            @Metadata(description = "Whether currently polling (only present for scheduled poll consumers)") Boolean polling,
+            @Metadata(description = "Whether the consumer is polling right now (only present for scheduled poll consumers or timer consumers)") Boolean polling,
             @Metadata(description = "Whether the first poll has completed (only present for scheduled poll consumers)") Boolean firstPollDone,
             @Metadata(description = "Whether the scheduler has started (only present for scheduled poll consumers)") Boolean schedulerStarted,
             @Metadata(description = "The scheduler class name (only present for scheduled poll consumers)") String schedulerClass,
-            @Metadata(description = "The repeat count (only present for scheduled poll consumers)") Long repeatCount,
-            @Metadata(description = "Whether a fixed delay is used (only present for scheduled poll consumers)") Boolean fixedDelay,
-            @Metadata(description = "The initial delay (only present for scheduled poll consumers)") Long initialDelay,
-            @Metadata(description = "The delay (only present for scheduled poll consumers)") Long delay,
+            @Metadata(description = "Maximum number of polls (or timer fires); 0 means no limit (only present for scheduled poll consumers or timer consumers)") Long repeatCount,
+            @Metadata(description = "Whether the delay counts from the end of the previous poll (fixed delay) instead of from its start (fixed rate) (only present for scheduled poll consumers)") Boolean fixedDelay,
+            @Metadata(description = "The delay before the first poll, in the time unit (only present for scheduled poll consumers)") Long initialDelay,
+            @Metadata(description = "The delay between polls, in the time unit; for a timer consumer the delay before the first fire, in milliseconds (only present for scheduled poll consumers or timer consumers)") Long delay,
             @Metadata(description = "The time unit of the delay (only present for scheduled poll consumers)") String timeUnit,
-            @Metadata(description = "Whether greedy scheduling is used (only present for scheduled poll consumers)") Boolean greedy,
-            @Metadata(description = "The running logging level (only present for scheduled poll consumers or timer consumers)") String runningLoggingLevel,
-            @Metadata(description = "Total number of polls (only present for scheduled poll consumers or timer consumers)") Long totalCounter,
-            @Metadata(description = "Number of failed polls (only present for scheduled poll consumers)") Long errorCounter,
-            @Metadata(description = "Number of successful polls (only present for scheduled poll consumers)") Long successCounter,
-            @Metadata(description = "The backoff counter (only present for scheduled poll consumers)") Long backoffCounter,
-            @Metadata(description = "The backoff multiplier (only present for scheduled poll consumers)") Long backoffMultiplier,
-            @Metadata(description = "The backoff error threshold (only present for scheduled poll consumers)") Long backoffErrorThreshold,
-            @Metadata(description = "The backoff idle threshold (only present for scheduled poll consumers)") Long backoffIdleThreshold,
+            @Metadata(description = "Whether the consumer polls again right away when the previous poll returned messages (only present for scheduled poll consumers)") Boolean greedy,
+            @Metadata(description = "The logging level of the log line written at the start and end of each poll (only present for scheduled poll consumers or timer consumers)") String runningLoggingLevel,
+            @Metadata(description = "Total number of polls, or of fires of a timer (only present for scheduled poll consumers or timer consumers)") Long totalCounter,
+            @Metadata(description = "Number of polls in a row that failed, reset to 0 by a successful poll (only present for scheduled poll consumers)") Long errorCounter,
+            @Metadata(description = "Number of polls in a row that succeeded, reset to 0 by a failed poll (only present for scheduled poll consumers)") Long successCounter,
+            @Metadata(description = "Number of polls skipped so far in the current backoff (only present for scheduled poll consumers)") Long backoffCounter,
+            @Metadata(description = "Number of polls to skip when backing off; 0 means backoff is off (only present for scheduled poll consumers)") Long backoffMultiplier,
+            @Metadata(description = "Number of failed polls in a row before the consumer backs off; 0 means not in use (only present for scheduled poll consumers)") Long backoffErrorThreshold,
+            @Metadata(description = "Number of polls in a row without messages before the consumer backs off; 0 means not in use (only present for scheduled poll consumers)") Long backoffIdleThreshold,
             @Metadata(description = "Epoch time in milliseconds of the last poll (only present for scheduled poll consumers that have polled since they were started)") Long lastPollTimestamp,
             @Metadata(description = "Epoch time in milliseconds of the last poll that polled messages (only present for scheduled poll consumers that have polled messages since they were started)") Long lastPollMessagesTimestamp,
             @Metadata(description = "Number of messages the last poll that polled messages gave (only present for scheduled poll consumers that have polled messages since they were started)") Integer lastPollMessagesCount,
             @Metadata(description = "The timer name (only present for camel-timer consumers)") String timerName,
-            @Metadata(description = "Whether a fixed rate is used (only present for camel-timer consumers)") Boolean fixedRate,
-            @Metadata(description = "The period (only present for camel-timer consumers)") Long period,
+            @Metadata(description = "Whether the timer fires at a fixed rate instead of with a fixed delay after the previous fire (only present for camel-timer consumers)") Boolean fixedRate,
+            @Metadata(description = "Milliseconds between the fires of the timer (only present for camel-timer consumers)") Long period,
             @Metadata(description = "Runtime statistics for the route") Statistics statistics) {
     }
 
@@ -99,7 +100,8 @@ public class ConsumerDevConsole extends AbstractDevConsole {
     }
 
     public ConsumerDevConsole() {
-        super("camel", "consumer", "Consumers", "Display information about Camel consumers");
+        super("camel", "consumer", "Consumers",
+              "The consumers of the routes, with their state, inflight exchanges, polling or timer settings and counters, and the exchange statistics of their route");
     }
 
     @Override

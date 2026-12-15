@@ -63,8 +63,8 @@ public final class EventHubsConstants {
               javaType = "Map<String, Object>")
     public static final String METADATA = HEADER_PREFIX + "Metadata";
     @Metadata(label = "consumer",
-              description = "The time at which the event was enqueued, in milliseconds since the epoch, truncated to"
-                            + " whole seconds.",
+              description = "The time at which the event was enqueued, in milliseconds since the epoch, with second precision"
+                            + " (the last three digits are always 0).",
               javaType = "long")
     public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     @Metadata(label = "consumer",

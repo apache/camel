@@ -18,7 +18,7 @@ camel plugin [options]
 [cols="2,5",options="header"]
 |===
 | Subcommand | Description
-| xref:jbang-commands/camel-jbang-plugin-add.adoc[add] | Add new plugin
+| xref:jbang-commands/camel-jbang-plugin-add.adoc[add] | Add a plugin, such as kubernetes or tui, which adds its own commands to this CLI
 | xref:jbang-commands/camel-jbang-plugin-delete.adoc[delete] | Removes a plugin
 | xref:jbang-commands/camel-jbang-plugin-get.adoc[get] | Get installed plugins
 | xref:jbang-commands/camel-jbang-plugin-list.adoc[list] | List all available plugins

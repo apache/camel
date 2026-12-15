@@ -10,6 +10,18 @@ The Pub/Sub API allows you to publish and subscribe to platform events, includin
 monitoring events, and change data capture events. This API is based on gRPC and HTTP/2, and event
 payloads are delivered in Apache Avro format.
 
+Apache Avro only loads the classes it trusts. When a Pub/Sub endpoint starts, Camel trusts the generated
+`SpecificRecord` event classes in the `com.sforce.eventbus` package and the `pubSubPojoClass`, together with
+the records, enums and fixed types their schemas refer to, except classes of the `java`, `javax`, `jdk` and
+`sun` packages. Classes that a schema names in a `java-class` or `java-key-class` property (a custom
+`@Stringable` type, a collection that is not a `List`, a map key that is not a `String`) are not trusted.
+To use other classes, add them with the `org.apache.avro.SERIALIZABLE_CLASSES` or
+`org.apache.avro.SERIALIZABLE_PACKAGES` JVM system property.
+
+The trust applies to the whole JVM, so to every Avro reader and writer in it, and it only grows.
+Camel adds it to the validator already installed with `ClassSecurityValidator.setGlobal`, so these
+classes are trusted on top of a stricter custom validator too.
+
 == Publishing Events
 
 The URI format for publishing events is:

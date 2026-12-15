@@ -16,17 +16,17 @@ import org.apache.camel.spi.UriParams;
  * Camel endpoint configuration for {@link com.braintreegateway.PlanGateway}.
  */
 @ApiParams(apiName = "plan", 
-           description = "",
-           apiMethods = {@ApiMethod(methodName = "all", signatures={"java.util.List<com.braintreegateway.Plan> all()"}), @ApiMethod(methodName = "create", signatures={"com.braintreegateway.Result<com.braintreegateway.Plan> create(com.braintreegateway.PlanRequest request)"}), @ApiMethod(methodName = "find", signatures={"com.braintreegateway.Plan find(String id)"}), @ApiMethod(methodName = "update", signatures={"com.braintreegateway.Result<com.braintreegateway.Plan> update(String id, com.braintreegateway.PlanRequest request)"})}, aliases = {})
+           description = "Provides methods to create, find, update and list subscription plans",
+           apiMethods = {@ApiMethod(methodName = "all", description="Lists all the subscription plans", signatures={"java.util.List<com.braintreegateway.Plan> all()"}), @ApiMethod(methodName = "create", description="Creates a subscription plan", signatures={"com.braintreegateway.Result<com.braintreegateway.Plan> create(com.braintreegateway.PlanRequest request)"}), @ApiMethod(methodName = "find", description="Finds a subscription plan by ID", signatures={"com.braintreegateway.Plan find(String id)"}), @ApiMethod(methodName = "update", description="Updates a subscription plan", signatures={"com.braintreegateway.Result<com.braintreegateway.Plan> update(String id, com.braintreegateway.PlanRequest request)"})}, aliases = {})
 @UriParams
 @Configurer(extended = true)
 @Generated("org.apache.camel.maven.ApiComponentGeneratorMojo")
 public final class PlanGatewayEndpointConfiguration extends BraintreeConfiguration {
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "find"), @ApiMethod(methodName = "update")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "find", description="The ID of the plan"), @ApiMethod(methodName = "update", description="The ID of the plan")})
     private String id;
     @UriParam
-    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create"), @ApiMethod(methodName = "update")})
+    @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The request with the attributes of the plan, such as the name, the price and the billing frequency"), @ApiMethod(methodName = "update", description="The request with the attributes of the plan, such as the name, the price and the billing frequency")})
     private com.braintreegateway.PlanRequest request;
 
     public String getId() {

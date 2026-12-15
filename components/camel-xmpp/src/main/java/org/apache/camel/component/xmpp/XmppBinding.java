@@ -64,11 +64,11 @@ public class XmppBinding {
             Object value = entry.getValue();
             if (!headerFilterStrategy.applyFilterToCamelHeaders(name, value, exchange)) {
 
-                if ("subject".equalsIgnoreCase(name)) {
+                if (XmppConstants.MESSAGE_SUBJECT.equalsIgnoreCase(name)) {
                     // special for subject
                     String subject = exchange.getContext().getTypeConverter().convertTo(String.class, value);
                     message.setSubject(subject);
-                } else if ("language".equalsIgnoreCase(name)) {
+                } else if (XmppConstants.MESSAGE_LANGUAGE.equalsIgnoreCase(name)) {
                     // special for language
                     String language = exchange.getContext().getTypeConverter().convertTo(String.class, value);
                     message.setLanguage(language);

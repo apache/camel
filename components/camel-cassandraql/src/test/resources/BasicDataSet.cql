@@ -15,7 +15,13 @@
 -- limitations under the License.
 --
 
+-- the Cassandra container is shared by all the test classes: start each test from empty tables
 TRUNCATE camel_user;
+TRUNCATE NAMED_CAMEL_AGGREGATION;
+TRUNCATE NAMED_CAMEL_IDEMPOTENT;
+TRUNCATE CAMEL_IDEMPOTENT;
+TRUNCATE CAMEL_AGGREGATION;
+TRUNCATE camel_keyvalue;
 
 INSERT INTO camel_user(login, first_name, last_name)
     VALUES('j_strachan','James','Strachan');

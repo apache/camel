@@ -20,6 +20,7 @@ import org.duckdb.DuckDBDriver;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DuckDbJdbcSupportTest {
 
@@ -64,5 +65,64 @@ class DuckDbJdbcSupportTest {
     void keepsAlreadyQuotedIdentifiers() {
         assertThat(DuckDbJdbcSupport.quoteIdentifier("\"MixedCase\"")).isEqualTo("\"MixedCase\"");
         assertThat(DuckDbJdbcSupport.quoteQualifiedIdentifier("\"main\".\"events\"")).isEqualTo("\"main\".\"events\"");
+    }
+
+    @Test
+    void keepsQuotedIdentifierWithDoubledInnerQuotes() {
+        assertThat(DuckDbJdbcSupport.quoteIdentifier("\"we\"\"ird\"")).isEqualTo("\"we\"\"ird\"");
+        assertThat(DuckDbJdbcSupport.quoteIdentifier(" \"end\"\"\" ")).isEqualTo("\"end\"\"\"");
+    }
+
+    @Test
+    void rejectsQuotedIdentifierWithTextAfterClosingQuote() {
+        assertThatThrownBy(() -> DuckDbJdbcSupport.quoteIdentifier("\"a\"x"))
+                .isInstanceOf(DuckDbException.class)
+                .hasMessageContaining("\"a\"x")
+                .hasMessageContaining("one quoted identifier");
+        assertThatThrownBy(() -> DuckDbJdbcSupport.quoteIdentifier("\"a\" b"))
+                .isInstanceOf(DuckDbException.class);
+        assertThatThrownBy(() -> DuckDbJdbcSupport.quoteIdentifier("\"a\"\"b\"c\""))
+                .isInstanceOf(DuckDbException.class);
+    }
+
+    @Test
+    void rejectsUnterminatedQuotedIdentifier() {
+        assertThatThrownBy(() -> DuckDbJdbcSupport.quoteIdentifier("\"abc"))
+                .isInstanceOf(DuckDbException.class);
+        assertThatThrownBy(() -> DuckDbJdbcSupport.quoteIdentifier("\"a\"\""))
+                .isInstanceOf(DuckDbException.class);
+        assertThatThrownBy(() -> DuckDbJdbcSupport.quoteIdentifier("\""))
+                .isInstanceOf(DuckDbException.class);
+    }
+
+    @Test
+    void quotesQualifiedIdentifierWithQuotedAndPlainSegments() {
+        assertThat(DuckDbJdbcSupport.quoteQualifiedIdentifier("main.\"Events\"")).isEqualTo("\"main\".\"Events\"");
+        assertThat(DuckDbJdbcSupport.quoteQualifiedIdentifier("\"Main\".events")).isEqualTo("\"Main\".\"events\"");
+        assertThat(DuckDbJdbcSupport.quoteQualifiedIdentifier("db.\"Main\".events"))
+                .isEqualTo("\"db\".\"Main\".\"events\"");
+    }
+
+    @Test
+    void keepsDotInsideQuotedSegment() {
+        assertThat(DuckDbJdbcSupport.quoteQualifiedIdentifier("\"my.schema\".\"t\"")).isEqualTo("\"my.schema\".\"t\"");
+        assertThat(DuckDbJdbcSupport.quoteQualifiedIdentifier("\"my.schema\".t")).isEqualTo("\"my.schema\".\"t\"");
+        assertThat(DuckDbJdbcSupport.quoteQualifiedIdentifier("\"a\"\".b\"")).isEqualTo("\"a\"\".b\"");
+    }
+
+    @Test
+    void rejectsQualifiedIdentifierWithMalformedSegment() {
+        assertThatThrownBy(() -> DuckDbJdbcSupport.quoteQualifiedIdentifier("\"main\"x.events"))
+                .isInstanceOf(DuckDbException.class);
+        assertThatThrownBy(() -> DuckDbJdbcSupport.quoteQualifiedIdentifier("main.\"events\"x"))
+                .isInstanceOf(DuckDbException.class);
+        assertThatThrownBy(() -> DuckDbJdbcSupport.quoteQualifiedIdentifier("\"main.events"))
+                .isInstanceOf(DuckDbException.class);
+        assertThatThrownBy(() -> DuckDbJdbcSupport.quoteQualifiedIdentifier("main..events"))
+                .isInstanceOf(DuckDbException.class)
+                .hasMessageContaining("empty segment");
+        assertThatThrownBy(() -> DuckDbJdbcSupport.quoteQualifiedIdentifier("main."))
+                .isInstanceOf(DuckDbException.class)
+                .hasMessageContaining("empty segment");
     }
 }

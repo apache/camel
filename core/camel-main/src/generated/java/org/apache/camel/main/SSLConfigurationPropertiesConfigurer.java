@@ -29,6 +29,7 @@ public class SSLConfigurationPropertiesConfigurer extends org.apache.camel.suppo
         map.put("CipherSuitesInclude", java.lang.String.class);
         map.put("ClientAuthentication", java.lang.String.class);
         map.put("Enabled", boolean.class);
+        map.put("EndpointIdentificationAlgorithm", java.lang.String.class);
         map.put("KeyManagerAlgorithm", java.lang.String.class);
         map.put("KeyManagerProvider", java.lang.String.class);
         map.put("KeyStore", java.lang.String.class);
@@ -69,6 +70,8 @@ public class SSLConfigurationPropertiesConfigurer extends org.apache.camel.suppo
         case "clientauthentication":
         case "clientAuthentication": target.setClientAuthentication(property(camelContext, java.lang.String.class, value)); return true;
         case "enabled": target.setEnabled(property(camelContext, boolean.class, value)); return true;
+        case "endpointidentificationalgorithm":
+        case "endpointIdentificationAlgorithm": target.setEndpointIdentificationAlgorithm(property(camelContext, java.lang.String.class, value)); return true;
         case "keymanageralgorithm":
         case "keyManagerAlgorithm": target.setKeyManagerAlgorithm(property(camelContext, java.lang.String.class, value)); return true;
         case "keymanagerprovider":
@@ -135,6 +138,8 @@ public class SSLConfigurationPropertiesConfigurer extends org.apache.camel.suppo
         case "clientauthentication":
         case "clientAuthentication": return java.lang.String.class;
         case "enabled": return boolean.class;
+        case "endpointidentificationalgorithm":
+        case "endpointIdentificationAlgorithm": return java.lang.String.class;
         case "keymanageralgorithm":
         case "keyManagerAlgorithm": return java.lang.String.class;
         case "keymanagerprovider":
@@ -197,6 +202,8 @@ public class SSLConfigurationPropertiesConfigurer extends org.apache.camel.suppo
         case "clientauthentication":
         case "clientAuthentication": return target.getClientAuthentication();
         case "enabled": return target.isEnabled();
+        case "endpointidentificationalgorithm":
+        case "endpointIdentificationAlgorithm": return target.getEndpointIdentificationAlgorithm();
         case "keymanageralgorithm":
         case "keyManagerAlgorithm": return target.getKeyManagerAlgorithm();
         case "keymanagerprovider":

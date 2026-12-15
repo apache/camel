@@ -28,25 +28,27 @@ import org.apache.camel.spi.annotations.DevConsole;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "aws2-s3", displayName = "AWS S3", description = "AWS S3 Consumer")
+@DevConsole(name = "aws2-s3", displayName = "AWS S3",
+            description = "Lists the AWS S3 consumers of the routes with their bucket, credentials, maximum objects per poll, and whether objects are moved or deleted after read")
 public class AWS2S3Console extends AbstractDevConsole {
 
     public record ConsumerEntry(
             @Metadata(description = "The S3 bucket name") String bucket,
-            @Metadata(description = "Whether static access keys are used") boolean accessKeys,
+            @Metadata(description = "True when neither the default nor the profile credentials provider is used, such as with static access keys") boolean accessKeys,
             @Metadata(description = "Whether the default credentials provider is used") boolean defaultCredentialsProvider,
             @Metadata(description = "Whether the profile credentials provider is used") boolean profileCredentialsProvider,
-            @Metadata(description = "Maximum number of messages per poll") int maxMessages,
+            @Metadata(description = "The maximum number of objects to get in one poll (maxMessagesPerPoll)") int maxMessages,
             @Metadata(description = "Whether the object is moved after being read") boolean moveAfterRead,
             @Metadata(description = "Whether the object is deleted after being read") boolean deleteAfterRead) {
     }
 
     public record Response(
-            @Metadata(description = "The AWS S3 consumers (only present when there are any)") List<ConsumerEntry> consumers) {
+            @Metadata(description = "The AWS S3 consumers of the routes (only present when there are any)") List<ConsumerEntry> consumers) {
     }
 
     public AWS2S3Console() {
-        super("camel", "aws2-s3", "AWS S3", "AWS S3 Consumer");
+        super("camel", "aws2-s3", "AWS S3",
+              "Lists the AWS S3 consumers of the routes with their bucket, credentials, maximum objects per poll, and whether objects are moved or deleted after read");
     }
 
     @Override

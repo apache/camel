@@ -35,7 +35,8 @@ import org.slf4j.LoggerFactory;
 
 @JdkService("cluster-service-jgroups-raft")
 @Metadata(label = "bean",
-          description = "JGroups Raft based cluster locking",
+          description = "Elects a leader among the cluster members with the Raft consensus of JGroups Raft: the Raft"
+                        + " leader is the leader of every cluster namespace.",
           annotations = { "interfaceName=org.apache.camel.cluster.CamelClusterService" })
 @Configurer(metadataOnly = true)
 public class JGroupsRaftClusterService extends AbstractCamelClusterService<JGroupsRaftClusterView> {
@@ -44,7 +45,9 @@ public class JGroupsRaftClusterService extends AbstractCamelClusterService<JGrou
     private static final String DEFAULT_JGROUPS_CONFIG = "raft.xml";
     private static final String DEFAULT_JGROUPS_CLUSTERNAME = "jgroupsraft-master";
 
-    @Metadata(description = "Unique Raft id", required = true)
+    @Metadata(description = "The Raft id of this cluster member, which must be one of the members listed in the members"
+                            + " attribute of RAFT in the JGroups configuration. Not applied to a configured raftHandle.",
+              required = true)
     private String id;
     @Metadata(description = "The JGroups XML configuration of the channel, as a file, a URL or a classpath resource. The"
                             + " default raft.xml in the camel-jgroups-raft JAR is a sample for development and tests (UDP"
@@ -54,9 +57,15 @@ public class JGroupsRaftClusterService extends AbstractCamelClusterService<JGrou
                             + " RAFT.",
               defaultValue = DEFAULT_JGROUPS_CONFIG)
     private String jgroupsConfig;
-    @Metadata(description = "The name of the cluster", defaultValue = DEFAULT_JGROUPS_CLUSTERNAME)
+    @Metadata(description = "The name of the JGroups cluster that the channel joins; all the cluster members must use the"
+                            + " same name.",
+              defaultValue = DEFAULT_JGROUPS_CLUSTERNAME)
     private String jgroupsClusterName;
-    @Metadata(label = "advanced", description = "To use a custom RaftHandler")
+    @Metadata(label = "advanced",
+              description = "An existing RaftHandle (the JGroups channel and state machine of this member) to use instead of"
+                            + " creating one from jgroupsConfig and id. The cluster service connects its channel while"
+                            + " cluster views use it, and disconnects the channel, without closing it, when the last view"
+                            + " stops.")
     private RaftHandle raftHandle;
 
     // the views of all namespaces share one RaftHandle, as the node is one Raft member (one raft id): the configured

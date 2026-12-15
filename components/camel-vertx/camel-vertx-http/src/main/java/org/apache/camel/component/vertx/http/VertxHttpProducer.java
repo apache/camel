@@ -126,7 +126,7 @@ public class VertxHttpProducer extends DefaultAsyncProducer {
                         // not a local file, such as a remote file (ftp, sftp, smb) with its content in memory,
                         // so send its content
                         buf = message.getMandatoryBody(Buffer.class);
-                        fileName = message.getHeader(Exchange.FILE_NAME_ONLY, multipartName, String.class);
+                        fileName = message.getHeader(VertxHttpConstants.FILE_NAME_ONLY, multipartName, String.class);
                     }
                     if (multipart) {
                         String type = MimeTypeHelper.probeMimeType(fileName);

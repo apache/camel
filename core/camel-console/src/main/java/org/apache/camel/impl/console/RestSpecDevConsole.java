@@ -39,14 +39,15 @@ public class RestSpecDevConsole extends AbstractDevConsole {
 
     public record SpecificationEntry(
             @Metadata(description = "The OpenAPI specification URI") String specificationUri,
-            @Metadata(description = "The route ID (only present when known)") String routeId,
+            @Metadata(description = "The ID of the first route that uses the specification (only present when known)") String routeId,
             @Metadata(description = "The specification content (only present when it could be loaded)") String content) {
     }
 
     public record Response(@Metadata(description = "The OpenAPI specifications") List<SpecificationEntry> specs) {
     }
 
-    @Metadata(label = "query", description = "Filters specifications matching the given URI pattern",
+    @Metadata(label = "query",
+              description = "Only include the specifications whose URI matches this pattern (exact, wildcard such as petstore* or regular expression)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 

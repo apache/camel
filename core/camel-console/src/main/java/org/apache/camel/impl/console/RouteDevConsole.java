@@ -45,25 +45,27 @@ import org.apache.camel.util.json.JsonRecordSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@DevConsole(name = "route", description = "Route information", readOnly = false)
+@DevConsole(name = "route",
+            description = "Lists the routes with their state, source, uptime, last error and exchange statistics, and starts, stops, suspends or resumes routes",
+            readOnly = false)
 public class RouteDevConsole extends AbstractDevConsole {
 
     private static final Logger LOG = LoggerFactory.getLogger(RouteDevConsole.class);
 
     public record LastError(
-            @Metadata(description = "The error phase") String phase,
+            @Metadata(description = "The lifecycle phase in which the error happened: Start, Stop, Suspend, Resume, Shutdown or Remove") String phase,
             @Metadata(description = "Epoch time in milliseconds when the error happened") long timestamp,
             @Metadata(description = "The error message (only present when known)") String message,
             @Metadata(description = "The error stack trace, one entry per line (only present when known)") List<String> stackTrace) {
     }
 
     public record Statistics(
-            @Metadata(description = "Route coverage (only present when computable)") String coverage,
-            @Metadata(description = "1 minute load average (only present when available)") String load01,
-            @Metadata(description = "5 minute load average (only present when available)") String load05,
-            @Metadata(description = "15 minute load average (only present when available)") String load15,
+            @Metadata(description = "Number of processors of the route that have processed at least one exchange, as covered/total (only present when computable)") String coverage,
+            @Metadata(description = "Average number of inflight exchanges (not CPU load) over the last minute (only present when available)") String load01,
+            @Metadata(description = "Average number of inflight exchanges (not CPU load) over the last 5 minutes (only present when available)") String load05,
+            @Metadata(description = "Average number of inflight exchanges (not CPU load) over the last 15 minutes (only present when available)") String load15,
             @Metadata(description = "Messages per second throughput (only present when available)") String exchangesThroughput,
-            @Metadata(description = "Epoch time in milliseconds since the route has been idle") long idleSince,
+            @Metadata(description = "Time in milliseconds the route has been idle (no inflight exchanges) since the last exchange completed or failed; -1 when not idle or before the first exchange") long idleSince,
             @Metadata(description = "Total number of exchanges") long exchangesTotal,
             @Metadata(description = "Number of failed exchanges") long exchangesFailed,
             @Metadata(description = "Number of inflight exchanges") long exchangesInflight,
@@ -102,14 +104,14 @@ public class RouteDevConsole extends AbstractDevConsole {
             @Metadata(description = "The source that declares the templated route the route was created from (only present when known)") String templatedRouteSource,
             @Metadata(description = "The checksum of the route as written, the same in every run: compare it with an earlier run to tell whether the route changed (only present when known, as it needs camel-xml-io)") String checksum,
             @Metadata(description = "The revision of the route in this run: 1 when it is added, one more each time it is added again with another checksum, such as by a reload (only present when the checksum is known)") Integer revision,
-            @Metadata(description = "The route state") String state,
+            @Metadata(description = "The route state, such as Started, Stopped or Suspended") String state,
             @Metadata(description = "Whether the route supports suspension") boolean supportsSuspension,
             @Metadata(description = "Route uptime, human readable text") String uptime,
             @Metadata(description = "The number of steps that have been reached with more than one body type, across the messages: a part of the route that is dynamic (only present when there are any, as the message history records the body types, such as in the dev profile)") Integer variedBodyTypes,
             @Metadata(description = "The number of steps that have been reached with bodies of more than one kind (null, payload, data or collection): these need attention, as a step that writes or sends fails for the data, and a step that reads fields fails for the payload. The route-structure console says which steps (only present when there are any)") Integer mixedBodyKinds,
             @Metadata(description = "The last lifecycle error (only present when one has occurred)") LastError lastError,
             @Metadata(description = "Runtime statistics") Statistics statistics,
-            @Metadata(description = "The route's processors (only present when requested)") List<ProcessorDevConsole.ProcessorEntry> processors) {
+            @Metadata(description = "The route's processors (only present when processors is true)") List<ProcessorDevConsole.ProcessorEntry> processors) {
     }
 
     public record Response(
@@ -117,23 +119,26 @@ public class RouteDevConsole extends AbstractDevConsole {
     }
 
     @Metadata(label = "query",
-              description = "Filters the routes matching by route id, route uri, or route group, and source location",
+              description = "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression), or group:<pattern> to match the route group. With action, a comma-separated list of patterns of route ids (or group:<pattern>) to act on, all routes when not given",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Limits the number of entries displayed", javaType = "java.lang.Integer")
+    @Metadata(label = "query", description = "Maximum number of routes to show", javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
-    @Metadata(label = "query", description = "Whether to include processors", javaType = "java.lang.Boolean",
+    @Metadata(label = "query", description = "Whether to include the processors of each route, with their statistics",
+              javaType = "java.lang.Boolean",
               defaultValue = "false")
     public static final String PROCESSORS = "processors";
 
-    @Metadata(label = "query", description = "Action to perform such as start,stop,suspend,resume on one or more routes",
+    @Metadata(label = "query",
+              description = "Starts, stops, suspends or resumes the routes that match filter (all routes when no filter is given)",
               javaType = "java.lang.String", enums = "start,stop,suspend,resume")
     public static final String ACTION = "action";
 
     public RouteDevConsole() {
-        super("camel", "route", "Route", "Route information");
+        super("camel", "route", "Route",
+              "Lists the routes with their state, source, uptime, last error and exchange statistics, and starts, stops, suspends or resumes routes");
     }
 
     @Override

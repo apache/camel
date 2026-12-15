@@ -152,14 +152,20 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
 
     @Override
     protected void doStop() throws Exception {
-        if (webSocket != null && !webSocket.isClosed()) {
-            webSocket.close();
-            webSocket = null;
-        }
+        // the lock guards the WebSocket and the client against a send or a reconnect that connects at the same time
+        clientConsumerConnectLock.lock();
+        try {
+            if (webSocket != null && !webSocket.isClosed()) {
+                webSocket.close();
+                webSocket = null;
+            }
 
-        if (client != null) {
-            client.close();
-            client = null;
+            if (client != null) {
+                client.close();
+                client = null;
+            }
+        } finally {
+            clientConsumerConnectLock.unlock();
         }
 
         super.doStop();
@@ -177,6 +183,10 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
         return headerFilterStrategy;
     }
 
+    /**
+     * To use a custom HeaderFilterStrategy to filter the query and path parameters of the WebSocket handshake request,
+     * which the server consumer sets as headers of each exchange. The producer does not use it.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
@@ -187,7 +197,13 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
     }
 
     /**
-     * Whether the consumer routes each message synchronously.
+     * Whether the consumer routes each message synchronously. When true, the route runs on a thread of the Vert.x
+     * worker pool, which waits until the route is complete, so the size of the worker pool limits how many messages are
+     * routed at the same time. When false, the route starts on a worker thread with the asynchronous routing engine,
+     * and the worker thread is free as soon as the route continues on another thread (such as an asynchronous
+     * producer), so the worker pool no longer limits the messages in flight. Keep it false for a route that calls an
+     * asynchronous producer using the same Vert.x (such as vertx-http): with true, such messages can occupy every
+     * worker thread while their producers need a worker thread to complete, and then no message completes.
      */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
@@ -198,9 +214,15 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
     }
 
     /**
-     * The lock under which the client consumers of this endpoint connect ({@code consumeAsClient=true}). It belongs to
-     * the endpoint and not to the consumer, because a route that is stopped and started again gets a new consumer while
-     * a reconnect attempt of the previous one can still be waiting for its handshake.
+     * The lock that guards the client and the WebSocket of this endpoint: every lookup or connect of the shared
+     * WebSocket is made under it, by the producers and by the client consumers ({@code consumeAsClient=true}). It
+     * belongs to the endpoint and not to the consumer, because a route that is stopped and started again gets a new
+     * consumer while a reconnect attempt of the previous one can still be running: a stop cancels its pending connect,
+     * but an attempt that was already scheduled can still take the lock.
+     * <p>
+     * A connect holds the lock until its handshake completes or the connect timeout expires, so a send that arrives
+     * meanwhile on the same endpoint waits for it. When the remote host does not answer at all, the senders that wait
+     * each run their own connect in turn, as the client consumers already do when they reconnect.
      */
     Lock getClientConsumerConnectLock() {
         return clientConsumerConnectLock;
@@ -269,6 +291,36 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
      * knows which branch it took.
      */
     WebSocket getWebSocket(BiConsumer<WebSocket, Boolean> setupCallback) throws Exception {
+        return getWebSocket(setupCallback, null);
+    }
+
+    /**
+     * Like {@link #getWebSocket(BiConsumer)}, but {@code onPending} receives the future of a new connect before the
+     * caller waits for it. Cancelling that future ends the wait at once: the connect is abandoned, this call throws a
+     * {@link java.util.concurrent.CancellationException}, and a handshake that completes later closes its WebSocket.
+     * {@code onPending} may be {@code null}, and is not called when the WebSocket is already open.
+     * <p>
+     * The WebSocket is shared by the producers and the client consumers of the endpoint, so it is looked up or
+     * connected under {@link #clientConsumerConnectLock}: producers that send at the same time on a new endpoint would
+     * otherwise each create a client and connect, and the one that replaces the other's client and WebSocket makes it
+     * fail.
+     */
+    WebSocket getWebSocket(
+            BiConsumer<WebSocket, Boolean> setupCallback,
+            java.util.function.Consumer<CompletableFuture<WebSocket>> onPending)
+            throws Exception {
+        clientConsumerConnectLock.lock();
+        try {
+            return connectWebSocket(setupCallback, onPending);
+        } finally {
+            clientConsumerConnectLock.unlock();
+        }
+    }
+
+    private WebSocket connectWebSocket(
+            BiConsumer<WebSocket, Boolean> setupCallback,
+            java.util.function.Consumer<CompletableFuture<WebSocket>> onPending)
+            throws Exception {
         if (client == null) {
             resolvedClientOptions = configuration.getClientOptions();
             if (resolvedClientOptions == null) {
@@ -311,6 +363,9 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
                     future.completeExceptionally(result.cause());
                 }
             });
+            if (onPending != null) {
+                onPending.accept(future);
+            }
             try {
                 webSocket = future.get(resolvedClientOptions.getConnectTimeout(), TimeUnit.MILLISECONDS);
             } catch (Exception e) {

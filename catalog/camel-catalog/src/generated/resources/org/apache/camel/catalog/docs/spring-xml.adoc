@@ -2,7 +2,7 @@
 :doctitle: Spring XML
 :shortname: spring-xml
 :artifactid: camel-spring-xml
-:description: Camel Spring with XML DSL
+:description: XML DSL inside Spring XML files: the camelContext element and the Camel factory beans in a beans file
 :since: 3.9
 :supportlevel: Stable
 :tabs-sync-option:

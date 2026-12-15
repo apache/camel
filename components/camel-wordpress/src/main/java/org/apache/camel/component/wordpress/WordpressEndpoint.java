@@ -47,7 +47,7 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.PropertiesHelper;
 
 /**
- * Manage posts and users using the WordPress API.
+ * Read, create, update and delete the posts and users of a WordPress site with the WordPress REST API.
  */
 @UriEndpoint(firstVersion = "2.21.0", scheme = "wordpress", title = "WordPress", syntax = "wordpress:operation",
              category = { Category.CLOUD, Category.API, Category.CMS })
@@ -72,11 +72,12 @@ public class WordpressEndpoint extends DefaultEndpoint implements EndpointServic
 
     public static final String ENDPOINT_SERVICE_POST = "post,user";
 
-    @UriPath(description = "The endpoint operation.", enums = ENDPOINT_SERVICE_POST)
+    @UriPath(description = "The kind of WordPress entity to work with: post or user.", enums = ENDPOINT_SERVICE_POST)
     @Metadata(required = true)
     private String operation;
 
-    @UriPath(description = "The second part of an endpoint operation. Needed only when endpoint semantic is not enough, like wordpress:post:delete",
+    @UriPath(description = "Set to delete to delete the post or user of the id option, as in wordpress:post:delete. Without it,"
+                           + " the producer creates a new entity, or updates the one of the id option.",
              enums = "delete")
     private String operationDetail;
 

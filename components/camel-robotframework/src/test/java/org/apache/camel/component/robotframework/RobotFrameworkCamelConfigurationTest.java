@@ -43,6 +43,14 @@ public class RobotFrameworkCamelConfigurationTest extends CamelTestSupport {
         assertEquals("customOutput.log", robotFrameworkEndpoint.getConfiguration().getOutput());
     }
 
+    @Test
+    public void testConsoleParamInRobotFrameworkCamelConfigurations() throws Exception {
+        RobotFrameworkEndpoint robotFrameworkEndpoint = createEndpointWithOption("");
+        assertEquals("none", robotFrameworkEndpoint.getConfiguration().getConsole());
+        robotFrameworkEndpoint = createEndpointWithOption("console=verbose");
+        assertEquals("verbose", robotFrameworkEndpoint.getConfiguration().getConsole());
+    }
+
     private RobotFrameworkEndpoint createEndpointWithOption(String option) throws Exception {
         RobotFrameworkComponent robotFrameworkComponent = context.getComponent("robotframework", RobotFrameworkComponent.class);
         RobotFrameworkEndpoint robotFrameworkEndpoint = (RobotFrameworkEndpoint) robotFrameworkComponent

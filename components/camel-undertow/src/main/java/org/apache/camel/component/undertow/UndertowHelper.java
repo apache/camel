@@ -50,7 +50,7 @@ public final class UndertowHelper {
      */
     public static String createURL(Exchange exchange, UndertowEndpoint endpoint) {
         // rest producer may provide an override url to be used which we should discard if using (hence the remove)
-        String uri = (String) exchange.getIn().removeHeader(Exchange.REST_HTTP_URI);
+        String uri = (String) exchange.getIn().removeHeader(UndertowConstants.REST_HTTP_URI);
         if (uri == null) {
             uri = endpoint.getHttpURI().toASCIIString();
         }
@@ -96,7 +96,7 @@ public final class UndertowHelper {
     public static URI createURI(Exchange exchange, String url, UndertowEndpoint endpoint) throws URISyntaxException {
         URI uri = new URI(url);
         // rest producer may provide an override query string to be used which we should discard if using (hence the remove)
-        String queryString = (String) exchange.getIn().removeHeader(Exchange.REST_HTTP_QUERY);
+        String queryString = (String) exchange.getIn().removeHeader(UndertowConstants.REST_HTTP_QUERY);
         // is a query string provided in the endpoint URI or in a header (header overrules endpoint)
         if (queryString == null) {
             queryString = exchange.getIn().getHeader(UndertowConstants.HTTP_QUERY, String.class);

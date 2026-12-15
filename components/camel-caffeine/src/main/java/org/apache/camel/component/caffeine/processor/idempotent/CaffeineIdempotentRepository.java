@@ -28,7 +28,8 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.service.ServiceSupport;
 
 @Metadata(label = "bean",
-          description = "Idempotent repository that uses Caffiene cache to store message ids.",
+          description = "Idempotent repository that keeps the message ids in a Caffeine cache in the memory of the JVM, with"
+                        + " no size limit (lost when the application stops).",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Caffeine based message id repository")
@@ -36,7 +37,9 @@ public class CaffeineIdempotentRepository extends ServiceSupport implements Idem
 
     private Cache<String, Boolean> cache;
 
-    @Metadata(description = "Name of cache", defaultValue = "CaffeineIdempotentRepository")
+    @Metadata(description = "Name of the repository, shown in JMX. It does not select a cache: the repository creates its own"
+                            + " Caffeine cache.",
+              defaultValue = "CaffeineIdempotentRepository")
     private String cacheName;
 
     public CaffeineIdempotentRepository() {

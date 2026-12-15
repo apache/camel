@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "health",
     "title": "Health",
-    "description": "Camel Health Support",
+    "description": "Built-in health checks for the CamelContext, routes, consumers, producers and the route controller, and the registry that runs them",
     "deprecated": false,
     "firstVersion": "3.4.0",
     "label": "core,monitoring",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-health",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

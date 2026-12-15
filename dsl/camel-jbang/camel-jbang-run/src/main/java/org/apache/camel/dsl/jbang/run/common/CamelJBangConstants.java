@@ -32,43 +32,61 @@ public final class CamelJBangConstants {
     public static final String EXPORT = "camel.jbang.export";
     public static final String DEBUG = "camel.jbang.debug";
 
-    @Metadata(description = "Additional files to add to classpath (Use commas to separate multiple files).",
+    @Metadata(description = "Files to add to the classpath, comma separated: JAR files, .class files and resource files."
+                            + " camel run fills it with the given files that are not Camel sources or properties files, and"
+                            + " camel export copies the JAR files to the lib directory of the project and the other files to"
+                            + " src/main/resources.",
               javaType = "String")
     public static final String CLASSPATH_FILES = "camel.jbang.classpathFiles";
 
-    @Metadata(description = "README files included with the integration (Use commas to separate multiple files)",
+    @Metadata(description = "README files of the integration, comma separated, which the Camel CLI shows for the running"
+                            + " integration. camel run fills it with the given files whose name starts with readme, and puts"
+                            + " them on the classpath too.",
               javaType = "String")
     public static final String README_FILES = "camel.jbang.readmeFiles";
 
-    @Metadata(description = "Local file directory for loading custom Kamelets",
+    @Metadata(description = "Directories (or GitHub links) to load Kamelets from, comma separated. Their Kamelets take"
+                            + " precedence over the ones of the Kamelet catalog, and camel export copies the Kamelets that"
+                            + " the routes use from them into the project.",
               javaType = "String")
     public static final String LOCAL_KAMELET_DIR = "camel.jbang.localKameletDir";
 
-    @Metadata(description = "Additional groovy source files to export to src/main/resources/camel-groovy directory (Use commas to separate multiple files)",
+    @Metadata(description = "Groovy source files, comma separated, that camel-groovy pre-compiles at startup so the"
+                            + " routes can use their classes. camel run fills it with the given .groovy files, and camel"
+                            + " export copies them to src/main/resources/camel-groovy.",
               javaType = "String")
     public static final String GROOVY_FILES = "camel.jbang.groovyFiles";
 
-    @Metadata(description = "Additional shell script files to export to src/main/scripts directory",
+    @Metadata(description = "Shell script files, comma separated, that camel export copies to src/main/scripts of the"
+                            + " project. camel run fills it with the given .sh files.",
               javaType = "String")
     public static final String SCRIPT_FILES = "camel.jbang.scriptFiles";
 
-    @Metadata(description = "Additional SSL/TLS files to export to src/main/tls directory",
+    @Metadata(description = "TLS certificate and key files, comma separated, that camel export copies to src/main/tls of"
+                            + " the project. camel run fills it with the given .crt, .key and .pem files.",
               javaType = "String")
     public static final String TLS_FILES = "camel.jbang.tlsFiles";
 
-    @Metadata(description = "Resource YAML fragments for Kubernetes using Eclipse JKube tool (Use commas to separate multiple files).",
+    @Metadata(description = "Eclipse JKube resource fragments, comma separated, that camel export copies to"
+                            + " src/main/jkube of the project without .jkube in their name (deployment.jkube.yaml becomes"
+                            + " deployment.yaml). camel run fills it with the given .jkube.yaml and .jkube.yml files.",
               javaType = "String", label = "kubernetes")
     public static final String JKUBE_FILES = "camel.jbang.jkubeFiles";
 
-    @Metadata(description = "Additional resource directories to include recursively, preserving directory structure (Use commas to separate multiple directories)",
+    @Metadata(description = "Resource directories, comma separated: camel run adds their files to the classpath with"
+                            + " their directory structure, and camel export copies each directory with its structure into"
+                            + " src/main/resources. Set by the --resource-dir option of camel run and camel export.",
               javaType = "String")
     public static final String RESOURCE_DIRS = "camel.jbang.resourceDirs";
 
-    @Metadata(description = "Which runtime to use (camel-main, spring-boot, quarkus)",
+    @Metadata(description = "Runtime of the project that camel export creates: camel-main, spring-boot or quarkus. camel"
+                            + " run does not read it, it runs with its --runtime option.",
               javaType = "String", enums = "camel-main,spring-boot,quarkus")
     public static final String RUNTIME = "camel.jbang.runtime";
 
-    @Metadata(description = "Maven coordinate (groupId:artifactId:version)",
+    @Metadata(description = "Maven coordinates (groupId:artifactId:version) of the project that camel export creates. By"
+                            + " default org.example.project:name:1.0-SNAPSHOT, with the name of the integration or of its"
+                            + " first file. A Java source without a package gets one made from the groupId and artifactId.",
               javaType = "String")
     public static final String GAV = "camel.jbang.gav";
 
@@ -76,33 +94,45 @@ public final class CamelJBangConstants {
               javaType = "String")
     public static final String PARENT_POM = "camel.jbang.parentPom";
 
-    @Metadata(description = "Java version",
+    @Metadata(description = "Java version of the project that camel export creates: the Java release in the pom.xml, and"
+                            + " the Java version of the Dockerfile and of the container base image. camel run also passes it"
+                            + " to JBang when it runs the integration in a new JVM, such as with another Camel version.",
               javaType = "String", enums = "21,25", defaultValue = "21")
     public static final String JAVA_VERSION = "camel.jbang.javaVersion";
 
-    @Metadata(description = "Apache Camel Kamelets version. By default the Kamelets are the same version as Camel.",
+    @Metadata(description = "Version of the Apache Camel Kamelets (org.apache.camel.kamelets:camel-kamelets) that camel"
+                            + " run loads the Kamelets from and camel export adds to the project. By default the version of"
+                            + " the Kamelets that come with the Camel CLI.",
               javaType = "String")
     public static final String KAMELETS_VERSION = "camel.jbang.kameletsVersion";
 
-    @Metadata(description = "groupId of Quarkus Platform BOM",
+    @Metadata(description = "groupId of the Quarkus Platform BOM, io.quarkus.platform by default. Used only when"
+                            + " camel.jbang.quarkusVersion is set.",
               javaType = "String", label = "quarkus")
     public static final String QUARKUS_GROUP_ID = "camel.jbang.quarkusGroupId";
 
-    @Metadata(description = "artifactId of Quarkus Platform BOM",
+    @Metadata(description = "Not used: the Camel CLI uses the quarkus-bom or quarkus-camel-bom artifactId as needed. Kept"
+                            + " for compatibility, and to be removed.",
               javaType = "String", label = "quarkus")
     @Deprecated(forRemoval = true, since = "4.21.0")
     /* See also org.apache.camel.dsl.jbang.core.commands.QuarkusPlatformMixin.quarkusArtifactId */
     public static final String QUARKUS_ARTIFACT_ID = "camel.jbang.quarkusArtifactId";
 
-    @Metadata(description = "version of Quarkus Platform BOM",
+    @Metadata(description = "Version of the Quarkus Platform BOM for the quarkus runtime of camel run and camel export."
+                            + " When not set, the Camel CLI looks up the Quarkus Platform version that matches the Camel"
+                            + " version in the Quarkus Extension Registry.",
               javaType = "String", label = "quarkus")
     public static final String QUARKUS_VERSION = "camel.jbang.quarkusVersion";
 
-    @Metadata(description = "The base URI of Quarkus Extension Registry",
+    @Metadata(description = "Base URI of the Quarkus Extension Registry, where the Camel CLI looks up the Quarkus"
+                            + " Platform version that matches the Camel version when camel.jbang.quarkusVersion is not set."
+                            + " By default https://registry.quarkus.io.",
               javaType = "String", label = "quarkus")
     public static final String QUARKUS_EXTENSION_REGISTRY_BASE_URI = "camel.jbang.quarkusExtensionRegistryBaseUri";
 
-    @Metadata(description = "Spring Boot version",
+    @Metadata(description = "Spring Boot version for the spring-boot runtime: the version of the Spring Boot parent POM"
+                            + " and BOM in the project that camel export creates. By default the Spring Boot version that"
+                            + " this Camel release is built with.",
               javaType = "String", label = "spring-boot")
     public static final String SPRING_BOOT_VERSION = "camel.jbang.springBootVersion";
 
@@ -110,7 +140,9 @@ public final class CamelJBangConstants {
               javaType = "boolean", defaultValue = "true")
     public static final String MAVEN_WRAPPER = "camel.jbang.mavenWrapper";
 
-    @Metadata(description = "Include Camel Wrapper scripts in the exported project for version pinning",
+    @Metadata(description = "Whether camel export adds the Camel Wrapper scripts (camel and camel.cmd) to the project,"
+                            + " which run the Camel CLI of the Camel version of the export. Only with the camel-main"
+                            + " runtime.",
               javaType = "boolean", defaultValue = "false")
     public static final String CAMEL_WRAPPER = "camel.jbang.camelWrapper";
 
@@ -118,19 +150,25 @@ public final class CamelJBangConstants {
               javaType = "String", defaultValue = ".")
     public static final String EXPORT_DIR = "camel.jbang.exportDir";
 
-    @Metadata(description = "File name of open-api spec file (JSON or YAML) to generate routes from the swagger/openapi API spec file.",
+    @Metadata(description = "OpenAPI specification file (JSON or YAML) for contract-first REST: camel run and camel"
+                            + " export add a Rest DSL that serves the API of the file, with client request validation turned"
+                            + " on, and put the file on the classpath.",
               javaType = "String")
     public static final String OPEN_API = "camel.jbang.openApi";
 
-    @Metadata(description = "Additional Maven repositories for download on-demand (Use commas to separate multiple repositories)",
+    @Metadata(description = "Additional Maven repositories (URLs, comma separated) to download dependencies from. camel"
+                            + " export also adds them to the pom.xml of the project.",
               javaType = "String", label = "maven")
     public static final String REPOS = "camel.jbang.repos";
 
-    @Metadata(description = "Optional location of Maven settings.xml file to configure servers, repositories, mirrors, and proxies. If set to false, not even the default ~/.m2/settings.xml will be used.",
+    @Metadata(description = "Location of the Maven settings.xml file with the servers, repositories, mirrors and proxies"
+                            + " to use for downloads. By default the settings.xml in the .m2 directory of the user home; set"
+                            + " to false to use no settings file at all.",
               javaType = "String", label = "maven")
     public static final String MAVEN_SETTINGS = "camel.jbang.maven-settings";
 
-    @Metadata(description = "Optional location of Maven settings-security.xml file to decrypt Maven Settings (settings.xml) file",
+    @Metadata(description = "Location of the Maven settings-security.xml file that decrypts the encrypted passwords of"
+                            + " settings.xml. By default the settings-security.xml in the .m2 directory of the user home.",
               javaType = "String", label = "maven")
     public static final String MAVEN_SETTINGS_SECURITY = "camel.jbang.maven-settings-security";
 
@@ -142,36 +180,53 @@ public final class CamelJBangConstants {
               javaType = "boolean", defaultValue = "true", label = "maven")
     public static final String MAVEN_APACHE_SNAPSHOTS = "camel.jbang.maven-apache-snapshot-enabled";
 
-    @Metadata(description = "Exclude files by name or pattern (Use commas to separate multiple files)",
+    @Metadata(description = "Files to leave out of camel run and camel export, comma separated: a file name or an"
+                            + " Ant-style path pattern, matched against the name and against the given path of each file.",
               javaType = "String")
     public static final String EXCLUDES = "camel.jbang.excludes";
 
-    @Metadata(description = "Additional dependencies (Use commas to separate multiple dependencies).",
+    @Metadata(description = "Additional dependencies, comma separated, such as camel:kafka or mvn:com.example:mylib:1.0"
+                            + " (groupId:artifactId:version). camel run downloads them, and camel export adds them to the"
+                            + " project.",
               javaType = "String")
     public static final String DEPENDENCIES = "camel.jbang.dependencies";
 
-    @Metadata(description = "Additional dependencies for Camel Main runtime only", javaType = "String")
+    @Metadata(description = "Additional dependencies (comma separated, as in camel.jbang.dependencies) only for the"
+                            + " camel-main runtime, which includes the jbang runtime of camel run.",
+              javaType = "String")
     public static final String DEPENDENCIES_MAIN = "camel.jbang.dependencies.main";
 
-    @Metadata(description = "Additional dependencies for Spring Boot runtime only", javaType = "String")
+    @Metadata(description = "Additional dependencies (comma separated, as in camel.jbang.dependencies) only for the"
+                            + " spring-boot runtime.",
+              javaType = "String")
     public static final String DEPENDENCIES_SPRING_BOOT = "camel.jbang.dependencies.spring-boot";
 
-    @Metadata(description = "Additional dependencies for Quarkus runtime only", javaType = "String")
+    @Metadata(description = "Additional dependencies (comma separated, as in camel.jbang.dependencies) only for the"
+                            + " quarkus runtime.",
+              javaType = "String")
     public static final String DEPENDENCIES_QUARKUS = "camel.jbang.dependencies.quarkus";
 
     @Metadata(description = "Version to use for jib-maven-plugin when exporting the application",
               javaType = "String", defaultValue = "3.5.2", label = "maven")
     public static final String JIB_MAVEN_PLUGIN_VERSION = "camel.jbang.jib-maven-plugin-version";
 
-    @Metadata(description = "Version to use for jkube-maven-plugin if exporting to camel-main and have Kubernetes enabled (jkube.xxx options)",
+    @Metadata(description = "Version of the Eclipse JKube kubernetes-maven-plugin in the project that camel export"
+                            + " creates with the camel-main runtime, when the application properties have options that start"
+                            + " with jkube.",
               javaType = "String", defaultValue = "1.20.0", label = "kubernetes")
     public static final String JKUBE_MAVEN_PLUGIN_VERSION = "camel.jbang.jkube-maven-plugin-version";
 
-    @Metadata(description = "Stubs all the matching endpoint with the given component name or pattern. Multiple names can be separated by comma. (all = stub all endpoints, remote = stub only remote components).",
+    @Metadata(description = "Components or endpoints to replace with stubs that do not connect to the real systems, comma"
+                            + " separated: a component name (such as kafka), an endpoint URI or pattern (such as"
+                            + " kafka:orders), all for every component, or remote for the components that connect to remote"
+                            + " systems.",
               javaType = "String")
     public static final String STUB = "camel.jbang.stub";
 
-    @Metadata(description = "Source directory for dynamically loading Camel file(s) to run. When using this, then files cannot be specified at the same time.",
+    @Metadata(description = "Directory that camel run loads and runs all the Camel files of, subdirectories included,"
+                            + " instead of files given one by one (the two cannot be combined). Its application.properties"
+                            + " is used, and files of other kinds in it are ignored. Set by the --source-dir option of camel"
+                            + " run.",
               javaType = "String", label = "advanced")
     public static final String SOURCE_DIR = "camel.jbang.sourceDir";
 
@@ -181,19 +236,25 @@ public final class CamelJBangConstants {
               javaType = "String", label = "advanced")
     public static final String DATA_DIR = "camel.jbang.dataDir";
 
-    @Metadata(description = "Whether to ignore route loading and compilation errors (use this with care!)",
+    @Metadata(description = "Whether to keep going when routes fail to load or compile, leaving those routes out, and to"
+                            + " keep unresolved property placeholders as they are and ignore missing properties files. For"
+                            + " development and tooling only.",
               javaType = "boolean", label = "advanced")
     public static final String IGNORE_LOADING_ERROR = "camel.jbang.ignoreLoadingError";
 
-    @Metadata(description = "Whether to use lazy bean initialization (can help with complex classloading issues)",
+    @Metadata(description = "Whether the beans of bean annotations (Camel BindToRegistry, Spring Bean and Quarkus"
+                            + " Produces methods) are created when first looked up, instead of at startup. This can help"
+                            + " with class loading issues.",
               javaType = "boolean", label = "advanced")
     public static final String LAZY_BEAN = "camel.jbang.lazyBean";
 
-    @Metadata(description = "Allow user to type in required parameters in prompt if not present in application",
+    @Metadata(description = "Whether camel run asks in the terminal for the value of a property placeholder that is not"
+                            + " configured, instead of failing. Needs an interactive terminal.",
               javaType = "boolean", label = "advanced")
     public static final String PROMPT = "camel.jbang.prompt";
 
-    @Metadata(description = "Work directory for compiler. Can be used to write compiled classes or other resources.",
+    @Metadata(description = "Directory where Camel writes the classes that it compiles at runtime from Java and Groovy"
+                            + " sources.",
               javaType = "String", defaultValue = ".camel-jbang/compile", label = "advanced")
     public static final String COMPILE_WORK_DIR = "camel.jbang.compileWorkDir";
 
@@ -207,8 +268,10 @@ public final class CamelJBangConstants {
               javaType = "boolean", defaultValue = "false", deprecationNote = "Deprecated: use observe instead")
     public static final String METRICS = "camel.jbang.metrics";
 
-    @Metadata(description = "Developer console at /q/dev on local HTTP server (port 8080 by default)",
-              javaType = "boolean")
+    @Metadata(description = "Whether to turn on the developer console on the local HTTP server (port 8080 by default): at"
+                            + " /q/dev with camel run and the camel-main runtime, at /actuator/camel with Spring Boot, and"
+                            + " at /q/camel/dev-console with Quarkus. An exported project has it with the dev profile only.",
+              javaType = "boolean", security = "insecure:dev")
     public static final String CONSOLE = "camel.jbang.console";
 
     @Metadata(description = "Embed dev/diagnostics MCP tools on the local HTTP management server (/mcp by default)",
@@ -219,35 +282,45 @@ public final class CamelJBangConstants {
               javaType = "boolean", security = "insecure:dev")
     public static final String OPENAPI_UI = "camel.jbang.openapiUi";
 
-    @Metadata(description = "Verbose output of startup activity (dependency resolution and downloading",
+    @Metadata(description = "Whether to log more about startup, such as the dependencies that are resolved and"
+                            + " downloaded.",
               javaType = "boolean")
     public static final String VERBOSE = "camel.jbang.verbose";
 
-    @Metadata(description = "The version of Apache Camel to use",
+    @Metadata(description = "Camel version to run or export with, when it is not the version of the Camel CLI. camel run"
+                            + " then runs the integration in a new JVM with JBang (Camel 4.0 or newer, not from the Camel"
+                            + " launcher), and camel export uses it for the Camel dependencies of the project.",
               javaType = "String")
     public static final String CAMEL_VERSION = "camel.jbang.camel-version";
 
-    @Metadata(description = "Enables Java Flight Recorder saving recording to disk on exit",
+    @Metadata(description = "Whether to record with Java Flight Recorder, saving the recording on exit to a .jfr file"
+                            + " named after the integration.",
               javaType = "boolean")
     public static final String JFR = "camel.jbang.jfr";
 
-    @Metadata(description = "Java Flight Recorder profile to use (such as default or profile)",
+    @Metadata(description = "Java Flight Recorder settings to record with: default (low overhead) or profile (more"
+                            + " detail), as the JDK provides them. Setting it turns on the recording too.",
               javaType = "String", defaultValue = "default")
     public static final String JFR_PROFILE = "camel.jbang.jfr-profile";
 
-    @Metadata(description = "Whether to allow automatic downloading JAR dependencies (over the internet)",
+    @Metadata(description = "Whether the Camel CLI may download dependencies from remote Maven repositories. When false"
+                            + " it works offline, with the local Maven repository only.",
               javaType = "boolean", defaultValue = "true")
     public static final String DOWNLOAD = "camel.jbang.download";
 
-    @Metadata(description = "Whether to force using fresh (i.e. non-cached) resources",
+    @Metadata(description = "Whether to check the remote Maven repositories on every download for newer SNAPSHOT versions"
+                            + " and metadata, instead of using what is already in the local Maven repository.",
               javaType = "boolean", defaultValue = "false")
     public static final String FRESH = "camel.jbang.fresh";
 
-    @Metadata(description = "Whether to automatic package scan JARs for custom Spring or Quarkus beans making them available for Camel CLI",
+    @Metadata(description = "Whether to scan the JARs that camel run downloads for Camel configuration classes and Spring"
+                            + " or Quarkus beans, so the routes can use them.",
               javaType = "boolean", label = "advanced")
     public static final String PACKAGE_SCAN_JARS = "camel.jbang.packageScanJars";
 
-    @Metadata(description = "To use a custom Camel version when running or export to Spring Boot",
+    @Metadata(description = "Camel Spring Boot version (of camel-spring-boot-bom) in the project that camel export"
+                            + " creates with the spring-boot runtime. By default the Camel version:"
+                            + " camel.jbang.camel-version, else the version of the Camel CLI.",
               javaType = "String", label = "spring-boot")
     public static final String CAMEL_SPRING_BOOT_VERSION = "camel.jbang.camelSpringBootVersion";
 

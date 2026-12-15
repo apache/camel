@@ -54,9 +54,16 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
               description = "The XML schema that the message body is validated against while it is parsed, loaded as a resource"
                             + " from the classpath by default. The schema also declares which attributes are of type ID, so it is"
                             + " required for a detached signature and when a reference URI points to an ID. The"
-                            + " CamelXmlSignatureSchemaResourceUri header replaces this option.")
+                            + " CamelXmlSignatureSchemaResourceUri header replaces this option when allowSchemaFromHeader is"
+                            + " enabled.")
     @Metadata(supportFileReference = true)
     private String schemaResourceUri;
+    @UriParam(label = "advanced",
+              description = "Whether a message can replace the schema of the endpoint with the CamelXmlSignatureSchemaResourceUri"
+                            + " header. The header value is loaded from the classpath when it has no scheme, and may use only"
+                            + " the classpath:, file:, http: and https: schemes. An empty header value is ignored. Enable it only"
+                            + " when the route sets this header, not when it is taken from incoming messages.")
+    private boolean allowSchemaFromHeader;
     @UriParam(label = "producer",
               description = "The character encoding of the output body. If not set, UTF-8 is used. If set, the CamelCharsetName"
                             + " header is also set to it; for the verifier, the default xmlSignature2Message does this.")
@@ -125,6 +132,14 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
 
     public void setSchemaResourceUri(String schemaResourceUri) {
         this.schemaResourceUri = schemaResourceUri;
+    }
+
+    public boolean isAllowSchemaFromHeader() {
+        return allowSchemaFromHeader;
+    }
+
+    public void setAllowSchemaFromHeader(boolean allowSchemaFromHeader) {
+        this.allowSchemaFromHeader = allowSchemaFromHeader;
     }
 
     public String getOutputXmlEncoding() {

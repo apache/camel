@@ -827,19 +827,19 @@ class OpensearchGetSearchDeleteExistsUpdateIT extends OpensearchTestSupport {
                         .toF("opensearch://opensearch?operation=Index&indexName=twitter&documentClass=%s",
                                 Product.class.getName());
                 from("direct:get")
-                        .to("opensearch://opensearch?operation=GetById&indexName=twitter");
+                        .to("opensearch://opensearch?operation=GetById&indexName=twitter&allowDocumentClassFromHeader=true");
                 from("direct:multiget")
-                        .to("opensearch://opensearch?operation=MultiGet&indexName=twitter");
+                        .to("opensearch://opensearch?operation=MultiGet&indexName=twitter&allowDocumentClassFromHeader=true");
                 from("direct:delete")
                         .to("opensearch://opensearch?operation=Delete&indexName=twitter");
                 from("direct:search")
-                        .to("opensearch://opensearch?operation=Search&indexName=twitter");
+                        .to("opensearch://opensearch?operation=Search&indexName=twitter&allowDocumentClassFromHeader=true");
                 from("direct:search-1")
                         .to("opensearch://opensearch?operation=Search");
                 from("direct:multiSearch")
-                        .to("opensearch://opensearch?operation=MultiSearch");
+                        .to("opensearch://opensearch?operation=MultiSearch&allowDocumentClassFromHeader=true");
                 from("direct:update")
-                        .to("opensearch://opensearch?operation=Update&indexName=twitter");
+                        .to("opensearch://opensearch?operation=Update&indexName=twitter&allowDocumentClassFromHeader=true");
                 from("direct:exists")
                         .to("opensearch://opensearch?operation=Exists");
             }

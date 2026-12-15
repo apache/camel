@@ -30,7 +30,8 @@ import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "route-diagram", group = "camel", displayName = "Route Diagram", description = "Visual route diagrams")
+@DevConsole(name = "route-diagram", group = "camel", displayName = "Route Diagram",
+            description = "Draws the routes, or the route topology, as an interactive HTML page, a PNG image, or ASCII or Unicode text")
 public class DiagramDevConsole extends AbstractDevConsole {
 
     public record Response(
@@ -42,11 +43,12 @@ public class DiagramDevConsole extends AbstractDevConsole {
               defaultValue = "*", javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
-    @Metadata(label = "query", description = "Theme to use: dark, light, transparent, ascii, or unicode",
+    @Metadata(label = "query",
+              description = "The theme: dark, light or transparent for an image, ascii or unicode for text. In the JSON output ascii and unicode give text, the others a PNG image",
               defaultValue = "transparent", javaType = "java.lang.String", enums = "dark,light,transparent,ascii,unicode")
     public static final String THEME = "theme";
 
-    @Metadata(label = "query", description = "The size of the font", defaultValue = "12",
+    @Metadata(label = "query", description = "The font size of a PNG image", defaultValue = "12",
               javaType = "java.lang.Integer")
     public static final String FONT_SIZE = "fontSize";
 
@@ -54,7 +56,9 @@ public class DiagramDevConsole extends AbstractDevConsole {
               javaType = "java.lang.Integer")
     public static final String NODE_WIDTH = "nodeWidth";
 
-    @Metadata(label = "query", description = "Node label mode", defaultValue = "code",
+    @Metadata(label = "query",
+              description = "What the nodes of a route diagram show: code (the step as written in the DSL), description (the description of the step, or its code when it has none) or both. Not used in topology mode or in the html format",
+              defaultValue = "code",
               javaType = "java.lang.String", enums = "code,description,both")
     public static final String NODE_LABEL = "nodeLabel";
 
@@ -62,16 +66,19 @@ public class DiagramDevConsole extends AbstractDevConsole {
               javaType = "java.lang.Boolean")
     public static final String METRIC = "metric";
 
-    @Metadata(label = "query", description = "Whether to auto-refresh page every 5 seconds", defaultValue = "true",
+    @Metadata(label = "query", description = "Whether the html and png output reloads every 5 seconds",
+              defaultValue = "true",
               javaType = "java.lang.Boolean")
     public static final String AUTO_REFRESH = "autoRefresh";
 
-    @Metadata(label = "query", description = "Diagram mode: route or topology", defaultValue = "route",
+    @Metadata(label = "query",
+              description = "What to draw: route (the steps of each route) or topology (the routes and how they connect)",
+              defaultValue = "route",
               javaType = "java.lang.String", enums = "route,topology")
     public static final String MODE = "mode";
 
     @Metadata(label = "query",
-              description = "Output format: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters)",
+              description = "The output format: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters). The JSON output uses the theme instead",
               defaultValue = "html", javaType = "java.lang.String", enums = "html,png,text,ascii,unicode")
     public static final String FORMAT = "format";
 
@@ -85,7 +92,8 @@ public class DiagramDevConsole extends AbstractDevConsole {
     public static final String ERRORS = "errors";
 
     public DiagramDevConsole() {
-        super("camel", "route-diagram", "Route Diagram", "Visual route diagrams");
+        super("camel", "route-diagram", "Route Diagram",
+              "Draws the routes, or the route topology, as an interactive HTML page, a PNG image, or ASCII or Unicode text");
     }
 
     @Override

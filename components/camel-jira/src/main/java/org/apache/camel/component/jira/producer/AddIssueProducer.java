@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.jira.producer;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,7 +46,8 @@ public class AddIssueProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) {
-        JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
+        JiraEndpoint endpoint = (JiraEndpoint) getEndpoint();
+        JiraRestClient client = endpoint.getClient();
         // required fields
         String projectKey = exchange.getIn().getHeader(ISSUE_PROJECT_KEY, String.class);
         Long issueTypeId = exchange.getIn().getHeader(ISSUE_TYPE_ID, Long.class);
@@ -116,17 +118,24 @@ public class AddIssueProducer extends DefaultProducer {
 
         IssueRestClient issueClient = client.getIssueClient();
         BasicIssue issueCreated = issueClient.createIssue(builder.build()).claim();
-        Issue issue = issueClient.getIssue(issueCreated.getKey()).claim();
+        // the key of the created issue goes into the URL of the next requests, so it must be an issue key or id
+        String createdIssueKey = issueCreated.getKey();
+        if (createdIssueKey == null || !JiraIssueKeys.isIssueKeyOrId(createdIssueKey)) {
+            throw new IllegalStateException(
+                    "Jira created the issue, but returned a key that is not an issue key, such as PROJ-123, or a numeric issue id");
+        }
+        Issue issue = issueClient.getIssue(createdIssueKey).claim();
         // support InOut. The created issue is set before the watchers are added, so that it is on the exchange when
         // adding a watcher fails
         ExchangeHelper.setInOutBodyPatternAware(exchange, issue);
         if (ObjectHelper.isNotEmpty(watchers)) {
+            URI watchersUri = JiraIssueUris.watchersUri(endpoint.getConfiguration().getJiraUrl(), createdIssueKey);
             String[] watArr = watchers.split(",");
             for (String s : watArr) {
                 String watcher = s.trim();
                 if (!watcher.isEmpty()) {
                     // wait for the result, so that a request that Jira rejects fails the exchange
-                    issueClient.addWatcher(issue.getWatchers().getSelf(), watcher).claim();
+                    issueClient.addWatcher(watchersUri, watcher).claim();
                 }
             }
         }

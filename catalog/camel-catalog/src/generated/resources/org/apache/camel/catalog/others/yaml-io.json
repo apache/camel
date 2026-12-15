@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "yaml-io",
     "title": "Yaml Io",
-    "description": "Camel YAML IO",
+    "description": "Write the routes of the Camel model as YAML DSL text",
     "deprecated": false,
     "firstVersion": "4.0.0",
     "label": "dsl",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-yaml-io",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

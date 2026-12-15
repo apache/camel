@@ -355,7 +355,7 @@ public class SignatureDigestMethodTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         setUpKeys("RSA", 1024);
         testConfigurationBuilder.withDisableJMX();
     }

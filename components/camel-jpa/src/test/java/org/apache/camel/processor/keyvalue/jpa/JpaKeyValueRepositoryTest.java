@@ -16,11 +16,13 @@
  */
 package org.apache.camel.processor.keyvalue.jpa;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 
@@ -30,10 +32,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -232,14 +236,105 @@ class JpaKeyValueRepositoryTest {
     }
 
     @Test
-    void testDifferentValueTypes() {
-        repository.put("string", "hello", null);
-        repository.put("integer", 42, null);
-        repository.put("boolean", Boolean.TRUE, null);
+    void testStoredNullIsAValue() {
+        repository.put("null", null, null);
 
-        assertEquals("hello", repository.get("string"));
-        assertEquals(42, repository.get("integer"));
-        assertEquals(Boolean.TRUE, repository.get("boolean"));
+        // a stored null is kept by putIfAbsent, and matches an expected null, which a missing key does not
+        assertNull(repository.putIfAbsent("null", "x", null));
+        assertNull(repository.get("null"));
+        assertTrue(repository.contains("null"));
+        assertFalse(repository.replace("missing", null, "x", null));
+        assertFalse(repository.contains("missing"));
+        assertTrue(repository.replace("null", null, new byte[] { 1 }, Duration.ofMinutes(1)));
+        assertArrayEquals(new byte[] { 1 }, (byte[]) repository.get("null"));
+        repository.put("null2", null, null);
+        assertTrue(repository.delete("null2", null));
+        assertFalse(repository.contains("null2"));
+    }
+
+    @Test
+    void testOverwriteChangesTheType() {
+        repository.put("key", "text", null);
+
+        assertEquals("text", repository.put("key", new byte[] { 1 }, null));
+        assertArrayEquals(new byte[] { 1 }, (byte[]) repository.get("key"));
+        assertArrayEquals(new byte[] { 1 }, (byte[]) repository.put("key", null, null));
+        assertTrue(repository.contains("key"));
+        assertNull(repository.put("key", "text", null));
+        assertEquals("text", repository.get("key"));
+    }
+
+    @Test
+    void testReplaceRejectsANewValueOfAnotherType() {
+        repository.put("key", "value", null);
+
+        assertThrows(IllegalArgumentException.class, () -> repository.replace("key", "value", 42, null));
+        assertEquals("value", repository.get("key"));
+    }
+
+    @Test
+    void testCompareAndSwapWithTtlComparesBytesByContent() {
+        repository.put("binary", new byte[] { 1, 2 }, null);
+
+        assertTrue(repository.replace("binary", new byte[] { 1, 2 }, new byte[] { 3 }, Duration.ofMinutes(1)));
+        assertArrayEquals(new byte[] { 3 }, (byte[]) repository.get("binary"));
+    }
+
+    @Test
+    void testValuesAreStoredAsTheyAreWithTheirType() {
+        String json = "{\"id\":\"C-1\",\"name\":\"Zo\u00eb\"}";
+        repository.put("text", json, null);
+        repository.put("binary", new byte[] { 0, (byte) 0xAC, (byte) 0xED }, null);
+        repository.put("null", null, null);
+
+        // the table holds the text as UTF-8, not as Java serialization (AC ED 00 05)
+        KeyValueEntry text = storedEntry("text");
+        assertArrayEquals(json.getBytes(StandardCharsets.UTF_8), text.getItemValue());
+        assertEquals("TEXT", text.getValueType());
+        assertEquals("BINARY", storedEntry("binary").getValueType());
+        assertEquals("NULL", storedEntry("null").getValueType());
+
+        Object value = repository.get("text");
+        assertInstanceOf(String.class, value);
+        assertEquals(json, value);
+        assertArrayEquals(new byte[] { 0, (byte) 0xAC, (byte) 0xED }, (byte[]) repository.get("binary"));
+        assertNull(repository.get("null"));
+        assertTrue(repository.contains("null"));
+    }
+
+    @Test
+    void testOtherValueTypesAreRejected() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> repository.put("integer", 42, null));
+        assertEquals("The value must be a String or byte[], but was Integer", e.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> repository.putIfAbsent("boolean", Boolean.TRUE, null));
+
+        assertFalse(repository.contains("integer"));
+        assertFalse(repository.contains("boolean"));
+    }
+
+    @Test
+    void testCompareAndSwapComparesBytesByContent() {
+        repository.put("binary", new byte[] { 1, 2 }, null);
+        repository.put("text", "a", null);
+
+        assertTrue(repository.replace("binary", new byte[] { 1, 2 }, new byte[] { 3 }, null));
+        assertArrayEquals(new byte[] { 3 }, (byte[]) repository.get("binary"));
+        assertTrue(repository.delete("binary", new byte[] { 3 }));
+        assertFalse(repository.contains("binary"));
+
+        // the same bytes, but not the same type
+        assertFalse(repository.replace("text", new byte[] { 'a' }, "b", null));
+        assertFalse(repository.delete("text", new byte[] { 'a' }));
+        assertEquals("a", repository.get("text"));
+    }
+
+    private KeyValueEntry storedEntry(String key) {
+        EntityManager em = entityManagerFactory.createEntityManager();
+        try {
+            return em.find(KeyValueEntry.class, key);
+        } finally {
+            em.close();
+        }
     }
 
     @Test

@@ -241,8 +241,9 @@ public class DefaultUndertowHttpBinding implements UndertowHttpBinding {
                 // store a special header that this request was authenticated using HTTP Basic
                 if (value != null && value.trim().startsWith("Basic")) {
                     if (headerFilterStrategy != null
-                            && !headerFilterStrategy.applyFilterToExternalHeaders(Exchange.AUTHENTICATION, "Basic", exchange)) {
-                        UndertowHelper.appendHeader(headersMap, Exchange.AUTHENTICATION, "Basic");
+                            && !headerFilterStrategy.applyFilterToExternalHeaders(UndertowConstants.AUTHENTICATION, "Basic",
+                                    exchange)) {
+                        UndertowHelper.appendHeader(headersMap, UndertowConstants.AUTHENTICATION, "Basic");
                     }
                 }
             }
@@ -296,11 +297,11 @@ public class DefaultUndertowHttpBinding implements UndertowHttpBinding {
         // NOTE: these headers is applied using the same logic as camel-http/camel-jetty to be consistent
         headersMap.put(UndertowConstants.HTTP_METHOD, httpExchange.getRequestMethod().toString());
         // strip query parameters from the uri
-        headersMap.put(Exchange.HTTP_URL, httpExchange.getRequestURL());
+        headersMap.put(UndertowConstants.HTTP_URL, httpExchange.getRequestURL());
         // uri is without the host and port
         headersMap.put(UndertowConstants.HTTP_URI, httpExchange.getRequestURI());
         headersMap.put(UndertowConstants.HTTP_QUERY, httpExchange.getQueryString());
-        headersMap.put(Exchange.HTTP_RAW_QUERY, httpExchange.getQueryString());
+        headersMap.put(UndertowConstants.HTTP_RAW_QUERY, httpExchange.getQueryString());
     }
 
     private static String stripPath(HttpServerExchange httpExchange, Exchange exchange) {
@@ -336,8 +337,9 @@ public class DefaultUndertowHttpBinding implements UndertowHttpBinding {
                 // store a special header that this request was authenticated using HTTP Basic
                 if (value != null && value.trim().startsWith("Basic")) {
                     if (headerFilterStrategy != null
-                            && !headerFilterStrategy.applyFilterToExternalHeaders(Exchange.AUTHENTICATION, "Basic", exchange)) {
-                        UndertowHelper.appendHeader(headersMap, Exchange.AUTHENTICATION, "Basic");
+                            && !headerFilterStrategy.applyFilterToExternalHeaders(UndertowConstants.AUTHENTICATION, "Basic",
+                                    exchange)) {
+                        UndertowHelper.appendHeader(headersMap, UndertowConstants.AUTHENTICATION, "Basic");
                     }
                 }
             }

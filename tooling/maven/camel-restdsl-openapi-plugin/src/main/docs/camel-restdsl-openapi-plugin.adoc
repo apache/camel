@@ -146,7 +146,6 @@ in the `<configuration>` tag.
 | `auth` | | Adds authorization headers when fetching the OpenApi specification definitions remotely. Pass in a URL-encoded string of name:header with a comma separating multiple values.
 | `outputDirectory` | `generated-sources/restdsl-openapi` | Where to place the generated source file, by default `generated-sources/restdsl-openapi` within the project directory
 | `fileName` | `camel-rest.xml` | The name of the XML file as output.
-| `blueprint` | `false` | If enabled generates OSGi Blueprint XML instead of Spring XML.
 | `destinationGenerator` | | Fully qualified class name of the class that implements `org.apache.camel.generator.openapi.DestinationGenerator` interface for customizing destination endpoint
 | `destinationToSyntax` | `direct:${operationId}` | The default to syntax for the to uri, which is to use the direct component. |
 | `restConfiguration` | `true` | Whether to include generation of the rest configuration with detected rest component to be used.

@@ -4,7 +4,7 @@
 :artifactid: camel-jactl
 :description: Evaluates a Jactl script
 :since: 4.22
-:supportlevel: Preview
+:supportlevel: Stable
 :tabs-sync-option:
 
 *Since Camel {since}*

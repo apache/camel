@@ -90,9 +90,6 @@ public class DynamicRouterEndpoint extends DefaultEndpoint {
                            + " at a time, so that URI sets the options of the channel.")
     private final String channel;
 
-    /**
-     * The configuration for the Dynamic Router.
-     */
     @UriParam
     private final DynamicRouterConfiguration configuration;
 

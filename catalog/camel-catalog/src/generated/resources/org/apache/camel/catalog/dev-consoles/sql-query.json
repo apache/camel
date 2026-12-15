@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "sql-query",
     "title": "SQL Query",
-    "description": "Execute SQL queries on DataSource beans",
+    "description": "Executes an SQL statement on a DataSource bean of the registry and returns its rows or update count, or updates one row of a table",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.impl.console.SqlQueryDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "actionType": {
@@ -30,7 +30,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "query",
-      "description": "Action type: query (default) or update-row"
+      "description": "query (default) to execute the sql option, or update-row to update one row of table by its primary key (JSON output only)"
     },
     "columnValues": {
       "index": 1,
@@ -44,7 +44,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Changed column-value pairs as JSON string for update-row action"
+      "description": "The columns to change, as a JSON object of column names and new values (update-row action)"
     },
     "datasource": {
       "index": 2,
@@ -73,7 +73,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 100,
-      "description": "Maximum number of rows to return"
+      "description": "Maximum number of rows to return (0 means no limit)"
     },
     "primaryKeyValues": {
       "index": 4,
@@ -87,7 +87,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Primary key column-value pairs as JSON string for update-row action"
+      "description": "The primary key of the row to update, as a JSON object of column names and values (update-row action)"
     },
     "queryTimeout": {
       "index": 5,
@@ -102,7 +102,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": 30,
-      "description": "Query timeout in seconds"
+      "description": "Query timeout in seconds (0 means no limit)"
     },
     "sql": {
       "index": 6,
@@ -116,7 +116,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "The SQL query to execute"
+      "description": "The SQL statement to execute, a query or an update"
     },
     "table": {
       "index": 7,
@@ -130,7 +130,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Table name for update-row action"
+      "description": "The table to update (update-row action)"
     }
   },
   "response": {
@@ -194,11 +194,11 @@
       },
       "truncated": {
         "type": "boolean",
-        "description": "Whether the result set was truncated by maxRows (only present for queries returning a result set)"
+        "description": "Whether the number of rows reached maxRows, so the result may be cut off (only present for queries returning a result set)"
       },
       "updateCount": {
         "type": "integer",
-        "description": "Number of rows affected (only present for queries\/updates not returning a result set)"
+        "description": "Number of rows affected (only present for statements not returning a result set, and for update-row)"
       },
       "tableName": {
         "type": "string",

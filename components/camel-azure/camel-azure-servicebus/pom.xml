@@ -23,7 +23,7 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-azure-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-azure-servicebus</artifactId>
@@ -33,6 +33,7 @@
     <description>Camel Azure ServiceBus Component</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <!-- Floci AZ is not available on these platforms -->
         <skipITs.ppc64le>true</skipITs.ppc64le>
         <skipITs.s390x>true</skipITs.s390x>

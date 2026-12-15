@@ -33,8 +33,8 @@ public class SnmpMessage extends DefaultMessage {
     public SnmpMessage(CamelContext camelContext, PDU pdu, CommandResponderEvent event) {
         super(camelContext);
         this.pdu = pdu;
-        this.setHeader("securityName", new OctetString(event.getSecurityName()));
-        this.setHeader("peerAddress", event.getPeerAddress());
+        this.setHeader(SnmpHeaderConstants.SECURITY_NAME, new OctetString(event.getSecurityName()));
+        this.setHeader(SnmpHeaderConstants.PEER_ADDRESS, event.getPeerAddress());
     }
 
     @Override

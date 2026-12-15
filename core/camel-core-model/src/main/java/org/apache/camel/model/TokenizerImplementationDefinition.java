@@ -25,9 +25,15 @@ import jakarta.xml.bind.annotation.XmlType;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.Tokenizer;
 
+/**
+ * The base of the tokenizers of the Tokenizer EIP.
+ *
+ * @deprecated use the Chunk EIP: {@code chunk(chunker()...)} of camel-langchain4j-chunker
+ */
 @Metadata(firstVersion = "4.8.0", label = "eip,transformation,ai", title = "LangChain4J Tokenizer")
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "tokenizerImplementation")
+@Deprecated(since = "4.25.0")
 public class TokenizerImplementationDefinition extends IdentifiedType
         implements CopyableDefinition<TokenizerImplementationDefinition> {
 

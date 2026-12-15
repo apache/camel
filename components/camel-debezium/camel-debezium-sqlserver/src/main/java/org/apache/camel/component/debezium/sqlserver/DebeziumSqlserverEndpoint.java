@@ -30,7 +30,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 
 /**
- * Capture changes from an SQL Server database.
+ * Capture the row changes of tables in a SQL Server database with the Debezium SQL Server connector.
  */
 @UriEndpoint(firstVersion = "3.0.0", scheme = "debezium-sqlserver", title = "Debezium SQL Server Connector",
              syntax = "debezium-sqlserver:name", category = { Category.DATABASE }, consumerOnly = true,

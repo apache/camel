@@ -2,7 +2,7 @@
 :doctitle: Undertow
 :shortname: undertow
 :artifactid: camel-undertow
-:description: Expose HTTP and WebSocket endpoints and access external HTTP/WebSocket servers.
+:description: Expose HTTP and WebSocket endpoints, and send requests to HTTP servers or messages to the connected WebSocket peers.
 :since: 2.16
 :supportlevel: Stable
 :tabs-sync-option:
@@ -49,6 +49,12 @@ undertow:https://hostname[:port][/resourceUri][?options]
 undertow:ws://hostname[:port][/resourceUri][?options]
 undertow:wss://hostname[:port][/resourceUri][?options]
 ----
+
+A consumer or a WebSocket producer with an `https` or `wss` URI needs an SSL configuration: the
+`sslContextParameters` option of the endpoint or of the component, or `useGlobalSslContextParameters=true` with
+global SSL context parameters. Without one, the route fails to start. The endpoints that share a host and port share
+one Undertow server, so they must all use TLS, or none. An `http` or `ws` endpoint that gets an SSL configuration, for
+example from the component, starts the server with TLS, and a warning is logged.
 
 
 // component options: START
@@ -181,8 +187,7 @@ camel.component.undertow.host-options.no-request-timeout = 30000
 === Message Headers
 
 Camel uses the same message headers as the xref:http-component.adoc[HTTP]
-component. It also uses `Exchange.HTTP_CHUNKED,CamelHttpChunked` header to turn on or turn off
-the chunked encoding on the camel-undertow consumer.
+component.
 
 Camel also populates *all* `request.parameter` and `request.headers`.
 For example, given a client request with the URL,
@@ -294,7 +299,7 @@ YAML::
 ----
 ====
 
-So now Undertow matches any endpoints with starts with `foo`.
+So now Undertow matches `/foo` and every path below it, such as `/foo/bar`.
 
 To match *any* endpoint you can remove the prefix so it will match anything from the root:
 
@@ -366,6 +371,14 @@ settings applied, for example while the path only had producers without security
 messages of the producers, and it is closed when it sends a message.
 
 The `handlers` and `accessLog` options apply to WebSocket consumers as well, before the upgrade.
+
+=== Custom handlers
+
+The `handlers` option names beans that implement `CamelUndertowHttpHandler`. A handler bean can be shared by several
+endpoints, for example when it is set for all the rest-dsl consumers with
+`restConfiguration().endpointProperty("handlers", "#myHandler")`. A request then continues with the handlers, the
+options (such as `allowedRoles` and `oauthProfile`) and the route of the endpoint it was sent to, whatever the order
+in which the routes started.
 
 == Examples
 

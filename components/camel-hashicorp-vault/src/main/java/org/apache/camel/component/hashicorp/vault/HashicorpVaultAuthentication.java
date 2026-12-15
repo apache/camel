@@ -34,7 +34,8 @@ enum HashicorpVaultAuthentication {
     CERT("cert", "TLS certificate"),
     AWS_IAM("aws-iam", "AWS IAM"),
     AZURE_MSI("azure-msi", "Azure managed identity"),
-    GCP_GCE("gcp-gce", "Google Compute Engine");
+    GCP_GCE("gcp-gce", "Google Compute Engine"),
+    GCP_IAM("gcp-iam", "Google Cloud IAM");
 
     private final String value;
     private final String displayName;

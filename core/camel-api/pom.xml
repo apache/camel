@@ -23,7 +23,7 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>core</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-api</artifactId>
@@ -35,6 +35,8 @@
     <properties>
         <firstVersion>3.0.0</firstVersion>
         <label>core</label>
+        <!-- the option descriptions come only from the annotations, and generate the Javadoc (CAMEL-28308) -->
+        <camel.option.docs.strict>true</camel.option.docs.strict>
     </properties>
 
     <dependencies>

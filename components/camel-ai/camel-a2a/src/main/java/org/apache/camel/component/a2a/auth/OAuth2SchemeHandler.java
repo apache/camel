@@ -20,6 +20,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.a2a.A2AConfiguration;
+import org.apache.camel.component.a2a.A2AConstants;
 import org.apache.camel.component.a2a.model.SecurityScheme;
 import org.apache.camel.support.OAuthHelper;
 import org.slf4j.Logger;
@@ -48,7 +49,7 @@ public class OAuth2SchemeHandler implements A2ASecuritySchemeHandler {
         }
         try {
             String token = OAuthHelper.resolveOAuthToken(context, config.getOauthProfile());
-            exchange.getMessage().setHeader("Authorization", BEARER_PREFIX + token);
+            exchange.getMessage().setHeader(A2AConstants.HEADER_AUTHORIZATION, BEARER_PREFIX + token);
         } catch (Exception e) {
             throw new RuntimeCamelException(
                     "Failed to acquire OAuth2 token for profile '"

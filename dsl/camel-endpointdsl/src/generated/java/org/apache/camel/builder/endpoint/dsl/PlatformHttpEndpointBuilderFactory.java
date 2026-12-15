@@ -52,7 +52,13 @@ public interface PlatformHttpEndpointBuilderFactory {
          * component (the default), the HTTP server answers a request with
          * another content type with HTTP status 415 (Unsupported Media Type)
          * before the route is called. When not set, or set to
-         * &amp;#42;/&amp;#42;, any content type is accepted.
+         * &amp;#42;/&amp;#42;, any content type is accepted. With
+         * camel-platform-http-vertx it also decides whether a form body
+         * (application/x-www-form-urlencoded or multipart/form-data) is decoded
+         * into form fields, whether or not serverRequestValidation is enabled:
+         * only when consumes is not set, or contains a form content type or a
+         * wildcard (such as application/&amp;#42;). Otherwise the body is not
+         * decoded, so the limits of the form decoder do not apply.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -241,7 +247,9 @@ public interface PlatformHttpEndpointBuilderFactory {
         }
         /**
          * A comma separated list of the HTTP methods that this endpoint serves,
-         * such as GET,POST. When not set, all methods are served.
+         * such as GET,POST. Each method is trimmed and compared ignoring case.
+         * Use all, or leave the option unset, to serve all methods. A blank
+         * value fails the consumer at startup.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -467,7 +475,9 @@ public interface PlatformHttpEndpointBuilderFactory {
          * Whether to set the message body to a Map of the form fields of an
          * application/x-www-form-urlencoded or multipart/form-data request. The
          * form fields become message headers whether or not this is set. Has no
-         * effect when useBodyHandler is false.
+         * effect when useBodyHandler is false, or with
+         * camel-platform-http-vertx when consumes accepts no form content type,
+         * as the form is then not decoded.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -485,7 +495,9 @@ public interface PlatformHttpEndpointBuilderFactory {
          * Whether to set the message body to a Map of the form fields of an
          * application/x-www-form-urlencoded or multipart/form-data request. The
          * form fields become message headers whether or not this is set. Has no
-         * effect when useBodyHandler is false.
+         * effect when useBodyHandler is false, or with
+         * camel-platform-http-vertx when consumes accepts no form content type,
+         * as the form is then not decoded.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -708,9 +720,11 @@ public interface PlatformHttpEndpointBuilderFactory {
          * held in memory as one buffer: the body is copied into a stream cache
          * as it arrives (spooled to disk when stream caching spooling is
          * enabled), and the message body is an InputStream. A
-         * multipart/form-data request then fails. A response body that is an
-         * InputStream is streamed whether or not this is set. (currently only
-         * supported by camel-platform-http-vertx).
+         * multipart/form-data request then fails, unless consumes accepts no
+         * form content type: a form body is then streamed as it is, not
+         * decoded. A response body that is an InputStream is streamed whether
+         * or not this is set. (currently only supported by
+         * camel-platform-http-vertx).
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -729,9 +743,11 @@ public interface PlatformHttpEndpointBuilderFactory {
          * held in memory as one buffer: the body is copied into a stream cache
          * as it arrives (spooled to disk when stream caching spooling is
          * enabled), and the message body is an InputStream. A
-         * multipart/form-data request then fails. A response body that is an
-         * InputStream is streamed whether or not this is set. (currently only
-         * supported by camel-platform-http-vertx).
+         * multipart/form-data request then fails, unless consumes accepts no
+         * form content type: a form body is then streamed as it is, not
+         * decoded. A response body that is an InputStream is streamed whether
+         * or not this is set. (currently only supported by
+         * camel-platform-http-vertx).
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -747,7 +763,7 @@ public interface PlatformHttpEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -773,7 +789,7 @@ public interface PlatformHttpEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -979,6 +995,20 @@ public interface PlatformHttpEndpointBuilderFactory {
          * Since: 3.0
          * Maven coordinates: org.apache.camel:camel-platform-http
          * 
+         * @return the dsl builder for the headers' name.
+         */
+        default PlatformHttpHeaderNameBuilder platformHttp() {
+            return PlatformHttpHeaderNameBuilder.INSTANCE;
+        }
+        /**
+         * Platform HTTP (camel-platform-http)
+         * Expose HTTP endpoints using the HTTP server available in the current
+         * platform.
+         * 
+         * Category: http
+         * Since: 3.0
+         * Maven coordinates: org.apache.camel:camel-platform-http
+         * 
          * Syntax: <code>platform-http:path</code>
          * 
          * Path parameter: path (required)
@@ -1023,6 +1053,222 @@ public interface PlatformHttpEndpointBuilderFactory {
             return PlatformHttpEndpointBuilderFactory.endpointBuilder(componentName, path);
         }
 
+    }
+    /**
+     * The builder of headers' name for the Platform HTTP component.
+     */
+    public static class PlatformHttpHeaderNameBuilder {
+        /**
+         * The internal instance of the builder used to access to all the
+         * methods representing the name of headers.
+         */
+        public static final PlatformHttpHeaderNameBuilder INSTANCE = new PlatformHttpHeaderNameBuilder();
+
+        /**
+         * The HTTP method of the request, such as GET or POST.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpMethod}.
+         */
+        public String httpMethod() {
+            return "CamelHttpMethod";
+        }
+        /**
+         * The path of the request, such as /orders/42. With stripUriPrefix, the
+         * part of the path after the path of the endpoint.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpPath}.
+         */
+        public String httpPath() {
+            return "CamelHttpPath";
+        }
+        /**
+         * The URI of the request, without the scheme, host and port.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpUri}.
+         */
+        public String httpUri() {
+            return "CamelHttpUri";
+        }
+        /**
+         * The URL of the request, with the scheme, host and port.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpUrl}.
+         */
+        public String httpUrl() {
+            return "CamelHttpUrl";
+        }
+        /**
+         * The query string of the request, such as foo=bar&amp;beer=yes.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpQuery}.
+         */
+        public String httpQuery() {
+            return "CamelHttpQuery";
+        }
+        /**
+         * The query string of the request in the raw form it arrived in, before
+         * URL decoding.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpRawQuery}.
+         */
+        public String httpRawQuery() {
+            return "CamelHttpRawQuery";
+        }
+        /**
+         * The charset that the Content-Type of the request declares, if any.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpCharacterEncoding}.
+         */
+        public String httpCharacterEncoding() {
+            return "CamelHttpCharacterEncoding";
+        }
+        /**
+         * The Content-Type of the request body, and of the response body that
+         * the consumer sends.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Content-Type}.
+         */
+        public String contentType() {
+            return "Content-Type";
+        }
+        /**
+         * The HTTP status code of the response that the consumer sends. When it
+         * is not set, the status is 200, or 204 when the response has no body,
+         * or 500 when the exchange failed.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpResponseCode}.
+         */
+        public String httpResponseCode() {
+            return "CamelHttpResponseCode";
+        }
+        /**
+         * Set to Basic when the Authorization header of the request carries
+         * HTTP Basic credentials.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code Authentication}.
+         */
+        public String authentication() {
+            return "CamelAuthentication";
+        }
+        /**
+         * With the platform-http:proxy forward proxy of the Vert.x engine, the
+         * value of the Host header of the request: the server that the request
+         * is for.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code HttpHost}.
+         */
+        public String httpHost() {
+            return "CamelHttpHost";
+        }
+        /**
+         * The number of files that a multipart/form-data request uploads.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code AttachmentsSize}.
+         */
+        public String attachmentsSize() {
+            return "CamelAttachmentsSize";
+        }
+        /**
+         * The name of the uploaded file, without a path, when the request
+         * uploads one file. The body is then the file.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
+        /**
+         * The content type of the uploaded file, when the request uploads one
+         * file: from the extension of its name, or else the content type of the
+         * upload.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FileContentType}.
+         */
+        public String fileContentType() {
+            return "CamelFileContentType";
+        }
+        /**
+         * The size in bytes of the uploaded file, when the request uploads one
+         * file.
+         * 
+         * The option is a: {@code Long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FileLength}.
+         */
+        public String fileLength() {
+            return "CamelFileLength";
+        }
+        /**
+         * With the Vert.x engine, the path of the local copy of the uploaded
+         * file, when the request uploads one file.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code FilePath}.
+         */
+        public String filePath() {
+            return "CamelFilePath";
+        }
     }
     static PlatformHttpEndpointBuilder endpointBuilder(String componentName, String path) {
         class PlatformHttpEndpointBuilderImpl extends AbstractEndpointBuilder implements PlatformHttpEndpointBuilder, AdvancedPlatformHttpEndpointBuilder {

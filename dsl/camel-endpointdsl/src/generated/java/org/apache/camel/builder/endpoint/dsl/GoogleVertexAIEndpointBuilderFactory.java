@@ -1050,6 +1050,21 @@ public interface GoogleVertexAIEndpointBuilderFactory {
             return "CamelGoogleVertexAIMediaGcsUri";
         }
         /**
+         * The name of the file of a file body, such as the body of a file or
+         * FTP consumer: when CamelGoogleVertexAIMediaMimeType is not set,
+         * generateMultimodal takes the MIME type of the media from the
+         * extension of this name.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer generateMultimodal
+         * 
+         * @return the name of the header {@code FileName}.
+         */
+        public String fileName() {
+            return "CamelFileName";
+        }
+        /**
          * Set on the response by rawPredict and streamRawPredict: the publisher
          * of the partner model. The producer does not read it: the publisher is
          * the publisher option.

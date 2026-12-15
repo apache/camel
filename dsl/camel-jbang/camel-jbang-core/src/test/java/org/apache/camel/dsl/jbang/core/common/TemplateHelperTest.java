@@ -334,6 +334,7 @@ class TemplateHelperTest {
         model.put("SpringBootVersion", "3.4.0");
         model.put("JavaVersion", "21");
         model.put("CamelSpringBootVersion", "4.10.0");
+        model.put("CamelTestSpringArtifactId", "camel-test-spring-junit6");
         model.put("ProjectBuildOutputTimestamp", "2024-01-01T00:00:00Z");
         model.put("BuildProperties", "");
         model.put("Repositories", List.of());
@@ -577,6 +578,7 @@ class TemplateHelperTest {
         model.put("SpringBootVersion", "3.5.0");
         model.put("SpringBootWebStarter", "spring-boot-starter-web");
         model.put("CamelSpringBootVersion", "4.18.1");
+        model.put("CamelTestSpringArtifactId", "camel-test-spring-junit5");
         model.put("JavaVersion", "21");
         model.put("ProjectBuildOutputTimestamp", "2024-01-01T00:00:00Z");
         model.put("BuildProperties", "");

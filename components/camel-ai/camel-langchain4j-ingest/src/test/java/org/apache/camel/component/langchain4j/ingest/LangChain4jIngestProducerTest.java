@@ -32,6 +32,7 @@ import java.util.stream.IntStream;
 
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.document.DocumentSplitter;
+import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
 import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
@@ -54,12 +55,23 @@ class LangChain4jIngestProducerTest extends CamelTestSupport {
     @BindToRegistry("model")
     private final DeterministicEmbeddingModel model = new DeterministicEmbeddingModel(16);
 
-    /** Splits on '|' and deliberately propagates NO metadata, so the re-stamping must kick in. */
+    /** Emits segments with missing, partial and stale identity metadata. */
     @BindToRegistry("pipeSplitter")
     private final DocumentSplitter pipeSplitter = document -> {
         List<TextSegment> segments = new ArrayList<>();
         for (String part : document.text().split("\\|")) {
-            segments.add(TextSegment.from(part));
+            Metadata metadata = switch (part) {
+                case "beta" -> Metadata.from(Map.of(
+                        LangChain4jIngest.METADATA_DOCUMENT_ID,
+                        document.metadata().getString(LangChain4jIngest.METADATA_DOCUMENT_ID),
+                        "splitterTag", "partial"));
+                case "gamma" -> Metadata.from(Map.of(
+                        LangChain4jIngest.METADATA_DOCUMENT_ID, 42,
+                        LangChain4jIngest.METADATA_PIPELINE, "stale-pipeline",
+                        "splitterTag", "stale"));
+                default -> new Metadata();
+            };
+            segments.add(TextSegment.from(part, metadata));
         }
         return segments;
     };
@@ -166,17 +178,17 @@ class LangChain4jIngestProducerTest extends CamelTestSupport {
         var matches = store.search(EmbeddingSearchRequest.builder()
                 .queryEmbedding(model.embed("alpha").content())
                 .maxResults(100)
-                .build()).matches().stream()
-                .filter(m -> "doc-split".equals(
-                        m.embedded().metadata().getString(LangChain4jIngest.METADATA_DOCUMENT_ID)))
-                .toList();
+                .build()).matches();
         assertThat(matches).hasSize(3);
         assertThat(matches).extracting(m -> m.embedded().text())
                 .containsExactlyInAnyOrder("alpha", "beta", "gamma");
-        // the splitter dropped all metadata; the engine re-stamped the identity anyway
-        assertThat(matches).allSatisfy(m -> assertThat(
-                m.embedded().metadata().getString(LangChain4jIngest.METADATA_PIPELINE))
-                .isEqualTo("custom-splitter"));
+        assertThat(matches).allSatisfy(m -> {
+            Metadata metadata = m.embedded().metadata();
+            assertThat(metadata.getString(LangChain4jIngest.METADATA_DOCUMENT_ID)).isEqualTo("doc-split");
+            assertThat(metadata.getString(LangChain4jIngest.METADATA_PIPELINE)).isEqualTo("custom-splitter");
+        });
+        assertThat(matches).extracting(m -> m.embedded().metadata().getString("splitterTag"))
+                .containsExactlyInAnyOrder(null, "partial", "stale");
     }
 
     @Test

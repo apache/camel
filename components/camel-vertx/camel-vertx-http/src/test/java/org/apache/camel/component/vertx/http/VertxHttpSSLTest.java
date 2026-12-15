@@ -33,7 +33,7 @@ public class VertxHttpSSLTest extends VertxHttpTestSupport {
     @Test
     public void testSSLContextParametersFromRegistry() {
         String result
-                = template.requestBody(getProducerUri() + "?sslContextParameters=#clientSSLParameters", null, String.class);
+                = template.requestBody(getSslProducerUri() + "?sslContextParameters=#clientSSLParameters", null, String.class);
         assertEquals("Hello World", result);
     }
 

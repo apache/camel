@@ -32,37 +32,64 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonConfiguration {
 
-    @UriPath
+    @UriPath(description = "The ID of the spreadsheet to poll, as found in the URL of the spreadsheet.")
     @Metadata(required = true)
     private String spreadsheetId;
-    @UriParam
+    @UriParam(description = "The OAuth 2.0 scopes to request, separated by commas, such as"
+                            + " https://www.googleapis.com/auth/spreadsheets.readonly (see SheetsScopes). They apply to"
+                            + " serviceAccountKey and to the Application Default Credentials; with clientId and"
+                            + " clientSecret the scopes are those granted with the refresh token, and this option is"
+                            + " not used. No scopes are requested by default.")
     private String scopes;
-    @UriParam
+    @UriParam(description = "The OAuth 2.0 client ID of the application. When clientId and clientSecret are both set,"
+                            + " the client uses OAuth 2.0 with accessToken and refreshToken; otherwise it uses"
+                            + " serviceAccountKey, or the Application Default Credentials when that is not set either.")
     private String clientId;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth 2.0 client secret of the application, used together with clientId.")
     private String clientSecret;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth 2.0 access token, used with clientId and clientSecret. An access token typically"
+                            + " expires after an hour, so set refreshToken for long-running use.")
     private String accessToken;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token"
+                            + " whenever the current one expires. Needed when the application runs for a long time.")
     private String refreshToken;
-    @UriParam
+    @UriParam(description = "The application name that the client sends in the User-Agent header of each request, such"
+                            + " as camel-google-sheets/1.0.")
     private String applicationName;
-    @UriParam
+    @UriParam(description = "The maximum number of rows (or columns, by majorDimension) kept of each range: the"
+                            + " values after it are dropped from the ValueRange, or with splitResults, no message is"
+                            + " sent for them. Only used when range is set. The default 0 means no limit.")
     private int maxResults;
-    @UriParam
+    @UriParam(description = "The ranges whose values each poll gets, in A1 notation and separated by commas, such as"
+                            + " Sheet1!A1:C10. When not set, each poll gets the whole spreadsheet instead.")
     private String range;
-    @UriParam
+    @UriParam(description = "Whether the spreadsheet that a poll gets includes the grid data: the cells of each sheet"
+                            + " with their values and formats. Only used when range is not set.")
     private boolean includeGridData;
-    @UriParam
+    @UriParam(description = "Whether to send one message per row (or column, by majorDimension) of each range, with the"
+                            + " List of its values as body, instead of one message per range with its ValueRange. Only"
+                            + " used when range is set.")
     private boolean splitResults;
-    @UriParam(enums = "ROWS,COLUMNS,DIMENSION_UNSPECIFIED", defaultValue = "ROWS")
+    @UriParam(enums = "ROWS,COLUMNS,DIMENSION_UNSPECIFIED", defaultValue = "ROWS",
+              description = "Whether the values of a range are grouped by rows (ROWS) or by columns (COLUMNS). Only used"
+                            + " when range is set.")
     private String majorDimension = "ROWS";
-    @UriParam(enums = "FORMATTED_VALUE,UNFORMATTED_VALUE,FORMULA", defaultValue = "FORMATTED_VALUE")
+    @UriParam(enums = "FORMATTED_VALUE,UNFORMATTED_VALUE,FORMULA", defaultValue = "FORMATTED_VALUE",
+              description = "How the values of a range are rendered: FORMATTED_VALUE as calculated and formatted by the"
+                            + " format of the cell, UNFORMATTED_VALUE as calculated but not formatted, FORMULA as the"
+                            + " formula of the cell (not calculated). Only used when range is set.")
     private String valueRenderOption = "FORMATTED_VALUE";
     /* Service account */
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The JSON key file of a service account, used when clientId and clientSecret are not set."
+                            + " It is loaded from the classpath by default; use a prefix such as file: for another"
+                            + " location.")
     private String serviceAccountKey;
-    @UriParam
+    @UriParam(description = "The email address of the user that the service account impersonates, with domain-wide"
+                            + " delegation. Used only with serviceAccountKey.")
     private String delegate;
 
     @Override
@@ -70,9 +97,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return clientId;
     }
 
-    /**
-     * Client ID of the sheets application
-     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -82,9 +106,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return clientSecret;
     }
 
-    /**
-     * Client secret of the sheets application
-     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -94,9 +115,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return accessToken;
     }
 
-    /**
-     * OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage.
-     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -106,10 +124,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return refreshToken;
     }
 
-    /**
-     * OAuth 2 refresh token. Using this, the Google Sheets component can obtain a new accessToken whenever the current
-     * one expires - a necessity if the application is long-lived.
-     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -118,9 +132,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return applicationName;
     }
 
-    /**
-     * Google Sheets application name. Example would be "camel-google-sheets/1.0"
-     */
     public void setApplicationName(String applicationName) {
         this.applicationName = applicationName;
     }
@@ -138,13 +149,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         }
     }
 
-    /**
-     * Specifies the level of permissions you want a sheets application to have to a user account. See
-     * https://developers.google.com/identity/protocols/googlescopes for more info. Multiple scopes can be separated by
-     * comma.
-     *
-     * @see com.google.api.services.sheets.v4.SheetsScopes
-     */
     public void setScopes(String scopes) {
         this.scopes = scopes;
     }
@@ -153,9 +157,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return spreadsheetId;
     }
 
-    /**
-     * Specifies the spreadsheet identifier that is used to identify the target to obtain.
-     */
     public void setSpreadsheetId(String spreadsheetId) {
         this.spreadsheetId = spreadsheetId;
     }
@@ -164,10 +165,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return maxResults;
     }
 
-    /**
-     * Specify the maximum number of returned results. This will limit the number of rows in a returned value range data
-     * set or the number of returned value ranges in a batch request.
-     */
     public void setMaxResults(int maxResults) {
         this.maxResults = maxResults;
     }
@@ -176,9 +173,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return range;
     }
 
-    /**
-     * Specifies the range of rows and columns in a sheet to get data from.
-     */
     public void setRange(String range) {
         this.range = range;
     }
@@ -187,9 +181,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return majorDimension;
     }
 
-    /**
-     * Specifies the major dimension that results should use..
-     */
     public void setMajorDimension(String majorDimension) {
         this.majorDimension = majorDimension;
     }
@@ -198,9 +189,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return valueRenderOption;
     }
 
-    /**
-     * Determines how values should be rendered in the output.
-     */
     public void setValueRenderOption(String valueRenderOption) {
         this.valueRenderOption = valueRenderOption;
     }
@@ -209,9 +197,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return includeGridData;
     }
 
-    /**
-     * True if grid data should be returned.
-     */
     public void setIncludeGridData(boolean includeGridData) {
         this.includeGridData = includeGridData;
     }
@@ -220,11 +205,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return splitResults;
     }
 
-    /**
-     * True if value range result should be split into rows or columns to process each of them individually. When true
-     * each row or column is represented with a separate exchange in batch processing. Otherwise value range object is
-     * used as exchange junk size.
-     */
     public void setSplitResults(boolean splitResults) {
         this.splitResults = splitResults;
     }
@@ -234,11 +214,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return serviceAccountKey;
     }
 
-    /**
-     * Sets "*.json" file with credentials for Service account
-     *
-     * @param serviceAccountKey String file, classpath, or http url
-     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -248,9 +223,6 @@ public class GoogleSheetsStreamConfiguration implements Cloneable, GoogleCommonC
         return delegate;
     }
 
-    /**
-     * Delegate for wide-domain service account
-     */
     public void setDelegate(String delegate) {
         this.delegate = delegate;
     }

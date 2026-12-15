@@ -2,7 +2,7 @@
 :doctitle: Micrometer Prometheus
 :shortname: micrometer-prometheus
 :artifactid: camel-micrometer-prometheus
-:description: Camel Micrometer Prometheus for Camel Main
+:description: Serve the Micrometer metrics of Camel and the JVM in Prometheus format on the management HTTP server of Camel Main (default path /observe/metrics)
 :since: 4.3
 :supportlevel: Stable
 :tabs-sync-option:

@@ -23,10 +23,9 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Expression;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.StaticService;
-import org.apache.camel.spi.CamelEvent;
 import org.apache.camel.spi.Language;
 import org.apache.camel.support.DefaultExchange;
-import org.apache.camel.support.SimpleEventNotifierSupport;
+import org.apache.camel.support.LifecycleStrategySupport;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
@@ -55,18 +54,25 @@ public class DependencyDownloaderPropertiesComponent extends ServiceSupport impl
 
     @Override
     protected void doBuild() throws Exception {
-        camelContext.getManagementStrategy().addEventNotifier(new SimpleEventNotifierSupport() {
+        // a lifecycle strategy and not an event notifier: the management strategy, which holds the event notifiers, is
+        // only created when the CamelContext is built, and KameletMain adds this service before.
+        // The scan now runs before MainAutowiredLifecycleStrategy (ordered last), and no longer after all the lifecycle
+        // strategies: the beans that it binds (such as the DataSource of spring.datasource.url) are in the registry
+        // before Camel Main autowires the components created so far.
+        camelContext.addLifecycleStrategy(new LifecycleStrategySupport() {
             @Override
-            public void notify(CamelEvent event) throws Exception {
-                // scan properties and detect dependencies to download and services to auto-configure
-                properties = camelContext.getPropertiesComponent().loadProperties();
-                resolveKnownDependencies();
-                autoConfigureServices();
-            }
-
-            @Override
-            public boolean isEnabled(CamelEvent event) {
-                return event instanceof CamelEvent.CamelContextInitializingEvent;
+            public void onContextInitializing(CamelContext context) {
+                try {
+                    // scan properties and detect dependencies to download and services to auto-configure
+                    properties = camelContext.getPropertiesComponent().loadProperties();
+                    resolveKnownDependencies();
+                    autoConfigureServices();
+                } catch (Exception e) {
+                    // the event notifier used before logged and ignored a failure, so keep doing that
+                    LOG.warn("Error resolving dependencies and auto-configuring services from properties."
+                             + " This exception will be ignored.",
+                            e);
+                }
             }
         });
     }

@@ -81,7 +81,8 @@ public class GoogleDriveEndpoint extends AbstractApiEndpoint<GoogleDriveApiName,
     private final Lock clientLock = new ReentrantLock();
     private volatile Drive client;
 
-    @UriParam
+    @UriParam(description = "To use a custom GoogleDriveClientFactory to create the client. The default is"
+                            + " BatchGoogleDriveClientFactory.")
     private GoogleDriveClientFactory clientFactory;
 
     public GoogleDriveEndpoint(String uri, GoogleDriveComponent component,
@@ -185,10 +186,6 @@ public class GoogleDriveEndpoint extends AbstractApiEndpoint<GoogleDriveApiName,
         return clientFactory;
     }
 
-    /**
-     * To use the GoogleCalendarClientFactory as factory for creating the client. Will by default use
-     * {@link BatchGoogleDriveClientFactory}
-     */
     public void setClientFactory(GoogleDriveClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

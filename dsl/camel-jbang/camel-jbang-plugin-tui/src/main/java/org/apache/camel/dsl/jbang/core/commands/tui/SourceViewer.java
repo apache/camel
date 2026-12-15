@@ -57,6 +57,7 @@ import dev.tamboui.widgets.input.TextAreaState;
 import dev.tamboui.widgets.paragraph.Paragraph;
 import dev.tamboui.widgets.scrollbar.Scrollbar;
 import dev.tamboui.widgets.scrollbar.ScrollbarState;
+import org.apache.camel.dsl.jbang.assist.DocEntry;
 import org.apache.camel.dsl.jbang.core.commands.ai.QuickFixes;
 import org.apache.camel.support.LoggerHelper;
 import org.apache.camel.util.FileUtil;
@@ -64,7 +65,7 @@ import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 
-import static org.apache.camel.dsl.jbang.core.commands.tui.SourceRefactorings.*;
+import static org.apache.camel.dsl.jbang.assist.SourceRefactorings.*;
 import static org.apache.camel.dsl.jbang.core.commands.tui.SourceValidationSupport.*;
 import static org.apache.camel.dsl.jbang.core.commands.tui.YamlSourceContext.*;
 
@@ -73,24 +74,6 @@ import static org.apache.camel.dsl.jbang.core.commands.tui.YamlSourceContext.*;
  * needs to show route source code. Supports a plain-text edit mode for local files (dev mode / local folder).
  */
 class SourceViewer {
-
-    record DocEntry(String text, boolean deprecated, String title) {
-        DocEntry(String text, boolean deprecated) {
-            this(text, deprecated, null);
-        }
-
-        static DocEntry of(String text) {
-            return new DocEntry(text, false, null);
-        }
-
-        static DocEntry deprecated(String text) {
-            return new DocEntry(text, true, null);
-        }
-
-        static DocEntry withTitle(String title, String text) {
-            return new DocEntry(text, false, title);
-        }
-    }
 
     @FunctionalInterface
     interface EditQuickDocProvider {

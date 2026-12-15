@@ -50,7 +50,7 @@ class DependencyCheckTest {
         assertThat(Versions.isStable("4.2.20.Final")).isTrue();
         assertThat(Versions.isStable("33.4.0-jre")).isTrue();
         assertThat(Versions.isStable("1.0-source")).isTrue();
-        assertThat(Versions.isStable("4.24.0-SNAPSHOT")).isFalse();
+        assertThat(Versions.isStable("4.25.0-SNAPSHOT")).isFalse();
         assertThat(Versions.isStable("3.9.0-RC1")).isFalse();
         assertThat(Versions.isStable("4.0.0.CR2")).isFalse();
         assertThat(Versions.isStable("5.10.0-M1")).isFalse();
@@ -130,10 +130,10 @@ class DependencyCheckTest {
     void camelReleaseOfTheLatestAndOfASnapshot() {
         assertThat(CamelRelease.of("4.23.0", releases(), LocalDate.parse("2026-11-21")).summary())
                 .isEqualTo("Camel 4.23.0, end of life 2027-01-10 · the latest release");
-        CamelRelease snapshot = CamelRelease.of("4.24.0-SNAPSHOT", releases(), LocalDate.parse("2026-11-21"));
+        CamelRelease snapshot = CamelRelease.of("4.25.0-SNAPSHOT", releases(), LocalDate.parse("2026-11-21"));
         assertThat(snapshot.released()).isFalse();
         assertThat(snapshot.latest()).isNull();
-        assertThat(snapshot.summary()).isEqualTo("Camel 4.24.0-SNAPSHOT (not released)");
+        assertThat(snapshot.summary()).isEqualTo("Camel 4.25.0-SNAPSHOT (not released)");
         assertThat(CamelRelease.of(null, releases(), LocalDate.now())).isNull();
     }
 

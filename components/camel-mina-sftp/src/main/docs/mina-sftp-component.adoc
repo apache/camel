@@ -624,14 +624,14 @@ from("mina-sftp://user@host/path?password=secret&readBufferSize=65536&writeBuffe
 
 | `readBufferSize`
 | MINA default
-| Buffer size in bytes for reading data from SFTP connections
+| Size in bytes of each SFTP read request sent to the server. Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped.
 
 | `writeBufferSize`
 | MINA default
-| Buffer size in bytes for writing data to SFTP connections
+| Size in bytes of each SFTP write request sent to the server. Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped.
 |===
 
-IMPORTANT: The maximum recommended buffer size is `126976` bytes (~124KB). Larger values may cause data corruption in Apache MINA SSHD.
+IMPORTANT: The maximum effective buffer size is `129536` bytes (~126.5 KB). Values above this limit are capped silently, as larger SFTP data frames can cause data corruption in Apache MINA SSHD (see SSHD-1069). Values in the range 1–255 are rejected with an exception at connect time.
 
 The deprecated `bulkRequests` parameter is still accepted for backward compatibility but new configurations should use `readBufferSize` and `writeBufferSize` directly.
 
@@ -685,6 +685,18 @@ Common permission values:
 Values are validated at endpoint startup. Invalid values cause a clear error message.
 
 IMPORTANT: The `chmod` and `chmodDirectory` options only work on POSIX-compatible SFTP servers. Windows SFTP servers may ignore these settings.
+
+=== Directory permissions and the setgid bit
+
+With `chmodDirectory`, Camel sends a `chmod` request for each directory it creates, also for the intermediate
+directories of the path. The server decides what the request does. On a POSIX server, `chmod` silently clears the
+setgid bit (such as `2770`) when the user is not a member of the group that owns the directory, and the server still
+replies with success. This happens, for example, when a directory is created below a setgid parent: it inherits the
+group of the parent, and a user outside that group ends with `770` instead of `2770`. A directory created afterwards
+below it gets the primary group of the user instead, so it keeps the bit and the result looks inconsistent.
+
+To keep the setgid bit on all the directories, add the user of the SFTP connection to the group that owns the
+directory, or make that group the primary group of the user.
 
 == Symbolic Links
 

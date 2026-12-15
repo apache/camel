@@ -33,37 +33,48 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 @Configurer(extended = true)
 public class GoogleMailConfiguration implements GoogleCommonConfiguration {
-    @UriPath
+    @UriPath(description = "The Gmail API resource to call: attachments, drafts, history, labels, messages, threads or "
+                           + "users.")
     @Metadata(required = true)
     private GoogleMailApiName apiName;
-    @UriPath(enums = "batchDelete,batchModify,create,delete,get,getProfile,gmailImport,insert,list,modify,patch,send,stop,trash,untrash,update,watch")
+    @UriPath(description = "The method to call on the resource selected by apiName, such as send, get or list for "
+                           + "messages.",
+             enums = "batchDelete,batchModify,create,delete,get,getProfile,gmailImport,insert,list,modify,patch,send,stop,trash,untrash,update,watch")
     @Metadata(required = true)
     private String methodName;
-    @UriParam
+    @UriParam(description = "The OAuth 2.0 client ID of the application.")
     private String clientId;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(description = "The OAuth 2.0 client secret of the application.", label = "security", security = "secret")
     private String clientSecret;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(description = "The OAuth 2.0 access token. An access token typically expires after an hour, so set "
+                            + "refreshToken for long-running use.",
+              label = "security", security = "secret")
     private String accessToken;
-    @UriParam(label = "security", security = "secret")
+    @UriParam(description = "The OAuth 2.0 refresh token. With it, the component obtains a new access token whenever "
+                            + "the current one expires, which a long-running application needs.",
+              label = "security", security = "secret")
     private String refreshToken;
-    @UriParam
+    @UriParam(description = "The name of the application, sent to Google in the User-Agent header of each request, for "
+                            + "example camel-google-mail/1.0.")
     private String applicationName;
     /* Service account */
-    @UriParam(label = "security")
+    @UriParam(description = "The key of a service account, in JSON format, to authenticate as that service account. A "
+                            + "key encoded in Base64 is accepted with the prefix base64:.",
+              label = "security")
     private String serviceAccountKey;
-    @UriParam
+    @UriParam(description = "The email address of the user to impersonate with domain-wide delegation of the service "
+                            + "account (serviceAccountKey).")
     private String delegate;
-    @UriParam
+    @UriParam(description = "The OAuth 2.0 scopes, separated by comma, that set the access the application has to the "
+                            + "mailbox, such as https://www.googleapis.com/auth/gmail.readonly. See "
+                            + "https://developers.google.com/identity/protocols/oauth2/scopes for the scopes of the Gmail "
+                            + "API.")
     private String scopes;
 
     public GoogleMailApiName getApiName() {
         return apiName;
     }
 
-    /**
-     * What kind of operation to perform
-     */
     public void setApiName(GoogleMailApiName apiName) {
         this.apiName = apiName;
     }
@@ -72,9 +83,6 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return methodName;
     }
 
-    /**
-     * What sub operation to use for the selected operation
-     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -84,9 +92,6 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return clientId;
     }
 
-    /**
-     * Client ID of the mail application
-     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -96,9 +101,6 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return clientSecret;
     }
 
-    /**
-     * Client secret of the mail application
-     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -108,9 +110,6 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return accessToken;
     }
 
-    /**
-     * OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage.
-     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -120,10 +119,6 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return refreshToken;
     }
 
-    /**
-     * OAuth 2 refresh token. Using this, the Google Mail component can obtain a new accessToken whenever the current
-     * one expires - a necessity if the application is long-lived.
-     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -132,9 +127,6 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return applicationName;
     }
 
-    /**
-     * Google mail application name. Example would be "camel-google-mail/1.0"
-     */
     public void setApplicationName(String applicationName) {
         this.applicationName = applicationName;
     }
@@ -144,12 +136,6 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return serviceAccountKey;
     }
 
-    /**
-     * Service account key in json format to authenticate an application as a service account. Accept base64 adding the
-     * prefix "base64:"
-     *
-     * @param serviceAccountKey String file, classpath, base64, or http url
-     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -159,9 +145,6 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         return delegate;
     }
 
-    /**
-     * Delegate for wide-domain service account
-     */
     public void setDelegate(String delegate) {
         this.delegate = delegate;
     }
@@ -179,13 +162,6 @@ public class GoogleMailConfiguration implements GoogleCommonConfiguration {
         }
     }
 
-    /**
-     * Specifies the level of permissions you want a calendar application to have to a user account. See
-     * https://developers.google.com/identity/protocols/googlescopes for more info. Multiple scopes can be separated by
-     * comma.
-     *
-     * @see com.google.api.services.gmail.GmailScopes
-     */
     public void setScopes(String scopes) {
         this.scopes = scopes;
     }

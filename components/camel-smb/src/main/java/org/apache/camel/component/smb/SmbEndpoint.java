@@ -52,7 +52,7 @@ import org.slf4j.LoggerFactory;
  */
 @UriEndpoint(firstVersion = "4.3.0", scheme = "smb", title = "SMB", syntax = "smb:hostname:port/shareName/path",
              headersClass = SmbConstants.class, category = { Category.FILE })
-@Metadata(excludeProperties = "appendChars,readLockIdempotentReleaseAsync,readLockIdempotentReleaseAsyncPoolSize,"
+@Metadata(excludeProperties = "appendChars,readLockMarkerFile,readLockIdempotentReleaseAsync,readLockIdempotentReleaseAsyncPoolSize,"
                               + "readLockIdempotentReleaseDelay,readLockIdempotentReleaseExecutorService,"
                               + "readLockDeleteOrphanLockFiles,readLockRemoveOnCommit,readLockRemoveOnRollback,"
                               + "directoryMustExist,extendedAttributes,probeContentType,"
@@ -258,8 +258,14 @@ public class SmbEndpoint extends GenericFileEndpoint<FileIdBothDirectoryInformat
     }
 
     /**
-     * Used by consumer, to only poll the files if it has exclusive read-lock on the file (i.e. the file is not
-     * in-progress or being written). The supported read locks are none, rename and changed.
+     * Used by the consumer to only pick up a file that is not being written, by first getting an exclusive read lock on
+     * it. The supported read locks are:&lt;p/&gt; - none - No read lock is used.&lt;p/&gt; - changed - Lists the file
+     * every readLockCheckInterval, and gets the lock once its length and change time are the same as at the previous
+     * check (or, with readLockMinAge, once the file is older than that) and it has at least readLockMinLength bytes. It
+     * waits up to readLockTimeout, so it cannot consume files as fast as the others.&lt;p/&gt; - rename - Renames the
+     * file, and back, to test whether it can get the lock. When the rename fails, the file is skipped with a WARN and
+     * tried again on the next poll.&lt;p/&gt; The other read locks of the file component (markerFile, fileLock and the
+     * idempotent read locks) are not supported, and fail when the consumer is created.
      */
     @Override
     public void setReadLock(String readLock) {

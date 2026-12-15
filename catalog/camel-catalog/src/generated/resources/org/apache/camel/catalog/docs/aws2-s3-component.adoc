@@ -110,6 +110,15 @@ If you don't specify an operation, explicitly the producer will do:
 - a single file upload
 - a multipart upload if multiPartUpload option is enabled
 
+With `multiPartUpload=true`, a body smaller than `partSize` is uploaded with a single PutObject, and a larger body
+with a multipart upload in parts of `partSize` bytes. A stream whose length is not known (not a file or a stream
+cache, and no `CamelAwsS3ContentLength` header) is uploaded part by part as it is read, instead of being copied
+first to find its length: the producer holds one part (`partSize` bytes) in memory. As S3 accepts at most 10,000
+parts, such a stream can be at most 10,000 times `partSize` (about 244 GiB with the default `partSize` of 25 MiB): a
+larger stream fails, and its multipart upload is aborted. A `partSize` of 2 GiB or more does not fit in memory as one
+part: the stream is then copied first to find its length, as without `multiPartUpload`. See
+xref:manual::large-payloads.adoc[Large payloads].
+
 == Examples
 
 For example, to read file `hello.txt` from bucket `helloBucket`, use the following snippet:
@@ -283,6 +292,11 @@ object keeps its key in the other bucket.
 === Using the customer key as encryption
 
 We introduced also the customer key support (an alternative of using KMS). The following code shows an example.
+
+NOTE: Amazon S3 blocks SSE-C by default on the general purpose buckets created since April 2026. An upload with a
+customer key to such a bucket, also one created by `autoCreateBucket=true`, is rejected with a `403 AccessDenied`.
+Allow SSE-C on the bucket before you use `useCustomerKey=true`, with `PutBucketEncryption` and `BlockedEncryptionTypes`
+set to `NONE`. Reading an object already stored with SSE-C is not affected.
 
 ._Java-only: programmatic customer key encryption setup_
 

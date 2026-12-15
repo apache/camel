@@ -16,10 +16,15 @@
  */
 package org.apache.camel.component.kubernetes.config_maps.vault;
 
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
+import io.fabric8.kubernetes.api.model.ConfigMapBuilder;
+import io.fabric8.kubernetes.api.model.SecretBuilder;
+import io.fabric8.kubernetes.client.NamespacedKubernetesClient;
+import io.fabric8.kubernetes.client.server.mock.EnableKubernetesMockClient;
 import org.apache.camel.component.kubernetes.properties.ConfigMapPropertiesFunction;
 import org.apache.camel.console.DevConsole;
 import org.apache.camel.support.PluginHelper;
@@ -34,7 +39,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@EnableKubernetesMockClient(crud = true)
 public class ConfigmapsDevConsoleTest extends CamelTestSupport {
+
+    NamespacedKubernetesClient client;
 
     @Test
     public void testConfigmapsConsoleResolves() {
@@ -67,27 +75,23 @@ public class ConfigmapsDevConsoleTest extends CamelTestSupport {
     }
 
     @Test
-    public void testConfiguredNamesJson() throws Exception {
-        context.getVaultConfiguration().kubernetesConfigmaps().setConfigmaps("zulu,alpha");
-        context.getVaultConfiguration().kubernetes().setSecrets("unrelated");
+    public void testConfigMapsInUseJson() throws Exception {
         context.getVaultConfiguration().kubernetesConfigmaps().setRefreshEnabled(true);
         context.getVaultConfiguration().kubernetes().setRefreshEnabled(false);
-        DevConsole con = startConsole();
+        DevConsole con = startConsoleWithConfigMapsInUse();
         Map<?, ?> out = (Map<?, ?>) con.call(DevConsole.MediaType.JSON);
         assertEquals(true, out.get("refreshEnabled"));
         assertEquals(List.of(Map.of("name", "alpha"), Map.of("name", "zulu")), out.get("configmaps"));
     }
 
     @Test
-    public void testConfiguredNamesText() throws Exception {
-        context.getVaultConfiguration().kubernetesConfigmaps().setConfigmaps("zulu,alpha");
-        context.getVaultConfiguration().kubernetes().setSecrets("unrelated");
-        DevConsole con = startConsole();
+    public void testConfigMapsInUseText() throws Exception {
+        DevConsole con = startConsoleWithConfigMapsInUse();
         String out = (String) con.call(DevConsole.MediaType.TEXT);
-        assertTrue(out.contains("Config maps in use:"));
-        assertTrue(out.contains("alpha"));
-        assertTrue(out.contains("zulu"));
-        assertTrue(out.indexOf("alpha") < out.indexOf("zulu"));
+        int inUse = out.indexOf("Config maps in use:");
+        assertTrue(inUse >= 0);
+        assertTrue(out.indexOf("alpha") > inUse);
+        assertTrue(out.indexOf("zulu") > out.indexOf("alpha"));
         assertFalse(out.contains("unrelated"));
     }
 
@@ -113,6 +117,27 @@ public class ConfigmapsDevConsoleTest extends CamelTestSupport {
         properties.setProperty("camel.kubernetes-config.local-mode", "true");
         context.getPropertiesComponent().setInitialProperties(properties);
         context.getPropertiesComponent().addPropertiesFunction(new ConfigMapPropertiesFunction());
+        DevConsole con = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("kubernetes-configmaps");
+        ServiceHelper.startService(con);
+        return con;
+    }
+
+    /**
+     * Starts the console once a configmap placeholder looked up the config map zulu, a configmap-binary placeholder the
+     * config map alpha, and a secret placeholder the secret unrelated
+     */
+    private DevConsole startConsoleWithConfigMapsInUse() throws Exception {
+        client.configMaps().resource(new ConfigMapBuilder().withNewMetadata().withName("zulu").endMetadata()
+                .addToData("key", "value").build()).create();
+        client.configMaps().resource(new ConfigMapBuilder().withNewMetadata().withName("alpha").endMetadata()
+                .addToBinaryData("key", Base64.getEncoder().encodeToString("value".getBytes())).build()).create();
+        client.secrets().resource(new SecretBuilder().withNewMetadata().withName("unrelated").endMetadata()
+                .addToData("key", Base64.getEncoder().encodeToString("value".getBytes())).build()).create();
+        // the properties functions use the client of the application
+        context.getRegistry().bind("kubernetesClient", client);
+        context.resolvePropertyPlaceholders("{{configmap:zulu/key}}");
+        context.resolvePropertyPlaceholders("{{configmap-binary:alpha/key}}");
+        context.resolvePropertyPlaceholders("{{secret:unrelated/key}}");
         DevConsole con = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("kubernetes-configmaps");
         ServiceHelper.startService(con);
         return con;

@@ -33,7 +33,7 @@ import org.openstack4j.core.transport.Config;
 import static org.apache.camel.component.openstack.common.OpenstackConstants.SCHEME_CINDER;
 
 /**
- * Access data in OpenStack Cinder block storage.
+ * Manage volumes and volume snapshots in OpenStack Cinder block storage.
  */
 @UriEndpoint(firstVersion = "2.19.0", scheme = SCHEME_CINDER, title = "OpenStack Cinder", syntax = "openstack-cinder:host",
              category = { Category.CONTAINER }, producerOnly = true, headersClass = CinderConstants.class)
@@ -52,33 +52,39 @@ import static org.apache.camel.component.openstack.common.OpenstackConstants.SCH
 @Deprecated(since = "4.24")
 public class CinderEndpoint extends AbstractOpenstackEndpoint {
 
-    @UriParam(enums = "snapshots,volumes")
+    @UriParam(enums = "snapshots,volumes", description = "The kind of Cinder resource to manage: volumes or snapshots.")
     @Metadata(required = true)
     String subsystem;
-    @UriPath
+    @UriPath(description = "The URL of the OpenStack Identity service (Keystone) to authenticate with, for example "
+                           + "http://controller:5000/v3.")
     @Metadata(required = true)
     private String host;
-    @UriParam(defaultValue = "default")
+    @UriParam(defaultValue = "default",
+              description = "The name of the domain the user belongs to, used to authenticate with Identity API V3 (not used "
+                            + "with V2).")
     private String domain = "default";
-    @UriParam
+    @UriParam(description = "The ID of the project to scope the authentication to (the tenant ID with Identity API V2).")
     @Metadata(required = true)
     private String project;
 
-    @UriParam
+    @UriParam(description = "The operation to perform: create, get, getAll, update or delete, and for volumes also getAllTypes.")
     private String operation;
 
-    @UriParam
+    @UriParam(description = "The name of the OpenStack user to authenticate as.")
     @Metadata(required = true, security = "secret")
     private String username;
 
-    @UriParam
+    @UriParam(description = "The password of the OpenStack user.")
     @Metadata(required = true, security = "secret")
     private String password;
 
-    @UriParam
+    @UriParam(description = "The openstack4j client configuration (org.openstack4j.core.transport.Config), for example to "
+                            + "set connection and read timeouts, an SSLContext or a proxy. When not set, the openstack4j "
+                            + "defaults are used.")
     private Config config;
 
-    @UriParam(defaultValue = V3, enums = "V2,V3")
+    @UriParam(defaultValue = V3, enums = "V2,V3",
+              description = "The version of the OpenStack Identity API to authenticate with: V3 or V2.")
     private String apiVersion = V3;
 
     public CinderEndpoint(String uri, CinderComponent component) {
@@ -101,9 +107,6 @@ public class CinderEndpoint extends AbstractOpenstackEndpoint {
         return subsystem;
     }
 
-    /**
-     * OpenStack Cinder subsystem
-     */
     public void setSubsystem(String subsystem) {
         this.subsystem = subsystem;
     }
@@ -113,9 +116,6 @@ public class CinderEndpoint extends AbstractOpenstackEndpoint {
         return domain;
     }
 
-    /**
-     * Authentication domain
-     */
     public void setDomain(String domain) {
         this.domain = domain;
     }
@@ -125,9 +125,6 @@ public class CinderEndpoint extends AbstractOpenstackEndpoint {
         return project;
     }
 
-    /**
-     * The project ID
-     */
     public void setProject(String project) {
         this.project = project;
     }
@@ -137,9 +134,6 @@ public class CinderEndpoint extends AbstractOpenstackEndpoint {
         return operation;
     }
 
-    /**
-     * The operation to do
-     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -149,9 +143,6 @@ public class CinderEndpoint extends AbstractOpenstackEndpoint {
         return username;
     }
 
-    /**
-     * OpenStack username
-     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -161,9 +152,6 @@ public class CinderEndpoint extends AbstractOpenstackEndpoint {
         return password;
     }
 
-    /**
-     * OpenStack password
-     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -173,9 +161,6 @@ public class CinderEndpoint extends AbstractOpenstackEndpoint {
         return host;
     }
 
-    /**
-     * OpenStack host url
-     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -185,9 +170,6 @@ public class CinderEndpoint extends AbstractOpenstackEndpoint {
         return config;
     }
 
-    /**
-     * OpenStack configuration
-     */
     public void setConfig(Config config) {
         this.config = config;
     }
@@ -197,9 +179,6 @@ public class CinderEndpoint extends AbstractOpenstackEndpoint {
         return apiVersion;
     }
 
-    /**
-     * OpenStack API version
-     */
     public void setApiVersion(String apiVersion) {
         this.apiVersion = apiVersion;
     }

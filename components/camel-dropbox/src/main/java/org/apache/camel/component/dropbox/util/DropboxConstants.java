@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.dropbox.util;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public interface DropboxConstants {
@@ -30,7 +31,9 @@ public interface DropboxConstants {
               javaType = "String")
     String HEADER_NEW_REMOTE_PATH = "CamelDropboxNewRemotePath";
     @Metadata(label = "put",
-              description = "The file or folder on the local file system to upload, used instead of the localPath option.",
+              description = "The file or folder on the local file system to upload, used instead of the localPath option."
+                            + " It is used only when the allowLocalPathFromHeader option is true; otherwise a put with"
+                            + " this header fails.",
               javaType = "String")
     String HEADER_LOCAL_PATH = "CamelDropboxLocalPath";
     @Metadata(label = "put", description = "The upload mode, add or force, used instead of the uploadMode option.",
@@ -42,6 +45,10 @@ public interface DropboxConstants {
               description = "The file name that put appends to a remote path that ends with / and does not exist yet, when it uploads the message body. When not set, the CamelFileName header is used, else the message id.",
               javaType = "String")
     String HEADER_PUT_FILE_NAME = "CamelDropboxPutFileName";
+    @Metadata(label = "put",
+              description = "The file name that put appends to a remote path that ends with / and does not exist yet, when it uploads the message body and the CamelDropboxPutFileName header is not set. When neither is set, the message id is used.",
+              javaType = "String")
+    String FILE_NAME = Exchange.FILE_NAME;
     @Metadata(label = "get",
               description = "The Dropbox path of the downloaded file, when get returns exactly one file (the body is then its content).",
               javaType = "String")

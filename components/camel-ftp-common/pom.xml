@@ -23,13 +23,17 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>components</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-ftp-common</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: FTP Common</name>
     <description>Camel FTP common shared code</description>
+
+    <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
+    </properties>
 
     <dependencies>
         <dependency>
@@ -49,7 +53,8 @@
 
     <build>
         <plugins>
-            <!-- This module is a shared library, not a Camel component -->
+            <!-- This module is a shared library, not a Camel component. Only the Javadoc of its options and
+                 headers is generated from their annotations, in strict mode (CAMEL-28308) -->
             <plugin>
                 <groupId>org.apache.camel</groupId>
                 <artifactId>camel-package-maven-plugin</artifactId>
@@ -61,6 +66,14 @@
                     <execution>
                         <id>generate-postcompile</id>
                         <phase>none</phase>
+                    </execution>
+                    <execution>
+                        <id>option-javadoc</id>
+                        <goals>
+                            <goal>jandex</goal>
+                            <goal>generate-endpoint-schema</goal>
+                        </goals>
+                        <phase>process-classes</phase>
                     </execution>
                 </executions>
             </plugin>

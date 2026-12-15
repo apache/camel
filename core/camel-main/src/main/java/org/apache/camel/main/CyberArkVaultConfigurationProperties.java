@@ -50,7 +50,8 @@ public class CyberArkVaultConfigurationProperties extends CyberArkVaultConfigura
     // --------------------------------------------------------------
 
     /**
-     * The Cyberark Conjur Vault Auth token
+     * A Conjur access token to use as it is, instead of authenticating with apiKey or password. Camel cannot renew it
+     * when it expires.
      */
     public CyberArkVaultConfigurationProperties withAuthToken(String authToken) {
         setAuthToken(authToken);
@@ -74,7 +75,7 @@ public class CyberArkVaultConfigurationProperties extends CyberArkVaultConfigura
     }
 
     /**
-     * The Cyberark Conjur Vault username
+     * The Conjur login (user or host ID) to authenticate as, with apiKey or password.
      */
     public CyberArkVaultConfigurationProperties withUsername(String username) {
         setUsername(username);
@@ -82,7 +83,7 @@ public class CyberArkVaultConfigurationProperties extends CyberArkVaultConfigura
     }
 
     /**
-     * The Cyberark Conjur Vault password
+     * The password of the login in username, used when neither authToken nor apiKey is set.
      */
     public CyberArkVaultConfigurationProperties withPassword(String password) {
         setPassword(password);
@@ -90,7 +91,8 @@ public class CyberArkVaultConfigurationProperties extends CyberArkVaultConfigura
     }
 
     /**
-     * The Cyberark Conjur Vault Api Key
+     * The API key of the login in username, used when authToken is not set. Camel authenticates again when its access
+     * token expires.
      */
     public CyberArkVaultConfigurationProperties withApiKey(String apiKey) {
         setApiKey(apiKey);

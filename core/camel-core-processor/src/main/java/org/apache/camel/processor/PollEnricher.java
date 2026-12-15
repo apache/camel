@@ -97,6 +97,7 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
     private Set<String> allowedSchemes;
     private boolean autoStartupComponents = true;
     private boolean allowOptimisedComponents = true;
+    private DynamicUriTemplate uriTemplate;
 
     /**
      * Creates a new {@link PollEnricher}.
@@ -288,6 +289,10 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
         boolean prototype = cacheSize < 0;
         try {
             recipient = expression.evaluate(exchange, Object.class);
+            if (uriTemplate != null && recipient instanceof String computed) {
+                // the options that the endpoint evaluates as an expression keep the text of the uri template
+                recipient = uriTemplate.apply(computed.trim());
+            }
             if (dynamicAware != null) {
                 // if its the same scheme as the pre-resolved dynamic aware then we can optimise to use it
                 String originalUri = uri;
@@ -390,6 +395,10 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
             }
         }
 
+        // remember the breadcrumb that this exchange keeps, as the exchange properties of the polled exchange are
+        // copied onto it: the polled message brings its breadcrumb as a header only
+        Object savedBreadcrumb = exchange.getProperty(ExchangePropertyKey.BREADCRUMB_ID);
+
         // remember current redelivery stats from internal state
         // (headers may have been stripped by removeHeaders("*"))
         int savedRedeliveryCounter = exchange.getExchangeExtension().getRedeliveryCounter();
@@ -433,13 +442,8 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
                 // must catch any exception from aggregation
                 Exchange aggregatedExchange = aggregationStrategy.aggregate(exchange, resourceExchange);
                 if (aggregatedExchange != null) {
-                    if (ExchangeHelper.shouldSetVariableResult(aggregatedExchange, variableReceive)) {
-                        // result should be stored in variable instead of message body
-                        ExchangeHelper.setVariableFromMessageBodyAndHeaders(aggregatedExchange, variableReceive,
-                                aggregatedExchange.getMessage());
-                        aggregatedExchange.getMessage().setBody(originalBody);
-                        aggregatedExchange.getMessage().setHeaders(originalHeaders);
-                    }
+                    ProcessorHelper.storeVariableResult(exchange, aggregatedExchange, variableReceive, originalBody,
+                            originalHeaders);
                     // copy aggregation result onto original exchange (preserving pattern)
                     copyResultsPreservePattern(exchange, aggregatedExchange);
                 }
@@ -467,10 +471,13 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
                 }
             }
 
+            restoreBreadcrumb(exchange, savedBreadcrumb);
+
             // set property with the uri of the endpoint enriched so we can use that for tracing etc
             exchange.setProperty(ExchangePropertyKey.TO_ENDPOINT, consumer.getEndpoint().getEndpointUri());
 
         } catch (Throwable e) {
+            restoreBreadcrumb(exchange, savedBreadcrumb);
             // also an Error of the aggregation strategy (such as a NoClassDefFoundError), as for an exception
             exchange.setException(new CamelExchangeException("Error occurred during aggregation", exchange, e));
             // the resource was not aggregated, so release it as failed now (such as rolling back a polled file),
@@ -482,6 +489,14 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
 
         callback.done(true);
         return true;
+    }
+
+    private static void restoreBreadcrumb(Exchange exchange, Object breadcrumb) {
+        if (breadcrumb != null) {
+            exchange.setProperty(ExchangePropertyKey.BREADCRUMB_ID, breadcrumb);
+        } else {
+            exchange.removeProperty(ExchangePropertyKey.BREADCRUMB_ID);
+        }
     }
 
     private static void handoverCompletions(Exchange resourceExchange, Exchange exchange) {
@@ -625,6 +640,7 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
     protected void doInit() throws Exception {
         if (expression != null) {
             expression.init(camelContext);
+            uriTemplate = DynamicUriTemplate.create(camelContext, uri, false);
         }
 
         if (isAutoStartupComponents() && uri != null) {

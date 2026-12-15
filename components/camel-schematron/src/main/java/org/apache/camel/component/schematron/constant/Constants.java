@@ -16,14 +16,16 @@
  */
 package org.apache.camel.component.schematron.constant;
 
+import org.apache.camel.component.schematron.SchematronConstants;
+
 /**
  * Utility class defining all constants needed for the schematron component.
  * <p/>
  */
 public final class Constants {
 
-    public static final String VALIDATION_STATUS = "CamelSchematronValidationStatus";
-    public static final String VALIDATION_REPORT = "CamelSchematronValidationReport";
+    public static final String VALIDATION_STATUS = SchematronConstants.VALIDATION_STATUS;
+    public static final String VALIDATION_REPORT = SchematronConstants.VALIDATION_REPORT;
     public static final String HTTP_PURL_OCLC_ORG_DSDL_SVRL = "http://purl.oclc.org/dsdl/svrl";
     public static final String FAILED_ASSERT = "failed-assert";
     public static final String FAILED = "FAILED";

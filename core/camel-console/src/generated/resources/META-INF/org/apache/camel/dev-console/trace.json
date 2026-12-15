@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "trace",
     "title": "Camel Tracing",
-    "description": "Trace routed messages",
+    "description": "Shows the status and settings of the message tracer, enables or disables it, and dumps the traced messages",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.impl.console.TraceDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "dump": {
@@ -29,7 +29,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Whether to dump trace messages"
+      "description": "Set to true to return the traced messages instead of the tracer status (the console keeps the latest messages, up to its capacity)"
     },
     "enabled": {
       "index": 1,
@@ -47,7 +47,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Whether to enable or disable tracing"
+      "description": "Set to true to enable the tracer, or false to disable it (ignored when dump is true)"
     }
   },
   "response": {
@@ -67,7 +67,7 @@
       },
       "standby": {
         "type": "boolean",
-        "description": "Whether the tracer is in standby mode (only present when not dumping)"
+        "description": "Whether the tracer is in standby: installed and ready to be enabled at runtime (only present when not dumping)"
       },
       "counter": {
         "type": "integer",
@@ -75,11 +75,11 @@
       },
       "backlogSize": {
         "type": "integer",
-        "description": "The current backlog size (only present when not dumping)"
+        "description": "Maximum number of traced messages the tracer keeps in its backlog (only present when not dumping)"
       },
       "queueSize": {
         "type": "integer",
-        "description": "The current queue size (only present when not dumping)"
+        "description": "Number of traced messages currently in the backlog (only present when not dumping)"
       },
       "removeOnDump": {
         "type": "boolean",
@@ -87,11 +87,11 @@
       },
       "traceFilter": {
         "type": "string",
-        "description": "The trace filter (only present when configured)"
+        "description": "The predicate that selects the messages to trace, in the simple language unless prefixed by a language name such as jq: (only present when configured)"
       },
       "tracePattern": {
         "type": "string",
-        "description": "The trace pattern (only present when configured)"
+        "description": "Comma-separated patterns of the route or node ids to trace (only present when configured)"
       },
       "traceRests": {
         "type": "boolean",
@@ -103,7 +103,7 @@
       },
       "bodyMaxChars": {
         "type": "integer",
-        "description": "Maximum size of the message body to include (only present when not dumping)"
+        "description": "Maximum number of characters of the message body to include in a traced message (only present when not dumping)"
       },
       "bodyIncludeFiles": {
         "type": "boolean",

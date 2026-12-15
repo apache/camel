@@ -17,8 +17,8 @@
 package org.apache.camel.component.hazelcast;
 
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -35,6 +35,7 @@ import org.apache.camel.spi.InMemoryStrategy;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.KeyValueRepositoryHelper;
+import org.apache.camel.support.KeyValueRepositoryHelper.ValueType;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
 
@@ -45,9 +46,10 @@ import org.apache.camel.util.ObjectHelper;
  * {@link IMap#putIfAbsent(Object, Object, long, TimeUnit)}, making it a natural fit for the {@code KeyValueRepository}
  * contract without requiring wrapper objects or lazy eviction.
  * <p/>
- * Values are serialized through {@link KeyValueRepositoryHelper} (plain Java serialization) and stored as raw
- * {@code byte[]} in the Hazelcast map. This ensures a consistent serialization format across all persistent
- * {@link KeyValueRepository} implementations and avoids coupling to Hazelcast's built-in serialization.
+ * A {@code String} or {@code byte[]} value is stored as it is in the Hazelcast map, which serializes them with its
+ * built-in serializers (not Java serialization), so the map keeps the type of the value and other Hazelcast clients
+ * read the text as text. A {@code null} value, which a Hazelcast map does not accept, is stored as
+ * {@link Boolean#FALSE}, a type no other value can have.
  * <p/>
  * This single implementation can serve as idempotent repository, aggregation repository, and state store via the
  * adapters in {@code camel-support} ({@code KeyValueIdempotentRepository} and {@code KeyValueAggregationRepository}).
@@ -57,27 +59,26 @@ import org.apache.camel.util.ObjectHelper;
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "A Hazelcast-based KeyValueRepository with native per-entry TTL support.",
+          description = "Key-value repository that stores the entries in a Hazelcast map (IMap), shared by the members of the"
+                        + " Hazelcast cluster, with a time to live per entry handled by Hazelcast.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Hazelcast based key-value repository")
 public class HazelcastKeyValueRepository extends ServiceSupport implements KeyValueRepository, InMemoryStrategy {
 
+    // a Hazelcast map does not accept null values
+    private static final Boolean NULL_VALUE = Boolean.FALSE;
+
     private boolean useLocalHzInstance;
-    private IMap<String, byte[]> map;
+    private IMap<String, Object> map;
 
     @Metadata(description = "Name of the Hazelcast map to use", defaultValue = "HazelcastKeyValueRepository")
     private String mapName = HazelcastKeyValueRepository.class.getSimpleName();
 
-    @Metadata(description = "To use an existing Hazelcast instance instead of creating a local one")
+    @Metadata(description = "The Hazelcast instance to use. When not set, the repository starts its own Hazelcast member,"
+                            + " configured from the Hazelcast XML configuration (hazelcast.xml) or the Hazelcast defaults, and"
+                            + " shuts it down when it stops.")
     private HazelcastInstance hazelcastInstance;
-    @Metadata(label = "advanced,security",
-              description = "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing"
-                            + " values read back from the repository. When not set, the JVM-wide jdk.serialFilter is"
-                            + " used if present; otherwise a conservative default filter denying java.net.* and"
-                            + " otherwise allowing java.*, javax.* and org.apache.camel.* packages is applied. Widen"
-                            + " this pattern when storing instances of your own classes in the repository.")
-    private String deserializationFilter;
 
     /**
      * Creates a new Hazelcast-backed key-value repository with default settings (local instance, default map name).
@@ -117,45 +118,29 @@ public class HazelcastKeyValueRepository extends ServiceSupport implements KeyVa
         this.hazelcastInstance = hazelcastInstance;
     }
 
-    public String getDeserializationFilter() {
-        return deserializationFilter;
-    }
-
-    /**
-     * Sets an {@link java.io.ObjectInputFilter} pattern (same syntax as {@code jdk.serialFilter}) applied when
-     * deserializing values read back from the repository. When not set, the JVM-wide {@code jdk.serialFilter} is used
-     * if present, otherwise a conservative default filter is applied. Widen this pattern when storing instances of your
-     * own classes in the repository.
-     */
-    public void setDeserializationFilter(String deserializationFilter) {
-        this.deserializationFilter = deserializationFilter;
-    }
-
     @Override
     @ManagedOperation(description = "Get value by key")
     public Object get(String key) {
-        byte[] bytes = map.get(key);
-        return bytes != null ? KeyValueRepositoryHelper.deserialize(bytes, deserializationFilter) : null;
+        return fromStored(map.get(key));
     }
 
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public Object put(String key, Object value, Duration ttl) {
-        byte[] serialized = KeyValueRepositoryHelper.serialize(value);
-        byte[] previous;
+        Object stored = toStored(value);
+        Object previous;
         if (hasPositiveTtl(ttl)) {
-            previous = map.put(key, serialized, ttl.toMillis(), TimeUnit.MILLISECONDS);
+            previous = map.put(key, stored, ttl.toMillis(), TimeUnit.MILLISECONDS);
         } else {
-            previous = map.put(key, serialized);
+            previous = map.put(key, stored);
         }
-        return previous != null ? KeyValueRepositoryHelper.deserialize(previous, deserializationFilter) : null;
+        return fromStored(previous);
     }
 
     @Override
     @ManagedOperation(description = "Delete a key")
     public Object delete(String key) {
-        byte[] bytes = map.remove(key);
-        return bytes != null ? KeyValueRepositoryHelper.deserialize(bytes, deserializationFilter) : null;
+        return fromStored(map.remove(key));
     }
 
     @Override
@@ -177,31 +162,35 @@ public class HazelcastKeyValueRepository extends ServiceSupport implements KeyVa
 
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
-        byte[] serialized = KeyValueRepositoryHelper.serialize(value);
-        byte[] existing;
+        Object stored = toStored(value);
+        Object existing;
         if (hasPositiveTtl(ttl)) {
-            existing = map.putIfAbsent(key, serialized, ttl.toMillis(), TimeUnit.MILLISECONDS);
+            existing = map.putIfAbsent(key, stored, ttl.toMillis(), TimeUnit.MILLISECONDS);
         } else {
-            existing = map.putIfAbsent(key, serialized);
+            existing = map.putIfAbsent(key, stored);
         }
-        return existing != null ? KeyValueRepositoryHelper.deserialize(existing, deserializationFilter) : null;
+        return fromStored(existing);
     }
 
     @Override
     public boolean replace(String key, Object expectedOldValue, Object newValue, Duration ttl) {
-        byte[] expectedBytes = KeyValueRepositoryHelper.serialize(expectedOldValue);
-        byte[] newBytes = KeyValueRepositoryHelper.serialize(newValue);
+        Object newStored = toStored(newValue);
+        Object expectedStored = toStoredExpected(expectedOldValue);
+        if (expectedStored == null) {
+            return false;
+        }
         if (!hasPositiveTtl(ttl)) {
-            return map.replace(key, expectedBytes, newBytes);
+            // Hazelcast compares the serialized values (the default BINARY in-memory format), so a byte[] is compared by
+            // its content
+            return map.replace(key, expectedStored, newStored);
         }
         // IMap.replace(K, V, V) does not support TTL, so use distributed lock for atomicity
         map.lock(key);
         try {
-            byte[] current = map.get(key);
-            if (!Arrays.equals(current, expectedBytes)) {
+            if (!Objects.deepEquals(map.get(key), expectedStored)) {
                 return false;
             }
-            map.put(key, newBytes, ttl.toMillis(), TimeUnit.MILLISECONDS);
+            map.put(key, newStored, ttl.toMillis(), TimeUnit.MILLISECONDS);
             return true;
         } finally {
             map.unlock(key);
@@ -210,8 +199,28 @@ public class HazelcastKeyValueRepository extends ServiceSupport implements KeyVa
 
     @Override
     public boolean delete(String key, Object expectedValue) {
-        byte[] expectedBytes = KeyValueRepositoryHelper.serialize(expectedValue);
-        return map.remove(key, expectedBytes);
+        Object expectedStored = toStoredExpected(expectedValue);
+        return expectedStored != null && map.remove(key, expectedStored);
+    }
+
+    private static Object toStored(Object value) {
+        return KeyValueRepositoryHelper.valueType(value) == ValueType.NULL ? NULL_VALUE : value;
+    }
+
+    // the stored form of an expected value, or null when no stored value can equal it (it is of another type)
+    private static Object toStoredExpected(Object value) {
+        return KeyValueRepositoryHelper.isStorable(value) ? toStored(value) : null;
+    }
+
+    private static Object fromStored(Object stored) {
+        Object value = NULL_VALUE.equals(stored) ? null : stored;
+        if (!KeyValueRepositoryHelper.isStorable(value)) {
+            // written by another client: the repository only stores a String, a byte[] or the null marker
+            throw new IllegalStateException(
+                    "The repository holds a value of type " + value.getClass().getName()
+                                            + ", which it does not store: only a String or byte[] is supported");
+        }
+        return value;
     }
 
     /**

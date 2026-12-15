@@ -5,12 +5,12 @@
     "javaType": "org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository",
     "interfaceType": "org.apache.camel.spi.KeyValueRepository",
     "title": "Caffeine Key Value Repository",
-    "description": "A Caffeine-based KeyValueRepository with per-entry TTL support.",
+    "description": "Key-value repository that keeps the entries in a Caffeine cache in the memory of the JVM (lost when the application stops), with a time to live per entry.",
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-caffeine",
-    "version": "4.24.0-SNAPSHOT",
-    "properties": { "maximumSize": { "index": 0, "kind": "property", "displayName": "Maximum Size", "required": false, "type": "integer", "javaType": "int", "deprecated": false, "autowired": false, "secret": false, "defaultValue": 0, "description": "Maximum number of entries in the cache. 0 or negative means unbounded." } }
+    "version": "4.25.0-SNAPSHOT",
+    "properties": { "maximumSize": { "index": 0, "kind": "property", "displayName": "Maximum Size", "required": false, "type": "integer", "javaType": "int", "deprecated": false, "autowired": false, "secret": false, "defaultValue": 0, "description": "Maximum number of entries in the cache; when it is exceeded, Caffeine evicts the entries least likely to be used again. 0 or a negative number means no limit." } }
   }
 }
 

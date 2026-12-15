@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
 public final class AdvisoryVersions {
 
     private static final Pattern LEADING_NUMBER = Pattern.compile("^\\d{1,18}");
-    // the qualifiers of a version before its release, as in Maven: 4.24.0-SNAPSHOT, -RC1, -M2, -beta1
+    // the qualifiers of a version before its release, as in Maven: 4.25.0-SNAPSHOT, -RC1, -M2, -beta1
     private static final Pattern PRE_RELEASE
             = Pattern.compile("^[-.]?(snapshot|alpha|beta|milestone|preview|rc|cr|ea|m|a|b)(?=\\d|[-.]|$)",
                     Pattern.CASE_INSENSITIVE);
@@ -51,7 +51,7 @@ public final class AdvisoryVersions {
 
     /**
      * Compares two versions part by part as numbers, such as 3.27.3.1 before 3.27.4, and 4.100 after 4.99. With the
-     * same numbers, a pre-release (such as 4.24.0-SNAPSHOT, -RC1 or -M2) comes before the release, and another
+     * same numbers, a pre-release (such as 4.25.0-SNAPSHOT, -RC1 or -M2) comes before the release, and another
      * qualifier (such as a build number) after it, as in Maven.
      *
      * @return a negative number, zero or a positive number as the source is before, the same as, or after the target

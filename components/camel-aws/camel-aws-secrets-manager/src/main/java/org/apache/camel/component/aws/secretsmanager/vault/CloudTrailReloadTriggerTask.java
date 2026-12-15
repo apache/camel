@@ -82,18 +82,27 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
             = "CAMEL_VAULT_AWS_USE_PROFILE_CREDENTIALS_PROVIDER";
 
     private static final String CAMEL_AWS_VAULT_PROFILE_NAME_ENV
-            = "CAMEL_AWS_VAULT_PROFILE_NAME";
+            = "CAMEL_VAULT_AWS_PROFILE_NAME";
 
     private static final String CAMEL_AWS_VAULT_SQS_QUEUE_URL_ENV
-            = "CAMEL_AWS_VAULT_SQS_QUEUE_URL";
+            = "CAMEL_VAULT_AWS_SQS_QUEUE_URL";
 
     private static final String CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION_ENV
-            = "CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION";
+            = "CAMEL_VAULT_AWS_USE_SQS_NOTIFICATION";
 
     private static final String CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT
-            = "CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT";
+            = "CAMEL_VAULT_AWS_IS_OVERRIDE_ENDPOINT";
 
-    private static final String CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE = "CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE";
+    private static final String CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE = "CAMEL_VAULT_AWS_URI_ENDPOINT_OVERRIDE";
+
+    /**
+     * Reads an environment variable by its current name, falling back to the legacy name. Returns {@code null} when
+     * neither is set.
+     */
+    private static String env(String name, String legacyName) {
+        String v = System.getenv(name);
+        return v != null ? v : System.getenv(legacyName);
+    }
 
     private static final Logger LOG = LoggerFactory.getLogger(CloudTrailReloadTriggerTask.class);
     private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
@@ -210,16 +219,17 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
         String accessKey = System.getenv(CAMEL_AWS_VAULT_ACCESS_KEY_ENV);
         String secretKey = System.getenv(CAMEL_AWS_VAULT_SECRET_KEY_ENV);
         String region = System.getenv(CAMEL_AWS_VAULT_REGION_ENV);
-        boolean isOverrideEndpoint = Boolean.parseBoolean(System.getenv(CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT));
-        String uriEndpointOverride = System.getenv(CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE);
+        boolean isOverrideEndpoint
+                = Boolean.parseBoolean(env(CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT, "CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT"));
+        String uriEndpointOverride = env(CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE, "CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE");
         boolean useDefaultCredentialsProvider
                 = Boolean.parseBoolean(System.getenv(CAMEL_AWS_VAULT_USE_DEFAULT_CREDENTIALS_PROVIDER_ENV));
         boolean useProfileCredentialsProvider
                 = Boolean.parseBoolean(System.getenv(CAMEL_AWS_VAULT_USE_PROFILE_CREDENTIALS_PROVIDER_ENV));
         useSqsNotification
-                = Boolean.parseBoolean(System.getenv(CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION_ENV));
-        String profileName = System.getenv(CAMEL_AWS_VAULT_PROFILE_NAME_ENV);
-        queueUrl = System.getenv(CAMEL_AWS_VAULT_SQS_QUEUE_URL_ENV);
+                = Boolean.parseBoolean(env(CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION_ENV, "CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION"));
+        String profileName = env(CAMEL_AWS_VAULT_PROFILE_NAME_ENV, "CAMEL_AWS_VAULT_PROFILE_NAME");
+        queueUrl = env(CAMEL_AWS_VAULT_SQS_QUEUE_URL_ENV, "CAMEL_AWS_VAULT_SQS_QUEUE_URL");
         if (ObjectHelper.isEmpty(accessKey) && ObjectHelper.isEmpty(secretKey) && ObjectHelper.isEmpty(region)) {
             AwsVaultConfiguration awsVaultConfiguration = getCamelContext().getVaultConfiguration().aws();
             if (ObjectHelper.isNotEmpty(awsVaultConfiguration)) {
@@ -253,7 +263,7 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
                 throw new RuntimeCamelException(
                         "Using the AWS Secrets Refresh Task requires setting AWS credentials as application properties or environment variables");
             }
-            cloudTrailClient = isOverrideEndpoint
+            cloudTrailClient = isOverrideEndpoint && ObjectHelper.isNotEmpty(uriEndpointOverride)
                     ? clientBuilder.endpointOverride(URI.create(uriEndpointOverride)).build() : clientBuilder.build();
             if (lastTime == null) {
                 // look for the updates made from now on, not in the event history of the last 90 days
@@ -275,7 +285,7 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
                 throw new RuntimeCamelException(
                         "Using the AWS Secrets Refresh Task requires setting AWS credentials as application properties or environment variables");
             }
-            sqsClient = isOverrideEndpoint
+            sqsClient = isOverrideEndpoint && ObjectHelper.isNotEmpty(uriEndpointOverride)
                     ? clientBuilder.endpointOverride(URI.create(uriEndpointOverride)).build() : clientBuilder.build();
         }
     }
@@ -535,7 +545,11 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
     protected boolean matchSecret(String name) {
         Set<String> set = new HashSet<>();
         if (secrets != null) {
-            Collections.addAll(set, secrets.split(","));
+            for (String entry : secrets.split(",")) {
+                if (!entry.isBlank()) {
+                    set.add(entry.trim());
+                }
+            }
         }
         if (propertiesFunction != null) {
             set.addAll(propertiesFunction.getSecrets());

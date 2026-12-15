@@ -44,7 +44,7 @@ public final class VertxHttpHelper {
      */
     public static URI resolveHttpURI(Exchange exchange, VertxHttpEndpoint endpoint) throws URISyntaxException {
         Message message = exchange.getMessage();
-        String uri = (String) message.removeHeader(Exchange.REST_HTTP_URI);
+        String uri = (String) message.removeHeader(VertxHttpConstants.REST_HTTP_URI);
 
         if (ObjectHelper.isEmpty(uri) && !endpoint.getConfiguration().isBridgeEndpoint()) {
             uri = message.getHeader(VertxHttpConstants.HTTP_URI, String.class);
@@ -78,7 +78,7 @@ public final class VertxHttpHelper {
         }
 
         // Get query string from headers (rest producer may provide an override)
-        String queryString = (String) message.removeHeader(Exchange.REST_HTTP_QUERY);
+        String queryString = (String) message.removeHeader(VertxHttpConstants.REST_HTTP_QUERY);
         if (queryString == null) {
             queryString = message.getHeader(VertxHttpConstants.HTTP_QUERY, String.class);
         }

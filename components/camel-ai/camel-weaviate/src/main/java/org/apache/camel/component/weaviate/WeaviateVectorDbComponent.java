@@ -48,6 +48,10 @@ public class WeaviateVectorDbComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints start from. Each endpoint gets a copy, and its options override the values
+     * of the copy.
+     */
     public void setConfiguration(WeaviateVectorDbConfiguration configuration) {
         this.configuration = configuration;
     }

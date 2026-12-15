@@ -35,7 +35,6 @@ import org.apache.camel.util.ObjectHelper;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_ASSIGNEE;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_ASSIGNEE_ID;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_COMPONENTS;
-import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_PRIORITY_ID;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_PRIORITY_NAME;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_SUMMARY;
@@ -50,12 +49,9 @@ public class UpdateIssueProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) {
+        String issueKey = JiraIssueKeys.requireIssueKey(exchange,
+                "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key.");
         JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
-        String issueKey = exchange.getIn().getHeader(ISSUE_KEY, String.class);
-        if (issueKey == null) {
-            throw new IllegalArgumentException(
-                    "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key.");
-        }
         Long issueTypeId = exchange.getIn().getHeader(ISSUE_TYPE_ID, Long.class);
         String issueTypeName = exchange.getIn().getHeader(ISSUE_TYPE_NAME, String.class);
         String summary = exchange.getIn().getHeader(ISSUE_SUMMARY, String.class);

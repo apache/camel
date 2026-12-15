@@ -84,11 +84,11 @@ public class RestPostmanProcessor extends AsyncProcessorSupport implements Camel
 
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
-        String path = exchange.getMessage().getHeader(Exchange.HTTP_PATH, String.class);
+        String path = exchange.getMessage().getHeader(RestPostmanConstants.HTTP_PATH, String.class);
         if (path != null && path.startsWith(basePath)) {
             path = path.substring(basePath.length());
         }
-        String verb = exchange.getMessage().getHeader(Exchange.HTTP_METHOD, String.class);
+        String verb = exchange.getMessage().getHeader(RestPostmanConstants.HTTP_METHOD, String.class);
 
         RestConsumerContextPathMatcher.ConsumerPath<PostmanRequestBinding> match
                 = RestConsumerContextPathMatcher.matchBestPath(verb, path, paths);
@@ -120,10 +120,10 @@ public class RestPostmanProcessor extends AsyncProcessorSupport implements Camel
         List<String> allow = METHODS.stream()
                 .filter(v -> RestConsumerContextPathMatcher.matchBestPath(v, contextPath, paths) != null).toList();
         if (allow.isEmpty()) {
-            exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 404);
+            exchange.getMessage().setHeader(RestPostmanConstants.HTTP_RESPONSE_CODE, 404);
         } else {
-            exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 405);
-            exchange.getMessage().setHeader("Allow", String.join(", ", allow));
+            exchange.getMessage().setHeader(RestPostmanConstants.HTTP_RESPONSE_CODE, 405);
+            exchange.getMessage().setHeader(RestPostmanConstants.ALLOW, String.join(", ", allow));
         }
         exchange.setRouteStop(true);
         callback.done(true);

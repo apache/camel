@@ -16,12 +16,18 @@
  */
 package org.apache.camel.component.as2.internal;
 
+import org.apache.camel.spi.Metadata;
+
 /**
  * Constants for AS2 component.
  */
 public interface AS2Constants {
 
     // suffix for parameters when passed as exchange header properties
+    @Metadata(label = "producer",
+              description = "The prefix of the headers that carry the parameters of the API method: the header CamelAs2.requestUri holds the requestUri parameter."
+                            + " The name without the dot, such as CamelAs2RequestUri, works too.",
+              javaType = "Object")
     String PROPERTY_PREFIX = "CamelAs2.";
 
     // thread profile name for this component

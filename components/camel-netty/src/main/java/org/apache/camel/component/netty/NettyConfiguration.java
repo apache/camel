@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 
 import io.netty.buffer.ByteBuf;
-import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.handler.codec.Delimiters;
 import io.netty.handler.ssl.SslHandler;
@@ -55,43 +54,58 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
     private transient boolean defaultStringCodec;
 
     @UriParam(label = "producer",
-              description = "Allows to use a timeout for the Netty producer when calling a remote server. By default no timeout is in use. The"
-                            + " value is in milli seconds, so eg 30000 is 30 seconds. The requestTimeout is using Netty's ReadTimeoutHandler to"
-                            + " trigger the timeout.")
+              description = "The time in milliseconds that the producer waits for the reply of the remote server. It uses Netty's"
+                            + " ReadTimeoutHandler: the exchange fails with a ReadTimeoutException when no data is read on the"
+                            + " channel within this time. 0 (the default) means no timeout. The CamelNettyRequestTimeout header"
+                            + " overrides it per message.")
     private long requestTimeout;
-    @UriParam(defaultValue = "true", description = "Setting to set endpoint as one-way (false) or request-response (true)")
+    @UriParam(defaultValue = "true",
+              description = "Whether the endpoint uses request-reply (true) or one-way (false). With true the producer waits for"
+                            + " the reply of the remote server, and the consumer writes the result of the route back as the reply."
+                            + " With false the producer does not wait for a reply, and the consumer sends none.")
     private boolean sync = true;
     @UriParam(label = "codec",
-              description = "Only used for TCP. If no codec is specified, you can use this flag to indicate a text line based codec,"
-                            + " where each message ends with the delimiter. If not specified or the value is false, the default"
-                            + " codec is a String codec without framing, so each read from the socket becomes one message.")
+              description = "Whether to use the text line codec when no encoders and decoders are set: each message is a line of"
+                            + " text that ends with the delimiter, and the body is converted to a String before it is sent. When"
+                            + " false, the default codec is a String codec without framing, so over TCP each read from the socket"
+                            + " becomes one message.")
     private boolean textline;
     @UriParam(label = "codec", defaultValue = "LINE", enums = "LINE,NULL",
-              description = "The delimiter to use for the textline codec. Possible values are LINE and NULL.")
+              description = "The delimiter of the textline codec: LINE (a line break, LF or CR LF) or NULL (a null byte).")
     private TextLineDelimiter delimiter = TextLineDelimiter.LINE;
     @UriParam(label = "codec", defaultValue = "true",
               description = "Whether or not to auto append missing end delimiter when sending using the textline codec.")
     private boolean autoAppendDelimiter = true;
-    @UriParam(label = "codec", defaultValue = "1024", description = "The max line length to use for the textline codec.")
+    @UriParam(label = "codec", defaultValue = "1024",
+              description = "The maximum length in bytes of a line that the textline codec decodes. A longer line is dropped and"
+                            + " fails with a Netty TooLongFrameException.")
     private int decoderMaxLineLength = 1024;
     @UriParam(label = "codec",
-              description = "The encoding (a charset name) to use for the textline codec. If not provided, Camel will use the JVM default Charset.")
+              description = "The charset (such as UTF-8 or ISO-8859-1) of the String codec that Camel installs (the textline"
+                            + " codec or the default String codec). UTF-8 when not set. When set, it is also set as the charset of"
+                            + " the exchanges (the CamelCharsetName exchange property).")
     private String encoding;
     @UriParam(label = "codec",
-              description = "A list of encoders to be used. You can use a String which have values separated by comma, and have the values be"
-                            + " looked up in the Registry. Just remember to prefix the value with # so Camel knows it should lookup.")
+              description = "The encoders (Netty ChannelHandler) to add to the channel pipeline, as a comma-separated list of"
+                            + " references to beans in the registry, each prefixed with #.")
     private String encoders;
     @UriParam(label = "codec",
-              description = "A list of decoders to be used. You can use a String which have values separated by comma, and have the values be"
-                            + " looked up in the Registry. Just remember to prefix the value with # so Camel knows it should lookup.")
+              description = "The decoders (Netty ChannelHandler) to add to the channel pipeline, as a comma-separated list of"
+                            + " references to beans in the registry, each prefixed with #.")
     private String decoders;
-    @UriParam(label = "common,security", description = "To enable/disable hostname verification on SSLEngine",
+    @UriParam(label = "common,security",
+              description = "To enable hostname verification on the client SSLEngine. It is also enabled by the"
+                            + " endpointIdentificationAlgorithm of the client parameters of the sslContextParameters.",
               security = "insecure:ssl", insecureValue = "false")
     private boolean hostnameVerification;
-    @UriParam(label = "common", description = "Whether or not to disconnect(close) from Netty Channel right after use.")
+    @UriParam(label = "common",
+              description = "Whether to close the channel after use: the producer closes it when the reply is received (or when"
+                            + " the request is written, if sync is false), and the consumer closes it after it writes the reply."
+                            + " The CamelNettyCloseChannelWhenComplete header overrides it per message.")
     private boolean disconnect;
     @UriParam(label = "producer,advanced", defaultValue = "true",
-              description = "Channels can be lazily created to avoid exceptions, if the remote server is not up and running when the Camel producer is started.")
+              description = "Whether the producer opens its first connection when the first message is sent (true), or when it"
+                            + " starts (false). With false, the producer fails to start when the remote server cannot be reached.")
     private boolean lazyChannelCreation = true;
     @UriParam(label = "advanced", security = "insecure:serialization",
               description = "Only used for TCP. You can transfer the exchange over the wire instead of just the body. The following fields are"
@@ -108,7 +122,8 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
                             + " will be added to the exchange. Otherwise Camel will exclude any non-serializable objects and log it at WARN level.")
     private boolean allowSerializedHeaders;
     @UriParam(label = "consumer,advanced", defaultValue = "true",
-              description = "If sync is enabled then this option dictates NettyConsumer if it should disconnect where there is no reply to send back.")
+              description = "Whether the consumer closes the channel when sync is true and there is no reply to write back (the"
+                            + " body is null), so the client does not wait for a reply.")
     private boolean disconnectOnNoReply = true;
     @UriParam(label = "consumer", defaultValue = "true",
               description = "If enabled and an Exchange failed processing on the consumer side the response written back to the remote peer"
@@ -118,7 +133,8 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
               description = "The logging level to use when there is nothing to send: on the consumer (if sync is enabled) when there is no reply to send back, and on the producer when the message has no body.")
     private LoggingLevel noReplyLogLevel = LoggingLevel.WARN;
     @UriParam(label = "consumer,advanced", defaultValue = "WARN", enums = "TRACE,DEBUG,INFO,WARN,ERROR,OFF",
-              description = "If the server (NettyConsumer) catches an exception then its logged using this logging level.")
+              description = "The logging level at which the consumer logs the exceptions it catches, other than a"
+                            + " java.nio.channels.ClosedChannelException (see serverClosedChannelExceptionCaughtLogLevel).")
     private LoggingLevel serverExceptionCaughtLogLevel = LoggingLevel.WARN;
     @UriParam(label = "consumer,advanced", defaultValue = "DEBUG", enums = "TRACE,DEBUG,INFO,WARN,ERROR,OFF",
               description = "If the server (NettyConsumer) catches an java.nio.channels.ClosedChannelException then its logged using this"
@@ -126,80 +142,86 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
                             + " and then cause a flood of closed exceptions in the Netty server.")
     private LoggingLevel serverClosedChannelExceptionCaughtLogLevel = LoggingLevel.DEBUG;
     @UriParam(label = "codec", defaultValue = "true",
-              description = "The netty component installs a default codec if both, encoder/decoder is null and textline is false. Setting"
-                            + " allowDefaultCodec to false prevents the netty component from installing a default codec as the first element in the filter chain.")
+              description = "Whether to install the default codec (a String codec, or the textline or UDP byte array codec) when"
+                            + " no encoders and decoders are set. When false, no codec is installed and the messages are Netty"
+                            + " ByteBuf.")
     private boolean allowDefaultCodec = true;
-    @UriParam(label = "producer,advanced", description = "To use a custom ClientInitializerFactory")
+    @UriParam(label = "producer,advanced",
+              description = "A custom ClientInitializerFactory that builds the channel pipeline (handlers, encoders and decoders)"
+                            + " of the producer, instead of the default one.")
     private ClientInitializerFactory clientInitializerFactory;
     @UriParam(label = "consumer,advanced", defaultValue = "true",
-              description = "Whether to use ordered thread pool, to ensure events are processed orderly on the same channel.")
+              description = "Whether the consumer routes the messages on the threads of the EventExecutorGroup of the component"
+                            + " (see maximumPoolSize and executorService), which keeps the messages of a channel in order and keeps"
+                            + " the Netty event loop free when the route blocks. When false, the messages are routed on the Netty"
+                            + " worker (event loop) threads.")
     private boolean usingExecutorService = true;
     @UriParam(label = "producer,advanced", defaultValue = "-1",
-              description = "Sets the cap on the number of objects that can be allocated by the pool (checked out to clients, or idle awaiting"
-                            + " checkout) at a given time. Use a negative value for no limit. Be careful to not set this value too low (such as"
-                            + " 1) as the pool must have space to create a producer such as when performing retries. Be mindful that the option"
-                            + " producerPoolBlockWhenExhausted is default true, and the pool will then block when there is no space, which can"
-                            + " lead to the application to hang.")
+              description = "The maximum number of channels (connections) in the producer pool, in use or idle. A negative value"
+                            + " means no limit. Do not set it too low (such as 1): the pool needs room for a new channel, for"
+                            + " example when a retry happens, and with producerPoolBlockWhenExhausted=true (the default) the"
+                            + " producer then waits for a free channel, which can make the application hang.")
     private int producerPoolMaxTotal = -1;
     @UriParam(label = "producer,advanced",
-              description = "Sets the minimum number of instances allowed in the producer pool before the evictor thread (if active) spawns new objects.")
+              description = "The minimum number of idle channels that the producer pool keeps: every 30 seconds, the pool opens"
+                            + " new connections to the remote server to keep this many. 0 keeps none.")
     private int producerPoolMinIdle;
     @UriParam(label = "producer,advanced", defaultValue = "100",
-              description = "Sets the cap on the number of idle instances in the pool.")
+              description = "The maximum number of idle channels that the producer pool keeps; a channel given back to a full"
+                            + " pool is closed. A negative value means no limit.")
     private int producerPoolMaxIdle = 100;
     @UriParam(label = "producer,advanced", defaultValue = "" + 5 * 60 * 1000L,
-              description = "Sets the minimum amount of time (value in millis) an object may sit idle in the pool before it is eligible for eviction by the idle object evictor.")
+              description = "The time in milliseconds that a channel must be idle in the producer pool before the pool closes it"
+                            + " (the pool checks every 30 seconds). 0 or a negative value keeps idle channels open.")
     private long producerPoolMinEvictableIdle = 5 * 60 * 1000L;
     @UriParam(label = "producer,advanced", defaultValue = "-1",
-              description = "Sets the maximum duration (value in millis) the borrowObject() method should block before throwing an exception"
-                            + " when the pool is exhausted and producerPoolBlockWhenExhausted is true. When less than 0, the borrowObject()"
-                            + " method may block indefinitely.")
+              description = "The maximum time in milliseconds that the producer waits for a free channel when the producer pool"
+                            + " is exhausted and producerPoolBlockWhenExhausted is true; it then fails with a"
+                            + " NoSuchElementException. A negative value waits forever, and 0 fails at once.")
     private long producerPoolMaxWait = -1;
     @UriParam(label = "producer,advanced", defaultValue = "true",
-              description = "Sets the value for the blockWhenExhausted configuration attribute. It determines whether to block when the"
-                            + " borrowObject() method is invoked when the pool is exhausted (the maximum number of active objects has been reached).")
+              description = "Whether the producer waits for a free channel when the producer pool has producerPoolMaxTotal"
+                            + " channels in use (true), or fails at once with a NoSuchElementException (false). producerPoolMaxWait"
+                            + " sets how long it waits.")
     private boolean producerPoolBlockWhenExhausted = true;
     @UriParam(label = "producer,advanced", defaultValue = "true",
-              description = "Whether producer pool is enabled or not."
-                            + " Important: If you turn this off then a single shared connection is used for the producer, also if you are doing"
-                            + " request/reply. That means there is a potential issue with interleaved responses if replies comes back"
-                            + " out-of-order. Therefore you need to have a correlation id in both the request and reply messages so you can"
-                            + " properly correlate the replies to the Camel callback that is responsible for continue processing the message in"
-                            + " Camel. To do this you need to implement NettyCamelStateCorrelationManager as correlation manager and"
-                            + " configure it via the correlationManager option."
-                            + " See also the correlationManager option for more details.")
+              description = "Whether the producer uses a pool of channels, one channel for each request in flight (true), or a"
+                            + " single shared channel for all requests (false). With a shared channel and request-reply, the"
+                            + " replies can come back out of order: you then need a correlationManager that matches each reply to"
+                            + " its request by a correlation id in both messages.")
     private boolean producerPoolEnabled = true;
     @UriParam(label = "producer,advanced",
-              description = "This option supports connection less udp sending which is a real fire and forget. A connected udp send receive"
-                            + " the PortUnreachableException if no one is listen on the receiving port.")
+              description = "Whether the UDP producer sends from an unconnected channel (fire and forget). A channel connected to"
+                            + " the remote host and port (false) gets a PortUnreachableException when nothing listens on the remote"
+                            + " port.")
     private boolean udpConnectionlessSending;
     @UriParam(label = "consumer",
-              description = "If the clientMode is true, netty consumer will connect the address as a TCP client.")
+              description = "Whether the consumer connects to the remote host and port as a TCP client, instead of listening as a"
+                            + " server, and receives the messages that the remote server sends on that connection. Only used for"
+                            + " TCP.")
     private boolean clientMode;
     @UriParam(label = "producer,advanced",
-              description = "If the useByteBuf is true, netty producer will turn the message body into ByteBuf before sending it out.")
+              description = "Whether to convert the message body to a Netty ByteBuf (with the type converters) before writing it:"
+                            + " the request of the producer, and the reply of the consumer. The exchange fails when the body cannot"
+                            + " be converted.")
     private boolean useByteBuf;
     @UriParam(label = "advanced",
-              description = "For UDP only. If enabled the using byte array codec instead of Java serialization protocol.")
+              description = "Whether the default codec of a UDP endpoint sends and receives the datagram content as a byte array"
+                            + " instead of a String. Only used for UDP, when textline is false and no encoders and decoders are"
+                            + " set.")
     private boolean udpByteArrayCodec;
     @UriParam(label = "common",
-              description = "This option allows producers and consumers (in client mode) to reuse the same Netty Channel for the"
-                            + " lifecycle of processing the Exchange. This is useful if you need to call a server multiple times in a"
-                            + " Camel route and want to use the same network connection. When using this, the channel is not returned to the"
-                            + " connection pool until the Exchange is done; or disconnected if the disconnect option is set to true."
-                            + " The reused Channel is stored on the Exchange as an exchange property with the key"
-                            + " CamelNettyChannel which allows you to obtain the channel during routing and use it as well.")
+              description = "Whether to use the same channel (connection) for the whole processing of an exchange. The producer"
+                            + " keeps the channel in the CamelNettyChannel exchange property and uses it again when the same"
+                            + " exchange is sent again, for example to call a server several times in one route. The channel goes"
+                            + " back to the producer pool when the exchange is done, or is closed if disconnect is true. The"
+                            + " consumer stores the channel of the received message in the same exchange property.")
     private boolean reuseChannel;
     @UriParam(label = "producer,advanced",
-              description = "To use a custom correlation manager to manage how request and reply messages are mapped when using request/reply"
-                            + " with the netty producer. This should only be used if you have a way to map requests together with replies such as"
-                            + " if there is correlation ids in both the request and reply messages. This can be used if you want to multiplex"
-                            + " concurrent messages on the same channel (aka connection) in netty. When doing this you must have a way to"
-                            + " correlate the request and reply messages so you can store the right reply on the inflight Camel Exchange before"
-                            + " its continued routed."
-                            + " We recommend extending the TimeoutCorrelationManagerSupport when you build custom correlation managers."
-                            + " This provides support for timeout and other complexities you otherwise would need to implement as well."
-                            + " See also the producerPoolEnabled option for more details.")
+              description = "A custom NettyCamelStateCorrelationManager that matches each reply to its request, needed to send"
+                            + " several requests concurrently over one channel (producerPoolEnabled=false): the requests and"
+                            + " replies must carry a correlation id. Extending TimeoutCorrelationManagerSupport adds the handling"
+                            + " of timeouts.")
     private NettyCamelStateCorrelationManager correlationManager;
 
     /**
@@ -393,11 +415,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return requestTimeout;
     }
 
-    /**
-     * Allows to use a timeout for the Netty producer when calling a remote server. By default no timeout is in use. The
-     * value is in milli seconds, so eg 30000 is 30 seconds. The requestTimeout is using Netty's ReadTimeoutHandler to
-     * trigger the timeout.
-     */
     public void setRequestTimeout(long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -406,9 +423,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return sync;
     }
 
-    /**
-     * Setting to set endpoint as one-way or request-response
-     */
     public void setSync(boolean sync) {
         this.sync = sync;
     }
@@ -417,11 +431,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return textline;
     }
 
-    /**
-     * Only used for TCP. If no codec is specified, you can use this flag to indicate a text line based codec, where
-     * each message ends with the delimiter. If not specified or the value is false, the default codec is a String codec
-     * without framing, so each read from the socket becomes one message.
-     */
     public void setTextline(boolean textline) {
         this.textline = textline;
     }
@@ -430,9 +439,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return decoderMaxLineLength;
     }
 
-    /**
-     * The max line length to use for the textline codec.
-     */
     public void setDecoderMaxLineLength(int decoderMaxLineLength) {
         this.decoderMaxLineLength = decoderMaxLineLength;
     }
@@ -441,9 +447,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return delimiter;
     }
 
-    /**
-     * The delimiter to use for the textline codec. Possible values are LINE and NULL.
-     */
     public void setDelimiter(TextLineDelimiter delimiter) {
         this.delimiter = delimiter;
     }
@@ -463,10 +466,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return encoding;
     }
 
-    /**
-     * The encoding (a charset name) to use for the textline codec. If not provided, Camel will use the JVM default
-     * Charset.
-     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }
@@ -479,10 +478,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         this.decodersList = decoders;
     }
 
-    /**
-     * A list of decoders to be used. You can use a String which have values separated by comma, and have the values be
-     * looked up in the Registry. Just remember to prefix the value with # so Camel knows it should lookup.
-     */
     public void setDecoders(List<ChannelHandler> decoders) {
         this.decodersList = decoders;
     }
@@ -515,10 +510,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         this.encodersList = encoders;
     }
 
-    /**
-     * A list of encoders to be used. You can use a String which have values separated by comma, and have the values be
-     * looked up in the Registry. Just remember to prefix the value with # so Camel knows it should lookup.
-     */
     public void setEncoders(List<ChannelHandler> encoders) {
         this.encodersList = encoders;
     }
@@ -557,10 +548,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return disconnect;
     }
 
-    /**
-     * Whether or not to disconnect(close) from Netty Channel right after use. Can be used for both consumer and
-     * producer.
-     */
     public void setDisconnect(boolean disconnect) {
         this.disconnect = disconnect;
     }
@@ -569,10 +556,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return lazyChannelCreation;
     }
 
-    /**
-     * Channels can be lazily created to avoid exceptions, if the remote server is not up and running when the Camel
-     * producer is started.
-     */
     public void setLazyChannelCreation(boolean lazyChannelCreation) {
         this.lazyChannelCreation = lazyChannelCreation;
     }
@@ -611,10 +594,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return disconnectOnNoReply;
     }
 
-    /**
-     * If sync is enabled then this option dictates NettyConsumer if it should disconnect where there is no reply to
-     * send back.
-     */
     public void setDisconnectOnNoReply(boolean disconnectOnNoReply) {
         this.disconnectOnNoReply = disconnectOnNoReply;
     }
@@ -647,9 +626,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return serverExceptionCaughtLogLevel;
     }
 
-    /**
-     * If the server (NettyConsumer) catches an exception then its logged using this logging level.
-     */
     public void setServerExceptionCaughtLogLevel(LoggingLevel serverExceptionCaughtLogLevel) {
         this.serverExceptionCaughtLogLevel = serverExceptionCaughtLogLevel;
     }
@@ -671,11 +647,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return allowDefaultCodec;
     }
 
-    /**
-     * The netty component installs a default codec if both, encoder/decoder is null and textline is false. Setting
-     * allowDefaultCodec to false prevents the netty component from installing a default codec as the first element in
-     * the filter chain.
-     */
     public void setAllowDefaultCodec(boolean allowDefaultCodec) {
         this.allowDefaultCodec = allowDefaultCodec;
     }
@@ -684,9 +655,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return clientInitializerFactory;
     }
 
-    /**
-     * To use a custom ClientInitializerFactory
-     */
     public void setClientInitializerFactory(ClientInitializerFactory clientInitializerFactory) {
         this.clientInitializerFactory = clientInitializerFactory;
     }
@@ -695,9 +663,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return usingExecutorService;
     }
 
-    /**
-     * Whether to use ordered thread pool, to ensure events are processed orderly on the same channel.
-     */
     public void setUsingExecutorService(boolean usingExecutorService) {
         this.usingExecutorService = usingExecutorService;
     }
@@ -706,13 +671,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolMaxTotal;
     }
 
-    /**
-     * Sets the cap on the number of objects that can be allocated by the pool (checked out to clients, or idle awaiting
-     * checkout) at a given time. Use a negative value for no limit. Be careful to not set this value too low (such as
-     * 1) as the pool must have space to create a producer such as when performing retries. Be mindful that the option
-     * producerPoolBlockWhenExhausted is default true, and the pool will then block when there is no space, which can
-     * lead to the application to hang.
-     */
     public void setProducerPoolMaxTotal(int producerPoolMaxTotal) {
         this.producerPoolMaxTotal = producerPoolMaxTotal;
     }
@@ -721,10 +679,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolMinIdle;
     }
 
-    /**
-     * Sets the minimum number of instances allowed in the producer pool before the evictor thread (if active) spawns
-     * new objects.
-     */
     public void setProducerPoolMinIdle(int producerPoolMinIdle) {
         this.producerPoolMinIdle = producerPoolMinIdle;
     }
@@ -733,9 +687,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolMaxIdle;
     }
 
-    /**
-     * Sets the cap on the number of "idle" instances in the pool.
-     */
     public void setProducerPoolMaxIdle(int producerPoolMaxIdle) {
         this.producerPoolMaxIdle = producerPoolMaxIdle;
     }
@@ -744,10 +695,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolMinEvictableIdle;
     }
 
-    /**
-     * Sets the minimum amount of time (value in millis) an object may sit idle in the pool before it is eligible for
-     * eviction by the idle object evictor.
-     */
     public void setProducerPoolMinEvictableIdle(long producerPoolMinEvictableIdle) {
         this.producerPoolMinEvictableIdle = producerPoolMinEvictableIdle;
     }
@@ -756,11 +703,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolMaxWait;
     }
 
-    /**
-     * Sets the maximum duration (value in millis) the borrowObject() method should block before throwing an exception
-     * when the pool is exhausted and producerPoolBlockWhenExhausted is true. When less than 0, the borrowObject()
-     * method may block indefinitely.
-     */
     public void setProducerPoolMaxWait(long producerPoolMaxWait) {
         this.producerPoolMaxWait = producerPoolMaxWait;
     }
@@ -769,11 +711,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolBlockWhenExhausted;
     }
 
-    /**
-     * Sets the value for the blockWhenExhausted configuration attribute. It determines whether to block when the
-     * borrowObject() method is invoked when the pool is exhausted (the maximum number of "active" objects has been
-     * reached).
-     */
     public void setProducerPoolBlockWhenExhausted(boolean producerPoolBlockWhenExhausted) {
         this.producerPoolBlockWhenExhausted = producerPoolBlockWhenExhausted;
     }
@@ -782,18 +719,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolEnabled;
     }
 
-    /**
-     * Whether producer pool is enabled or not.
-     * <p>
-     * Important: If you turn this off then a single shared connection is used for the producer, also if you are doing
-     * request/reply. That means there is a potential issue with interleaved responses if replies comes back
-     * out-of-order. Therefore you need to have a correlation id in both the request and reply messages so you can
-     * properly correlate the replies to the Camel callback that is responsible for continue processing the message in
-     * Camel. To do this you need to implement {@link NettyCamelStateCorrelationManager} as correlation manager and
-     * configure it via the <tt>correlationManager</tt> option.
-     * <p/>
-     * See also the <tt>correlationManager</tt> option for more details.
-     */
     public void setProducerPoolEnabled(boolean producerPoolEnabled) {
         this.producerPoolEnabled = producerPoolEnabled;
     }
@@ -802,10 +727,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return udpConnectionlessSending;
     }
 
-    /**
-     * This option supports connection less udp sending which is a real fire and forget. A connected udp send receive
-     * the PortUnreachableException if no one is listen on the receiving port.
-     */
     public void setUdpConnectionlessSending(boolean udpConnectionlessSending) {
         this.udpConnectionlessSending = udpConnectionlessSending;
     }
@@ -814,9 +735,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return clientMode;
     }
 
-    /**
-     * If the clientMode is true, netty consumer will connect the address as a TCP client.
-     */
     public void setClientMode(boolean clientMode) {
         this.clientMode = clientMode;
     }
@@ -825,9 +743,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return useByteBuf;
     }
 
-    /**
-     * If the useByteBuf is true, netty producer will turn the message body into {@link ByteBuf} before sending it out.
-     */
     public void setUseByteBuf(boolean useByteBuf) {
         this.useByteBuf = useByteBuf;
     }
@@ -836,9 +751,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return udpByteArrayCodec;
     }
 
-    /**
-     * For UDP only. If enabled the using byte array codec instead of Java serialization protocol.
-     */
     public void setUdpByteArrayCodec(boolean udpByteArrayCodec) {
         this.udpByteArrayCodec = udpByteArrayCodec;
     }
@@ -847,15 +759,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return reuseChannel;
     }
 
-    /**
-     * This option allows producers and consumers (in client mode) to reuse the same Netty {@link Channel} for the
-     * lifecycle of processing the {@link Exchange}. This is useful if you need to call a server multiple times in a
-     * Camel route and want to use the same network connection. When using this, the channel is not returned to the
-     * connection pool until the {@link Exchange} is done; or disconnected if the disconnect option is set to true.
-     * <p/>
-     * The reused {@link Channel} is stored on the {@link Exchange} as an exchange property with the key
-     * {@link NettyConstants#NETTY_CHANNEL} which allows you to obtain the channel during routing and use it as well.
-     */
     public void setReuseChannel(boolean reuseChannel) {
         this.reuseChannel = reuseChannel;
     }
@@ -864,19 +767,6 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return correlationManager;
     }
 
-    /**
-     * To use a custom correlation manager to manage how request and reply messages are mapped when using request/reply
-     * with the netty producer. This should only be used if you have a way to map requests together with replies such as
-     * if there is correlation ids in both the request and reply messages. This can be used if you want to multiplex
-     * concurrent messages on the same channel (aka connection) in netty. When doing this you must have a way to
-     * correlate the request and reply messages so you can store the right reply on the inflight Camel Exchange before
-     * its continued routed.
-     * <p/>
-     * We recommend extending the {@link TimeoutCorrelationManagerSupport} when you build custom correlation managers.
-     * This provides support for timeout and other complexities you otherwise would need to implement as well.
-     * <p/>
-     * See also the <tt>producerPoolEnabled</tt> option for more details.
-     */
     public void setCorrelationManager(NettyCamelStateCorrelationManager correlationManager) {
         this.correlationManager = correlationManager;
     }
@@ -886,7 +776,8 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
     }
 
     /**
-     * To enable/disable hostname verification on SSLEngine
+     * To enable hostname verification on the client SSLEngine. It is also enabled by the
+     * endpointIdentificationAlgorithm of the client parameters of the sslContextParameters.
      */
     public void setHostnameVerification(boolean hostnameVerification) {
         this.hostnameVerification = hostnameVerification;

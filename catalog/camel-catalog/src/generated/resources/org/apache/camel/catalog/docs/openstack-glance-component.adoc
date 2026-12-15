@@ -2,7 +2,7 @@
 :doctitle: OpenStack Glance
 :shortname: openstack-glance
 :artifactid: camel-openstack
-:description: Manage VM images and metadata definitions in OpenStack Glance.
+:description: Manage virtual machine images in OpenStack Glance.
 :since: 2.19
 :supportlevel: Stable-deprecated
 :deprecated: *deprecated*

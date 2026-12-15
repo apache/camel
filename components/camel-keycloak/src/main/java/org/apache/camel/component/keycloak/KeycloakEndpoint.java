@@ -33,7 +33,8 @@ import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.KeycloakBuilder;
 
 /**
- * Manage Keycloak instances via Admin API.
+ * Manage the realms, users, roles, groups, clients and other resources of Keycloak with its Admin API, and receive
+ * Keycloak user and admin events.
  */
 @UriEndpoint(firstVersion = "4.15.0", scheme = "keycloak", title = "Keycloak",
              syntax = "keycloak:label", category = { Category.SECURITY, Category.MANAGEMENT },

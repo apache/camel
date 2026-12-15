@@ -74,21 +74,41 @@ public class UndertowComponent extends DefaultComponent
     private final Map<UndertowHostKey, UndertowHost> undertowRegistry = new ConcurrentHashMap<>();
     private final Set<HttpHandlerRegistrationInfo> handlers = new LinkedHashSet<>();
 
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "A custom UndertowHttpBinding that maps between the Camel message and the Undertow request and"
+                            + " response, used by every endpoint of this component that sets none of its own.")
     private UndertowHttpBinding undertowHttpBinding;
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "The SSL/TLS configuration, such as the key store and the trust store, of the endpoints that"
+                            + " set none of their own.")
     private SSLContextParameters sslContextParameters;
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "Whether the endpoints use the global SSLContextParameters of the CamelContext when"
+                            + " sslContextParameters is not set.")
     private boolean useGlobalSslContextParameters;
-    @Metadata(label = "advanced")
+    @Metadata(label = "advanced",
+              description = "The options of the Undertow servers that the consumers listen on, one server per host and"
+                            + " port, such as the number of threads, the buffers and the request limits. See Host Options in"
+                            + " the documentation.")
     private UndertowHostOptions hostOptions;
-    @Metadata(label = "consumer", defaultValue = "true")
+    @Metadata(label = "consumer", defaultValue = "true",
+              description = "Whether a consumer whose exchange failed answers with status 500 without the stack trace of"
+                            + " the exception in the response body. Set it to false to send the stack trace as text/plain, or"
+                            + " the serialized exception when transferException is enabled on the endpoint.")
     private boolean muteException = true;
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "The configuration object of the UndertowSecurityProvider, of a type specific to the provider."
+                            + " When securityProvider is not set, the component uses the first provider found with the Java"
+                            + " ServiceLoader that accepts this configuration.")
     private Object securityConfiguration;
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "A comma-separated list of the roles that are allowed to access the endpoints, which the"
+                            + " UndertowSecurityProvider checks. An endpoint can set its own allowedRoles.")
     private String allowedRoles;
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "The UndertowSecurityProvider that authenticates the requests to the endpoints that set none of"
+                            + " their own. When not set, a provider is found with the Java ServiceLoader from"
+                            + " securityConfiguration.")
     private UndertowSecurityProvider securityProvider;
 
     public UndertowComponent() {
@@ -272,7 +292,10 @@ public class UndertowComponent extends DefaultComponent
 
         if (!map.containsKey("undertowHttpBinding")) {
             // use the rest binding, if not using a custom http binding
+            // with the binding options of the endpoint, as UndertowEndpoint.getUndertowHttpBinding() applies them
             UndertowHttpBinding binding = new RestUndertowHttpBinding(endpoint.isUseStreaming());
+            binding.setHeaderFilterStrategy(endpoint.getHeaderFilterStrategy());
+            binding.setTransferException(endpoint.getTransferException());
             binding.setMuteException(endpoint.getMuteException());
             endpoint.setUndertowHttpBinding(binding);
         }
@@ -432,7 +455,8 @@ public class UndertowComponent extends DefaultComponent
     }
 
     /**
-     * To use a custom HttpBinding to control the mapping between Camel message and HttpClient.
+     * A custom UndertowHttpBinding that maps between the Camel message and the Undertow request and response, used by
+     * every endpoint of this component that sets none of its own.
      */
     public void setUndertowHttpBinding(UndertowHttpBinding undertowHttpBinding) {
         this.undertowHttpBinding = undertowHttpBinding;
@@ -443,7 +467,8 @@ public class UndertowComponent extends DefaultComponent
     }
 
     /**
-     * To configure security using SSLContextParameters
+     * The SSL/TLS configuration, such as the key store and the trust store, of the endpoints that set none of their
+     * own.
      */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
@@ -455,7 +480,8 @@ public class UndertowComponent extends DefaultComponent
     }
 
     /**
-     * Enable usage of global SSL context parameters.
+     * Whether the endpoints use the global SSLContextParameters of the CamelContext when sslContextParameters is not
+     * set.
      */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
@@ -467,7 +493,8 @@ public class UndertowComponent extends DefaultComponent
     }
 
     /**
-     * To configure common options, such as thread pools
+     * The options of the Undertow servers that the consumers listen on, one server per host and port, such as the
+     * number of threads, the buffers and the request limits. See Host Options in the documentation.
      */
     public void setHostOptions(UndertowHostOptions hostOptions) {
         this.hostOptions = hostOptions;
@@ -478,8 +505,9 @@ public class UndertowComponent extends DefaultComponent
     }
 
     /**
-     * If enabled and an Exchange failed processing on the consumer side the response's body won't contain the
-     * exception's stack trace.
+     * Whether a consumer whose exchange failed answers with status 500 without the stack trace of the exception in the
+     * response body. Set it to false to send the stack trace as text/plain, or the serialized exception when
+     * transferException is enabled on the endpoint.
      */
     public void setMuteException(boolean muteException) {
         this.muteException = muteException;
@@ -498,9 +526,9 @@ public class UndertowComponent extends DefaultComponent
     }
 
     /**
-     * Configuration used by UndertowSecurityProvider. Security configuration object for use from
-     * UndertowSecurityProvider. Configuration is UndertowSecurityProvider specific. Each provider decides, whether it
-     * accepts configuration.
+     * The configuration object of the UndertowSecurityProvider, of a type specific to the provider. When
+     * securityProvider is not set, the component uses the first provider found with the Java ServiceLoader that accepts
+     * this configuration.
      */
     public void setSecurityConfiguration(Object securityConfiguration) {
         this.securityConfiguration = securityConfiguration;
@@ -511,15 +539,16 @@ public class UndertowComponent extends DefaultComponent
     }
 
     /**
-     * Configuration used by UndertowSecurityProvider. Comma separated list of allowed roles.
+     * A comma-separated list of the roles that are allowed to access the endpoints, which the UndertowSecurityProvider
+     * checks. An endpoint can set its own allowedRoles.
      */
     public void setAllowedRoles(String allowedRoles) {
         this.allowedRoles = allowedRoles;
     }
 
     /**
-     * Security provider allows plug in the provider, which will be used to secure requests. SPI approach could be used
-     * too (component then finds security provider using SPI).
+     * The UndertowSecurityProvider that authenticates the requests to the endpoints that set none of their own. When
+     * not set, a provider is found with the Java ServiceLoader from securityConfiguration.
      */
     public void setSecurityProvider(UndertowSecurityProvider securityProvider) {
         this.securityProvider = securityProvider;

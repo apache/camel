@@ -15,11 +15,11 @@ camel.jbang.springBootVersion=${spring-boot.version}
 camel.jbang.javaVersion=21
 camel.jbang.kameletsVersion=${kamelets.version}
 camel.main.routesIncludePattern=file\:src/test/resources/golden/xml/hello.camel.xml
-dependency=mvn\:org.apache.camel\:camel-kamelet\:${camel.version}
 dependency=mvn\:org.apache.camel.kamelets\:camel-kamelets\:${kamelets.version}
-dependency=mvn\:org.apache.camel\:camel-xml-io-dsl\:${camel.version}
-dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-kamelet\:${camel.version}
 dependency=mvn\:org.apache.camel\:camel-log\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-timer\:${camel.version}
+dependency=mvn\:org.apache.camel\:camel-xml-io-dsl\:${camel.version}
 
 # project files
 .camel-export

@@ -226,8 +226,6 @@ public class CryptoDataFormat extends DataFormatDefinition {
 
         /**
          * A JCE AlgorithmParameterSpec used to initialize the Cipher.
-         * <p>
-         * Will lookup the type using the given name as a {@link java.security.spec.AlgorithmParameterSpec} type.
          */
         public Builder algorithmParameterSpec(String algorithmParameterSpec) {
             this.algorithmParameterSpec = algorithmParameterSpec;
@@ -275,9 +273,7 @@ public class CryptoDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Flag indicating that the configured IV should be inlined into the encrypted data stream.
-         * <p>
-         * Is by default false.
+         * Flag indicating that the configured IV should be inlined into the encrypted data stream. Is by default false.
          */
         public Builder inline(String inline) {
             this.inline = inline;
@@ -285,9 +281,7 @@ public class CryptoDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Flag indicating that the configured IV should be inlined into the encrypted data stream.
-         * <p>
-         * Is by default false.
+         * Flag indicating that the configured IV should be inlined into the encrypted data stream. Is by default false.
          */
         public Builder inline(boolean inline) {
             this.inline = Boolean.toString(inline);

@@ -4,13 +4,13 @@
     "group": "camel",
     "name": "processor",
     "title": "Processor",
-    "description": "Processor information",
+    "description": "The processors (EIPs) of the routes, with their state, source code, body types and exchange statistics, and actions to start, stop, enable or disable processors",
     "deprecated": false,
     "readOnly": false,
     "javaType": "org.apache.camel.impl.console.ProcessorDevConsole",
     "groupId": "org.apache.camel",
     "artifactId": "camel-console",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   },
   "options": {
     "action": {
@@ -31,7 +31,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Action to perform such as start,stop,enable,disable on one or more processors"
+      "description": "The action to run on the processors that match the filter: start, stop, enable or disable. When set, the action runs and no processors are returned"
     },
     "filter": {
       "index": 1,
@@ -45,7 +45,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Filters the processors matching by processor id, route id, or route group, and source location"
+      "description": "Filters the processors by processor ID, route ID or source location, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive). With an action: a comma separated list of patterns matched against the processor ID or route ID, and unset acts on all processors"
     },
     "limit": {
       "index": 2,
@@ -59,7 +59,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Limits the number of entries displayed"
+      "description": "Maximum number of processors to return; unset returns all"
     }
   },
   "response": {
@@ -96,7 +96,7 @@
             },
             "state": {
               "type": "string",
-              "description": "The processor state"
+              "description": "The processor state, such as Started or Stopped"
             },
             "disabled": {
               "type": "boolean",
@@ -129,7 +129,7 @@
             },
             "processor": {
               "type": "string",
-              "description": "The processor name"
+              "description": "The short name of the processor, such as to or log"
             },
             "level": {
               "type": "integer",
@@ -165,7 +165,7 @@
               "properties": {
                 "idleSince": {
                   "type": "integer",
-                  "description": "Epoch time in milliseconds since the processor has been idle"
+                  "description": "How long the processor has been idle, in milliseconds since the last exchange completed or failed; -1 when an exchange is inflight or none has completed yet"
                 },
                 "exchangesTotal": {
                   "type": "integer",
@@ -193,7 +193,7 @@
                 },
                 "exchangesThroughput": {
                   "type": "string",
-                  "description": "Messages per second throughput (only present when available)"
+                  "description": "Exchanges per second, averaged over the last minute (only present when available)"
                 },
                 "meanProcessingTime": {
                   "type": "integer",

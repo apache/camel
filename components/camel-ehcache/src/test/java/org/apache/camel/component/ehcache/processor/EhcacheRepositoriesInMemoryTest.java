@@ -21,7 +21,6 @@ import java.nio.file.Path;
 import org.apache.camel.component.ehcache.processor.aggregate.EhcacheAggregationRepository;
 import org.apache.camel.component.ehcache.processor.idempotent.EhcacheIdempotentRepository;
 import org.apache.camel.support.DefaultExchangeHolder;
-import org.apache.camel.support.KeyValueTtlValue;
 import org.ehcache.CacheManager;
 import org.ehcache.config.builders.CacheConfigurationBuilder;
 import org.ehcache.config.builders.CacheManagerBuilder;
@@ -116,7 +115,7 @@ class EhcacheRepositoriesInMemoryTest {
         cacheManager = builder
                 .withCache("ids", CacheConfigurationBuilder.newCacheConfigurationBuilder(String.class, Boolean.class, pools))
                 .withCache("entries",
-                        CacheConfigurationBuilder.newCacheConfigurationBuilder(String.class, KeyValueTtlValue.class, pools))
+                        CacheConfigurationBuilder.newCacheConfigurationBuilder(String.class, String.class, pools))
                 .withCache("aggregates",
                         CacheConfigurationBuilder.newCacheConfigurationBuilder(String.class, DefaultExchangeHolder.class,
                                 pools))

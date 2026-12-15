@@ -22,7 +22,7 @@ package org.apache.camel.component.reactive.streams.engine;
 public class ReactiveStreamsEngineConfiguration {
 
     private String threadPoolName = "CamelReactiveStreamsWorker";
-    private int threadPoolMinSize;
+    private int threadPoolMinSize = 10;
     private int threadPoolMaxSize = 10;
 
     public ReactiveStreamsEngineConfiguration() {

@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "undertow-spring-security",
     "title": "Undertow Spring Security",
-    "description": "Spring Security Provider for camel-undertow",
+    "description": "Secure the consumers of the undertow component with Spring Security bearer tokens, with Keycloak role mapping",
     "deprecated": false,
     "firstVersion": "3.3.0",
     "label": "security",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-undertow-spring-security",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

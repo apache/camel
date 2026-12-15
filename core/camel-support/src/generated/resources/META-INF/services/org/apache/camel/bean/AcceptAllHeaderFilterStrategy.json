@@ -5,11 +5,11 @@
     "javaType": "org.apache.camel.support.AcceptAllHeaderFilterStrategy",
     "interfaceType": "org.apache.camel.spi.HeaderFilterStrategy",
     "title": "Accept All Header Filter Strategy",
-    "description": "This strategy is used for accepting all headers.The intention is for use with development and troubleshooting where you want Camel to keep all headers\n * when sending and receiving using components that uses HeaderFilterStrategy",
+    "description": "Accepts all the headers in both directions, so that a component that uses a HeaderFilterStrategy copies every header, the Camel headers included; meant for development and troubleshooting.",
     "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-support",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }
 

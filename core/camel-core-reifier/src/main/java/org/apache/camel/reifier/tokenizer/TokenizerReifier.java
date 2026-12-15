@@ -29,6 +29,12 @@ import org.apache.camel.support.ResolverHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * The reifier of the Tokenizer EIP.
+ *
+ * @deprecated the Tokenizer EIP is deprecated: use the Chunk EIP of camel-langchain4j-chunker
+ */
+@Deprecated(since = "4.25.0")
 public class TokenizerReifier<T extends TokenizerDefinition> extends ProcessorReifier<T> {
 
     private static final Logger LOG = LoggerFactory.getLogger(TokenizerReifier.class);

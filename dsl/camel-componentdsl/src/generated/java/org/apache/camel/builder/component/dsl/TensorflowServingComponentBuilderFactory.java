@@ -211,6 +211,22 @@ public interface TensorflowServingComponentBuilderFactory {
         }
     
         /**
+         * The deadline in milliseconds for each gRPC call. Zero leaves the
+         * deadline unset.
+         * 
+         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * @param rpcDeadline the value to set
+         * @return the dsl builder
+         */
+        default TensorflowServingComponentBuilder rpcDeadline(long rpcDeadline) {
+            doSetProperty("rpcDeadline", rpcDeadline);
+            return this;
+        }
+    
+        /**
          * The io.grpc.ChannelCredentials of the gRPC channel, for example a
          * TlsChannelCredentials for TLS, given as a bean reference. If not set,
          * InsecureChannelCredentials is used, and the calls are sent in
@@ -257,6 +273,7 @@ public interface TensorflowServingComponentBuilderFactory {
             case "target": getOrCreateConfiguration((TensorFlowServingComponent) component).setTarget((java.lang.String) value); return true;
             case "lazyStartProducer": ((TensorFlowServingComponent) component).setLazyStartProducer((boolean) value); return true;
             case "autowiredEnabled": ((TensorFlowServingComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "rpcDeadline": getOrCreateConfiguration((TensorFlowServingComponent) component).setRpcDeadline((long) value); return true;
             case "credentials": getOrCreateConfiguration((TensorFlowServingComponent) component).setCredentials((io.grpc.ChannelCredentials) value); return true;
             default: return false;
             }

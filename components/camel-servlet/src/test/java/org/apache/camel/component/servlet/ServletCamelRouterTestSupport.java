@@ -184,6 +184,7 @@ public class ServletCamelRouterTestSupport extends CamelTestSupport {
             super(url, content, contentType);
         }
 
+        @Override
         public String getMethod() {
             return "PUT";
         }
@@ -292,6 +293,7 @@ public class ServletCamelRouterTestSupport extends CamelTestSupport {
             return code;
         }
 
+        @Override
         public String toString() {
             StringBuilder sb = new StringBuilder().append("Error on HTTP request: ");
             sb.append(code);

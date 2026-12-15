@@ -100,7 +100,10 @@ public interface MicrometerComponentBuilderFactory {
         }
     
         /**
-         * To use a custom configured MetricRegistry.
+         * The Micrometer MeterRegistry to use. If not set, Camel uses the
+         * MeterRegistry bean named metricsRegistry or the only MeterRegistry
+         * bean in the registry (a CompositeMeterRegistry is preferred), or else
+         * creates a SimpleMeterRegistry.
          * 
          * The option is a:
          * &lt;code&gt;io.micrometer.core.instrument.MeterRegistry&lt;/code&gt;

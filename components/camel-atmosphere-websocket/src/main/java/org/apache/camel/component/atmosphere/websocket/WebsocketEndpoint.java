@@ -35,7 +35,8 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
 
 /**
- * Expose WebSocket endpoints using the Atmosphere framework.
+ * Receive messages from WebSocket clients that connect to a CamelWebSocketServlet with the Atmosphere framework, and
+ * send messages to them.
  */
 @UriEndpoint(firstVersion = "2.14.0", scheme = "atmosphere-websocket", extendsScheme = "servlet",
              title = "Atmosphere Websocket", syntax = "atmosphere-websocket:servicePath", category = {
@@ -46,7 +47,10 @@ import org.apache.camel.util.StringHelper;
                               + "proxyAuthScheme,proxyAuthMethod,proxyAuthUsername,proxyAuthPassword,proxyAuthHost,proxyAuthPort,proxyAuthDomain,"
                               + "proxyAuthNtHost,proxyAuthScheme,proxyHost,proxyPort,nonProxyHosts,"
                               + "oauth2ClientId,oauth2ClientSecret,oauth2TokenEndpoint,oauth2Scope,oauth2CacheTokens,oauth2CachedTokensDefaultExpirySeconds,"
-                              + "oauth2CachedTokensExpirationMarginSeconds,oauth2ResourceIndicator,oauth2BodyAuthentication,oauthProfile",
+                              + "oauth2CachedTokensExpirationMarginSeconds,oauth2ResourceIndicator,oauth2BodyAuthentication,oauthProfile,"
+                              + "disableStreamCache,transferException,httpBinding,async,chunked,logException,muteException,responseBufferSize,"
+                              + "eagerCheckContentAvailable,mapHttpMessageBody,mapHttpMessageHeaders,mapHttpMessageFormUrlEncodedBody,"
+                              + "optionsEnabled,bridgeEndpoint",
           annotations = {
                   "protocol=http",
           })
@@ -67,10 +71,14 @@ public class WebsocketEndpoint extends ServletEndpoint {
     private WebSocketStore store;
     private WebsocketConsumer websocketConsumer;
 
-    @UriPath(description = "Name of websocket endpoint")
+    @UriPath(description = "The path of the WebSocket endpoint, relative to the URL mapping of the CamelWebSocketServlet in"
+                           + " the servlet container. A producer sends to the clients connected to the consumer with the same"
+                           + " path.")
     @Metadata(required = true)
     private String servicePath;
-    @UriParam
+    @UriParam(description = "Whether the producer sends the message to all the clients connected to this path. When"
+                            + " false, it sends the message to the connections in the CamelAtmosphereWebsocketConnectionKeyList"
+                            + " header, or else to the connection in the CamelAtmosphereWebsocketConnectionKey header.")
     private boolean sendToAll;
     @UriParam
     private boolean useStreaming;
@@ -102,9 +110,6 @@ public class WebsocketEndpoint extends ServletEndpoint {
         return sendToAll;
     }
 
-    /**
-     * Whether to send to all (broadcast) or send to a single receiver.
-     */
     public void setSendToAll(boolean sendToAll) {
         this.sendToAll = sendToAll;
     }

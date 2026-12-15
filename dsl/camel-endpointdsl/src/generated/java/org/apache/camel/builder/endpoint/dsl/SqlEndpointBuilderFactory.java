@@ -302,10 +302,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of rows that a poll reads. It is set as the
-         * maxRows of the JdbcTemplate (Statement.setMaxRows), so the database
-         * returns at most this many rows, and it replaces template.maxRows. 0
-         * (the default) means no limit.
+         * The maximum number of rows that a poll reads. When set, it is set as
+         * the maxRows of the JdbcTemplate (Statement.setMaxRows), so the
+         * database returns at most this many rows, and it replaces
+         * template.maxRows. 0 (the default) means no limit, other than
+         * template.maxRows.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -319,10 +320,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of rows that a poll reads. It is set as the
-         * maxRows of the JdbcTemplate (Statement.setMaxRows), so the database
-         * returns at most this many rows, and it replaces template.maxRows. 0
-         * (the default) means no limit.
+         * The maximum number of rows that a poll reads. When set, it is set as
+         * the maxRows of the JdbcTemplate (Statement.setMaxRows), so the
+         * database returns at most this many rows, and it replaces
+         * template.maxRows. 0 (the default) means no limit, other than
+         * template.maxRows.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -355,7 +357,10 @@ public interface SqlEndpointBuilderFactory {
         /**
          * A query to run once after all the rows of a poll were processed, for
          * example to update them in bulk. The query cannot have parameters. It
-         * does not run when the poll ended before all the rows were routed.
+         * does not run when the poll ended before all the rows were routed, or
+         * when the exchange of a row failed or was marked rollback only, as it
+         * cannot tell the rows apart: the next poll consumes the failed rows
+         * again.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -825,7 +830,8 @@ public interface SqlEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option is a:
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -842,7 +848,8 @@ public interface SqlEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option will be converted to a
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -857,8 +864,14 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option is a: <code>java.lang.Object</code> type.
          * 
@@ -873,8 +886,14 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option will be converted to a <code>java.lang.Object</code> type.
          * 
@@ -1035,7 +1054,7 @@ public interface SqlEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -1061,7 +1080,7 @@ public interface SqlEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -1151,10 +1170,14 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -1169,10 +1192,14 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -1464,10 +1491,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1482,10 +1509,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1812,46 +1839,11 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer runs the SQL in the message body instead of the
-         * query of the endpoint. The placeholder is not replaced in it, so use
-         * ? for a parameter and :?name for a named one; the parameter values
-         * are taken from the CamelSqlParameters header instead of the body.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useMessageBodyForSql the value to set
-         * @return the dsl builder
-         */
-        default SqlEndpointProducerBuilder useMessageBodyForSql(boolean useMessageBodyForSql) {
-            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
-            return this;
-        }
-        /**
-         * Whether the producer runs the SQL in the message body instead of the
-         * query of the endpoint. The placeholder is not replaced in it, so use
-         * ? for a parameter and :?name for a named one; the parameter values
-         * are taken from the CamelSqlParameters header instead of the body.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: producer
-         * 
-         * @param useMessageBodyForSql the value to set
-         * @return the dsl builder
-         */
-        default SqlEndpointProducerBuilder useMessageBodyForSql(String useMessageBodyForSql) {
-            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
-            return this;
-        }
-        /**
          * Whether to allow overriding the endpoint-configured SQL query with
          * the CamelSqlQuery header. Disabled by default; enable it only when
          * the header source is trusted, since it lets a message choose the
-         * executed SQL.
+         * executed SQL, and the expression parameters in it (:#${...}) are
+         * evaluated as Simple expressions.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1869,7 +1861,8 @@ public interface SqlEndpointBuilderFactory {
          * Whether to allow overriding the endpoint-configured SQL query with
          * the CamelSqlQuery header. Disabled by default; enable it only when
          * the header source is trusted, since it lets a message choose the
-         * executed SQL.
+         * executed SQL, and the expression parameters in it (:#${...}) are
+         * evaluated as Simple expressions.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1881,6 +1874,48 @@ public interface SqlEndpointBuilderFactory {
          */
         default SqlEndpointProducerBuilder allowQueryFromHeader(String allowQueryFromHeader) {
             doSetProperty("allowQueryFromHeader", allowQueryFromHeader);
+            return this;
+        }
+        /**
+         * Whether the producer runs the SQL in the message body instead of the
+         * query of the endpoint. The placeholder is not replaced in it, so use
+         * ? for a parameter and :?name for a named one; the parameter values
+         * are taken from the CamelSqlParameters header instead of the body. The
+         * expression parameters in it (:?${...} and :?in:${...}) are evaluated
+         * as Simple expressions, so enable it only when the message body is
+         * trusted, since it lets a message choose the executed SQL.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useMessageBodyForSql the value to set
+         * @return the dsl builder
+         */
+        default SqlEndpointProducerBuilder useMessageBodyForSql(boolean useMessageBodyForSql) {
+            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
+            return this;
+        }
+        /**
+         * Whether the producer runs the SQL in the message body instead of the
+         * query of the endpoint. The placeholder is not replaced in it, so use
+         * ? for a parameter and :?name for a named one; the parameter values
+         * are taken from the CamelSqlParameters header instead of the body. The
+         * expression parameters in it (:?${...} and :?in:${...}) are evaluated
+         * as Simple expressions, so enable it only when the message body is
+         * trusted, since it lets a message choose the executed SQL.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param useMessageBodyForSql the value to set
+         * @return the dsl builder
+         */
+        default SqlEndpointProducerBuilder useMessageBodyForSql(String useMessageBodyForSql) {
+            doSetProperty("useMessageBodyForSql", useMessageBodyForSql);
             return this;
         }
     }
@@ -2179,10 +2214,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2197,10 +2232,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2666,10 +2701,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2684,10 +2719,10 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to replace the placeholder with ? in a query loaded from a
-         * resource (file: or classpath:) and in the CamelSqlQuery header. The
-         * query in the URI and the onConsume queries follow the usePlaceholder
-         * option of the component.
+         * Whether to replace the placeholder with ? in the queries: the query
+         * of the endpoint (also when it is loaded from a resource, such as
+         * file: or classpath:), the onConsume, onConsumeFailed and
+         * onConsumeBatchComplete queries, and the CamelSqlQuery header.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2833,7 +2868,6 @@ public interface SqlEndpointBuilderFactory {
          * Whether to retrieve the keys that the database generates for an
          * insert (Statement.RETURN_GENERATED_KEYS) into the
          * CamelSqlGeneratedKeyRows and CamelSqlGeneratedKeysRowCount headers.
-         * Not supported with outputType=StreamList.
          * 
          * The option is a: {@code Boolean} type.
          * 

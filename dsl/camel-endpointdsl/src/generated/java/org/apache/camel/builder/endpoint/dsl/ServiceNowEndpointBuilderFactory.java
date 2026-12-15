@@ -1455,6 +1455,66 @@ public interface ServiceNowEndpointBuilderFactory {
             return "CamelServiceNowResponseModel";
         }
         /**
+         * The sysparm_offset of the next page of the result, which the producer
+         * takes from the Link header of the response, when the response has
+         * one. Set it as the CamelServiceNowOffset header of the next call to
+         * read that page.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code ServiceNowOffsetNext}.
+         */
+        public String serviceNowOffsetNext() {
+            return "CamelServiceNowOffsetNext";
+        }
+        /**
+         * The sysparm_offset of the previous page of the result, which the
+         * producer takes from the Link header of the response, when the
+         * response has one. Set it as the CamelServiceNowOffset header of the
+         * next call to read that page.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code ServiceNowOffsetPrev}.
+         */
+        public String serviceNowOffsetPrev() {
+            return "CamelServiceNowOffsetPrev";
+        }
+        /**
+         * The sysparm_offset of the first page of the result, which the
+         * producer takes from the Link header of the response, when the
+         * response has one. Set it as the CamelServiceNowOffset header of the
+         * next call to read that page.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code ServiceNowOffsetFirst}.
+         */
+        public String serviceNowOffsetFirst() {
+            return "CamelServiceNowOffsetFirst";
+        }
+        /**
+         * The sysparm_offset of the last page of the result, which the producer
+         * takes from the Link header of the response, when the response has
+         * one. Set it as the CamelServiceNowOffset header of the next call to
+         * read that page.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code ServiceNowOffsetLast}.
+         */
+        public String serviceNowOffsetLast() {
+            return "CamelServiceNowOffsetLast";
+        }
+        /**
          * The content type of the file that the upload action of the attachment
          * resource sends, which the upload requires. The producer sets it to
          * the Content-Type of the response.
@@ -1467,6 +1527,19 @@ public interface ServiceNowEndpointBuilderFactory {
          */
         public String serviceNowContentType() {
             return "CamelServiceNowContentType";
+        }
+        /**
+         * The Content-Encoding of the response, which the producer sets after a
+         * call when the response has one.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code ServiceNowContentEncoding}.
+         */
+        public String serviceNowContentEncoding() {
+            return "CamelServiceNowContentEncoding";
         }
         /**
          * The metadata of the attachment as a Map, which the producer reads

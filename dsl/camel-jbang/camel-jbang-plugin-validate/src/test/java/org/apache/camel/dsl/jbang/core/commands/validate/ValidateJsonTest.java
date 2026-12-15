@@ -99,6 +99,28 @@ class ValidateJsonTest {
     }
 
     @Test
+    void aDeprecatedComponentIsANoteAndTheFileStaysValid() throws Exception {
+        // CAMEL-28275
+        Path route = Files.writeString(dir.resolve("route.camel.yaml"), """
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to: paho:mytopic
+                """);
+        assertThat(run(main().command(new SourceValidateCommand()), "--json", route.toString())).isZero();
+        JsonObject file = stdoutArray().getMap(0);
+        assertThat(file).containsEntry("valid", true);
+        JsonArray notes = file.getCollection("notes");
+        assertThat(notes).containsExactly("Line 5: the paho component is deprecated");
+
+        // and in text, after the success
+        assertThat(run(main().command(new SourceValidateCommand()), route.toString())).isZero();
+        assertThat(printer.getStdout()).contains("Validation success (files:1)", "Notes (notes:1)",
+                "Line 5: the paho component is deprecated");
+    }
+
+    @Test
     void skippedFileIsAWarningOnStderr() throws Exception {
         Path text = dir.resolve("notes.txt");
         Files.writeString(text, "not a route");

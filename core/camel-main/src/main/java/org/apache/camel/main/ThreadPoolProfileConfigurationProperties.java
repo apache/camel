@@ -19,18 +19,43 @@ package org.apache.camel.main;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.spi.Configurer;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.util.concurrent.ThreadPoolRejectedPolicy;
 
 @Configurer(extended = true)
 public class ThreadPoolProfileConfigurationProperties {
 
+    @Metadata(description = "Sets the id of this thread pool")
     private String id;
+
+    @Metadata(description = "The core pool size (the number of threads to keep in the pool). When not set, the value of the"
+                            + " default thread pool profile applies.")
     private Integer poolSize;
+
+    @Metadata(description = "The maximum pool size. When not set, the value of the default thread pool profile applies.")
     private Integer maxPoolSize;
+
+    @Metadata(description = "How long idle threads above the core pool size are kept alive, in timeUnit. When not set, the"
+                            + " value of the default thread pool profile applies.")
     private Long keepAliveTime;
+
+    @Metadata(description = "The time unit of keepAliveTime. When not set, the value of the default thread pool profile"
+                            + " applies.")
     private TimeUnit timeUnit;
+
+    @Metadata(description = "Sets the maximum number of tasks in the work queue. Use 0 or -1 for no work queue: each task"
+                            + " goes directly to a thread, up to maxPoolSize threads, and then the rejected policy applies."
+                            + " Use Integer.MAX_VALUE for an unbounded queue. For a scheduled thread pool, 0 or -1 means the"
+                            + " queue is not limited.")
     private Integer maxQueueSize;
+
+    @Metadata(description = "Whether the core threads also stop when they are idle longer than keepAliveTime. When not set,"
+                            + " the value of the default thread pool profile applies.")
     private Boolean allowCoreThreadTimeOut;
+
+    @Metadata(description = "What the thread pool does with a task when all threads are busy and the queue is full: Abort"
+                            + " rejects the task, CallerRuns runs it in the calling thread, and Block waits until there is"
+                            + " room in the queue. When not set, the value of the default thread pool profile applies.")
     private ThreadPoolRejectedPolicy rejectedPolicy;
 
     public String getId() {
@@ -49,7 +74,8 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets the core pool size (threads to keep minimum in pool)
+     * The core pool size (the number of threads to keep in the pool). When not set, the value of the default thread
+     * pool profile applies.
      */
     public void setPoolSize(Integer poolSize) {
         this.poolSize = poolSize;
@@ -60,7 +86,7 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets the maximum pool size
+     * The maximum pool size. When not set, the value of the default thread pool profile applies.
      */
     public void setMaxPoolSize(Integer maxPoolSize) {
         this.maxPoolSize = maxPoolSize;
@@ -71,7 +97,8 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets the keep alive time for inactive threads
+     * How long idle threads above the core pool size are kept alive, in timeUnit. When not set, the value of the
+     * default thread pool profile applies.
      */
     public void setKeepAliveTime(Long keepAliveTime) {
         this.keepAliveTime = keepAliveTime;
@@ -82,7 +109,7 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets the time unit used for keep alive time
+     * The time unit of keepAliveTime. When not set, the value of the default thread pool profile applies.
      */
     public void setTimeUnit(TimeUnit timeUnit) {
         this.timeUnit = timeUnit;
@@ -93,11 +120,9 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets the maximum number of tasks in the work queue.
-     *
-     * Use 0 or -1 for no work queue: each task goes directly to a thread, up to maxPoolSize threads, and then the
-     * rejected policy applies. Use Integer.MAX_VALUE for an unbounded queue. For a scheduled thread pool, 0 or -1 means
-     * the queue is not limited.
+     * Sets the maximum number of tasks in the work queue. Use 0 or -1 for no work queue: each task goes directly to a
+     * thread, up to maxPoolSize threads, and then the rejected policy applies. Use Integer.MAX_VALUE for an unbounded
+     * queue. For a scheduled thread pool, 0 or -1 means the queue is not limited.
      */
     public void setMaxQueueSize(Integer maxQueueSize) {
         this.maxQueueSize = maxQueueSize;
@@ -108,7 +133,8 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets whether to allow core threads to timeout
+     * Whether the core threads also stop when they are idle longer than keepAliveTime. When not set, the value of the
+     * default thread pool profile applies.
      */
     public void setAllowCoreThreadTimeOut(Boolean allowCoreThreadTimeOut) {
         this.allowCoreThreadTimeOut = allowCoreThreadTimeOut;
@@ -119,7 +145,9 @@ public class ThreadPoolProfileConfigurationProperties {
     }
 
     /**
-     * Sets the handler for tasks which cannot be executed by the thread pool.
+     * What the thread pool does with a task when all threads are busy and the queue is full: Abort rejects the task,
+     * CallerRuns runs it in the calling thread, and Block waits until there is room in the queue. When not set, the
+     * value of the default thread pool profile applies.
      */
     public void setRejectedPolicy(ThreadPoolRejectedPolicy rejectedPolicy) {
         this.rejectedPolicy = rejectedPolicy;

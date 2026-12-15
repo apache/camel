@@ -37,7 +37,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Send and receive messages to/from Google Cloud Platform PubSub Service.
+ * Send messages to Google Cloud Pub/Sub topics and receive messages from Pub/Sub subscriptions.
  * <p/>
  * Built on top of the Google Cloud Pub/Sub libraries.
  */
@@ -62,39 +62,57 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
 
     private Logger log;
 
-    @UriPath(label = "common", description = "The Google Cloud PubSub Project Id")
+    @UriPath(label = "common", description = "The ID of the Google Cloud project of the topic or subscription.")
     @Metadata(required = true)
     private String projectId;
     @UriPath(label = "common",
-             description = "The Destination Name. For the consumer this will be the subscription name, while for the producer this will be the topic name.")
+             description = "The name of the topic for the producer, or of the subscription for the consumer. It is the"
+                           + " short name, such as my-topic or my-subscription, not the full resource name that starts with projects/.")
     @Metadata(required = true)
     private String destinationName;
     @UriParam(label = "security",
-              description = "Use Credentials when interacting with PubSub service (no authentication is required when using emulator).",
+              description = "Whether to send credentials to Pub/Sub. Set it to false to connect without credentials, as"
+                            + " the Pub/Sub emulator expects.",
               defaultValue = "true")
     private boolean authenticate = true;
     @UriParam(label = "security",
-              description = "The Service account key that can be used as credentials for the PubSub publisher/subscriber. It can be loaded by default from "
-                            + " classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems.")
+              description = "The service account key (JSON key file) to use as credentials for the publisher and the"
+                            + " subscriber. It is loaded from the classpath by default, but you can prefix it with"
+                            + " classpath:, file:, or http: to load the resource from different systems. When not set,"
+                            + " the Application Default Credentials are used.")
     private String serviceAccountKey;
     @Deprecated
-    @UriParam(label = "advanced", description = "To use a custom logger name")
+    @UriParam(label = "advanced",
+              description = "The name of the logger that the endpoint, the producer and the consumer log with, instead"
+                            + " of their class names.")
     private String loggerId;
     @UriParam(label = "consumer,advanced", name = "concurrentConsumers",
-              description = "The number of parallel streams consuming from the subscription",
+              description = "The number of subscribers that get messages from the subscription in parallel. Each one"
+                            + " opens its own streaming pull, or with synchronousPull, sends its own pull requests.",
               defaultValue = "1")
     private Integer concurrentConsumers = 1;
     @UriParam(label = "consumer,advanced", name = "maxMessagesPerPoll",
-              description = "The max number of messages to receive from the server in a single API call", defaultValue = "1")
+              description = "The maximum number of messages that a pull request returns (Pub/Sub may return fewer)."
+                            + " Must be a positive number. Only used with synchronousPull.",
+              defaultValue = "1")
     private Integer maxMessagesPerPoll = 1;
-    @UriParam(label = "consumer,advanced", name = "synchronousPull", description = "Synchronously pull batches of messages",
+    @UriParam(label = "consumer,advanced", name = "synchronousPull",
+              description = "Whether to get the messages with pull requests of up to maxMessagesPerPoll messages each,"
+                            + " instead of with the streaming pull of the asynchronous subscriber. The synchronous pull"
+                            + " does not extend the ack deadline of the messages.",
               defaultValue = "false")
     private boolean synchronousPull;
     @UriParam(label = "consumer", defaultValue = "AUTO", enums = "AUTO,NONE",
-              description = "AUTO = exchange gets ack'ed/nack'ed on completion. NONE = downstream process has to ack/nack explicitly")
+              description = "How the consumer acknowledges the messages it receives. AUTO acknowledges (acks) a message"
+                            + " when its exchange completes, and negatively acknowledges (nacks) it when the exchange"
+                            + " fails. NONE leaves it to the route, which calls ack or nack on the GooglePubsubAcknowledge"
+                            + " in the CamelGooglePubsubAcknowledge header.")
     private GooglePubsubConstants.AckMode ackMode = GooglePubsubConstants.AckMode.AUTO;
     @UriParam(label = "consumer,advanced", name = "maxAckExtensionPeriod",
-              description = "Set the maximum period a message ack deadline will be extended. Value in seconds",
+              description = "The maximum period, in seconds, for which the subscriber extends the ack deadline of a"
+                            + " message that is not acknowledged yet. After it, Pub/Sub may deliver the message again."
+                            + " 0 disables the extension, and a negative value is rejected. Not used with"
+                            + " synchronousPull.",
               defaultValue = "3600")
     private int maxAckExtensionPeriod = 3600;
     @UriParam(label = "consumer,advanced", name = "maxDeliveryAttempts",
@@ -109,21 +127,33 @@ public class GooglePubsubEndpoint extends DefaultEndpoint
     private int maxDeliveryAttempts;
     private boolean maxDeliveryAttemptsExplicitlySet;
     @UriParam(label = "producer,advanced",
-              description = "Should message ordering be enabled")
+              description = "Whether the publisher publishes the messages that have the same ordering key (the"
+                            + " CamelGooglePubsubOrderingKey header) in order. When disabled, publishing a message with an"
+                            + " ordering key fails. The subscription must have message ordering enabled to deliver them"
+                            + " in order.")
     private boolean messageOrderingEnabled;
     @UriParam(label = "producer,advanced",
-              description = "Pub/Sub endpoint to use. Required when using message ordering, and ensures that messages are received in order even when multiple publishers are used")
+              description = "The Pub/Sub service endpoint that the producer publishes to, as host:port, such as the"
+                            + " regional endpoint us-east1-pubsub.googleapis.com:443. With messageOrderingEnabled, set it"
+                            + " to a regional endpoint, as Pub/Sub keeps the order only of the messages published to the"
+                            + " same region; a warning is logged when it is not set. When not set, the global endpoint of"
+                            + " the Pub/Sub client library is used.")
     private String pubsubEndpoint;
     @UriParam(label = "producer,advanced",
-              description = "A custom GooglePubsubSerializer to use for serializing message payloads in the producer. It is used only for a body that is not a String or a byte array and that the type converter cannot convert to a byte array.")
+              description = "A custom GooglePubsubSerializer to use for serializing message payloads in the producer. It"
+                            + " is used only for a body that is not a String or a byte array and that the type converter"
+                            + " cannot convert to a byte array. By default, Java serialization is used.")
     @Metadata(autowired = true)
     private GooglePubsubSerializer serializer;
     @UriParam(label = "producer,advanced",
-              description = "A custom RetrySettings to control how the publisher handles retry-able failures")
+              description = "The RetrySettings (com.google.api.gax.retrying.RetrySettings) of the publisher, which"
+                            + " control how it retries a publish request that failed with a retryable error. When not set,"
+                            + " the default retry settings of the Pub/Sub client library are used.")
     private RetrySettings retry;
     @UriParam(label = "advanced",
-              description = "Whether to include all Google headers when mapping from Pubsub to Camel Message."
-                            + " Setting this to true will include properties such as x-goog etc.")
+              description = "Whether to include all Google headers when mapping between the Pub/Sub message attributes"
+                            + " and the Camel message headers. Setting this to true includes properties such as x-goog."
+                            + " Not used when a custom headerFilterStrategy is set.")
     private boolean includeAllGoogleProperties;
     @UriParam(label = "advanced",
               description = "To use a custom HeaderFilterStrategy to filter headers to and from Camel message.")

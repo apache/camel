@@ -106,11 +106,11 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
         // use HTTP_URI as this works for all runtimes
-        String path = exchange.getMessage().getHeader(Exchange.HTTP_PATH, String.class);
+        String path = exchange.getMessage().getHeader(RestOpenApiConstants.HTTP_PATH, String.class);
         if (path != null && path.startsWith(basePath)) {
             path = path.substring(basePath.length());
         }
-        String verb = exchange.getMessage().getHeader(Exchange.HTTP_METHOD, String.class);
+        String verb = exchange.getMessage().getHeader(RestOpenApiConstants.HTTP_METHOD, String.class);
 
         RestConsumerContextPathMatcher.ConsumerPath<Operation> m
                 = RestConsumerContextPathMatcher.matchBestPath(verb, path, paths);
@@ -121,11 +121,11 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
             // have rejected with 415/406 when server request validation is enabled) may fall through to
             // Camel and must be answered here instead of being processed as if they were valid
             if (serverRequestValidation && unmatchedRequestCatchAllRegistered) {
-                String contentType = exchange.getMessage().getHeader(Exchange.CONTENT_TYPE, String.class);
+                String contentType = exchange.getMessage().getHeader(RestOpenApiConstants.CONTENT_TYPE, String.class);
                 if (!RestUtil.isValidOrAcceptedContentType(rcp.getConsumes(), contentType)) {
                     return answerUnmatchedRequest(exchange, callback, 415, List.of());
                 }
-                String accept = exchange.getMessage().getHeader("Accept", String.class);
+                String accept = exchange.getMessage().getHeader(RestOpenApiConstants.ACCEPT, String.class);
                 if (!RestUtil.isAcceptedMediaType(rcp.getProduces(), accept)) {
                     return answerUnmatchedRequest(exchange, callback, 406, List.of());
                 }

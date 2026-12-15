@@ -2,7 +2,7 @@
 :doctitle: Resilience4j Micrometer
 :shortname: resilience4j-micrometer
 :artifactid: camel-resilience4j-micrometer
-:description: Micrometer statistics for Resilience4j
+:description: Publish the metrics of the Resilience4j circuit breakers, time limiters and bulkheads of the Circuit Breaker EIP to Micrometer
 :since: 4.15
 :supportlevel: Stable
 :tabs-sync-option:

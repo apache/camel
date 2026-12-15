@@ -47,7 +47,7 @@ public class BeanValidatorConfigurationTest extends CamelTestSupport {
     private ConstraintValidatorFactory constraintValidatorFactory;
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         this.messageInterpolator = new MyMessageInterpolator();
         this.traversableResolver = new MyTraversableResolver();
         this.constraintValidatorFactory = new MyConstraintValidatorFactory();

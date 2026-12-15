@@ -24,7 +24,7 @@
   <parent>
     <groupId>org.apache.camel</groupId>
     <artifactId>components</artifactId>
-    <version>4.24.0-SNAPSHOT</version>
+    <version>4.25.0-SNAPSHOT</version>
   </parent>
 
   <properties>
@@ -35,7 +35,7 @@
   <artifactId>camel-tracing</artifactId>
   <packaging>jar</packaging>
   <name>Camel :: Common Tracing (deprecated)</name>
-  <description>Distributed tracing common interfaces</description>
+  <description>Common tracing API of camel-opentelemetry and camel-observation, not used directly</description>
 
   <dependencies>
 

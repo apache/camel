@@ -43,7 +43,7 @@ public abstract class BaseCassandra implements ConfigurableRoute, CamelTestSuppo
 
     @Order(1)
     @RegisterExtension
-    public static CassandraService service = CassandraServiceFactory.createLocalService("initScript.cql");
+    public static CassandraService service = CassandraServiceFactory.createSingletonService("initScript.cql");
 
     @Order(2)
     @RegisterExtension

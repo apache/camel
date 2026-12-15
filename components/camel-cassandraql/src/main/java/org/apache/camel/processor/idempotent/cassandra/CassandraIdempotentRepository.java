@@ -56,23 +56,30 @@ public class CassandraIdempotentRepository extends ServiceSupport implements Ide
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CassandraIdempotentRepository.class);
 
-    @Metadata(description = "Cassandra session", required = true)
+    @Metadata(description = "The Cassandra session (CqlSession) used to access the table.", required = true)
     private CassandraSessionHolder session;
-    @Metadata(description = "The table name for storing the data", defaultValue = "CAMEL_IDEMPOTENT")
+    @Metadata(description = "Name of the Cassandra table that holds the message ids. Camel does not create the table.",
+              defaultValue = "CAMEL_IDEMPOTENT")
     private String table = "CAMEL_IDEMPOTENT";
-    @Metadata(description = "Values used as primary key prefix. Multiple values can be separated by comma.",
+    @Metadata(description = "Fixed values of the leading primary key columns (all the pkColumns except the last), separated by"
+                            + " comma, for example to keep several repositories in one table.",
               displayName = "Prefix Primary Key Values")
     private String prefixPKValues;
-    @Metadata(description = "Primary key columns. Multiple values can be separated by comma.",
+    @Metadata(description = "Names of the primary key columns, separated by comma. The last column holds the message id; the"
+                            + " columns before it take the prefixPKValues.",
               displayName = "Primary Key Columns",
               javaType = "java.lang.String", defaultValue = "KEY")
     private String pkColumns = "KEY";
-    @Metadata(description = "Time to live in seconds used for inserts", displayName = "Time to Live")
+    @Metadata(description = "Time to live in seconds of the inserted rows (CQL USING TTL), after which Cassandra removes the"
+                            + " message id. When not set, the message ids do not expire.",
+              displayName = "Time to Live")
     private Integer ttl;
-    @Metadata(description = "Write consistency level",
+    @Metadata(description = "Consistency level of the statements that write to the table. When not set, the consistency level of"
+                            + " the driver configuration is used (LOCAL_ONE by default).",
               enums = "ANY,ONE,TWO,THREE,QUORUM,ALL,LOCAL_ONE,LOCAL_QUORUM,EACH_QUORUM,SERIAL,LOCAL_SERIAL")
     private ConsistencyLevel writeConsistencyLevel;
-    @Metadata(description = "Read consistency level",
+    @Metadata(description = "Consistency level of the statements that read from the table. When not set, the consistency level of"
+                            + " the driver configuration is used (LOCAL_ONE by default).",
               enums = "ANY,ONE,TWO,THREE,QUORUM,ALL,LOCAL_ONE,LOCAL_QUORUM,EACH_QUORUM,SERIAL,LOCAL_SERIAL")
     private ConsistencyLevel readConsistencyLevel;
 

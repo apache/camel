@@ -132,7 +132,7 @@ public class TextToSpeechPredictor extends AbstractTaskPredictor {
 
         // the body is the DJL Audio, not encoded audio bytes, so the Content-Type of the request does not apply
         exchange.getMessage().setBody(audio);
-        exchange.getMessage().removeHeader(Exchange.CONTENT_TYPE);
+        exchange.getMessage().removeHeader(HuggingFaceConstants.CONTENT_TYPE);
         exchange.getMessage().setHeader(HuggingFaceConstants.OUTPUT, audio);
     }
 }

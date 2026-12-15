@@ -2,7 +2,7 @@
 :doctitle: OData
 :shortname: odata
 :artifactid: camel-odata
-:description: Camel OData Component
+:description: Read, create, update and delete the entities of an OData V4 service over HTTP, using JSON.
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:
@@ -469,6 +469,11 @@ exchange.getMessage().getHeader("CamelODataNextLink");
 The response body contains the parsed JSON response: a JSON object is a `Map`, a JSON array a `List`,
 and a plain value a number, a `String` or a boolean. A `204` or an empty response gives no body.
 
+`CamelODataNextLink` is set only when the OData service includes `@odata.nextLink` in its response.
+When the response does not include it — typically on the last page — the header is absent.
+A pagination loop can therefore stop when `CamelODataNextLink` is `null`.
+Similarly, `CamelODataCount` appears only when the service includes `@odata.count`, which is typically only on the first page.
+
 == SSL Configuration
 
 The component uses Camel HTTP for the underlying HTTP transport.
@@ -643,8 +648,8 @@ YAML::
 ----
 ====
 
-The component sends the message body using HTTP `POST`. A `String` body is sent as is, so it must be JSON; any other body,
-such as a `Map`, is serialized to JSON.
+The component sends the message body using HTTP `POST`. A `String` body is sent as is, so it must be JSON; a `Map` or a
+`List` is serialized to JSON, as described in Message Body.
 
 === Updating an Entity
 

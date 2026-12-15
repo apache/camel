@@ -48,13 +48,14 @@ import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.util.json.Jsoner;
 
-@DevConsole(name = "receive", displayName = "Camel Receive", description = "Consume messages from endpoints",
+@DevConsole(name = "receive", displayName = "Camel Receive",
+            description = "Receives messages from an endpoint by starting an extra consumer on it, and keeps the latest messages for dumping",
             readOnly = false)
 @Configurer(extended = true)
 public class ReceiveDevConsole extends AbstractDevConsole {
 
     public record EndpointEntry(
-            @Metadata(description = "The endpoint URI") String uri,
+            @Metadata(description = "The endpoint URI (sanitized)") String uri,
             @Metadata(description = "Whether the endpoint is remote") boolean remote) {
     }
 
@@ -62,34 +63,36 @@ public class ReceiveDevConsole extends AbstractDevConsole {
             @Metadata(description = "The dumped received messages, as opaque JSON objects (only present when dumping)") List<Map<String, Object>> messages,
             @Metadata(description = "Whether receiving is enabled (only present when not dumping)") Boolean enabled,
             @Metadata(description = "Total number of messages received so far (only present when not dumping)") Long total,
-            @Metadata(description = "Epoch time in milliseconds of the first message in the last dump (only present when not dumping)") Long firstTimestamp,
-            @Metadata(description = "Epoch time in milliseconds of the last message in the last dump (only present when not dumping)") Long lastTimestamp,
-            @Metadata(description = "The endpoint URI that receiving was started for (only present on success)") String url,
+            @Metadata(description = "Epoch time in milliseconds of the first message in the last dump, 0 before the first dump (only present when not dumping)") Long firstTimestamp,
+            @Metadata(description = "Epoch time in milliseconds of the last message received, 0 before the first message (only present when not dumping)") Long lastTimestamp,
+            @Metadata(description = "The endpoint URI that receiving was started for (only present when the endpoint option matched an endpoint)") String url,
             @Metadata(description = "The error message (only present on failure to start receiving)") String error,
             @Metadata(description = "The error stack trace, one entry per line (only present on failure to start receiving)") List<String> stackTrace,
             @Metadata(description = "The active consumer endpoints (only present when not dumping and there are any)") List<EndpointEntry> endpoints) {
     }
 
     @Metadata(defaultValue = "100",
-              description = "Maximum capacity of last number of messages to capture (capacity must be between 50 and 1000)")
+              description = "Maximum number of received messages to keep for dumping, the oldest are dropped first (between 50 and 1000)")
     private int capacity = 100;
     @Metadata(defaultValue = "32768", label = "advanced",
-              description = "To limit the message body to a maximum size in the received message. Use 0 or negative value to use unlimited size.")
+              description = "Maximum number of characters of the message body to keep in a received message. 0 means no limit, and a negative value leaves the body out.")
     private int bodyMaxChars = 32 * 1024;
     @Metadata(defaultValue = "true", label = "advanced",
               description = "Whether all received messages should be removed when dumping. By default, the messages are removed, which means that dumping will not contain previous dumped messages.")
     private boolean removeOnDump = true;
 
-    @Metadata(label = "query", description = "Whether to enable or disable receive mode",
+    @Metadata(label = "query",
+              description = "Set to false to stop receiving: stops the consumers the console started. Receiving starts when an endpoint is given",
               javaType = "java.lang.String", enums = "true,false")
     public static final String ENABLED = "enabled";
 
-    @Metadata(label = "query", description = "Whether to dump received messages",
+    @Metadata(label = "query",
+              description = "Set to true to return the received messages the console keeps (they are removed after the dump unless removeOnDump is false)",
               javaType = "java.lang.String", enums = "true,false")
     public static final String DUMP = "dump";
 
     @Metadata(label = "query",
-              description = "Endpoint for where to receive messages (can also refer to a route id, endpoint pattern)",
+              description = "The endpoint to receive from: an endpoint URI, or a pattern matched against the endpoints the routes send to (a text without a colon matches as a prefix, such as kafka)",
               javaType = "java.lang.String")
     public static final String ENDPOINT = "endpoint";
 
@@ -101,7 +104,8 @@ public class ReceiveDevConsole extends AbstractDevConsole {
     private long lastTimestamp;
 
     public ReceiveDevConsole() {
-        super("camel", "receive", "Camel Receive", "Consume messages from endpoints");
+        super("camel", "receive", "Camel Receive",
+              "Receives messages from an endpoint by starting an extra consumer on it, and keeps the latest messages for dumping");
     }
 
     public int getCapacity() {

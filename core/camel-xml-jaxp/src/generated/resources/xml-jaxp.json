@@ -2,14 +2,14 @@
   "other": {
     "kind": "other",
     "name": "xml-jaxp",
-    "title": "Xml Jaxp",
-    "description": "Camel XML JAXP",
+    "title": "XML JAXP",
+    "description": "XML support with JAXP: type converters for DOM, SAX and StAX sources, and the XML schema validation used by the validator component",
     "deprecated": false,
     "firstVersion": "3.0.0",
     "label": "core,xml",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-xml-jaxp",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

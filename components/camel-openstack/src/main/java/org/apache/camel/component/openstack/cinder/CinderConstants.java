@@ -26,21 +26,24 @@ public final class CinderConstants extends OpenstackConstants {
     public static final String SNAPSHOTS = "snapshots";
 
     //volumes
-    @Metadata(label = "volume", description = "Size of volume.", javaType = "Integer")
+    @Metadata(label = "volume", description = "The size of the volume in GiB.", javaType = "Integer")
     public static final String SIZE = "CamelOpenstackCinderSize";
-    @Metadata(label = "volume", description = "Volume type.", javaType = "String")
+    @Metadata(label = "volume", description = "The name or ID of the volume type.", javaType = "String")
     public static final String VOLUME_TYPE = "CamelOpenstackCinderVolumeType";
-    @Metadata(label = "volume", description = "ID of image.", javaType = "String")
+    @Metadata(label = "volume", description = "The ID of the image to create the volume from.", javaType = "String")
     public static final String IMAGE_REF = "CamelOpenstackCinderImageRef";
-    @Metadata(label = "volume", description = "ID of snapshot.", javaType = "String")
+    @Metadata(label = "volume", description = "The ID of the snapshot, such as the snapshot to create the volume from.",
+              javaType = "String")
     public static final String SNAPSHOT_ID = "CamelOpenstackCinderSnapshotId";
-    @Metadata(label = "volume", description = "Is bootable.", javaType = "Boolean")
+    @Metadata(label = "volume", description = "Whether the volume is bootable.", javaType = "Boolean")
     public static final String IS_BOOTABLE = "CamelOpenstackCinderIsBootable";
 
     //volumeSnapshots
-    @Metadata(label = "snapshot", description = "The Volume ID.", javaType = "String")
+    @Metadata(label = "snapshot", description = "The ID of the volume, such as the volume to take the snapshot of.",
+              javaType = "String")
     public static final String VOLUME_ID = "CamelOpenstackCinderVolumeId";
-    @Metadata(label = "snapshot", description = "Force.", javaType = "Boolean")
+    @Metadata(label = "snapshot", description = "Whether to take the snapshot even when the volume is attached to a server.",
+              javaType = "Boolean")
     public static final String FORCE = "CamelOpenstackCinderForce";
 
     public static final String GET_ALL_TYPES = "getAllTypes";

@@ -38,14 +38,16 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "micrometer", description = "Display runtime metrics")
+@DevConsole(name = "micrometer",
+            description = "Lists the meters of the Micrometer registry: counters, gauges, timers, long task timers and distribution summaries, with their tags")
 public class MicrometerConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Whether to include tags", defaultValue = "true",
+    @Metadata(label = "query", description = "Whether to include the tags of each meter", defaultValue = "true",
               javaType = "java.lang.Boolean")
     public static final String TAGS = "tags";
 
-    @Metadata(label = "query", description = "Filters matching metrics by name",
+    @Metadata(label = "query",
+              description = "Only lists the meters whose name matches: exactly, by a pattern ending with *, or by a regular expression (case insensitive)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
@@ -74,7 +76,7 @@ public class MicrometerConsole extends AbstractDevConsole {
             @Metadata(description = "The timer tags (only present when requested)") List<TagEntry> tags,
             @Metadata(description = "The number of recorded events") long count,
             @Metadata(description = "The mean duration in milliseconds") long mean,
-            @Metadata(description = "The maximum duration in milliseconds") long max,
+            @Metadata(description = "The maximum duration of a single event in milliseconds, over the recent time window of the registry") long max,
             @Metadata(description = "The total duration in milliseconds") long total) {
     }
 
@@ -83,9 +85,9 @@ public class MicrometerConsole extends AbstractDevConsole {
             @Metadata(description = "The long task timer description (only present when configured)") String description,
             @Metadata(description = "The long task timer tags (only present when requested)") List<TagEntry> tags,
             @Metadata(description = "The number of currently active tasks") int activeTasks,
-            @Metadata(description = "The mean duration in milliseconds") long mean,
-            @Metadata(description = "The maximum duration in milliseconds") long max,
-            @Metadata(description = "The total duration of active tasks in milliseconds") long duration) {
+            @Metadata(description = "The mean duration of the active tasks in milliseconds") long mean,
+            @Metadata(description = "The duration of the longest active task in milliseconds") long max,
+            @Metadata(description = "The total duration of the active tasks in milliseconds") long duration) {
     }
 
     public record DistributionEntry(
@@ -94,21 +96,22 @@ public class MicrometerConsole extends AbstractDevConsole {
             @Metadata(description = "The distribution summary tags (only present when requested)") List<TagEntry> tags,
             @Metadata(description = "The number of recorded events") long count,
             @Metadata(description = "The mean amount") double mean,
-            @Metadata(description = "The maximum amount") double max,
+            @Metadata(description = "The maximum amount of a single event, over the recent time window of the registry") double max,
             @Metadata(description = "The total amount") double totalAmount) {
     }
 
     public record Response(
             @Metadata(description = "The MeterRegistry implementation class name") String meterRegistryClass,
-            @Metadata(description = "Only present when there are any counters") List<CounterEntry> counters,
-            @Metadata(description = "Only present when there are any gauges") List<GaugeEntry> gauges,
-            @Metadata(description = "Only present when there are any timers") List<TimerEntry> timers,
-            @Metadata(description = "Only present when there are any long task timers") List<LongTaskTimerEntry> longTaskTimers,
-            @Metadata(description = "Only present when there are any distribution summaries") List<DistributionEntry> distribution) {
+            @Metadata(description = "The counters, sorted by name (only present when there are any)") List<CounterEntry> counters,
+            @Metadata(description = "The gauges, sorted by name (only present when there are any)") List<GaugeEntry> gauges,
+            @Metadata(description = "The timers, sorted by name (only present when there are any)") List<TimerEntry> timers,
+            @Metadata(description = "The long task timers, sorted by name (only present when there are any)") List<LongTaskTimerEntry> longTaskTimers,
+            @Metadata(description = "The distribution summaries, sorted by name (only present when there are any)") List<DistributionEntry> distribution) {
     }
 
     public MicrometerConsole() {
-        super("camel", "micrometer", "Micrometer", "Display runtime metrics");
+        super("camel", "micrometer", "Micrometer",
+              "Lists the meters of the Micrometer registry: counters, gauges, timers, long task timers and distribution summaries, with their tags");
     }
 
     @Override

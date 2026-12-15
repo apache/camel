@@ -34,17 +34,18 @@ import org.apache.camel.util.json.JsonRecordSupport;
 
 import static org.apache.camel.util.LocationHelper.locationSummary;
 
-@DevConsole(name = "properties", description = "Displays the properties loaded by Camel")
+@DevConsole(name = "properties",
+            description = "Lists the configuration properties with their values (masked when sensitive), and the source and location each value came from")
 public class PropertiesDevConsole extends AbstractDevConsole {
 
     public record PropertyEntry(
             @Metadata(description = "The property key") String key,
             @Metadata(description = "The property value (masked when sensitive)") String value,
-            @Metadata(description = "The original unresolved value (only present when resolved via a properties function)") String originalValue,
-            @Metadata(description = "The default value (only present when one was used)") String defaultValue,
+            @Metadata(description = "The value as written, before its placeholders were resolved (only present once the property has been looked up)") String originalValue,
+            @Metadata(description = "The default value of the placeholder, such as bar in {{foo:bar}} (only present when it has one)") String defaultValue,
             @Metadata(description = "The source that provided the value (only present when known)") String source,
             @Metadata(description = "The location the value was loaded from (only present when known)") String location,
-            @Metadata(description = "Whether the location is an internal Camel location (only present when location is known)") Boolean internal) {
+            @Metadata(description = "Whether the value was set in code as an initial or override property, rather than loaded from a location (only present when location is known)") Boolean internal) {
     }
 
     public record Response(
@@ -53,7 +54,8 @@ public class PropertiesDevConsole extends AbstractDevConsole {
     }
 
     public PropertiesDevConsole() {
-        super("camel", "properties", "Properties", "Displays the properties loaded by Camel");
+        super("camel", "properties", "Properties",
+              "Lists the configuration properties with their values (masked when sensitive), and the source and location each value came from");
     }
 
     @Override

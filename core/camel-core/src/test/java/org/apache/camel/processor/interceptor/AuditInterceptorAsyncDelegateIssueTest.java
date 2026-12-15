@@ -94,6 +94,7 @@ public class AuditInterceptorAsyncDelegateIssueTest extends ContextTestSupport {
         public Processor wrapProcessorInInterceptors(
                 CamelContext context, NamedNode definition, Processor target, Processor nextTarget) {
             return new DelegateAsyncProcessor(target) {
+                @Override
                 public boolean process(Exchange exchange, AsyncCallback callback) {
                     invoked = true;
                     return processor.process(exchange, callback);

@@ -31,29 +31,32 @@ import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.JsonRecordSupport;
 
-@DevConsole(name = "heap-histogram", displayName = "Heap Histogram", description = "Displays class-level heap memory usage")
+@DevConsole(name = "heap-histogram", displayName = "Heap Histogram",
+            description = "The classes that use the most heap memory, with their number of instances and bytes, from a class histogram of the live objects (which runs a full garbage collection)")
 @Configurer(extended = true)
 public class HeapHistogramDevConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Limits the number of classes displayed",
+    @Metadata(label = "query",
+              description = "Maximum number of classes to return, the ones using the most bytes first; 0 or a negative value returns all",
               defaultValue = "100", javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
     public record ClassEntry(
-            @Metadata(description = "The class number") int num,
-            @Metadata(description = "Number of instances") long instances,
-            @Metadata(description = "Number of bytes used") long bytes,
+            @Metadata(description = "The rank of the class in the histogram, by bytes used") int num,
+            @Metadata(description = "Number of instances of the class") long instances,
+            @Metadata(description = "Number of bytes the instances of the class use") long bytes,
             @Metadata(description = "The class name") String className) {
     }
 
     public record Response(
-            @Metadata(description = "The classes in the histogram") List<ClassEntry> classes,
-            @Metadata(description = "Total number of instances") long totalInstances,
-            @Metadata(description = "Total number of bytes") long totalBytes) {
+            @Metadata(description = "The classes in the histogram, the ones using the most bytes first") List<ClassEntry> classes,
+            @Metadata(description = "Total number of instances of all the classes on the heap") long totalInstances,
+            @Metadata(description = "Total number of bytes of all the classes on the heap") long totalBytes) {
     }
 
     public HeapHistogramDevConsole() {
-        super("jvm", "heap-histogram", "Heap Histogram", "Displays class-level heap memory usage");
+        super("jvm", "heap-histogram", "Heap Histogram",
+              "The classes that use the most heap memory, with their number of instances and bytes, from a class histogram of the live objects (which runs a full garbage collection)");
     }
 
     @Override

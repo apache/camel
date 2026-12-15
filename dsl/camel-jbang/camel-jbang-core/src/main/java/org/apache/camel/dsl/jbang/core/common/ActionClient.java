@@ -436,7 +436,7 @@ public final class ActionClient {
     }
 
     /**
-     * Whether a Camel version such as <tt>4.24.0-SNAPSHOT</tt> is the given major.minor or later.
+     * Whether a Camel version such as <tt>4.25.0-SNAPSHOT</tt> is the given major.minor or later.
      */
     public static boolean isAtLeast(String version, int major, int minor) {
         Matcher m = VERSION.matcher(version);

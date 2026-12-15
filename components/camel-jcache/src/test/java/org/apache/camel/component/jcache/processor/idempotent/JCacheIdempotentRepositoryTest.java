@@ -50,7 +50,7 @@ public class JCacheIdempotentRepositoryTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         repository.stop();
         cacheManager.close();
     }

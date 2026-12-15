@@ -28,6 +28,7 @@ import javax.annotation.processing.Generated;
 
 import org.apache.camel.model.*;
 import org.apache.camel.model.app.*;
+import org.apache.camel.model.chunker.*;
 import org.apache.camel.model.config.*;
 import org.apache.camel.model.dataformat.*;
 import org.apache.camel.model.errorhandler.*;
@@ -73,6 +74,9 @@ public class ModelWriter extends BaseWriter {
     }
     public void writeChoiceDefinition(ChoiceDefinition def) throws IOException {
         doWriteChoiceDefinition("choice", def);
+    }
+    public void writeChunkDefinition(ChunkDefinition def) throws IOException {
+        doWriteChunkDefinition("chunker", def);
     }
     public void writeCircuitBreakerDefinition(CircuitBreakerDefinition def) throws IOException {
         doWriteCircuitBreakerDefinition("circuitBreaker", def);
@@ -391,6 +395,24 @@ public class ModelWriter extends BaseWriter {
     }
     public void writeBeansDefinition(BeansDefinition def) throws IOException {
         doWriteBeansDefinition("beans", def);
+    }
+    public void writeCharacterSplitterDefinition(CharacterSplitterDefinition def) throws IOException {
+        doWriteCharacterSplitterDefinition("character", def);
+    }
+    public void writeLineSplitterDefinition(LineSplitterDefinition def) throws IOException {
+        doWriteLineSplitterDefinition("line", def);
+    }
+    public void writeParagraphSplitterDefinition(ParagraphSplitterDefinition def) throws IOException {
+        doWriteParagraphSplitterDefinition("paragraph", def);
+    }
+    public void writeRecursiveSplitterDefinition(RecursiveSplitterDefinition def) throws IOException {
+        doWriteRecursiveSplitterDefinition("recursive", def);
+    }
+    public void writeSentenceSplitterDefinition(SentenceSplitterDefinition def) throws IOException {
+        doWriteSentenceSplitterDefinition("sentence", def);
+    }
+    public void writeWordSplitterDefinition(WordSplitterDefinition def) throws IOException {
+        doWriteWordSplitterDefinition("word", def);
     }
     public void writeBatchResequencerConfig(BatchResequencerConfig def) throws IOException {
         doWriteBatchResequencerConfig("batchConfig", def);
@@ -902,6 +924,21 @@ public class ModelWriter extends BaseWriter {
         doWriteAttribute("precondition", def.getPrecondition(), "false");
         doWriteList(null, null, def.getWhenClauses(), this::doWriteWhenDefinitionRef);
         doWriteElement("otherwise", def.getOtherwise(), this::doWriteOtherwiseDefinition);
+        endElement(name);
+    }
+    protected void doWriteChunkDefinition(String name, ChunkDefinition def) throws IOException {
+        startElement(name);
+        doWriteProcessorDefinitionAttributes(def);
+        doWriteElement(null, def.getSplitter(), (n, v) -> {
+            switch (v.getClass().getSimpleName()) {
+                case "RecursiveSplitterDefinition" -> doWriteRecursiveSplitterDefinition("recursive", (RecursiveSplitterDefinition) v);
+                case "ParagraphSplitterDefinition" -> doWriteParagraphSplitterDefinition("paragraph", (ParagraphSplitterDefinition) v);
+                case "LineSplitterDefinition" -> doWriteLineSplitterDefinition("line", (LineSplitterDefinition) v);
+                case "SentenceSplitterDefinition" -> doWriteSentenceSplitterDefinition("sentence", (SentenceSplitterDefinition) v);
+                case "WordSplitterDefinition" -> doWriteWordSplitterDefinition("word", (WordSplitterDefinition) v);
+                case "CharacterSplitterDefinition" -> doWriteCharacterSplitterDefinition("character", (CharacterSplitterDefinition) v);
+            }
+        });
         endElement(name);
     }
     protected void doWriteCircuitBreakerDefinition(String name, CircuitBreakerDefinition def) throws IOException {
@@ -1623,6 +1660,7 @@ public class ModelWriter extends BaseWriter {
         doWriteList(null, "interceptFrom", def.getInterceptFroms(), this::doWriteInterceptFromDefinition);
         doWriteList(null, "intercept", def.getIntercepts(), this::doWriteInterceptDefinition);
         doWriteElement("errorHandler", def.getErrorHandler(), this::doWriteErrorHandlerDefinition);
+        doWriteElement("transacted", def.getTransacted(), this::doWriteTransactedDefinition);
         endElement(name);
     }
     protected void doWriteRouteConfigurationsDefinition(String name, RouteConfigurationsDefinition def) throws IOException {
@@ -2111,7 +2149,6 @@ public class ModelWriter extends BaseWriter {
     protected void doWriteBeansDefinitionElements(BeansDefinition def) throws IOException {
         doWriteList(null, "component-scan", def.getComponentScanning(), this::doWriteComponentScanDefinition);
         doWriteList(null, "bean", def.getBeans(), this::doWriteBeanFactoryDefinition);
-        domElements(def.getSpringOrBlueprintBeans());
         doWriteList(null, "sslContextParameters", def.getSslContextParameters(), this::doWriteSSLContextParametersDefinition);
         doWriteList("dataFormats", "dataFormat", def.getDataFormats(), this::doWriteDataFormatDefinition);
         doWriteList(null, "restConfiguration", def.getRestConfigurations(), this::doWriteRestConfigurationDefinition);
@@ -2159,6 +2196,49 @@ public class ModelWriter extends BaseWriter {
         doWriteAttribute("secureRandomAlgorithm", def.getSecureRandomAlgorithm(), null);
         doWriteAttribute("secureRandomProvider", def.getSecureRandomProvider(), null);
         doWriteAttribute("clientAuthentication", def.getClientAuthentication(), "NONE");
+        endElement(name);
+    }
+    protected void doWriteCharacterSplitterDefinition(String name, CharacterSplitterDefinition def) throws IOException {
+        startElement(name);
+        doWriteDocumentSplitterDefinitionAttributes(def);
+        endElement(name);
+    }
+    protected void doWriteDocumentSplitterDefinitionAttributes(DocumentSplitterDefinition def) throws IOException {
+        doWriteAttribute("modelName", def.getModelName(), null);
+        doWriteAttribute("tokenCountEstimator", def.getTokenCountEstimator(), null);
+        doWriteAttribute("parser", def.getParser(), null);
+        doWriteAttribute("maxSegmentSize", def.getMaxSegmentSize(), null);
+        doWriteAttribute("maxOverlap", def.getMaxOverlap(), "0");
+        doWriteAttribute("textSegments", def.getTextSegments(), "false");
+    }
+    protected void doWriteDocumentSplitterDefinition(String name, DocumentSplitterDefinition def) throws IOException {
+        startElement(name);
+        doWriteDocumentSplitterDefinitionAttributes(def);
+        endElement(name);
+    }
+    protected void doWriteLineSplitterDefinition(String name, LineSplitterDefinition def) throws IOException {
+        startElement(name);
+        doWriteDocumentSplitterDefinitionAttributes(def);
+        endElement(name);
+    }
+    protected void doWriteParagraphSplitterDefinition(String name, ParagraphSplitterDefinition def) throws IOException {
+        startElement(name);
+        doWriteDocumentSplitterDefinitionAttributes(def);
+        endElement(name);
+    }
+    protected void doWriteRecursiveSplitterDefinition(String name, RecursiveSplitterDefinition def) throws IOException {
+        startElement(name);
+        doWriteDocumentSplitterDefinitionAttributes(def);
+        endElement(name);
+    }
+    protected void doWriteSentenceSplitterDefinition(String name, SentenceSplitterDefinition def) throws IOException {
+        startElement(name);
+        doWriteDocumentSplitterDefinitionAttributes(def);
+        endElement(name);
+    }
+    protected void doWriteWordSplitterDefinition(String name, WordSplitterDefinition def) throws IOException {
+        startElement(name);
+        doWriteDocumentSplitterDefinitionAttributes(def);
         endElement(name);
     }
     protected void doWriteBatchResequencerConfig(String name, BatchResequencerConfig def) throws IOException {
@@ -2874,6 +2954,10 @@ public class ModelWriter extends BaseWriter {
         doWriteAttribute("allowEmptyDirectory", def.getAllowEmptyDirectory(), null);
         doWriteAttribute("preservePathElements", def.getPreservePathElements(), null);
         doWriteAttribute("maxDecompressedSize", def.getMaxDecompressedSize(), "1073741824");
+        doWriteAttribute("password", def.getPassword(), null);
+        doWriteAttribute("encryptionMethod", def.getEncryptionMethod(), "AES");
+        doWriteAttribute("aesKeyStrength", def.getAesKeyStrength(), "256");
+        doWriteAttribute("allowUnencrypted", def.getAllowUnencrypted(), "false");
         endElement(name);
     }
     protected void doWriteDeadLetterChannelDefinition(String name, DeadLetterChannelDefinition def) throws IOException {
@@ -3699,6 +3783,7 @@ public class ModelWriter extends BaseWriter {
                 case "CacheDefinition" -> doWriteCacheDefinition("cache", (CacheDefinition) v);
                 case "CatchDefinition" -> doWriteCatchDefinition("doCatch", (CatchDefinition) v);
                 case "ChoiceDefinition" -> doWriteChoiceDefinition("choice", (ChoiceDefinition) v);
+                case "ChunkDefinition" -> doWriteChunkDefinition("chunker", (ChunkDefinition) v);
                 case "CircuitBreakerDefinition" -> doWriteCircuitBreakerDefinition("circuitBreaker", (CircuitBreakerDefinition) v);
                 case "ClaimCheckDefinition" -> doWriteClaimCheckDefinition("claimCheck", (ClaimCheckDefinition) v);
                 case "ConvertBodyDefinition" -> doWriteConvertBodyDefinition("convertBodyTo", (ConvertBodyDefinition) v);
@@ -3810,6 +3895,7 @@ public class ModelWriter extends BaseWriter {
                 case "CacheDefinition" -> doWriteCacheDefinition("cache", (CacheDefinition) v);
                 case "CatchDefinition" -> doWriteCatchDefinition("doCatch", (CatchDefinition) v);
                 case "ChoiceDefinition" -> doWriteChoiceDefinition("choice", (ChoiceDefinition) v);
+                case "ChunkDefinition" -> doWriteChunkDefinition("chunker", (ChunkDefinition) v);
                 case "CircuitBreakerDefinition" -> doWriteCircuitBreakerDefinition("circuitBreaker", (CircuitBreakerDefinition) v);
                 case "ClaimCheckDefinition" -> doWriteClaimCheckDefinition("claimCheck", (ClaimCheckDefinition) v);
                 case "ConvertBodyDefinition" -> doWriteConvertBodyDefinition("convertBodyTo", (ConvertBodyDefinition) v);

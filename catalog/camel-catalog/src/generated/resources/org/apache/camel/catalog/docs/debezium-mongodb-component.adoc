@@ -2,7 +2,7 @@
 :doctitle: Debezium MongoDB Connector
 :shortname: debezium-mongodb
 :artifactid: camel-debezium-mongodb
-:description: Capture changes from a MongoDB database.
+:description: Capture the document changes of collections in a MongoDB replica set or sharded cluster with the Debezium MongoDB connector.
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:

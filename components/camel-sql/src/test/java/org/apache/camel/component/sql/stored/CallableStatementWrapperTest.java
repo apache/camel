@@ -17,6 +17,7 @@
 package org.apache.camel.component.sql.stored;
 
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.Exchange;
@@ -53,7 +54,7 @@ public class CallableStatementWrapperTest extends CamelTestSupport {
     private CallableStatementWrapperFactory factory;
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         db = new EmbeddedDatabaseBuilder()
                 .setName(getClass().getSimpleName())
                 .setType(EmbeddedDatabaseType.HSQL)
@@ -106,8 +107,28 @@ public class CallableStatementWrapperTest extends CamelTestSupport {
         });
     }
 
+    @Test
+    public void shouldEvaluateSimpleExpressionOnEachBatchItem() {
+        // ${body} must be the batch item, not the whole message body, so each item gets its own value (CAMEL-27893)
+        CallableStatementWrapper wrapper = new CallableStatementWrapper("BATCHFN(VARCHAR ${body[num]})", factory);
+
+        Map<String, Object> item1 = Map.of("num", "1");
+        Map<String, Object> item2 = Map.of("num", "3");
+        Exchange exchange = createExchangeWithBody(List.of(item1, item2));
+        exchange.getIn().setHeader("num", "header");
+
+        wrapper.addBatch(item1, exchange);
+        wrapper.addBatch(item2, exchange);
+
+        assertEquals(2, wrapper.batchItems.size());
+        assertEquals(List.of("1"), List.copyOf(wrapper.batchItems.get(0).values()));
+        assertEquals(List.of("3"), List.copyOf(wrapper.batchItems.get(1).values()));
+        // the message body of the exchange is not changed
+        assertEquals(List.of(item1, item2), exchange.getIn().getBody());
+    }
+
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (db != null) {
             db.shutdown();
         }

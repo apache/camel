@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "langchain4j-tokenizer",
     "title": "LangChain4j Tokenizer",
-    "description": "LangChain4j Tokenizer",
-    "deprecated": false,
+    "description": "Deprecated: use camel-langchain4j-chunker, which now contains the Tokenizer EIP implementation, and its Chunk EIP",
+    "deprecated": true,
     "firstVersion": "4.8.0",
     "label": "ai",
     "supportLevel": "Preview",
     "groupId": "org.apache.camel",
     "artifactId": "camel-langchain4j-tokenizer",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

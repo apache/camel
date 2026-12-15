@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.langchain4j.embeddingstore;
 
+import org.apache.camel.component.langchain4j.embeddings.LangChain4jEmbeddingsHeaders;
 import org.apache.camel.spi.Metadata;
 
 /**
@@ -66,4 +67,37 @@ public class LangChain4jEmbeddingStoreHeaders {
                             + " as there are embeddings.",
               javaType = "java.util.List<java.lang.String>")
     public static final String EMBEDDING_IDS = "CamelLangchain4jEmbeddingStoreEmbeddingIds";
+
+    /** The embedding to store or to search with, as the langchain4j-embeddings producer sets it */
+    @Metadata(label = "producer",
+              description = "The Embedding that ADD stores and SEARCH looks for, as the langchain4j-embeddings producer"
+                            + " sets it. Required, unless an embeddingModel is configured, which then embeds the"
+                            + " CamelLangChain4jEmbeddingsTextSegment header or the body.",
+              javaType = "dev.langchain4j.data.embedding.Embedding")
+    public static final String EMBEDDING = LangChain4jEmbeddingsHeaders.EMBEDDING;
+
+    /** The embeddings of a batch ADD, as the langchain4j-embeddings producer sets them for a List body */
+    @Metadata(label = "producer",
+              description = "The Embeddings that a batch ADD stores, as the langchain4j-embeddings producer sets them for"
+                            + " a List body. When set, ADD stores them all and ignores the CamelLangChain4jEmbeddingsEmbedding"
+                            + " header.",
+              javaType = "java.util.List<dev.langchain4j.data.embedding.Embedding>")
+    public static final String EMBEDDINGS = LangChain4jEmbeddingsHeaders.EMBEDDINGS;
+
+    /** The text segment stored with a single embedding, as the langchain4j-embeddings producer sets it */
+    @Metadata(label = "producer",
+              description = "The TextSegment that ADD stores with a single embedding, as the langchain4j-embeddings"
+                            + " producer sets it. With an embeddingModel and no CamelLangChain4jEmbeddingsEmbedding header,"
+                            + " ADD and SEARCH embed this TextSegment instead of the body.",
+              javaType = "dev.langchain4j.data.segment.TextSegment")
+    public static final String TEXT_SEGMENT = LangChain4jEmbeddingsHeaders.TEXT_SEGMENT;
+
+    /** The text segments of a batch ADD, as the langchain4j-embeddings producer sets them for a List body */
+    @Metadata(label = "producer",
+              description = "The TextSegments that a batch ADD stores with the embeddings of the"
+                            + " CamelLangChain4jEmbeddingsEmbeddings header, one per embedding and in the same order, as"
+                            + " the langchain4j-embeddings producer sets them. When not set, a List of TextSegment body"
+                            + " is used.",
+              javaType = "java.util.List<dev.langchain4j.data.segment.TextSegment>")
+    public static final String TEXT_SEGMENTS = LangChain4jEmbeddingsHeaders.TEXT_SEGMENTS;
 }

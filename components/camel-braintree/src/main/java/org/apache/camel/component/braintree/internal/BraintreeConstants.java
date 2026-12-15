@@ -16,12 +16,18 @@
  */
 package org.apache.camel.component.braintree.internal;
 
+import org.apache.camel.spi.Metadata;
+
 /**
  * Constants for Braintree component.
  */
 public interface BraintreeConstants {
 
     // suffix for parameters when passed as exchange header properties
+    @Metadata(label = "producer",
+              description = "The prefix of the headers that carry the parameters of the API method: the header CamelBraintree.customerId holds the customerId parameter."
+                            + " The name without the dot, such as CamelBraintreeCustomerId, works too.",
+              javaType = "Object")
     String PROPERTY_PREFIX = "CamelBraintree.";
 
     // thread profile name for this component

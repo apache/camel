@@ -23,14 +23,14 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>core</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-health</artifactId>
     <packaging>jar</packaging>
 
     <name>Camel :: Health</name>
-    <description>Camel Health Support</description>
+    <description>Built-in health checks for the CamelContext, routes, consumers, producers and the route controller, and the registry that runs them</description>
 
     <properties>
         <firstVersion>3.4.0</firstVersion>

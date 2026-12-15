@@ -252,10 +252,12 @@ public interface HashicorpVaultEndpointBuilderFactory {
          * role ID and a secret ID), kubernetes (the service account token of
          * the pod), jwt (a JWT, such as a workload identity token), cert (the
          * TLS client certificate of the keyStore), aws-iam (the AWS credentials
-         * of the application), azure-msi (the Azure managed identity) or
-         * gcp-gce (the service account of the Google Compute Engine instance).
-         * The token is renewed before it expires, and the endpoint logs in
-         * again when the token can no longer be renewed.
+         * of the application), azure-msi (the Azure managed identity), gcp-gce
+         * (the service account of the Google Compute Engine instance) or
+         * gcp-iam (a JWT signed for a Google service account, with the Google
+         * credentials of the application). The token is renewed before it
+         * expires, and the endpoint logs in again when the token can no longer
+         * be renewed.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -273,7 +275,7 @@ public interface HashicorpVaultEndpointBuilderFactory {
          * The path the login method is mounted at in HashiCorp Vault (without
          * auth/), when it is not the default path of the login method: approle,
          * kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or
-         * gcp (for gcp-gce).
+         * gcp (for gcp-gce and gcp-iam).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -368,6 +370,41 @@ public interface HashicorpVaultEndpointBuilderFactory {
             return this;
         }
         /**
+         * The file with the Google credentials of the gcp-iam login: a service
+         * account key, or an external account configuration (workload identity
+         * federation). When not set, the credentials of the Google default
+         * chain (Application Default Credentials), such as the workload
+         * identity of GKE.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param gcpCredentialsFile the value to set
+         * @return the dsl builder
+         */
+        default HashicorpVaultEndpointBuilder gcpCredentialsFile(String gcpCredentialsFile) {
+            doSetProperty("gcpCredentialsFile", gcpCredentialsFile);
+            return this;
+        }
+        /**
+         * The service account to sign the JWT of the gcp-iam login as: its
+         * email address or its unique ID. It can be left out when the
+         * credentials are a service account key, which names its service
+         * account.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param gcpServiceAccountId the value to set
+         * @return the dsl builder
+         */
+        default HashicorpVaultEndpointBuilder gcpServiceAccountId(String gcpServiceAccountId) {
+            doSetProperty("gcpServiceAccountId", gcpServiceAccountId);
+            return this;
+        }
+        /**
          * The JWT to log in with, for the jwt and kubernetes logins. For a JWT
          * that is replaced over time, such as a projected service account
          * token, use jwtFile instead.
@@ -435,10 +472,11 @@ public interface HashicorpVaultEndpointBuilderFactory {
         }
         /**
          * The HashiCorp Vault role to log in as, for the kubernetes, jwt, cert,
-         * aws-iam, azure-msi and gcp-gce logins. The jwt login can leave it out
-         * when the login method has a default role, the aws-iam login to log in
-         * as the role named as the IAM principal, and the cert login to let
-         * Vault pick the certificate role that trusts the certificate.
+         * aws-iam, azure-msi, gcp-gce and gcp-iam logins. The jwt login can
+         * leave it out when the login method has a default role, the aws-iam
+         * login to log in as the role named as the IAM principal, and the cert
+         * login to let Vault pick the certificate role that trusts the
+         * certificate.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -477,6 +515,46 @@ public interface HashicorpVaultEndpointBuilderFactory {
          */
         default HashicorpVaultEndpointBuilder secretId(String secretId) {
             doSetProperty("secretId", secretId);
+            return this;
+        }
+        /**
+         * The TLS configuration of the connection to HashiCorp Vault, as a JSSE
+         * SSLContextParameters, instead of trustStore and keyStore: its trust
+         * managers verify the certificate of Vault, and its key managers give
+         * the client certificate, for the cert login or for a Vault that
+         * requires client certificates. It cannot be set together with
+         * trustStore or keyStore.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default HashicorpVaultEndpointBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
+            return this;
+        }
+        /**
+         * The TLS configuration of the connection to HashiCorp Vault, as a JSSE
+         * SSLContextParameters, instead of trustStore and keyStore: its trust
+         * managers verify the certificate of Vault, and its key managers give
+         * the client certificate, for the cert login or for a Vault that
+         * requires client certificates. It cannot be set together with
+         * trustStore or keyStore.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
+         * 
+         * Group: security
+         * 
+         * @param sslContextParameters the value to set
+         * @return the dsl builder
+         */
+        default HashicorpVaultEndpointBuilder sslContextParameters(String sslContextParameters) {
+            doSetProperty("sslContextParameters", sslContextParameters);
             return this;
         }
         /**

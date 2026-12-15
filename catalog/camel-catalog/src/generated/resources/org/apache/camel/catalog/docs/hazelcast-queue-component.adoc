@@ -2,7 +2,7 @@
 :doctitle: Hazelcast Queue
 :shortname: hazelcast-queue
 :artifactid: camel-hazelcast
-:description: Perform operations on Hazelcast distributed queue.
+:description: Add, poll and remove the items of a Hazelcast distributed queue, and receive its items or an event when an item is added or removed.
 :since: 2.7
 :supportlevel: Stable
 :tabs-sync-option:
@@ -681,5 +681,3 @@ YAML::
                     message: "fail!"
 ----
 ====
-
-

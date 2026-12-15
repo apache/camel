@@ -54,7 +54,8 @@ public class PausableDefinition extends NoOutputDefinition<PausableDefinition> {
     private String consumerListener;
     @XmlAttribute(required = true)
     @Metadata(required = true, javaType = "java.util.function.Predicate",
-              description = "Predicate to evaluate whether the processing can resume. Returns true if consumption can resume, or false otherwise.")
+              description = "Predicate to evaluate whether the processing can resume. Returns true if consumption can resume, or false otherwise."
+                            + " When the predicate is called depends on the component.")
     private String untilCheck;
 
     public PausableDefinition() {
@@ -119,7 +120,7 @@ public class PausableDefinition extends NoOutputDefinition<PausableDefinition> {
     // -------------------------------------------------------------------------
 
     /**
-     * Sets the consumer listener to use
+     * The consumer listener to use for pausing and resuming the consumer.
      */
     public PausableDefinition consumerListener(String consumerListenerRef) {
         setConsumerListener(consumerListenerRef);
@@ -135,12 +136,8 @@ public class PausableDefinition extends NoOutputDefinition<PausableDefinition> {
     }
 
     /**
-     * References to a java.util.function.Predicate to use for until checks.
-     *
-     * The predicate is responsible for evaluating whether the processing can resume or not. Such predicate should
-     * return true if the consumption can resume, or false otherwise. The exact point of when the predicate is called is
-     * dependent on the component, and it may be called on either one of the available events. Implementations should
-     * not assume the predicate to be called at any specific point.
+     * Predicate to evaluate whether the processing can resume. Returns true if consumption can resume, or false
+     * otherwise. When the predicate is called depends on the component.
      */
     public PausableDefinition untilCheck(String untilCheck) {
         setUntilCheck(untilCheck);

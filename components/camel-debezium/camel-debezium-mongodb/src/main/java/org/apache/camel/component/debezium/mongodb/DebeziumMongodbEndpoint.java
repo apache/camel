@@ -36,7 +36,8 @@ import org.apache.kafka.connect.data.Struct;
 import org.apache.kafka.connect.source.SourceRecord;
 
 /**
- * Capture changes from a MongoDB database.
+ * Capture the document changes of collections in a MongoDB replica set or sharded cluster with the Debezium MongoDB
+ * connector.
  */
 @UriEndpoint(firstVersion = "3.0.0", scheme = "debezium-mongodb", title = "Debezium MongoDB Connector",
              syntax = "debezium-mongodb:name", category = { Category.DATABASE }, consumerOnly = true,

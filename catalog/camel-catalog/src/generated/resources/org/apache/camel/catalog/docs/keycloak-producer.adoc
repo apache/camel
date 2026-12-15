@@ -587,7 +587,7 @@ YAML::
                 expression: "${header.Authorization.substring(7)}"
         - setHeader:
             name: CamelKeycloakPermissionsOnly
-            constant: true
+            constant: "true"
         - to:
             uri: >
               keycloak:authz?
@@ -670,7 +670,7 @@ YAML::
             constant: "my-realm"
         - setHeader:
             name: CamelKeycloakContinueOnError
-            constant: true
+            constant: "true"
         - to:
             uri: keycloak:admin
             parameters:

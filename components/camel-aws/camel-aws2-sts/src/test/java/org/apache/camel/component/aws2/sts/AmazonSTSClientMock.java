@@ -33,7 +33,18 @@ public class AmazonSTSClientMock implements StsClient {
 
     static final Instant EXPIRATION = Instant.parse("2026-01-01T00:00:00Z");
 
+    private GetSessionTokenRequest lastGetSessionTokenRequest;
+    private GetFederationTokenRequest lastGetFederationTokenRequest;
+
     public AmazonSTSClientMock() {
+    }
+
+    public GetSessionTokenRequest getLastGetSessionTokenRequest() {
+        return lastGetSessionTokenRequest;
+    }
+
+    public GetFederationTokenRequest getLastGetFederationTokenRequest() {
+        return lastGetFederationTokenRequest;
     }
 
     @Override
@@ -46,6 +57,7 @@ public class AmazonSTSClientMock implements StsClient {
 
     @Override
     public GetSessionTokenResponse getSessionToken(GetSessionTokenRequest getSessionTokenRequest) {
+        this.lastGetSessionTokenRequest = getSessionTokenRequest;
         return GetSessionTokenResponse.builder()
                 .credentials(Credentials.builder().accessKeyId("xxx").secretAccessKey("yyy").sessionToken("test")
                         .expiration(EXPIRATION).build())
@@ -59,6 +71,7 @@ public class AmazonSTSClientMock implements StsClient {
 
     @Override
     public GetFederationTokenResponse getFederationToken(GetFederationTokenRequest getFederationTokenRequest) {
+        this.lastGetFederationTokenRequest = getFederationTokenRequest;
         return GetFederationTokenResponse.builder()
                 .credentials(Credentials.builder().accessKeyId("xxx").secretAccessKey("yyy").sessionToken("test")
                         .expiration(EXPIRATION).build())

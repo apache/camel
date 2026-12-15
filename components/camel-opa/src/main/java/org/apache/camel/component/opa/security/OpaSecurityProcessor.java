@@ -20,6 +20,7 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelAuthorizationException;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
+import org.apache.camel.component.opa.OpaConstants;
 import org.apache.camel.component.opa.OpaPolicyEvaluationException;
 import org.apache.camel.support.processor.DelegateAsyncProcessor;
 
@@ -83,6 +84,6 @@ public class OpaSecurityProcessor extends DelegateAsyncProcessor {
     }
 
     private void markFailure(Exchange exchange) {
-        exchange.getMessage().setHeader(Exchange.AUTHENTICATION_FAILURE_POLICY_ID, policy.getClass().getSimpleName());
+        exchange.getMessage().setHeader(OpaConstants.AUTHENTICATION_FAILURE_POLICY_ID, policy.getClass().getSimpleName());
     }
 }

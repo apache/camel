@@ -2,7 +2,7 @@
 :doctitle: WordPress
 :shortname: wordpress
 :artifactid: camel-wordpress
-:description: Manage posts and users using the WordPress API.
+:description: Read, create, update and delete the posts and users of a WordPress site with the WordPress REST API.
 :since: 2.21
 :supportlevel: Stable
 :tabs-sync-option:
@@ -26,7 +26,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 Most of the parameters
 needed when performing a read operation mirrors from the official https://developer.wordpress.org/rest-api/reference/[API].
-When performing searches operations, the `criteria.` suffix is needed.
+When performing search operations, the `criteria.` prefix is needed.
 Take the following `Consumer` as example:
 
 ----

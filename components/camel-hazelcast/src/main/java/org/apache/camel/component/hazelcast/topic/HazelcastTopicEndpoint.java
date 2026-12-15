@@ -36,7 +36,7 @@ import org.apache.camel.spi.UriParam;
 import static org.apache.camel.component.hazelcast.HazelcastConstants.SCHEME_TOPIC;
 
 /**
- * Send and receive messages to/from <a href="http://www.hazelcast.com/">Hazelcast</a> distributed topic.
+ * Publish messages to a Hazelcast topic, and receive the messages published to it.
  */
 @UriEndpoint(firstVersion = "2.15.0", scheme = SCHEME_TOPIC, title = "Hazelcast Topic",
              syntax = "hazelcast-topic:cacheName", category = { Category.CACHE, Category.CLUSTERING },

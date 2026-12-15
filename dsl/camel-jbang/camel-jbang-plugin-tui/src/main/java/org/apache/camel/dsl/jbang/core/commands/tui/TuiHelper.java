@@ -1046,7 +1046,7 @@ final class TuiHelper {
             "<route", "<routes", "<routeTemplate", "<routeTemplates",
             "<templatedRoute", "<templatedRoutes",
             "<rest", "<rests", "<routeConfiguration",
-            "<beans", "<blueprint", "<camel"
+            "<beans", "<camel"
     };
 
     static String fileEmoji(Path path) {

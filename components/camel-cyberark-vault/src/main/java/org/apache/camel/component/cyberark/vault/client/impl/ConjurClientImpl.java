@@ -123,7 +123,10 @@ public class ConjurClientImpl implements ConjurClient {
                 throw new IOException(
                         "Failed to retrieve secret: HTTP " + response.statusCode() + " - " + response.body());
             }
-        } catch (IOException | InterruptedException e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Error retrieving secret from Conjur: " + secretId, e);
+        } catch (IOException e) {
             throw new RuntimeException("Error retrieving secret from Conjur: " + secretId, e);
         }
     }
@@ -131,47 +134,75 @@ public class ConjurClientImpl implements ConjurClient {
     @Override
     public String authenticate() {
         try {
-            String login;
-            String credential;
-
             if (apiKey != null) {
-                // Authenticate with API key
-                login = username;
-                credential = apiKey;
+                // Authenticate with API key: POST /authn/{account}/{login}/authenticate
+                // body = API key, returns a short-lived access token
+                return authenticateWithApiKey(username, apiKey);
             } else if (password != null) {
-                // Authenticate with password
-                login = username;
-                credential = password;
+                // Authenticate with password: two steps per the Conjur API.
+                // Step 1: GET /authn/{account}/login with HTTP Basic auth (username:password)
+                //         returns the API key of the user.
+                // Step 2: POST /authn/{account}/{login}/authenticate with that API key
+                //         returns a short-lived access token.
+                String resolvedApiKey = loginWithPassword(username, password);
+                return authenticateWithApiKey(username, resolvedApiKey);
             } else if (authToken != null) {
                 // Already have a token
                 return authToken;
             } else {
                 throw new IllegalStateException("No authentication credentials available");
             }
-
-            // URL encode the login
-            String encodedLogin = URLEncoder.encode(login, StandardCharsets.UTF_8);
-
-            String authUrl = String.format("%s/authn/%s/%s/authenticate",
-                    url, account, encodedLogin);
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(authUrl))
-                    .header("Content-Type", "text/plain")
-                    .POST(HttpRequest.BodyPublishers.ofString(credential))
-                    .build();
-
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
-            if (response.statusCode() == 200) {
-                String token = response.body();
-                LOG.debug("Successfully authenticated with Conjur");
-                return token;
-            } else {
-                throw new IOException("Authentication failed: HTTP " + response.statusCode() + " - " + response.body());
-            }
-        } catch (IOException | InterruptedException e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             throw new RuntimeException("Error authenticating with Conjur", e);
+        } catch (IOException e) {
+            throw new RuntimeException("Error authenticating with Conjur", e);
+        }
+    }
+
+    /**
+     * Step 1 of password authentication: GET /authn/{account}/login with HTTP Basic auth. Returns the Conjur API key of
+     * the user, which can then be exchanged for an access token.
+     */
+    private String loginWithPassword(String login, String passwd) throws IOException, InterruptedException {
+        String loginUrl = String.format("%s/authn/%s/login", url, account);
+        String basicCredentials = Base64.getEncoder()
+                .encodeToString((login + ":" + passwd).getBytes(StandardCharsets.UTF_8));
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(loginUrl))
+                .header("Authorization", "Basic " + basicCredentials)
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() == 200) {
+            LOG.debug("Password login succeeded, obtained API key");
+            return response.body();
+        } else {
+            throw new IOException("Password login failed: HTTP " + response.statusCode() + " - " + response.body());
+        }
+    }
+
+    /**
+     * Exchanges a Conjur API key for a short-lived access token via POST /authn/{account}/{login}/authenticate.
+     */
+    private String authenticateWithApiKey(String login, String key) throws IOException, InterruptedException {
+        String encodedLogin = URLEncoder.encode(login, StandardCharsets.UTF_8);
+        String authUrl = String.format("%s/authn/%s/%s/authenticate", url, account, encodedLogin);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(authUrl))
+                .header("Content-Type", "text/plain")
+                .POST(HttpRequest.BodyPublishers.ofString(key))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() == 200) {
+            LOG.debug("Successfully authenticated with Conjur");
+            return response.body();
+        } else {
+            throw new IOException("Authentication failed: HTTP " + response.statusCode() + " - " + response.body());
         }
     }
 
@@ -215,7 +246,10 @@ public class ConjurClientImpl implements ConjurClient {
                 throw new IOException(
                         "Failed to create/update secret: HTTP " + response.statusCode() + " - " + response.body());
             }
-        } catch (IOException | InterruptedException e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Error creating/updating secret in Conjur: " + secretId, e);
+        } catch (IOException e) {
             throw new RuntimeException("Error creating/updating secret in Conjur: " + secretId, e);
         }
     }

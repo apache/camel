@@ -41,10 +41,10 @@ public class SftpComponent extends RemoteFileComponent<SftpRemoteFile> {
                             + "Setting this to 'no' (the default) disables host key verification and makes SFTP connections "
                             + "vulnerable to man-in-the-middle attacks. Use 'yes' in production environments.")
     private String strictHostKeyChecking = "no";
-    @Metadata(label = "security", security = "secret",
+    @Metadata(label = "security",
               description = "Sets the known_hosts file globally, so that the SFTP endpoints can do host key verification.")
     private String knownHostsFile;
-    @Metadata(label = "security", security = "secret",
+    @Metadata(label = "security",
               description = "Sets the known_hosts file (loaded from classpath by default) globally, so that the SFTP endpoints can do host key verification.")
     private String knownHostsUri;
     @Metadata(label = "security", security = "secret",
@@ -160,6 +160,10 @@ public class SftpComponent extends RemoteFileComponent<SftpRemoteFile> {
         return useUserKnownHostsFile;
     }
 
+    /**
+     * Whether the SFTP endpoints use the known_hosts file of the user (.ssh/known_hosts in the home directory of the
+     * user) when knownHostsFile, knownHostsUri and knownHosts are not set.
+     */
     public void setUseUserKnownHostsFile(boolean useUserKnownHostsFile) {
         this.useUserKnownHostsFile = useUserKnownHostsFile;
     }
@@ -168,6 +172,10 @@ public class SftpComponent extends RemoteFileComponent<SftpRemoteFile> {
         return autoCreateKnownHostsFile;
     }
 
+    /**
+     * Whether to create the known_hosts file, and its directory, when it does not exist. The file is created by the
+     * user that runs the Java process, which may not have the permission to create it.
+     */
     public void setAutoCreateKnownHostsFile(boolean autoCreateKnownHostsFile) {
         this.autoCreateKnownHostsFile = autoCreateKnownHostsFile;
     }

@@ -23,17 +23,19 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>core</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-main</artifactId>
     <packaging>jar</packaging>
     <name>Camel :: Main</name>
-    <description>Camel Main</description>
+    <description>Run Camel standalone from a Java main class, configured with camel.main.* and other options in application.properties</description>
 
     <properties>
         <firstVersion>3.0</firstVersion>
         <label>core</label>
+        <!-- the option descriptions come only from the annotations, and generate the Javadoc (CAMEL-28308) -->
+        <camel.option.docs.strict>true</camel.option.docs.strict>
 
         <sourcecheckExcludes>
             **/MySecondFooConfigurer.java,
@@ -202,6 +204,8 @@
                                 <class>org.apache.camel.vault.SpringCloudConfigConfiguration=org.apache.camel.main.SpringCloudConfigConfiguration</class>
                                 <!-- we want to have configurer for CyberarkVaultConfiguration in the package main to prevent a split packages issue -->
                                 <class>org.apache.camel.vault.CyberArkVaultConfiguration=org.apache.camel.main.CyberArkVaultConfiguration</class>
+                                <!-- we want to have configurer for SqlVaultConfiguration in the package main to prevent a split packages issue -->
+                                <class>org.apache.camel.vault.SqlVaultConfiguration=org.apache.camel.main.SqlVaultConfiguration</class>
                             </classes>
                         </configuration>
                     </execution>

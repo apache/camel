@@ -23,14 +23,14 @@
     <parent>
         <groupId>org.apache.camel</groupId>
         <artifactId>camel-spring-parent</artifactId>
-        <version>4.24.0-SNAPSHOT</version>
+        <version>4.25.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>camel-spring-xml</artifactId>
     <packaging>jar</packaging>
 
     <name>Camel :: Spring XML</name>
-    <description>Camel Spring with XML DSL</description>
+    <description>XML DSL inside Spring XML files: the camelContext element and the Camel factory beans in a beans file</description>
 
     <properties>
         <firstVersion>3.9.0</firstVersion>
@@ -363,7 +363,7 @@
                                 <property name="camel.schema.version" value="${ov.p1a}${ov.p2a}" />
                                 <mkdir dir="target" />
                                 <mkdir dir="${project.build.directory}/schema/META-INF/JAXB" />
-                                <echo file="target/camel.osgi.version.txt">
+                                <echo file="target/camel.schema.version.txt">
                                     camel.schema.version = ${camel.schema.version}
                                 </echo>
                             </target>
@@ -492,7 +492,7 @@
                         </goals>
                         <configuration>
                             <files>
-                                <file>target/camel.osgi.version.txt</file>
+                                <file>target/camel.schema.version.txt</file>
                             </files>
                         </configuration>
                     </execution>

@@ -80,12 +80,14 @@ public class ResilienceReifier extends ProcessorReifier<CircuitBreakerDefinition
         if (b != null) {
             throwExceptionWhenHalfOpenOrOpenState = b;
         }
+        // a referenced CircuitBreakerConfig can have its own record and ignore exceptions
+        boolean baseConfig = config.getConfig() != null;
         Predicate<Throwable> recordPredicate = null;
-        if (!config.getRecordExceptions().isEmpty()) {
+        if (baseConfig || !config.getRecordExceptions().isEmpty()) {
             recordPredicate = cbConfig.getRecordExceptionPredicate();
         }
         Predicate<Throwable> ignorePredicate = null;
-        if (!config.getIgnoreExceptions().isEmpty()) {
+        if (baseConfig || !config.getIgnoreExceptions().isEmpty()) {
             ignorePredicate = cbConfig.getIgnoreExceptionPredicate();
         }
 
@@ -135,7 +137,14 @@ public class ResilienceReifier extends ProcessorReifier<CircuitBreakerDefinition
     }
 
     private CircuitBreakerConfig configureCircuitBreaker(Resilience4jConfigurationCommon config) throws ClassNotFoundException {
-        CircuitBreakerConfig.Builder builder = CircuitBreakerConfig.custom();
+        CircuitBreakerConfig.Builder builder;
+        if (config.getConfig() != null) {
+            // use the referenced config as the base, and apply the other options on top
+            CircuitBreakerConfig base = mandatoryLookup(parseString(config.getConfig()), CircuitBreakerConfig.class);
+            builder = CircuitBreakerConfig.from(base);
+        } else {
+            builder = CircuitBreakerConfig.custom();
+        }
         if (config.getAutomaticTransitionFromOpenToHalfOpenEnabled() != null) {
             builder.automaticTransitionFromOpenToHalfOpenEnabled(
                     parseBoolean(config.getAutomaticTransitionFromOpenToHalfOpenEnabled()));
@@ -182,7 +191,27 @@ public class ResilienceReifier extends ProcessorReifier<CircuitBreakerDefinition
         if (!config.getIgnoreExceptions().isEmpty()) {
             builder.ignoreException(createExceptionPredicate(createIgnoreExceptionClasses()));
         }
-        return builder.build();
+        CircuitBreakerConfig answer = builder.build();
+        if (config.getConfig() != null) {
+            // the exception lists of the base config only test the top-level exception, but Camel wraps a checked
+            // exception in a RuntimeCamelException, so also test the exceptions in the cause chain
+            answer = CircuitBreakerConfig.from(answer)
+                    .recordException(testCauseChain(answer.getRecordExceptionPredicate()))
+                    .ignoreException(testCauseChain(answer.getIgnoreExceptionPredicate()))
+                    .build();
+        }
+        return answer;
+    }
+
+    private static Predicate<Throwable> testCauseChain(Predicate<Throwable> predicate) {
+        return t -> {
+            for (Throwable te : ObjectHelper.createExceptionIterable(t)) {
+                if (predicate.test(te)) {
+                    return true;
+                }
+            }
+            return false;
+        };
     }
 
     private BulkheadConfig configureBulkHead(Resilience4jConfigurationCommon config) {

@@ -53,6 +53,7 @@ import org.apache.camel.model.RouteConfigurationDefinition;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RouteDefinitionHelper;
 import org.apache.camel.model.RouteTemplateDefinition;
+import org.apache.camel.model.RoutesDefinition;
 import org.apache.camel.model.TemplatedRouteDefinition;
 import org.apache.camel.model.language.ExpressionDefinition;
 import org.apache.camel.model.rest.RestDefinition;
@@ -451,6 +452,13 @@ public class DefaultCamelContext extends SimpleCamelContext implements ModelCame
     }
 
     @Override
+    public void removeRouteConfigurationsFromResources(String pattern) throws Exception {
+        if (!isLockModel()) {
+            model.removeRouteConfigurationsFromResources(pattern);
+        }
+    }
+
+    @Override
     public List<NamedRoute> getNamedRouteDefinitions() {
         return new ArrayList<>(model.getRouteDefinitions());
     }
@@ -768,8 +776,12 @@ public class DefaultCamelContext extends SimpleCamelContext implements ModelCame
                 if (includedRoute(routeDefinition)) {
                     // must ensure route is prepared, before we can start it
                     if (!routeDefinition.isPrepared()) {
-                        RouteDefinitionHelper.prepareRoute(getCamelContextReference(), routeDefinition);
-                        routeDefinition.markPrepared();
+                        // prepare the route with the route configurations of the CamelContext, as a RouteBuilder does
+                        // (the route keeps its resource, and the route collection marks the route as prepared)
+                        RoutesDefinition routes = new RoutesDefinition();
+                        routes.setCamelContext(getCamelContextReference());
+                        routes.setResource(routeDefinition.getResource());
+                        routes.prepareRoute(routeDefinition);
                     }
                     // force the creation of ids on all nodes in the route
                     RouteDefinitionHelper.forceAssignIds(this, routeDefinition.getInput());

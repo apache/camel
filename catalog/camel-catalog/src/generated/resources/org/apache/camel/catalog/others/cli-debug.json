@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "cli-debug",
     "title": "CLI Debug",
-    "description": "Remote CLI debugger",
+    "description": "Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only",
     "deprecated": false,
     "firstVersion": "4.17.0",
     "label": "tooling",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-cli-debug",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

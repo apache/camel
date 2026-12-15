@@ -17,6 +17,7 @@
 package org.apache.camel.component.tensorflow.serving;
 
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 import com.google.protobuf.GeneratedMessage;
 import com.google.protobuf.Int64Value;
@@ -45,11 +46,22 @@ public class TensorFlowServingProducer extends DefaultProducer {
     private final ModelServiceGrpc.ModelServiceBlockingStub modelService;
     private final PredictionServiceGrpc.PredictionServiceBlockingStub predictionService;
 
+    private final long rpcDeadline;
+
     public TensorFlowServingProducer(TensorFlowServingEndpoint endpoint) {
         super(endpoint);
         this.api = endpoint.getApi();
+        this.rpcDeadline = endpoint.getConfiguration().getRpcDeadline();
         this.modelService = endpoint.getModelService();
         this.predictionService = endpoint.getPredictionService();
+    }
+
+    private ModelServiceGrpc.ModelServiceBlockingStub modelServiceWithDeadline() {
+        return rpcDeadline == 0 ? modelService : modelService.withDeadlineAfter(rpcDeadline, TimeUnit.MILLISECONDS);
+    }
+
+    private PredictionServiceGrpc.PredictionServiceBlockingStub predictionServiceWithDeadline() {
+        return rpcDeadline == 0 ? predictionService : predictionService.withDeadlineAfter(rpcDeadline, TimeUnit.MILLISECONDS);
     }
 
     @Override
@@ -133,7 +145,7 @@ public class TensorFlowServingProducer extends DefaultProducer {
         if (request != null) {
             builder.mergeFrom(request);
         }
-        return modelService.getModelStatus(builder.build());
+        return modelServiceWithDeadline().getModelStatus(builder.build());
     }
 
     private GetModelMetadata.GetModelMetadataResponse modelMetadata(Exchange exchange) throws InvalidPayloadException {
@@ -150,7 +162,7 @@ public class TensorFlowServingProducer extends DefaultProducer {
         if (builder.getMetadataFieldCount() == 0) {
             builder.addMetadataField("signature_def");
         }
-        return predictionService.getModelMetadata(builder.build());
+        return predictionServiceWithDeadline().getModelMetadata(builder.build());
     }
 
     private Classification.ClassificationResponse classify(Exchange exchange) throws InvalidPayloadException {
@@ -161,7 +173,7 @@ public class TensorFlowServingProducer extends DefaultProducer {
         if (request != null) {
             builder.mergeFrom(request);
         }
-        return predictionService.classify(builder.build());
+        return predictionServiceWithDeadline().classify(builder.build());
     }
 
     private RegressionOuterClass.RegressionResponse regress(Exchange exchange) throws InvalidPayloadException {
@@ -173,7 +185,7 @@ public class TensorFlowServingProducer extends DefaultProducer {
         if (request != null) {
             builder.mergeFrom(request);
         }
-        return predictionService.regress(builder.build());
+        return predictionServiceWithDeadline().regress(builder.build());
     }
 
     private Predict.PredictResponse predict(Exchange exchange) throws InvalidPayloadException {
@@ -184,6 +196,6 @@ public class TensorFlowServingProducer extends DefaultProducer {
         if (request != null) {
             builder.mergeFrom(request);
         }
-        return predictionService.predict(builder.build());
+        return predictionServiceWithDeadline().predict(builder.build());
     }
 }

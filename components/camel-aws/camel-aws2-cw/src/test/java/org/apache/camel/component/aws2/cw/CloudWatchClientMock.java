@@ -35,9 +35,19 @@ import software.amazon.awssdk.services.cloudwatch.model.PutMetricDataResponse;
 public class CloudWatchClientMock implements CloudWatchClient {
 
     private PutMetricDataRequest lastPutMetricDataRequest;
+    private ListMetricsRequest lastListMetricsRequest;
+    private boolean closed;
 
     public PutMetricDataRequest getLastPutMetricDataRequest() {
         return lastPutMetricDataRequest;
+    }
+
+    public ListMetricsRequest getLastListMetricsRequest() {
+        return lastListMetricsRequest;
+    }
+
+    public boolean isClosed() {
+        return closed;
     }
 
     @Override
@@ -47,6 +57,7 @@ public class CloudWatchClientMock implements CloudWatchClient {
 
     @Override
     public void close() {
+        closed = true;
     }
 
     @Override
@@ -58,6 +69,7 @@ public class CloudWatchClientMock implements CloudWatchClient {
 
     @Override
     public ListMetricsResponse listMetrics(ListMetricsRequest request) {
+        lastListMetricsRequest = request;
         List<Metric> metrics = new ArrayList<>();
         metrics.add(Metric.builder()
                 .namespace("TestNamespace")

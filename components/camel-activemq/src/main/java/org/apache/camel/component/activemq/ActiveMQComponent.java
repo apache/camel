@@ -89,6 +89,12 @@ public class ActiveMQComponent extends JmsComponent {
         return embedded;
     }
 
+    /**
+     * Whether to connect to an in-memory, non-persistent ActiveMQ Classic broker in the same JVM, for development and
+     * testing. It sets brokerURL to vm://localhost?broker.persistent=false, and the ActiveMQ client starts that broker
+     * on the first connection. The vm transport and the broker are in the activemq-broker JAR, which must be on the
+     * classpath.
+     */
     @Metadata(label = "common",
               description = "Whether to connect to an in-memory, non-persistent ActiveMQ Classic broker in the same JVM, for"
                             + " development and testing. It sets brokerURL to vm://localhost?broker.persistent=false, and the"
@@ -109,6 +115,15 @@ public class ActiveMQComponent extends JmsComponent {
         return null;
     }
 
+    /**
+     * The URL of the ActiveMQ Classic broker, in the transport URI format of the ActiveMQ client, such as
+     * tcp://localhost:61616, ssl://broker:61617 or failover:(tcp://host1:61616,tcp://host2:61616), with transport and
+     * connection options in its query. When not set, the client connects to failover://tcp://localhost:61616, whose
+     * host, port or whole URL the JVM system properties org.apache.activemq.AMQ_HOST, org.apache.activemq.AMQ_PORT and
+     * org.apache.activemq.BROKER_BIND_URL change; the failover transport retries without limit until the broker is
+     * reachable. The component uses it for the connection factory it creates. A connectionFactory that you set gets
+     * this URL only when it is an ActiveMQConnectionFactory, directly or inside a Spring CachingConnectionFactory.
+     */
     @Metadata(label = "common",
               description = "The URL of the ActiveMQ Classic broker, in the transport URI format of the ActiveMQ client,"
                             + " such as tcp://localhost:61616, ssl://broker:61617 or"
@@ -125,6 +140,14 @@ public class ActiveMQComponent extends JmsComponent {
         }
     }
 
+    /**
+     * Whether the ActiveMQ connection factory that the component creates deserializes the body of a received
+     * ObjectMessage of any class (the trustAllPackages option of the ActiveMQ client). When false, only the classes of
+     * the packages in the JVM system property org.apache.activemq.SERIALIZABLE_PACKAGES (by default the ActiveMQ
+     * packages) and basic java.lang types such as String and Integer are deserialized. Setting this to true lets a
+     * message sender have any Serializable class on the classpath deserialized, so use it only with trusted senders.
+     * Camel reads an ObjectMessage only with objectMessageEnabled. Not used when a connectionFactory is set.
+     */
     @Metadata(defaultValue = "false", label = "advanced", security = "insecure:serialization",
               description = "Whether the ActiveMQ connection factory that the component creates deserializes the body of a"
                             + " received ObjectMessage of any class (the trustAllPackages option of the ActiveMQ client)."
@@ -147,6 +170,14 @@ public class ActiveMQComponent extends JmsComponent {
         return false;
     }
 
+    /**
+     * Whether the connection factory that the component creates wraps the ActiveMQ connection factory in a
+     * JmsPoolConnectionFactory of pooled JMS, which keeps the connection, sessions and producers open between messages.
+     * The org.messaginghub:pooled-jms JAR must be on the classpath. Each endpoint gets its own pool, with the pooled
+     * JMS defaults of one connection and up to 500 sessions. When false, and useSingleConnection is false, the producer
+     * opens and closes a connection, session and producer for each message it sends. Not used when useSingleConnection
+     * is true or a connectionFactory is set.
+     */
     @Metadata(defaultValue = "true", label = "common",
               description = "Whether the connection factory that the component creates wraps the ActiveMQ connection"
                             + " factory in a JmsPoolConnectionFactory of pooled JMS, which keeps the connection, sessions"
@@ -168,6 +199,13 @@ public class ActiveMQComponent extends JmsComponent {
         return true;
     }
 
+    /**
+     * Whether the connection factory that the component creates wraps the ActiveMQ connection factory in a Spring
+     * SingleConnectionFactory, so that the producer and the consumers of an endpoint share one connection to the
+     * broker. Sessions and producers are not cached: the producer still creates them for each message. A clientId
+     * cannot be set on the shared connection. Takes precedence over usePooledConnection. Not used when a
+     * connectionFactory is set.
+     */
     @Metadata(defaultValue = "false", label = "common",
               description = "Whether the connection factory that the component creates wraps the ActiveMQ connection"
                             + " factory in a Spring SingleConnectionFactory, so that the producer and the consumers of an"

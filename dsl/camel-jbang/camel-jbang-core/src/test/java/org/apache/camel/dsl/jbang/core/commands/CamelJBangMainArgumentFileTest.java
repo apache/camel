@@ -35,6 +35,7 @@ class CamelJBangMainArgumentFileTest extends CamelCommandBaseTestSupport {
     Path dir;
 
     @BeforeEach
+    @Override
     public void setup() throws Exception {
         super.setup();
 

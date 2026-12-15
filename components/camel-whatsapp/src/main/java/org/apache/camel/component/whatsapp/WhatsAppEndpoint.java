@@ -49,9 +49,10 @@ import org.slf4j.LoggerFactory;
 @BodyTypes(consumerOut = @BodyType(value = { Carrier.TEXT, Carrier.NULL },
                                    description = "In webhook mode (webhook:whatsapp:...), the event that WhatsApp posts, as JSON"
                                                  + " text. The verification request of WhatsApp (a GET) also reaches the route,"
-                                                 + " with the hub.challenge as the body when hub.mode is subscribe and"
-                                                 + " hub.verify_token matches webhookVerifyToken, else with no body (403, or 400"
-                                                 + " when the parameters are missing). An event without a valid"
+                                                 + " with the hub.challenge as the body, when hub.mode is subscribe and"
+                                                 + " hub.verify_token matches webhookVerifyToken; else it is answered with 403"
+                                                 + " (or 400 when the parameters are missing) and does not reach the route. An"
+                                                 + " event without a valid"
                                                  + " X-Hub-Signature-256 is answered with 403 and does not reach the route, unless"
                                                  + " webhookVerification is false"),
            consumerReply = @BodyType(value = Carrier.ANY,
@@ -72,12 +73,23 @@ public class WhatsAppEndpoint extends DefaultEndpoint implements WebhookCapableE
     @UriParam
     private WhatsAppConfiguration configuration;
 
-    @UriParam(label = "advanced", description = "HttpClient implementation")
+    @UriParam(label = "advanced",
+              description = "A custom java.net.http.HttpClient to call the WhatsApp Cloud API. If not set, the client of the"
+                            + " component is used, otherwise an HttpClient that prefers HTTP/2 and has a connect timeout of"
+                            + " 10 seconds is created when the endpoint starts. Not used when whatsappService is set.")
     private HttpClient httpClient;
-    @UriParam(label = "advanced", description = "WhatsApp service implementation")
+    @UriParam(label = "advanced",
+              description = "A custom WhatsAppService that sends the messages instead of the built-in WhatsApp Cloud API"
+                            + " client. When set, httpClient, baseUri and apiVersion are not used, and authorizationToken is"
+                            + " not passed to it.")
     private WhatsAppService whatsappService;
 
     private WebhookConfiguration webhookConfiguration;
+
+    // whether doStart created the client and the service: only those are shut down and reset by doStop, the ones set
+    // by the user are kept
+    private boolean createdHttpClient;
+    private boolean createdWhatsappService;
 
     public WhatsAppEndpoint(String endpointUri, Component component, WhatsAppConfiguration configuration, HttpClient client) {
         super(endpointUri, component);
@@ -88,14 +100,16 @@ public class WhatsAppEndpoint extends DefaultEndpoint implements WebhookCapableE
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-        if (httpClient == null) {
-            httpClient
-                    = HttpClient.newBuilder().version(HttpClient.Version.HTTP_2).connectTimeout(Duration.ofSeconds(10)).build();
-        }
         if (whatsappService == null) {
+            if (httpClient == null) {
+                httpClient = HttpClient.newBuilder().version(HttpClient.Version.HTTP_2).connectTimeout(Duration.ofSeconds(10))
+                        .build();
+                createdHttpClient = true;
+            }
             whatsappService = new WhatsAppServiceRestAPIAdapter(
                     httpClient, configuration.getBaseUri(), configuration.getApiVersion(), configuration.getPhoneNumberId(),
-                    configuration.getAuthorizationToken());
+                    configuration.getAuthorizationToken(), Duration.ofMillis(configuration.getRequestTimeout()));
+            createdWhatsappService = true;
         }
         LOG.debug("client {}", httpClient);
         LOG.debug("whatsappService {}", whatsappService);
@@ -104,8 +118,18 @@ public class WhatsAppEndpoint extends DefaultEndpoint implements WebhookCapableE
     @Override
     protected void doStop() throws Exception {
         super.doStop();
-        // ensure client is closed when stopping
-        httpClient = null;
+        // the service uses the client, so a new one is created with the new client on the next start
+        if (createdWhatsappService) {
+            whatsappService = null;
+            createdWhatsappService = false;
+        }
+        if (createdHttpClient) {
+            // not close(), which waits for the requests in flight, forever when there is no requestTimeout: the routes
+            // have already had their chance to complete them
+            httpClient.shutdownNow();
+            httpClient = null;
+            createdHttpClient = false;
+        }
     }
 
     @Override

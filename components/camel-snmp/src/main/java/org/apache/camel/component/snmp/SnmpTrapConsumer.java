@@ -26,19 +26,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snmp4j.CommandResponder;
 import org.snmp4j.CommandResponderEvent;
-import org.snmp4j.MessageDispatcherImpl;
 import org.snmp4j.MessageException;
 import org.snmp4j.PDU;
 import org.snmp4j.Snmp;
 import org.snmp4j.TransportMapping;
-import org.snmp4j.mp.MPv1;
-import org.snmp4j.mp.MPv2c;
-import org.snmp4j.mp.MPv3;
 import org.snmp4j.mp.MessageProcessingModel;
 import org.snmp4j.mp.SnmpConstants;
 import org.snmp4j.mp.StateReference;
 import org.snmp4j.mp.StatusInformation;
-import org.snmp4j.security.USM;
 import org.snmp4j.smi.Address;
 import org.snmp4j.smi.GenericAddress;
 import org.snmp4j.smi.OctetString;
@@ -81,7 +76,7 @@ public class SnmpTrapConsumer extends DefaultConsumer implements CommandResponde
         }
 
         // NOTE: the object is going to be closed by stop() lifecycle.
-        this.snmp = new Snmp(createMessageDispatcher(), transport); // NOSONAR
+        this.snmp = new Snmp(SnmpHelper.createMessageDispatcher(endpoint, SnmpHelper.createUSM(endpoint)), transport); // NOSONAR
         snmp.addCommandResponder(this);
 
         // listen to the transport
@@ -92,26 +87,6 @@ public class SnmpTrapConsumer extends DefaultConsumer implements CommandResponde
         if (LOG.isInfoEnabled()) {
             LOG.info("Started trap consumer on {} using {} protocol", endpoint.getServerAddress(), endpoint.getProtocol());
         }
-    }
-
-    /**
-     * Creates a message dispatcher with only the message processing models of the configured snmpVersion: SNMPv1 and
-     * SNMPv2c for the versions 0 and 1, and SNMPv3 with a USM of its own that holds only the user of the endpoint for
-     * the version 3.
-     */
-    private MessageDispatcherImpl createMessageDispatcher() {
-        MessageDispatcherImpl dispatcher = new MessageDispatcherImpl();
-        int version = endpoint.getSnmpVersion();
-        if (version == SnmpConstants.version1 || version == SnmpConstants.version2c) {
-            dispatcher.addMessageProcessingModel(new MPv1());
-            dispatcher.addMessageProcessingModel(new MPv2c());
-        } else if (version == SnmpConstants.version3) {
-            USM usm = SnmpHelper.createUSM(endpoint);
-            dispatcher.addMessageProcessingModel(new MPv3(usm));
-        } else {
-            throw new IllegalArgumentException("Unknown snmpVersion: " + version);
-        }
-        return dispatcher;
     }
 
     /**

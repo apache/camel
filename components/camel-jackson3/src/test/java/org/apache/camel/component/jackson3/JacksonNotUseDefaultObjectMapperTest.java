@@ -37,7 +37,7 @@ public class JacksonNotUseDefaultObjectMapperTest extends CamelTestSupport {
     private ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         df.setUseDefaultObjectMapper(false);
     }
 

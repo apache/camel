@@ -169,10 +169,12 @@ public class ChatHandler extends AbstractWatsonxAiHandler {
         try {
             response = awaitStream(stream);
         } catch (Exception e) {
-            throw firstError.get() instanceof Exception error ? error : e;
+            Throwable error = unwrap(firstError.get());
+            throw error instanceof Exception ex ? ex : e;
         }
-        if (firstError.get() != null) {
-            throw firstError.get() instanceof Exception error ? error : new RuntimeCamelException(firstError.get());
+        Throwable error = unwrap(firstError.get());
+        if (error != null) {
+            throw error instanceof Exception ex ? ex : new RuntimeCamelException(error);
         }
 
         Map<String, Object> headers = chatResponseHeaders(response, messages);

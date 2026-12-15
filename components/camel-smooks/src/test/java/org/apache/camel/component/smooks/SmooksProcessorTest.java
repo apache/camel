@@ -216,7 +216,7 @@ public class SmooksProcessorTest extends CamelTestSupport {
                 return null;
             }
         });
-        processor.setLazyStartProducer(false);
+        processor.setLazyStart(false);
 
         context.addRoutes(new RouteBuilder() {
             @Override
@@ -251,7 +251,7 @@ public class SmooksProcessorTest extends CamelTestSupport {
                 return null;
             }
         });
-        processor.setLazyStartProducer(true);
+        processor.setLazyStart(true);
 
         context.addRoutes(new RouteBuilder() {
             @Override

@@ -44,7 +44,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.processing.Generated;
-import org.w3c.dom.Element;
 
 #set( $pkgs = $mojo.newTreeSet() )
 #foreach( $clazz in $model )
@@ -168,31 +167,26 @@ ${indent}        }##
         #end
         #macro( elementHandler $first $indent )
             #set( $expressionHandlersDef = false )
-            #set( $externals = [] )
             #set( $others = [] )
             #foreach( $member in $thisElements )
-                #if( $member.xmlAnyElement && $member.externalSchemaElement )
-                    #set( $foo = $externals.add($member) )
+                #set( $type = $member.type )
+                #set( $rawClass = $type.rawClass )
+                #if( $rawClass.name == "java.util.List" )
+                    #set( $root = $type.getActualTypeArgument(0).rawClass )
+                    #set( $list = true )
                 #else
-                    #set( $type = $member.type )
-                    #set( $rawClass = $type.rawClass )
-                    #if( $rawClass.name == "java.util.List" )
-                        #set( $root = $type.getActualTypeArgument(0).rawClass )
-                        #set( $list = true )
+                    #set( $root = $rawClass )
+                    #set( $list = false )
+                #end
+                #set( $root = $mojo.wrap($root) )
+                #if( $elementRefs.contains($root) )
+                    #if( $expressionHandlersDef )
+                        #set( $foo = $mojo.failure("Only one XmlElementRef is supported on a given class") )
                     #else
-                        #set( $root = $rawClass )
-                        #set( $list = false )
+                        #set( $expressionHandlersDef = $member )
                     #end
-                    #set( $root = $mojo.wrap($root) )
-                    #if( $elementRefs.contains($root) )
-                        #if( $expressionHandlersDef )
-                            #set( $foo = $mojo.failure("Only one XmlElementRef is supported on a given class") )
-                        #else
-                            #set( $expressionHandlersDef = $member )
-                        #end
-                    #else
-                        #set( $foo = $others.add($member) )
-                    #end
+                #else
+                    #set( $foo = $others.add($member) )
                 #end
             #end
             #macro( elementCase $retInst $idnt )
@@ -238,7 +232,7 @@ ${idnt}case "${en}": def.${member.setter}(${convert}); ${retInst};
                         #set( $convert = "doParse${tn}()" )
                         #doWriteElement
                     #end
-                #elseif( !$member.xmlAnyElement || !$member.externalSchemaElement )
+                #else
                     #set( $en = $default )
                     #if( $member.xmlElement )
                         #set( $en = $member.xmlElement.name() )
@@ -295,7 +289,7 @@ ${idnt}case "${en}": def.${member.setter}(${convert}); ${retInst};
                 #else#*
                     *#${first}noElementHandler()##
                 #end
-            #elseif( $externals.empty && !$expressionHandlersDef )#*
+            #elseif( !$expressionHandlersDef )#*
                 *#${first}(def, key) -> switch (key) {
                 #foreach( $member in $others )
                     #elementCase( "yield true" "${indent}            " )
@@ -308,25 +302,6 @@ ${indent}            default: yield false;
 ${indent}        }##
             #else#*
                 *#${first}(def, key) -> {
-                #foreach( $member in $externals )
-                    #set( $external = $member.externalSchemaElement )
-${indent}            if ("${external.namespace()}".equals(parser.getNamespace())) {
-${indent}                Element el = doParseDOMElement("${external.documentElement()}", "${external.namespace()}", def.${member.getter}());
-${indent}                if (el != null) {
-${indent}                    doAddElement(el, def.${member.getter}(), def::${member.setter});
-${indent}                    return true;
-${indent}                }
-${indent}                return false;
-${indent}            }
-${indent}            if ("${external.namespace2()}".equals(parser.getNamespace())) {
-${indent}                Element el = doParseDOMElement("${external.documentElement2()}", "${external.namespace2()}", def.${member.getter}());
-${indent}                if (el != null) {
-${indent}                    doAddElement(el, def.${member.getter}(), def::${member.setter});
-${indent}                    return true;
-${indent}                }
-${indent}                return false;
-${indent}            }
-                #end
                 #if( $others.empty )
                     #if( $expressionHandlersDef )
                         #set( $type = $expressionHandlersDef.type )
@@ -444,7 +419,8 @@ ${indent}        }##
                     *#noValueHandler()##
                 #end
             #end
-            #if( !$externals.empty )#*
+            #if( $name == "BeansDefinition" )#*
+                BeansDefinition (<camel>) also passes the end tag of the <dataFormats> wrapper through
                 *#, true##
             #end#*
             *#);
@@ -453,7 +429,7 @@ ${indent}        }##
     #end
     #if( $name == "BeansDefinition" || $name == "ApplicationDefinition" )
     public Optional<${name}> parse${name}() throws IOException, XmlPullParserException {
-        String tag = getNextTag("beans", "blueprint", "camel");
+        String tag = getNextTag("beans", "camel");
         if (tag != null) {
             return Optional.of(doParse${name}());
         }

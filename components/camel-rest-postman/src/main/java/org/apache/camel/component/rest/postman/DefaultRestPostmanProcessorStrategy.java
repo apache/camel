@@ -217,7 +217,7 @@ public class DefaultRestPostmanProcessorStrategy extends ServiceSupport
                 try {
                     var requestError = advice.doClientRequestValidation(exchange);
                     if (requestError != null) {
-                        exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, requestError.statusCode());
+                        exchange.getMessage().setHeader(RestPostmanConstants.HTTP_RESPONSE_CODE, requestError.statusCode());
                         exchange.getMessage().setBody(requestError.body());
                         exchange.setRouteStop(true);
                     } else if ("mock".equalsIgnoreCase(missingRequest)) {
@@ -263,7 +263,7 @@ public class DefaultRestPostmanProcessorStrategy extends ServiceSupport
     private void loadMockData(PostmanRequestBinding binding, String path, Exchange exchange) {
         PostmanResponse example = pickSavedResponse(binding, exchange);
         if (example != null) {
-            exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, example.getCode());
+            exchange.getMessage().setHeader(RestPostmanConstants.HTTP_RESPONSE_CODE, example.getCode());
             for (PostmanKeyValue header : example.getHeaders()) {
                 if (!header.disabled()) {
                     exchange.getMessage().setHeader(header.key(), header.value());
@@ -286,7 +286,7 @@ public class DefaultRestPostmanProcessorStrategy extends ServiceSupport
         if (saved.isEmpty()) {
             return null;
         }
-        String accept = exchange.getMessage().getHeader("Accept", String.class);
+        String accept = exchange.getMessage().getHeader(RestPostmanConstants.ACCEPT, String.class);
         if (accept != null) {
             for (PostmanResponse candidate : saved) {
                 String contentType = candidate.getContentType();
@@ -334,9 +334,9 @@ public class DefaultRestPostmanProcessorStrategy extends ServiceSupport
                 try (InputStream is = resource.getInputStream()) {
                     exchange.getMessage().setBody(IOHelper.loadText(is));
                     if ("json".equals(extension)) {
-                        exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/json");
+                        exchange.getMessage().setHeader(RestPostmanConstants.CONTENT_TYPE, "application/json");
                     } else if ("xml".equals(extension)) {
-                        exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/xml");
+                        exchange.getMessage().setHeader(RestPostmanConstants.CONTENT_TYPE, "application/xml");
                     }
                     return;
                 } catch (Exception e) {
@@ -350,7 +350,7 @@ public class DefaultRestPostmanProcessorStrategy extends ServiceSupport
     @Override
     public boolean processCollectionDocument(JsonObject redactedDocument, Exchange exchange, AsyncCallback callback) {
         try {
-            exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/json");
+            exchange.getMessage().setHeader(RestPostmanConstants.CONTENT_TYPE, "application/json");
             exchange.getMessage().setBody(redactedDocument.toJson());
         } catch (Exception e) {
             exchange.setException(e);

@@ -36,10 +36,14 @@ public class FhirTransaction {
     }
 
     /**
-     * Use a list of resources as the transaction input
+     * Sends the given resources as a transaction.
      *
-     * @param  resources       resources to use in the transaction
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  resources       the resources of the transaction
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link IBaseResource}s
      */
     public List<IBaseResource> withResources(List<IBaseResource> resources, Map<ExtraParameters, Object> extraParameters) {
@@ -49,10 +53,14 @@ public class FhirTransaction {
     }
 
     /**
-     * Use the given Bundle resource as the transaction input
+     * Sends the given transaction Bundle.
      *
-     * @param  bundle          bundle to use in the transaction
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  bundle          the transaction Bundle to send
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link IBaseBundle}
      */
     public IBaseBundle withBundle(IBaseBundle bundle, Map<ExtraParameters, Object> extraParameters) {
@@ -62,10 +70,15 @@ public class FhirTransaction {
     }
 
     /**
-     * Use the given raw text (should be a Bundle resource) as the transaction input
+     * Sends the given transaction Bundle.
      *
-     * @param  stringBundle    bundle to use in the transaction
-     * @param  extraParameters see {@link ExtraParameters} for a full list of parameters that can be passed, may be NULL
+     * @param  stringBundle    the transaction Bundle to send, as JSON or XML text. The response is then returned as
+     *                         text
+     * @param  extraParameters extra settings of the request, as a map from ExtraParameters to their values: encodeJson,
+     *                         encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType,
+     *                         preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them
+     *                         from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be
+     *                         null
      * @return                 the {@link IBaseBundle} as string
      */
     public String withBundle(String stringBundle, Map<ExtraParameters, Object> extraParameters) {

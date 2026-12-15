@@ -17,6 +17,7 @@
 package org.apache.camel.component.smpp;
 
 import java.io.IOException;
+import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -30,7 +31,6 @@ import org.apache.camel.Consumer;
 import org.apache.camel.Exchange;
 import org.apache.camel.Producer;
 import org.apache.camel.Service;
-import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.camel.util.ObjectHelper;
 import org.jsmpp.PDUStringException;
@@ -62,11 +62,13 @@ import org.jsmpp.session.ServerMessageReceiverListener;
 import org.jsmpp.session.Session;
 import org.jsmpp.session.SubmitMultiResult;
 import org.jsmpp.session.SubmitSmResult;
+import org.jsmpp.session.connection.ServerConnection;
+import org.jsmpp.session.connection.socket.ServerSocketConnection;
+import org.jsmpp.session.connection.socket.ServerSocketConnectionFactory;
 import org.jsmpp.util.MessageId;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -81,18 +83,26 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class SmppBindRejectedTest extends CamelTestSupport {
 
-    @RegisterExtension
-    static AvailablePortFinder.Port port = AvailablePortFinder.find();
-
     private final List<SMPPServerSession> serverSessions = new CopyOnWriteArrayList<>();
     private final AtomicInteger binds = new AtomicInteger();
     private final AtomicInteger submitted = new AtomicInteger();
     private volatile boolean reject = true;
     private SMPPServerSessionListener smsc;
+    // the port that the SMSC of the current test is bound to
+    private volatile int smscPort;
 
     @BeforeEach
     void startSmsc() throws IOException {
-        smsc = new SMPPServerSessionListener(port.getPort());
+        // port 0: the OS picks a free port and binds it at once, whereas a port found beforehand can be taken by another
+        // process before the SMSC binds it
+        smsc = new SMPPServerSessionListener(0, new ServerSocketConnectionFactory() {
+            @Override
+            public ServerConnection listen(int port) throws IOException {
+                ServerSocket serverSocket = new ServerSocket(port);
+                smscPort = serverSocket.getLocalPort();
+                return new ServerSocketConnection(serverSocket);
+            }
+        });
         Thread acceptor = new Thread(this::acceptBinds, "smsc-acceptor");
         acceptor.setDaemon(true);
         acceptor.start();
@@ -124,9 +134,9 @@ class SmppBindRejectedTest extends CamelTestSupport {
         }
     }
 
-    private static String uri() {
+    private String uri() {
         // a reconnect loop would bind again every 100 ms
-        return "smpp://smppclient@localhost:" + port.getPort()
+        return "smpp://smppclient@localhost:" + smscPort
                + "?password=password&initialReconnectDelay=100&reconnectDelay=100";
     }
 

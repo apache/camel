@@ -65,7 +65,8 @@ import org.slf4j.LoggerFactory;
  * file store and make room for newer entries.
  */
 @Metadata(label = "bean",
-          description = "A file based idempotent repository. Comes with 1st-level in-memory cache for fast check of the most frequently used keys.",
+          description = "Idempotent repository that stores the message ids in a file, one per line, with an in-memory LRU"
+                        + " cache of the most used ids for fast lookups.",
           annotations = { "interfaceName=org.apache.camel.spi.IdempotentRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "File based idempotent repository")
@@ -79,18 +80,19 @@ public class FileIdempotentRepository extends ServiceSupport implements Idempote
     private final Lock lock = new ReentrantLock();
     private final Lock cacheAndStoreLock = new ReentrantLock();
 
-    @Metadata(description = "The maximum size of the 1st-level in-memory cache", defaultValue = "1000")
+    @Metadata(description = "Maximum number of message ids in the in-memory LRU cache; an id that is not in the cache is looked"
+                            + " up in the file. 0 or a negative number uses 1000.",
+              defaultValue = "1000")
     private int cacheSize;
-    @Metadata(description = "File name of the repository (incl directory). Either fileName or fileStore must be set.")
+    @Metadata(description = "Path of the file that holds the message ids. Either fileName or fileStore must be set.")
     private String fileName;
-    @Metadata(description = "File of the repository (incl directory) as a java.io.File. Either fileName or fileStore must be"
-                            + " set.")
+    @Metadata(description = "The file that holds the message ids, as a java.io.File. Either fileName or fileStore must be set.")
     private File fileStore;
-    @Metadata(description = "The maximum file size for the file store in bytes. The default value is 32mb",
+    @Metadata(description = "Maximum size of the file in bytes; when an added id makes the file larger, the dropOldestFileStore"
+                            + " oldest ids are removed from it. 0 or a negative number means no limit.",
               defaultValue = "" + 32 * 1024 * 1000L)
     private long maxFileStoreSize = 32 * 1024 * 1000L; // 32mb store file
-    @Metadata(description = "Sets the number of oldest entries to drop from the file store when the maximum capacity is hit to reduce disk"
-                            + " space to allow room for new entries.",
+    @Metadata(description = "Number of the oldest message ids removed from the file when it grows larger than maxFileStoreSize.",
               defaultValue = "1000")
     private long dropOldestFileStore = 1000;
     private boolean rewriteInPlaceLogged;

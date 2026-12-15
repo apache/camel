@@ -25,6 +25,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExtendedCamelContext;
+import org.apache.camel.Message;
 import org.apache.camel.NoTypeConversionAvailableException;
 import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.spi.NormalizedEndpointUri;
@@ -37,6 +38,38 @@ import org.slf4j.MDC;
 final class ProcessorHelper {
 
     private ProcessorHelper() {
+    }
+
+    /**
+     * Stores the reply body and headers as variables when the result is eligible for a receive variable. After a
+     * successful write, restores the saved body and headers on {@code result} so the caller can copy it back to
+     * {@code original}. If the write throws, restores them on {@code original} before propagating the failure to the
+     * caller.
+     *
+     * @param original        the incoming route exchange that continues routing or enters error handling
+     * @param result          the exchange carrying the reply. A send uses {@code original} for both parameters. An
+     *                        enricher uses the exchange returned by its aggregation strategy, which may be
+     *                        {@code original} or a separate exchange.
+     * @param variableReceive the name of the receive variable, or {@code null} to skip storage
+     * @param originalBody    the message body saved before the send or enrichment
+     * @param originalHeaders the message headers saved before the send or enrichment
+     */
+    static void storeVariableResult(
+            Exchange original, Exchange result, String variableReceive, Object originalBody,
+            Map<String, Object> originalHeaders) {
+        if (!ExchangeHelper.shouldSetVariableResult(result, variableReceive)) {
+            return;
+        }
+
+        Exchange toRestore = original;
+        try {
+            ExchangeHelper.setVariableFromMessageBodyAndHeaders(result, variableReceive, result.getMessage());
+            toRestore = result;
+        } finally {
+            Message message = toRestore.getMessage();
+            message.setBody(originalBody);
+            message.setHeaders(originalHeaders);
+        }
     }
 
     /**

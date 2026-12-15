@@ -32,6 +32,11 @@ public interface JmsConstants {
     String JMS_CORRELATION_ID = "JMSCorrelationID";
 
     /**
+     * The JMSCorrelationID of a received message, read as bytes
+     */
+    String JMS_CORRELATION_ID_AS_BYTES = "JMSCorrelationIDAsBytes";
+
+    /**
      * Set on the send or publish event
      */
     String JMS_DELIVERY_MODE = "JMSDeliveryMode";
@@ -80,6 +85,11 @@ public interface JmsConstants {
      * Custom headers
      */
     String JMSX_GROUP_ID = "JMSXGroupID";
+
+    /**
+     * The identity of the user that sent the message, set by the JMS provider
+     */
+    String JMSX_USER_ID = "JMSXUserID";
 
     /**
      * String representation of JMS delivery modes.

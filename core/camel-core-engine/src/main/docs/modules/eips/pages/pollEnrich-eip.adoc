@@ -110,7 +110,7 @@ YAML::
       uri: direct:start
       steps:
         - pollEnrich:
-            timeout: 10000
+            timeout: "10000"
             expression:
               constant:
                 expression: file:inbox?fileName=data.txt
@@ -163,7 +163,7 @@ YAML::
             expression:
               simple:
                 expression: "file:customers?fileName=${body[customer]}.json&noop=true&idempotent=false"
-            timeout: 5000
+            timeout: "5000"
             variableReceive: customer
         - log:
             message: "Order ${body[orderId]} for customer ${variable.customer}"
@@ -295,7 +295,7 @@ YAML::
       steps:
         - pollEnrich:
             aggregationStrategy: myStrategy
-            timeout: 10000
+            timeout: "10000"
             expression:
               constant:
                 expression: file:inbox?fileName=data.txt
@@ -362,7 +362,7 @@ YAML::
             expression:
               constant:
                 expression: "aws2-s3:xavier-dev?amazonS3Client=#s3client&deleteAfterRead=false&fileName=report-file.pdf"
-            timeout: 5000
+            timeout: "5000"
 ----
 ====
 

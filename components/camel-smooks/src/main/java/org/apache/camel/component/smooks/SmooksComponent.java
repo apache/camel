@@ -27,7 +27,10 @@ import org.smooks.SmooksFactory;
 @Component("smooks")
 public class SmooksComponent extends DefaultComponent {
 
-    @Metadata(label = "advanced", autowired = true)
+    @Metadata(label = "advanced", autowired = true,
+              description = "The SmooksFactory that creates the Smooks instance of each endpoint, to which the"
+                            + " configuration file is then added. When not set, a new Smooks instance with the Smooks"
+                            + " defaults is used.")
     private SmooksFactory smooksFactory;
 
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
@@ -53,9 +56,6 @@ public class SmooksComponent extends DefaultComponent {
         return smooksFactory;
     }
 
-    /**
-     * To use a custom factory for creating Smooks.
-     */
     public void setSmooksFactory(SmooksFactory smooksFactory) {
         this.smooksFactory = smooksFactory;
     }

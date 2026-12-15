@@ -37,21 +37,24 @@ import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.JsonRecordSupport;
 import org.apache.camel.util.json.Jsoner;
 
-@DevConsole(name = "message-history", displayName = "Message History", description = "History of latest completed exchange")
+@DevConsole(name = "message-history", displayName = "Message History",
+            description = "The steps of the most recently completed exchange, as the backlog tracer captured them, with the message at each step and the source code around it")
 @Configurer(extended = true)
 public class MessageHistoryDevConsole extends AbstractDevConsole {
 
-    @Metadata(label = "query", description = "Number of source code lines around the location to include",
+    @Metadata(label = "query",
+              description = "Number of source code lines around each step to include; 0 leaves the source code out",
               javaType = "java.lang.Integer", defaultValue = "5")
     public static final String CODE_LIMIT = "codeLimit";
 
     public record Response(
             @Metadata(description = "The CamelContext name (only present when a backlog tracer is available)") String name,
-            @Metadata(description = "The latest completed message trace entries, as opaque JSON objects (only present when a backlog tracer is available)") List<Map<String, Object>> traces) {
+            @Metadata(description = "The trace events of the most recently completed exchange, one per step, as opaque JSON objects (only present when a backlog tracer is available)") List<Map<String, Object>> traces) {
     }
 
     public MessageHistoryDevConsole() {
-        super("camel", "message-history", "Message History", "History of latest completed exchange");
+        super("camel", "message-history", "Message History",
+              "The steps of the most recently completed exchange, as the backlog tracer captured them, with the message at each step and the source code around it");
     }
 
     protected String doCallText(Map<String, Object> options) {

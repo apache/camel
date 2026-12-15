@@ -28,7 +28,9 @@ import org.apache.camel.spi.UriPath;
 public class StripeConfiguration {
 
     @UriPath
-    @Metadata(required = true, description = "The Stripe operation to perform")
+    @Metadata(required = true,
+              description = "The type of Stripe object to work with, such as customers or paymentIntents. The"
+                            + " CamelStripeMethod header selects what to do with it, by default create.")
     private StripeOperation operation;
 
     @UriParam(label = "security", security = "secret", description = "The Stripe API key for authentication")

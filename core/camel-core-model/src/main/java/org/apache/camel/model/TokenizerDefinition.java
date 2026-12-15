@@ -35,6 +35,8 @@ import org.apache.camel.spi.Metadata;
 
 /**
  * Represents a Camel tokenizer for AI.
+ *
+ * @deprecated use the Chunk EIP: {@code chunk(chunker()...)} of camel-langchain4j-chunker
  */
 @Metadata(firstVersion = "4.8.0", label = "eip,transformation,ai", title = "Specialized tokenizer for AI applications",
           description = "Tokenizes the message body for AI processing, splitting text into chunks suitable for embedding or LLM input")
@@ -45,6 +47,7 @@ import org.apache.camel.spi.Metadata;
            eipOut = @BodyType(value = Carrier.LIST,
                               javaType = "java.lang.String[]",
                               description = "The chunks of the text, as an array"))
+@Deprecated(since = "4.25.0")
 public class TokenizerDefinition extends NoOutputDefinition<TokenizerDefinition> {
 
     @XmlElements({

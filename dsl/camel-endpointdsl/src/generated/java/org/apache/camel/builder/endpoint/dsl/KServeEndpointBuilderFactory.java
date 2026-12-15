@@ -191,6 +191,38 @@ public interface KServeEndpointBuilderFactory {
             doSetProperty("lazyStartProducer", lazyStartProducer);
             return this;
         }
+        /**
+         * The deadline in milliseconds for each gRPC call. Zero leaves the
+         * deadline unset.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: advanced
+         * 
+         * @param rpcDeadline the value to set
+         * @return the dsl builder
+         */
+        default AdvancedKServeEndpointBuilder rpcDeadline(long rpcDeadline) {
+            doSetProperty("rpcDeadline", rpcDeadline);
+            return this;
+        }
+        /**
+         * The deadline in milliseconds for each gRPC call. Zero leaves the
+         * deadline unset.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: advanced
+         * 
+         * @param rpcDeadline the value to set
+         * @return the dsl builder
+         */
+        default AdvancedKServeEndpointBuilder rpcDeadline(String rpcDeadline) {
+            doSetProperty("rpcDeadline", rpcDeadline);
+            return this;
+        }
     }
 
     public interface KServeBuilders {

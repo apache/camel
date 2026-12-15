@@ -36,7 +36,7 @@ public class Ddb2JsonDataTypeTransformerRouteTest extends CamelTestSupport {
     private AmazonDDBClientMock ddbClient;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         ddbClient = new AmazonDDBClientMock();
     }
 

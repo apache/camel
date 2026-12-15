@@ -80,7 +80,6 @@
               <goal>generate-yaml-with-dto</goal>
             </goals>
             <configuration>
-              <blueprint>true</blueprint>
               <modelPackage>org.openapi.model</modelPackage>
               <filterOperation>find*,deletePet,updatePet</filterOperation>
               <configOptions>

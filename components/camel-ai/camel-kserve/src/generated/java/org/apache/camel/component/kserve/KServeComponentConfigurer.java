@@ -45,6 +45,8 @@ public class KServeComponentConfigurer extends PropertyConfigurerSupport impleme
         case "modelName": getOrCreateConfiguration(target).setModelName(property(camelContext, java.lang.String.class, value)); return true;
         case "modelversion":
         case "modelVersion": getOrCreateConfiguration(target).setModelVersion(property(camelContext, java.lang.String.class, value)); return true;
+        case "rpcdeadline":
+        case "rpcDeadline": getOrCreateConfiguration(target).setRpcDeadline(property(camelContext, long.class, value)); return true;
         case "target": getOrCreateConfiguration(target).setTarget(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
         }
@@ -67,6 +69,8 @@ public class KServeComponentConfigurer extends PropertyConfigurerSupport impleme
         case "modelName": return java.lang.String.class;
         case "modelversion":
         case "modelVersion": return java.lang.String.class;
+        case "rpcdeadline":
+        case "rpcDeadline": return long.class;
         case "target": return java.lang.String.class;
         default: return null;
         }
@@ -90,6 +94,8 @@ public class KServeComponentConfigurer extends PropertyConfigurerSupport impleme
         case "modelName": return getOrCreateConfiguration(target).getModelName();
         case "modelversion":
         case "modelVersion": return getOrCreateConfiguration(target).getModelVersion();
+        case "rpcdeadline":
+        case "rpcDeadline": return getOrCreateConfiguration(target).getRpcDeadline();
         case "target": return getOrCreateConfiguration(target).getTarget();
         default: return null;
         }

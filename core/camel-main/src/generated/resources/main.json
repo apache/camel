@@ -3,13 +3,13 @@
     "kind": "other",
     "name": "main",
     "title": "Main",
-    "description": "Camel Main",
+    "description": "Run Camel standalone from a Java main class, configured with camel.main.* and other options in application.properties",
     "deprecated": false,
     "firstVersion": "3.0",
     "label": "core",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-main",
-    "version": "4.24.0-SNAPSHOT"
+    "version": "4.25.0-SNAPSHOT"
   }
 }

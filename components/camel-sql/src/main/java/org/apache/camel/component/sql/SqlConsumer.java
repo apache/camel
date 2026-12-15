@@ -51,6 +51,8 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
     private final String query;
     private String resolvedQuery;
     private final JdbcTemplate jdbcTemplate;
+    // the maxRows of the template (template.maxRows), restored when maxMessagesPerPoll is set back to 0
+    private final int templateMaxRows;
     private final NamedParameterJdbcTemplate namedJdbcTemplate;
     private final SqlParameterSource parameterSource;
     private final SqlPrepareStatementStrategy sqlPrepareStatementStrategy;
@@ -79,6 +81,7 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
                        SqlProcessingStrategy sqlProcessingStrategy) {
         super(endpoint, processor);
         this.jdbcTemplate = jdbcTemplate;
+        this.templateMaxRows = jdbcTemplate != null ? jdbcTemplate.getMaxRows() : -1;
         this.namedJdbcTemplate = null;
         this.query = query;
         this.parameterSource = null;
@@ -91,6 +94,7 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
                        SqlPrepareStatementStrategy sqlPrepareStatementStrategy, SqlProcessingStrategy sqlProcessingStrategy) {
         super(endpoint, processor);
         this.jdbcTemplate = null;
+        this.templateMaxRows = -1;
         this.namedJdbcTemplate = namedJdbcTemplate;
         this.query = query;
         this.parameterSource = parameterSource;
@@ -258,6 +262,8 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
         }
 
         int index = 0;
+        // the rows whose exchange failed or was marked rollback only (not transacted, as a failed row then ends the poll)
+        int failedRows = 0;
         try {
             for (; index < total && isBatchAllowed(); index++) {
                 // only loop if we are started (allowed to run)
@@ -295,6 +301,10 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
                     // must release exchange
                     releaseExchange(exchange, false);
                     throw cause;
+                }
+
+                if (failed) {
+                    failedRows++;
                 }
 
                 // pick the on consume to use
@@ -342,6 +352,16 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
                          + " the {} rows of the batch",
                         index, total);
             }
+            return total;
+        }
+
+        if (failedRows > 0 && onConsumeBatchComplete != null) {
+            // the onConsumeBatchComplete query is for the whole batch: it cannot tell the rows apart, so it would also
+            // mark (or delete) the rows that failed, and they would not be consumed again. It is not run, so the failed
+            // rows are left as they are and are consumed again by the next poll (unless onConsumeFailed changed them)
+            LOG.warn("Not running the onConsumeBatchComplete query, as {} of the {} rows of the batch failed. The failed rows"
+                     + " are consumed again by the next poll.",
+                    failedRows, total);
             return total;
         }
 
@@ -459,8 +479,9 @@ public class SqlConsumer extends ScheduledBatchPollingConsumer {
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         super.setMaxMessagesPerPoll(maxMessagesPerPoll);
 
+        // 0 means no limit: use the maxRows of the template (template.maxRows)
         if (jdbcTemplate != null) {
-            jdbcTemplate.setMaxRows(maxMessagesPerPoll);
+            jdbcTemplate.setMaxRows(maxMessagesPerPoll > 0 ? maxMessagesPerPoll : templateMaxRows);
         }
     }
 

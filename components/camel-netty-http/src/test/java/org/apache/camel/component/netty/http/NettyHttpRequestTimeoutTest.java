@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.netty.http;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
 import io.netty.handler.timeout.ReadTimeoutException;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.Exchange;
@@ -29,6 +32,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class NettyHttpRequestTimeoutTest extends BaseNettyTestSupport {
 
+    // the route holds the reply until the client has timed out and is released right after, so the context stop does
+    // not wait for an inflight exchange
+    private final CountDownLatch timedOut = new CountDownLatch(1);
+
     @Test
     public void testRequestTimeout() {
         CamelExecutionException e = assertThrows(CamelExecutionException.class,
@@ -37,6 +44,7 @@ public class NettyHttpRequestTimeoutTest extends BaseNettyTestSupport {
                 "Should have thrown exception");
         ReadTimeoutException cause = assertIsInstanceOf(ReadTimeoutException.class, e.getCause());
         assertNotNull(cause);
+        timedOut.countDown();
     }
 
     @Override
@@ -51,7 +59,7 @@ public class NettyHttpRequestTimeoutTest extends BaseNettyTestSupport {
                                 String body = exchange.getIn().getBody(String.class);
 
                                 if (body.contains("Camel")) {
-                                    Thread.sleep(3000);
+                                    timedOut.await(10, TimeUnit.SECONDS);
                                 }
                             }
                         })

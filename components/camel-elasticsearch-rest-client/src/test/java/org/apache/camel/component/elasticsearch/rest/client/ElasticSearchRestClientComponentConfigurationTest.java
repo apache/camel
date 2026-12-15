@@ -59,6 +59,7 @@ public class ElasticSearchRestClientComponentConfigurationTest extends CamelTest
             assertEquals(component.getSnifferInterval(), endpoint.getSnifferInterval());
             assertEquals(component.getCertificatePath(), endpoint.getCertificatePath());
             assertSame(component.getRestClient(), endpoint.getRestClient());
+            assertEquals("camel", endpoint.getClusterName());
         } finally {
             client.close();
         }

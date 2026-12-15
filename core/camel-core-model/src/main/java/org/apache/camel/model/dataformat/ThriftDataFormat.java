@@ -131,7 +131,7 @@ public class ThriftDataFormat extends DataFormatDefinition implements ContentTyp
         private String contentTypeHeader;
 
         /**
-         * Name of class to use when unmarshalling
+         * Name of class to use when unmarshalling.
          */
         public Builder instanceClass(String instanceClass) {
             this.instanceClass = instanceClass;
@@ -139,9 +139,8 @@ public class ThriftDataFormat extends DataFormatDefinition implements ContentTyp
         }
 
         /**
-         * Defines a content type format in which thrift message will be serialized/deserialized from(to) the Java been.
-         * The format can either be native or json for either native binary thrift, json or simple json fields
-         * representation. The default value is binary.
+         * The content type format in which thrift message will be serialized/deserialized. The format can be native
+         * binary, json, or simple json.
          */
         public Builder contentTypeFormat(String contentTypeFormat) {
             this.contentTypeFormat = contentTypeFormat;
