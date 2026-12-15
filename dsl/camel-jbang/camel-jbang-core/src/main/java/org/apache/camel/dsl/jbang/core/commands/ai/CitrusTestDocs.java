@@ -142,6 +142,18 @@ public final class CitrusTestDocs {
             = "file of the integration and of systemProperties is relative to the test (../orders.camel.yaml), but each"
               + " item of resources is given to camel run in the folder of the integration, so it is relative to that"
               + " folder: Order.java for a file beside the integration, not ../Order.java.";
+    /**
+     * Which log line camel cli verify can wait for. Models took a line from the log of the integration they edit, which
+     * runs in dev mode, and waited for RouteWatcherReloadStrategy, which the integration of a test does not print: the
+     * test failed after 60 attempts (connect-service-jms-request-reply step 6 of the local-model benchmark, qwen4, Dec
+     * 2026, 2 of 7 runs).
+     */
+    static final String VERIFY_NOTE
+            = "logMessage is a line the integration prints, such as \"Started <routeId>\" (one for each route as it"
+              + " starts) or \"(<integration>) started\" (once, when all routes are started). The integration that"
+              + " camel: cli: run starts does not run in dev mode, so the lines of dev mode, such as"
+              + " RouteWatcherReloadStrategy and the reload lines, do not come: not every line of the log of an"
+              + " integration run with camel run --dev is printed in the test.";
     /** A test with the beans of a jms endpoint, checked against the test schema by the tests. */
     static final String CONFIGURATION_EXAMPLE = """
             # deps: %s
@@ -697,6 +709,8 @@ public final class CitrusTestDocs {
             answer.put("selectNote", KAFKA_SELECT_NOTE);
         } else if (path.size() >= 3 && path.subList(0, 3).equals(List.of("camel", "cli", "run"))) {
             answer.put("resourcesNote", RESOURCES_NOTE);
+        } else if (path.size() >= 3 && path.subList(0, 3).equals(List.of("camel", "cli", "verify"))) {
+            answer.put("verifyNote", VERIFY_NOTE);
         }
         if (cut) {
             answer.put("cut", "the YAML is cut at " + MAX_LINES + " lines");

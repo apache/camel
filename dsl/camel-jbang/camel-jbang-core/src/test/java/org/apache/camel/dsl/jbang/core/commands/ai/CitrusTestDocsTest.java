@@ -226,6 +226,10 @@ class CitrusTestDocsTest {
         assertThat(kafka.getString("selectNote")).isEqualTo(CitrusTestDocs.KAFKA_SELECT_NOTE);
         JsonObject run = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "camel:cli:run"));
         assertThat(run.getString("resourcesNote")).contains("not ../Order.java");
+        JsonObject verify = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "camel:cli:verify"));
+        assertThat(verify.getString("verifyNote")).isEqualTo(CitrusTestDocs.VERIFY_NOTE)
+                .contains("\"Started <routeId>\"", "RouteWatcherReloadStrategy");
+        assertThat(run.get("verifyNote")).isNull();
         JsonObject send = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "send"));
         assertThat(send.get("selectNote")).isNull();
     }
