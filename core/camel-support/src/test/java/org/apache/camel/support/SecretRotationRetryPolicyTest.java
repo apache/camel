@@ -26,40 +26,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SecretRotationRetryPolicyTest {
 
     @Test
-    void defaultsToTenAttempts() {
-        assertEquals(10, SecretRotationRetryPolicy.parseMaxReloadAttempts(null, null));
-    }
-
-    @Test
-    void systemPropertyTakesPrecedenceOverEnvironment() {
-        assertEquals(3, SecretRotationRetryPolicy.parseMaxReloadAttempts("3", "7"));
-    }
-
-    @Test
-    void environmentIsUsedWhenSystemPropertyIsBlank() {
-        assertEquals(7, SecretRotationRetryPolicy.parseMaxReloadAttempts(" ", "7"));
-    }
-
-    @Test
-    void rejectsNonPositiveOrNonNumericValues() {
-        assertThrows(IllegalArgumentException.class, () -> SecretRotationRetryPolicy.parseMaxReloadAttempts("0", null));
-        assertThrows(IllegalArgumentException.class, () -> SecretRotationRetryPolicy.parseMaxReloadAttempts("many", null));
-    }
-
-    @Test
-    void detectsExhaustionAndSaturatesCounter() {
-        String previous = System.getProperty(SecretRotationRetryPolicy.MAX_RELOAD_ATTEMPTS_PROPERTY);
-        System.setProperty(SecretRotationRetryPolicy.MAX_RELOAD_ATTEMPTS_PROPERTY, "2");
-        try {
-            assertFalse(SecretRotationRetryPolicy.isExhausted(1));
-            assertTrue(SecretRotationRetryPolicy.isExhausted(2));
-            assertEquals(Integer.MAX_VALUE, SecretRotationRetryPolicy.increment(Integer.MAX_VALUE));
-        } finally {
-            if (previous == null) {
-                System.clearProperty(SecretRotationRetryPolicy.MAX_RELOAD_ATTEMPTS_PROPERTY);
-            } else {
-                System.setProperty(SecretRotationRetryPolicy.MAX_RELOAD_ATTEMPTS_PROPERTY, previous);
-            }
-        }
+    void detectsExhaustionAndValidatesConfiguredLimit() {
+        assertFalse(SecretRotationRetryPolicy.isExhausted(1, 2));
+        assertTrue(SecretRotationRetryPolicy.isExhausted(2, 2));
+        assertFalse(SecretRotationRetryPolicy.isExhausted(9, 10));
+        assertTrue(SecretRotationRetryPolicy.isExhausted(10, 10));
+        assertThrows(IllegalArgumentException.class, () -> SecretRotationRetryPolicy.isExhausted(0, 0));
+        assertEquals(Integer.MAX_VALUE, SecretRotationRetryPolicy.increment(Integer.MAX_VALUE));
     }
 }

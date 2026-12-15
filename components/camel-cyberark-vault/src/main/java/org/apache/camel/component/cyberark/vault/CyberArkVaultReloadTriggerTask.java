@@ -18,6 +18,7 @@ package org.apache.camel.component.cyberark.vault;
 
 import java.time.Instant;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -74,11 +75,9 @@ public class CyberArkVaultReloadTriggerTask extends ServiceSupport implements Ca
         secrets = configuration.getSecrets();
 
         PropertiesComponent properties = camelContext.getPropertiesComponent();
-        if (properties.hasPropertiesFunction("cyberark")) {
-            PropertiesFunction function = properties.getPropertiesFunction("cyberark");
-            if (function instanceof CyberArkVaultPropertiesFunction cyberArkFunction) {
-                propertiesFunction = cyberArkFunction;
-            }
+        PropertiesFunction function = properties.getPropertiesFunction("cyberark");
+        if (function instanceof CyberArkVaultPropertiesFunction cyberArkFunction) {
+            propertiesFunction = cyberArkFunction;
         }
         if (propertiesFunction == null) {
             throw new IllegalArgumentException(
@@ -111,7 +110,7 @@ public class CyberArkVaultReloadTriggerTask extends ServiceSupport implements Ca
         if (names.isEmpty()) {
             return;
         }
-        Map<String, String> changed = new java.util.HashMap<>();
+        Map<String, String> changed = new HashMap<>();
         boolean lookupFailed = false;
         for (String name : names) {
             if (!matchSecret(name)) {
@@ -152,9 +151,6 @@ public class CyberArkVaultReloadTriggerTask extends ServiceSupport implements Ca
             }
             return;
         }
-        if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
-            return;
-        }
         ContextReloadStrategy reload = camelContext.hasService(ContextReloadStrategy.class);
         if (reload == null) {
             LOG.warn("CyberArk secret updates were detected but no ContextReloadStrategy is available; "
@@ -171,15 +167,21 @@ public class CyberArkVaultReloadTriggerTask extends ServiceSupport implements Ca
         }
         if (!succeeded) {
             failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
-            if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+            if (SecretRotationRetryPolicy.isExhausted(failedReloads,
+                    camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
                 LOG.error("The CyberArk secret refresh retry limit of {} failed reload attempts was reached. "
-                          + "The fingerprint remains unchanged and the update stays pending; restart CamelContext "
-                          + "after correcting the cause.",
-                        SecretRotationRetryPolicy.getMaxReloadAttempts());
-            } else if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
-                LOG.warn("Reloading CamelContext after a CyberArk secret update failed (consecutive attempt {}). "
-                         + "The update remains pending and will be retried on the next refresh cycle.",
-                        failedReloads);
+                          + "Treating this fingerprint change as terminal; later changes will still be processed.",
+                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                fingerprints.putAll(changed);
+                changed.forEach(function::setSecretFingerprint);
+                failedReloads = 0;
+            } else {
+                if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
+                    LOG.warn("Reloading CamelContext after a CyberArk secret update failed (consecutive attempt {}). "
+                             + "The update remains pending and will be retried on the next refresh cycle.",
+                            failedReloads);
+                }
+                return;
             }
             return;
         }

@@ -220,12 +220,10 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
 
         // auto-detect secrets in-use
         PropertiesComponent pc = camelContext.getPropertiesComponent();
-        if (pc.hasPropertiesFunction("aws")) {
-            PropertiesFunction pf = pc.getPropertiesFunction("aws");
-            if (pf instanceof SecretsManagerPropertiesFunction secretsManagerPropertiesFunction) {
-                propertiesFunction = secretsManagerPropertiesFunction;
-                LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
-            }
+        PropertiesFunction pf = pc.getPropertiesFunction("aws");
+        if (pf instanceof SecretsManagerPropertiesFunction secretsManagerPropertiesFunction) {
+            propertiesFunction = secretsManagerPropertiesFunction;
+            LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
         }
         // specific secrets
         secrets = camelContext.getVaultConfiguration().aws().getSecrets();
@@ -556,27 +554,28 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
                          + "leaving the CloudTrail update pending");
                 return;
             }
-            // Once the retry limit is reached, do not issue another expensive full-context reload. markSeen is
-            // deliberately not run, so CloudTrail events and SQS notifications remain pending for task restart.
-            if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
-                return;
-            }
             lastReloadTime = Instant.now();
             if (!reload(reload)) {
                 failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
-                if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+                if (SecretRotationRetryPolicy.isExhausted(failedReloads,
+                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
                     LOG.error("The AWS secret refresh retry limit of {} failed reload attempts was reached. "
-                              + "The update remains pending; restart CamelContext after correcting the cause.",
-                            SecretRotationRetryPolicy.getMaxReloadAttempts());
-                } else if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
-                    LOG.warn("Reloading CamelContext after an update of AWS secrets failed "
-                             + "(consecutive attempt {}). The detected update remains pending and will be retried "
-                             + "on the next refresh cycle.",
-                            failedReloads);
+                              + "Treating this notification as a terminal failure; later secret rotations will still be processed.",
+                            camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                    // Mark only this failed event batch as terminal and re-arm subsequent rotations.
+                    failedReloads = 0;
+                } else {
+                    if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
+                        LOG.warn("Reloading CamelContext after an update of AWS secrets failed "
+                                 + "(consecutive attempt {}). The detected update remains pending and will be retried "
+                                 + "on the next refresh cycle.",
+                                failedReloads);
+                    }
+                    return;
                 }
-                return;
+            } else {
+                failedReloads = 0;
             }
-            failedReloads = 0;
         }
         if (markSeen != null) {
             markSeen.run();

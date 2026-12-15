@@ -160,7 +160,7 @@ public class CloudTrailReloadTriggerTaskSqsTest {
     }
 
     @Test
-    public void failedSqsRefreshRemainsPendingAfterTenFailedAttempts() throws Exception {
+    public void failedSqsRefreshIsAcknowledgedAfterTenFailedAttempts() throws Exception {
         CloudTrailReloadTriggerTask task = task("tracked-secret");
         DefaultCamelContext context = (DefaultCamelContext) task.getCamelContext();
         context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
@@ -173,19 +173,20 @@ public class CloudTrailReloadTriggerTaskSqsTest {
             ReceiveMessageResponse response = ReceiveMessageResponse.builder()
                     .messages(message("tracked-secret", "rh-retry"))
                     .build();
-            // Returning the same notification on every run simulates SQS redelivery after its visibility timeout.
+            // Returning the same notification simulates redelivery while its first processing attempt is pending.
             when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(response);
 
             for (int attempt = 0; attempt < 10; attempt++) {
                 task.run();
             }
             assertEquals(10, reload.getFailedCounter());
-            verify(sqsClient, never()).deleteMessage(any(DeleteMessageRequest.class));
+            // At the configured cap, the failed notification is explicitly terminalized and deleted.
+            verify(sqsClient, times(1)).deleteMessage(any(DeleteMessageRequest.class));
 
-            // The notification remains pending, but no eleventh full-context reload is attempted.
+            // A duplicate delivery is acknowledged without initiating an eleventh context reload.
             task.run();
             assertEquals(10, reload.getFailedCounter());
-            verify(sqsClient, never()).deleteMessage(any(DeleteMessageRequest.class));
+            verify(sqsClient, times(2)).deleteMessage(any(DeleteMessageRequest.class));
         } finally {
             context.stop();
         }

@@ -42,6 +42,7 @@ import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.apache.camel.test.infra.google.pubsub.common.GooglePubSubProperties;
 import org.apache.camel.test.infra.google.pubsub.services.GooglePubSubService;
 import org.apache.camel.test.infra.google.pubsub.services.GooglePubSubServiceFactory;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -200,10 +201,7 @@ class PubsubReloadTriggerTaskContainerIT {
                     .build();
             publisher.publish(message).get(10, TimeUnit.SECONDS);
 
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
-            while (reload.getFailedCounter() == 0 && System.nanoTime() < deadline) {
-                Thread.sleep(25);
-            }
+            Awaitility.await().atMost(20, TimeUnit.SECONDS).until(() -> reload.getFailedCounter() > 0);
             assertTrue(reload.getFailedCounter() >= 1, "the real Pub/Sub callback must record a failed refresh");
             assertEquals("Secret rotation listener failed", reload.getLastError().getMessage());
             assertFalse(reload.getLastError().toString().contains(secretMaterial));

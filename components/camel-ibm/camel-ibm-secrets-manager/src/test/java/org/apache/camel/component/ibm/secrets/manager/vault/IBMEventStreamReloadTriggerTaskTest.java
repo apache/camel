@@ -132,10 +132,9 @@ class IBMEventStreamReloadTriggerTaskTest {
     }
 
     @Test
-    void failedReloadAttemptsAreBoundedAndTheKafkaRecordRemainsPending() throws Exception {
-        String previousMax = System.getProperty("camel.vault.refresh.maxReloadAttempts");
-        System.setProperty("camel.vault.refresh.maxReloadAttempts", "2");
+    void retryLimitTerminalizesOnlyTheCurrentKafkaRecord() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
             AtomicInteger reloadAttempts = new AtomicInteger();
             context.addService(new DefaultContextReloadStrategy() {
                 @Override
@@ -156,16 +155,10 @@ class IBMEventStreamReloadTriggerTaskTest {
             ConsumerRecord<String, String> record = new ConsumerRecord<>(TOPIC, 0, 0L, "key", ROTATED);
 
             assertFalse((Boolean) onRecord.invoke(task, mapper, record));
-            assertFalse((Boolean) onRecord.invoke(task, mapper, record));
-            assertFalse((Boolean) onRecord.invoke(task, mapper, record));
-            assertEquals(2, reloadAttempts.get(), "the third delivery must not issue another full-context reload");
-            assertEquals(2, task.getFailedReloads());
-        } finally {
-            if (previousMax == null) {
-                System.clearProperty("camel.vault.refresh.maxReloadAttempts");
-            } else {
-                System.setProperty("camel.vault.refresh.maxReloadAttempts", previousMax);
-            }
+            assertTrue((Boolean) onRecord.invoke(task, mapper, record),
+                    "the current record is committed only after an explicit terminal-failure decision");
+            assertEquals(2, reloadAttempts.get());
+            assertEquals(0, task.getFailedReloads());
         }
     }
 

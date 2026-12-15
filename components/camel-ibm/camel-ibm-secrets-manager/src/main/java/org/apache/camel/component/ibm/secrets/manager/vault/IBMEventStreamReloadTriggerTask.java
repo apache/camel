@@ -86,6 +86,7 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
     // the wait before polling again after a failed poll, doubled after each failure in a row up to the maximum
     private static final long POLL_RETRY_DELAY = 1000;
     private static final long MAX_POLL_RETRY_DELAY = 60000;
+    private long refreshPeriodMillis = 30000;
     protected long pollTimeout;
 
     private static final Logger LOG = LoggerFactory.getLogger(IBMEventStreamReloadTriggerTask.class);
@@ -94,6 +95,7 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
     protected void doStart() throws Exception {
         super.doStart();
         failedReloads = 0;
+        refreshPeriodMillis = camelContext.getVaultConfiguration().ibmSecretsManager().getRefreshPeriod();
 
         // auto-detect secrets in-use
         PropertiesComponent pc = camelContext.getPropertiesComponent();
@@ -266,10 +268,11 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
                 }
             }
             if (reloadPending) {
-                if (!waitBeforeNextPoll(retryDelay)) {
+                // Keep the failed Kafka record at the current offset, but retry no more frequently than refreshPeriod.
+                if (!waitBeforeNextPoll(refreshPeriodMillis)) {
                     break;
                 }
-                retryDelay = Math.min(retryDelay * 2, MAX_POLL_RETRY_DELAY);
+                retryDelay = POLL_RETRY_DELAY;
             } else {
                 retryDelay = POLL_RETRY_DELAY;
             }
@@ -336,9 +339,6 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
                                         LOG.warn("No ContextReloadStrategy is available for IBM secret refresh; " +
                                                  "leaving the event uncommitted");
                                         reloadSucceeded = false;
-                                    } else if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
-                                        // Leave the Kafka offset uncommitted, but stop issuing full-context reloads.
-                                        reloadSucceeded = false;
                                     } else {
                                         // Offset acknowledgement follows the result of this reload invocation.
                                         lastReloadTime = Instant.now();
@@ -353,11 +353,14 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
                                             failedReloads = 0;
                                         } else {
                                             failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
-                                            if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+                                            if (SecretRotationRetryPolicy.isExhausted(failedReloads,
+                                                    camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
                                                 LOG.error(
                                                         "The IBM secret refresh retry limit of {} failed reload attempts was reached. "
-                                                          + "The Kafka offset remains uncommitted; restart CamelContext after correcting the cause.",
-                                                        SecretRotationRetryPolicy.getMaxReloadAttempts());
+                                                          + "Treating this record as a terminal failure; later rotations will still be processed.",
+                                                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                                                failedReloads = 0;
+                                                reloadSucceeded = true;
                                             } else {
                                                 LOG.warn(
                                                         "IBM secret refresh reload failed on attempt {}; leaving the Kafka offset uncommitted",

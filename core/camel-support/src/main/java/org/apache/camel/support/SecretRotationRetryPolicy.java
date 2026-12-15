@@ -22,46 +22,16 @@ package org.apache.camel.support;
 public final class SecretRotationRetryPolicy {
 
     public static final int DEFAULT_MAX_RELOAD_ATTEMPTS = 10;
-    public static final String MAX_RELOAD_ATTEMPTS_PROPERTY = "camel.vault.refresh.maxReloadAttempts";
-    public static final String MAX_RELOAD_ATTEMPTS_ENV = "CAMEL_VAULT_REFRESH_MAX_RELOAD_ATTEMPTS";
 
     private SecretRotationRetryPolicy() {
     }
 
-    /**
-     * Gets the configured maximum number of consecutive failed CamelContext reload attempts. The JVM system property
-     * takes precedence over the environment variable.
-     */
-    public static int getMaxReloadAttempts() {
-        return parseMaxReloadAttempts(System.getProperty(MAX_RELOAD_ATTEMPTS_PROPERTY),
-                System.getenv(MAX_RELOAD_ATTEMPTS_ENV));
-    }
-
-    static int parseMaxReloadAttempts(String systemPropertyValue, String environmentValue) {
-        String configured = systemPropertyValue;
-        if (configured == null || configured.isBlank()) {
-            configured = environmentValue;
-        }
-        if (configured == null || configured.isBlank()) {
-            return DEFAULT_MAX_RELOAD_ATTEMPTS;
-        }
-        try {
-            int parsed = Integer.parseInt(configured.trim());
-            if (parsed < 1) {
-                throw new NumberFormatException("value must be greater than zero");
-            }
-            return parsed;
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(
-                    "The maximum number of secret refresh reload attempts must be a positive integer: "
-                                               + configured,
-                    e);
-        }
-    }
-
     /** Whether the configured number of failed reload attempts has been reached. */
-    public static boolean isExhausted(int failedAttempts) {
-        return failedAttempts >= getMaxReloadAttempts();
+    public static boolean isExhausted(int failedAttempts, int maxReloadAttempts) {
+        if (maxReloadAttempts < 1) {
+            throw new IllegalArgumentException("maxReloadAttempts must be greater than zero");
+        }
+        return failedAttempts >= maxReloadAttempts;
     }
 
     /** Increments an attempt counter without allowing integer overflow. */

@@ -32,6 +32,7 @@ import org.apache.camel.test.infra.aws.common.services.AWSService;
 import org.apache.camel.test.infra.aws2.clients.AWSSDKClientUtils;
 import org.apache.camel.test.infra.aws2.services.AWSLocalContainerInfraService;
 import org.apache.camel.test.infra.aws2.services.Service;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import software.amazon.awssdk.services.eventbridge.EventBridgeClient;
@@ -117,19 +118,13 @@ class CloudTrailSqsNotificationContainerIT {
     }
 
     private static void awaitVisibleMessages(SqsClient sqs, String queueUrl, int expected) throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
-        String visible = "0";
-        while (System.nanoTime() < deadline) {
-            visible = sqs.getQueueAttributes(GetQueueAttributesRequest.builder()
+        Awaitility.await().atMost(10, TimeUnit.SECONDS).until(() -> {
+            String visible = sqs.getQueueAttributes(GetQueueAttributesRequest.builder()
                     .queueUrl(queueUrl)
                     .attributeNames(QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES)
                     .build()).attributes().get(QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES);
-            if (Integer.parseInt(visible) >= expected) {
-                return;
-            }
-            Thread.sleep(50);
-        }
-        assertEquals(String.valueOf(expected), visible, "EventBridge must deliver CloudTrail events to SQS");
+            return Integer.parseInt(visible) >= expected;
+        });
     }
 
     private static void deleteEventBridgeSqsRoute(EventBridgeClient eventBridge, String ruleName) {
@@ -191,17 +186,13 @@ class CloudTrailSqsNotificationContainerIT {
             Future<?> second = executor.submit(secondTask::run);
 
             // Wait until both SQS messages are in flight: the second run is then waiting on the reload strategy lock.
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
-            while (System.nanoTime() < deadline) {
+            Awaitility.await().atMost(10, TimeUnit.SECONDS).until(() -> {
                 String inFlight = producer.getQueueAttributes(GetQueueAttributesRequest.builder()
                         .queueUrl(queueUrl)
                         .attributeNames(QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES_NOT_VISIBLE)
                         .build()).attributes().get(QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES_NOT_VISIBLE);
-                if ("2".equals(inFlight)) {
-                    break;
-                }
-                Thread.sleep(50);
-            }
+                return "2".equals(inFlight);
+            });
             String inFlight = producer.getQueueAttributes(GetQueueAttributesRequest.builder()
                     .queueUrl(queueUrl)
                     .attributeNames(QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES_NOT_VISIBLE)

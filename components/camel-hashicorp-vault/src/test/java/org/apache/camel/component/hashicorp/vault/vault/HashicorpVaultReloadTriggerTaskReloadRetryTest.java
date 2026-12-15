@@ -161,30 +161,33 @@ class HashicorpVaultReloadTriggerTaskReloadRetryTest {
     }
 
     @Test
-    void failedReloadIsBoundedAndTheNewVersionRemainsPending() {
-        String previousMax = System.getProperty("camel.vault.refresh.maxReloadAttempts");
-        System.setProperty("camel.vault.refresh.maxReloadAttempts", "2");
-        try {
-            VERSIONS.put("secret/api", 2);
-            failStarts.set(Integer.MAX_VALUE);
-            task.run();
-            task.run();
-            assertEquals(2, reload.getFailedCounter(), "the configured number of context reloads must be attempted");
-            assertEquals(2, task.getFailedReloads());
+    void failedReloadIsBoundedAndALaterVersionCanBeProcessed() {
+        context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
+        VERSIONS.put("secret/api", 2);
+        failStarts.set(Integer.MAX_VALUE);
+        task.run();
+        task.run();
+        assertEquals(2, reload.getFailedCounter(), "the configured number of context reloads must be attempted");
+        assertEquals(0, task.getFailedReloads(), "the exhausted version is terminalized");
+        assertEquals(ServiceStatus.Stopped, routeStatus());
 
-            // Recovering the route alone does not re-arm an exhausted task; the new Vault version stays pending.
-            failStarts.set(0);
-            task.run();
-            assertEquals(2, reload.getFailedCounter());
-            assertEquals(2, task.getFailedReloads());
-            assertEquals(ServiceStatus.Stopped, routeStatus());
-        } finally {
-            if (previousMax == null) {
-                System.clearProperty("camel.vault.refresh.maxReloadAttempts");
-            } else {
-                System.setProperty("camel.vault.refresh.maxReloadAttempts", previousMax);
-            }
-        }
+        // The same version must not trigger another reload after its retry budget is exhausted.
+        failStarts.set(0);
+        task.run();
+        assertEquals(2, reload.getFailedCounter());
+        assertEquals(0, task.getFailedReloads());
+        assertEquals(0, reload.getReloadCounter());
+        assertEquals(ServiceStatus.Stopped, routeStatus());
+
+        // A distinct later version is eligible for its own reload cycle.
+        VERSIONS.put("secret/api", 3);
+        task.run();
+        assertEquals(2, reload.getFailedCounter(), "previous failed reloads remain in the cumulative counter");
+        assertEquals(1, reload.getReloadCounter());
+        assertEquals(0, task.getFailedReloads());
+        assertEquals(ServiceStatus.Started, routeStatus());
+        assertEquals(List.of("pw-1", "pw-3"), startedWith,
+                "the route should move from the initial secret directly to the later successful version");
     }
 
     private final class FlakyComponent extends DefaultComponent {

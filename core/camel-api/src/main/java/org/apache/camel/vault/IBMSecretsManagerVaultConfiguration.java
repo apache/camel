@@ -39,6 +39,10 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
                             + " eventStreamTopic.")
     private boolean refreshEnabled;
 
+    @Metadata(defaultValue = "30000",
+              description = "The minimum period (millis) between retries of a failed IBM Event Streams secret refresh.")
+    private long refreshPeriod = 30000;
+
     @Metadata(description = "The secrets whose updates trigger the reload, separated by comma: a secret matches when its"
                             + " name contains the value, or matches it as a wildcard or regular expression pattern. The"
                             + " secrets that the ibm: property placeholders have read are checked as well.")
@@ -99,6 +103,20 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
      */
     public void setRefreshEnabled(boolean refreshEnabled) {
         this.refreshEnabled = refreshEnabled;
+    }
+
+    public long getRefreshPeriod() {
+        return refreshPeriod;
+    }
+
+    /**
+     * The minimum period (millis) between retries of a failed IBM Event Streams secret refresh.
+     */
+    public void setRefreshPeriod(long refreshPeriod) {
+        if (refreshPeriod <= 0) {
+            throw new IllegalArgumentException("refreshPeriod must be greater than zero");
+        }
+        this.refreshPeriod = refreshPeriod;
     }
 
     public @Nullable String getSecrets() {

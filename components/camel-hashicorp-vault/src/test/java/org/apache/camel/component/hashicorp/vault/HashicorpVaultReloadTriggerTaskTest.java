@@ -268,7 +268,7 @@ class HashicorpVaultReloadTriggerTaskTest extends CamelTestSupport {
     }
 
     @Test
-    void failedReloadStopsAtLimitAndKeepsVaultVersionPending() throws Exception {
+    void failedReloadStopsAtLimitAndAllowsLaterVaultVersion() throws Exception {
         VERSIONS.put("secret/api", 1);
         assertEquals("pw-1", context.resolvePropertyPlaceholders("{{hashicorp:secret:api#password}}"));
 
@@ -291,21 +291,22 @@ class HashicorpVaultReloadTriggerTaskTest extends CamelTestSupport {
 
         assertEquals(10, callbackCount.get(), "all ten permitted reload attempts must fail");
         assertEquals(10, reload.getFailedCounter());
-        assertEquals(10, task.getFailedReloads());
+        assertEquals(0, task.getFailedReloads(), "the exhausted version is terminalized and its retry counter resets");
         assertEquals(0, reload.getReloadCounter());
 
-        // The pending version must not trigger an eleventh full-context reload.
+        // The terminal version is marked as seen, so polling it again must not issue an eleventh reload.
         task.run();
         assertEquals(10, callbackCount.get());
-        assertEquals(10, task.getFailedReloads());
+        assertEquals(0, task.getFailedReloads());
         assertEquals(0, reload.getReloadCounter());
 
-        // A newer provider version must not bypass the exhausted retry limit either.
+        // A genuinely newer Vault version starts a fresh retry cycle and can reload successfully.
         VERSIONS.put("secret/api", 3);
         task.run();
-        assertEquals(10, callbackCount.get());
-        assertEquals(10, task.getFailedReloads());
-        assertEquals(0, reload.getReloadCounter());
+        assertEquals(11, callbackCount.get(), "a later version must receive a fresh retry budget");
+        assertEquals(10, reload.getFailedCounter(), "the failed counter is cumulative across reloads");
+        assertEquals(1, reload.getReloadCounter());
+        assertEquals(0, task.getFailedReloads());
     }
 
     @Test

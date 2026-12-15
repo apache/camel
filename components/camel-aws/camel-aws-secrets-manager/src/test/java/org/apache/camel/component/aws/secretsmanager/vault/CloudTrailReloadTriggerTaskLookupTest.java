@@ -374,29 +374,28 @@ class CloudTrailReloadTriggerTaskLookupTest {
     }
 
     @Test
-    void failedCloudTrailReloadStopsAtRetryLimitAndKeepsUpdatePending() throws Exception {
+    void failedCloudTrailReloadTerminalizesOnlyTheCurrentEvent() throws Exception {
         Instant t0 = Instant.parse("2026-10-17T10:00:00Z");
         CloudTrailReloadTriggerTask task = task(t0);
         addEvent("PutSecretValue", "tracked-secret", t0.plusSeconds(1));
 
-        // The failed event remains pending, but full-context reload attempts are bounded.
         when(reload.tryReload(any())).thenReturn(false);
 
         for (int i = 0; i < 10; i++) {
             task.run();
         }
         verify(reload, times(10)).tryReload(task);
+        assertEquals(0, task.getFailedReloads(), "the failed event is terminalized at the configured cap");
 
-        // Further polls must not initiate an eleventh full-context reload.
+        // Polling again must not retry the terminal event.
         task.run();
         verify(reload, times(10)).tryReload(task);
-        assertEquals(10, task.getFailedReloads());
 
-        // A later event must not bypass the exhausted retry limit.
+        // A distinct later event gets a fresh retry budget instead of being blocked by the old failure.
         addEvent("PutSecretValue", "tracked-secret", t0.plusSeconds(2));
         task.run();
-        verify(reload, times(10)).tryReload(task);
-        assertEquals(10, task.getFailedReloads());
+        verify(reload, times(11)).tryReload(task);
+        assertEquals(1, task.getFailedReloads());
     }
 
     @Test

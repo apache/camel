@@ -123,12 +123,10 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
 
         // auto-detect secrets in-use
         PropertiesComponent pc = camelContext.getPropertiesComponent();
-        if (pc.hasPropertiesFunction("hashicorp")) {
-            PropertiesFunction pf = pc.getPropertiesFunction("hashicorp");
-            if (pf instanceof HashicorpVaultPropertiesFunction vaultPropertiesFunction) {
-                propertiesFunction = vaultPropertiesFunction;
-                LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
-            }
+        PropertiesFunction pf = pc.getPropertiesFunction("hashicorp");
+        if (pf instanceof HashicorpVaultPropertiesFunction vaultPropertiesFunction) {
+            propertiesFunction = vaultPropertiesFunction;
+            LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
         }
         // specific secrets
         HashicorpVaultConfiguration hashicorpVaultConfiguration = getCamelContext().getVaultConfiguration().hashicorp();
@@ -264,27 +262,28 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
                          + "leaving the new version pending");
                 return;
             }
-            // Do not issue another expensive full-context reload after the retry budget is exhausted. The
-            // versions map is deliberately not advanced, so the new Vault version remains pending.
-            if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
-                return;
-            }
             lastReloadTime = Instant.now();
             if (!reload(reload)) {
                 failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
-                if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+                if (SecretRotationRetryPolicy.isExhausted(failedReloads,
+                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
                     LOG.error("The HashiCorp Vault secret refresh retry limit of {} failed reload attempts was reached. "
-                              + "The new version remains pending; restart CamelContext after correcting the cause.",
-                            SecretRotationRetryPolicy.getMaxReloadAttempts());
-                } else if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
-                    LOG.warn("Reloading CamelContext after an update of Hashicorp Vault secrets failed "
-                             + "(consecutive attempt {}). The detected update remains pending and will be retried "
-                             + "on the next refresh cycle.",
-                            failedReloads);
+                              + "Treating this version as a terminal failure; later secret versions will still be processed.",
+                            camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                    versionsMap.putAll(newVersions);
+                    failedReloads = 0;
+                } else {
+                    if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
+                        LOG.warn("Reloading CamelContext after an update of Hashicorp Vault secrets failed "
+                                 + "(consecutive attempt {}). The detected update remains pending and will be retried "
+                                 + "on the next refresh cycle.",
+                                failedReloads);
+                    }
+                    return;
                 }
-                return;
+            } else {
+                failedReloads = 0;
             }
-            failedReloads = 0;
         }
         versionsMap.putAll(newVersions);
     }

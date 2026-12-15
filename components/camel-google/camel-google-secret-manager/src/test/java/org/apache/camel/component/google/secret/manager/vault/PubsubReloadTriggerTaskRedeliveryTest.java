@@ -61,17 +61,18 @@ class PubsubReloadTriggerTaskRedeliveryTest {
         return field.get(target);
     }
 
-    private static PubsubMessage message() {
+    private static PubsubMessage message(String messageId) {
         return PubsubMessage.newBuilder()
-                .setMessageId("redelivery-test-message")
+                .setMessageId(messageId)
                 .putAttributes("eventType", "SECRET_UPDATE")
                 .putAttributes("secretId", "projects/p/secrets/tracked")
                 .build();
     }
 
     @Test
-    void repeatedFailuresAreCappedAndNotificationRemainsPending() throws Exception {
+    void repeatedFailuresAreCappedAndTheNextRotationCanStillBeProcessed() throws Exception {
         DefaultCamelContext context = new DefaultCamelContext();
+        context.getVaultConfiguration().setRefreshMaxReloadAttempts(10);
         AtomicBoolean failRefresh = new AtomicBoolean(true);
         context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
             if (failRefresh.get()) {
@@ -90,24 +91,23 @@ class PubsubReloadTriggerTaskRedeliveryTest {
 
             for (int attempt = 1; attempt <= 10; attempt++) {
                 RecordingAck result = new RecordingAck();
-                receiver.receiveMessage(message(), result);
+                receiver.receiveMessage(message("failed-rotation-" + attempt), result);
                 if (attempt < 10) {
                     assertThat(result.acked).isFalse();
                     assertThat(result.nacked).isTrue();
                 } else {
-                    // At exhaustion, leave the notification unacknowledged and pause the subscriber.
-                    assertThat(result.acked).isFalse();
-                    assertThat(result.nacked).isTrue();
+                    assertThat(result.acked).isTrue();
+                    assertThat(result.nacked).isFalse();
                 }
             }
-            assertThat(task.getUpdates()).containsKey("tracked");
-            assertThat(getField(task, "retryExhausted")).isEqualTo(true);
+            assertThat(task.getFailedReloads()).isEqualTo(0);
+            assertThat(getField(task, "retryExhausted")).isEqualTo(false);
 
-            // Periodic runs must not issue more full-context reload attempts after exhaustion.
             failRefresh.set(false);
-            task.run();
-            assertThat(task.getUpdates()).containsKey("tracked");
-            assertThat(reload.getReloadCounter()).isEqualTo(0);
+            RecordingAck later = new RecordingAck();
+            receiver.receiveMessage(message("later-rotation"), later);
+            assertThat(later.acked).isTrue();
+            assertThat(reload.getReloadCounter()).isEqualTo(1);
         } finally {
             context.stop();
         }
@@ -133,13 +133,13 @@ class PubsubReloadTriggerTaskRedeliveryTest {
             PubsubReloadTriggerTask.FilteringEventMessageReceiver receiver = task.new FilteringEventMessageReceiver();
 
             RecordingAck failed = new RecordingAck();
-            receiver.receiveMessage(message(), failed);
+            receiver.receiveMessage(message("redelivery-test-message"), failed);
             assertThat(failed.acked).isFalse();
             assertThat(failed.nacked).isTrue();
             assertThat(reload.getFailedCounter()).isEqualTo(1);
 
             RecordingAck retried = new RecordingAck();
-            receiver.receiveMessage(message(), retried);
+            receiver.receiveMessage(message("redelivery-test-message"), retried);
             assertThat(retried.acked).isTrue();
             assertThat(retried.nacked).isFalse();
             assertThat(reload.getReloadCounter()).isEqualTo(1);

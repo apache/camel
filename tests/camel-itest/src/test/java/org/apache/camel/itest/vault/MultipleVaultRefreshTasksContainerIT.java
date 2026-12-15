@@ -35,6 +35,7 @@ import org.apache.camel.test.infra.aws2.services.AWSLocalContainerInfraService;
 import org.apache.camel.test.infra.aws2.services.Service;
 import org.apache.camel.test.infra.hashicorp.vault.services.HashicorpServiceFactory;
 import org.apache.camel.test.infra.hashicorp.vault.services.HashicorpVaultService;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.vault.authentication.TokenAuthentication;
@@ -120,19 +121,13 @@ class MultipleVaultRefreshTasksContainerIT {
                                                                                         + "\"eventTime\":\"2026-12-12T00:00:00Z\"}}")
                     .build());
 
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
-            String visible = "0";
-            while (System.nanoTime() < deadline) {
-                visible = sqs.getQueueAttributes(GetQueueAttributesRequest.builder()
+            Awaitility.await().atMost(10, TimeUnit.SECONDS).until(() -> {
+                String visible = sqs.getQueueAttributes(GetQueueAttributesRequest.builder()
                         .queueUrl(queueUrl)
                         .attributeNames(QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES)
                         .build()).attributes().get(QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES);
-                if ("1".equals(visible)) {
-                    break;
-                }
-                Thread.sleep(50);
-            }
-            assertEquals("1", visible, "the AWS refresh notification must be visible in the local SQS queue");
+                return "1".equals(visible);
+            });
 
             CountDownLatch ready = new CountDownLatch(2);
             CountDownLatch start = new CountDownLatch(1);

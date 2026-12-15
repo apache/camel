@@ -164,12 +164,10 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
 
         // auto-detect secrets in-use
         PropertiesComponent pc = camelContext.getPropertiesComponent();
-        if (pc.hasPropertiesFunction("gcp")) {
-            PropertiesFunction pf = pc.getPropertiesFunction("gcp");
-            if (pf instanceof GoogleSecretManagerPropertiesFunction) {
-                propertiesFunction = (GoogleSecretManagerPropertiesFunction) pf;
-                LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
-            }
+        PropertiesFunction pf = pc.getPropertiesFunction("gcp");
+        if (pf instanceof GoogleSecretManagerPropertiesFunction) {
+            propertiesFunction = (GoogleSecretManagerPropertiesFunction) pf;
+            LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
         }
 
         if (ObjectHelper.isEmpty(secrets) && propertiesFunction == null) {
@@ -437,16 +435,22 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
                     consumer.ack();
                 } else {
                     failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
-                    if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
-                        pauseSubscriber("The GCP secret refresh retry limit of "
-                                        + SecretRotationRetryPolicy.getMaxReloadAttempts()
-                                        + " failed context reload attempts was reached");
-                    } else if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
-                        LOG.warn("GCP secret refresh failed for Pub/Sub message {} (context reload attempt {}); "
-                                 + "the notification remains pending",
-                                messageId, failedReloads);
+                    int maxReloadAttempts = camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts();
+                    if (SecretRotationRetryPolicy.isExhausted(failedReloads, maxReloadAttempts)) {
+                        LOG.error("The GCP secret refresh retry limit of {} failed context reload attempts was reached. "
+                                  + "Treating this notification as a terminal failure; later rotations will still be processed.",
+                                maxReloadAttempts);
+                        rememberProcessedMessage(messageId);
+                        failedReloads = 0;
+                        consumer.ack();
+                    } else {
+                        if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
+                            LOG.warn("GCP secret refresh failed for Pub/Sub message {} (context reload attempt {}); "
+                                     + "the notification remains pending",
+                                    messageId, failedReloads);
+                        }
+                        consumer.nack();
                     }
-                    consumer.nack();
                 }
             }
         }

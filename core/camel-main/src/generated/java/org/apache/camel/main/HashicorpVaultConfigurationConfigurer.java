@@ -70,6 +70,8 @@ public class HashicorpVaultConfigurationConfigurer extends org.apache.camel.supp
         case "port": target.setPort(property(camelContext, java.lang.String.class, value)); return true;
         case "refreshenabled":
         case "refreshEnabled": target.setRefreshEnabled(property(camelContext, boolean.class, value)); return true;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": target.setRefreshMaxReloadAttempts(property(camelContext, int.class, value)); return true;
         case "refreshperiod":
         case "refreshPeriod": target.setRefreshPeriod(property(camelContext, long.class, value)); return true;
         case "role": target.setRole(property(camelContext, java.lang.String.class, value)); return true;
@@ -141,6 +143,8 @@ public class HashicorpVaultConfigurationConfigurer extends org.apache.camel.supp
         case "port": return java.lang.String.class;
         case "refreshenabled":
         case "refreshEnabled": return boolean.class;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return int.class;
         case "refreshperiod":
         case "refreshPeriod": return long.class;
         case "role": return java.lang.String.class;
@@ -213,6 +217,8 @@ public class HashicorpVaultConfigurationConfigurer extends org.apache.camel.supp
         case "port": return target.getPort();
         case "refreshenabled":
         case "refreshEnabled": return target.isRefreshEnabled();
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return target.getRefreshMaxReloadAttempts();
         case "refreshperiod":
         case "refreshPeriod": return target.getRefreshPeriod();
         case "role": return target.getRole();

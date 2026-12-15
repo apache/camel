@@ -175,31 +175,24 @@ class CloudTrailReloadTriggerTaskReloadRetryTest {
     }
 
     @Test
-    void failedReloadIsBoundedAndTheDetectedUpdateRemainsPending() {
-        String previousMax = System.getProperty("camel.vault.refresh.maxReloadAttempts");
-        System.setProperty("camel.vault.refresh.maxReloadAttempts", "2");
-        try {
-            task.run();
-            rotate("pw-2");
-            failStarts.set(Integer.MAX_VALUE);
-            task.run();
-            task.run();
-            assertEquals(2, reload.getFailedCounter(), "the configured number of context reloads must be attempted");
-            assertEquals(2, task.getFailedReloads());
+    void retryLimitTerminalizesOnlyTheCurrentRotation() {
+        context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
+        task.run();
+        rotate("pw-2");
+        failStarts.set(Integer.MAX_VALUE);
+        task.run();
+        task.run();
+        assertEquals(2, reload.getFailedCounter());
+        assertEquals(0, task.getFailedReloads());
 
-            // The event must remain pending, but the task must not issue another full-context reload.
-            failStarts.set(0);
-            task.run();
-            assertEquals(2, reload.getFailedCounter());
-            assertEquals(2, task.getFailedReloads());
-            assertEquals(SECRET, task.getUpdates().keySet().iterator().next());
-        } finally {
-            if (previousMax == null) {
-                System.clearProperty("camel.vault.refresh.maxReloadAttempts");
-            } else {
-                System.setProperty("camel.vault.refresh.maxReloadAttempts", previousMax);
-            }
-        }
+        failStarts.set(0);
+        rotate("pw-3");
+        task.run();
+        assertEquals(1, reload.getReloadCounter(), "a later rotation must trigger a fresh reload");
+        assertEquals(ServiceStatus.Started, routeStatus());
+        // The pw-2 reload exhausted its budget before the consumer started; the next
+        // rotation is applied on the next successful context reload.
+        assertEquals(List.of("pw-1", "pw-3"), startedWith);
     }
 
     @Test

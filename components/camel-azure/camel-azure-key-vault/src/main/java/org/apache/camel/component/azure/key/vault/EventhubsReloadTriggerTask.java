@@ -84,6 +84,8 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     private volatile Instant lastCheckTime;
     private volatile Instant lastReloadTime;
     private volatile int failedReloads;
+    private long refreshPeriodMillis = 30000;
+    private volatile Instant nextReloadAttempt;
     private final Map<String, Instant> updates = new ConcurrentHashMap<>();
     private final Set<String> partitionsWithUncheckpointedFailure = ConcurrentHashMap.newKeySet();
     private final Object eventProcessingLock = new Object();
@@ -154,6 +156,8 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     protected void doStart() throws Exception {
         super.doStart();
         failedReloads = 0;
+        refreshPeriodMillis = camelContext.getVaultConfiguration().azure().getRefreshPeriod();
+        nextReloadAttempt = null;
         synchronized (eventProcessingLock) {
             stopping = false;
         }
@@ -167,17 +171,13 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
         // specific secrets
         secrets = camelContext.getVaultConfiguration().azure().getSecrets();
 
-        // Auto-detect secrets from the Azure properties function only when it has already
-        // been registered/resolved by Camel. Resolving it speculatively here would start the
-        // Key Vault client even when no azure: property function is used, forcing unrelated
-        // Event Hubs notification users to configure Key Vault credentials.
+        // Camel Main can start this task before route placeholders are resolved. Look up the function
+        // lazily instead of testing the already-resolved properties-function map.
         PropertiesComponent pc = camelContext.getPropertiesComponent();
-        if (pc.hasPropertiesFunction("azure")) {
-            PropertiesFunction pf = pc.getPropertiesFunction("azure");
-            if (pf instanceof KeyVaultPropertiesFunction keyVaultPropertiesFunction) {
-                propertiesFunction = keyVaultPropertiesFunction;
-                LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
-            }
+        PropertiesFunction pf = pc.getPropertiesFunction("azure");
+        if (pf instanceof KeyVaultPropertiesFunction keyVaultPropertiesFunction) {
+            propertiesFunction = keyVaultPropertiesFunction;
+            LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
         }
         if (ObjectHelper.isEmpty(secrets) && propertiesFunction == null) {
             throw new IllegalArgumentException("Secrets must be configured on Azure Key vault configuration");
@@ -272,6 +272,54 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     @Override
     public void run() {
         lastCheckTime = Instant.now();
+        synchronized (eventDeduplicationLock) {
+            if (pendingEventIdsByPartition.isEmpty()
+                    || (nextReloadAttempt != null && Instant.now().isBefore(nextReloadAttempt))) {
+                return;
+            }
+            ContextReloadStrategy reload = camelContext.hasService(ContextReloadStrategy.class);
+            if (reload == null) {
+                return;
+            }
+            lastReloadTime = Instant.now();
+            boolean succeeded;
+            try {
+                succeeded = reload.tryReload(this);
+            } catch (RuntimeException e) {
+                LOG.warn("Error reloading CamelContext after an Azure secret update: {}", e.getMessage(), e);
+                succeeded = false;
+            }
+            if (succeeded) {
+                failedReloads = 0;
+                nextReloadAttempt = null;
+                completePendingEvents(Set.of());
+            } else {
+                failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
+                if (SecretRotationRetryPolicy.isExhausted(failedReloads,
+                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
+                    LOG.error("The Azure secret refresh retry limit of {} failed reload attempts was reached. "
+                              + "Treating pending Event Hubs notifications as terminal failures; later rotations will still be processed.",
+                            camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                    failedReloads = 0;
+                    nextReloadAttempt = null;
+                    completePendingEvents(Set.of());
+                } else {
+                    nextReloadAttempt = Instant.now().plusMillis(refreshPeriodMillis);
+                    LOG.warn("Azure secret refresh reload failed on attempt {}; retrying no sooner than {} ms",
+                            failedReloads, refreshPeriodMillis);
+                }
+            }
+        }
+    }
+
+    /** Must be called while holding eventDeduplicationLock. */
+    private void completePendingEvents(Set<String> currentEventIds) {
+        for (Map.Entry<String, Set<String>> entry : pendingEventIdsByPartition.entrySet()) {
+            rememberProcessedEventIds(entry.getValue());
+        }
+        pendingEventIdsByPartition.clear();
+        rememberProcessedEventIds(currentEventIds);
+        partitionsWithUncheckpointedFailure.clear();
     }
 
     protected boolean matchSecret(String name) {
@@ -370,8 +418,10 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
         if (triggerReloading) {
             ContextReloadStrategy reload = camelContext.hasService(ContextReloadStrategy.class);
             boolean reloadSucceeded = false;
-            boolean retryLimitReached = SecretRotationRetryPolicy.isExhausted(failedReloads);
-            if (reload != null && !retryLimitReached) {
+            // A new Event Hubs callback is a fresh opportunity to refresh the current vault values.
+            // nextReloadAttempt paces timer-driven retries in run(), but must not block a later partition
+            // or a replayed event from resolving pending checkpoints.
+            if (reload != null) {
                 lastReloadTime = Instant.now();
                 try {
                     reloadSucceeded = reload.tryReload(this);
@@ -381,16 +431,15 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
                 }
                 if (reloadSucceeded) {
                     failedReloads = 0;
+                    nextReloadAttempt = null;
                 } else {
                     failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
-                    if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
-                        LOG.error("The Azure secret refresh retry limit of {} failed reload attempts was reached. "
-                                  + "The Event Hubs checkpoint remains withheld; restart CamelContext after correcting the cause.",
-                                SecretRotationRetryPolicy.getMaxReloadAttempts());
-                    } else {
-                        LOG.warn("Azure secret refresh failed on attempt {}; withholding the Event Hubs checkpoint "
-                                 + "for partition {}",
-                                failedReloads, partitionId);
+                    if (!SecretRotationRetryPolicy.isExhausted(failedReloads,
+                            camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
+                        nextReloadAttempt = Instant.now().plusMillis(refreshPeriodMillis);
+                        LOG.warn("Azure secret refresh failed on attempt {}; withholding checkpoint for partition {} "
+                                 + "and retrying in at least {} ms",
+                                failedReloads, partitionId, refreshPeriodMillis);
                     }
                 }
             } else if (reload == null) {
@@ -400,30 +449,24 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
             }
 
             if (!reloadSucceeded) {
-                // Keep IDs pending for this partition. The checkpoint remains withheld even after the retry limit,
-                // so Event Hubs can replay the notification after the refresh task is restarted.
-                Set<String> pending
-                        = pendingEventIdsByPartition.computeIfAbsent(partitionId, ignored -> new LinkedHashSet<>());
+                Set<String> pending = pendingEventIdsByPartition.computeIfAbsent(partitionId,
+                        ignored -> new LinkedHashSet<>());
                 pending.addAll(eventIdsToRemember);
                 while (pending.size() > MAX_PENDING_EVENT_IDS_PER_PARTITION) {
                     pending.remove(pending.iterator().next());
                 }
                 partitionsWithUncheckpointedFailure.add(partitionId);
-                if (retryLimitReached) {
-                    LOG.debug(
-                            "Azure secret update remains pending; the configured full-context reload retry limit was already reached");
+                if (SecretRotationRetryPolicy.isExhausted(failedReloads,
+                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
+                    LOG.error("The Azure secret refresh retry limit of {} failed reload attempts was reached. "
+                              + "Treating pending Event Hubs notifications as terminal failures; later rotations will still be processed.",
+                            camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                    failedReloads = 0;
+                    nextReloadAttempt = null;
+                    completePendingEvents(Set.of());
                 }
             } else {
-                // A successful context reload is global: it refreshes all currently resolved vault values, not only
-                // the partition that delivered this event. Resolve pending IDs from every partition so a failed
-                // partition can checkpoint its replayed (now-deduplicated) event on its next callback.
-                for (Map.Entry<String, Set<String>> entry : pendingEventIdsByPartition.entrySet()) {
-                    rememberProcessedEventIds(entry.getValue());
-                    partitionsWithUncheckpointedFailure.remove(entry.getKey());
-                }
-                pendingEventIdsByPartition.clear();
-                rememberProcessedEventIds(eventIdsToRemember);
-                partitionsWithUncheckpointedFailure.remove(partitionId);
+                completePendingEvents(eventIdsToRemember);
             }
         }
         // Checkpoint after processing so that after a restart the processor resumes from the next event.

@@ -111,16 +111,20 @@ public class DefaultContextReloadStrategy extends ServiceSupport implements Cont
             // to re-authenticate, and both must happen before the routes come back up, so that the new
             // consumers and producers are created against an already re-authenticated resource
             reloadComponentProperties(source);
-            notifySecretRotation(source);
+            SecretRotationException rotationFailure = null;
+            try {
+                notifySecretRotation(source);
+            } catch (SecretRotationException e) {
+                rotationFailure = e;
+            }
             reloadRoutes(source);
+            if (rotationFailure != null) {
+                throw rotationFailure;
+            }
             incSucceededCounter();
             EventHelper.notifyContextReloaded(getCamelContext(), source);
         } catch (Exception e) {
-            // Secret-rotation callbacks can fail with an exception message that contains credential material. Keep
-            // the normal diagnostic sanitized, but retain the full stack trace for operators who enable DEBUG.
-            if (e instanceof SecretRotationException) {
-                LOG.debug("Secret rotation callback failed; full exception details follow at DEBUG", e);
-            }
+            // Secret-rotation callback messages and causes may contain credential material.
             Exception reported = e instanceof SecretRotationException
                     ? new SecretRotationException("Secret rotation listener failed") : e;
             lastError = reported;

@@ -47,6 +47,8 @@ public class SqlVaultConfigurationConfigurer extends org.apache.camel.support.co
         case "kubernetesvaultconfiguration":
         case "kubernetesVaultConfiguration": target.setKubernetesVaultConfiguration(property(camelContext, org.apache.camel.vault.KubernetesVaultConfiguration.class, value)); return true;
         case "password": target.setPassword(property(camelContext, java.lang.String.class, value)); return true;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": target.setRefreshMaxReloadAttempts(property(camelContext, int.class, value)); return true;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": target.setSpringCloudConfigConfiguration(property(camelContext, org.apache.camel.vault.SpringCloudConfigConfiguration.class, value)); return true;
         case "sqlvaultconfiguration":
@@ -86,6 +88,8 @@ public class SqlVaultConfigurationConfigurer extends org.apache.camel.support.co
         case "kubernetesvaultconfiguration":
         case "kubernetesVaultConfiguration": return org.apache.camel.vault.KubernetesVaultConfiguration.class;
         case "password": return java.lang.String.class;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return int.class;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return org.apache.camel.vault.SpringCloudConfigConfiguration.class;
         case "sqlvaultconfiguration":
@@ -126,6 +130,8 @@ public class SqlVaultConfigurationConfigurer extends org.apache.camel.support.co
         case "kubernetesvaultconfiguration":
         case "kubernetesVaultConfiguration": return target.getKubernetesVaultConfiguration();
         case "password": return target.getPassword();
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return target.getRefreshMaxReloadAttempts();
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return target.getSpringCloudConfigConfiguration();
         case "sqlvaultconfiguration":

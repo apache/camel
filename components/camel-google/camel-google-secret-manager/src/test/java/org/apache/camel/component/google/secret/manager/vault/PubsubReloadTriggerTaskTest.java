@@ -277,10 +277,9 @@ class PubsubReloadTriggerTaskTest {
     }
 
     @Test
-    void failedReloadAttemptsAreBoundedAndThePubSubNotificationIsNotAcknowledged() throws Exception {
-        String previousMax = System.getProperty("camel.vault.refresh.maxReloadAttempts");
-        System.setProperty("camel.vault.refresh.maxReloadAttempts", "2");
+    void failedReloadAttemptsAreBoundedAndOnlyTheExhaustedNotificationIsAcknowledged() throws Exception {
         DefaultCamelContext context = new DefaultCamelContext();
+        context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
         AtomicInteger reloadAttempts = new AtomicInteger();
         context.addService(new DefaultContextReloadStrategy() {
             @Override
@@ -298,24 +297,24 @@ class PubsubReloadTriggerTaskTest {
             setField(task, "subscriber", subscriber);
             PubsubReloadTriggerTask.FilteringEventMessageReceiver receiver = task.new FilteringEventMessageReceiver();
 
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 2; i++) {
                 RecordingAck ack = new RecordingAck();
                 receiver.receiveMessage(versionedMessage("bounded-message-" + i, 500 + i), ack);
-                assertThat(ack.acked).isFalse();
-                assertThat(ack.nacked).isTrue();
+                if (i == 0) {
+                    assertThat(ack.acked).isFalse();
+                    assertThat(ack.nacked).isTrue();
+                } else {
+                    // The notification that reaches the limit is terminally acknowledged; the subscriber stays live.
+                    assertThat(ack.acked).isTrue();
+                    assertThat(ack.nacked).isFalse();
+                }
             }
 
             assertThat(reloadAttempts.get()).isEqualTo(2);
-            assertThat(task.getFailedReloads()).isEqualTo(2);
-            assertThat(getField(task, "retryExhausted")).isEqualTo(true);
-            verify(subscriber).stopAsync();
+            assertThat(task.getFailedReloads()).isEqualTo(0);
+            assertThat(getField(task, "retryExhausted")).isEqualTo(false);
         } finally {
             context.stop();
-            if (previousMax == null) {
-                System.clearProperty("camel.vault.refresh.maxReloadAttempts");
-            } else {
-                System.setProperty("camel.vault.refresh.maxReloadAttempts", previousMax);
-            }
         }
     }
 

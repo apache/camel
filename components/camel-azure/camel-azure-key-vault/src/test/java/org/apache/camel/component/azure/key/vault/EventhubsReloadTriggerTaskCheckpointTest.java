@@ -363,12 +363,14 @@ class EventhubsReloadTriggerTaskCheckpointTest {
     }
 
     @Test
-    void reloadAttemptsAreBoundedAndThePartitionCheckpointRemainsWithheld() throws Exception {
-        String previousMax = System.getProperty("camel.vault.refresh.maxReloadAttempts");
-        System.setProperty("camel.vault.refresh.maxReloadAttempts", "2");
+    void retryLimitAppliesToCurrentRotationAndLaterRotationCanBeProcessed() throws Exception {
         DefaultCamelContext context = new DefaultCamelContext();
+        context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
+        AtomicBoolean failRefresh = new AtomicBoolean(true);
         context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
-            throw new SecretRotationException("persistent test reload failure");
+            if (failRefresh.get()) {
+                throw new SecretRotationException("persistent test reload failure");
+            }
         });
         DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
         context.addService(reload);
@@ -383,22 +385,24 @@ class EventhubsReloadTriggerTaskCheckpointTest {
             EventContext first = eventContext(payload, "0");
             task.onEventListener(first);
             verify(first, never()).updateCheckpoint();
+            assertEquals(1, reload.getFailedCounter());
+
+            // The second failed attempt exhausts this rotation's retry budget. It is made terminal so
+            // the partition can advance; exhaustion must not disable refreshes for later rotations.
             EventContext second = eventContext(payload, "0");
             task.onEventListener(second);
-            verify(second, never()).updateCheckpoint();
-            EventContext afterLimit = eventContext(payload, "0");
-            task.onEventListener(afterLimit);
-            verify(afterLimit, never()).updateCheckpoint();
+            verify(second).updateCheckpoint();
+            assertEquals(2, reload.getFailedCounter());
+            assertEquals(0, task.getFailedReloads());
 
-            assertEquals(2, reload.getFailedCounter(), "no full-context reload should occur after the limit");
-            assertEquals(2, task.getFailedReloads());
+            failRefresh.set(false);
+            EventContext laterRotation = eventContext(payload, "0");
+            task.onEventListener(laterRotation);
+            verify(laterRotation).updateCheckpoint();
+            assertEquals(1, reload.getReloadCounter());
+            assertEquals(0, task.getFailedReloads());
         } finally {
             context.stop();
-            if (previousMax == null) {
-                System.clearProperty("camel.vault.refresh.maxReloadAttempts");
-            } else {
-                System.setProperty("camel.vault.refresh.maxReloadAttempts", previousMax);
-            }
         }
     }
 

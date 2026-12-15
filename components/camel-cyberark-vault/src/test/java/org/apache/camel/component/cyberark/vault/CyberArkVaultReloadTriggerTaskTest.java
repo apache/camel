@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultContextReloadStrategy;
@@ -83,20 +84,22 @@ class CyberArkVaultReloadTriggerTaskTest {
     }
 
     @Test
-    void failedReloadAttemptsAreBoundedAndTheFingerprintRemainsUnacknowledged() throws Exception {
-        String previousMax = System.getProperty("camel.vault.refresh.maxReloadAttempts");
-        System.setProperty("camel.vault.refresh.maxReloadAttempts", "2");
+    void failedReloadAttemptsAreBoundedAndLaterFingerprintIsProcessed() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
+            AtomicBoolean reloadSucceeds = new AtomicBoolean(false);
             AtomicInteger reloadAttempts = new AtomicInteger();
             context.addService(new DefaultContextReloadStrategy() {
                 @Override
                 public boolean tryReload(Object source) {
                     reloadAttempts.incrementAndGet();
-                    return false;
+                    return reloadSucceeds.get();
                 }
             });
             context.start();
+
             Map<String, String> acknowledged = new HashMap<>();
+            AtomicReference<String> currentFingerprint = new AtomicReference<>("new-fingerprint");
             CyberArkVaultPropertiesFunction function = new CyberArkVaultPropertiesFunction() {
                 @Override
                 public Set<String> getSecrets() {
@@ -110,7 +113,7 @@ class CyberArkVaultReloadTriggerTaskTest {
 
                 @Override
                 String getCurrentSecretFingerprint(String secretId) {
-                    return "new-fingerprint";
+                    return currentFingerprint.get();
                 }
 
                 @Override
@@ -122,19 +125,23 @@ class CyberArkVaultReloadTriggerTaskTest {
             task.setCamelContext(context);
             setField(task, "propertiesFunction", function);
 
+            // Two permitted reload attempts fail. The failed fingerprint is then terminally recorded,
+            // preventing an endless retry of this same value.
             task.run();
             task.run();
             task.run();
-
             assertEquals(2, reloadAttempts.get(), "no full-context reload should occur after the configured limit");
-            assertEquals(2, task.getFailedReloads());
-            assertEquals(Map.of(), acknowledged, "the new fingerprint must remain unacknowledged");
-        } finally {
-            if (previousMax == null) {
-                System.clearProperty("camel.vault.refresh.maxReloadAttempts");
-            } else {
-                System.setProperty("camel.vault.refresh.maxReloadAttempts", previousMax);
-            }
+            assertEquals(0, task.getFailedReloads(), "the retry counter resets after terminalizing the fingerprint");
+            assertEquals(Map.of("database-password", "new-fingerprint"), acknowledged,
+                    "the exhausted fingerprint is terminally recorded");
+
+            // A distinct later fingerprint starts a fresh retry cycle and can be acknowledged after success.
+            currentFingerprint.set("later-fingerprint");
+            reloadSucceeds.set(true);
+            task.run();
+            assertEquals(3, reloadAttempts.get(), "a later fingerprint must be processed");
+            assertEquals(0, task.getFailedReloads());
+            assertEquals(Map.of("database-password", "later-fingerprint"), acknowledged);
         }
     }
 

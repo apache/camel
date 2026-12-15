@@ -45,6 +45,8 @@ public class SpringCloudConfigConfigurationConfigurer extends org.apache.camel.s
         case "profile": target.setProfile(property(camelContext, java.lang.String.class, value)); return true;
         case "refreshenabled":
         case "refreshEnabled": target.setRefreshEnabled(property(camelContext, boolean.class, value)); return true;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": target.setRefreshMaxReloadAttempts(property(camelContext, int.class, value)); return true;
         case "refreshperiod":
         case "refreshPeriod": target.setRefreshPeriod(property(camelContext, long.class, value)); return true;
         case "springcloudconfigconfiguration":
@@ -82,6 +84,8 @@ public class SpringCloudConfigConfigurationConfigurer extends org.apache.camel.s
         case "profile": return java.lang.String.class;
         case "refreshenabled":
         case "refreshEnabled": return boolean.class;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return int.class;
         case "refreshperiod":
         case "refreshPeriod": return long.class;
         case "springcloudconfigconfiguration":
@@ -120,6 +124,8 @@ public class SpringCloudConfigConfigurationConfigurer extends org.apache.camel.s
         case "profile": return target.getProfile();
         case "refreshenabled":
         case "refreshEnabled": return target.isRefreshEnabled();
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return target.getRefreshMaxReloadAttempts();
         case "refreshperiod":
         case "refreshPeriod": return target.getRefreshPeriod();
         case "springcloudconfigconfiguration":

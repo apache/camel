@@ -600,7 +600,7 @@ The camel.vault.hashicorp supports 27 options, which are listed below.
 
 
 === Camel IBM Secrets Manager Vault configurations
-The camel.vault.ibm supports 10 options, which are listed below.
+The camel.vault.ibm supports 11 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -612,6 +612,7 @@ The camel.vault.ibm supports 10 options, which are listed below.
 | `camel.vault.ibm.eventStreamTopic` | The IBM Event Streams topic to consume the IBM Secrets Manager events from, for the secret refresh. |  | String
 | `camel.vault.ibm.eventStreamUsername` | The user name for the SASL PLAIN login to IBM Event Streams. When not set: token. |  | String
 | `camel.vault.ibm.refreshEnabled` | Whether to reload the CamelContext when a secret is rotated in IBM Secrets Manager (a secret_rotated event). Camel receives the events from the IBM Event Streams topic in eventStreamTopic. | false | boolean
+| `camel.vault.ibm.refreshPeriod` | The minimum period (millis) between retries of a failed IBM Event Streams secret refresh. | 30000 | long
 | `camel.vault.ibm.secrets` | The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the value, or matches it as a wildcard or regular expression pattern. The secrets that the ibm: property placeholders have read are checked as well. |  | String
 | `camel.vault.ibm.serviceUrl` | Service URL to access IBM Secrets Manager vault |  | String
 | `camel.vault.ibm.token` | The IBM Cloud API key that Camel authenticates to IBM Secrets Manager with, through IBM Cloud IAM. |  | String

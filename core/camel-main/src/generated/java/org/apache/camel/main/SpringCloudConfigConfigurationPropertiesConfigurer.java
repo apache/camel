@@ -35,6 +35,7 @@ public class SpringCloudConfigConfigurationPropertiesConfigurer extends org.apac
         map.put("Password", java.lang.String.class);
         map.put("Profile", java.lang.String.class);
         map.put("RefreshEnabled", boolean.class);
+        map.put("RefreshMaxReloadAttempts", int.class);
         map.put("RefreshPeriod", long.class);
         map.put("SpringCloudConfigConfiguration", org.apache.camel.vault.SpringCloudConfigConfiguration.class);
         map.put("SqlVaultConfiguration", org.apache.camel.vault.SqlVaultConfiguration.class);
@@ -69,6 +70,8 @@ public class SpringCloudConfigConfigurationPropertiesConfigurer extends org.apac
         case "profile": target.setProfile(property(camelContext, java.lang.String.class, value)); return true;
         case "refreshenabled":
         case "refreshEnabled": target.setRefreshEnabled(property(camelContext, boolean.class, value)); return true;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": target.setRefreshMaxReloadAttempts(property(camelContext, int.class, value)); return true;
         case "refreshperiod":
         case "refreshPeriod": target.setRefreshPeriod(property(camelContext, long.class, value)); return true;
         case "springcloudconfigconfiguration":
@@ -111,6 +114,8 @@ public class SpringCloudConfigConfigurationPropertiesConfigurer extends org.apac
         case "profile": return java.lang.String.class;
         case "refreshenabled":
         case "refreshEnabled": return boolean.class;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return int.class;
         case "refreshperiod":
         case "refreshPeriod": return long.class;
         case "springcloudconfigconfiguration":
@@ -149,6 +154,8 @@ public class SpringCloudConfigConfigurationPropertiesConfigurer extends org.apac
         case "profile": return target.getProfile();
         case "refreshenabled":
         case "refreshEnabled": return target.isRefreshEnabled();
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return target.getRefreshMaxReloadAttempts();
         case "refreshperiod":
         case "refreshPeriod": return target.getRefreshPeriod();
         case "springcloudconfigconfiguration":

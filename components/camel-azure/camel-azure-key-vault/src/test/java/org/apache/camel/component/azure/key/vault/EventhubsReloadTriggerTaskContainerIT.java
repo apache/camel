@@ -40,6 +40,7 @@ import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.apache.camel.test.infra.azure.eventhubs.clients.AzureEventHubsClientUtils;
 import org.apache.camel.test.infra.azure.eventhubs.services.AzureEventHubsService;
 import org.apache.camel.test.infra.azure.eventhubs.services.AzureEventHubsServiceFactory;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -105,10 +106,7 @@ class EventhubsReloadTriggerTaskContainerIT {
                            + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]";
             producer.send(Collections.singletonList(new EventData(event))).block();
 
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-            while (reload.getReloadCounter() == 0 && System.nanoTime() < deadline) {
-                Thread.sleep(50);
-            }
+            Awaitility.await().atMost(30, TimeUnit.SECONDS).until(() -> reload.getReloadCounter() > 0);
 
             assertEquals(1, reload.getReloadCounter(), "the Event Hubs notification must reach the refresh task");
             assertEquals(1, notifications.get(), "the refresh must notify registered secret-rotation listeners");
@@ -170,10 +168,7 @@ class EventhubsReloadTriggerTaskContainerIT {
                            + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]";
             producer.send(Collections.singletonList(new EventData(event))).block();
 
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-            while (reload.getFailedCounter() == 0 && System.nanoTime() < deadline) {
-                Thread.sleep(50);
-            }
+            Awaitility.await().atMost(30, TimeUnit.SECONDS).until(() -> reload.getFailedCounter() > 0);
             assertTrue(reload.getFailedCounter() >= 1, "the real Event Hubs callback must record a failed refresh");
             assertEquals("Secret rotation listener failed", reload.getLastError().getMessage());
             assertFalse(reload.getLastError().toString().contains(secretMaterial));
