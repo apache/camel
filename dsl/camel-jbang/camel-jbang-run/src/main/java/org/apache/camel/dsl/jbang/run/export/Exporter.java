@@ -57,6 +57,7 @@ import org.apache.camel.dsl.jbang.run.common.PluginExporter;
 import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.common.RuntimeUtil;
+import org.apache.camel.dsl.jbang.run.common.SourceScheme;
 import org.apache.camel.dsl.jbang.run.common.TemplateHelper;
 import org.apache.camel.dsl.jbang.run.common.VersionHelper;
 import org.apache.camel.tooling.maven.MavenArtifact;
@@ -1560,11 +1561,7 @@ abstract class Exporter {
      * drive of a path on Windows (C:\work\route.camel.yaml), not a scheme (CAMEL-26912).
      */
     protected static String getScheme(String name) {
-        int pos = name.indexOf(":");
-        if (pos > 1) {
-            return name.substring(0, pos);
-        }
-        return null;
+        return SourceScheme.getScheme(name);
     }
 
     /**

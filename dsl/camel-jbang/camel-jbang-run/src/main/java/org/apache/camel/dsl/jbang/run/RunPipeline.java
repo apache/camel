@@ -18,7 +18,6 @@ package org.apache.camel.dsl.jbang.run;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -43,6 +42,7 @@ import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
 import org.apache.camel.dsl.jbang.run.common.GenAiDependencyHelper;
 import org.apache.camel.dsl.jbang.run.common.MavenProjectHelper;
+import org.apache.camel.dsl.jbang.run.common.PathUtils;
 import org.apache.camel.dsl.jbang.run.common.PluginExporter;
 import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.apache.camel.dsl.jbang.run.common.QuarkusHelper.QuarkusPlatformBom;
@@ -223,24 +223,19 @@ public class RunPipeline {
      *         directory
      */
     public static Path detectDirectory(RunRequest request) {
-        if (request.sourceDir == null && request.files != null && request.files.size() == 1) {
-            String name = FileUtil.stripTrailingSeparator(request.files.get(0));
-            // no scheme
-            if (name.indexOf(':') == -1) {
-                Path dir = Path.of(name);
-                if (Files.isDirectory(dir)) {
-                    if (runsDirectoryAsSourceDir(request.runtime, dir)) {
-                        // run the directory as --source-dir, so dev mode watches it: changed and new files are reloaded
-                        request.sourceDir = name;
-                        request.files.clear();
-                    } else {
-                        ExportHelper.dirToFiles(name, request.files);
-                    }
-                    return dir;
-                }
-            }
+        String name = request.sourceDir == null ? PathUtils.singleDirectory(request.files) : null;
+        if (name == null) {
+            return null;
         }
-        return null;
+        Path dir = Path.of(name);
+        if (runsDirectoryAsSourceDir(request.runtime, dir)) {
+            // run the directory as --source-dir, so dev mode watches it: changed and new files are reloaded
+            request.sourceDir = name;
+            request.files.clear();
+        } else {
+            ExportHelper.dirToFiles(name, request.files);
+        }
+        return dir;
     }
 
     /**
@@ -863,7 +858,7 @@ public class RunPipeline {
             for (String file : names) {
                 if (!file.startsWith("file:") && !file.startsWith("github:") && !file.startsWith("gist:")) {
                     if (!file.startsWith("/")) {
-                        file = Paths.get(FileSystems.getDefault().getPath("").toAbsolutePath().toString(), file).toString();
+                        file = Path.of(file).toAbsolutePath().toString();
                     }
                     file = "file://" + file;
                 }

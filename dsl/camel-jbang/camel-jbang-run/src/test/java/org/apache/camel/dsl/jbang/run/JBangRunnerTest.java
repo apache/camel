@@ -185,6 +185,20 @@ class JBangRunnerTest {
     }
 
     @Test
+    void thePropertiesFileIsGivenWithAnAbsolutePath() throws Exception {
+        // on Windows the run failed, as the path was added to the current directory (CAMEL-28392)
+        Path file = Files.writeString(dir.resolve("my.properties"), "greeting=Hi\n");
+        RunRequest request = request();
+        request.propertiesFiles = file.toString();
+
+        ConfiguredRun configured = new ProjectRunner(context).configure(request);
+
+        assertThat(configured.getExitCode()).as(printer.getOutput()).isZero();
+        assertThat(configured.getMain().getInitialProperties().getProperty("camel.component.properties.location"))
+                .isEqualTo("file://" + file);
+    }
+
+    @Test
     void theCallerIsToldWhenTheRunIsPrepared() throws Exception {
         Files.writeString(dir.resolve("application.properties"), """
                 loggingLevel=debug

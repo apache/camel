@@ -40,7 +40,6 @@ import org.apache.camel.dsl.jbang.run.common.VersionHelper;
 import org.apache.camel.dsl.jbang.run.common.XmlHelper;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.util.CamelCaseOrderedProperties;
-import org.apache.camel.util.FileUtil;
 
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.CAMEL_VERSION;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.GAV;
@@ -103,15 +102,10 @@ public class ProjectDependencies {
         Path baseDir = request.baseDir != null ? request.baseDir : Path.of(".");
 
         // special if user type: camel run . or camel run dirName
-        if (request.files != null && request.files.size() == 1) {
-            String name = FileUtil.stripTrailingSeparator(request.files.get(0));
-            if (scheme(name) == null) {
-                Path first = Path.of(name);
-                if (Files.isDirectory(first)) {
-                    baseDir = first;
-                    ExportHelper.dirToFiles(name, request.files);
-                }
-            }
+        String dir = PathUtils.singleDirectory(request.files);
+        if (dir != null) {
+            baseDir = Path.of(dir);
+            ExportHelper.dirToFiles(dir, request.files);
         }
 
         // read runtime and gav from properties if not configured
@@ -183,11 +177,6 @@ public class ProjectDependencies {
 
     private static Path exportDir(ExportRequest request) {
         return request.workDir.resolve("export");
-    }
-
-    private static String scheme(String name) {
-        int pos = name.indexOf(':');
-        return pos > 1 ? name.substring(0, pos) : null;
     }
 
     private static List<MavenGav> readDependencies(Path pom, String kameletsVersion) throws Exception {

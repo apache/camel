@@ -51,10 +51,10 @@ class ProjectDependenciesTest {
         Path settings = request.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE);
         Files.createDirectories(settings.getParent());
         Files.writeString(settings, """
-                camel.main.routesIncludePattern=file:%s
+                %s
                 dependency=camel:timer
                 dependency=camel:log
-                """.formatted(route));
+                """.formatted(ExportHelper.propertyLine("camel.main.routesIncludePattern", "file:" + route)));
         return 0;
     };
 
