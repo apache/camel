@@ -169,8 +169,8 @@ two: check the module itself.
 | camel-jsonata | `components/camel-jsonata` | 0 | 1 | |
 | camel-jt400 | `components/camel-jt400` | 0 | 1 | |
 | camel-jte | `components/camel-jte` | 1 | 1 | |
-| camel-kafka | `components/camel-kafka` | 34 | 4 | |
-| camel-kafka-share | `components/camel-kafka-share` | 10 | 0 | |
+| camel-kafka | `components/camel-kafka` | 34 | 4 | yes |
+| camel-kafka-share | `components/camel-kafka-share` | 10 | 0 | yes |
 | camel-keycloak | `components/camel-keycloak` | 1 | 3 | yes |
 | camel-knative-component | `components/camel-knative/camel-knative-component` | 1 | 0 | |
 | camel-kserve | `components/camel-ai/camel-kserve` | 0 | 1 | |
