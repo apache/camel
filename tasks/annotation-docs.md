@@ -68,7 +68,7 @@ header constants). An option counts as described when one of its annotations has
 - A shared module without components of its own, such as `camel-ftp-common`, has no row in the tables. The report of
   the components that use it lists its options, so fix them together with those components. Turn on the strict mode in
   the shared module too: its own build writes the Javadoc of its classes, as the build of a component does not write
-  the sources of another module. `camel-kafka-common` is done.
+  the sources of another module. `camel-kafka-common` and `camel-ftp-common` are done.
 
 ## Regenerating the files
 
@@ -134,9 +134,9 @@ two: check the module itself.
 | camel-ehcache | `components/camel-ehcache` | 1 | 0 | |
 | camel-elasticsearch | `components/camel-elasticsearch` | 0 | 2 | |
 | camel-elasticsearch-rest-client | `components/camel-elasticsearch-rest-client` | 1 | 0 | |
-| camel-file | `components/camel-file` | 0 | 22 | |
+| camel-file | `components/camel-file` | 0 | 22 | yes |
 | camel-flink | `components/camel-flink` | 0 | 3 | |
-| camel-ftp | `components/camel-ftp` | 1 | 8 | |
+| camel-ftp | `components/camel-ftp` | 1 | 8 | yes |
 | camel-google-bigquery | `components/camel-google/camel-google-bigquery` | 2 | 0 | |
 | camel-google-calendar | `components/camel-google/camel-google-calendar` | 1 | 0 | |
 | camel-google-drive | `components/camel-google/camel-google-drive` | 1 | 0 | |
@@ -163,7 +163,7 @@ two: check the module itself.
 | camel-jms | `components/camel-jms` | 1 | 29 | |
 | camel-jmx | `components/camel-jmx` | 0 | 1 | |
 | camel-jpa | `components/camel-jpa` | 3 | 0 | |
-| camel-jsch | `components/camel-jsch` | 0 | 2 | |
+| camel-jsch | `components/camel-jsch` | 0 | 2 | yes |
 | camel-jslt | `components/camel-jslt` | 1 | 1 | |
 | camel-jsonata | `components/camel-jsonata` | 0 | 1 | |
 | camel-jt400 | `components/camel-jt400` | 0 | 1 | |
@@ -181,7 +181,7 @@ two: check the module itself.
 | camel-mail | `components/camel-mail` | 7 | 1 | |
 | camel-milo | `components/camel-milo` | 9 | 2 | |
 | camel-mina | `components/camel-mina` | 4 | 0 | |
-| camel-mina-sftp | `components/camel-mina-sftp` | 0 | 4 | |
+| camel-mina-sftp | `components/camel-mina-sftp` | 0 | 4 | yes |
 | camel-mllp | `components/camel-mllp` | 5 | 0 | yes |
 | camel-mock | `components/camel-mock` | 0 | 11 | |
 | camel-mongodb | `components/camel-mongodb` | 9 | 2 | |
@@ -207,7 +207,7 @@ two: check the module itself.
 | camel-servicenow-component | `components/camel-servicenow/camel-servicenow-component` | 1 | 0 | |
 | camel-sjms | `components/camel-sjms` | 0 | 3 | |
 | camel-slack | `components/camel-slack` | 1 | 1 | |
-| camel-smb | `components/camel-smb` | 0 | 1 | |
+| camel-smb | `components/camel-smb` | 0 | 1 | yes |
 | camel-smpp | `components/camel-smpp` | 5 | 1 | |
 | camel-snmp | `components/camel-snmp` | 1 | 0 | |
 | camel-spiffe | `components/camel-spiffe` | 5 | 0 | |

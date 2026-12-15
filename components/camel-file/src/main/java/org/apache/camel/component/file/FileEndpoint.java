@@ -311,6 +311,12 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return file;
     }
 
+    /**
+     * The starting directory: the consumer reads the files in it, and the producer writes the files in it (or in a
+     * subdirectory, when the file name has a path). A relative path is relative to the working directory of the JVM.
+     * The directory is fixed when the endpoint is created and cannot contain ${ } expressions: use the fileName option
+     * for a dynamic file name.
+     */
     public void setFile(File file) {
         this.file = file;
         // update configuration as well
@@ -347,6 +353,11 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return autoCreateStepwise;
     }
 
+    /**
+     * Whether to create missing directories one level at a time (File.mkdir for each level) instead of all levels in
+     * one call (File.mkdirs). Some file shares need this. When the chmodDirectory option is set, the directories are
+     * always created one level at a time.
+     */
     public void setAutoCreateStepwise(boolean autoCreateStepwise) {
         this.autoCreateStepwise = autoCreateStepwise;
     }
@@ -355,6 +366,12 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return copyAndDeleteOnRenameFail;
     }
 
+    /**
+     * Whether to copy the file to the target and then delete the original when the file cannot be renamed (moved), for
+     * example when the target is on another file system. The copy is used after 3 failed rename attempts, which take
+     * about 2 seconds. Files are renamed, for example, by the move, preMove and moveFailed options of the consumer, and
+     * by the tempFileName and moveExisting options of the producer.
+     */
     public void setCopyAndDeleteOnRenameFail(boolean copyAndDeleteOnRenameFail) {
         this.copyAndDeleteOnRenameFail = copyAndDeleteOnRenameFail;
     }
@@ -363,6 +380,12 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return renameUsingCopy;
     }
 
+    /**
+     * Whether to rename (move) files by copying them to the target and then deleting the original, instead of renaming
+     * them. Use it where the regular rename is unreliable, for example across file systems or on network shares. It
+     * takes precedence over copyAndDeleteOnRenameFail, which copies the file only after the rename attempts have
+     * failed.
+     */
     public void setRenameUsingCopy(boolean renameUsingCopy) {
         this.renameUsingCopy = renameUsingCopy;
     }
@@ -371,6 +394,10 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return includeHiddenFiles;
     }
 
+    /**
+     * Whether the consumer also reads hidden files, which are files whose name starts with a dot. By default, they are
+     * skipped.
+     */
     public void setIncludeHiddenFiles(boolean includeHiddenFiles) {
         this.includeHiddenFiles = includeHiddenFiles;
     }
@@ -379,6 +406,12 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return includeHiddenDirs;
     }
 
+    /**
+     * Whether the consumer also reads hidden directories: directories whose name starts with a dot, or that the file
+     * system marks as hidden (such as with the hidden attribute on Windows). By default, they are skipped, also when
+     * the starting directory itself is hidden. The .camel directory, where the consumer moves the processed files by
+     * default, is always skipped.
+     */
     public void setIncludeHiddenDirs(boolean includeHiddenDirs) {
         this.includeHiddenDirs = includeHiddenDirs;
     }
@@ -387,6 +420,10 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return startingDirectoryMustExist;
     }
 
+    /**
+     * Whether the consumer fails to start when the starting directory does not exist. The autoCreate option, which is
+     * enabled by default, creates the missing directory, so this only has an effect when autoCreate is false.
+     */
     public void setStartingDirectoryMustExist(boolean startingDirectoryMustExist) {
         this.startingDirectoryMustExist = startingDirectoryMustExist;
     }
@@ -395,6 +432,10 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return startingDirectoryMustHaveAccess;
     }
 
+    /**
+     * Whether the consumer fails to start when the JVM cannot read and write the starting directory. It requires
+     * startingDirectoryMustExist to be true: the consumer fails to start when only this option is set.
+     */
     public void setStartingDirectoryMustHaveAccess(boolean startingDirectoryMustHaveAccess) {
         this.startingDirectoryMustHaveAccess = startingDirectoryMustHaveAccess;
     }
@@ -403,6 +444,11 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return directoryMustExist;
     }
 
+    /**
+     * Whether a poll fails when the starting directory does not exist (or is not a directory). By default, the poll
+     * then finds no files. Unlike startingDirectoryMustExist, which is checked when the consumer starts, this is
+     * checked on every poll.
+     */
     public void setDirectoryMustExist(boolean directoryMustExist) {
         this.directoryMustExist = directoryMustExist;
     }
@@ -416,6 +462,9 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
     }
 
     /**
+     * Has no effect: the producer does not force (sync) the written data to the storage device. Deprecated, to be
+     * removed in a future release.
+     *
      * @deprecated This option has had no effect since Camel 2.20 and will be removed in a future release.
      */
     @Deprecated
@@ -427,6 +476,11 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return probeContentType;
     }
 
+    /**
+     * Whether the consumer sets the CamelFileContentType header to the content type of the file, as
+     * java.nio.file.Files.probeContentType detects it. The result depends on the platform and is usually based on the
+     * file name extension; it is null when the type cannot be determined.
+     */
     public void setProbeContentType(boolean probeContentType) {
         this.probeContentType = probeContentType;
     }
@@ -435,6 +489,12 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return extendedAttributes;
     }
 
+    /**
+     * A comma-separated list of file attributes that the consumer reads into the CamelFileExtendedAttributes header (a
+     * Map keyed by view:name). Each entry is a java.nio.file attribute name such as posix:permissions, posix:owner or
+     * basic:lastAccessTime. An entry view:*, such as posix:*, reads all the attributes of the view, * reads all the
+     * basic attributes, and a name without a view is a basic attribute. The view must be supported by the file system.
+     */
     public void setExtendedAttributes(String extendedAttributes) {
         this.extendedAttributes = extendedAttributes;
     }
@@ -444,7 +504,12 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
     }
 
     /**
-     * What to do with malformed input and unmappable characters when a file is read or written with a charset.
+     * What to do with malformed input and unmappable characters when a file is read or written with a charset. REPORT
+     * fails with a MalformedInputException or an UnmappableCharacterException. REPLACE replaces the character with the
+     * replacement of the charset (U+FFFD when reading, '?' when writing ISO-8859-1 for example). IGNORE drops the
+     * character. The consumer uses it when the file content is read as text (such as a String or a Reader), and as an
+     * InputStream or byte[] when the charset option is set. The producer uses it only when the charset option is set.
+     * REPLACE and IGNORE change the data, so only use them when losing these characters is acceptable.
      */
     public void setCharsetErrorAction(CharsetErrorAction charsetErrorAction) {
         this.charsetErrorAction = charsetErrorAction;
@@ -520,6 +585,10 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return chmod;
     }
 
+    /**
+     * The POSIX permissions to set on each file that the producer writes, as three octal digits such as 644. A fourth
+     * leading digit, as in 0644, is ignored. Requires a file system that supports POSIX permissions.
+     */
     public void setChmod(String chmod) {
         if (ObjectHelper.isNotEmpty(chmod) && chmodPermissionsAreValid(chmod)) {
             this.chmod = chmod.trim();
@@ -579,6 +648,12 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         return chmodDirectory;
     }
 
+    /**
+     * The POSIX permissions to set on each directory that the component creates (missing parent directories of a file
+     * the producer writes, and the starting directory created by autoCreate), as three octal digits such as 755. A
+     * fourth leading digit, as in 0755, is ignored. The directories are then created one level at a time. Requires a
+     * file system that supports POSIX permissions.
+     */
     public void setChmodDirectory(String chmodDirectory) {
         if (ObjectHelper.isNotEmpty(chmodDirectory) && chmodPermissionsAreValid(chmodDirectory)) {
             this.chmodDirectory = chmodDirectory.trim();

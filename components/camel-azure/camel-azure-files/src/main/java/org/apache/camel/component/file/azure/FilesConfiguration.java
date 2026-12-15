@@ -113,6 +113,11 @@ public class FilesConfiguration extends RemoteFileConfiguration {
         return share;
     }
 
+    /**
+     * The name of the file share in the storage account. A path after the share name in the endpoint URI is the
+     * directory, from the share root, that the consumer polls and that the producer writes to. Without it, the share
+     * root is used.
+     */
     public void setShare(String share) {
         this.share = share;
     }
@@ -136,6 +141,11 @@ public class FilesConfiguration extends RemoteFileConfiguration {
         return account;
     }
 
+    /**
+     * The name of the storage account, for example myaccount, or the host name of its file service, for example
+     * myaccount.file.core.windows.net. With a name alone, the component connects to that name with the
+     * .file.core.windows.net suffix, always over HTTPS.
+     */
     public void setAccount(String account) {
         this.account = account;
     }
@@ -144,6 +154,11 @@ public class FilesConfiguration extends RemoteFileConfiguration {
         return sharedKey;
     }
 
+    /**
+     * The access key of the storage account, for credentialType=SHARED_ACCOUNT_KEY. The component signs the requests
+     * with this key and the account option as the account name, so the endpoint URI must give the account name, not the
+     * host name. A + in the key can stay unencoded in the endpoint URI.
+     */
     public void setSharedKey(String sharedKey) {
         this.sharedKey = sharedKey;
     }
@@ -152,6 +167,13 @@ public class FilesConfiguration extends RemoteFileConfiguration {
         return credentialType;
     }
 
+    /**
+     * How the component authenticates: SHARED_ACCOUNT_KEY with the sharedKey option, AZURE_SAS with the SAS token
+     * options (sv, sig, se and the others), or AZURE_IDENTITY with the DefaultAzureCredential of the Azure Identity
+     * library and the backup intent, which needs the Storage File Data Privileged Reader or Contributor role.
+     * SHARED_KEY_CREDENTIAL is not supported: with it, or with SHARED_ACCOUNT_KEY and no sharedKey, the requests carry
+     * no credentials.
+     */
     public void setCredentialType(CredentialType credentialType) {
         this.credentialType = credentialType;
     }

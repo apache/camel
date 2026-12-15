@@ -352,6 +352,12 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return ftpClient;
     }
 
+    /**
+     * A custom FTPClient (Apache Commons Net) to use instead of the client that Camel creates; for ftps an FTPSClient.
+     * Every consumer and producer of the endpoint uses this same instance. Connecting resets the active mode settings
+     * of the client (its active port range and external addresses), so set them with the option activePortRange and the
+     * parameters ftpClient.activeExternalIPAddress and ftpClient.reportActiveExternalIPAddress, not on the client.
+     */
     public void setFtpClient(FTPClient ftpClient) {
         this.ftpClient = ftpClient;
     }
@@ -360,6 +366,10 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return ftpClientConfig;
     }
 
+    /**
+     * A custom FTPClientConfig (Apache Commons Net) for the FTP client, which configures how the client parses
+     * directory listings, such as the system type, the date formats, the time zone and the language of the server.
+     */
     public void setFtpClientConfig(FTPClientConfig ftpClientConfig) {
         this.ftpClientConfig = ftpClientConfig;
     }
@@ -369,7 +379,9 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
     }
 
     /**
-     * Used by FtpComponent to provide additional parameters for the FTPClient
+     * Properties to set on the FTPClient, by the names of its setters, such as ftpClient.controlEncoding=UTF-8. The
+     * timeouts ftpClient.soTimeout and ftpClient.dataTimeout, in milliseconds, take precedence over the options
+     * soTimeout and timeout.
      */
     void setFtpClientParameters(Map<String, Object> ftpClientParameters) {
         this.ftpClientParameters = ftpClientParameters;
@@ -380,7 +392,10 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
     }
 
     /**
-     * Used by FtpComponent to provide additional parameters for the FTPClientConfig
+     * Properties to set on the FTPClientConfig, by the names of its setters, such as
+     * ftpClientConfig.serverLanguageCode=fr or ftpClientConfig.serverTimeZoneId=Europe/Paris. When no ftpClientConfig
+     * bean is set, Camel creates an FTPClientConfig with an empty system type, so the client still detects the system
+     * type of the server with the SYST command.
      */
     void setFtpClientConfigParameters(Map<String, Object> ftpClientConfigParameters) {
         this.ftpClientConfigParameters = new HashMap<>(ftpClientConfigParameters);
@@ -412,6 +427,10 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return transferLoggingLevel;
     }
 
+    /**
+     * The logging level for the progress of uploads and downloads: their start and end, and the progress of a transfer
+     * every transferLoggingIntervalSeconds.
+     */
     public void setTransferLoggingLevel(LoggingLevel transferLoggingLevel) {
         this.transferLoggingLevel = transferLoggingLevel;
     }
@@ -431,6 +450,10 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return transferLoggingIntervalSeconds;
     }
 
+    /**
+     * The interval in seconds between two log messages about the progress of an upload or download that is in progress,
+     * so that a long transfer shows its progress.
+     */
     @ManagedAttribute(description = "Interval in seconds to use when logging the progress of upload and download operations that are in-flight")
     public void setTransferLoggingIntervalSeconds(int transferLoggingIntervalSeconds) {
         this.transferLoggingIntervalSeconds = transferLoggingIntervalSeconds;
@@ -441,6 +464,10 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return transferLoggingVerbose;
     }
 
+    /**
+     * Whether to also log each chunk of data that is uploaded or downloaded, and the steps of the connection (connect,
+     * login, scanning for files, disconnect), at the transferLoggingLevel.
+     */
     @ManagedAttribute(description = "Whether the perform verbose (fine grained) logging of the progress of upload and download operations")
     public void setTransferLoggingVerbose(boolean transferLoggingVerbose) {
         this.transferLoggingVerbose = transferLoggingVerbose;
@@ -450,6 +477,11 @@ public class FtpEndpoint<T extends FTPFile> extends RemoteFileEndpoint<FTPFile> 
         return resumeDownload;
     }
 
+    /**
+     * Whether to resume a download that stopped before the end. The consumer keeps the part already downloaded in the
+     * local work directory, and asks the server to restart the transfer from there (the REST command), which the server
+     * must support. Requires localWorkDirectory and binary=true.
+     */
     public void setResumeDownload(boolean resumeDownload) {
         this.resumeDownload = resumeDownload;
     }

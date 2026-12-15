@@ -87,10 +87,8 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
     }
 
     /**
-     * Sets a custom ServerKeyVerifier for host key verification.
-     * <p/>
-     * When provided, this verifier is used exclusively for host key verification, ignoring strictHostKeyChecking,
-     * knownHostsFile, and other host key options.
+     * Custom ServerKeyVerifier for host key verification. When provided, this verifier is used exclusively, ignoring
+     * strictHostKeyChecking, knownHostsFile, and other host key options.
      */
     public void setServerKeyVerifier(ServerKeyVerifier serverKeyVerifier) {
         this.serverKeyVerifier = serverKeyVerifier;
@@ -100,10 +98,20 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
         return ciphers;
     }
 
+    /**
+     * Comma-separated list of the ciphers to offer to the server, in order of preference, for example
+     * aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes256-ctr. The names are those of Apache MINA SSHD; an
+     * unknown or unsupported name fails the connection. If not set, the default list of Apache MINA SSHD is used.
+     */
     public void setCiphers(List<String> ciphers) {
         this.ciphers = ciphers;
     }
 
+    /**
+     * Comma-separated list of the ciphers to offer to the server, in order of preference, for example
+     * aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes256-ctr. The names are those of Apache MINA SSHD; an
+     * unknown or unsupported name fails the connection. If not set, the default list of Apache MINA SSHD is used.
+     */
     public void setCiphers(String ciphers) {
         this.ciphers = csvToList(ciphers);
     }
@@ -112,10 +120,22 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
         return keyExchangeProtocols;
     }
 
+    /**
+     * Comma-separated list of the key exchange algorithms to offer to the server, in order of preference, for example
+     * curve25519-sha256,ecdh-sha2-nistp256. The names are those of Apache MINA SSHD; an unknown or unsupported name
+     * fails the connection. If not set, the default list of Apache MINA SSHD is used, with mlkem768x25519-sha256 moved
+     * ahead of sntrup761x25519-sha512.
+     */
     public void setKeyExchangeProtocols(List<String> keyExchangeProtocols) {
         this.keyExchangeProtocols = keyExchangeProtocols;
     }
 
+    /**
+     * Comma-separated list of the key exchange algorithms to offer to the server, in order of preference, for example
+     * curve25519-sha256,ecdh-sha2-nistp256. The names are those of Apache MINA SSHD; an unknown or unsupported name
+     * fails the connection. If not set, the default list of Apache MINA SSHD is used, with mlkem768x25519-sha256 moved
+     * ahead of sntrup761x25519-sha512.
+     */
     public void setKeyExchangeProtocols(String keyExchangeProtocols) {
         this.keyExchangeProtocols = csvToList(keyExchangeProtocols);
     }
@@ -124,10 +144,20 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
         return serverHostKeys;
     }
 
+    /**
+     * Comma-separated list of the server host key algorithms to offer to the server, in order of preference, for
+     * example ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256. The names are those of Apache MINA SSHD; an unknown or
+     * unsupported name fails the connection. If not set, the default list of Apache MINA SSHD is used.
+     */
     public void setServerHostKeys(List<String> serverHostKeys) {
         this.serverHostKeys = serverHostKeys;
     }
 
+    /**
+     * Comma-separated list of the server host key algorithms to offer to the server, in order of preference, for
+     * example ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp256. The names are those of Apache MINA SSHD; an unknown or
+     * unsupported name fails the connection. If not set, the default list of Apache MINA SSHD is used.
+     */
     public void setServerHostKeys(String serverHostKeys) {
         this.serverHostKeys = csvToList(serverHostKeys);
     }
@@ -136,6 +166,10 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
         return readBufferSize;
     }
 
+    /**
+     * Size in bytes of each SFTP read request sent to the server. Must be 0 (MINA SSHD default) or at least 256. Values
+     * above 129536 are capped. When not set, Apache MINA SSHD uses its own default.
+     */
     public void setReadBufferSize(Integer readBufferSize) {
         this.readBufferSize = readBufferSize;
     }
@@ -144,6 +178,10 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
         return writeBufferSize;
     }
 
+    /**
+     * Size in bytes of each SFTP write request sent to the server. Must be 0 (MINA SSHD default) or at least 256.
+     * Values above 129536 are capped. When not set, Apache MINA SSHD uses its own default.
+     */
     public void setWriteBufferSize(Integer writeBufferSize) {
         this.writeBufferSize = writeBufferSize;
     }
@@ -206,6 +244,8 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
     private Boolean existDirCheckUsingLs;
 
     /**
+     * Deprecated: JSch-specific parameter, ignored by mina-sftp. Configure logging via your logging framework instead.
+     *
      * @deprecated This parameter is specific to the JSch-based sftp component and is ignored by mina-sftp. MINA SSHD
      *             uses SLF4J natively - configure logging via your logging framework (log4j, logback) instead.
      */
@@ -217,6 +257,8 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
     }
 
     /**
+     * Deprecated: JSch-specific parameter, ignored by mina-sftp. Configure logging via your logging framework instead.
+     *
      * @deprecated This parameter is specific to the JSch-based sftp component and is ignored by mina-sftp. Configure
      *             logging via your logging framework instead.
      */
@@ -229,6 +271,9 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
     }
 
     /**
+     * Deprecated: JSch-specific parameter, ignored by mina-sftp. mina-sftp checks whether a directory exists with an
+     * SFTP stat request.
+     *
      * @deprecated This parameter is specific to the JSch-based sftp component and is ignored by mina-sftp. MINA SSHD
      *             uses a different approach for directory existence checks.
      */
