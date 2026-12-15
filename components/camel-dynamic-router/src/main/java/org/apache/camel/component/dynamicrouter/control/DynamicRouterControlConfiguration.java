@@ -107,11 +107,6 @@ public class DynamicRouterControlConfiguration {
         this.controlAction = controlAction;
     }
 
-    /**
-     * The channel to subscribe to.
-     *
-     * @return subscribe channel name
-     */
     public String getSubscribeChannel() {
         return subscribeChannel;
     }
@@ -127,11 +122,6 @@ public class DynamicRouterControlConfiguration {
         this.subscribeChannel = subscribeChannel;
     }
 
-    /**
-     * The subscription ID. If one is not supplied, one will be generated and returned.
-     *
-     * @return the subscription ID
-     */
     public String getSubscriptionId() {
         return subscriptionId;
     }
@@ -146,11 +136,6 @@ public class DynamicRouterControlConfiguration {
         this.subscriptionId = subscriptionId;
     }
 
-    /**
-     * The destination URI where the subscriber will receive matching exchanges.
-     *
-     * @return the destination URI
-     */
     public String getDestinationUri() {
         return destinationUri;
     }
@@ -165,11 +150,6 @@ public class DynamicRouterControlConfiguration {
         this.destinationUri = destinationUri;
     }
 
-    /**
-     * The subscription priority. Lower numbers have higher priority.
-     *
-     * @return the subscription priority
-     */
     public Integer getPriority() {
         return priority;
     }
@@ -186,13 +166,6 @@ public class DynamicRouterControlConfiguration {
         this.priority = priority;
     }
 
-    /**
-     * The {@link Predicate} used to evaluate exchanges for subscribers. Only predicates that can be expressed as a
-     * string (e.g., using the Simple language) can be specified via URI param. Other types must be sent as the message
-     * body, or as a reference to a bean in the registry via {@link #predicateBean}.
-     *
-     * @return the predicate for evaluating exchanges
-     */
     public String getPredicate() {
         return predicate;
     }
@@ -208,11 +181,6 @@ public class DynamicRouterControlConfiguration {
         this.predicate = predicate;
     }
 
-    /**
-     * Reference to a {@link Predicate} in the registry.
-     *
-     * @return the predicate for evaluating exchanges
-     */
     public Predicate getPredicateBean() {
         return predicateBean;
     }
@@ -228,11 +196,6 @@ public class DynamicRouterControlConfiguration {
         this.predicateBean = predicateBean;
     }
 
-    /**
-     * The expression language for creating the {@link Predicate}. The default is "simple".
-     *
-     * @return the expression language name
-     */
     public String getExpressionLanguage() {
         return expressionLanguage;
     }
@@ -246,12 +209,6 @@ public class DynamicRouterControlConfiguration {
         this.expressionLanguage = expressionLanguage;
     }
 
-    /**
-     * Whether the subscription predicate, and the language used to compile it, may be taken from the incoming control
-     * message.
-     *
-     * @return true if the control message may supply the predicate
-     */
     public boolean isAllowPredicateFromMessage() {
         return allowPredicateFromMessage;
     }

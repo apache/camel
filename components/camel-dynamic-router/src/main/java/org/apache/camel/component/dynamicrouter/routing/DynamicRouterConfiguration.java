@@ -163,14 +163,6 @@ public class DynamicRouterConfiguration {
                             + " the other exchange is used as the result without calling the method.")
     private boolean aggregationStrategyMethodAllowNull;
 
-    /**
-     * Channel for the Dynamic Router. For example, if the Dynamic Router URI is "dynamic-router://test", then the
-     * channel is "test". Channels are a way of keeping routing participants, their rules, and exchanges logically
-     * separate from the participants, rules, and exchanges on other channels. This can be seen as analogous to VLANs in
-     * networking.
-     *
-     * @return the channel
-     */
     public String getChannel() {
         return channel;
     }
@@ -186,14 +178,6 @@ public class DynamicRouterConfiguration {
         this.channel = channel;
     }
 
-    /**
-     * Gets the behavior of the Dynamic Router when routing participants are selected to receive an incoming exchange.
-     * If the mode is "firstMatch", then the exchange is routed only to the first participant that has a matching
-     * predicate. If the mode is "allMatch", then the exchange is routed to all participants that have a matching
-     * predicate.
-     *
-     * @return the recipient mode
-     */
     public String getRecipientMode() {
         return recipientMode;
     }
@@ -209,11 +193,6 @@ public class DynamicRouterConfiguration {
         this.recipientMode = recipientMode;
     }
 
-    /**
-     * Flag to ensure synchronous processing.
-     *
-     * @return true if processing will be synchronous, false otherwise
-     */
     public boolean isSynchronous() {
         return synchronous;
     }
@@ -228,11 +207,6 @@ public class DynamicRouterConfiguration {
         this.synchronous = synchronous;
     }
 
-    /**
-     * Flag to log a warning if no predicates match for an exchange.
-     *
-     * @return true if logging a warning when no predicates match an exchange, false otherwise
-     */
     public boolean isWarnDroppedMessage() {
         return warnDroppedMessage;
     }
@@ -248,11 +222,6 @@ public class DynamicRouterConfiguration {
         this.warnDroppedMessage = warnDroppedMessage;
     }
 
-    /**
-     * Gets whether the multicast should be streaming or not.
-     *
-     * @return true if streaming, false otherwise
-     */
     public boolean isStreaming() {
         return streaming;
     }
@@ -267,11 +236,6 @@ public class DynamicRouterConfiguration {
         this.streaming = streaming;
     }
 
-    /**
-     * Gets whether invalid endpoints should be ignored.
-     *
-     * @return true if invalid endpoints should be ignored, false otherwise
-     */
     public boolean isIgnoreInvalidEndpoints() {
         return ignoreInvalidEndpoints;
     }
@@ -286,11 +250,6 @@ public class DynamicRouterConfiguration {
         this.ignoreInvalidEndpoints = ignoreInvalidEndpoints;
     }
 
-    /**
-     * An optional comma-separated allow-list of component schemes that a subscription destination may resolve to.
-     *
-     * @return the allowed schemes, or null if any scheme is allowed
-     */
     public String getAllowedSchemes() {
         return allowedSchemes;
     }
@@ -306,11 +265,6 @@ public class DynamicRouterConfiguration {
         this.allowedSchemes = allowedSchemes;
     }
 
-    /**
-     * Gets whether parallel processing is enabled.
-     *
-     * @return true if parallel processing is enabled, false otherwise
-     */
     public boolean isParallelProcessing() {
         return parallelProcessing;
     }
@@ -326,11 +280,6 @@ public class DynamicRouterConfiguration {
         this.parallelProcessing = parallelProcessing;
     }
 
-    /**
-     * Gets whether parallel aggregation is enabled.
-     *
-     * @return true if parallel aggregation is enabled, false otherwise
-     */
     public boolean isParallelAggregate() {
         return parallelAggregate;
     }
@@ -345,11 +294,6 @@ public class DynamicRouterConfiguration {
         this.parallelAggregate = parallelAggregate;
     }
 
-    /**
-     * Gets whether the multicast should stop on exception.
-     *
-     * @return true if the multicast should stop on exception, false otherwise
-     */
     public boolean isStopOnException() {
         return stopOnException;
     }
@@ -365,11 +309,6 @@ public class DynamicRouterConfiguration {
         this.stopOnException = stopOnException;
     }
 
-    /**
-     * Gets the executor service.
-     *
-     * @return the executor service
-     */
     public String getExecutorService() {
         return executorService;
     }
@@ -385,11 +324,6 @@ public class DynamicRouterConfiguration {
         this.executorService = executorService;
     }
 
-    /**
-     * Gets the executor service bean.
-     *
-     * @return the executor service bean
-     */
     public ExecutorService getExecutorServiceBean() {
         return executorServiceBean;
     }
@@ -404,11 +338,6 @@ public class DynamicRouterConfiguration {
         this.executorServiceBean = executorServiceBean;
     }
 
-    /**
-     * Gets the aggregation strategy.
-     *
-     * @return the aggregation strategy
-     */
     public String getAggregationStrategy() {
         return aggregationStrategy;
     }
@@ -424,11 +353,6 @@ public class DynamicRouterConfiguration {
         this.aggregationStrategy = aggregationStrategy;
     }
 
-    /**
-     * Gets the timeout.
-     *
-     * @return the timeout
-     */
     public long getTimeout() {
         return timeout;
     }
@@ -445,11 +369,6 @@ public class DynamicRouterConfiguration {
         this.timeout = timeout;
     }
 
-    /**
-     * Gets the cache size.
-     *
-     * @return the cache size
-     */
     public int getCacheSize() {
         return cacheSize;
     }
@@ -464,11 +383,6 @@ public class DynamicRouterConfiguration {
         this.cacheSize = cacheSize;
     }
 
-    /**
-     * Gets the on prepare processor reference.
-     *
-     * @return the on prepare processor reference
-     */
     public String getOnPrepare() {
         return onPrepare;
     }
@@ -483,11 +397,6 @@ public class DynamicRouterConfiguration {
         this.onPrepare = onPrepare;
     }
 
-    /**
-     * Gets the on prepare processor.
-     *
-     * @return the on prepare processor
-     */
     public Processor getOnPrepareProcessor() {
         return onPrepareProcessor;
     }
@@ -502,11 +411,6 @@ public class DynamicRouterConfiguration {
         this.onPrepareProcessor = onPrepare;
     }
 
-    /**
-     * Gets the share unit of work flag.
-     *
-     * @return the share unit of work flag
-     */
     public boolean isShareUnitOfWork() {
         return shareUnitOfWork;
     }
@@ -521,11 +425,6 @@ public class DynamicRouterConfiguration {
         this.shareUnitOfWork = shareUnitOfWork;
     }
 
-    /**
-     * Gets the aggregation strategy method name.
-     *
-     * @return the aggregation strategy method name
-     */
     public String getAggregationStrategyMethodName() {
         return aggregationStrategyMethodName;
     }
@@ -540,11 +439,6 @@ public class DynamicRouterConfiguration {
         this.aggregationStrategyMethodName = aggregationStrategyMethodName;
     }
 
-    /**
-     * Gets whether the aggregation strategy method allows null.
-     *
-     * @return true if the aggregation strategy method allows null, false otherwise
-     */
     public boolean isAggregationStrategyMethodAllowNull() {
         return aggregationStrategyMethodAllowNull;
     }
@@ -560,11 +454,6 @@ public class DynamicRouterConfiguration {
         this.aggregationStrategyMethodAllowNull = aggregationStrategyMethodAllowNull;
     }
 
-    /**
-     * Gets the aggregation strategy bean.
-     *
-     * @return the aggregation strategy bean
-     */
     public AggregationStrategy getAggregationStrategyBean() {
         return aggregationStrategyBean;
     }
