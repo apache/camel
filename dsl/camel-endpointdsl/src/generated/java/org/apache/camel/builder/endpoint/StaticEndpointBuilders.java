@@ -4337,7 +4337,7 @@ public class StaticEndpointBuilders {
      * Receive events from a ClickUp Workspace through a webhook.
      * 
      * Category: cloud
-     * Since: 4.9
+     * Since: 4.10
      * Maven coordinates: org.apache.camel:camel-clickup
      * 
      * Syntax: <code>clickup:workspaceId</code>
@@ -4357,7 +4357,7 @@ public class StaticEndpointBuilders {
      * Receive events from a ClickUp Workspace through a webhook.
      * 
      * Category: cloud
-     * Since: 4.9
+     * Since: 4.10
      * Maven coordinates: org.apache.camel:camel-clickup
      * 
      * Syntax: <code>clickup:workspaceId</code>
