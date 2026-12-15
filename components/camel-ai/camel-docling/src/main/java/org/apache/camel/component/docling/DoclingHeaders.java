@@ -42,9 +42,14 @@ public final class DoclingHeaders {
     public static final String INPUT_FILE_PATH = "CamelDoclingInputFilePath";
 
     /**
-     * The output file path for saving the result
+     * The output directory for saving the CLI result. The docling CLI writes the converted file into this directory;
+     * with contentInBody=true the producer reads and deletes it, with contentInBody=false the body is the path of the
+     * file inside this directory
      */
-    @Metadata(description = "The output file path for saving the result", javaType = "String")
+    @Metadata(description = "The output directory for saving the CLI result. The docling CLI writes the converted file"
+                            + " into this directory; with contentInBody=true the producer reads and deletes it, with"
+                            + " contentInBody=false the body is the path of the file inside this directory",
+              javaType = "String")
     public static final String OUTPUT_FILE_PATH = "CamelDoclingOutputFilePath";
 
     /**

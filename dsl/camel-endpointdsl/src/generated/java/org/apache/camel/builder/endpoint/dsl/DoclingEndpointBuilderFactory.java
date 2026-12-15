@@ -48,10 +48,16 @@ public interface DoclingEndpointBuilderFactory {
         /**
          * With the docling CLI, whether the message body is the content of the
          * output file, which is then deleted. When false, the body is the path
-         * of the output file, which is moved to the directory of the input
-         * file. With the chunking operations, whether the body is the List of
-         * chunks instead of the ChunkDocumentResponse. The other docling-serve
-         * operations always return the content.
+         * of the output file; when the CamelDoclingOutputFilePath header is set
+         * the file stays in that directory, otherwise it is moved next to the
+         * input file. When the body is a String, byte[] or InputStream (temp
+         * input), the conversion fails because the output would be placed in
+         * the temp input directory, which is deleted when the exchange
+         * completes. Use contentInBody=true or set the
+         * CamelDoclingOutputFilePath header instead. With the chunking
+         * operations, whether the body is the List of chunks instead of the
+         * ChunkDocumentResponse. The other docling-serve operations always
+         * return the content.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -68,10 +74,16 @@ public interface DoclingEndpointBuilderFactory {
         /**
          * With the docling CLI, whether the message body is the content of the
          * output file, which is then deleted. When false, the body is the path
-         * of the output file, which is moved to the directory of the input
-         * file. With the chunking operations, whether the body is the List of
-         * chunks instead of the ChunkDocumentResponse. The other docling-serve
-         * operations always return the content.
+         * of the output file; when the CamelDoclingOutputFilePath header is set
+         * the file stays in that directory, otherwise it is moved next to the
+         * input file. When the body is a String, byte[] or InputStream (temp
+         * input), the conversion fails because the output would be placed in
+         * the temp input directory, which is deleted when the exchange
+         * completes. Use contentInBody=true or set the
+         * CamelDoclingOutputFilePath header instead. With the chunking
+         * operations, whether the body is the List of chunks instead of the
+         * ChunkDocumentResponse. The other docling-serve operations always
+         * return the content.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2711,10 +2723,16 @@ public interface DoclingEndpointBuilderFactory {
         /**
          * With the docling CLI, whether the message body is the content of the
          * output file, which is then deleted. When false, the body is the path
-         * of the output file, which is moved to the directory of the input
-         * file. With the chunking operations, whether the body is the List of
-         * chunks instead of the ChunkDocumentResponse. The other docling-serve
-         * operations always return the content.
+         * of the output file; when the CamelDoclingOutputFilePath header is set
+         * the file stays in that directory, otherwise it is moved next to the
+         * input file. When the body is a String, byte[] or InputStream (temp
+         * input), the conversion fails because the output would be placed in
+         * the temp input directory, which is deleted when the exchange
+         * completes. Use contentInBody=true or set the
+         * CamelDoclingOutputFilePath header instead. With the chunking
+         * operations, whether the body is the List of chunks instead of the
+         * ChunkDocumentResponse. The other docling-serve operations always
+         * return the content.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2731,10 +2749,16 @@ public interface DoclingEndpointBuilderFactory {
         /**
          * With the docling CLI, whether the message body is the content of the
          * output file, which is then deleted. When false, the body is the path
-         * of the output file, which is moved to the directory of the input
-         * file. With the chunking operations, whether the body is the List of
-         * chunks instead of the ChunkDocumentResponse. The other docling-serve
-         * operations always return the content.
+         * of the output file; when the CamelDoclingOutputFilePath header is set
+         * the file stays in that directory, otherwise it is moved next to the
+         * input file. When the body is a String, byte[] or InputStream (temp
+         * input), the conversion fails because the output would be placed in
+         * the temp input directory, which is deleted when the exchange
+         * completes. Use contentInBody=true or set the
+         * CamelDoclingOutputFilePath header instead. With the chunking
+         * operations, whether the body is the List of chunks instead of the
+         * ChunkDocumentResponse. The other docling-serve operations always
+         * return the content.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4714,10 +4738,16 @@ public interface DoclingEndpointBuilderFactory {
         /**
          * With the docling CLI, whether the message body is the content of the
          * output file, which is then deleted. When false, the body is the path
-         * of the output file, which is moved to the directory of the input
-         * file. With the chunking operations, whether the body is the List of
-         * chunks instead of the ChunkDocumentResponse. The other docling-serve
-         * operations always return the content.
+         * of the output file; when the CamelDoclingOutputFilePath header is set
+         * the file stays in that directory, otherwise it is moved next to the
+         * input file. When the body is a String, byte[] or InputStream (temp
+         * input), the conversion fails because the output would be placed in
+         * the temp input directory, which is deleted when the exchange
+         * completes. Use contentInBody=true or set the
+         * CamelDoclingOutputFilePath header instead. With the chunking
+         * operations, whether the body is the List of chunks instead of the
+         * ChunkDocumentResponse. The other docling-serve operations always
+         * return the content.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4734,10 +4764,16 @@ public interface DoclingEndpointBuilderFactory {
         /**
          * With the docling CLI, whether the message body is the content of the
          * output file, which is then deleted. When false, the body is the path
-         * of the output file, which is moved to the directory of the input
-         * file. With the chunking operations, whether the body is the List of
-         * chunks instead of the ChunkDocumentResponse. The other docling-serve
-         * operations always return the content.
+         * of the output file; when the CamelDoclingOutputFilePath header is set
+         * the file stays in that directory, otherwise it is moved next to the
+         * input file. When the body is a String, byte[] or InputStream (temp
+         * input), the conversion fails because the output would be placed in
+         * the temp input directory, which is deleted when the exchange
+         * completes. Use contentInBody=true or set the
+         * CamelDoclingOutputFilePath header instead. With the chunking
+         * operations, whether the body is the List of chunks instead of the
+         * ChunkDocumentResponse. The other docling-serve operations always
+         * return the content.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -6776,7 +6812,11 @@ public interface DoclingEndpointBuilderFactory {
             return "CamelDoclingInputFilePath";
         }
         /**
-         * The output file path for saving the result.
+         * The output directory for saving the CLI result. The docling CLI
+         * writes the converted file into this directory; with
+         * contentInBody=true the producer reads and deletes it, with
+         * contentInBody=false the body is the path of the file inside this
+         * directory.
          * 
          * The option is a: {@code String} type.
          * 
