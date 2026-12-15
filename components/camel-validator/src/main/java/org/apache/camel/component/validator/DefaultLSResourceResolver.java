@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import org.w3c.dom.ls.LSInput;
@@ -50,8 +51,9 @@ public class DefaultLSResourceResolver implements LSResourceResolver {
     }
 
     private String getUri(String systemId) {
-        if (resourcePath != null && !systemId.toLowerCase().startsWith("http:")
-                && !systemId.toLowerCase().startsWith("https:")) {
+        // ResourceHelper.hasScheme() is case-sensitive; RFC 3986 defines schemes
+        // as case-insensitive, so normalise first to handle e.g. "HTTP:".
+        if (resourcePath != null && !ResourceHelper.hasScheme(systemId.toLowerCase(Locale.ROOT))) {
             return FileUtil.onlyPath(resourceUri) + "/" + systemId;
         } else {
             return systemId;
@@ -73,18 +75,30 @@ public class DefaultLSResourceResolver implements LSResourceResolver {
             relatedURI = FileUtil.compactPath(getUri(systemId), '/');
             resourceURI = relatedURI;
         } else {
-            String relatedPath = relatedURIMap.get(baseURI);
-            if (relatedPath == null) {
-                relatedPath = FileUtil.onlyPath(relatedURI);
+            // If systemId already carries a scheme, use it as-is regardless of baseURI.
+            // Use hasScheme() directly (after lower-casing for RFC 3986 case-insensitivity) rather
+            // than comparing getUri(systemId) to systemId: when resourcePath is null, getUri()
+            // returns systemId unchanged even for a relative systemId, so the equality check
+            // cannot distinguish relative from absolute in that case.
+            if (!ResourceHelper.hasScheme(systemId.toLowerCase(Locale.ROOT))) {
+                // systemId was relative: resolve relative to relatedURI
+                String relatedPath = relatedURIMap.get(baseURI);
                 if (relatedPath == null) {
-                    relatedPath = "";
+                    relatedPath = FileUtil.onlyPath(relatedURI);
+                    if (relatedPath == null) {
+                        relatedPath = "";
+                    }
+                    relatedURI = FileUtil.compactPath(FileUtil.onlyPath(relatedURI) + "/" + systemId, '/');
+                    resourceURI = relatedURI;
+                    relatedURIMap.put(baseURI, relatedPath);
+                } else {
+                    resourceURI = FileUtil.compactPath(relatedPath + "/" + systemId, '/');
+                    relatedURI = resourceURI;
                 }
-                relatedURI = FileUtil.compactPath(FileUtil.onlyPath(relatedURI) + "/" + systemId, '/');
-                resourceURI = relatedURI;
-                relatedURIMap.put(baseURI, relatedPath);
             } else {
-                resourceURI = FileUtil.compactPath(relatedPath + "/" + systemId, '/');
-                relatedURI = resourceURI;
+                // systemId has an absolute scheme: use it directly
+                relatedURI = systemId;
+                resourceURI = systemId;
             }
         }
         return new DefaultLSInput(publicId, systemId, baseURI, resourceURI);

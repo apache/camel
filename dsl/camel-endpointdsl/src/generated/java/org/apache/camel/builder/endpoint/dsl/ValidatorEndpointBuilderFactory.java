@@ -48,11 +48,7 @@ public interface ValidatorEndpointBuilderFactory {
         /**
          * Whether to fail with a NoXmlBodyValidationException when the message
          * body is null. When false, a null body is not validated and the
-         * message passes. The option also decides what happens to a body (or,
-         * with headerName, a header) that cannot be converted to a
-         * javax.xml.transform.Source: when true, it fails with an
-         * ExpectedBodyTypeException; when false, it is validated as an empty
-         * document and passes.
+         * message passes. Not used when headerName is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -69,11 +65,7 @@ public interface ValidatorEndpointBuilderFactory {
         /**
          * Whether to fail with a NoXmlBodyValidationException when the message
          * body is null. When false, a null body is not validated and the
-         * message passes. The option also decides what happens to a body (or,
-         * with headerName, a header) that cannot be converted to a
-         * javax.xml.transform.Source: when true, it fails with an
-         * ExpectedBodyTypeException; when false, it is validated as an empty
-         * document and passes.
+         * message passes. Not used when headerName is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -90,7 +82,10 @@ public interface ValidatorEndpointBuilderFactory {
         /**
          * Whether to fail with a NoXmlHeaderValidationException when headerName
          * is set and the header is missing or null. When false, the message
-         * passes without validation. Not used when headerName is not set.
+         * passes without validation. When the header value is present but
+         * cannot be converted to a javax.xml.transform.Source, the same rule
+         * applies: when true it fails with an ExpectedBodyTypeException; when
+         * false the message passes. Not used when headerName is not set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -107,7 +102,10 @@ public interface ValidatorEndpointBuilderFactory {
         /**
          * Whether to fail with a NoXmlHeaderValidationException when headerName
          * is set and the header is missing or null. When false, the message
-         * passes without validation. Not used when headerName is not set.
+         * passes without validation. When the header value is present but
+         * cannot be converted to a javax.xml.transform.Source, the same rule
+         * applies: when true it fails with an ExpectedBodyTypeException; when
+         * false the message passes. Not used when headerName is not set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -288,8 +286,9 @@ public interface ValidatorEndpointBuilderFactory {
          * the CamelContext and the resourceUri, so that the resolver can load
          * the imported and included schemas relative to the location of the
          * schema. The default factory resolves a schemaLocation relative to the
-         * folder of resourceUri (an http: or https: schemaLocation as it is)
-         * and loads it the same way as resourceUri. When not set, the factory
+         * folder of resourceUri and loads it the same way as resourceUri (a
+         * schemaLocation that already has a scheme such as http:, https:,
+         * file:, classpath: or ref: is used as-is). When not set, the factory
          * of the component is used. Not used when resourceResolver or
          * schemaFactory is set.
          * 
@@ -310,8 +309,9 @@ public interface ValidatorEndpointBuilderFactory {
          * the CamelContext and the resourceUri, so that the resolver can load
          * the imported and included schemas relative to the location of the
          * schema. The default factory resolves a schemaLocation relative to the
-         * folder of resourceUri (an http: or https: schemaLocation as it is)
-         * and loads it the same way as resourceUri. When not set, the factory
+         * folder of resourceUri and loads it the same way as resourceUri (a
+         * schemaLocation that already has a scheme such as http:, https:,
+         * file:, classpath: or ref: is used as-is). When not set, the factory
          * of the component is used. Not used when resourceResolver or
          * schemaFactory is set.
          * 
@@ -332,13 +332,14 @@ public interface ValidatorEndpointBuilderFactory {
          * with. By default, Camel creates one for schemaLanguage, sets the
          * resource resolver on it and sets its accessExternalDTD and
          * accessExternalSchema properties to empty, so the schema can load
-         * other schemas only through the resource resolver. Camel uses a custom
-         * SchemaFactory as it is: it sets neither the resource resolver nor
-         * these properties. The Validator of each message gets
-         * accessExternalDTD and accessExternalSchema set to empty in both
-         * cases, so a message cannot load an external DTD or external entity
-         * (unless the global option CamelXmlValidatorAccessExternalDTD is true,
-         * which turns off all these restrictions).
+         * other schemas only through the resource resolver. When a custom
+         * SchemaFactory is set, Camel uses it as-is: it sets neither the
+         * resource resolver nor the accessExternalDTD or accessExternalSchema
+         * properties. The Validator of each message gets accessExternalDTD and
+         * accessExternalSchema set to empty in both cases, so a message cannot
+         * load an external DTD or external entity (unless the global option
+         * CamelXmlValidatorAccessExternalDTD is true, which turns off all these
+         * restrictions).
          * 
          * The option is a: <code>javax.xml.validation.SchemaFactory</code>
          * type.
@@ -357,13 +358,14 @@ public interface ValidatorEndpointBuilderFactory {
          * with. By default, Camel creates one for schemaLanguage, sets the
          * resource resolver on it and sets its accessExternalDTD and
          * accessExternalSchema properties to empty, so the schema can load
-         * other schemas only through the resource resolver. Camel uses a custom
-         * SchemaFactory as it is: it sets neither the resource resolver nor
-         * these properties. The Validator of each message gets
-         * accessExternalDTD and accessExternalSchema set to empty in both
-         * cases, so a message cannot load an external DTD or external entity
-         * (unless the global option CamelXmlValidatorAccessExternalDTD is true,
-         * which turns off all these restrictions).
+         * other schemas only through the resource resolver. When a custom
+         * SchemaFactory is set, Camel uses it as-is: it sets neither the
+         * resource resolver nor the accessExternalDTD or accessExternalSchema
+         * properties. The Validator of each message gets accessExternalDTD and
+         * accessExternalSchema set to empty in both cases, so a message cannot
+         * load an external DTD or external entity (unless the global option
+         * CamelXmlValidatorAccessExternalDTD is true, which turns off all these
+         * restrictions).
          * 
          * The option will be converted to a
          * <code>javax.xml.validation.SchemaFactory</code> type.
