@@ -124,7 +124,7 @@ two: check the module itself.
 | camel-cyberark-vault | `components/camel-cyberark-vault` | 2 | 0 | |
 | camel-dapr | `components/camel-dapr` | 0 | 39 | |
 | camel-dns | `components/camel-dns` | 2 | 1 | |
-| camel-docker | `components/camel-docker` | 8 | 25 | |
+| camel-docker | `components/camel-docker` | 8 | 25 | yes |
 | camel-docling | `components/camel-ai/camel-docling` | 0 | 2 | |
 | camel-dynamic-router | `components/camel-dynamic-router` | 0 | 39 | |
 | camel-ehcache | `components/camel-ehcache` | 1 | 0 | |
