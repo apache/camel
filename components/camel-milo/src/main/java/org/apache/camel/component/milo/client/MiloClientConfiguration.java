@@ -163,12 +163,12 @@ public class MiloClientConfiguration implements Cloneable {
 
     @UriParam(label = "security",
               description = "The username for authentication. Use this instead of embedding credentials in the "
-                            + "endpoint URI when the username contains special characters (such as ?, /, , &).")
+                            + "endpoint URI when the username contains special characters (such as ?, /, @, &).")
     private String username;
 
     @UriParam(label = "security", security = "secret",
               description = "The password for authentication. Use this instead of embedding credentials in the "
-                            + "endpoint URI when the password contains special characters (such as ?, /, , &).")
+                            + "endpoint URI when the password contains special characters (such as ?, /, @, &).")
     private String password;
 
     @UriParam(label = "security",
@@ -547,7 +547,7 @@ public class MiloClientConfiguration implements Cloneable {
 
     /**
      * The username for authentication. Use this instead of embedding credentials in the endpoint URI when the username
-     * contains special characters (such as ?, /, , &amp;).
+     * contains special characters (such as ?, /, &#64;, &amp;).
      */
     public void setUsername(final String username) {
         this.username = username;
@@ -559,7 +559,7 @@ public class MiloClientConfiguration implements Cloneable {
 
     /**
      * The password for authentication. Use this instead of embedding credentials in the endpoint URI when the password
-     * contains special characters (such as ?, /, , &amp;).
+     * contains special characters (such as ?, /, &#64;, &amp;).
      */
     public void setPassword(final String password) {
         this.password = password;
