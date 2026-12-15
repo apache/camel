@@ -165,6 +165,17 @@ final class Story {
         if (property == Property.NO_LOSS) {
             return explainLoss(run, m, effect);
         }
+        Event.Done twice = twice(run, m, effect);
+        if (twice != null) {
+            Down before = downBefore(run, twice);
+            String noun = program.input().noun();
+            return before == null
+                    ? "one call of " + effect.label() + " gets " + m.name() + " twice"
+                    : word(before, true) + " after " + (m.name().contains("#") ? "a record of a " : "a ") + noun
+                      + " is added to the persistent group and before the exchange of the " + noun + " completes lets"
+                      + " the " + noun + " be read again into the group, so " + effect.label()
+                      + " gets it twice in one call";
+        }
         Down down = null;
         Down beforeSecond = null;
         for (List<Event> events : run.steps()) {
@@ -220,6 +231,40 @@ final class Story {
     }
 
     /**
+     * The call of the effect with a group that holds the message twice, or null: a message read again into a group that
+     * survived a crash or a stop.
+     */
+    private static Event.Done twice(Run run, VerifyMessage m, RemoteSend effect) {
+        for (List<Event> events : run.steps()) {
+            for (Event event : events) {
+                if (event instanceof Event.Done d && d.step() == effect
+                        && List.of(d.m().name().split("\\+")).stream().filter(m.name()::equals).count() > 1) {
+                    return d;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The last crash or stop of the run before the event, or null.
+     */
+    private static Down downBefore(Run run, Event until) {
+        Down down = null;
+        for (List<Event> events : run.steps()) {
+            for (Event event : events) {
+                if (event == until) {
+                    return down;
+                }
+                if (event instanceof Down d) {
+                    down = d;
+                }
+            }
+        }
+        return down;
+    }
+
+    /**
      * Whether what an event names is the message, or a group that holds it.
      */
     private static boolean carries(VerifyMessage what, VerifyMessage m) {
@@ -264,7 +309,10 @@ final class Story {
         VerifyMessage m = run.violation().message();
         RemoteSend effect = run.violation().effect();
         return switch (property) {
-            case NO_DUPLICATE_EFFECT -> "So " + m.name() + " " + effect.twice() + ".";
+            case NO_DUPLICATE_EFFECT -> twice(run, m, effect) != null
+                    ? "So " + effect.label() + " gets " + m.name() + " twice, in one call with "
+                      + group(twice(run, m, effect).m()) + "."
+                    : "So " + m.name() + " " + effect.twice() + ".";
             case GROUP_COMPLETES -> "So " + group(m) + " was dropped before it was completed.";
             case NO_LOSS -> lossEnding(run, m, effect);
         };

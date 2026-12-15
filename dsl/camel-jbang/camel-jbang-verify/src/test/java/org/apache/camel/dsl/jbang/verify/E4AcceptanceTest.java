@@ -17,6 +17,8 @@
 package org.apache.camel.dsl.jbang.verify;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.dsl.jbang.verify.Result.Verdict;
 import org.junit.jupiter.api.Test;
@@ -99,6 +101,46 @@ class E4AcceptanceTest {
                         """);
     }
 
+    /**
+     * The worse of two verdicts, in the order of {@link Result#verdict}: not checked, then failed, then unknown, then
+     * ok.
+     */
+    static Verdict worse(Verdict a, Verdict b) {
+        for (Verdict verdict : List.of(Verdict.NOT_CHECKED, Verdict.FAILED, Verdict.UNKNOWN)) {
+            if (a == verdict || b == verdict) {
+                return verdict;
+            }
+        }
+        return Verdict.OK;
+    }
+
+    @Test
+    void takesTheWorseVerdictInTheOrderOfTheResult() {
+        assertThat(worse(Verdict.OK, Verdict.UNKNOWN)).isEqualTo(Verdict.UNKNOWN);
+        assertThat(worse(Verdict.UNKNOWN, Verdict.FAILED)).isEqualTo(Verdict.FAILED);
+        assertThat(worse(Verdict.FAILED, Verdict.OK)).isEqualTo(Verdict.FAILED);
+        assertThat(worse(Verdict.OK, Verdict.OK)).isEqualTo(Verdict.OK);
+        // a property that fails in no answer, while one answer reached the state limit, has no verdict
+        Program program = new Program(e4(Repository.persistent("myRepo")), BOUNDS, Map.of());
+        Search.Explored full = new Search(program, BOUNDS).run();
+        Search.Explored limited = new Search(program, BOUNDS.withStateLimit(5)).run();
+        assertThat(limited.limitReached()).isTrue();
+        Result result = Result.worst(List.of("myRepo"), List.of(Set.of(), Set.of("myRepo")), List.of(
+                new Result(program, List.of(), full, BOUNDS.stateLimit()), new Result(program, List.of(), limited, 5)));
+        for (Property property : result.properties()) {
+            Verdict one = full.runs().containsKey(property) ? Verdict.FAILED : Verdict.OK;
+            Verdict other = limited.runs().containsKey(property) ? Verdict.FAILED : Verdict.UNKNOWN;
+            assertThat(result.verdict(property)).as(property.title()).isEqualTo(worse(one, other));
+        }
+        // an answer that is not checked makes the routes not checked, with its limitation
+        Result notChecked = new Result(program, List.of("aggregate(constant(true)): a rule"), null, BOUNDS.stateLimit());
+        Result guarded = Result.worst(List.of("myRepo"), List.of(Set.of(), Set.of("myRepo")),
+                List.of(new Result(program, List.of(), full, BOUNDS.stateLimit()), notChecked));
+        assertThat(guarded.verdict(Property.NO_LOSS)).isEqualTo(Verdict.NOT_CHECKED);
+        assertThat(guarded.limitations()).containsExactly("aggregate(constant(true)): a rule");
+        assertThat(guarded.explanation()).isEqualTo("a step is outside its model");
+    }
+
     @Test
     void checksAnAggregationRepositoryThatMayBeEitherBothWays() {
         // a Hazelcast repository without a map store is emptied by a crash, with one it is not, and a class the model
@@ -125,8 +167,8 @@ class E4AcceptanceTest {
             Result result = Verifier.check(routes, BOUNDS);
 
             for (Property property : result.properties()) {
-                Verdict worse = persistent.verdict(property) == Verdict.FAILED ? Verdict.FAILED : memory.verdict(property);
-                assertThat(result.verdict(property)).as(either.name() + " " + property).isEqualTo(worse);
+                assertThat(result.verdict(property)).as(either.name() + " " + property)
+                        .isEqualTo(worse(persistent.verdict(property), memory.verdict(property)));
             }
             assertThat(result.guarantee()).isEqualTo("none");
             assertThat(result.condition(Property.NO_DUPLICATE_EFFECT)).isEqualTo("with " + either.name() + " persistent");
@@ -137,6 +179,44 @@ class E4AcceptanceTest {
                     .contains(either.name() + ", when it is persistent, recovers the completed groups")
                     .contains("How GroupCompletes fails (with " + either.name() + " in memory):");
         }
+    }
+
+    @Test
+    void doesNotRecoverInThePersistentAnswerOfAJCacheRepository() {
+        // JCacheAggregationRepository depends on its cache, and is not a RecoverableAggregationRepository
+        String source = """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.component.jcache.processor.aggregate.JCacheAggregationRepository;
+
+                public class Repositories {
+
+                    @BindToRegistry
+                    public JCacheAggregationRepository myRepo() {
+                        return new JCacheAggregationRepository();
+                    }
+                }
+                """;
+        Repository jcache = RepositoryClasses.repository("myRepo", BeanReader.readJava(source));
+        assertThat(jcache.either()).isTrue();
+        assertThat(jcache.recovers()).isFalse();
+
+        Result result = Verifier.check(e4(jcache), BOUNDS);
+        Result persistent = Verifier.check(e4(Repository.persistent("myRepo")), BOUNDS);
+        AggregatorModel aggregator = (AggregatorModel) e4(Repository.persistent("myRepo")).routes().get(0).steps().get(0);
+        Result withoutRecovery = Verifier.check(
+                VerifyIntegration.of(VerifyRoute.of(E4.routes().get(0).input(), aggregator.withoutRecovery())), BOUNDS);
+        Result memory = Verifier.check(e4(Repository.memory("myRepo")), BOUNDS);
+        // its persistent answer is the one without recovery
+        assertThat(result.answers().get("persistent repository").states()).isEqualTo(withoutRecovery.states());
+        assertThat(result.answers().get("persistent repository").states()).isNotEqualTo(persistent.states());
+        for (Property property : result.properties()) {
+            assertThat(result.verdict(property)).as(property.title())
+                    .isEqualTo(worse(withoutRecovery.verdict(property), memory.verdict(property)));
+        }
+        assertThat(TextReport.render(e4(jcache), BOUNDS).replaceAll("\\s+", " "))
+                .contains("myRepo, when it is persistent, does not recover the completed groups it has not confirmed, as"
+                          + " its class is not a RecoverableAggregationRepository")
+                .doesNotContain("useRecovery=true");
     }
 
     private static VerifyIntegration e4(Repository repository) {
