@@ -882,6 +882,16 @@ provider it now gives the `ERROR` outcome. In `entitiesResource` it fails the st
 revision is kept. A whole-valued number such as `100` or `100.0` is still accepted, and a Cedar `Decimal`, whose
 digits are written as a string, is unaffected. Use a whole number or a Cedar `Decimal` for fractional values.
 
+=== camel-clickup - webhook lifecycle and error-handling changes
+
+Several behaviour changes in `camel-clickup` improve correctness and resilience:
+
+* **Reused webhooks are no longer deleted on stop.** When Camel registers a webhook at startup and finds that an equivalent webhook already exists on ClickUp (error code `OAUTH_171`), it now reuses the existing webhook instead of failing. On stop, only webhooks that Camel itself created are deleted. If the webhook was reused from a previous run, it is left registered so other clients are not disrupted.
+
+* **API errors during webhook registration, listing, and deletion now throw.** Previously a non-2xx HTTP status from the ClickUp API was silently ignored. Now `createWebhook`, `getWebhooks`, and `deleteWebhook` throw a `RuntimeException` when the HTTP status is outside the 2xx range and no recognised error code (such as `OAUTH_171` or 404 on delete) is returned. Error handlers may fire where they did not before.
+
+* **`authorizationToken` is now required.** Endpoint creation fails with a clear message when the option is absent.
+
 === camel-azure-key-vault - EventhubsReloadTriggerTask now checkpoints after processing
 
 `EventhubsReloadTriggerTask` now writes an Event Hubs checkpoint after each event.

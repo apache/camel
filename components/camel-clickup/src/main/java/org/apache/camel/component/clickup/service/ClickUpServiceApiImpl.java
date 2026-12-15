@@ -92,12 +92,18 @@ public class ClickUpServiceApiImpl implements ClickUpService {
         }
 
         if (result.isError()) {
-            switch (result.getErrorCode()) {
+            String ecode = result.getErrorCode();
+            if (ecode == null) {
+                // ClickUp may return {"err":"..."} without an ECODE field; switch(null) would throw NPE
+                throw new RuntimeException(
+                        "ClickUp API error during webhook registration: " + result.getError());
+            }
+            switch (ecode) {
                 case WEBHOOK_CREATION_ERROR_WEBHOOK_ALREADY_EXISTS:
                     throw new WebhookAlreadyExistsException();
                 default:
                     throw new RuntimeException(
-                            "The error " + result.getErrorCode() + " has occurred during the webhook registration: "
+                            "The error " + ecode + " has occurred during the webhook registration: "
                                                + result.getError());
             }
         }
