@@ -33,7 +33,6 @@
     <description>Camel Azure CosmosDB Component</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <!-- Floci AZ is not available on these platforms -->
         <skipITs.ppc64le>true</skipITs.ppc64le>
         <skipITs.s390x>true</skipITs.s390x>

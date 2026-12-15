@@ -34,7 +34,6 @@
     <description>Camel routes as guardrails that check the input or the output of an AI model</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <firstVersion>4.25.0</firstVersion>
         <label>ai</label>
         <title>AI Guardrail</title>

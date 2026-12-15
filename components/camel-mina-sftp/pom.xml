@@ -32,7 +32,6 @@
     <description>Camel SFTP support using Apache MINA SSHD</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <camel.failsafe.parallel>true</camel.failsafe.parallel>
     </properties>
 

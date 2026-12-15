@@ -33,7 +33,6 @@
     <description>Camel HashiCorp Vault Component</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <!-- Hashicorp vault container is not available on this platform -->
         <skipITs.s390x>true</skipITs.s390x>
     </properties>

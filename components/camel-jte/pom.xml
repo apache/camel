@@ -32,7 +32,6 @@
     <description>Camel Java Template Engine support</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <camel.surefire.parallel>false</camel.surefire.parallel>
     </properties>
 

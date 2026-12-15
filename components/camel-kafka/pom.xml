@@ -32,7 +32,6 @@
     <description>Camel Kafka support</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <!-- each fork starts its own Kafka container: it can be lowered with -Dcamel.failsafe.forkCount=N on small machines -->
         <camel.failsafe.forkCount>4</camel.failsafe.forkCount>
         <!-- the ITs use less than 600 MB per fork: do not reserve the 3G of the parent. Redefined entirely (and not

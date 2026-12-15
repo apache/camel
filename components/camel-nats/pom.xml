@@ -32,7 +32,6 @@
     <name>Camel :: Nats</name>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <!-- Nats container is not available on these platforms -->
         <skipITs.s390x>true</skipITs.s390x>
         <!-- the DST tests load the byte code agent of camel-test-dst when the JVM starts (see test-dst.adoc) -->

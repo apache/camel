@@ -32,7 +32,6 @@
     <description>Security using Keycloak</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <firstVersion>4.15.0</firstVersion>
         <label>security</label>
         <!-- Container images not available on these architectures -->

@@ -282,6 +282,12 @@ Deprecation:
 
 Annotations:
 - `@UriPath` for path params, `@UriParam` for query params; always add a `description` for the docs.
+- The `description` of `@UriParam`, `@UriPath` and `@Metadata` is the only source of the docs of an option or header.
+  The build writes the Javadoc of the setter (and of the header constant and the builder method) from it, removes the
+  Javadoc of the getter, and fails on an option described only in Javadoc or on an option field with Javadoc. Do not
+  edit that Javadoc by hand: change the annotation and build again. The reason of a deprecation goes in
+  `@Metadata(deprecationNote = "...")`. `-Dcamel.option.docs.report=true` lists the options whose Javadoc and
+  annotation differ.
 - Mark sensitive parameters with `secret = true` on `@UriParam` or `@Metadata` (passwords, tokens, API keys).
 - Mark insecure configuration flags (e.g., `trustAllCertificates`, `allowJavaSerializedObject`) with
   `security = "insecure:ssl"` / `"insecure:serialization"` / `"insecure:dev"` on `@UriParam`.

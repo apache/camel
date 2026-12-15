@@ -76,29 +76,24 @@ public class Annotation {
         }
     }
 
+    /**
+     * Quotes the value as a Java string literal, escaping the double quotes, backslashes and line breaks in it.
+     */
     public static String quote(String value) {
-        StringBuilder sb = null;
+        StringBuilder sb = new StringBuilder(value.length() + 8);
+        sb.append('"');
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);
-            if (c == '"' || c == '\\') {
-                if (sb == null) {
-                    sb = new StringBuilder(value.length() + 8);
-                    sb.append("\"");
-                    sb.append("\\");
-                    sb.append(c);
-                }
-            } else {
-                if (sb != null) {
-                    sb.append(c);
-                }
+            switch (c) {
+                case '"', '\\' -> sb.append('\\').append(c);
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> sb.append(c);
             }
         }
-        if (sb == null) {
-            return "\"" + value + "\"";
-        } else {
-            sb.append("\"");
-            return sb.toString();
-        }
+        sb.append('"');
+        return sb.toString();
     }
 
 }

@@ -31,10 +31,6 @@
     <name>Camel :: InfluxDB2</name>
     <description>Camel InfluxDB2 component</description>
 
-    <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
-    </properties>
-
     <dependencies>
 
         <dependency>

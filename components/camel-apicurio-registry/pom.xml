@@ -33,10 +33,6 @@
     <name>Camel :: Apicurio Registry</name>
     <description>Camel Apicurio Registry component</description>
 
-    <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
-    </properties>
-
     <dependencies>
         <!-- camel -->
         <dependency>

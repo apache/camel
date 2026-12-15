@@ -32,7 +32,6 @@
     <description>Camel Quartz support</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <camel.surefire.parallel>true</camel.surefire.parallel>
         <camel.surefire.parallel.factor>4</camel.surefire.parallel.factor>
     </properties>

@@ -32,7 +32,6 @@
     <description>Camel MINA support</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <camel.surefire.forkTimeout>1800</camel.surefire.forkTimeout>
     </properties>
 

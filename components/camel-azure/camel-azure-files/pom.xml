@@ -32,7 +32,6 @@
     <description>Camel Azure Files Component</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <supportLevel>Preview</supportLevel>
     </properties>
 
