@@ -75,7 +75,7 @@ public class SplitterTransactedStreamingNullEndTest extends ContextTestSupport {
         Exchange exchange = createExchangeWithBody(lazyIteratorOf("A", null, "B", "C", null));
         exchange.getExchangeExtension().setTransacted(true);
 
-        Exchange out = template.send("direct:start", exchange);
+        Exchange out = template.asyncSend("direct:start", exchange).get(20, TimeUnit.SECONDS);
 
         part.assertIsSatisfied();
         assertFalse(out.isFailed());
