@@ -33,10 +33,11 @@ import org.apache.camel.util.ObjectHelper;
 @Component("openfga")
 public class OpenFgaComponent extends HealthCheckComponent implements SSLContextParametersAware {
 
-    @Metadata
+    @Metadata(description = "The component configuration.")
     private OpenFgaConfiguration configuration = new OpenFgaConfiguration();
 
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Enable usage of global SSL context parameters.")
     private boolean useGlobalSslContextParameters;
 
     public OpenFgaComponent() {
@@ -98,6 +99,9 @@ public class OpenFgaComponent extends HealthCheckComponent implements SSLContext
         return configuration;
     }
 
+    /**
+     * The component configuration.
+     */
     public void setConfiguration(OpenFgaConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -188,7 +188,7 @@ two: check the module itself.
 | camel-netty-http | `components/camel-netty-http` | 18 | 0 | |
 | camel-opa | `components/camel-opa` | 1 | 0 | |
 | camel-openai | `components/camel-ai/camel-openai` | 1 | 0 | |
-| camel-openfga | `components/camel-openfga` | 17 | 1 | |
+| camel-openfga | `components/camel-openfga` | 17 | 1 | yes |
 | camel-opensearch | `components/camel-opensearch` | 0 | 2 | |
 | camel-paho | `components/camel-paho` | 0 | 2 | |
 | camel-paho-mqtt5 | `components/camel-paho-mqtt5` | 0 | 2 | |
