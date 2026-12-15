@@ -159,8 +159,9 @@ as intended.
 |NoDuplicateEffect |A side effect that is not idempotent happens at most once per message. A send to a local producer
 is not a side effect, and a send to a remote system is taken as not idempotent unless its facts or the user say
 otherwise.
-|NoDeadlock |While a request waits for its reply, or a send for room in a full queue, and the application is not
-stopping, some step can still run.
+|NoDeadlock |While the application runs and is not stopping, no wait lasts for good. A wait for a reply, or of a send
+for room in a full queue, lasts for good when no step can run, or when it has no bound and only threads that such waits
+hold could end it, whatever else can still run.
 |GroupCompletes |Every aggregation group that can form is completed, or stays in a repository that survives a restart.
 |Atomic |The steps inside one transaction all happen or none do, across a crash.
 |===
@@ -195,14 +196,31 @@ NoDeadlock is about a wait without a bound. An InOut send to `seda` waits at mos
 When it runs out, the request is removed from the queue and the exchange fails with `ExchangeTimedOutException`. So E7,
 a route that sends InOut to its own queue with one consumer, does not wait for ever on main: its nested send times out
 and fails the request. The model reports NoDeadlock as holding, and prints the run in which only the timeouts end the
-waits, so the user sees that the route works only by them. It reports NoDeadlock as broken with `timeout=0` (or a
-negative value), where the wait has no bound, and for a send with `blockWhenFull` and no `offerTimeout` that waits for
-room in a queue that only its own thread empties. A graceful stop is left out: it waits for the exchanges in flight, and
-ends by its own timeout. An outer InOut sender gets the failure of the nested send when its own timeout is longer. With
-both at the default, the outer sender's own wait started first and so ends first (read from the code): it gets its own
-timeout, and the later failure of the nested send does not replace it. For NoLoss and NoDuplicateEffect, a request that
-times out while it is still in the queue is removed from it and has no effect, while one that the consumer has already
-taken is still routed, so its effect can happen although the sender sees the failure.
+waits, so the user sees that the route works only by them. That run never ends a wait without a bound. The model reports
+NoDeadlock as broken with `timeout=0` (or a negative value), where the wait has no bound, and for a send with
+`blockWhenFull` and an `offerTimeout` of 0, the default, that waits for room in a queue that only its own thread
+empties. With an `offerTimeout` below 0 such a send fails at once, as without `blockWhenFull`.
+
+That no step at all can run is not enough to look for. A file consumer reads a failed file again, so with the routes of
+E7 behind a file input the outer wait runs out, the file is read again, and its new send times out, over and over, while
+the only consumer thread of the queue waits for ever. So the model also reports a wait for good when the waits without a
+bound form a cycle: an exchange waits without a bound for a request in queue Q (or for room in Q), and every consumer
+thread of Q is held by such a wait, directly or through other such waits; or the thread that took its request is. A send
+that waits for room in Q is not held while a request in Q has a sender whose wait has a timeout, as that request leaves
+Q when the wait runs out, which makes room. While the application runs, no step takes a wait out of such a set: no
+consumer thread of their queues is free, no request leaves a full one of them, and no reply comes to them. Other steps
+can only add to it, and only a crash or a stop ends it. The model reports the first state where it forms, with the run
+to it. With two consumer threads the second one takes the nested request, unless the first thread stalls before its
+nested send for the whole outer timeout, 30 seconds by default: the outer wait then runs out, the file is read again,
+and its new request takes the second thread as well. Camel does not rule such a stall out, and as time is not modelled,
+the model reports that run too.
+
+A graceful stop is left out: it waits for the exchanges in flight, and ends by its own timeout. An outer InOut sender
+gets the failure of the nested send when its own timeout is longer. With both at the default, the outer sender's own
+wait started first and so ends first (read from the code): it gets its own timeout, and the later failure of the nested
+send does not replace it. For NoLoss and NoDuplicateEffect, a request that times out while it is still in the queue is
+removed from it and has no effect, while one that the consumer has already taken is still routed, so its effect can
+happen although the sender sees the failure.
 
 The spike did not check all five under these names. It checked E4 as "the sum survives a restart", which is
 GroupCompletes for one group, and E5 as no lost update, which comes with the model of two instances in phase 2. Atomic
@@ -232,10 +250,11 @@ order can end differently (a partial order reduction): a step of a thread that o
 reads nothing another thread changes (so not the check of an idempotent consumer, which reads its repository), an InOnly
 send to a queue that is not full and that only that thread sends to (a send to a full queue fails, blocks or drops the
 message depending on whether a consumer took a request first), a take by a free consumer thread of a queue that cannot
-fill up, and once no crash and no stop is left, a step that only counts an effect, or completes the exchange that read a
-file or carries an aggregation group. The recover task of a persistent aggregation repository sends again all the groups
-it finds in one scan, as `RecoverTask` does, and an effect is counted up to twice, which is all NoDuplicateEffect needs.
-A test of the verify module compares the verdicts with and without the reduction.
+fill up within the bounds (not when a file can be read again after a seda wait ran out or a send failed on a full queue,
+which the bounds do not count), and once no crash and no stop is left, a step that only counts an effect, or completes
+the exchange that read a file or carries an aggregation group. The recover task of a persistent aggregation repository
+sends again all the groups it finds in one scan, as `RecoverTask` does, and an effect is counted up to twice, which is
+all NoDuplicateEffect needs. A test of the verify module compares the verdicts with and without the reduction.
 
 The story comes from a sentence per action of each model ("the file consumer reads f3", "key B is stored", "the JVM
 crashes"), filled in with the names of the run.

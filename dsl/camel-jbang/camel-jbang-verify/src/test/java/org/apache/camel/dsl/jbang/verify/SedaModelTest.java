@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.verify;
 
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.dsl.jbang.verify.Result.Verdict;
@@ -252,6 +253,155 @@ class SedaModelTest {
         SedaProducerModel offer = block.option("offerTimeout", "1s");
         assertThat(Verifier.check(routes, two, Map.of(block, offer)).properties())
                 .doesNotContain(Property.NO_DEADLOCK);
+    }
+
+    /**
+     * The routes of E7 with a file input, which reads a failed file again: the first route waits for the reply with a
+     * timeout, and the route of the queue sends to its own queue and waits without one.
+     */
+    static VerifyIntegration nested(ConsumerModel input, String outer, String inner, String consumers) {
+        SedaProducerModel first = new SedaProducerModel("a").option("waitForTaskToComplete", "Always");
+        SedaProducerModel second = new SedaProducerModel("a").option("waitForTaskToComplete", "Always");
+        first = outer == null ? first : first.option("timeout", outer);
+        second = inner == null ? second : second.option("timeout", inner);
+        SedaConsumerModel consumer = new SedaConsumerModel("a");
+        consumer = consumers == null ? consumer : consumer.option("concurrentConsumers", consumers);
+        return VerifyIntegration.of(
+                VerifyRoute.of(input, first),
+                VerifyRoute.of(consumer, FilterModel.headerAbsent("nested", LocalStep.setHeader("nested"), second), API));
+    }
+
+    @Test
+    void aWaitWithoutABoundThatOnlyHeldThreadsCouldEndIsADeadlockWhateverElseRuns() {
+        Bounds bounds = Bounds.of(F1).withCrashes(0).withStops(0).withFailedCalls(0);
+        VerifyIntegration routes = nested(new FileConsumerModel("in"), null, "0", null);
+        Result result = Verifier.check(routes, bounds);
+
+        // the outer wait can still time out and the file be read again, but the only consumer thread waits for good
+        assertThat(result.verdict(Property.NO_DEADLOCK)).isEqualTo(Verdict.FAILED);
+        assertThat(String.join(" ", result.story(Property.NO_DEADLOCK)).replaceAll(" +", " ")).endsWith(
+                "So the only consumer thread of seda:a waits without a timeout for the reply to f1, which waits in the"
+                                                                                                        + " queue of seda:a for a free consumer thread. Other steps can still run, but none of them ends that"
+                                                                                                        + " wait.");
+        // the run is the real run to the first state where it waits for good, which the full search finds as well
+        Program program = new Program(routes, bounds, Map.of());
+        Search.Run run = new Search(program, bounds).run().runs().get(Property.NO_DEADLOCK);
+        // it ends with the nested send, before any timeout
+        assertThat(run.steps().stream().flatMap(List::stream)).noneMatch(e -> e instanceof Event.TimedOut)
+                .last().isInstanceOf(Event.Queued.class);
+        assertThat(new Outcome(program).stuck(run.last())).singleElement()
+                .satisfies(x -> assertThat(x.waitsFor().timeout()).isZero());
+        assertThat(new Search(program, bounds, false).run().runs()).containsKey(Property.NO_DEADLOCK);
+    }
+
+    @Test
+    void aWaitWithABoundOrAFreeConsumerThreadOrNoWaitIsNoDeadlock() {
+        Bounds bounds = Bounds.of(F1).withCrashes(0).withStops(0).withFailedCalls(0);
+        ConsumerModel file = new FileConsumerModel("in");
+        ConsumerModel request = new ExternalConsumerModel("mina:tcp://localhost:9876?sync=true").inOut();
+
+        // the nested wait times out
+        Result bounded = Verifier.check(nested(file, null, null, null), bounds);
+        assertThat(bounded.verdict(Property.NO_DEADLOCK)).isEqualTo(Verdict.OK);
+        assertThat(bounded.timedOut()).isNotEmpty();
+        // a second consumer thread takes the nested request, when only one request at a time reaches the queue
+        assertThat(Verifier.check(nested(request, null, "0", "2"), bounds).verdict(Property.NO_DEADLOCK))
+                .isEqualTo(Verdict.OK);
+        assertThat(Verifier.check(nested(file, "0", "0", "2"), bounds).verdict(Property.NO_DEADLOCK))
+                .isEqualTo(Verdict.OK);
+        // with a file and an outer timeout, the outer wait can run out before the nested send (the first thread stalls
+        // for the whole timeout), and the file read again takes the second thread, so both threads wait for good
+        Result reread = Verifier.check(nested(file, null, "0", "2"), bounds);
+        assertThat(reread.verdict(Property.NO_DEADLOCK)).isEqualTo(Verdict.FAILED);
+        assertThat(String.join(" ", reread.story(Property.NO_DEADLOCK))).contains("f1 is read again");
+        // an InOnly nested send does not wait
+        VerifyIntegration inOnly = VerifyIntegration.of(
+                VerifyRoute.of(file, new SedaProducerModel("a").option("waitForTaskToComplete", "Always")),
+                VerifyRoute.of(new SedaConsumerModel("a"),
+                        FilterModel.headerAbsent("nested", LocalStep.setHeader("nested"),
+                                new SedaProducerModel("a").option("waitForTaskToComplete", "Never").option("timeout", "0")),
+                        API));
+        assertThat(Verifier.check(inOnly, bounds).verdict(Property.NO_DEADLOCK)).isEqualTo(Verdict.OK);
+    }
+
+    @Test
+    void aSendThatWaitsForRoomIsFreedWhenTheWaitOfAQueuedRequestRunsOut() {
+        Bounds bounds = Bounds.of(F1).withCrashes(0).withStops(0).withFailedCalls(0);
+        SedaProducerModel outer = new SedaProducerModel("b").option("waitForTaskToComplete", "Always").option("size", "1");
+        SedaProducerModel block = new SedaProducerModel("b").option("blockWhenFull", "true").option("size", "1");
+        SedaConsumerModel b = new SedaConsumerModel("b").option("size", "1");
+        // the only thread of seda:b blocks on its full queue, but the request there is the file read again, whose wait
+        // runs out and takes it out of the queue
+        VerifyIntegration self = VerifyIntegration.of(
+                VerifyRoute.of(new FileConsumerModel("in"), outer),
+                VerifyRoute.of(b, FilterModel.headerAbsent("nested", LocalStep.setHeader("nested"), block), API));
+        // the same through a second queue: the thread of seda:b waits without a bound for seda:c, whose thread blocks
+        // on the full queue of seda:b
+        VerifyIntegration twoQueues = VerifyIntegration.of(
+                VerifyRoute.of(new FileConsumerModel("in"), outer),
+                VerifyRoute.of(b, FilterModel.headerAbsent("nested", LocalStep.setHeader("nested"),
+                        new SedaProducerModel("c").option("waitForTaskToComplete", "Always").option("timeout", "0")), API),
+                VerifyRoute.of(new SedaConsumerModel("c"), block));
+
+        for (VerifyIntegration routes : List.of(self, twoQueues)) {
+            Result result = Verifier.check(routes, bounds);
+            assertThat(result.verdict(Property.NO_DEADLOCK)).isEqualTo(Verdict.OK);
+            assertThat(String.join(" ", result.timedOut())).contains("its request leaves the queue");
+        }
+    }
+
+    @Test
+    void theRunThatHoldsByTheTimeoutsNeverEndsAWaitWithoutABound() {
+        // the outer wait has no bound, and the nested wait of the consumer thread has the default timeout
+        VerifyIntegration routes = VerifyIntegration.of(
+                VerifyRoute.of(new ExternalConsumerModel("mina:tcp://localhost:9876?sync=true").inOut(),
+                        new SedaProducerModel("a").option("timeout", "0")),
+                VerifyRoute.of(new SedaConsumerModel("a"),
+                        FilterModel.headerAbsent("nested", LocalStep.setHeader("nested"), new SedaProducerModel("a")),
+                        API));
+        Result result = Verifier.check(routes, Bounds.of(F1).withCrashes(0).withFailedCalls(0));
+
+        assertThat(result.verdict(Property.NO_DEADLOCK)).isEqualTo(Verdict.OK);
+        String story = String.join(" ", result.timedOut()).replaceAll(" +", " ");
+        assertThat(story).contains("The wait of f1 for seda:a runs out after 30000 ms")
+                .doesNotContain("outer wait").doesNotContain("runs out after 0 ms")
+                .endsWith("So only the timeouts end the waits, as the only consumer thread of seda:a waits for the reply"
+                          + " to f1, which waits in the queue of seda:a for a free consumer thread.");
+    }
+
+    @Test
+    void anOfferTimeoutBelowZeroFailsTheSendAtOnce() {
+        Bounds two = Bounds.of(F1, F2).withCrashes(0).withFailedCalls(0);
+        SedaConsumerModel one = new SedaConsumerModel("a").option("size", "1");
+        SedaProducerModel send = new SedaProducerModel("a").option("blockWhenFull", "true").option("offerTimeout", "-1");
+        VerifyIntegration routes = fileToSeda(send, one);
+
+        Walk walk = new Walk(routes, two).take(Event.Read.class).take(Event.Queued.class).take(Event.Read.class);
+        assertThat(walk.next()).first().isEqualTo("SendFailed");
+        walk.take(Event.SendFailed.class);
+        assertThat(walk.events.get(0)).isInstanceOfSatisfying(Event.SendFailed.class, f -> assertThat(f.why())
+                .isEqualTo("the queue is full, and with an offerTimeout below 0 the send does not wait for room"));
+        assertThat(Verifier.check(routes, two).properties()).doesNotContain(Property.NO_DEADLOCK);
+        assertThat(send.blocks()).isFalse();
+        assertThat(send.option("offerTimeout", "0").blocks()).isTrue();
+    }
+
+    @Test
+    void readsWaitForTaskToCompleteIgnoringCaseAsCamelDoes() {
+        assertThat(new SedaProducerModel("a").option("waitForTaskToComplete", "always").waits(false)).isTrue();
+        assertThat(new SedaProducerModel("a").option("waitForTaskToComplete", "ifReplyExpected").waits(true)).isTrue();
+        assertThat(new SedaProducerModel("a").option("waitForTaskToComplete", "ifreplyexpected").waits(false))
+                .isFalse();
+        assertThat(new SedaProducerModel("a").option("waitForTaskToComplete", "NEVER").waits(true)).isFalse();
+        assertThat(Verifier.check(fileToSeda(new SedaProducerModel("a").option("waitForTaskToComplete", "always"),
+                new SedaConsumerModel("a")), ONE).properties()).contains(Property.NO_DEADLOCK);
+        assertThat(new SedaProducerModel("a").option("waitForTaskToComplete", "always").limitations()).isEmpty();
+        assertThat(new SedaProducerModel("a").option("waitForTaskToComplete", "{{wait}}").limitations()).singleElement()
+                .asString().isEqualTo("waitForTaskToComplete={{wait}}: not Never, Always or IfReplyExpected, such as a"
+                                      + " property placeholder the model does not resolve");
+        VerifyIntegration unknown = fileToSeda(new SedaProducerModel("a").option("waitForTaskToComplete", "Sometimes"),
+                new SedaConsumerModel("a"));
+        assertThat(Verifier.check(unknown, ONE).verdict(Property.NO_LOSS)).isEqualTo(Verdict.NOT_CHECKED);
     }
 
     @Test

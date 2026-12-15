@@ -27,7 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * by the timeouts: the outer wait, which started first, runs out first and the client gets the failure, then the nested
  * send times out and its request leaves the queue, which the report shows as the run NoDeadlock holds by. A failure
  * that goes back to the client is not a loss. With {@code timeout=0} the only consumer thread waits for ever for a
- * request that waits in its own queue.
+ * request that waits in its own queue: the run ends as soon as it does, as the timeout of the outer wait, which can
+ * still run, does not end that wait.
  */
 class E7AcceptanceTest {
 
@@ -118,9 +119,8 @@ class E7AcceptanceTest {
                           1. r1 (body 1) is read. r1 is put in the queue of seda:input, and the sender waits for the reply. A consumer thread
                              of seda:input takes r1. filter(${header.nested} == null) is true for r1. r1 is put in the queue of seda:input,
                              and the sender waits for the reply.
-                          2. The outer wait of r1 for seda:input runs out after 30000 ms, so it fails. The client of r1 gets the failure.
                           So the only consumer thread of seda:input waits without a timeout for the reply to r1, which waits in the queue of
-                          seda:input for a free consumer thread, and no step can run.
+                          seda:input for a free consumer thread. Other steps can still run, but none of them ends that wait.
                         """);
     }
 }

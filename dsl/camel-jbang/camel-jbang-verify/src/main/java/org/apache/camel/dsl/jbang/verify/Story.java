@@ -300,7 +300,7 @@ final class Story {
         return switch (property) {
             case NO_DUPLICATE_EFFECT -> "So " + m.name() + " " + effect.twice() + ".";
             case GROUP_COMPLETES -> "So " + group(m) + " was dropped before it was completed.";
-            case NO_DEADLOCK -> deadlock(run.last());
+            case NO_DEADLOCK -> deadlock(run);
             case NO_LOSS -> lossEnding(run, m, effect);
         };
     }
@@ -347,35 +347,50 @@ final class Story {
         return "So the client of " + m.name() + what + " cannot tell that the call happened.";
     }
 
-    private String deadlock(State last) {
-        return "So " + waits(last, true) + ", and no step can run.";
+    private String deadlock(Run run) {
+        String end = run.violation().othersRun()
+                ? ". Other steps can still run, but none of them ends that wait."
+                : ", and no step can run.";
+        return "So " + waits(run.last(), true) + end;
     }
 
     /**
-     * What waits in the state, where no step but the timeouts can run, starting in lower case: a consumer thread that
-     * waits for a request in its own queue if there is one, else the first exchange that waits; for ever, or until its
-     * timeout.
+     * What waits in the state, starting in lower case: a consumer thread that waits for a request in its own queue if
+     * there is one, else the first exchange that waits. For ever: among the exchanges that wait for good
+     * ({@link Outcome#stuck}), if any, else those that wait without a bound, in a state where no step can run. Until
+     * its timeout: among the waits with a timeout, in a state where no step but the timeouts can run, so a wait without
+     * a bound is never said to end.
      */
     private String waits(State last, boolean forEver) {
-        List<Exchange> waiting = new ArrayList<>(
-                last.exchanges().stream()
-                        .filter(x -> x.waitsFor() != null && (!forEver || x.waitsFor().timeout() <= 0)).toList());
-        if (waiting.isEmpty()) {
-            for (Exchange x : last.exchanges()) {
-                SedaProducerModel full = outcome.blocked(last, x);
+        List<Exchange> stuck = forEver ? outcome.stuck(last) : List.of();
+        List<Exchange> candidates = stuck.isEmpty() ? last.exchanges() : stuck;
+        List<Exchange> waiting = candidates.stream()
+                .filter(x -> x.waitsFor() != null
+                        && (forEver ? x.waitsFor().timeout() <= 0 : x.waitsFor().timeout() > 0))
+                .toList();
+        List<Exchange> queued = waiting.stream().filter(x -> queued(last, x)).toList();
+        Exchange x = queued.stream().filter(w -> program.sedaRoute(w.waitsFor().queue()) == w.route()).findFirst()
+                .orElse(queued.isEmpty() ? null : queued.get(0));
+        if (x == null) {
+            for (Exchange b : candidates) {
+                SedaProducerModel full = outcome.blocked(last, b);
                 if (full != null) {
-                    return subject(program.message(x)) + " waits for room in the full queue of seda:" + full.endpoint()
+                    return subject(program.message(b)) + " waits for room in the full queue of seda:" + full.endpoint()
                            + " (blockWhenFull), which no consumer thread takes from";
                 }
             }
-            return "nothing waits";
+            if (waiting.isEmpty()) {
+                return "nothing waits";
+            }
+            x = waiting.get(0);
         }
-        Exchange x = waiting.stream().filter(w -> program.sedaRoute(w.waitsFor().queue()) == w.route()).findFirst()
-                .orElse(waiting.get(0));
         String how = forEver ? " waits without a timeout for " : " waits for ";
         String queue = "seda:" + x.waitsFor().queue();
         int route = program.sedaRoute(x.waitsFor().queue());
         String who = subject(program.message(x));
+        if (!queued(last, x)) {
+            return who + how + "its reply from " + queue + ", and the consumer thread that took its request waits as well";
+        }
         if (route == x.route()) {
             int threads = program.route(route).threads().size();
             String thread = threads == 1
@@ -385,6 +400,14 @@ final class Story {
                    + " for a free consumer thread";
         }
         return who + how + "its reply from " + queue + ", which no free consumer thread takes";
+    }
+
+    /**
+     * Whether the request of the exchange that waits for a reply is still in its queue.
+     */
+    private static boolean queued(State last, Exchange x) {
+        return last.queues().getOrDefault(x.waitsFor().queue(), List.of()).stream()
+                .anyMatch(r -> r.replyTo() == x.waitsFor().id());
     }
 
     private String completed(Event.GroupCompleted g) {

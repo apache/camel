@@ -142,6 +142,7 @@ final class Search {
     private final Bounds bounds;
     private final boolean reduce;
     private final Outcome outcome;
+    private Boolean readsBounded;
 
     Search(Program program, Bounds bounds) {
         this(program, bounds, true);
@@ -176,7 +177,7 @@ final class Search {
             Successors next = expand(s);
             if (properties.contains(Property.NO_DEADLOCK)) {
                 found(runs, timedOutStops, Property.NO_DEADLOCK, s, outcome.deadlock(s, next.steps()), parents);
-                if (timedOut == null && outcome.deadlock(s, next.steps() - next.timeouts) != null) {
+                if (timedOut == null && outcome.waiting(s, next.steps() - next.timeouts) != null) {
                     timedOut = timedOut(s, next, parents);
                 }
             }
@@ -201,10 +202,10 @@ final class Search {
      */
     private Run timedOut(State s, Successors next, Map<State, Edge> parents) {
         List<List<Event>> steps = path(s, parents);
-        Outcome.Violation stuck = outcome.deadlock(s, next.steps() - next.timeouts);
+        Outcome.Violation stuck = outcome.waiting(s, next.steps() - next.timeouts);
         State last = s;
         Successors at = next;
-        while (outcome.deadlock(last, at.steps() - at.timeouts) != null && at.timeouts > 0) {
+        while (outcome.waiting(last, at.steps() - at.timeouts) != null && at.timeouts > 0) {
             Change timeout = at.changes().get(at.firstTimeout);
             steps.add(List.copyOf(timeout.events));
             last = timeout.state();
@@ -298,10 +299,11 @@ final class Search {
      * or puts a request in a queue that is not full and that only its thread sends to, and changes nothing that another
      * step reads or that the properties read, the search takes that step alone from the state. So is the take of a
      * request that nobody waits for by a free consumer thread, when the stop does not purge the queue and the bounds
-     * cannot fill it. No other step can come before such a step and change what it does, or be changed by it, so any
-     * order of the two ends in the same state; and a crash or a stop before it ends as one after it, as what it changes
-     * is lost either way. The search loses no state that differs in what the properties read, and a state where it
-     * takes a step alone is not at rest and has a step to run.
+     * cannot fill it, as only they make the input read a message again ({@link #readsBounded}). No other step can come
+     * before such a step and change what it does, or be changed by it, so any order of the two ends in the same state;
+     * and a crash or a stop before it ends as one after it, as what it changes is lost either way. The search loses no
+     * state that differs in what the properties read, and a state where it takes a step alone is not at rest and has a
+     * step to run.
      */
     private boolean reduce(Successors next, State s) {
         Set<Integer> seen = new HashSet<>();
@@ -324,7 +326,7 @@ final class Search {
                 List<Request> queue = next.queue(seda.endpoint());
                 Integer free = program.route(r).threads().stream().filter(t -> !seen.contains(t)).findFirst()
                         .orElse(null);
-                if (!queue.isEmpty() && queue.get(0).replyTo() == 0 && free != null
+                if (!queue.isEmpty() && queue.get(0).replyTo() == 0 && free != null && readsBounded()
                         && program.queueSize(seda.endpoint()) - queue.size() > fillBound()) {
                     Successors one = new Successors(program, s, bounds.failedCalls());
                     one.branch().take(r, free);
@@ -372,8 +374,9 @@ final class Search {
     }
 
     /**
-     * More requests than a queue can hold at once within the bounds: each message and record, read again after each
-     * crash, stop and failed call, once on its own and once in a group, and sent by each seda producer of the routes.
+     * More requests than a queue can hold at once within the bounds, when {@link #readsBounded}: each message and
+     * record, read again after each crash, stop and failed call, once on its own and once in a group, and sent by each
+     * seda producer of the routes.
      */
     private int fillBound() {
         int units = program.messages().stream().mapToInt(m -> 1 + m.parts()).sum();
@@ -383,6 +386,39 @@ final class Search {
                     .count();
         }
         return 2 * units * producers * (1 + bounds.crashes() + bounds.stops() + bounds.failedCalls());
+    }
+
+    /**
+     * Whether only the bounds make the input read a message again, so that {@link #fillBound} holds. A file consumer
+     * reads a file again after any failure of its exchange, and a seda send fails without a bound in two cases: its
+     * wait for the reply runs out ({@code timeout} above 0), or it finds its queue full, which a queue that holds no
+     * more than the fill bound may be. Each such failure can leave one more request downstream, so with either the
+     * search does not take a request alone.
+     */
+    private boolean readsBounded() {
+        if (readsBounded == null) {
+            boolean bounded = true;
+            if (program.input() instanceof FileConsumerModel) {
+                List<SedaProducerModel> sends = new ArrayList<>();
+                for (int r = 0; r < program.routes(); r++) {
+                    for (Program.Instr instr : program.route(r).instrs()) {
+                        if (instr.step() instanceof SedaProducerModel seda) {
+                            sends.add(seda);
+                        }
+                    }
+                }
+                // an exchange expects a reply only after a send that sends InOut, as a file consumer reads InOnly
+                boolean inOut = sends.stream().anyMatch(SedaProducerModel::sendsInOut);
+                for (SedaProducerModel seda : sends) {
+                    if (seda.waits(inOut) && seda.timeout() > 0
+                            || seda.failsWhenFull() && program.queueSize(seda.endpoint()) <= fillBound()) {
+                        bounded = false;
+                    }
+                }
+            }
+            readsBounded = bounded;
+        }
+        return readsBounded;
     }
 
     /**

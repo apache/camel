@@ -164,6 +164,7 @@ class SearchTest {
         AggregatorModel interval = new AggregatorModel("constant(true)", API).option("completionInterval", "5s");
         VerifyIntegration aggregator = VerifyIntegration.of(VerifyRoute.of(new FileConsumerModel("in"), interval));
         Bounds two = Bounds.of(new VerifyMessage("f1", "A"), new VerifyMessage("f2", "B"));
+        Bounds one = Bounds.of(new VerifyMessage("f1", "A")).withCrashes(0).withFailedCalls(0);
         List<Object[]> checks = List.of(
                 new Object[] { aggregator, two, Map.of() },
                 new Object[] { aggregator, two, Map.of(interval, interval.repository(Repository.persistent("g"))) },
@@ -174,6 +175,21 @@ class SearchTest {
                 new Object[] { VerifyIntegration.of(E1AcceptanceTest.E1), E1AcceptanceTest.BOUNDS, Map.of() },
                 new Object[] { E2AcceptanceTest.E2, E2AcceptanceTest.BOUNDS.withCrashes(1), Map.of() },
                 new Object[] { E7AcceptanceTest.e7("30000"), E7AcceptanceTest.BOUNDS.withCrashes(1).withStops(1), Map.of() },
+                new Object[] { E7AcceptanceTest.e7("0"), E7AcceptanceTest.BOUNDS.withCrashes(1).withStops(1), Map.of() },
+                // a consumer thread that waits for good while the file is read again; with two threads, a second read
+                // takes the other thread
+                new Object[] { SedaModelTest.nested(new FileConsumerModel("in"), null, "0", null), one, Map.of() },
+                new Object[] { SedaModelTest.nested(new FileConsumerModel("in"), null, "0", "2"), one, Map.of() },
+                new Object[] {
+                        SedaModelTest.nested(new FileConsumerModel("in"), null, null, null), one.withStops(1), Map.of() },
+                // a file read again after a timeout sends to a queue downstream each time
+                new Object[] {
+                        VerifyIntegration.of(
+                                VerifyRoute.of(new FileConsumerModel("in"), new SedaProducerModel("a").inOut()
+                                        .option("timeout", "1000")),
+                                VerifyRoute.of(new SedaConsumerModel("a"), new SedaProducerModel("b")),
+                                VerifyRoute.of(new SedaConsumerModel("b"), API)),
+                        two.withCrashes(0).withFailedCalls(0), Map.of() },
                 new Object[] {
                         VerifyIntegration.of(
                                 VerifyRoute.of(new FileConsumerModel("in"), new SedaProducerModel("a")),
@@ -239,7 +255,11 @@ class SearchTest {
             // the states are not compared: a search stops once every property has a run, which may come sooner in the
             // full search
             assertThat(reduced.runs().keySet()).isEqualTo(full.runs().keySet());
+            assertThat(reduced.timedOut() != null).isEqualTo(full.timedOut() != null);
         }
+        // the seda InOut sends of E7 can wait, so NoDeadlock is among the properties compared
+        assertThat(new Program(E7AcceptanceTest.e7("30000"), E7AcceptanceTest.BOUNDS, Map.of()).properties())
+                .contains(Property.NO_DEADLOCK);
     }
 
     /**

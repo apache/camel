@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.verify;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -43,8 +45,10 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * its sender knows. That holds only when none of its effects happened: when one did, the client is told of a failure
  * while part of the message, or all of it, went through, which NoLoss reports.</li>
  * <li>NoDuplicateEffect: a remote call that is not idempotent happens at most once per message.</li>
- * <li>NoDeadlock: while the application runs and is not stopping, whenever an exchange waits for a reply, some step of
- * the routes can still run, the end of a wait by its timeout included.</li>
+ * <li>NoDeadlock: while the application runs and is not stopping, no exchange waits for good. An exchange waits for
+ * good when it waits for a reply, or for room in a full queue, and no step of the routes can run, the end of a wait by
+ * its timeout included; or, whatever else can still run, when its wait has no bound and only threads that such waits
+ * hold could end it (see {@link #stuck}).</li>
  * <li>GroupCompletes: no aggregation group is dropped before it is completed.</li>
  * </ul>
  */
@@ -55,14 +59,19 @@ final class Outcome {
      * message whose failure went back to its client although one of its effects happened ({@code failedBack}), the
      * remote call that happened, or null for the end of a route.
      */
-    record Violation(VerifyMessage message, RemoteSend effect, boolean failedBack, AggregatorModel block) {
+    record Violation(
+            VerifyMessage message, RemoteSend effect, boolean failedBack, AggregatorModel block, boolean othersRun) {
 
         Violation(VerifyMessage message, RemoteSend effect) {
-            this(message, effect, false, null);
+            this(message, effect, false, null, false);
         }
 
         Violation(VerifyMessage message, RemoteSend effect, boolean failedBack) {
-            this(message, effect, failedBack, null);
+            this(message, effect, failedBack, null, false);
+        }
+
+        Violation(VerifyMessage message, RemoteSend effect, boolean failedBack, AggregatorModel block) {
+            this(message, effect, failedBack, block, false);
         }
     }
 
@@ -154,10 +163,28 @@ final class Outcome {
     }
 
     /**
-     * The exchange that waits while no step of the routes can run, or null: for a reply, or for room in a full queue
-     * ({@code blockWhenFull} without {@code offerTimeout}).
+     * The exchange that waits for good, or null: one that waits while no step of the routes can run ({@link #waiting}),
+     * or else the first one that is {@link #stuck}, whatever else can still run, such as the reads of an input that
+     * reads a failed file again, or the timeouts of other waits ({@code othersRun}).
      */
     Violation deadlock(State s, int steps) {
+        Violation waiting = waiting(s, steps);
+        if (waiting != null) {
+            return waiting;
+        }
+        if (!s.up() || s.stopping()) {
+            return null;
+        }
+        List<Exchange> stuck = stuck(s);
+        return stuck.isEmpty() ? null : new Violation(program.message(stuck.get(0)), null, false, null, true);
+    }
+
+    /**
+     * The exchange that waits while no step of the routes can run, or null: for a reply, or for room in a full queue
+     * ({@code blockWhenFull} without {@code offerTimeout}). With the steps other than the timeouts, it tells a state
+     * where only the timeouts can run.
+     */
+    Violation waiting(State s, int steps) {
         if (!s.up() || s.stopping() || steps > 0) {
             return null;
         }
@@ -167,6 +194,78 @@ final class Outcome {
             }
         }
         return null;
+    }
+
+    /**
+     * The exchanges that wait for good whatever else runs, in the order of the state. Such an exchange waits without a
+     * bound on a queue: for a reply with a {@code timeout} of 0 or less, or for room in a full queue
+     * ({@code blockWhenFull} without {@code offerTimeout}). And only threads that such waits hold could end its wait:
+     * the thread that took its request, or, while its request is in the queue or the queue is full, every consumer
+     * thread of the queue. A full queue also gets room when the wait of the sender of one of its requests runs out, as
+     * that request leaves it, so a send that waits for room there is not held. A thread is held when the exchange it
+     * runs is such an exchange. This is the largest set of exchanges that meets this, so it holds the waits without a
+     * bound that form a cycle, and those that wait on such a cycle. While the application runs, no step takes an
+     * exchange out of it: no consumer thread of their queues is free, no request leaves a full one of them, and no
+     * reply comes to them; so other steps can only add to it, and only a crash or a stop ends it.
+     */
+    List<Exchange> stuck(State s) {
+        List<Exchange> xs = s.exchanges();
+        Map<Integer, Integer> first = new HashMap<>();
+        String[] queue = new String[xs.size()];
+        for (int i = 0; i < xs.size(); i++) {
+            Exchange x = xs.get(i);
+            first.putIfAbsent(x.thread(), i);
+            if (x.waitsFor() != null) {
+                queue[i] = x.waitsFor().timeout() <= 0 ? x.waitsFor().queue() : null;
+            } else {
+                SedaProducerModel full = blocked(s, x);
+                queue[i] = full == null ? null : full.endpoint();
+            }
+        }
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (int i = 0; i < xs.size(); i++) {
+                if (queue[i] != null && !held(s, xs.get(i), queue[i], first, queue)) {
+                    queue[i] = null;
+                    changed = true;
+                }
+            }
+        }
+        List<Exchange> stuck = new ArrayList<>();
+        for (int i = 0; i < xs.size(); i++) {
+            if (queue[i] != null) {
+                stuck.add(xs.get(i));
+            }
+        }
+        return stuck;
+    }
+
+    /**
+     * Whether only held threads could end the wait of exchange {@code x} on the queue: the thread that took its
+     * request, or, when its request is in the queue or it waits for room, every consumer thread of the queue. A send
+     * that waits for room is not held when a request of the queue has a sender whose wait has a timeout.
+     */
+    private boolean held(State s, Exchange x, String queue, Map<Integer, Integer> first, String[] held) {
+        if (x.waitsFor() != null) {
+            int id = x.waitsFor().id();
+            for (Exchange taker : s.exchanges()) {
+                if (taker.replyTo() == id) {
+                    return held[first.get(taker.thread())] != null;
+                }
+            }
+            if (s.queues().getOrDefault(queue, List.of()).stream().noneMatch(r -> r.replyTo() == id)) {
+                return false;
+            }
+        } else if (s.queues().getOrDefault(queue, List.of()).stream()
+                .anyMatch(r -> r.replyTo() != 0 && s.exchanges().stream().anyMatch(w -> w.waitsFor() != null
+                        && w.waitsFor().id() == r.replyTo() && w.waitsFor().timeout() > 0))) {
+            // the wait of the sender of a request in the full queue can run out, which takes the request out of it
+            return false;
+        }
+        int route = program.sedaRoute(queue);
+        return route >= 0 && program.route(route).threads().stream()
+                .allMatch(t -> first.containsKey(t) && held[first.get(t)] != null);
     }
 
     /**

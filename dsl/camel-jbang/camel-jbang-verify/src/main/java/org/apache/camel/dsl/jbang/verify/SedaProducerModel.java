@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.verify;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import org.apache.camel.dsl.jbang.verify.State.Exchange;
 
@@ -39,8 +40,9 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * {@code ExchangeTimedOutException}; a request that a consumer has taken is still routed, and its reply is ignored.
  * With 0 or less the wait has no bound.</li>
  * <li><b>a full queue</b> ({@code size}, 1000 by default): the send fails, or with {@code blockWhenFull} waits for room
- * (and fails at any moment with {@code offerTimeout}), or with {@code discardWhenFull} drops the message on purpose and
- * goes on; a send that waits for its reply fails instead.</li>
+ * ({@code offerTimeout} of 0, the default; above 0 it fails at any moment, and below 0 it fails at once, as
+ * {@code queue.add} does without {@code blockWhenFull}), or with {@code discardWhenFull} drops the message on purpose
+ * and goes on; a send that waits for its reply fails instead.</li>
  * <li><b>crash and stop</b>: a crash takes the queue. See {@link SedaConsumerModel} for the stop.</li>
  * </ul>
  * A queue that no route consumes is outside the model, as is {@code failIfNoConsumers} and
@@ -100,27 +102,43 @@ public final class SedaProducerModel extends Step {
     }
 
     /**
-     * Whether a send of an exchange waits for the reply.
+     * Whether a send of an exchange waits for the reply. Camel reads {@code waitForTaskToComplete} ignoring case
+     * ({@code EnumTypeConverter}); a value that is none of the three is a limitation rule.
      */
     boolean waits(boolean exchangeInOut) {
-        String wait = options.get("waitForTaskToComplete", "IfReplyExpected");
-        return "Always".equals(wait) || "IfReplyExpected".equals(wait) && (inOut || exchangeInOut);
+        String wait = options.get("waitForTaskToComplete", "IfReplyExpected").trim();
+        return "Always".equalsIgnoreCase(wait) || "IfReplyExpected".equalsIgnoreCase(wait) && (inOut || exchangeInOut);
     }
 
     /**
      * Whether a send can wait for a reply, when the input of the routes expects a reply or not, or wait without a bound
-     * for room in a full queue ({@code blockWhenFull} without {@code offerTimeout}).
+     * for room in a full queue ({@code blockWhenFull} with an {@code offerTimeout} of 0).
      */
     boolean canWait(boolean inputReplies) {
         return waits(inputReplies) || blocks();
     }
 
     /**
-     * Whether a send to a full queue waits for room without a bound.
+     * Whether a send to a full queue waits for room without a bound: with {@code blockWhenFull} and an
+     * {@code offerTimeout} of 0 ({@code queue.put}). Below 0 the send fails at once ({@code queue.add}).
      */
     boolean blocks() {
-        return options.bool("blockWhenFull", false)
-                && Objects.requireNonNullElse(options.duration("offerTimeout", 0), 0L) <= 0;
+        return options.bool("blockWhenFull", false) && offerTimeout() == 0;
+    }
+
+    /**
+     * Whether a send to a full queue can fail: it does unless it waits for room, or drops the message on purpose
+     * ({@code discardWhenFull}) as it does not wait for the reply.
+     */
+    boolean failsWhenFull() {
+        if (options.bool("discardWhenFull", false)) {
+            return waits(true);
+        }
+        return !blocks();
+    }
+
+    private long offerTimeout() {
+        return Objects.requireNonNullElse(options.duration("offerTimeout", 0), 0L);
     }
 
     @Override
@@ -139,6 +157,11 @@ public final class SedaProducerModel extends Step {
         List<String> rules = new ArrayList<>(options.unread(List.of("size"), List.of("timeout", "offerTimeout")));
         rules.addAll(options.unreadFlags(List.of(
                 "blockWhenFull", "discardWhenFull", "failIfNoConsumers", "discardIfNoConsumers")));
+        String wait = options.get("waitForTaskToComplete", null);
+        if (wait != null && Stream.of("Never", "Always", "IfReplyExpected").noneMatch(wait.trim()::equalsIgnoreCase)) {
+            rules.add("waitForTaskToComplete=" + wait + ": not Never, Always or IfReplyExpected, such as a property"
+                      + " placeholder the model does not resolve");
+        }
         for (String option : List.of("failIfNoConsumers", "discardIfNoConsumers")) {
             if (options.bool(option, false)) {
                 rules.add(option + ": acts only when no consumer takes from the queue, which the seda model does not"
@@ -176,10 +199,13 @@ public final class SedaProducerModel extends Step {
             change.fail();
         } else if (!blocks()) {
             Change change = next.branch();
-            change.event(new Event.SendFailed(m, this, "the queue is still full after offerTimeout"));
+            change.event(new Event.SendFailed(
+                    m, this, offerTimeout() > 0
+                            ? "the queue is still full after offerTimeout"
+                            : "the queue is full, and with an offerTimeout below 0 the send does not wait for room"));
             change.fail();
         }
-        // with blockWhenFull and no offerTimeout the send waits until a consumer takes from the queue, which NoDeadlock
-        // counts as a wait (Outcome.deadlock)
+        // with blockWhenFull and an offerTimeout of 0 the send waits until a consumer takes from the queue, which
+        // NoDeadlock counts as a wait (Outcome.deadlock)
     }
 }
