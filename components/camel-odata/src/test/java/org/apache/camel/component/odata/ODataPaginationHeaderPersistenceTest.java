@@ -26,7 +26,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.patch;
+import static com.github.tomakehurst.wiremock.client.WireMock.patchRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -184,10 +188,57 @@ public class ODataPaginationHeaderPersistenceTest extends CamelTestSupport {
         // The incoming ETag should be removed after being moved to If-Match
         producer.process(exchange);
 
+        // Verify the second request carried If-Match: W/"version-1"
+        wireMock.verify(getRequestedFor(urlPathEqualTo("/odata/Products(1)"))
+                .withHeader("If-Match", equalTo("W/\"version-1\"")));
+
         assertEquals(200, exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE));
         // No ETag in response, so header should be absent (not contain the stale value from the first response)
         assertNull(exchange.getMessage().getHeader(ODataConstants.ETAG),
                 "ETag should be absent when response has no ETag");
+    }
+
+    @Test
+    void testETagClearedAfter204WithoutETag() throws Exception {
+        // First: a GET that returns an ETag
+        wireMock.stubFor(get(urlPathEqualTo("/odata/Products(1)"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                                {
+                                  "ID": 1,
+                                  "Name": "Product 1",
+                                  "@odata.etag": "W/\\"version-1\\""
+                                }
+                                """)));
+
+        Exchange exchange = endpoint.createExchange();
+        exchange.getMessage().setHeader(ODataConstants.OPERATION, ODataOperation.READ_ENTRY);
+        exchange.getMessage().setHeader(ODataConstants.KEY, "1");
+
+        producer.process(exchange);
+
+        assertEquals("W/\"version-1\"", exchange.getMessage().getHeader(ODataConstants.ETAG));
+
+        // Second: a PATCH that returns 204 (no body, no ETag header)
+        wireMock.stubFor(patch(urlPathEqualTo("/odata/Products(1)"))
+                .willReturn(aResponse()
+                        .withStatus(204)));
+
+        exchange.getMessage().setHeader(ODataConstants.OPERATION, ODataOperation.UPDATE);
+        exchange.getMessage().setBody("{\"Name\": \"Product 1 Updated\"}");
+
+        producer.process(exchange);
+
+        // Verify the PATCH was sent with If-Match (ETag moved to If-Match before the request)
+        wireMock.verify(patchRequestedFor(urlPathEqualTo("/odata/Products(1)"))
+                .withHeader("If-Match", equalTo("W/\"version-1\"")));
+
+        assertEquals(204, exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE));
+        // 204 without ETag response header: stale ETag from the GET must not persist
+        assertNull(exchange.getMessage().getHeader(ODataConstants.ETAG),
+                "ETag should not persist on a 204 response without an ETag header");
     }
 
     @Test
