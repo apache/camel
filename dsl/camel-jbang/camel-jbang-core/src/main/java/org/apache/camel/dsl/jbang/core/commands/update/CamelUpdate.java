@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -60,6 +61,9 @@ public final class CamelUpdate implements Update {
     // a version, not an unfiltered placeholder
     private static final Pattern PLUGIN_VERSION = Pattern.compile("[0-9][0-9A-Za-z._-]*");
 
+    // the major and minor version, such as 4.18 of 4.18.6
+    private static final Pattern LINE = Pattern.compile("^(\\d+\\.\\d+)\\.");
+
     private CamelUpdateMixin updateMixin;
     private MavenDependencyDownloader downloader;
 
@@ -75,7 +79,17 @@ public final class CamelUpdate implements Update {
     public ResolvedRecipes resolve() throws CamelUpdateException {
         String artifactId = getArtifactCoordinates();
         String version = updateMixin.version;
-        MavenArtifact recipes = downloadRecipes(artifactId, version);
+        MavenArtifact recipes;
+        try {
+            recipes = downloadRecipes(artifactId, version);
+        } catch (CamelUpdateException | DownloadException e) {
+            if (isVersionSelector(version)) {
+                // LATEST and RELEASE are releases of the recipes, which cannot be downloaded
+                throw e;
+            }
+            // not a release of the recipes: the LTS recipes of a later release may update to it
+            return resolveLtsRecipe(artifactId, version, e);
+        }
         // the version of the jar when the requested version is LATEST or RELEASE
         String recipesVersion = isVersionSelector(version) && recipes.getGav().getVersion() != null
                 ? recipes.getGav().getVersion() : version;
@@ -89,7 +103,7 @@ public final class CamelUpdate implements Update {
      * Whether a version selects a version from the repository metadata: LATEST or RELEASE (the downloader does not
      * resolve version ranges).
      */
-    private static boolean isVersionSelector(String version) {
+    static boolean isVersionSelector(String version) {
         return "LATEST".equals(version) || "RELEASE".equals(version);
     }
 
@@ -160,6 +174,129 @@ public final class CamelUpdate implements Update {
     }
 
     /**
+     * The recipes of a version that is not a release of the recipes, such as a patch release of an LTS line: the LTS
+     * recipe of the newest release of the recipes that updates to exactly this version.
+     *
+     * @param notFound why the recipes of the version cannot be downloaded
+     */
+    private ResolvedRecipes resolveLtsRecipe(String artifactId, String version, Exception notFound)
+            throws CamelUpdateException {
+        RecipesReleases releases = releases(artifactId);
+        String gav = RECIPES_GROUP_ID + ":" + artifactId + ":" + version;
+        // the repositories that cannot be reached (not the messages of the exceptions, which list the repository URLs)
+        List<String> unreachable = RecipesReleases.unreachableRepositories(notFound);
+        List<String> available;
+        try {
+            available = releases.releases();
+        } catch (DownloadException e) {
+            throw new CamelUpdateException(
+                    "Cannot download the Camel upgrade recipes " + gav + ", and the releases of the recipes cannot be"
+                                           + " looked up either" + unreachableMessage(releases.unlistedRepositories()),
+                    e);
+        }
+        // the repositories the releases cannot be listed from (Maven Central and --repos are looked up one by one)
+        unreachable = Stream.concat(unreachable.stream(), releases.unlistedRepositories().stream()).distinct().toList();
+        if (available.isEmpty() && notFound instanceof DownloadException) {
+            // no repository listed a release, such as when the repositories cannot be reached
+            throw new CamelUpdateException(
+                    "Cannot download the Camel upgrade recipes " + gav + ", and no release of the recipes can be listed"
+                                           + " either" + unreachableMessage(unreachable),
+                    notFound);
+        }
+        if (available.contains(version)) {
+            // a release of the recipes, which cannot be downloaded
+            if (notFound instanceof DownloadException de) {
+                throw de;
+            }
+            throw (CamelUpdateException) notFound;
+        }
+
+        Optional<RecipesReleases.LtsTarget> lts = releases.find(version);
+        if (lts.isEmpty()) {
+            throw new CamelUpdateException(noRecipesMessage(version, available, releases, unreachable));
+        }
+        String recipesVersion = lts.get().recipesVersion();
+        Path jar = downloadRecipes(artifactId, recipesVersion).getFile().toPath();
+        // the rewrite-maven-plugin version of the recipes release that runs, not of the version to update to
+        return new ResolvedRecipes(
+                version, RECIPES_GROUP_ID + ":" + artifactId + ":" + recipesVersion, jar, List.of(lts.get().recipe()),
+                rewriteMavenPluginVersion(artifactId, recipesVersion, jar));
+    }
+
+    /**
+     * The releases of the recipes of the runtime, with the LTS releases they update to: the ones of the Camel recipes
+     * that run (Camel Main), or that the Camel Spring Boot recipes depend on (Spring Boot).
+     */
+    private RecipesReleases releases(String artifactId) {
+        boolean springBoot = updateMixin.runtime == RuntimeType.springBoot;
+        return new RecipesReleases(
+                downloader, springBoot ? CAMEL_RECIPES_ARTIFACT_ID : updateMixin.camelArtifactCoordinates, artifactId,
+                springBoot, updateMixin.repos);
+    }
+
+    // the repositories that cannot be reached or listed, by their scheme, host and port, or empty
+    private static String unreachableMessage(List<String> unreachable) {
+        return unreachable.isEmpty()
+                ? "" : " (the releases cannot be listed from these Maven repositories: " + String.join(", ", unreachable) + ")";
+    }
+
+    private String noRecipesMessage(
+            String version, List<String> available, RecipesReleases releases, List<String> unreachable) {
+        List<String> lts = releases.targets().stream().map(RecipesReleases.LtsTarget::camelVersion).toList();
+        String recipes = "Camel upgrade recipes" + (updateMixin.runtime == RuntimeType.springBoot ? " for Spring Boot" : "");
+        StringBuilder sb = new StringBuilder();
+        boolean incomplete = !releases.unreadable().isEmpty() || !unreachable.isEmpty();
+        if (incomplete) {
+            // not known: the release that updates to the version may be one of them, or in a repository not looked at
+            List<String> why = new ArrayList<>();
+            if (!unreachable.isEmpty()) {
+                why.add("the releases of the recipes cannot be listed from these Maven repositories: "
+                        + String.join(", ", unreachable));
+            }
+            if (!releases.unreadable().isEmpty()) {
+                why.add("some releases of the recipes cannot be read: " + String.join("; ", releases.unreadable()));
+            }
+            sb.append("Cannot find out whether ").append(recipes).append(" update to Camel ").append(version)
+                    .append(", as ").append(String.join(", and ", why)).append(".");
+        } else {
+            sb.append("There are no ").append(recipes).append(" that update to Camel ").append(version).append(".");
+        }
+        if (!available.isEmpty() || !lts.isEmpty()) {
+            sb.append(" The versions to update to are the releases of the recipes (")
+                    .append(available.isEmpty() ? "none" : String.join(", ", available))
+                    .append(") and the LTS releases that their LTS recipes update to (")
+                    .append(lts.isEmpty() ? "none" : String.join(", ", lts))
+                    .append("): camel update list shows them.");
+        } else {
+            sb.append(" No release of the recipes was found in Maven Central or in the repositories of --repos (or they"
+                      + " cannot be reached).");
+        }
+        if (!incomplete && isNewerThanAll(version, available, lts)) {
+            sb.append(" The recipes that update to a new Camel release come with a later release of the Camel upgrade"
+                      + " recipes.");
+        }
+        if (!releases.notes().isEmpty()) {
+            sb.append(" Note: ").append(String.join("; ", releases.notes())).append(".");
+        }
+        return sb.toString();
+    }
+
+    // whether the version is newer than all the releases of the recipes, or than all the LTS releases of its line
+    private static boolean isNewerThanAll(String version, List<String> available, List<String> lts) {
+        ComparableVersion v = new ComparableVersion(version);
+        if (!available.isEmpty() && available.stream().allMatch(r -> v.compareTo(new ComparableVersion(r)) > 0)) {
+            return true;
+        }
+        Matcher m = LINE.matcher(version);
+        if (m.find()) {
+            String prefix = m.group(1) + ".";
+            List<String> sameLine = lts.stream().filter(t -> t.startsWith(prefix)).toList();
+            return !sameLine.isEmpty() && sameLine.stream().allMatch(t -> v.compareTo(new ComparableVersion(t)) > 0);
+        }
+        return false;
+    }
+
+    /**
      * Downloads the jar of the recipes.
      */
     private MavenArtifact downloadRecipes(String artifactId, String version) throws CamelUpdateException {
@@ -172,10 +309,11 @@ public final class CamelUpdate implements Update {
     }
 
     /**
-     * Downloads the jar containing the recipes and extracts the names of the recipes to be used in the maven command.
+     * The names of the recipes that the Maven command runs: the ones of the release of the recipes, or the LTS recipe
+     * of a later release for a patch release of an LTS line. The list can be changed, as before.
      */
     public List<String> activeRecipes() throws CamelUpdateException {
-        return activeRecipes(downloadRecipes(getArtifactCoordinates(), updateMixin.version).getFile().toPath());
+        return new ArrayList<>(resolve().activeRecipes());
     }
 
     /**
@@ -250,7 +388,15 @@ public final class CamelUpdate implements Update {
 
     @Override
     public List<String> command() throws CamelUpdateException {
-        ResolvedRecipes resolved = resolve();
+        return command(resolve());
+    }
+
+    /**
+     * The Maven command that runs the recipes.
+     *
+     * @param resolved the recipes, from {@link #resolve()}
+     */
+    List<String> command(ResolvedRecipes resolved) {
 
         List<String> commands = new ArrayList<>();
         commands.add(mvnProgramCall());

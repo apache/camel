@@ -37,13 +37,16 @@ import com.github.freva.asciitable.Column;
 import com.github.freva.asciitable.HorizontalAlign;
 import org.apache.camel.dsl.jbang.core.commands.CamelCommand;
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
+import org.apache.camel.dsl.jbang.core.commands.RunHelper;
 import org.apache.camel.dsl.jbang.core.common.RuntimeType;
 import org.apache.camel.dsl.jbang.core.common.VersionHelper;
 import org.apache.camel.dsl.jbang.core.model.UpdateListDTO;
+import org.apache.camel.main.download.DownloadException;
 import org.apache.camel.main.download.MavenDependencyDownloader;
 import org.apache.camel.tooling.maven.MavenArtifact;
 import org.apache.camel.util.json.Jsoner;
 import org.apache.maven.artifact.versioning.ComparableVersion;
+import org.apache.maven.model.Model;
 import picocli.CommandLine;
 
 /**
@@ -98,7 +101,6 @@ public class UpdateList extends CamelCommand {
                         description = "Use Maven cache")
     boolean useCache;
 
-    private static final String CAMEL_UPGRADE_GROUPID = "org.apache.camel.upgrade";
     private static final String CAMEL_UPGRADE_ARTIFACTID = "camel-upgrade-recipes";
     private static final String CAMEL_SB_UPGRADE_ARTIFACTID = "camel-spring-boot-upgrade-recipes";
     private static final String FIRST_RECIPE_VERSION = "4.8.0";
@@ -112,44 +114,88 @@ public class UpdateList extends CamelCommand {
     @Override
     public Integer doCall() throws Exception {
         List<Row> rows = new ArrayList<>();
-        try (MavenDependencyDownloader downloader = new MavenDependencyDownloader();) {
+        // the releases of the recipes that cannot be read
+        Set<String> unreadable = new LinkedHashSet<>();
+        // the repositories the releases of the recipes cannot be listed from, and whether no release is found
+        Set<String> unlisted = new LinkedHashSet<>();
+        boolean noReleases = false;
+        try (MavenDependencyDownloader downloader = createDownloader()) {
             downloader.setRepositories(repos);
             downloader.setFresh(!useCache);
             downloader.start();
 
-            RecipeVersions recipesVersions = collectRecipesVersions(downloader);
+            // the releases of the recipes from all the repositories, for the releases and for the LTS releases
+            RecipesReleases camelReleases = new RecipesReleases(
+                    downloader, CAMEL_UPGRADE_ARTIFACTID, CAMEL_UPGRADE_ARTIFACTID, false, repos);
+            RecipesReleases springBootReleases = new RecipesReleases(
+                    downloader, CAMEL_UPGRADE_ARTIFACTID, CAMEL_SB_UPGRADE_ARTIFACTID, true, repos);
+            RecipeVersions recipesVersions;
+            try {
+                recipesVersions = collectRecipesVersions(downloader, camelReleases, springBootReleases);
+            } catch (ExecutionException e) {
+                if (e.getCause() instanceof DownloadException de) {
+                    // not the message of the exception, which lists the repository URLs: they can have credentials
+                    Set<String> unreachable = new LinkedHashSet<>(RecipesReleases.unreachableRepositories(de));
+                    // the downloader of this branch does not say which repositories cannot be reached: the ones that
+                    // the releases cannot be listed from
+                    unreachable.addAll(camelReleases.unlistedRepositories());
+                    unreachable.addAll(springBootReleases.unlistedRepositories());
+                    printer().printErr("Cannot list the releases of the Camel upgrade recipes"
+                                       + (unreachable.isEmpty()
+                                               ? ""
+                                               : " (the releases cannot be listed from these Maven repositories: "
+                                                 + String.join(", ", unreachable) + ")"));
+                    return -1;
+                }
+                throw e;
+            }
 
             // Convert recipes versions into Rows for table and json visualization
             recipesVersions.plainCamelRecipesVersion()
                     .forEach(l -> rows
                             .add(new Row(
                                     l[0], RuntimeType.main.runtime(), "",
-                                    "Migrates Camel 4 application to Camel " + l[0])));
+                                    "Migrates Camel 4 application to Camel " + l[0], l[0])));
             recipesVersions.camelSpringBootRecipesVersion().forEach(l -> {
 
-                String[] runtimeVersion
-                        = recipesVersions.sbVersions().stream().filter(v -> v[0].equals(l[0])).findFirst().orElse(null);
+                // the Spring Boot version of the release, also when not in the repository the Camel Spring Boot versions
+                // were listed from, such as a release of the recipes in Maven Central with --repos
+                String springBootVersion = exactSpringBootVersion(downloader, recipesVersions, l[0]);
 
                 // There may be Camel recipes releases that do not follow Camel Spring Boot micro version, for example
                 // upgrade recipes 4.12.1 was released, but only Camel 4.12.0 is released, in this case,
                 // consider the major.minor only
-                if (runtimeVersion == null) {
-                    String majorMinorVersion = VersionHelper.getMajorMinorVersion(l[0]);
-                    runtimeVersion
+                String majorMinorVersion = VersionHelper.getMajorMinorVersion(l[0]);
+                if (springBootVersion == null && !l[0].equals(majorMinorVersion + ".0")) {
+                    // the first release of the minor release, such as Camel Spring Boot 4.14.0 for the recipes 4.14.0.1,
+                    // rather than a later patch release that a repository lists
+                    springBootVersion = exactSpringBootVersion(downloader, recipesVersions, majorMinorVersion + ".0");
+                }
+                if (springBootVersion == null) {
+                    String camelSpringBootVersion
                             = recipesVersions.sbVersions().stream()
                                     .filter(v -> {
                                         // Handle micro Camel Upgrade Recipes versions like 4.14.0.1
                                         String actualMajorMinorVersion = VersionHelper.getMajorMinorVersion(v[0]);
                                         return actualMajorMinorVersion.equals(majorMinorVersion);
                                     })
+                                    .map(v -> v[0])
+                                    // not listed, such as with --repo: the first release of the minor release
                                     .findFirst()
-                                    .orElse(new String[] { null, "N/A" });
+                                    .orElse(majorMinorVersion + ".0");
+                    springBootVersion = springBootVersion(downloader, recipesVersions, camelSpringBootVersion);
                 }
 
                 rows.add(new Row(
-                        l[0], RuntimeType.springBoot.runtime(), runtimeVersion[1],
-                        "Migrates Camel Spring Boot 4 application to Camel Spring Boot " + l[0]));
+                        l[0], RuntimeType.springBoot.runtime(), springBootVersion,
+                        "Migrates Camel Spring Boot 4 application to Camel Spring Boot " + l[0], l[0]));
             });
+            ltsRows(downloader, recipesVersions, camelReleases, springBootReleases, rows);
+            unreadable.addAll(camelReleases.unreadable());
+            unreadable.addAll(springBootReleases.unreadable());
+            unlisted.addAll(camelReleases.unlistedRepositories());
+            unlisted.addAll(springBootReleases.unlistedRepositories());
+            noReleases = camelReleases.releases().isEmpty();
             // Translate quarkus versions to Camel
             recipesVersions.camelQuarkusRecipesVersions();
             recipesVersions.quarkusUpdateRecipes().forEach(l -> {
@@ -162,7 +208,8 @@ public class UpdateList extends CamelCommand {
                     String quarkusVersion = runtimeVersion[1];
                     quarkusVersion = quarkusVersion.substring(0, quarkusVersion.lastIndexOf('.')) + ".x";
 
-                    rows.add(new Row(runtimeVersion[0], RuntimeType.quarkus.runtime(), quarkusVersion, l.description()));
+                    rows.add(new Row(
+                            runtimeVersion[0], RuntimeType.quarkus.runtime(), quarkusVersion, l.description(), null));
                 }
             });
         }
@@ -175,7 +222,8 @@ public class UpdateList extends CamelCommand {
                     Jsoner.serialize(
                             rows.stream()
                                     .map(row -> new UpdateListDTO(
-                                            row.version.toString(), row.runtime, row.runtimeVersion, row.description))
+                                            row.version.toString(), row.runtime, row.runtimeVersion, row.description,
+                                            row.recipesVersion))
                                     .map(UpdateListDTO::toMap)
                                     .collect(Collectors.toList())));
         } else {
@@ -190,7 +238,95 @@ public class UpdateList extends CamelCommand {
                             .dataAlign(HorizontalAlign.LEFT).with(r -> r.description()))));
         }
 
+        if (noReleases && !jsonOutput) {
+            // the downloader of this branch does not say whether the repositories can be reached
+            printer().println("Note: no release of the Camel upgrade recipes was found in Maven Central or in the"
+                              + " repositories of --repo (or they cannot be reached)");
+        }
+        if (!unlisted.isEmpty() && !jsonOutput) {
+            printer().println("Note: some releases may be missing, as the releases of the Camel upgrade recipes cannot be"
+                              + " listed from these Maven repositories: " + String.join(", ", unlisted));
+        }
+        if (!unreadable.isEmpty() && !jsonOutput) {
+            printer().println("Note: some LTS releases may be missing, as some releases of the Camel upgrade recipes"
+                              + " cannot be read: " + String.join("; ", unreadable));
+        }
+
         return 0;
+    }
+
+    /**
+     * The downloader of the versions and of the recipes.
+     */
+    protected MavenDependencyDownloader createDownloader() {
+        return new MavenDependencyDownloader();
+    }
+
+    /**
+     * The patch releases of the LTS lines that the LTS recipes update to, as camel update run finds them: one row for
+     * each version and runtime, with the newest release of the recipes that has the LTS recipe of the runtime (there is
+     * no Spring Boot recipe for some LTS lines).
+     */
+    private void ltsRows(
+            MavenDependencyDownloader downloader, RecipeVersions recipesVersions, RecipesReleases camelReleases,
+            RecipesReleases springBootReleases, List<Row> rows) {
+        for (RecipesReleases.LtsTarget t : camelReleases.targets()) {
+            addIfAbsent(rows, new Row(
+                    t.camelVersion(), RuntimeType.main.runtime(), "",
+                    "Migrates Camel 4 application to Camel " + t.camelVersion() + " LTS (with the recipes "
+                                                                      + t.recipesVersion() + ")",
+                    t.recipesVersion()));
+        }
+        for (RecipesReleases.LtsTarget t : springBootReleases.targets()) {
+            addIfAbsent(rows, new Row(
+                    t.camelVersion(), RuntimeType.springBoot.runtime(),
+                    springBootVersion(downloader, recipesVersions, t.camelVersion()),
+                    "Migrates Camel Spring Boot 4 application to Camel Spring Boot " + t.camelVersion()
+                                                                                      + " LTS (with the recipes "
+                                                                                      + t.recipesVersion() + ")",
+                    t.recipesVersion()));
+        }
+    }
+
+    // a version is listed once for each runtime: as a release of the recipes, else as an LTS release
+    private static void addIfAbsent(List<Row> rows, Row row) {
+        if (rows.stream().noneMatch(r -> r.version().equals(row.version()) && r.runtime().equals(row.runtime()))) {
+            rows.add(row);
+        }
+    }
+
+    // the Spring Boot version of a Camel Spring Boot release
+    private String springBootVersion(MavenDependencyDownloader downloader, RecipeVersions recipesVersions, String version) {
+        String answer = exactSpringBootVersion(downloader, recipesVersions, version);
+        return answer != null ? answer : "N/A";
+    }
+
+    /**
+     * The Spring Boot version of a Camel release: from the list of the Camel Spring Boot releases, otherwise from the
+     * pom that declares it (camel-parent from 4.15.0, the Camel Spring Boot one before), or null.
+     */
+    private String exactSpringBootVersion(
+            MavenDependencyDownloader downloader, RecipeVersions recipesVersions, String version) {
+        String answer = recipesVersions.sbVersions().stream()
+                .filter(v -> v[0].equals(version) && v[1] != null)
+                .map(v -> v[1])
+                .findFirst().orElse(null);
+        if (answer == null) {
+            boolean camelParent = VersionHelper.isGE(version, "4.15.0");
+            try {
+                // only the pom, from the repositories of the downloader
+                MavenArtifact pom = downloader.downloadArtifact(
+                        camelParent ? "org.apache.camel" : "org.apache.camel.springboot",
+                        (camelParent ? "camel-parent" : "spring-boot") + ":pom", version);
+                if (pom != null && pom.getFile() != null) {
+                    Model model = RunHelper.loadMavenModel(pom.getFile().toPath());
+                    answer = model != null ? model.getProperties().getProperty("spring-boot-version") : null;
+                }
+            } catch (Exception e) {
+                // not found
+            }
+        }
+        return answer;
     }
 
     /**
@@ -201,30 +337,27 @@ public class UpdateList extends CamelCommand {
      * @throws ExecutionException
      * @throws InterruptedException
      */
-    private RecipeVersions collectRecipesVersions(MavenDependencyDownloader downloader)
+    private RecipeVersions collectRecipesVersions(
+            MavenDependencyDownloader downloader, RecipesReleases camelReleases, RecipesReleases springBootReleases)
             throws ExecutionException, InterruptedException {
         CompletableFuture<List<String[]>> plainCamelRecipesVersionFuture
-                = CompletableFuture.supplyAsync(() -> downloader.resolveAvailableVersions(
-                        CAMEL_UPGRADE_GROUPID,
-                        CAMEL_UPGRADE_ARTIFACTID,
-                        FIRST_RECIPE_VERSION,
-                        repos));
+                = CompletableFuture.supplyAsync(() -> recipesVersions(camelReleases));
 
         final List<String[]> sbVersions = new ArrayList<>();
         CompletableFuture<List<String[]>> camelSpringBootRecipesVersionFuture = CompletableFuture.supplyAsync(() -> {
-            List<String[]> camelSpringBootRecipesVersion = downloader.resolveAvailableVersions(
-                    CAMEL_UPGRADE_GROUPID,
-                    CAMEL_SB_UPGRADE_ARTIFACTID,
-                    FIRST_RECIPE_VERSION,
-                    repos);
+            List<String[]> camelSpringBootRecipesVersion = recipesVersions(springBootReleases);
             if (!camelSpringBootRecipesVersion.isEmpty()) {
                 // 4.8.0 is the first version with update recipes
-                sbVersions.addAll(
-                        downloader.resolveAvailableVersions(
-                                "org.apache.camel.springboot",
-                                "camel-spring-boot",
-                                FIRST_RECIPE_VERSION,
-                                repos));
+                try {
+                    sbVersions.addAll(
+                            downloader.resolveAvailableVersions(
+                                    "org.apache.camel.springboot",
+                                    "camel-spring-boot",
+                                    FIRST_RECIPE_VERSION,
+                                    repos));
+                } catch (DownloadException e) {
+                    // the Spring Boot version of each release is looked up on its own
+                }
             }
 
             return camelSpringBootRecipesVersion;
@@ -271,6 +404,19 @@ public class UpdateList extends CamelCommand {
                 qVersionsFuture.get());
     }
 
+    // the releases of the recipes from all the repositories (as camel update run looks them up), oldest first
+    private static List<String[]> recipesVersions(RecipesReleases releases) {
+        ComparableVersion first = new ComparableVersion(FIRST_RECIPE_VERSION);
+        List<String> versions = releases.releases();
+        List<String[]> answer = new ArrayList<>();
+        for (int i = versions.size() - 1; i >= 0; i--) {
+            if (new ComparableVersion(versions.get(i)).compareTo(first) >= 0) {
+                answer.add(new String[] { versions.get(i), null });
+            }
+        }
+        return answer;
+    }
+
     record RecipeVersions(List<String[]> plainCamelRecipesVersion,
             List<String[]> sbVersions,
             List<String[]> camelSpringBootRecipesVersion,
@@ -279,9 +425,14 @@ public class UpdateList extends CamelCommand {
             List<String[]> qVersions) {
     }
 
-    record Row(ComparableVersion version, String runtime, String runtimeVersion, String description) {
-        public Row(String version, String runtime, String runtimeVersion, String description) {
-            this(new ComparableVersion(version), runtime, runtimeVersion, description);
+    /**
+     * A row of the list.
+     *
+     * @param recipesVersion the release of the Camel upgrade recipes that updates to the version, or null (Quarkus)
+     */
+    record Row(ComparableVersion version, String runtime, String runtimeVersion, String description, String recipesVersion) {
+        public Row(String version, String runtime, String runtimeVersion, String description, String recipesVersion) {
+            this(new ComparableVersion(version), runtime, runtimeVersion, description, recipesVersion);
         }
     }
 
