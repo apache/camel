@@ -132,6 +132,12 @@ public class SqlEndpoint extends DefaultSqlEndpoint {
         return query;
     }
 
+    /**
+     * The SQL query to run. Use # for each positional parameter (it is replaced with the JDBC ?, as ? starts the
+     * options of the URI), :#name for a named parameter, :#${expression} for a Simple expression and :#in:name for the
+     * values of an IN list. Prefix it with file: or classpath: to load the query from a resource, where the lines that
+     * start with two dashes (--) are comments.
+     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -140,6 +146,11 @@ public class SqlEndpoint extends DefaultSqlEndpoint {
         return batchAutoCommitDisabled;
     }
 
+    /**
+     * Whether a batch (batch=true) turns off auto-commit on the connection, runs the batch and commits it at the end
+     * (or rolls it back when it fails), then turns auto-commit on again. This can improve the performance of a batch a
+     * lot. Not done when the exchange is transacted, as the transaction commits.
+     */
     public void setBatchAutoCommitDisabled(boolean batchAutoCommitDisabled) {
         this.batchAutoCommitDisabled = batchAutoCommitDisabled;
     }

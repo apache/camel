@@ -24,6 +24,10 @@ import org.apache.camel.spi.Metadata;
 public interface AS2Constants {
 
     // suffix for parameters when passed as exchange header properties
+    /**
+     * The prefix of the headers that carry the parameters of the API method: the header CamelAs2.requestUri holds the
+     * requestUri parameter. The name without the dot, such as CamelAs2RequestUri, works too.
+     */
     @Metadata(label = "producer",
               description = "The prefix of the headers that carry the parameters of the API method: the header CamelAs2.requestUri holds the requestUri parameter."
                             + " The name without the dot, such as CamelAs2RequestUri, works too.",

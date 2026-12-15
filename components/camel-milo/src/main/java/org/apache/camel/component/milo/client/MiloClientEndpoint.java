@@ -168,6 +168,10 @@ public class MiloClientEndpoint extends DefaultEndpoint {
     }
 
     // item configuration
+    /**
+     * The node ID of a method. When set, the producer calls this method on the object of the node option, with the
+     * input arguments from the body, instead of writing the body to the node.
+     */
     public void setMethod(String method) {
         this.method = method;
     }
@@ -176,6 +180,11 @@ public class MiloClientEndpoint extends DefaultEndpoint {
         return method;
     }
 
+    /**
+     * The node ID of the node that the consumer monitors and that the producer writes the body to, for example
+     * ns=2;s=item or nsu=urn:org:apache:camel;s=item. With the method option, the node ID of the object that the method
+     * is called on.
+     */
     public void setNode(final String node) {
         this.node = node;
     }
@@ -192,6 +201,10 @@ public class MiloClientEndpoint extends DefaultEndpoint {
         }
     }
 
+    /**
+     * A comma-separated list of the node IDs that the consumer monitors, instead of the node option, which must then
+     * not be set. The CamelMiloNodeId header of each exchange tells which node the value is of.
+     */
     public void setNodes(final String nodes) {
         this.nodes = nodes;
     }
@@ -212,6 +225,10 @@ public class MiloClientEndpoint extends DefaultEndpoint {
         return this.samplingInterval;
     }
 
+    /**
+     * The sampling interval in milliseconds that the consumer requests for its monitored items: how often the server
+     * checks the node for a change.
+     */
     public void setSamplingInterval(final Double samplingInterval) {
         this.samplingInterval = samplingInterval;
     }
@@ -220,6 +237,9 @@ public class MiloClientEndpoint extends DefaultEndpoint {
         return this.queueSize;
     }
 
+    /**
+     * The queue size used for OPC UA subscriptions. If not set, a queue size of 1 is requested.
+     */
     public void setQueueSize(final Integer queueSize) {
         if (queueSize != null && queueSize < 0) {
             throw new IllegalArgumentException("queueSize must be >= 0, got: " + queueSize);
@@ -231,6 +251,12 @@ public class MiloClientEndpoint extends DefaultEndpoint {
         return this.defaultAwaitWrites;
     }
 
+    /**
+     * Whether the producer waits for the outcome of a write or method call and sets it as the body: the StatusCode of a
+     * write, or the CallMethodResult of a method call. If false, the route goes on at once and a failed request is not
+     * reported. The CamelMiloAwait header replaces this option. Reads (with the CamelMiloNodeIds header) always wait
+     * and set the List of DataValue of the nodes read.
+     */
     public void setDefaultAwaitWrites(final boolean defaultAwaitWrites) {
         this.defaultAwaitWrites = defaultAwaitWrites;
     }
@@ -247,6 +273,10 @@ public class MiloClientEndpoint extends DefaultEndpoint {
         return omitNullValues;
     }
 
+    /**
+     * Omit a data change whose value is null and whose status is Good. A data change with a Bad or Uncertain status is
+     * always delivered.
+     */
     public void setOmitNullValues(boolean omitNullValues) {
         this.omitNullValues = omitNullValues;
     }

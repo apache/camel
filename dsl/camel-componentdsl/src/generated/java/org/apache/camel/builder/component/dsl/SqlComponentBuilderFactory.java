@@ -203,7 +203,7 @@ public interface SqlComponentBuilderFactory {
     
         
         /**
-         * Whether to detect the network address location of the Database on
+         * Whether to detect the network address location of the database on
          * startup. This information is gathered via reflection on the
          * DataSource, and is vendor specific. This option can be used to turn
          * this off.

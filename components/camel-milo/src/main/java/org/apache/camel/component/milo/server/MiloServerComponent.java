@@ -550,6 +550,10 @@ public class MiloServerComponent extends DefaultComponent {
         }
     }
 
+    /**
+     * The certificate of the server, as a java.security.cert.X509Certificate, which the endpoints of the server
+     * announce.
+     */
     public void setCertificate(X509Certificate certificate) {
         this.certificate = certificate;
     }
@@ -573,34 +577,60 @@ public class MiloServerComponent extends DefaultComponent {
         return this.securityPolicies;
     }
 
+    /**
+     * The URI of the namespace that holds the items of the milo-server endpoints. A client addresses an item with this
+     * URI and the item ID, for example nsu=urn:org:apache:camel;s=myItem.
+     */
     public void setNamespaceUri(final String namespaceUri) {
         this.namespaceUri = namespaceUri;
     }
 
+    /**
+     * The application name of the server. If not set, Apache Camel Milo Server is used.
+     */
     public void setApplicationName(final String applicationName) {
         Objects.requireNonNull(applicationName);
         this.applicationName = applicationName;
     }
 
+    /**
+     * The path of the endpoint URLs of the server, after the host and the port. It does not need to start with a slash.
+     * The discovery endpoint always has the path /discovery.
+     */
     public void setPath(final String path) {
         Objects.requireNonNull(path);
         this.path = path;
     }
 
+    /**
+     * The application URI of the server. If not set, urn:org:apache:camel:milo:server is used.
+     */
     public void setApplicationUri(final String applicationUri) {
         Objects.requireNonNull(applicationUri);
         this.applicationUri = applicationUri;
     }
 
+    /**
+     * The product URI of the server. If not set, urn:org:apache:camel:milo is used.
+     */
     public void setProductUri(final String productUri) {
         Objects.requireNonNull(productUri);
         this.productUri = productUri;
     }
 
+    /**
+     * The TCP port that the server listens on.
+     */
     public void setPort(final int port) {
         this.port = port;
     }
 
+    /**
+     * The security policies of the endpoints of the server, as a Set of
+     * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Only None and Basic256Sha256 create endpoints,
+     * Basic256Sha256 with the security mode SignAndEncrypt. If neither this option nor securityPoliciesById is set, the
+     * endpoints use None.
+     */
     public void setSecurityPolicies(final Set<SecurityPolicy> securityPolicies) {
         if (securityPolicies == null || securityPolicies.isEmpty()) {
             this.securityPolicies = EnumSet.noneOf(SecurityPolicy.class);
@@ -611,6 +641,11 @@ public class MiloServerComponent extends DefaultComponent {
         this.securityPoliciesById = null;
     }
 
+    /**
+     * A comma-separated list of the security policies of the endpoints of the server, as URIs or as names of
+     * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. They are added to the securityPolicies option. Only
+     * None and Basic256Sha256 create endpoints.
+     */
     public void setSecurityPoliciesById(String securityPoliciesById) {
         this.securityPoliciesById = securityPoliciesById;
     }
@@ -619,6 +654,11 @@ public class MiloServerComponent extends DefaultComponent {
         return securityPoliciesById;
     }
 
+    /**
+     * The users that the server accepts, as comma-separated user:password pairs, for example user1:pwd1,user2:pwd2. The
+     * user names and passwords are URL decoded: URL encode a comma, a percent sign or a plus sign in them, and a colon
+     * in a user name.
+     */
     public void setUserAuthenticationCredentials(final String userAuthenticationCredentials) {
         this.userAuthenticationCredentials = userAuthenticationCredentials;
     }
@@ -627,18 +667,36 @@ public class MiloServerComponent extends DefaultComponent {
         return userAuthenticationCredentials;
     }
 
+    /**
+     * Whether the endpoints of the server offer the Anonymous user token policy, for clients that connect without a
+     * user name.
+     */
     public void setEnableAnonymousAuthentication(final boolean enableAnonymousAuthentication) {
         this.enableAnonymousAuthentication = enableAnonymousAuthentication;
     }
 
+    /**
+     * The security policy of the UserName user token policy, which the client uses to encrypt the password, as a name
+     * of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. If not set, Basic256Sha256 is used. Only used when
+     * userAuthenticationCredentials is set.
+     */
     public void setUsernameSecurityPolicyUri(final SecurityPolicy usernameSecurityPolicy) {
         this.usernameSecurityPolicyUri = usernameSecurityPolicy.getUri();
     }
 
+    /**
+     * The security policy of the UserName user token policy, which the client uses to encrypt the password, as a name
+     * of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. If not set, Basic256Sha256 is used. Only used when
+     * userAuthenticationCredentials is set.
+     */
     public void setUsernameSecurityPolicyUri(String usernameSecurityPolicyUri) {
         this.usernameSecurityPolicyUri = usernameSecurityPolicyUri;
     }
 
+    /**
+     * A comma-separated list of the local addresses that the server binds to. If not set, it binds to localhost. For
+     * each address, the server has endpoints for the host name of the machine and for the host names of that address.
+     */
     public void setBindAddresses(final String bindAddresses) {
         if (bindAddresses != null) {
             this.bindAddresses = Arrays.asList(bindAddresses.split(","));
@@ -647,22 +705,40 @@ public class MiloServerComponent extends DefaultComponent {
         }
     }
 
+    /**
+     * The build information of the server, as an org.eclipse.milo.opcua.stack.core.types.structured.BuildInfo, which
+     * clients can read from the Server object.
+     */
     public void setBuildInfo(final BuildInfo buildInfo) {
         this.buildInfo = buildInfo;
     }
 
+    /**
+     * To use a custom org.eclipse.milo.opcua.stack.core.security.CertificateManager that holds the certificate and the
+     * key pair of the server. Not used when defaultCertificateValidator is set. When certificateValidator is set, the
+     * certificate groups of this certificate manager validate the certificates of the clients with that validator.
+     */
     public void setCertificateManager(final CertificateManager certificateManager) {
         this.certificateManager
                 = certificateManager != null ? certificateManager : new DefaultCertificateManager(this.certificateQuarantine);
     }
 
     /**
-     * Validator for client certificates
+     * To use a custom org.eclipse.milo.opcua.stack.core.security.CertificateValidator that validates the certificates
+     * of the OPC UA clients, instead of the validators of the certificate groups of certificateManager. Requires
+     * certificateManager, which holds the certificate of the server. Cannot be used together with
+     * defaultCertificateValidator.
      */
     public void setCertificateValidator(final CertificateValidator certificateValidator) {
         this.certificateValidator = certificateValidator;
     }
 
+    /**
+     * The directory of a file based trust list for the certificates of the OPC UA clients, in the layout used by
+     * Eclipse Milo: trusted certificates in trusted/certs, their CRLs in trusted/crl, certificates of issuing CAs in
+     * issuer/certs and their CRLs in issuer/crl. Rejected certificates are put in rejected/certs. The directories are
+     * created if they do not exist.
+     */
     public void setDefaultCertificateValidator(final String defaultCertificateValidator) {
         this.defaultCertificateValidator = defaultCertificateValidator;
         try {
