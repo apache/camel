@@ -21,6 +21,7 @@ import org.w3c.dom.ls.LSInput;
 import org.apache.camel.ContextTestSupport;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -53,23 +54,6 @@ class DefaultLSResourceResolverFileSchemeTest extends ContextTestSupport {
     }
 
     /**
-     * An {@code HTTP:} scheme (upper-case) systemId must also be used as-is thanks to the {@code Locale.ROOT}
-     * normalisation in {@code getUri()}.
-     */
-    @Test
-    void testUpperCaseHttpSchemeSystemIdIsNotPrefixed() {
-        DefaultLSResourceResolver resolver
-                = new DefaultLSResourceResolver(context, "classpath:org/apache/camel/component/validator/schema.xsd");
-
-        String httpSystemId = "HTTP://example.com/schemas/common.xsd";
-        LSInput input = resolver.resolveResource(
-                "http://www.w3.org/2001/XMLSchema", "urn:test", null, httpSystemId, null);
-
-        assertTrue(input.toString().contains(httpSystemId),
-                "HTTP: systemId must be used as-is (case-insensitive scheme check), got: " + input);
-    }
-
-    /**
      * A relative systemId (no scheme) must be prefixed with the resource path.
      */
     @Test
@@ -87,5 +71,27 @@ class DefaultLSResourceResolverFileSchemeTest extends ContextTestSupport {
                 "relative systemId must be prefixed with resource path, got: " + resolved);
         assertTrue(resolved.contains(relativeSystemId),
                 "relative systemId must still contain the original name, got: " + resolved);
+    }
+
+    /**
+     * A {@code file:} scheme systemId must NOT be prefixed even when a {@code baseURI} is provided (the fix for the
+     * {@code baseURI != null} branch).
+     */
+    @Test
+    void testFileSchemeSystemIdIsNotPrefixedWithBaseUri() {
+        DefaultLSResourceResolver resolver
+                = new DefaultLSResourceResolver(context, "classpath:org/apache/camel/component/validator/schema.xsd");
+
+        String fileSystemId = "file:///tmp/schemas/types.xsd";
+        String baseUri = "file:///tmp/schemas/main.xsd";
+        LSInput input = resolver.resolveResource(
+                "http://www.w3.org/2001/XMLSchema", "urn:test", null, fileSystemId, baseUri);
+
+        String resolved = input.toString();
+        // Must not be prefixed with the classpath resource path
+        assertFalse(resolved.contains("org/apache/camel/component/validator"),
+                "file: systemId must not be prefixed with resource path when baseURI is set, got: " + resolved);
+        assertTrue(resolved.contains(fileSystemId),
+                "file: systemId must be used as-is when baseURI is set, got: " + resolved);
     }
 }

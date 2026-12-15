@@ -75,18 +75,27 @@ public class DefaultLSResourceResolver implements LSResourceResolver {
             relatedURI = FileUtil.compactPath(getUri(systemId), '/');
             resourceURI = relatedURI;
         } else {
-            String relatedPath = relatedURIMap.get(baseURI);
-            if (relatedPath == null) {
-                relatedPath = FileUtil.onlyPath(relatedURI);
+            // If systemId already carries a scheme, use it as-is regardless of baseURI.
+            String resolvedSystemId = getUri(systemId);
+            if (!resolvedSystemId.equals(systemId)) {
+                // systemId was relative: resolve relative to relatedURI
+                String relatedPath = relatedURIMap.get(baseURI);
                 if (relatedPath == null) {
-                    relatedPath = "";
+                    relatedPath = FileUtil.onlyPath(relatedURI);
+                    if (relatedPath == null) {
+                        relatedPath = "";
+                    }
+                    relatedURI = FileUtil.compactPath(FileUtil.onlyPath(relatedURI) + "/" + systemId, '/');
+                    resourceURI = relatedURI;
+                    relatedURIMap.put(baseURI, relatedPath);
+                } else {
+                    resourceURI = FileUtil.compactPath(relatedPath + "/" + systemId, '/');
+                    relatedURI = resourceURI;
                 }
-                relatedURI = FileUtil.compactPath(FileUtil.onlyPath(relatedURI) + "/" + systemId, '/');
-                resourceURI = relatedURI;
-                relatedURIMap.put(baseURI, relatedPath);
             } else {
-                resourceURI = FileUtil.compactPath(relatedPath + "/" + systemId, '/');
-                relatedURI = resourceURI;
+                // systemId has an absolute scheme: use it directly
+                relatedURI = resolvedSystemId;
+                resourceURI = resolvedSystemId;
             }
         }
         return new DefaultLSInput(publicId, systemId, baseURI, resourceURI);

@@ -119,7 +119,8 @@ public class ValidatorEndpoint extends DefaultEndpoint {
               description = "Whether to fail with a NoXmlHeaderValidationException when headerName is set and the header is"
                             + " missing or null. When false, the message passes without validation. When the header value is"
                             + " present but cannot be converted to a javax.xml.transform.Source, the same rule applies: when"
-                            + " true it fails; when false the message passes. Not used when headerName is not set.")
+                            + " true it fails with an ExpectedBodyTypeException; when false the message passes."
+                            + " Not used when headerName is not set.")
     private boolean failOnNullHeader = true;
     @UriParam(description = "The name of the header to validate instead of the message body. The header can hold the same"
                             + " types as the body: text, bytes, a stream, a file, a DOM or another javax.xml.transform.Source."

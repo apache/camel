@@ -16,8 +16,6 @@
  */
 package org.apache.camel.component.validator;
 
-import java.util.Date;
-
 import javax.xml.transform.Source;
 import javax.xml.transform.dom.DOMSource;
 
@@ -35,10 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * Direct unit tests for {@link ValidatingProcessor#getSource(Exchange, Object)} (CAMEL-27866).
  *
  * <p>
- * When {@code headerName} is set and the header value cannot be converted to a {@code javax.xml.transform.Source},
+ * When {@code headerName} is set and the content cannot be converted to a {@code javax.xml.transform.Source},
  * {@code getSource()} must consult {@code failOnNullHeader}, not {@code failOnNullBody}. These tests call the protected
- * method directly to pin that branch, which is unreachable from the endpoint (a {@code Date} header goes via the
- * InputStream path there).
+ * method directly with {@code null} content, which reliably reaches the {@code source == null} branch.
  */
 class ValidatingProcessorGetSourceTest extends ContextTestSupport {
 
@@ -50,32 +47,32 @@ class ValidatingProcessorGetSourceTest extends ContextTestSupport {
     }
 
     /**
-     * With {@code headerName} set and {@code failOnNullHeader=false}: an unconvertible header value (a {@link Date})
-     * must yield an empty {@link DOMSource} rather than throw.
+     * With {@code headerName} set and {@code failOnNullHeader=false}: null content must yield an empty
+     * {@link DOMSource} rather than throw.
      * <p>
      * Before the fix, {@code failOnNullBody} was checked unconditionally, so this would throw
      * {@link ExpectedBodyTypeException} when {@code failOnNullBody=true} (the default).
      */
     @Test
-    void testUnconvertibleHeaderYieldsEmptySourceWhenFailOnNullHeaderIsFalse() {
+    void testNullContentYieldsEmptySourceWhenFailOnNullHeaderIsFalse() {
         TestableProcessor processor = new TestableProcessor();
         processor.setHeaderName("xml-header");
         processor.setFailOnNullHeader(false);
         processor.setFailOnNullBody(true); // default; must NOT be consulted in header mode
 
         Exchange exchange = new DefaultExchange(context);
-        Source source = processor.callGetSource(exchange, new Date());
+        Source source = processor.callGetSource(exchange, null);
 
         assertInstanceOf(DOMSource.class, source,
-                "An unconvertible header value with failOnNullHeader=false must produce an empty DOMSource");
+                "null content with failOnNullHeader=false must produce an empty DOMSource");
     }
 
     /**
-     * With {@code headerName} set and {@code failOnNullHeader=true} (default): an unconvertible header value (a
-     * {@link Date}) must throw {@link ExpectedBodyTypeException}.
+     * With {@code headerName} set and {@code failOnNullHeader=true} (default): null content must throw
+     * {@link ExpectedBodyTypeException}.
      */
     @Test
-    void testUnconvertibleHeaderThrowsWhenFailOnNullHeaderIsTrue() {
+    void testNullContentThrowsWhenFailOnNullHeaderIsTrue() {
         TestableProcessor processor = new TestableProcessor();
         processor.setHeaderName("xml-header");
         processor.setFailOnNullHeader(true);
@@ -84,7 +81,7 @@ class ValidatingProcessorGetSourceTest extends ContextTestSupport {
         Exchange exchange = new DefaultExchange(context);
 
         assertThrows(ExpectedBodyTypeException.class,
-                () -> processor.callGetSource(exchange, new Date()),
-                "An unconvertible header value with failOnNullHeader=true must throw ExpectedBodyTypeException");
+                () -> processor.callGetSource(exchange, null),
+                "null content with failOnNullHeader=true must throw ExpectedBodyTypeException");
     }
 }
