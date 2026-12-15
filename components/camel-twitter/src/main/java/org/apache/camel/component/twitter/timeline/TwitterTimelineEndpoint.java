@@ -89,6 +89,10 @@ public class TwitterTimelineEndpoint extends AbstractTwitterEndpoint {
         return user;
     }
 
+    /**
+     * The screen name of the user whose tweets the consumer reads with the user timeline, or of the owner of the list
+     * with the list timeline. The producer does not use it.
+     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -97,6 +101,10 @@ public class TwitterTimelineEndpoint extends AbstractTwitterEndpoint {
         return list;
     }
 
+    /**
+     * The slug (the name in the URL) of the list, owned by the user option, whose tweets the consumer reads with the
+     * list timeline.
+     */
     public void setList(String list) {
         this.list = list;
     }

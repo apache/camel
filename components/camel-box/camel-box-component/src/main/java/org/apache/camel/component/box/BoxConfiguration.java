@@ -136,6 +136,9 @@ public class BoxConfiguration {
         return apiName;
     }
 
+    /**
+     * The Box API to use: collaborations, comments, event-logs, events, files, folders, groups, search, tasks or users.
+     */
     public void setApiName(BoxApiName apiName) {
         this.apiName = apiName;
     }
@@ -144,6 +147,9 @@ public class BoxConfiguration {
         return methodName;
     }
 
+    /**
+     * The method of the API to call, such as uploadFile of the files API.
+     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -152,6 +158,9 @@ public class BoxConfiguration {
         return enterpriseId;
     }
 
+    /**
+     * The ID of the Box enterprise whose service account the component connects as, for APP_ENTERPRISE_AUTHENTICATION.
+     */
     public void setEnterpriseId(String enterpriseId) {
         this.enterpriseId = enterpriseId;
     }
@@ -160,6 +169,9 @@ public class BoxConfiguration {
         return userId;
     }
 
+    /**
+     * The ID of the app user that the component connects as, for APP_USER_AUTHENTICATION.
+     */
     public void setUserId(String userId) {
         this.userId = userId;
     }
@@ -168,6 +180,10 @@ public class BoxConfiguration {
         return publicKeyId;
     }
 
+    /**
+     * The ID of the public key that Box uses to verify the signature of the JWT assertion, for APP_USER_AUTHENTICATION
+     * and APP_ENTERPRISE_AUTHENTICATION.
+     */
     public void setPublicKeyId(String publicKeyId) {
         this.publicKeyId = publicKeyId;
     }
@@ -176,6 +192,10 @@ public class BoxConfiguration {
         return privateKeyFile;
     }
 
+    /**
+     * The path of the file with the PEM encoded private key that signs the JWT assertion, for APP_USER_AUTHENTICATION
+     * and APP_ENTERPRISE_AUTHENTICATION.
+     */
     public void setPrivateKeyFile(String privateKey) {
         this.privateKeyFile = privateKey;
     }
@@ -184,6 +204,9 @@ public class BoxConfiguration {
         return privateKeyPassword;
     }
 
+    /**
+     * The password that decrypts the private key of privateKeyFile.
+     */
     public void setPrivateKeyPassword(String privateKeyPassword) {
         this.privateKeyPassword = privateKeyPassword;
     }
@@ -192,10 +215,16 @@ public class BoxConfiguration {
         return maxCacheEntries;
     }
 
+    /**
+     * The maximum number of access tokens in the in-memory cache that is used when accessTokenCache is not set.
+     */
     public void setMaxCacheEntries(int maxCacheEntries) {
         this.maxCacheEntries = maxCacheEntries;
     }
 
+    /**
+     * The maximum number of access tokens in the in-memory cache that is used when accessTokenCache is not set.
+     */
     public void setMaxCacheEntries(String maxCacheEntries) {
         try {
             this.maxCacheEntries = Integer.decode(maxCacheEntries);
@@ -208,10 +237,16 @@ public class BoxConfiguration {
         return encryptionAlgorithm;
     }
 
+    /**
+     * The algorithm that signs the JWT assertion of APP_USER_AUTHENTICATION and APP_ENTERPRISE_AUTHENTICATION.
+     */
     public void setEncryptionAlgorithm(EncryptionAlgorithm encryptionAlgorithm) {
         this.encryptionAlgorithm = encryptionAlgorithm;
     }
 
+    /**
+     * The algorithm that signs the JWT assertion of APP_USER_AUTHENTICATION and APP_ENTERPRISE_AUTHENTICATION.
+     */
     public void setEncryptionAlgorithm(String encryptionAlgorithm) {
         switch (encryptionAlgorithm) {
             case RSA_SHA_256:
@@ -232,6 +267,12 @@ public class BoxConfiguration {
         return authenticationType;
     }
 
+    /**
+     * How the component authenticates to Box: APP_USER_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the app user
+     * of userId), APP_ENTERPRISE_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the service account of the
+     * enterprise of enterpriseId) or STANDARD_AUTHENTICATION (OAuth 2.0 with an authorization code, which the component
+     * gets by logging in to Box with userName and userPassword; it fails when the account uses 2-step verification).
+     */
     public void setAuthenticationType(String authenticationType) {
         switch (authenticationType) {
             case STANDARD_AUTHENTICATION:
@@ -248,6 +289,9 @@ public class BoxConfiguration {
         return clientId;
     }
 
+    /**
+     * The client ID of the Box application.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -256,6 +300,9 @@ public class BoxConfiguration {
         return clientSecret;
     }
 
+    /**
+     * The client secret of the Box application.
+     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -264,6 +311,10 @@ public class BoxConfiguration {
         return userName;
     }
 
+    /**
+     * The login (email address) of the Box user, which the component enters in the Box login form for
+     * STANDARD_AUTHENTICATION.
+     */
     public void setUserName(String userName) {
         this.userName = userName;
     }
@@ -272,6 +323,9 @@ public class BoxConfiguration {
         return userPassword;
     }
 
+    /**
+     * The password of the Box user, which the component enters in the Box login form for STANDARD_AUTHENTICATION.
+     */
     public void setUserPassword(String userPassword) {
         this.userPassword = userPassword;
     }
@@ -280,6 +334,11 @@ public class BoxConfiguration {
         return httpParams;
     }
 
+    /**
+     * The proxy for Box connections: the entry http.route.default-proxy (an HttpHost of Apache HttpComponents 5 or a
+     * host:port String) is the proxy of the Box API connections and of the requests to the Box login page of
+     * STANDARD_AUTHENTICATION, and the entry http.route.socks-proxy set to true makes it a SOCKS proxy.
+     */
     public void setHttpParams(Map<String, Object> httpParams) {
         this.httpParams = httpParams;
     }
@@ -288,6 +347,11 @@ public class BoxConfiguration {
         return sslContextParameters;
     }
 
+    /**
+     * To configure TLS using SSLContextParameters, for example a trust store with the certificate authority of a proxy
+     * in between. The Box API connections use its trust managers, and the login page requests of
+     * STANDARD_AUTHENTICATION use the whole SSLContext.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -296,6 +360,10 @@ public class BoxConfiguration {
         return accessTokenCache;
     }
 
+    /**
+     * The cache of the access tokens of APP_USER_AUTHENTICATION and APP_ENTERPRISE_AUTHENTICATION. When not set, an
+     * in-memory LRU cache with maxCacheEntries entries is used.
+     */
     public void setAccessTokenCache(IAccessTokenCache accessTokenCache) {
         this.accessTokenCache = accessTokenCache;
     }

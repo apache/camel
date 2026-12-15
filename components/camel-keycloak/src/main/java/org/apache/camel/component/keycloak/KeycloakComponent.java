@@ -30,7 +30,7 @@ import org.apache.camel.support.DefaultComponent;
 @Component("keycloak")
 public class KeycloakComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "Component configuration")
     private KeycloakConfiguration configuration = new KeycloakConfiguration();
 
     public KeycloakComponent() {

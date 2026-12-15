@@ -105,30 +105,30 @@ two: check the module itself.
 | camel-atom | `components/camel-atom` | 0 | 1 | |
 | camel-avro-rpc-component | `components/camel-avro-rpc/camel-avro-rpc-component` | 1 | 0 | |
 | camel-aws2-athena | `components/camel-aws/camel-aws2-athena` | 1 | 0 | |
-| camel-aws2-ddb | `components/camel-aws/camel-aws2-ddb` | 2 | 0 | |
+| camel-aws2-ddb | `components/camel-aws/camel-aws2-ddb` | 2 | 0 | yes |
 | camel-aws2-eventbridge | `components/camel-aws/camel-aws2-eventbridge` | 1 | 0 | |
 | camel-aws2-rekognition | `components/camel-aws/camel-aws2-rekognition` | 1 | 0 | |
-| camel-aws2-s3 | `components/camel-aws/camel-aws2-s3` | 1 | 1 | |
+| camel-aws2-s3 | `components/camel-aws/camel-aws2-s3` | 1 | 1 | yes |
 | camel-aws2-s3-vectors | `components/camel-aws/camel-aws2-s3-vectors` | 5 | 0 | |
 | camel-azure-cosmosdb | `components/camel-azure/camel-azure-cosmosdb` | 0 | 1 | |
 | camel-azure-eventhubs | `components/camel-azure/camel-azure-eventhubs` | 1 | 0 | |
 | camel-azure-functions | `components/camel-azure/camel-azure-functions` | 1 | 0 | |
-| camel-azure-iothub | `components/camel-azure/camel-azure-iothub` | 0 | 2 | |
+| camel-azure-iothub | `components/camel-azure/camel-azure-iothub` | 0 | 2 | yes |
 | camel-azure-servicebus | `components/camel-azure/camel-azure-servicebus` | 6 | 0 | |
-| camel-box-component | `components/camel-box/camel-box-component` | 2 | 0 | |
+| camel-box-component | `components/camel-box/camel-box-component` | 2 | 0 | yes |
 | camel-cassandraql | `components/camel-cassandraql` | 0 | 1 | |
-| camel-chunk | `components/camel-chunk` | 1 | 3 | |
+| camel-chunk | `components/camel-chunk` | 1 | 3 | yes |
 | camel-coap | `components/camel-coap` | 1 | 0 | |
 | camel-cometd | `components/camel-cometd` | 1 | 0 | |
-| camel-consul | `components/camel-consul` | 2 | 0 | |
+| camel-consul | `components/camel-consul` | 2 | 0 | yes |
 | camel-controlbus | `components/camel-controlbus` | 2 | 0 | |
 | camel-couchbase | `components/camel-couchbase` | 0 | 2 | |
 | camel-crypto | `components/camel-crypto` | 0 | 13 | |
-| camel-cxf-rest | `components/camel-cxf/camel-cxf-rest` | 3 | 0 | |
+| camel-cxf-rest | `components/camel-cxf/camel-cxf-rest` | 3 | 0 | yes |
 | camel-cxf-soap | `components/camel-cxf/camel-cxf-soap` | 5 | 0 | |
 | camel-cyberark-vault | `components/camel-cyberark-vault` | 2 | 0 | |
 | camel-dapr | `components/camel-dapr` | 0 | 39 | yes |
-| camel-dns | `components/camel-dns` | 2 | 1 | |
+| camel-dns | `components/camel-dns` | 2 | 1 | yes |
 | camel-docker | `components/camel-docker` | 8 | 25 | yes |
 | camel-docling | `components/camel-ai/camel-docling` | 0 | 2 | |
 | camel-dynamic-router | `components/camel-dynamic-router` | 0 | 39 | yes |
@@ -136,7 +136,7 @@ two: check the module itself.
 | camel-elasticsearch | `components/camel-elasticsearch` | 0 | 2 | |
 | camel-elasticsearch-rest-client | `components/camel-elasticsearch-rest-client` | 1 | 0 | |
 | camel-file | `components/camel-file` | 0 | 22 | yes |
-| camel-flink | `components/camel-flink` | 0 | 3 | |
+| camel-flink | `components/camel-flink` | 0 | 3 | yes |
 | camel-ftp | `components/camel-ftp` | 1 | 8 | yes |
 | camel-google-bigquery | `components/camel-google/camel-google-bigquery` | 2 | 0 | |
 | camel-google-calendar | `components/camel-google/camel-google-calendar` | 1 | 0 | |
@@ -158,12 +158,12 @@ two: check the module itself.
 | camel-huggingface | `components/camel-ai/camel-huggingface` | 1 | 0 | |
 | camel-ibm-cos | `components/camel-ibm/camel-ibm-cos` | 1 | 0 | |
 | camel-ibm-secrets-manager | `components/camel-ibm/camel-ibm-secrets-manager` | 1 | 0 | |
-| camel-iggy | `components/camel-iggy` | 1 | 3 | |
+| camel-iggy | `components/camel-iggy` | 1 | 3 | yes |
 | camel-influxdb2 | `components/camel-influxdb2` | 0 | 1 | |
 | camel-jdbc | `components/camel-jdbc` | 0 | 5 | |
 | camel-jms | `components/camel-jms` | 1 | 29 | yes |
 | camel-jmx | `components/camel-jmx` | 0 | 1 | |
-| camel-jpa | `components/camel-jpa` | 3 | 0 | |
+| camel-jpa | `components/camel-jpa` | 3 | 0 | yes |
 | camel-jsch | `components/camel-jsch` | 0 | 2 | yes |
 | camel-jslt | `components/camel-jslt` | 1 | 1 | |
 | camel-jsonata | `components/camel-jsonata` | 0 | 1 | |
@@ -171,7 +171,7 @@ two: check the module itself.
 | camel-jte | `components/camel-jte` | 1 | 1 | |
 | camel-kafka | `components/camel-kafka` | 34 | 4 | |
 | camel-kafka-share | `components/camel-kafka-share` | 10 | 0 | |
-| camel-keycloak | `components/camel-keycloak` | 1 | 3 | |
+| camel-keycloak | `components/camel-keycloak` | 1 | 3 | yes |
 | camel-knative-component | `components/camel-knative/camel-knative-component` | 1 | 0 | |
 | camel-kserve | `components/camel-ai/camel-kserve` | 0 | 1 | |
 | camel-langchain4j-agent | `components/camel-ai/camel-langchain4j-agent` | 7 | 2 | |
@@ -206,7 +206,7 @@ two: check the module itself.
 | camel-rss | `components/camel-rss` | 0 | 1 | |
 | camel-salesforce-component | `components/camel-salesforce/camel-salesforce-component` | 1 | 0 | |
 | camel-servicenow-component | `components/camel-servicenow/camel-servicenow-component` | 1 | 0 | |
-| camel-sjms | `components/camel-sjms` | 0 | 3 | |
+| camel-sjms | `components/camel-sjms` | 0 | 3 | yes |
 | camel-slack | `components/camel-slack` | 1 | 1 | |
 | camel-smb | `components/camel-smb` | 0 | 1 | yes |
 | camel-smpp | `components/camel-smpp` | 5 | 1 | |
@@ -219,7 +219,7 @@ two: check the module itself.
 | camel-tahu | `components/camel-tahu` | 3 | 2 | |
 | camel-telegram | `components/camel-telegram` | 1 | 0 | |
 | camel-timer | `components/camel-timer` | 4 | 0 | |
-| camel-twitter | `components/camel-twitter` | 3 | 0 | |
+| camel-twitter | `components/camel-twitter` | 3 | 0 | yes |
 | camel-typesafe-ai | `components/camel-ai/camel-typesafe-ai` | 0 | 1 | |
 | camel-undertow | `components/camel-undertow` | 4 | 0 | |
 | camel-velocity | `components/camel-velocity` | 1 | 1 | |

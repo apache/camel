@@ -331,6 +331,11 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of objects that one poll lists and consumes: the MaxKeys of the ListObjectsV2 request. S3
+     * returns at most 1,000 keys for each request, so 0, a negative number (no limit) or a larger value lists up to
+     * 1,000 objects. The next poll continues the listing where the previous one stopped.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -344,6 +349,11 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
     }
 
     /**
+     * Set the maxConnections parameter in the S3 client configuration. This option is deprecated and has no effect: the
+     * S3 client that Camel creates uses the connection pool of the AWS SDK, of 50 connections by default. The consumer
+     * gets each object right before routing its exchange, so it does not hold a connection for every object of a poll.
+     * To use another pool size, set the amazonS3Client option to an S3 client built with an HTTP client of that size.
+     *
      * @deprecated This option has no effect and will be removed in a future release.
      */
     @Deprecated
@@ -355,6 +365,11 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
         return inProgressRepository;
     }
 
+    /**
+     * The org.apache.camel.spi.IdempotentRepository of the keys of the objects that are being consumed, so that a poll
+     * skips an object that the exchange of an earlier poll is still processing. A key is removed when its exchange
+     * completes or fails. By default an in-memory repository of up to 10000 keys.
+     */
     public void setInProgressRepository(IdempotentRepository inProgressRepository) {
         this.inProgressRepository = inProgressRepository;
     }

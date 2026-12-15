@@ -161,9 +161,26 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
                             + "entities routed successfully are consumed, and the failed entity is not, so a later poll "
                             + "routes it again.")
     private boolean transacted;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "To configure whether to skip an entity that another transaction has locked, instead of "
+                            + "waiting for its lock, so that several consumers can share a table. With Hibernate and "
+                            + "a pessimistic lockModeType, the consumer locks the entity with SKIP LOCKED, where the "
+                            + "database supports it: an entity that another transaction holds, or that is no longer "
+                            + "in the database, is skipped, and the poll goes on, also on PostgreSQL. Otherwise the "
+                            + "consumer gives the lock the timeout 0 (NOWAIT, if the JPA provider applies it), and a "
+                            + "lock that fails is handled as one that times out with lockTimeout.")
     private boolean skipLockedEntity;
-    @UriParam(label = "consumer", defaultValue = "0", javaType = "java.time.Duration")
+    @UriParam(label = "consumer", defaultValue = "0", javaType = "java.time.Duration",
+              description = "How long the consumer waits for the lock of an entity (see consumeLockEntity) that "
+                            + "another transaction holds. It is given to the JPA provider as the "
+                            + "jakarta.persistence.lock.timeout hint, which the provider applies if the database "
+                            + "supports it: for example Hibernate on PostgreSQL sets lock_timeout for the lock. The "
+                            + "default 0 sets no timeout: the lock waits as long as the database lets it, which on "
+                            + "PostgreSQL is until the other transaction ends. On PostgreSQL a lock that times out "
+                            + "rolls back the poll: the entities that the poll routed before the locked one are "
+                            + "routed again by each poll, for as long as the other transaction holds the lock, so the "
+                            + "route must be idempotent. Not used with skipLockedEntity. The value is in millis, and "
+                            + "must not be negative.")
     private long lockTimeout;
     @UriParam(label = "consumer",
               description = "A custom DeleteHandler that the consumer calls for each entity it has routed successfully, "
@@ -309,6 +326,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return maximumResults;
     }
 
+    /**
+     * The maximum number of results that a query retrieves (Query.setMaxResults()), for the consumer and the producer.
+     * The default -1 (or 0) sets no limit. In the producer the CamelJpaMaximumResults header overrides it.
+     */
     public void setMaximumResults(int maximumResults) {
         this.maximumResults = maximumResults;
     }
@@ -317,6 +338,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return firstResult;
     }
 
+    /**
+     * The position of the first result that a query of the producer retrieves (Query.setFirstResult()), counting from
+     * 0. The default -1 (or 0) starts at the first result. The CamelJpaFirstResult header overrides it.
+     */
     public void setFirstResult(int firstResult) {
         this.firstResult = firstResult;
     }
@@ -325,6 +350,11 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return entityType;
     }
 
+    /**
+     * The entity class: its fully qualified class name, or an alias from the aliases component option. The consumer
+     * polls the entities of this class when no query is set, the producer converts the message body to it, and
+     * findEntity finds an entity of this class.
+     */
     public void setEntityType(Class<?> entityType) {
         this.entityType = entityType;
     }
@@ -336,6 +366,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return entityManagerFactory;
     }
 
+    /**
+     * The EntityManagerFactory to use. If not set, the one of the component is used, and otherwise the endpoint creates
+     * one from the persistenceUnit.
+     */
     public void setEntityManagerFactory(EntityManagerFactory entityManagerFactory) {
         this.entityManagerFactory = entityManagerFactory;
     }
@@ -358,6 +392,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return entityManagerProperties;
     }
 
+    /**
+     * Properties given to the JPA provider when the endpoint creates its own EntityManagerFactory from the
+     * persistenceUnit (Persistence.createEntityManagerFactory()). When not set, the JVM system properties are given.
+     */
     public void setEntityManagerProperties(Map<String, Object> entityManagerProperties) {
         this.entityManagerProperties = entityManagerProperties;
     }
@@ -366,6 +404,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return persistenceUnit;
     }
 
+    /**
+     * The name of the persistence unit from which the endpoint creates its own EntityManagerFactory when neither the
+     * endpoint nor the component has one.
+     */
     public void setPersistenceUnit(String persistenceUnit) {
         this.persistenceUnit = persistenceUnit;
     }
@@ -374,6 +416,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return consumeDelete;
     }
 
+    /**
+     * Whether the consumer deletes each entity (EntityManager.remove()) after it has routed it successfully. Not used
+     * when the entity class has a method annotated with &#64;Consumed, or when a deleteHandler is set.
+     */
     public void setConsumeDelete(boolean consumeDelete) {
         this.consumeDelete = consumeDelete;
     }
@@ -382,6 +428,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return consumeLockEntity;
     }
 
+    /**
+     * Whether the consumer locks each entity (EntityManager.lock() with the lockModeType) before it routes it, and
+     * holds the lock until the poll commits.
+     */
     public void setConsumeLockEntity(boolean consumeLockEntity) {
         this.consumeLockEntity = consumeLockEntity;
     }
@@ -390,6 +440,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return flushOnSend;
     }
 
+    /**
+     * Whether the producer flushes the EntityManager (EntityManager.flush()) after each operation: storing or removing
+     * entities, running a query or finding an entity.
+     */
     public void setFlushOnSend(boolean flushOnSend) {
         this.flushOnSend = flushOnSend;
     }
@@ -398,6 +452,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of entities that the consumer routes per poll; the query still reads all its results
+     * (maximumResults limits the query). The default 0 (or a negative value) sets no limit.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -406,6 +464,11 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return usePersist;
     }
 
+    /**
+     * Whether the producer stores the entity with EntityManager.persist() instead of EntityManager.merge(). persist()
+     * only inserts a new entity, and fails for a detached entity (one that needs an UPDATE). With persist() the body is
+     * left as sent; with merge() it is replaced by the managed entity that merge() returns.
+     */
     public void setUsePersist(boolean usePersist) {
         this.usePersist = usePersist;
     }
@@ -414,6 +477,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return remove;
     }
 
+    /**
+     * Whether the producer removes the entities in the message body (EntityManager.remove()) instead of storing them.
+     * An entity that is not managed is merged first.
+     */
     public void setRemove(boolean isRemove) {
         this.remove = isRemove;
     }
@@ -422,6 +489,11 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return joinTransaction;
     }
 
+    /**
+     * Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation.
+     * Turn it off if this does not work with your JPA provider, for example with a RESOURCE_LOCAL persistence unit. The
+     * component option sets the default of its endpoints.
+     */
     public void setJoinTransaction(boolean joinTransaction) {
         this.joinTransaction = joinTransaction;
     }
@@ -430,6 +502,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return this.usePassedInEntityManager;
     }
 
+    /**
+     * Whether the producer uses the EntityManager in the CamelEntityManager header, such as the one a JPA consumer
+     * sets, instead of getting one from the EntityManagerFactory.
+     */
     public void setUsePassedInEntityManager(boolean usePassedIn) {
         this.usePassedInEntityManager = usePassedIn;
     }
@@ -438,6 +514,11 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return sharedEntityManager;
     }
 
+    /**
+     * Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the EntityManager of the
+     * current Spring-managed transaction, instead of creating an EntityManager. In most cases set joinTransaction to
+     * false with it, as it is not an EXTENDED EntityManager.
+     */
     public void setSharedEntityManager(boolean sharedEntityManager) {
         this.sharedEntityManager = sharedEntityManager;
     }
@@ -446,6 +527,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return query;
     }
 
+    /**
+     * The JPQL query to run. The consumer polls with it, and the producer runs it instead of storing the message body.
+     * It takes precedence over namedQuery and nativeQuery.
+     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -454,6 +539,11 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return namedQuery;
     }
 
+    /**
+     * The name of a named query to run instead of query, such as one defined with &#64;NamedQuery on an entity class.
+     * It takes precedence over nativeQuery. The producer runs an UPDATE or DELETE named query only with
+     * useExecuteUpdate=true.
+     */
     public void setNamedQuery(String namedQuery) {
         this.namedQuery = namedQuery;
     }
@@ -462,6 +552,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return nativeQuery;
     }
 
+    /**
+     * The native SQL query to run instead of query or namedQuery. Each result is an Object array (or the value, with
+     * one column), unless resultClass is set.
+     */
     public void setNativeQuery(String nativeQuery) {
         this.nativeQuery = nativeQuery;
     }
@@ -470,6 +564,9 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return lockModeType;
     }
 
+    /**
+     * The lock mode with which the consumer locks the entities (see consumeLockEntity).
+     */
     public void setLockModeType(LockModeType lockModeType) {
         this.lockModeType = lockModeType;
     }
@@ -478,6 +575,11 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return parameters;
     }
 
+    /**
+     * The parameters of the query: a Map of the names of the named parameters of the query to their values. The
+     * producer evaluates a String value as a Simple expression, so a value can come from the message body or headers;
+     * the consumer uses the values as they are.
+     */
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters;
     }
@@ -486,6 +588,11 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return resultClass;
     }
 
+    /**
+     * The class of the results of a nativeQuery (EntityManager.createNativeQuery(nativeQuery, resultClass)), usually an
+     * entity class. Without it, each result is an Object array (or the value, with one column). Only used with
+     * nativeQuery, by the consumer and the producer.
+     */
     public void setResultClass(Class<?> resultClass) {
         this.resultClass = resultClass;
     }
@@ -494,6 +601,11 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return transacted;
     }
 
+    /**
+     * Whether the consumer rolls back the whole poll when a message fails or is marked rollback only, so that none of
+     * the entities of the poll is consumed. When false (the default), the entities routed successfully are consumed,
+     * and the failed entity is not, so a later poll routes it again.
+     */
     public void setTransacted(boolean transacted) {
         this.transacted = transacted;
     }
@@ -535,6 +647,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return deleteHandler;
     }
 
+    /**
+     * A custom DeleteHandler that the consumer calls for each entity it has routed successfully, instead of deleting it
+     * (consumeDelete) or calling its &#64;Consumed method.
+     */
     public void setDeleteHandler(DeleteHandler<Object> deleteHandler) {
         this.deleteHandler = deleteHandler;
     }
@@ -543,6 +659,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return preDeleteHandler;
     }
 
+    /**
+     * A custom DeleteHandler that the consumer calls for each entity after locking it and before routing it, instead of
+     * calling its &#64;PreConsumed method.
+     */
     public void setPreDeleteHandler(DeleteHandler<Object> preDeleteHandler) {
         this.preDeleteHandler = preDeleteHandler;
     }
@@ -551,6 +671,11 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return useExecuteUpdate;
     }
 
+    /**
+     * Whether the producer runs the query with Query.executeUpdate(), for an UPDATE, DELETE or INSERT statement; the
+     * result is the number of updated or deleted entities, as an Integer. When not set, it is used for a query or
+     * nativeQuery that starts with INSERT, UPDATE or DELETE; a namedQuery needs it set to true.
+     */
     public void setUseExecuteUpdate(Boolean useExecuteUpdate) {
         this.useExecuteUpdate = useExecuteUpdate;
     }
@@ -559,6 +684,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return findEntity;
     }
 
+    /**
+     * Whether the producer finds one entity with EntityManager.find(), using the message body as the primary key and
+     * entityType as the entity class, instead of running a query. The result is the entity, or null when there is none.
+     */
     public void setFindEntity(boolean findEntity) {
         this.findEntity = findEntity;
     }
@@ -567,6 +696,12 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return singleResult;
     }
 
+    /**
+     * Whether a query or findEntity must give exactly one result. A query then gives that result instead of a List
+     * (Query.getSingleResult()), and fails with NoResultException when there is none, or NonUniqueResultException when
+     * there are several. findEntity fails with NoResultException when no entity is found. Not used with
+     * useExecuteUpdate.
+     */
     public void setSingleResult(boolean singleResult) {
         this.singleResult = singleResult;
     }
@@ -575,6 +710,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
         return outputTarget;
     }
 
+    /**
+     * The name of the header to put the result of a query or a find in, instead of the body. With the prefix property:,
+     * the result goes into the exchange property of that name.
+     */
     public void setOutputTarget(String outputTarget) {
         this.outputTarget = outputTarget;
     }

@@ -33,6 +33,7 @@
     <description>Camel Consul support</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <!-- Consul container is not available on these platforms -->
         <skipTests.s390x>true</skipTests.s390x>
         <skipITs.s390x>true</skipITs.s390x>
