@@ -4605,7 +4605,14 @@ The update process can be customized with several options:
 `--dry-run`: Preview the changes without applying them
 `--extraActiveRecipes`: Comma-separated list of additional recipe names to apply
 `--extraRecipeArtifactCoordinates`: Comma-separated list of Maven coordinates for extra recipes (format: groupId:artifactId:version)
+`--openRewriteVersion`: The version of the `org.openrewrite.maven:rewrite-maven-plugin` that runs the recipes
 Use `--help` to see all available options.
+
+For Camel Main and Spring Boot, the recipes run with the `rewrite-maven-plugin` version that the recipes release
+declares: `rewrite-maven-plugin.version` in the `versions.properties` of `camel-upgrade-recipes` (from 4.25.0; the
+Spring Boot recipes use the one of the `camel-upgrade-recipes` of the same version, and custom recipes of
+`--camelArtifact` or `--camelSpringBootArtifact` their own when they have one). The older recipes releases run with a
+version known to run them: 6.0.4 before 4.18.0, 6.46.1 from 4.18.0. `--openRewriteVersion` sets another version.
 
 ==== Examples
 

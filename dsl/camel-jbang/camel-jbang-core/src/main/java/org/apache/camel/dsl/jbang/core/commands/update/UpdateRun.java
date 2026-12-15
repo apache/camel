@@ -42,7 +42,10 @@ import picocli.CommandLine;
 public class UpdateRun extends CamelCommand {
 
     @CommandLine.Mixin
-    private CamelUpdateMixin updateMixin;
+    CamelUpdateMixin updateMixin;
+
+    // the directory of the Maven project to update
+    Path projectDir = Path.of(".");
 
     public UpdateRun(CamelJBangMain main) {
         super(main);
@@ -58,7 +61,7 @@ public class UpdateRun extends CamelCommand {
      */
     @Override
     public Integer doCall() throws Exception {
-        try (Stream<Path> files = Files.list(Path.of("."))) {
+        try (Stream<Path> files = Files.list(projectDir)) {
             // Check if the current directory contains a Maven project (i.e., a pom.xml file)
             if (files.noneMatch(f -> f.getFileName().toString().equals("pom.xml"))) {
                 printer().println("No Maven Project found in the current directory, " +
@@ -69,7 +72,7 @@ public class UpdateRun extends CamelCommand {
         }
 
         List<String> command = new ArrayList<>();
-        try (MavenDependencyDownloader downloader = new MavenDependencyDownloader();) {
+        try (MavenDependencyDownloader downloader = createDownloader()) {
             downloader.setRepositories(updateMixin.repos);
             downloader.start();
 
@@ -96,9 +99,14 @@ public class UpdateRun extends CamelCommand {
             }
         }
 
-        executeCommand(command);
+        return executeCommand(command);
+    }
 
-        return 0;
+    /**
+     * The downloader of the upgrade recipes and versions.
+     */
+    protected MavenDependencyDownloader createDownloader() {
+        return new MavenDependencyDownloader();
     }
 
     /**
@@ -109,8 +117,8 @@ public class UpdateRun extends CamelCommand {
      * @throws IOException          if an I/O error occurs
      * @throws InterruptedException if the command execution is interrupted
      */
-    private int executeCommand(List<String> command) throws IOException, InterruptedException {
-        ProcessBuilder pb = new ProcessBuilder(command);
+    protected int executeCommand(List<String> command) throws IOException, InterruptedException {
+        ProcessBuilder pb = new ProcessBuilder(command).directory(projectDir.toFile());
         Process p = pb.redirectErrorStream(true)
                 .start();
 

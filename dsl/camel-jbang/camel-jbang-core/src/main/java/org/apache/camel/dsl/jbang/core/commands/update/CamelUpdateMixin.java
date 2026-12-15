@@ -29,8 +29,8 @@ public class CamelUpdateMixin {
     String version;
 
     @CommandLine.Option(names = { "--openRewriteVersion" },
-                        description = "The version of OpenRewrite to use during the update process.",
-                        defaultValue = "6.0.4")
+                        description = "The version of the OpenRewrite Maven plugin (rewrite-maven-plugin) that runs the recipes. "
+                                      + "By default, the version the recipes declare, or for older recipes a version known to run them.")
     String openRewriteVersion;
 
     @CommandLine.Option(names = { "--camelArtifact" },
