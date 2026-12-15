@@ -109,7 +109,7 @@ public final class CassandraUtils {
         if (ifNotExists && regularInsert != null) {
             insert = regularInsert.ifNotExists();
         }
-        if (ttl != null && insert != null) {
+        if (ttl != null && (insert != null || regularInsert != null)) {
             insert = (insert != null ? insert : regularInsert).usingTtl(ttl);
         }
         return insert != null ? insert : regularInsert;

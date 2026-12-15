@@ -2728,6 +2728,17 @@ A message body that is a `SolrPing` is still sent as it is, and a `SolrPingRespo
 conversion, but both are deprecated, and are removed together with the ping handler of Solr. Use a `HealthCheckRequest`
 and a `HealthCheckResponse`.
 
+=== camel-cassandraql - the aggregation repository applies ttl, and the session option in the catalog
+
+The `ttl` of `CassandraAggregationRepository` is now applied to the rows that it writes. Before, it was only applied
+together with `IF NOT EXISTS`, which the aggregation repository does not use, so the rows never expired. When `ttl`
+is set, Cassandra now removes the aggregations in progress, and the completed exchanges kept for recovery, after that
+time, so set it longer than an aggregation and its recovery can take.
+
+In the catalog, the option for the Cassandra session of `CassandraAggregationRepository` is now `session`, as in
+`CassandraIdempotentRepository` (it was listed as `sessionHolder`, which could not be set), and `deserializationFilter`
+is now listed as well.
+
 === camel-timer - fixedRate with a period of 0 or less fires once
 
 A timer with `fixedRate=true` and a `period` of 0 or less used to fail when the route started, because

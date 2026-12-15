@@ -28,6 +28,8 @@ public class CassandraAggregationRepositoryConfigurer extends org.apache.camel.s
         case "allowSerializedHeaders": target.setAllowSerializedHeaders(property(camelContext, boolean.class, value)); return true;
         case "deadletteruri":
         case "deadLetterUri": target.setDeadLetterUri(property(camelContext, java.lang.String.class, value)); return true;
+        case "deserializationfilter":
+        case "deserializationFilter": target.setDeserializationFilter(property(camelContext, java.lang.String.class, value)); return true;
         case "exchangecolumn":
         case "exchangeColumn": target.setExchangeColumn(property(camelContext, java.lang.String.class, value)); return true;
         case "exchangeidcolumn":
@@ -60,6 +62,8 @@ public class CassandraAggregationRepositoryConfigurer extends org.apache.camel.s
         case "allowSerializedHeaders": return boolean.class;
         case "deadletteruri":
         case "deadLetterUri": return java.lang.String.class;
+        case "deserializationfilter":
+        case "deserializationFilter": return java.lang.String.class;
         case "exchangecolumn":
         case "exchangeColumn": return java.lang.String.class;
         case "exchangeidcolumn":
@@ -93,6 +97,8 @@ public class CassandraAggregationRepositoryConfigurer extends org.apache.camel.s
         case "allowSerializedHeaders": return target.isAllowSerializedHeaders();
         case "deadletteruri":
         case "deadLetterUri": return target.getDeadLetterUri();
+        case "deserializationfilter":
+        case "deserializationFilter": return target.getDeserializationFilter();
         case "exchangecolumn":
         case "exchangeColumn": return target.getExchangeColumn();
         case "exchangeidcolumn":

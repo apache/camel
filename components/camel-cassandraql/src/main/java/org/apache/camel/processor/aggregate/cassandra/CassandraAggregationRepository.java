@@ -72,7 +72,7 @@ public class CassandraAggregationRepository extends ServiceSupport implements Re
     private final CassandraCamelCodec exchangeCodec = new CassandraCamelCodec();
 
     @Metadata(description = "The Cassandra session (CqlSession) used to access the table.", required = true)
-    private CassandraSessionHolder sessionHolder;
+    private CassandraSessionHolder session;
     @Metadata(description = "Name of the Cassandra table that holds the exchanges. Camel does not create the table.",
               defaultValue = "CAMEL_AGGREGATION")
     private String table = "CAMEL_AGGREGATION";
@@ -136,21 +136,20 @@ public class CassandraAggregationRepository extends ServiceSupport implements Re
     static final String DEFAULT_DESERIALIZATION_FILTER
             = "!java.net.**;java.**;org.apache.camel.**;maxdepth=20;maxrefs=10000;maxbytes=10485760;!*";
 
-    /**
-     * Sets a deserialization filter while reading Object from Aggregation Repository. By default the filter denies
-     * {@code java.net.**} (to avoid classes whose hash/equals methods perform network I/O) and otherwise allows all
-     * java packages and subpackages and all org.apache.camel packages and subpackages, while the remaining will be
-     * blacklisted and not deserialized. It also applies JEP-290 graph-shape limits ({@code maxdepth}, {@code maxrefs},
-     * {@code maxbytes}) as defense-in-depth against resource-exhaustion payloads. This parameter should be customized
-     * if you're using classes you trust to be deserialized.
-     */
+    @Metadata(label = "security", defaultValue = DEFAULT_DESERIALIZATION_FILTER,
+              description = "Sets a deserialization filter while reading Object from Aggregation Repository. By default the filter denies"
+                            + " java.net.** (to avoid classes whose hash/equals methods perform network I/O) and otherwise allows all java"
+                            + " packages and subpackages and all org.apache.camel packages and subpackages, while the remaining will be"
+                            + " blacklisted and not deserialized. It also applies JEP-290 graph-shape limits (maxdepth, maxrefs, maxbytes)"
+                            + " as defense-in-depth against resource-exhaustion payloads. This parameter should be customized if you're"
+                            + " using classes you trust to be deserialized.")
     private String deserializationFilter = DEFAULT_DESERIALIZATION_FILTER;
 
     public CassandraAggregationRepository() {
     }
 
     public CassandraAggregationRepository(CqlSession session) {
-        this.sessionHolder = new CassandraSessionHolder(session);
+        this.session = new CassandraSessionHolder(session);
     }
 
     /**
@@ -175,7 +174,7 @@ public class CassandraAggregationRepository extends ServiceSupport implements Re
 
     @Override
     protected void doStart() throws Exception {
-        sessionHolder.start();
+        session.start();
         initInsertStatement();
         initSelectStatement();
         initDeleteStatement();
@@ -184,7 +183,7 @@ public class CassandraAggregationRepository extends ServiceSupport implements Re
 
     @Override
     protected void doStop() throws Exception {
-        sessionHolder.stop();
+        session.stop();
     }
 
     // -------------------------------------------------------------------------
@@ -372,11 +371,11 @@ public class CassandraAggregationRepository extends ServiceSupport implements Re
     // Getters and Setters
 
     public CqlSession getSession() {
-        return sessionHolder.getSession();
+        return session.getSession();
     }
 
     public void setSession(CqlSession session) {
-        this.sessionHolder = new CassandraSessionHolder(session);
+        this.session = new CassandraSessionHolder(session);
     }
 
     public String getTable() {
