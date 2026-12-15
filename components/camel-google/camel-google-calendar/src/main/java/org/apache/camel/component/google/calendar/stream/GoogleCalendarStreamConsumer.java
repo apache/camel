@@ -215,14 +215,27 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
     }
 
     /**
-     * The updatedMin filter is inclusive, so the events carrying exactly the lastUpdate timestamp come back on the next
-     * poll. They were already delivered, and the cursor cannot be moved past them without risking events modified
-     * within the same instant.
+     * Returns whether this event was already delivered by a previous poll.
+     * <p>
+     * In non-sync mode the consumer reads all pages without an {@code updatedMin} filter (when
+     * {@code considerLastUpdate=false}), so events older than the cursor come back on every poll and have to be
+     * filtered by the cursor too. In sync flow the pages of a single full sync are unordered and must not be filtered
+     * this way.
+     * <p>
+     * The {@code updatedMin} filter is inclusive, so the events carrying exactly the {@code lastUpdate} timestamp come
+     * back on the next poll even when {@code considerLastUpdate=true}. They were already delivered, and the cursor
+     * cannot be moved past them without risking events modified within the same instant.
      */
     private boolean alreadyDelivered(Event event, DateTime updated) {
-        return updated != null && lastUpdate != null
-                && updated.getValue() == lastUpdate.getValue()
-                && lastUpdateEventIds.contains(event.getId());
+        if (updated == null || lastUpdate == null) {
+            return false;
+        }
+        // In non-sync mode (all pages are read per poll and no updatedMin server filter is applied),
+        // events older than the cursor were already delivered and must be skipped.
+        if (!getConfiguration().isSyncFlow() && updated.getValue() < lastUpdate.getValue()) {
+            return true;
+        }
+        return updated.getValue() == lastUpdate.getValue() && lastUpdateEventIds.contains(event.getId());
     }
 
     @Override

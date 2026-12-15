@@ -134,13 +134,14 @@ class GoogleCalendarStreamConsumerPaginationTest {
         // Poll 1: two pages, cursor advances to T2 (event "b")
         responses.add(page("a", "2023-11-14T22:13:20Z", "second"));
         responses.add(page("b", "2023-11-14T22:13:25Z", null));
-        // Poll 2: no updatedMin is sent (considerLastUpdate=false); the API may return events at any time.
-        // The boundary event "b" comes back, but selectUndeliveredAndMoveCursor filters it out as already delivered.
+        // Poll 2: no updatedMin is sent (considerLastUpdate=false), so the real API returns all upcoming events again.
+        // Both "a" (older than cursor) and "b" (at the cursor) come back, but the in-memory cursor filters both out.
+        responses.add(page("a", "2023-11-14T22:13:20Z", "second"));
         responses.add(page("b", "2023-11-14T22:13:25Z", null));
         GoogleCalendarStreamConsumer consumer = consumer(false, false);
 
         assertEquals(2, consumer.poll());
-        // second poll: boundary event "b" comes back, filtered by the cursor
+        // second poll: both "a" (older than cursor) and "b" (boundary) are filtered by the cursor
         assertEquals(0, consumer.poll());
         assertEquals(List.of("a", "b"), delivered);
         // poll 2 must NOT carry updatedMin when considerLastUpdate=false

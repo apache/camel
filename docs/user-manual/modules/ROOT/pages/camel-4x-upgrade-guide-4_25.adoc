@@ -2366,8 +2366,9 @@ The `maxResults` option now controls the Google Calendar API page size for non-s
 The `considerLastUpdate` option now controls whether the `updatedMin` filter is sent to the
 Google Calendar API: with `considerLastUpdate=true`, only events modified since the last poll
 are requested; with `false` (the default), all upcoming events are fetched and already-delivered
-events are filtered by the in-memory cursor. Use `syncFlow=true` for the Google Calendar
-sync-token API, which reads one page per poll by design.
+events are filtered by the in-memory cursor. With the default, events are delivered once until
+they are modified; they are no longer re-delivered on every poll. Use `syncFlow=true` for the
+Google Calendar sync-token API, which reads one page per poll by design.
 
 === camel-google-calendar - GoogleCalendarEndpoint.getServiceUrl now returns null without apiName and methodName
 

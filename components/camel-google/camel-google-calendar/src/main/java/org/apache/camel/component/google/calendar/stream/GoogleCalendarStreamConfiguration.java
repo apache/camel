@@ -160,7 +160,7 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
     @Override
     public Collection<String> getScopesAsList() {
         if (scopes != null) {
-            return List.of(scopes.split("\\s*,\\s*"));
+            return List.of(scopes.trim().split("\\s*,\\s*"));
         } else {
             return null;
         }
