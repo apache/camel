@@ -305,7 +305,9 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
 
         assertThat(printer.getStderr()).contains(
                 "Cannot download the Camel upgrade recipes org.apache.camel.upgrade:camel-upgrade-recipes:4.25.0, which the "
-                                                 + "Camel Spring Boot upgrade recipes need: Cannot resolve dependencies in");
+                                                 + "Camel Spring Boot upgrade recipes need");
+        // the repository URLs can have credentials
+        assertThat(printer.getStderr()).doesNotContain("secret");
         assertThat(command).isNull();
     }
 
@@ -429,7 +431,7 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
             public MavenArtifact downloadArtifact(String groupId, String artifactId, String version) {
                 downloaded.add(artifactId + ":" + version);
                 if ((artifactId + ":" + version).equals(unresolvable)) {
-                    throw new DownloadException("Cannot resolve dependencies in https://repo1.maven.org/maven2");
+                    throw new DownloadException("Cannot resolve dependencies in https://user:secret@repo.example.com/maven2");
                 }
                 version = resolvedVersions.getOrDefault(version, version);
                 Path jar = artifacts.get(artifactId + ":" + version);
