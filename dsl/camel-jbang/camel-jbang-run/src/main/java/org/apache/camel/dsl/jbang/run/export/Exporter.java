@@ -1376,6 +1376,8 @@ abstract class Exporter {
             // worked, so the project keeps the file otherwise
             Path newLink = linkInExportDir.resolveSibling("." + linkInExportDir.getFileName() + ".link");
             try {
+                // left by an export that was stopped before the move
+                Files.deleteIfExists(newLink);
                 createSymbolicLink(newLink, originalSource.toAbsolutePath());
                 Files.move(newLink, linkInExportDir, StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException e) {
