@@ -22,6 +22,7 @@ import java.util.List;
 
 import jakarta.json.stream.JsonGenerator;
 
+import co.elastic.clients.json.JsonEnum;
 import co.elastic.clients.json.JsonpSerializable;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import org.apache.camel.Exchange;
@@ -58,6 +59,10 @@ public class ElasticsearchJsonDataTypeTransformer extends Transformer {
         Object body = message.getBody();
 
         if (body == null || body instanceof String || body instanceof byte[]) {
+            return;
+        }
+
+        if (body instanceof JsonEnum) {
             return;
         }
 

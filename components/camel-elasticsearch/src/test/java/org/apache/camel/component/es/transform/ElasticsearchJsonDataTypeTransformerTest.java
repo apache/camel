@@ -209,6 +209,18 @@ class ElasticsearchJsonDataTypeTransformerTest {
     }
 
     @Test
+    void shouldPassThroughJsonEnum() {
+        Exchange exchange = new DefaultExchange(camelContext);
+        Result result = Result.Deleted;
+        exchange.getMessage().setBody(result);
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(TRANSFORMER_NAME));
+
+        Assertions.assertSame(result, exchange.getMessage().getBody());
+        Assertions.assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    @Test
     void shouldPassThroughNonSerializableBody() {
         Exchange exchange = new DefaultExchange(camelContext);
         Boolean value = Boolean.TRUE;
