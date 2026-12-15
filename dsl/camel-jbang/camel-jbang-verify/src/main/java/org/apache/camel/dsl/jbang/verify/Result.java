@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -62,19 +63,31 @@ public final class Result {
     }
 
     private final List<String> limitations;
+    private final boolean ofTheRoutes;
     private final List<String> either;
     private final List<Answer> answers;
     private final List<Property> properties;
     private final int stateLimit;
 
     Result(Program program, List<String> limitations, Search.Explored explored, int stateLimit) {
-        this(limitations, List.of(), List.of(new Answer(Set.of(), explored, new Story(program))), program.properties(),
-             stateLimit);
+        this(limitations, false, List.of(), List.of(new Answer(Set.of(), explored, new Story(program))),
+             program.properties(), stateLimit);
     }
 
-    private Result(List<String> limitations, List<String> either, List<Answer> answers, List<Property> properties,
-                   int stateLimit) {
+    /**
+     * A result that is not checked for a limitation rule of the routes as a whole, not of one of their steps, such as
+     * more repositories that may be persistent or in memory than the check combines.
+     */
+    static Result notChecked(Program program, String rule, int stateLimit) {
+        return new Result(
+                List.of(rule), true, List.of(), List.of(new Answer(Set.of(), null, new Story(program))),
+                program.properties(), stateLimit);
+    }
+
+    private Result(List<String> limitations, boolean ofTheRoutes, List<String> either, List<Answer> answers,
+                   List<Property> properties, int stateLimit) {
         this.limitations = List.copyOf(limitations);
+        this.ofTheRoutes = ofTheRoutes;
         this.either = List.copyOf(either);
         this.answers = List.copyOf(answers);
         this.properties = List.copyOf(properties);
@@ -95,15 +108,22 @@ public final class Result {
      *
      * @param either   the names of the repositories that may be either
      * @param inMemory for each result, the repositories that are in memory in it
-     * @param results  the result of each answer, none with a limitation
+     * @param results  the result of each answer; when one has a limitation, the routes are not checked, and that result
+     *                 is the one returned
      */
     static Result worst(List<String> either, List<Set<String>> inMemory, List<Result> results) {
+        for (Result result : results) {
+            if (!result.limitations.isEmpty()) {
+                // an answer that is not checked has no search to take the worse of
+                return result;
+            }
+        }
         List<Answer> all = new ArrayList<>();
         for (int i = 0; i < results.size(); i++) {
             Answer one = results.get(i).answers.get(0);
             all.add(new Answer(Set.copyOf(inMemory.get(i)), one.explored(), one.story()));
         }
-        return new Result(List.of(), either, all, results.get(0).properties, results.get(0).stateLimit);
+        return new Result(List.of(), false, either, all, results.get(0).properties, results.get(0).stateLimit);
     }
 
     /**
@@ -145,7 +165,7 @@ public final class Result {
      */
     public String explanation() {
         if (!limitations.isEmpty()) {
-            return "a step is outside its model";
+            return notChecked();
         }
         return switch (guarantee()) {
             case "none" -> explain(Property.NO_LOSS) + ", and " + explain(Property.NO_DUPLICATE_EFFECT);
@@ -156,8 +176,18 @@ public final class Result {
         };
     }
 
+    /**
+     * Why the routes are not checked, in a few words that start in lower case: a step is outside its model, or the
+     * routes as a whole are, for a limitation rule of the routes such as more repositories that may be either than the
+     * check combines.
+     */
+    public String notChecked() {
+        return ofTheRoutes ? "the routes as a whole are outside the model" : "a step is outside its model";
+    }
+
     private String explain(Property property) {
-        Answer answer = failing(property);
+        // called for a property whose verdict is FAILED, so one answer has a run that breaks it
+        Answer answer = Objects.requireNonNull(failing(property), () -> "no answer breaks " + property);
         String text = answer.story().explain(answer.explored().runs().get(property), property);
         String condition = condition(property);
         return condition == null ? text : text + " (" + condition + ")";
@@ -206,7 +236,7 @@ public final class Result {
             String label = either.size() > 1
                     ? kinds(answer.inMemory())
                     : answer.inMemory().isEmpty() ? "persistent repository" : "memory repository";
-            each.put(label, new Result(limitations, List.of(), List.of(answer), properties, stateLimit));
+            each.put(label, new Result(limitations, ofTheRoutes, List.of(), List.of(answer), properties, stateLimit));
         }
         return each;
     }

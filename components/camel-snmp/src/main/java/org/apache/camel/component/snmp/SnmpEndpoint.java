@@ -106,7 +106,10 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
                             + " consumer send. Not used with snmpVersion 3, and not by the TRAP consumer, which sets the"
                             + " community of a received trap in the securityName header.")
     private String snmpCommunity = DEFAULT_COMMUNITY;
-    @UriParam
+    @UriParam(description = "Which operation to perform such as poll, trap, etc. The consumer supports TRAP "
+                            + "(receive traps) and POLL (poll the oids). The producer supports TRAP (send the PDU of "
+                            + "the body as a trap), POLL (a GET of the oids, also done when no type is set) and "
+                            + "GET_NEXT (a walk of the oids, for the producer only).")
     private SnmpActionType type;
     @UriParam(label = "consumer", defaultValue = "60000", javaType = "java.time.Duration",
               description = "Milliseconds before the next poll.")
@@ -251,6 +254,11 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.oids;
     }
 
+    /**
+     * The OIDs to request, as one OID or a comma-separated list in dotted notation, for example
+     * 1.3.6.1.2.1.1.3.0,1.3.6.1.2.1.1.5.0. The type POLL requests their values with a GET request and the type GET_NEXT
+     * walks the subtree of each. Not used by traps.
+     */
     public void setOids(OIDList oids) {
         this.oids = oids;
     }
@@ -267,6 +275,11 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.retries;
     }
 
+    /**
+     * How many times SNMP4J sends a request again when no response arrives within the timeout, so a request is sent at
+     * most retries + 1 times. Must be 0 or more. Used by the requests of the producer and the POLL consumer, not by
+     * traps.
+     */
     public void setRetries(int retries) {
         this.retries = retries;
     }
@@ -275,6 +288,11 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.timeout;
     }
 
+    /**
+     * Milliseconds that SNMP4J waits for the response of a request before it sends the request again (see retries) or
+     * gives up, so a request without response takes up to timeout x (retries + 1). Without a response, the producer
+     * fails with a TimeoutException and the POLL consumer sends no message. Not used by traps.
+     */
     public void setTimeout(int timeout) {
         this.timeout = timeout;
     }
@@ -283,6 +301,10 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.snmpVersion;
     }
 
+    /**
+     * The SNMP version: 0 means SNMPv1, 1 means SNMPv2c and 3 means SNMPv3 (the version values of SnmpConstants in
+     * SNMP4J). The TRAP consumer receives only the traps of this version (with 0 or 1 the SNMPv1 and SNMPv2c traps).
+     */
     public void setSnmpVersion(int snmpVersion) {
         this.snmpVersion = snmpVersion;
     }
@@ -291,6 +313,11 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.snmpCommunity;
     }
 
+    /**
+     * The community of the SNMPv1 and SNMPv2c requests and traps that the producer and the POLL consumer send. Not used
+     * with snmpVersion 3, and not by the TRAP consumer, which sets the community of a received trap in the securityName
+     * header.
+     */
     public void setSnmpCommunity(String snmpCommunity) {
         this.snmpCommunity = snmpCommunity;
     }
@@ -299,6 +326,9 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return this.protocol;
     }
 
+    /**
+     * The transport of SNMP4J that the endpoint uses: udp or tcp.
+     */
     public void setProtocol(String protocol) {
         this.protocol = protocol;
     }
@@ -331,6 +361,12 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return securityLevel;
     }
 
+    /**
+     * The SNMPv3 security level: 1 (noAuthNoPriv) means no authentication and no privacy, 2 (authNoPriv) authentication
+     * without privacy, and 3 (authPriv) authentication and privacy. The producer and the POLL consumer send their
+     * requests with this level, and the TRAP consumer receives only the traps with at least this level. Used only with
+     * snmpVersion 3.
+     */
     public void setSecurityLevel(int securityLevel) {
         this.securityLevel = securityLevel;
     }
@@ -339,6 +375,10 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return securityName;
     }
 
+    /**
+     * The SNMPv3 security name (the user of the USM) of the requests and traps. Required with snmpVersion 3, where the
+     * TRAP consumer receives only the traps of this user.
+     */
     public void setSecurityName(String securityName) {
         this.securityName = securityName;
     }
@@ -347,6 +387,13 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return authenticationProtocol;
     }
 
+    /**
+     * The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96), SHA1 (HMAC-SHA-96), HMAC128SHA224
+     * (HMAC-SHA-224), HMAC192SHA256 (HMAC-SHA-256), HMAC256SHA384 (HMAC-SHA-384) or HMAC384SHA512 (HMAC-SHA-512), see
+     * RFC 7860. Without it, the user has no authentication. SNMP4J registers only the SHA-2 protocols by default: to
+     * use MD5 or SHA1, add them to the SecurityProtocols of SNMP4J, for example with
+     * SecurityProtocols.getInstance().addAuthenticationProtocol(new AuthSHA()).
+     */
     public void setAuthenticationProtocol(String authenticationProtocol) {
         this.authenticationProtocol = authenticationProtocol;
     }
@@ -355,6 +402,11 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return authenticationPassphrase;
     }
 
+    /**
+     * The SNMPv3 authentication passphrase of the user, used with the authenticationProtocol. SNMP4J requires at least
+     * 8 bytes (RFC 3414 section 11.2) when an authenticationProtocol is set, and otherwise fails with an
+     * IllegalArgumentException when the endpoint starts.
+     */
     public void setAuthenticationPassphrase(String authenticationPassphrase) {
         this.authenticationPassphrase = authenticationPassphrase;
     }
@@ -363,6 +415,10 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return privacyProtocol;
     }
 
+    /**
+     * The SNMPv3 privacy (encryption) protocol of the user: DES, TRIDES (Triple DES), AES128, AES192 or AES256. Without
+     * it, the user supports only unencrypted messages.
+     */
     public void setPrivacyProtocol(String privacyProtocol) {
         this.privacyProtocol = privacyProtocol;
     }
@@ -371,6 +427,11 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return privacyPassphrase;
     }
 
+    /**
+     * The SNMPv3 privacy passphrase of the user, used with the privacyProtocol. SNMP4J requires at least 8 bytes (RFC
+     * 3414 section 11.2) when a privacyProtocol is set, and otherwise fails with an IllegalArgumentException when the
+     * endpoint starts.
+     */
     public void setPrivacyPassphrase(String privacyPassphrase) {
         this.privacyPassphrase = privacyPassphrase;
     }
@@ -379,6 +440,10 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return snmpContextName;
     }
 
+    /**
+     * The context name of the scoped PDU of the SNMPv3 requests of the producer and the POLL consumer. Used only with
+     * snmpVersion 3; not set by default (the default context).
+     */
     public void setSnmpContextName(String snmpContextName) {
         this.snmpContextName = snmpContextName;
     }
@@ -387,6 +452,11 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return snmpContextEngineId;
     }
 
+    /**
+     * The context engine ID of the scoped PDU of the SNMPv3 requests of the producer and the POLL consumer, as text
+     * whose characters are used as the octets of the ID (not hexadecimal). Used only with snmpVersion 3. When not set,
+     * SNMP4J uses the engine ID of the agent.
+     */
     public void setSnmpContextEngineId(String snmpContextEngineId) {
         this.snmpContextEngineId = snmpContextEngineId;
     }
@@ -395,6 +465,10 @@ public class SnmpEndpoint extends DefaultPollingEndpoint implements EndpointServ
         return treeList;
     }
 
+    /**
+     * Whether the POLL consumer first walks the subtree of each OID (with the TreeUtils of SNMP4J) and then requests
+     * all the OIDs found in one GET request, instead of requesting the OIDs themselves.
+     */
     public void setTreeList(boolean treeList) {
         this.treeList = treeList;
     }

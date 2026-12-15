@@ -21,11 +21,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
+
+import static org.awaitility.Awaitility.await;
 
 public class FileWatchComponentRecursiveTest extends FileWatchComponentTestBase {
 
@@ -42,15 +45,21 @@ public class FileWatchComponentRecursiveTest extends FileWatchComponentTestBase 
 
     @Test
     public void testCreateFileInSubdirectories() throws Exception {
+        MockEndpoint recursive = getMockEndpoint("mock:recursive");
+        recursive.expectedMessageCount(5); // 4 directories and one file
+
         Path newDir = Paths.get(testPath(), "a", "b", "c", "d");
         newDir = Files.createDirectories(newDir);
-        File newFile = new File(newDir.toFile(), UUID.randomUUID().toString());
 
+        // Create the file only once the watcher reported all the directories. Otherwise directory-watcher can report
+        // a directory or the file twice (a second event as MODIFY), as it handles the events of a new directory tree
+        // concurrently with the events of the file created in it, which gives 6 messages instead of 5.
+        await().atMost(10, TimeUnit.SECONDS).until(() -> recursive.getReceivedCounter() >= 4);
+
+        File newFile = new File(newDir.toFile(), UUID.randomUUID().toString());
         if (!newFile.createNewFile()) {
             throw new RuntimeException("cannot create file");
         }
-        MockEndpoint recursive = getMockEndpoint("mock:recursive");
-        recursive.expectedMessageCount(5); // 4 directories and one file
         recursive.assertIsSatisfied();
 
         MockEndpoint nonRecursive = getMockEndpoint("mock:nonRecursive");

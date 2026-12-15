@@ -139,7 +139,10 @@ public abstract class DefaultConfigurationProperties<T> {
                             + " console is only for assisting during development. This is NOT for production usage.")
     private boolean devConsoleEnabled;
 
-    @Metadata(description = "Whether to support JBang style //DEPS to specify additional dependencies when running Camel CLI")
+    @Metadata(description = "Whether to support JBang style //DEPS to specify additional dependencies when running Camel CLI",
+              deprecationNote = "//DEPS lines in route files are deprecated, and will be removed in a future release."
+                                + " Declare the dependencies in application.properties (camel.jbang.dependencies) or"
+                                + " with camel run --dep instead.")
     private boolean modeline;
 
     @Metadata(defaultValue = "true",
@@ -545,16 +548,19 @@ public abstract class DefaultConfigurationProperties<T> {
     private boolean groovyPreloadCompiled;
     @Deprecated(since = "4.23.0")
     @Metadata(defaultValue = "default", enums = "default,prototype,pooled",
+              deprecationNote = "Exchange pooling is deprecated and will be removed in a future release.",
               description = "Controls whether to pool (reuse) exchanges or create new exchanges (prototype). Using pooled"
                             + " will reduce JVM garbage collection overhead by avoiding to re-create Exchange instances per"
                             + " message each consumer receives. The default is prototype mode.")
     private String exchangeFactory = "default";
     @Deprecated(since = "4.23.0")
     @Metadata(description = "The capacity the pool (for each consumer) uses for storing exchanges. The default capacity is"
-                            + " 100.")
+                            + " 100.",
+              deprecationNote = "Exchange pooling is deprecated and will be removed in a future release.")
     private int exchangeFactoryCapacity = 100;
     @Deprecated(since = "4.23.0")
-    @Metadata(description = "Configures whether statistics is enabled on exchange factory.")
+    @Metadata(description = "Configures whether statistics is enabled on exchange factory.",
+              deprecationNote = "Exchange pooling is deprecated and will be removed in a future release.")
     private boolean exchangeFactoryStatisticsEnabled;
 
     @Metadata(enums = "xml,yaml,json,png",
@@ -928,10 +934,6 @@ public abstract class DefaultConfigurationProperties<T> {
         this.devConsoleEnabled = devConsoleEnabled;
     }
 
-    /**
-     * @deprecated //DEPS lines in route files are deprecated, and will be removed in a future release. Declare the
-     *             dependencies in application.properties (camel.jbang.dependencies) or with camel run --dep instead.
-     */
     @Deprecated(since = "4.25.0")
     public boolean isModeline() {
         return modeline;
@@ -1890,9 +1892,6 @@ public abstract class DefaultConfigurationProperties<T> {
         this.groovyPreloadCompiled = groovyPreloadCompiled;
     }
 
-    /**
-     * @deprecated Exchange pooling is deprecated and will be removed in a future release.
-     */
     @Deprecated(since = "4.23.0")
     public String getExchangeFactory() {
         return exchangeFactory;
@@ -1910,9 +1909,6 @@ public abstract class DefaultConfigurationProperties<T> {
         this.exchangeFactory = exchangeFactory;
     }
 
-    /**
-     * @deprecated Exchange pooling is deprecated and will be removed in a future release.
-     */
     @Deprecated(since = "4.23.0")
     public int getExchangeFactoryCapacity() {
         return exchangeFactoryCapacity;
@@ -1928,9 +1924,6 @@ public abstract class DefaultConfigurationProperties<T> {
         this.exchangeFactoryCapacity = exchangeFactoryCapacity;
     }
 
-    /**
-     * @deprecated Exchange pooling is deprecated and will be removed in a future release.
-     */
     @Deprecated(since = "4.23.0")
     public boolean isExchangeFactoryStatisticsEnabled() {
         return exchangeFactoryStatisticsEnabled;

@@ -34,6 +34,7 @@
     <description>Camel Component for Google Sheets</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <schemeName>google-sheets</schemeName>
         <componentName>GoogleSheets</componentName>
         <componentPackage>org.apache.camel.component.google.sheets</componentPackage>

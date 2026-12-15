@@ -33,7 +33,8 @@ public class SplunkHECComponent extends DefaultComponent implements SSLContextPa
               description = "The SSL configuration (such as the trust store) for the HTTPS connections of all the"
                             + " endpoints. An endpoint can override it with its own sslContextParameters.")
     private SSLContextParameters sslContextParameters;
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Enable usage of global SSL context parameters.")
     private boolean useGlobalSslContextParameters;
 
     public SplunkHECComponent() {
@@ -56,6 +57,10 @@ public class SplunkHECComponent extends DefaultComponent implements SSLContextPa
         return sslContextParameters;
     }
 
+    /**
+     * The SSL configuration (such as the trust store) for the HTTPS connections of all the endpoints. An endpoint can
+     * override it with its own sslContextParameters.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }

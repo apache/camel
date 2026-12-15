@@ -171,6 +171,10 @@ public class FlinkEndpoint extends DefaultEndpoint {
         return (FlinkComponent) super.getComponent();
     }
 
+    /**
+     * The type of the endpoint: dataset calls the dataSetCallback with a DataSet (the DataSet API is deprecated in
+     * Apache Flink), datastream calls the dataStreamCallback with a DataStream.
+     */
     public void setEndpointType(EndpointType endpointType) {
         this.endpointType = endpointType;
     }
@@ -184,6 +188,9 @@ public class FlinkEndpoint extends DefaultEndpoint {
     }
 
     /**
+     * The DataSet to compute on, for the dataset endpoint type. The CamelFlinkDataSet header overrides it; when not
+     * set, the dataSet of the component is used. The DataSet API is deprecated in Apache Flink.
+     *
      * @deprecated The DataSet API is deprecated since Flink 1.12. Use the DataStream API with bounded streams instead.
      */
     @Deprecated(since = "4.16.0")
@@ -191,6 +198,10 @@ public class FlinkEndpoint extends DefaultEndpoint {
         this.dataSet = ds;
     }
 
+    /**
+     * The DataStream to compute on, for the datastream endpoint type. The CamelFlinkDataStream header overrides it;
+     * when not set, the dataStream of the component is used.
+     */
     public void setDataStream(DataStream ds) {
         this.dataStream = ds;
     }
@@ -204,6 +215,11 @@ public class FlinkEndpoint extends DefaultEndpoint {
     }
 
     /**
+     * The callback that the dataset endpoint type calls with the DataSet and the message body as payload (a List body
+     * gives one payload per element). What it returns is the message body; a DataSet it returns is collected unless
+     * collect is false. The CamelFlinkDataSetCallback header overrides it; when not set, the dataSetCallback of the
+     * component is used.
+     *
      * @deprecated The DataSet API is deprecated since Flink 1.12. Use the DataStream API with bounded streams instead.
      */
     @Deprecated(since = "4.16.0")
@@ -211,6 +227,12 @@ public class FlinkEndpoint extends DefaultEndpoint {
         this.dataSetCallback = dataSetCallback;
     }
 
+    /**
+     * The callback that the datastream endpoint type calls with the DataStream and the message body as payload (a List
+     * body gives one payload per element). The component does not run the job: the callback builds it and calls
+     * execute() on the StreamExecutionEnvironment. What the callback returns is the message body. The
+     * CamelFlinkDataStreamCallback header overrides it; when not set, the dataStreamCallback of the component is used.
+     */
     public void setDataStreamCallback(DataStreamCallback dataStreamCallback) {
         this.dataStreamCallback = dataStreamCallback;
     }
@@ -219,6 +241,12 @@ public class FlinkEndpoint extends DefaultEndpoint {
         return collect;
     }
 
+    /**
+     * Whether a DataSet returned by the dataSetCallback is collected into a List with DataSet.collect(), which executes
+     * the job; the List is the message body. When false, the DataSet itself is the message body and the
+     * CamelFlinkDataSet header. A DataStream returned by the dataStreamCallback is never collected: it is the message
+     * body and the CamelFlinkDataStream header, and setting collect to true explicitly fails the exchange.
+     */
     public void setCollect(boolean collect) {
         this.collect = collect;
         this.collectExplicit = true;
@@ -235,6 +263,12 @@ public class FlinkEndpoint extends DefaultEndpoint {
         return executionMode;
     }
 
+    /**
+     * The runtime execution mode of the job: STREAMING, BATCH (for bounded streams) or AUTOMATIC (BATCH when all
+     * sources are bounded). When not set, the environment keeps its own mode, STREAMING by default. An invalid value is
+     * logged and ignored. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the
+     * DataStream when the first message is processed.
+     */
     public void setExecutionMode(String executionMode) {
         this.executionMode = executionMode;
     }
@@ -243,6 +277,13 @@ public class FlinkEndpoint extends DefaultEndpoint {
         return checkpointInterval;
     }
 
+    /**
+     * The interval in milliseconds between checkpoints. A value of 10 or more enables checkpointing, a value from 1 to
+     * 9 fails, and 0 or a negative value leaves checkpointing as the environment has it. checkpointingMode,
+     * checkpointTimeout and minPauseBetweenCheckpoints apply only when checkpointing is enabled by this option. Only
+     * for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message
+     * is processed.
+     */
     public void setCheckpointInterval(Long checkpointInterval) {
         this.checkpointInterval = checkpointInterval;
     }
@@ -251,6 +292,12 @@ public class FlinkEndpoint extends DefaultEndpoint {
         return checkpointingMode;
     }
 
+    /**
+     * The checkpointing mode: EXACTLY_ONCE, or AT_LEAST_ONCE (lower latency, but records can be processed more than
+     * once after a recovery). When not set, Flink uses EXACTLY_ONCE. An invalid value is logged and ignored. Only
+     * applies when checkpointInterval is set. Only for the datastream endpoint type; set on the
+     * StreamExecutionEnvironment of the DataStream when the first message is processed.
+     */
     public void setCheckpointingMode(String checkpointingMode) {
         this.checkpointingMode = checkpointingMode;
     }
@@ -259,6 +306,11 @@ public class FlinkEndpoint extends DefaultEndpoint {
         return parallelism;
     }
 
+    /**
+     * The default parallelism of the operators of the job: at least 1, or -1 for the default of the Flink
+     * configuration. When not set, the environment keeps its own parallelism. Only for the datastream endpoint type;
+     * set on the StreamExecutionEnvironment of the DataStream when the first message is processed.
+     */
     public void setParallelism(Integer parallelism) {
         this.parallelism = parallelism;
     }
@@ -267,6 +319,11 @@ public class FlinkEndpoint extends DefaultEndpoint {
         return maxParallelism;
     }
 
+    /**
+     * The maximum parallelism of the job, from 1 to 32768: the upper limit for rescaling and the number of key groups
+     * of keyed state. When not set, Flink derives it from the parallelism (at least 128). Only for the datastream
+     * endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed.
+     */
     public void setMaxParallelism(Integer maxParallelism) {
         this.maxParallelism = maxParallelism;
     }
@@ -275,6 +332,10 @@ public class FlinkEndpoint extends DefaultEndpoint {
         return jobName;
     }
 
+    /**
+     * A name for the Flink job. The component does not use this option: the dataStreamCallback names the job when it
+     * calls execute(jobName) on the StreamExecutionEnvironment.
+     */
     public void setJobName(String jobName) {
         this.jobName = jobName;
     }
@@ -283,6 +344,11 @@ public class FlinkEndpoint extends DefaultEndpoint {
         return checkpointTimeout;
     }
 
+    /**
+     * The time in milliseconds after which a checkpoint in progress is discarded, at least 10. When not set, Flink uses
+     * 10 minutes. Only applies when checkpointInterval is set. Only for the datastream endpoint type; set on the
+     * StreamExecutionEnvironment of the DataStream when the first message is processed.
+     */
     public void setCheckpointTimeout(Long checkpointTimeout) {
         this.checkpointTimeout = checkpointTimeout;
     }
@@ -291,6 +357,11 @@ public class FlinkEndpoint extends DefaultEndpoint {
         return minPauseBetweenCheckpoints;
     }
 
+    /**
+     * The minimum time in milliseconds between the end of a checkpoint and the start of the next one, 0 or more. When
+     * not set, Flink uses 0. Only applies when checkpointInterval is set. Only for the datastream endpoint type; set on
+     * the StreamExecutionEnvironment of the DataStream when the first message is processed.
+     */
     public void setMinPauseBetweenCheckpoints(Long minPauseBetweenCheckpoints) {
         this.minPauseBetweenCheckpoints = minPauseBetweenCheckpoints;
     }

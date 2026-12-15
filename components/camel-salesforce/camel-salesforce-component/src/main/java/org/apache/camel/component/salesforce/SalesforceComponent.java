@@ -603,6 +603,13 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return authenticationType;
     }
 
+    /**
+     * OAuth 2.0 flow to log in with: USERNAME_PASSWORD (needs userName, password and clientSecret), REFRESH_TOKEN
+     * (refreshToken), JWT (userName and keystore) or CLIENT_CREDENTIALS (clientSecret); each also needs clientId. When
+     * not set, the flow is chosen from the options that are set: password, refreshToken or keystore, or else clientId
+     * with clientSecret for CLIENT_CREDENTIALS; the login fails if more than one of password, refreshToken and keystore
+     * is set.
+     */
     public void setAuthenticationType(AuthenticationType authenticationType) {
         this.authenticationType = authenticationType;
     }
@@ -611,10 +618,20 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return loginConfig;
     }
 
+    /**
+     * All the login options in one SalesforceLoginConfig bean: loginUrl, instanceUrl, clientId, clientSecret, userName,
+     * password, refreshToken, keystore, jwtAudience, authenticationType (its type property) and lazyLogin. When it is
+     * set, the component options of the same names are ignored.
+     */
     public void setLoginConfig(SalesforceLoginConfig loginConfig) {
         this.loginConfig = loginConfig;
     }
 
+    /**
+     * Base URL of the Salesforce instance (org) to send the API calls to, for example
+     * https://mydomain.my.salesforce.com. When not set, the instance_url that Salesforce returns in the OAuth token
+     * response at login is used.
+     */
     public void setInstanceUrl(String instanceUrl) {
         this.instanceUrl = instanceUrl;
     }
@@ -627,6 +644,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return loginUrl;
     }
 
+    /**
+     * URL of the Salesforce OAuth 2.0 authorization server to log in at: the component posts the token request to this
+     * URL followed by /services/oauth2/token. Use https://test.salesforce.com for a sandbox, or the My Domain URL of
+     * the org. A trailing slash is removed. It is also the audience of the JWT assertion when jwtAudience is not set.
+     */
     public void setLoginUrl(String loginUrl) {
         this.loginUrl = loginUrl;
     }
@@ -635,6 +657,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return clientId;
     }
 
+    /**
+     * Consumer key (the OAuth client_id) of the Salesforce connected app to log in with. Every authentication flow
+     * sends it, and the JWT flow also uses it as the issuer (iss) of the JWT assertion.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -644,10 +670,19 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
 
     }
 
+    /**
+     * Consumer secret (the OAuth client_secret) of the Salesforce connected app. Required by the USERNAME_PASSWORD and
+     * CLIENT_CREDENTIALS flows; the REFRESH_TOKEN flow sends it only when it is set, and the JWT flow does not use it.
+     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
 
+    /**
+     * KeyStore with the private key that signs the JWT assertion (RS256) in the OAuth 2.0 JWT bearer flow (JWT). The
+     * KeyStore must hold exactly one private key entry, whose key password is the KeyStore password. Upload the
+     * matching certificate (a self-signed one is fine) to the connected app.
+     */
     public void setKeystore(final KeyStoreParameters keystore) {
         this.keystore = keystore;
     }
@@ -660,6 +695,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return jwtAudience;
     }
 
+    /**
+     * Audience (aud) claim of the JWT assertion in the OAuth 2.0 JWT bearer flow. When not set, the loginUrl is used;
+     * set it when the authorization server expects another audience, for example https://login.salesforce.com or
+     * https://test.salesforce.com when loginUrl is a My Domain URL.
+     */
     public void setJwtAudience(String jwtAudience) {
         this.jwtAudience = jwtAudience;
     }
@@ -668,6 +708,13 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return refreshToken;
     }
 
+    /**
+     * Refresh token for the OAuth 2.0 refresh token flow (REFRESH_TOKEN), which the component exchanges for an access
+     * token at each login. Obtain it beforehand with an OAuth flow of the connected app that has the refresh_token
+     * (offline_access) scope, for example with the callback URL https://login.salesforce.com/services/oauth2/success
+     * (https://test.salesforce.com/services/oauth2/success for a sandbox), which shows the refresh_token in its URL at
+     * the end of the flow.
+     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -676,6 +723,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return userName;
     }
 
+    /**
+     * User name of the Salesforce user to log in as: the username of the OAuth 2.0 username-password flow
+     * (USERNAME_PASSWORD), and the subject (sub) of the JWT assertion in the JWT flow.
+     */
     public void setUserName(String userName) {
         this.userName = userName;
     }
@@ -684,6 +735,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return password;
     }
 
+    /**
+     * Password of the Salesforce user for the OAuth 2.0 username-password flow (USERNAME_PASSWORD). If the user has a
+     * security token, append it to the password. Salesforce advises against this flow, as it passes the credentials in
+     * the request; prefer the JWT, refresh token or client credentials flow.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -692,6 +748,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return lazyLogin;
     }
 
+    /**
+     * If true, the component neither checks the login options nor logs in to Salesforce when it starts; it logs in when
+     * a producer processes its first message, so login problems only show up then. The subscribe and pubSubSubscribe
+     * consumers fail to start when this is true.
+     */
     public void setLazyLogin(boolean lazyLogin) {
         this.lazyLogin = lazyLogin;
     }
@@ -700,6 +761,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return pubSubHost;
     }
 
+    /**
+     * Host name of the Salesforce Pub/Sub API gRPC service used by the pubSubSubscribe and pubSubPublish operations.
+     * Give a bare host name, without scheme or port.
+     */
     public void setPubSubHost(String pubSubHost) {
         this.pubSubHost = pubSubHost;
     }
@@ -708,6 +773,9 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return pubSubPort;
     }
 
+    /**
+     * TCP port of the Salesforce Pub/Sub API gRPC service used by the pubSubSubscribe and pubSubPublish operations.
+     */
     public void setPubSubPort(int pubSubPort) {
         this.pubSubPort = pubSubPort;
     }
@@ -716,6 +784,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return config;
     }
 
+    /**
+     * Endpoint configuration shared by all the endpoints of this component: each endpoint starts from a copy of it, and
+     * the options in the endpoint URI override its values.
+     */
     public void setConfig(SalesforceEndpointConfig config) {
         this.config = config;
     }
@@ -724,6 +796,12 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpClientProperties;
     }
 
+    /**
+     * Bean properties to set on the HTTP client of the component (a SalesforceHttpClient, which is a Jetty HttpClient),
+     * for example maxConnectionsPerDestination or followRedirects. It also takes the timeout, size and proxy settings
+     * under the keys of the HTTP_ constants of SalesforceComponent (such as httpIdleTimeout or httpProxyHost), which
+     * take precedence over the component options.
+     */
     public void setHttpClientProperties(Map<String, Object> httpClientProperties) {
         this.httpClientProperties = httpClientProperties;
     }
@@ -732,6 +810,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return longPollingTransportProperties;
     }
 
+    /**
+     * Options of the CometD client transport (JettyHttpClientTransport) of the Streaming API (subscribe) consumers, for
+     * example maxNetworkDelay (120000 ms by default here) or maxMessageSize.
+     */
     public void setLongPollingTransportProperties(Map<String, Object> longPollingTransportProperties) {
         this.longPollingTransportProperties = longPollingTransportProperties;
     }
@@ -740,6 +822,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return sslContextParameters;
     }
 
+    /**
+     * TLS configuration of the HTTP client that the component creates, which logs in and calls the REST, Bulk and
+     * Streaming APIs. When not set, the global SSLContextParameters are used if useGlobalSslContextParameters is true,
+     * otherwise the default trust store of the JVM. It does not apply to the Pub/Sub API, nor to a custom httpClient.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -749,6 +836,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether the HTTP client that the component creates uses the global SSLContextParameters of the CamelContext when
+     * sslContextParameters is not set.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -758,6 +849,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpClientIdleTimeout;
     }
 
+    /**
+     * Idle timeout in milliseconds of the connections of the Jetty HttpClient: a connection on which no bytes are sent
+     * or received for this long is closed, which fails a request that is still waiting for its response. 0 means no
+     * idle timeout. The Streaming API long polling requests are not subject to it.
+     */
     public void setHttpClientIdleTimeout(long httpClientIdleTimeout) {
         this.httpClientIdleTimeout = httpClientIdleTimeout;
     }
@@ -766,6 +862,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpClientConnectionTimeout;
     }
 
+    /**
+     * Timeout in milliseconds for the Jetty HttpClient to open a connection to the Salesforce server (or to the proxy).
+     * 0 means no timeout.
+     */
     public void setHttpClientConnectionTimeout(long httpClientConnectionTimeout) {
         this.httpClientConnectionTimeout = httpClientConnectionTimeout;
     }
@@ -774,6 +874,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpRequestTimeout;
     }
 
+    /**
+     * Total timeout in milliseconds of each request and response exchange of the Salesforce REST, Bulk, Composite,
+     * Analytics and raw API calls, and of the login and logout requests. 0 or a negative value means no timeout. It
+     * does not apply to the Streaming API and Pub/Sub API.
+     */
     public void setHttpRequestTimeout(long httpRequestTimeout) {
         this.httpRequestTimeout = httpRequestTimeout;
     }
@@ -782,6 +887,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpMaxContentLength;
     }
 
+    /**
+     * Maximum size in bytes of the body of a Salesforce API response, which the component buffers in memory; a larger
+     * response fails. When not set, 4194304 (4 MB) is used.
+     */
     public void setHttpMaxContentLength(Integer httpMaxContentLength) {
         this.httpMaxContentLength = httpMaxContentLength;
     }
@@ -790,6 +899,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpRequestBufferSize;
     }
 
+    /**
+     * Size in bytes of the buffer that the Jetty HttpClient writes the request line and headers into; a larger value
+     * also raises the maximum size of the request headers. Increase it for long SOQL queries, which are sent in the
+     * URL.
+     */
     public void setHttpRequestBufferSize(Integer httpRequestBufferSize) {
         this.httpRequestBufferSize = httpRequestBufferSize;
     }
@@ -798,6 +912,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpProxyHost;
     }
 
+    /**
+     * Host name of the HTTP (or SOCKS4) proxy that the Jetty HttpClient connects through. The proxy is used only when
+     * httpProxyPort is set as well. It does not apply to the Pub/Sub API.
+     */
     public void setHttpProxyHost(String httpProxyHost) {
         this.httpProxyHost = httpProxyHost;
     }
@@ -806,6 +924,9 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpProxyPort;
     }
 
+    /**
+     * Port of the HTTP (or SOCKS4) proxy. The proxy is used only when httpProxyHost is set as well.
+     */
     public void setHttpProxyPort(Integer httpProxyPort) {
         this.httpProxyPort = httpProxyPort;
     }
@@ -814,6 +935,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpProxyUsername;
     }
 
+    /**
+     * User name to authenticate to the proxy with, used together with httpProxyPassword. Both httpProxyAuthUri and
+     * httpProxyRealm are then required.
+     */
     public void setHttpProxyUsername(String httpProxyUsername) {
         this.httpProxyUsername = httpProxyUsername;
     }
@@ -822,6 +947,9 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpProxyPassword;
     }
 
+    /**
+     * Password to authenticate to the proxy with, used together with httpProxyUsername.
+     */
     public void setHttpProxyPassword(String httpProxyPassword) {
         this.httpProxyPassword = httpProxyPassword;
     }
@@ -830,6 +958,9 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpProxySocks4;
     }
 
+    /**
+     * If true, the proxy is a SOCKS4 proxy instead of an HTTP proxy.
+     */
     public void setHttpProxySocks4(boolean isHttpProxySocks4) {
         this.httpProxySocks4 = isHttpProxySocks4;
     }
@@ -838,6 +969,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpProxySecure;
     }
 
+    /**
+     * Whether the connection to the proxy itself uses TLS. Set it to false for a proxy that accepts plain (non-TLS)
+     * connections; the connections to Salesforce through the proxy use TLS either way.
+     */
     public void setHttpProxySecure(boolean isHttpProxySecure) {
         this.httpProxySecure = isHttpProxySecure;
     }
@@ -846,6 +981,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpProxyIncludedAddresses;
     }
 
+    /**
+     * Destinations to send through the proxy, each a host or host:port that must match the destination exactly (no
+     * wildcards). When empty, every destination goes through the proxy, except the excluded ones.
+     */
     public void setHttpProxyIncludedAddresses(Set<String> httpProxyIncludedAddresses) {
         this.httpProxyIncludedAddresses = httpProxyIncludedAddresses;
     }
@@ -854,6 +993,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpProxyExcludedAddresses;
     }
 
+    /**
+     * Destinations not to send through the proxy, each a host or host:port that must match the destination exactly (no
+     * wildcards). An excluded destination is not proxied even when it is also included.
+     */
     public void setHttpProxyExcludedAddresses(Set<String> httpProxyExcludedAddresses) {
         this.httpProxyExcludedAddresses = httpProxyExcludedAddresses;
     }
@@ -862,6 +1005,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpProxyAuthUri;
     }
 
+    /**
+     * URI of the proxy that the proxy credentials apply to: the Jetty HttpClient sends them only to a proxy with the
+     * same scheme, host and port, so give http://host:port, or https://host:port when httpProxySecure is true, without
+     * a path. Required when httpProxyUsername and httpProxyPassword are set.
+     */
     public void setHttpProxyAuthUri(String httpProxyAuthUri) {
         this.httpProxyAuthUri = httpProxyAuthUri;
     }
@@ -870,6 +1018,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpProxyRealm;
     }
 
+    /**
+     * Realm that the proxy credentials apply to: it must match the realm in the Basic or Digest challenge (the
+     * Proxy-Authenticate header) of the proxy. The credentials are sent in answer to that challenge, not preemptively.
+     * Required when httpProxyUsername and httpProxyPassword are set.
+     */
     public void setHttpProxyRealm(String httpProxyRealm) {
         this.httpProxyRealm = httpProxyRealm;
     }
@@ -878,6 +1031,9 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return httpProxyUseDigestAuth;
     }
 
+    /**
+     * If true, the proxy credentials are used for Digest authentication, otherwise for Basic authentication.
+     */
     public void setHttpProxyUseDigestAuth(boolean httpProxyUseDigestAuth) {
         this.httpProxyUseDigestAuth = httpProxyUseDigestAuth;
     }
@@ -886,6 +1042,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return pubsubAllowUseSystemProxy;
     }
 
+    /**
+     * Whether the Pub/Sub API gRPC client may connect through the proxy that the default java.net.ProxySelector of the
+     * JVM returns for the Pub/Sub host (for example from the https.proxyHost and https.proxyPort system properties). If
+     * false, it connects directly. The httpProxy options do not apply to the Pub/Sub API.
+     */
     public void setPubsubAllowUseSystemProxy(boolean pubsubAllowUseSystemProxy) {
         this.pubsubAllowUseSystemProxy = pubsubAllowUseSystemProxy;
     }
@@ -894,6 +1055,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return workerPoolSize;
     }
 
+    /**
+     * Core number of threads of the pool on which the HTTP client that the component creates runs the response
+     * callbacks of the Salesforce API calls, the login retries and the Streaming API (CometD) listeners. Not used when
+     * a custom httpClient is set.
+     */
     public void setWorkerPoolSize(int workerPoolSize) {
         this.workerPoolSize = workerPoolSize;
     }
@@ -902,6 +1068,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return workerPoolMaxSize;
     }
 
+    /**
+     * Maximum number of threads of the pool on which the HTTP client that the component creates runs the response
+     * callbacks of the Salesforce API calls, the login retries and the Streaming API (CometD) listeners. Not used when
+     * a custom httpClient is set.
+     */
     public void setWorkerPoolMaxSize(int workerPoolMaxSize) {
         this.workerPoolMaxSize = workerPoolMaxSize;
     }
@@ -910,6 +1081,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return packages;
     }
 
+    /**
+     * Comma-separated list of Java packages to scan for the DTO classes generated by camel-salesforce-maven-plugin, so
+     * that an SObject name given in sObjectName or in a header maps to its DTO class. Without it, give the DTO class
+     * with sObjectClass, or use rawPayload=true.
+     */
     public void setPackages(String packages) {
         this.packages = packages;
     }
@@ -926,6 +1102,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return initialReplyIdTimeout;
     }
 
+    /**
+     * Deprecated: has no effect, as nothing reads it. It was the time in seconds to validate a custom pubSubReplayId
+     * when a Pub/Sub API consumer starts.
+     */
     public void setInitialReplyIdTimeout(int initialReplyIdTimeout) {
         this.initialReplyIdTimeout = initialReplyIdTimeout;
     }
@@ -934,6 +1114,12 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return consumerWorkerPoolEnabled;
     }
 
+    /**
+     * Whether the subscribe and pubSubSubscribe consumers hand each received event to a thread pool, so that events are
+     * routed in parallel (and can complete out of order), instead of routing them on the thread that received them.
+     * Each consumer creates its own pool of consumerWorkerPoolSize to consumerWorkerPoolMaxSize threads. Default for
+     * the endpoints of this component.
+     */
     public void setConsumerWorkerPoolEnabled(boolean consumerWorkerPoolEnabled) {
         this.consumerWorkerPoolEnabled = consumerWorkerPoolEnabled;
     }
@@ -942,6 +1128,11 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return consumerWorkerPoolExecutorService;
     }
 
+    /**
+     * Thread pool that the subscribe and pubSubSubscribe consumers hand each received event to, so that events are
+     * routed in parallel. It is used even when consumerWorkerPoolEnabled is false, and Camel does not shut it down.
+     * Default for the endpoints of this component.
+     */
     public void setConsumerWorkerPoolExecutorService(ExecutorService consumerWorkerPoolExecutorService) {
         this.consumerWorkerPoolExecutorService = consumerWorkerPoolExecutorService;
     }
@@ -950,6 +1141,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return consumerWorkerPoolSize;
     }
 
+    /**
+     * Core number of threads of the pool that each subscribe or pubSubSubscribe consumer creates when
+     * consumerWorkerPoolEnabled is true. Default for the endpoints of this component.
+     */
     public void setConsumerWorkerPoolSize(int consumerWorkerPoolSize) {
         this.consumerWorkerPoolSize = consumerWorkerPoolSize;
     }
@@ -958,6 +1153,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         return consumerWorkerPoolMaxSize;
     }
 
+    /**
+     * Maximum number of threads of the pool that each subscribe or pubSubSubscribe consumer creates when
+     * consumerWorkerPoolEnabled is true. Default for the endpoints of this component.
+     */
     public void setConsumerWorkerPoolMaxSize(int consumerWorkerPoolMaxSize) {
         this.consumerWorkerPoolMaxSize = consumerWorkerPoolMaxSize;
     }

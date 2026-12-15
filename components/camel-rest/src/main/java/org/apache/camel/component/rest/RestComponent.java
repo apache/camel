@@ -153,6 +153,11 @@ public class RestComponent extends HeaderFilterStrategyComponent {
         return consumerComponentName;
     }
 
+    /**
+     * The name of the Camel component that runs the REST services, such as platform-http, servlet or jetty. The
+     * consumerComponentName option of an endpoint replaces it. If neither is set, the component of the rest
+     * configuration is used.
+     */
     public void setConsumerComponentName(String consumerComponentName) {
         this.consumerComponentName = consumerComponentName;
     }
@@ -161,6 +166,11 @@ public class RestComponent extends HeaderFilterStrategyComponent {
         return producerComponentName;
     }
 
+    /**
+     * The name of the Camel component that sends the HTTP requests, such as http or vertx-http. The
+     * producerComponentName option of an endpoint replaces it. If neither is set, the producerComponent of the rest
+     * configuration is used.
+     */
     public void setProducerComponentName(String producerComponentName) {
         this.producerComponentName = producerComponentName;
     }
@@ -169,6 +179,11 @@ public class RestComponent extends HeaderFilterStrategyComponent {
         return apiDoc;
     }
 
+    /**
+     * The location of the OpenAPI document (JSON or YAML) of the REST service to call: a file, an http or https URL, or
+     * a classpath resource. The apiDoc option of an endpoint replaces it. If neither is set, the producerApiDoc of the
+     * rest configuration is used.
+     */
     public void setApiDoc(String apiDoc) {
         this.apiDoc = apiDoc;
     }
@@ -177,6 +192,11 @@ public class RestComponent extends HeaderFilterStrategyComponent {
         return host;
     }
 
+    /**
+     * The scheme, host and port of the REST service to call, with an optional base path, such as
+     * http://myserver:8080/foo. The host option of an endpoint replaces it. If neither is set, the host and port of the
+     * rest configuration are used.
+     */
     public void setHost(String host) {
         this.host = host;
     }

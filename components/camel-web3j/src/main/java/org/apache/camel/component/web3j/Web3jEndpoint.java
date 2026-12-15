@@ -363,6 +363,10 @@ public class Web3jEndpoint extends DefaultEndpoint implements EndpointServiceLoc
         return nodeAddress;
     }
 
+    /**
+     * The address of the Ethereum node: the URL of its JSON-RPC endpoint when it starts with http, otherwise the path
+     * of its IPC socket (a named pipe on Windows). Not used when the web3j option is set.
+     */
     public void setNodeAddress(String nodeAddress) {
         this.nodeAddress = nodeAddress;
     }

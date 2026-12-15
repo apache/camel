@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.camel.component.file.remote.BaseSftpConfiguration;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
 import org.apache.camel.support.ObjectHelper;
@@ -226,12 +227,14 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
     // ========================================
 
     @Deprecated(since = "4.18")
+    @Metadata(deprecationNote = "This parameter is specific to the JSch-based sftp component and is ignored by mina-sftp.")
     @UriParam(label = "advanced",
               description = "Deprecated: JSch-specific parameter, ignored by mina-sftp. "
                             + "Configure logging via your logging framework instead.")
     private String jschLoggingLevel;
 
     @Deprecated(since = "4.18")
+    @Metadata(deprecationNote = "This parameter is specific to the JSch-based sftp component and is ignored by mina-sftp.")
     @UriParam(label = "advanced",
               description = "Deprecated: JSch-specific parameter, ignored by mina-sftp. "
                             + "Configure logging via your logging framework instead.")
@@ -285,17 +288,11 @@ public class MinaSftpConfiguration extends BaseSftpConfiguration {
                  + "MINA SSHD uses stat() for directory existence checks which is more reliable.");
     }
 
-    /**
-     * @deprecated This parameter is specific to the JSch-based sftp component and is ignored by mina-sftp.
-     */
     @Deprecated(since = "4.18")
     public String getJschLoggingLevel() {
         return jschLoggingLevel;
     }
 
-    /**
-     * @deprecated This parameter is specific to the JSch-based sftp component and is ignored by mina-sftp.
-     */
     @Deprecated(since = "4.18")
     public String getServerMessageLoggingLevel() {
         return serverMessageLoggingLevel;

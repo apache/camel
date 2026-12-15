@@ -33,6 +33,7 @@
     <description>Camel Velocity support</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <camel.surefire.parallel>true</camel.surefire.parallel>
     </properties>
 

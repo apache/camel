@@ -28,6 +28,7 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.telemetry.Op;
 import org.apache.camel.test.AvailablePortFinder;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -39,7 +40,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 public class AsyncCXFTest extends TelemetryDevTracerTestSupport {
 
-    private static int cxfPort = AvailablePortFinder.getNextRandomAvailable();
+    @RegisterExtension
+    final AvailablePortFinder.Port port = AvailablePortFinder.find();
 
     @Override
     protected CamelContext createCamelContext() throws Exception {
@@ -83,7 +85,7 @@ public class AsyncCXFTest extends TelemetryDevTracerTestSupport {
         DevSpanAdapter directSendFrom = TelemetryDevTracerTestSupport.getSpan(spans, "direct://send", Op.EVENT_RECEIVED);
         DevSpanAdapter cxfRs = TelemetryDevTracerTestSupport.getSpan(
                 spans,
-                "cxfrs://http://localhost:" + cxfPort + "/rest/helloservice/sayHello?synchronous=false",
+                "cxfrs://http://localhost:" + port.getPort() + "/rest/helloservice/sayHello?synchronous=false",
                 Op.EVENT_SENT);
         DevSpanAdapter rest = TelemetryDevTracerTestSupport.getSpan(
                 spans,
@@ -146,11 +148,11 @@ public class AsyncCXFTest extends TelemetryDevTracerTestSupport {
 
                 from("direct:send")
                         .log("A direct message")
-                        .to("cxfrs:http://localhost:" + cxfPort
+                        .to("cxfrs:http://localhost:" + port.getPort()
                             + "/rest/helloservice/sayHello?synchronous=false");
 
                 restConfiguration()
-                        .port(cxfPort);
+                        .port(port.getPort());
 
                 rest("/rest/helloservice")
                     .post("/sayHello")

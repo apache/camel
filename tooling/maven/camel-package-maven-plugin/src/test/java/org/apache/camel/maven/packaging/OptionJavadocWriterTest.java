@@ -182,13 +182,18 @@ class OptionJavadocWriterTest {
 
                     private String name;
                     private boolean enabled;
+                    @Metadata(deprecationNote = "Use something else.")
                     private int size;
+                    @Deprecated
+                    private String old;
+                    private boolean auto;
                     private String other;
 
                     /**
                      * The old text of the getter.
                      *
                      * @return the name
+                     * @since  4.23
                      */
                     public String getName() {
                         return name;
@@ -226,6 +231,34 @@ class OptionJavadocWriterTest {
                     }
 
                     /**
+                     * @deprecated use the new one
+                     */
+                    @Deprecated
+                    public String getOld() {
+                        return old;
+                    }
+
+                    public void setOld(String old) {
+                        this.old = old;
+                    }
+
+                    public boolean isAuto() {
+                        return auto;
+                    }
+
+                    /**
+                     * @deprecated use isAuto()
+                     */
+                    @Deprecated
+                    public boolean getAuto() {
+                        return auto;
+                    }
+
+                    public void setAuto(boolean auto) {
+                        this.auto = auto;
+                    }
+
+                    /**
                      * An option without a setter keeps it.
                      */
                     public String getOther() {
@@ -250,14 +283,22 @@ class OptionJavadocWriterTest {
         writer.add("org.foo.FooConfiguration", Kind.SETTER, "setName", "The name.", true);
         writer.add("org.foo.FooConfiguration", Kind.SETTER, "setEnabled", "Whether to enable it.", true);
         writer.add("org.foo.FooConfiguration", Kind.SETTER, "setSize", "The size.", true);
+        writer.add("org.foo.FooConfiguration", Kind.SETTER, "setOld", "The old option.", true);
+        writer.add("org.foo.FooConfiguration", Kind.SETTER, "setAuto", "Whether it is automatic.", true);
 
         String out = writer.update(source);
 
+        // the whole Javadoc of a getter goes, its tags too, but @since (written as the formatter does once it is no
+        // longer aligned with @return)
         assertThat(out).doesNotContain("The old text of the getter").doesNotContain("@return the name")
-                .doesNotContain("Whether it is enabled.").doesNotContain("The old size");
+                .doesNotContain("Whether it is enabled.").doesNotContain("The old size")
+                .doesNotContain("use something else");
         assertThat(out).contains("""
                     private String other;
 
+                    /**
+                     * @since 4.23
+                     */
                     public String getName() {
                 """);
         assertThat(out).contains("""
@@ -266,12 +307,29 @@ class OptionJavadocWriterTest {
                     @Deprecated
                     public boolean isEnabled() {
                 """);
+        // the reason of the deprecation is in the deprecationNote of the option
         assertThat(out).contains("""
-                    /**
-                     * @deprecated use something else
-                     */
+                    }
+
                     @Deprecated
                     public int getSize() {
+                """);
+        // or it would be lost: the getter keeps its Javadoc, which strict mode reports
+        assertThat(out).contains("""
+                    /**
+                     * @deprecated use the new one
+                     */
+                    @Deprecated
+                    public String getOld() {
+                """);
+        assertThat(writer.deprecatedWithoutNote()).containsExactly("org.foo.FooConfiguration#getOld");
+        // a getter deprecated in favour of another, while the option is not deprecated, keeps its Javadoc
+        assertThat(out).contains("""
+                    /**
+                     * @deprecated use isAuto()
+                     */
+                    @Deprecated
+                    public boolean getAuto() {
                 """);
         assertThat(out).contains("""
                     /**
@@ -364,6 +422,29 @@ class OptionJavadocWriterTest {
 
         String once = writer.update(SOURCE);
         assertThat(writer.update(once)).isEqualTo(once);
+    }
+
+    @Test
+    void keepsTheLineEndsOfTheFile() {
+        writer.add("org.foo.FooDefinition", Kind.SETTER, "setSize", "The size of the foo.");
+        writer.add("org.foo.FooDefinition", Kind.FIELD, "HEADER", "The name of the foo, which is a header of the message.");
+        String crlf = SOURCE.replace("\n", "\r\n");
+
+        String out = writer.update(crlf);
+
+        assertThat(out).contains("The size of the foo.").doesNotContain("Old single line")
+                .doesNotContainPattern("[^\r]\n");
+        assertThat(out.replace("\r\n", "\n")).isEqualTo(writer.update(SOURCE));
+        assertThat(writer.update(out)).isEqualTo(out);
+    }
+
+    @Test
+    void fileWithNothingToChangeIsLeftAsItIs() {
+        writer.add("org.foo.Other", Kind.SETTER, "setSize", "The size of the foo.");
+        // mixed line ends, nothing to change
+        String mixed = SOURCE.replaceFirst("\n", "\r\n");
+
+        assertThat(writer.update(mixed)).isSameAs(mixed);
     }
 
     @Test

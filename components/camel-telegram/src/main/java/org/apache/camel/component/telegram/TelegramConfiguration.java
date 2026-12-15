@@ -98,6 +98,9 @@ public class TelegramConfiguration {
         return type;
     }
 
+    /**
+     * The endpoint type. Currently, only the 'bots' type is supported.
+     */
     public void setType(String type) {
         this.type = type;
     }
@@ -106,6 +109,10 @@ public class TelegramConfiguration {
         return authorizationToken;
     }
 
+    /**
+     * The token of the bot, which BotFather gives when the bot is created. Every call to the Bot API carries it in the
+     * request URL. If not set, the authorizationToken of the component is used.
+     */
     public void setAuthorizationToken(String authorizationToken) {
         this.authorizationToken = authorizationToken;
     }
@@ -114,6 +121,10 @@ public class TelegramConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host name of the HTTP proxy for the calls of the consumer and the producer to the Bot API. The proxy is used
+     * only when proxyPort is set too, and not when the client option is set.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -122,6 +133,10 @@ public class TelegramConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the HTTP proxy for the calls of the consumer and the producer to the Bot API. The proxy is used only
+     * when proxyHost is set too, and not when the client option is set.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -130,6 +145,10 @@ public class TelegramConfiguration {
         return proxyType;
     }
 
+    /**
+     * The type of the proxy. The value is not used: the component always connects through an HTTP proxy, so SOCKS4 and
+     * SOCKS5 have no effect.
+     */
     public void setProxyType(TelegramProxyType proxyType) {
         this.proxyType = proxyType;
     }
@@ -138,6 +157,11 @@ public class TelegramConfiguration {
         return chatId;
     }
 
+    /**
+     * The identifier of the chat, or the &#64;username of a channel, to which the producer sends a message. It is used
+     * when neither the message in the body nor the CamelTelegramChatId header sets a chat id. The consumer sets the
+     * CamelTelegramChatId header of every message it receives from a chat.
+     */
     public void setChatId(String chatId) {
         this.chatId = chatId;
     }
@@ -146,6 +170,10 @@ public class TelegramConfiguration {
         return timeout;
     }
 
+    /**
+     * The time in seconds that Telegram holds a getUpdates request of the consumer open while no update is available
+     * (long polling). With 0, Telegram answers at once (short polling).
+     */
     public void setTimeout(Integer timeout) {
         this.timeout = timeout;
     }
@@ -154,6 +182,10 @@ public class TelegramConfiguration {
         return limit;
     }
 
+    /**
+     * The maximum number of updates that the consumer receives in one getUpdates request. Telegram accepts values from
+     * 1 to 100.
+     */
     public void setLimit(Integer limit) {
         this.limit = limit;
     }
@@ -162,6 +194,13 @@ public class TelegramConfiguration {
         return webhookSecretToken;
     }
 
+    /**
+     * The secret token that Telegram sends in the X-Telegram-Bot-Api-Secret-Token header of every webhook request. In
+     * webhook mode, Camel registers the webhook with this token, and rejects a webhook request that does not carry it
+     * with HTTP 403. Only the characters A-Z, a-z, 0-9, _ and - are allowed, up to 256 characters. When not set, a
+     * token derived from the authorization token is used. Set it when the webhook is registered outside Camel, and
+     * register the webhook with the same secret_token.
+     */
     public void setWebhookSecretToken(String webhookSecretToken) {
         this.webhookSecretToken = webhookSecretToken;
     }
@@ -170,6 +209,11 @@ public class TelegramConfiguration {
         return webhookSecretTokenEnabled;
     }
 
+    /**
+     * Whether, in webhook mode, Camel registers the webhook with a secret token and rejects a webhook request that does
+     * not carry it. Set it to false to restore the behaviour of earlier versions, where the webhook was registered
+     * without a secret token and webhook requests were not verified.
+     */
     public void setWebhookSecretTokenEnabled(boolean webhookSecretTokenEnabled) {
         this.webhookSecretTokenEnabled = webhookSecretTokenEnabled;
     }
@@ -178,6 +222,10 @@ public class TelegramConfiguration {
         return baseUri;
     }
 
+    /**
+     * The base URI of the Telegram Bot API, for example of a local Bot API server or of a mock in tests. If not set,
+     * the baseUri of the component is used.
+     */
     public void setBaseUri(String telegramBaseUri) {
         this.baseUri = telegramBaseUri;
     }

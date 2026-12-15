@@ -64,19 +64,35 @@ public class LangChain4jAgentConfiguration implements Cloneable {
                             + " downloads it. Ignored when agent, agentFactory or agentConfiguration is set. For a"
                             + " provider not listed, set customProvider instead.")
     private String provider;
-    @UriParam(label = "model,advanced")
+    @UriParam(label = "model,advanced",
+              description = "The fully qualified class name of the LangChain4j model class of a provider that is "
+                            + "not listed in provider (dev.langchain4j.model.jlama.JlamaChatModel), created from the "
+                            + "options here through its builder() as a listed provider is. Set either provider or "
+                            + "customProvider.")
     private String customProvider;
-    @UriParam(label = "model")
+    @UriParam(label = "model",
+              description = "The name of the model at the provider (qwen2.5, gpt-4o-mini, ...), when the model is "
+                            + "created from the provider.")
     private String modelName;
-    @UriParam(label = "model")
+    @UriParam(label = "model",
+              description = "The URL of the provider's API (http://localhost:11434 for a local Ollama), when the "
+                            + "model is created from the provider. The provider's default when not set.")
     private String baseUrl;
-    @UriParam(label = "model,security", security = "secret")
+    @UriParam(label = "model,security", security = "secret",
+              description = "The API key or access token of the provider, when the model is created from the "
+                            + "provider.")
     private String apiKey;
-    @UriParam(label = "model")
+    @UriParam(label = "model",
+              description = "The sampling temperature of the model, when the model is created from the provider.")
     private Double temperature;
-    @UriParam(label = "model")
+    @UriParam(label = "model",
+              description = "The request timeout of the model (30s, 2m), when the model is created from the "
+                            + "provider.")
     private Duration timeout;
-    @UriParam(label = "model,advanced", prefix = "model.", multiValue = true)
+    @UriParam(label = "model,advanced", prefix = "model.", multiValue = true,
+              description = "Provider-specific properties of the model, set on the model's builder as they are "
+                            + "(model.numPredict=512 for Ollama, model.maxTokens=1024 for OpenAI), when the model is "
+                            + "created from the provider.")
     private Map<String, Object> modelProperties;
 
     @UriParam(description = "A comma-separated list of tags. The routes that start from an ai-tool endpoint with one of"
@@ -198,6 +214,10 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return tags;
     }
 
+    /**
+     * A comma-separated list of tags. The routes that start from an ai-tool endpoint with one of these tags are offered
+     * to the model as tools. The CamelLangChain4jAgentExcludeTags header removes tags from this list for one message.
+     */
     public void setTags(String tags) {
         this.tags = tags;
     }
@@ -206,6 +226,15 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return guardrailTags;
     }
 
+    /**
+     * A comma-separated list of guardrail tags. The agent checks each message with the routes that start from an
+     * ai-guardrail endpoint with one of these tags: the input routes before the model is called, the output routes on
+     * its answer. A tag may have input routes, output routes or both. A tag without any route fails the startup when
+     * the agent starts with the context; for an agent route added later, its calls fail until the tag has a route.
+     * Requires camel-ai-guardrail on the classpath. Only works when Camel creates the agent, from agentConfiguration or
+     * provider: an endpoint with agent or agentFactory, or with an Agent bean from the registry (autowired or looked up
+     * by the agent id), fails to start, also when the option is set on the component.
+     */
     public void setGuardrailTags(String guardrailTags) {
         this.guardrailTags = guardrailTags;
     }
@@ -214,6 +243,15 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return guardrailMaxRetries;
     }
 
+    /**
+     * The maximum number of times the output guardrails check an answer of the model, the first one included: a retry
+     * or reprompt outcome calls the model again at most this value minus one times. 0 or 1 disable retries. When not
+     * set, the max retries of the agentConfiguration (aiServicesCustomizer) apply, else the default of the AI
+     * framework: 2 (one retry) in LangChain4j, quarkus.langchain4j.guardrails.max-retries (3) on Quarkus. When set, it
+     * wins over both. Only works when Camel creates the agent, from agentConfiguration or provider: with agent,
+     * agentFactory or an Agent bean from the registry, the producer fails to start, also when the option is set on the
+     * component. A negative value is rejected.
+     */
     public void setGuardrailMaxRetries(Integer guardrailMaxRetries) {
         if (guardrailMaxRetries != null && guardrailMaxRetries < 0) {
             throw new IllegalArgumentException(
@@ -226,6 +264,13 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return provider;
     }
 
+    /**
+     * The LangChain4j provider of the chat model that drives the agent, to create the model from the options here
+     * (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.* properties) instead of an
+     * AgentConfiguration bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, ...) must be
+     * on the classpath; the Camel CLI downloads it. Ignored when agent, agentFactory or agentConfiguration is set. For
+     * a provider not listed, set customProvider instead.
+     */
     public void setProvider(String provider) {
         this.provider = provider;
     }
@@ -335,6 +380,10 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return agent;
     }
 
+    /**
+     * The agent that answers the messages, an org.apache.camel.component.langchain4j.agent.api.Agent. It takes
+     * precedence over agentConfiguration, and agentFactory takes precedence over it.
+     */
     public void setAgent(Agent agent) {
         this.agent = agent;
     }
@@ -343,6 +392,10 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return agentFactory;
     }
 
+    /**
+     * The factory whose createAgent method the producer calls for each message, to create the agent that answers it. It
+     * takes precedence over agent and agentConfiguration.
+     */
     public void setAgentFactory(AgentFactory agentFactory) {
         this.agentFactory = agentFactory;
     }
@@ -351,6 +404,11 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return agentConfiguration;
     }
 
+    /**
+     * The settings of LangChain4j (chat model, chat memory, tools, RAG, guardrails, and so on) from which the producer
+     * creates the agent: an AgentWithMemory when a ChatMemoryProvider is set, otherwise an AgentWithoutMemory. The
+     * agent and agentFactory options take precedence over it.
+     */
     public void setAgentConfiguration(AgentConfiguration agentConfiguration) {
         this.agentConfiguration = agentConfiguration;
     }
@@ -359,29 +417,27 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return mcpClients;
     }
 
+    /**
+     * The MCP (Model Context Protocol) clients, of type dev.langchain4j.mcp.client.McpClient, whose tools are offered
+     * to the model, as references to beans in the registry, for example #myMcpClient1,#myMcpClient2. The producer does
+     * not close them.
+     */
     public void setMcpClients(List<McpClient> mcpClients) {
         this.mcpClients = mcpClients;
     }
 
-    /**
-     * MCP server definitions for inline URI configuration.
-     *
-     * <p>
-     * The map keys are in the form {@code <serverName>.<property>} and are collected from URI parameters with the
-     * {@code mcpServer.} prefix. For example:
-     * </p>
-     *
-     * <pre>
-     * mcpServer.weather.transportType=http&amp;mcpServer.weather.url=http://localhost:8080
-     * mcpServer.fs.transportType=stdio&amp;mcpServer.fs.command=npx,-y,@modelcontextprotocol/server-filesystem
-     * </pre>
-     *
-     * @return the map of MCP server properties
-     */
     public Map<String, Object> getMcpServer() {
         return mcpServer;
     }
 
+    /**
+     * The MCP servers whose tools are offered to the model, as mcpServer.myServer.myProperty=myValue, where myServer is
+     * the name of the server; the producer creates a client per server when it starts and closes it when it stops. The
+     * properties are transportType (stdio by default, or http or streamableHttp, which both use the Streamable HTTP
+     * transport), command (comma-separated, for stdio), environment.myKey=myValue (for stdio), url (for HTTP), timeout
+     * (in seconds, 60 by default), logRequests, logResponses, and oauthProfile (the camel-oauth profile that supplies a
+     * bearer token for HTTP).
+     */
     public void setMcpServer(Map<String, Object> mcpServer) {
         this.mcpServer = mcpServer;
     }
@@ -390,6 +446,12 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return jsonSchema;
     }
 
+    /**
+     * The JSON schema that the answer of the model must follow, inline or as a resource (classpath:, file:, ...). Camel
+     * sends it to the model as the response format, and the body is the answer as JSON text. Only works when Camel
+     * creates the agent, from agentConfiguration or provider, and not together with outputClass: otherwise the producer
+     * fails to start.
+     */
     public void setJsonSchema(String jsonSchema) {
         this.jsonSchema = jsonSchema;
     }
@@ -398,6 +460,12 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return outputClass;
     }
 
+    /**
+     * The Java class, a POJO with public fields or getters, from which Camel derives the JSON schema that the answer of
+     * the model must follow. The body is the answer as JSON text, not an instance of the class. Only works when Camel
+     * creates the agent, from agentConfiguration or provider, and not together with jsonSchema: otherwise the producer
+     * fails to start.
+     */
     public void setOutputClass(Class<?> outputClass) {
         this.outputClass = outputClass;
     }
@@ -406,6 +474,12 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return maxToolCallingRoundTrips;
     }
 
+    /**
+     * The maximum number of tool-calling round trips per message, each one model call and the tools that this call
+     * requests. A value above 0 replaces the value of the agentConfiguration; with 0, that value applies, or the
+     * LangChain4j default when it is not set either. Only works when Camel creates the agent, from agentConfiguration
+     * or provider.
+     */
     public void setMaxToolCallingRoundTrips(int maxToolCallingRoundTrips) {
         if (maxToolCallingRoundTrips < 0) {
             throw new IllegalArgumentException(
@@ -418,6 +492,11 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return compensateOnToolErrors;
     }
 
+    /**
+     * Whether LangChain4j runs the compensating actions when a tool fails: the methods annotated with
+     * &#64;CompensateFor for the tools that already ran. When set, it replaces the value of the agentConfiguration.
+     * Only works when Camel creates the agent, from agentConfiguration or provider.
+     */
     public void setCompensateOnToolErrors(Boolean compensateOnToolErrors) {
         this.compensateOnToolErrors = compensateOnToolErrors;
     }
@@ -426,6 +505,12 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return executeToolsConcurrently;
     }
 
+    /**
+     * Whether LangChain4j runs the tools that the model requests in one response concurrently, on the executor of the
+     * agentConfiguration or else on a Camel thread pool; each route tool runs on a copy of the exchange. When set, it
+     * replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or
+     * provider.
+     */
     public void setExecuteToolsConcurrently(Boolean executeToolsConcurrently) {
         this.executeToolsConcurrently = executeToolsConcurrently;
     }
@@ -434,6 +519,13 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return toolSearch;
     }
 
+    /**
+     * Whether to leave the route tools with searchable=true and the MCP tools out of the first request to the model,
+     * and give the model one search tool (tool_search_tool) to find them; the other route tools and the customTools of
+     * the agentConfiguration are always sent. It controls what the model sees, not what it may call, and does not
+     * search a tool provider set outside Camel. Only works when Camel creates the agent, from agentConfiguration or
+     * provider.
+     */
     public void setToolSearch(boolean toolSearch) {
         this.toolSearch = toolSearch;
     }
@@ -442,6 +534,10 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return toolSearchMaxResults;
     }
 
+    /**
+     * The maximum number of tools that one call of the search tool returns, at least 1. Route tools and MCP tools are
+     * ranked together.
+     */
     public void setToolSearchMaxResults(int toolSearchMaxResults) {
         this.toolSearchMaxResults = toolSearchMaxResults;
     }
@@ -450,6 +546,10 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return toolSearchStrategy;
     }
 
+    /**
+     * How tool search ranks route and MCP tools. 'KEYWORD' matches the tool name and description. 'VECTOR' uses cosine
+     * similarity and requires toolSearchEmbeddingModel. Vector search does not fall back to keyword search.
+     */
     public void setToolSearchStrategy(AiToolSearchStrategy toolSearchStrategy) {
         this.toolSearchStrategy = toolSearchStrategy;
     }
@@ -458,6 +558,10 @@ public class LangChain4jAgentConfiguration implements Cloneable {
         return toolSearchEmbeddingModel;
     }
 
+    /**
+     * The LangChain4j embedding model that turns the tool descriptions and the search query into vectors. Required when
+     * toolSearchStrategy is VECTOR, and not used otherwise.
+     */
     public void setToolSearchEmbeddingModel(EmbeddingModel toolSearchEmbeddingModel) {
         this.toolSearchEmbeddingModel = toolSearchEmbeddingModel;
     }

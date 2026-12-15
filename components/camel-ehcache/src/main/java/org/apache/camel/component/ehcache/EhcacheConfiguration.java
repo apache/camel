@@ -108,6 +108,13 @@ public class EhcacheConfiguration implements Cloneable {
     public EhcacheConfiguration() {
     }
 
+    /**
+     * The location of an Ehcache XML configuration file from which Camel creates the CacheManager, which Camel
+     * initializes and closes. It is loaded from the classpath by default; use the file: or http: prefix for another
+     * location. Endpoints with the same file share the CacheManager. Used when neither cacheManager nor
+     * cacheManagerConfiguration is set. Without these three options, the endpoints share one CacheManager with the
+     * default settings of Ehcache.
+     */
     public void setConfigurationUri(String configurationUri) {
         this.configurationUri = configurationUri;
     }
@@ -143,6 +150,11 @@ public class EhcacheConfiguration implements Cloneable {
         return createCacheIfNotExist;
     }
 
+    /**
+     * Whether to create the cache when the CacheManager has no cache of that name. The cache is created with its
+     * CacheConfiguration in configurations, else with the configuration option, else with an on-heap tier and no size
+     * limit. When false and the cache does not exist, the producer or consumer fails to start.
+     */
     public void setCreateCacheIfNotExist(boolean createCacheIfNotExist) {
         this.createCacheIfNotExist = createCacheIfNotExist;
     }
@@ -151,6 +163,10 @@ public class EhcacheConfiguration implements Cloneable {
         return action;
     }
 
+    /**
+     * The default cache action of the producer. The CamelEhcacheAction header takes precedence. When neither is set,
+     * the exchange fails.
+     */
     public void setAction(String action) {
         this.action = action;
     }
@@ -159,6 +175,10 @@ public class EhcacheConfiguration implements Cloneable {
         return key;
     }
 
+    /**
+     * The default key of the cache entry for PUT, PUT_IF_ABSENT, GET, REMOVE and REPLACE. The CamelEhcacheKey header
+     * takes precedence. Unlike the header, this key is used as it is, not converted to the keyType.
+     */
     public void setKey(Object key) {
         this.key = key;
     }
@@ -167,6 +187,10 @@ public class EhcacheConfiguration implements Cloneable {
         return cacheManager;
     }
 
+    /**
+     * The Ehcache CacheManager to use. It takes precedence over cacheManagerConfiguration and configurationUri. Camel
+     * neither initializes nor closes it, so it must be initialized before the routes start.
+     */
     public void setCacheManager(CacheManager cacheManager) {
         this.cacheManager = cacheManager;
     }
@@ -179,6 +203,11 @@ public class EhcacheConfiguration implements Cloneable {
         return cacheManagerConfiguration;
     }
 
+    /**
+     * The Ehcache Configuration from which Camel creates the CacheManager, which Camel initializes and closes.
+     * Endpoints with the same Configuration share the CacheManager. Used when cacheManager is not set, and takes
+     * precedence over configurationUri.
+     */
     public void setCacheManagerConfiguration(Configuration cacheManagerConfiguration) {
         this.cacheManagerConfiguration = cacheManagerConfiguration;
     }
@@ -191,10 +220,18 @@ public class EhcacheConfiguration implements Cloneable {
         return eventOrdering;
     }
 
+    /**
+     * The ordering of the cache events that the consumer receives: ORDERED keeps the order in which the events of each
+     * key occurred, UNORDERED may deliver them out of order.
+     */
     public void setEventOrdering(String eventOrdering) {
         setEventOrdering(EventOrdering.valueOf(eventOrdering));
     }
 
+    /**
+     * The ordering of the cache events that the consumer receives: ORDERED keeps the order in which the events of each
+     * key occurred, UNORDERED may deliver them out of order.
+     */
     public void setEventOrdering(EventOrdering eventOrdering) {
         this.eventOrdering = eventOrdering;
     }
@@ -203,10 +240,18 @@ public class EhcacheConfiguration implements Cloneable {
         return eventFiring;
     }
 
+    /**
+     * How Ehcache fires the cache events to the consumer: ASYNCHRONOUS, so the thread that changed the cache does not
+     * wait, or SYNCHRONOUS, so the thread that changed the cache waits until the route has processed the event.
+     */
     public void setEventFiring(String eventFiring) {
         setEventFiring(EventFiring.valueOf(eventFiring));
     }
 
+    /**
+     * How Ehcache fires the cache events to the consumer: ASYNCHRONOUS, so the thread that changed the cache does not
+     * wait, or SYNCHRONOUS, so the thread that changed the cache waits until the route has processed the event.
+     */
     public void setEventFiring(EventFiring eventFiring) {
         this.eventFiring = eventFiring;
     }
@@ -229,6 +274,10 @@ public class EhcacheConfiguration implements Cloneable {
         return answer;
     }
 
+    /**
+     * The types of the cache events that the consumer receives, separated by comma. When not set, the consumer receives
+     * all of them.
+     */
     public void setEventTypes(String eventTypes) {
         this.eventTypes = eventTypes;
     }
@@ -237,6 +286,11 @@ public class EhcacheConfiguration implements Cloneable {
     // Cache Configuration
     // ****************************
 
+    /**
+     * The CacheConfiguration (key and value types, ResourcePools, expiry) used to create a cache that the CacheManager
+     * does not have, when createCacheIfNotExist is true and configurations has no entry for the cache name. Its key and
+     * value types are used when keyType and valueType are not set.
+     */
     public void setConfiguration(CacheConfiguration<?, ?> configuration) {
         this.configuration = configuration;
     }
@@ -257,6 +311,11 @@ public class EhcacheConfiguration implements Cloneable {
         return configurations;
     }
 
+    /**
+     * The CacheConfigurations by cache name, used to create a cache that the CacheManager does not have, when
+     * createCacheIfNotExist is true. The entry of the cache name takes precedence over the configuration option, and
+     * its key and value types are used when keyType and valueType are not set.
+     */
     public void setConfigurations(Map<String, CacheConfiguration> configurations) {
         this.configurations = Map.class.cast(configurations);
     }
@@ -273,6 +332,12 @@ public class EhcacheConfiguration implements Cloneable {
         return keyType;
     }
 
+    /**
+     * The fully qualified class name of the keys of the cache, such as java.lang.String. The producer converts the
+     * CamelEhcacheKey header to this type. When not set, the key type of the CacheConfiguration of the cache is used,
+     * else java.lang.Object. The cache is looked up with this type: it must be the key type of a cache that the
+     * CacheManager already has, or the producer or consumer fails to start.
+     */
     public void setKeyType(String keyType) {
         this.keyType = keyType;
     }
@@ -281,6 +346,12 @@ public class EhcacheConfiguration implements Cloneable {
         return valueType;
     }
 
+    /**
+     * The fully qualified class name of the values of the cache, such as java.lang.String. The producer converts the
+     * message body to this type for PUT, PUT_IF_ABSENT and REPLACE. When not set, the value type of the
+     * CacheConfiguration of the cache is used, else java.lang.Object. The cache is looked up with this type: it must be
+     * the value type of a cache that the CacheManager already has, or the producer or consumer fails to start.
+     */
     public void setValueType(String valueType) {
         this.valueType = valueType;
     }

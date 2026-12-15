@@ -51,6 +51,10 @@ public class KServeComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints: the target, credentials, model name and model version. Each endpoint
+     * gets a copy of it
+     */
     public void setConfiguration(KServeConfiguration configuration) {
         this.configuration = configuration;
     }

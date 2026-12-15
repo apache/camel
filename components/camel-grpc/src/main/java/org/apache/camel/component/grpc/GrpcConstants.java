@@ -44,21 +44,38 @@ public interface GrpcConstants {
     /*
      * This headers will be set after gRPC consumer method is invoked
      */
+    /**
+     * The name of the method that the client called, as the Java method name in lowerCamelCase, for example sendPing.
+     * The consumer sets it.
+     */
     @org.apache.camel.spi.Metadata(label = "consumer",
                                    description = "The name of the method that the client called, as the Java method name in"
                                                  + " lowerCamelCase, for example sendPing. The consumer sets it.",
                                    javaType = "String")
     String GRPC_METHOD_NAME_HEADER = "CamelGrpcMethodName";
+    /**
+     * The user agent of the client that made the call, from the user-agent header of the request. The consumer sets it.
+     */
     @org.apache.camel.spi.Metadata(label = "consumer",
                                    description = "The user agent of the client that made the call, from the user-agent header"
                                                  + " of the request. The consumer sets it.",
                                    javaType = "String")
     String GRPC_USER_AGENT_HEADER = "CamelGrpcUserAgent";
+    /**
+     * The content type of the call, from the content-type header of the request, such as application/grpc. The consumer
+     * sets it.
+     */
     @org.apache.camel.spi.Metadata(label = "consumer",
                                    description = "The content type of the call, from the content-type header of the request,"
                                                  + " such as application/grpc. The consumer sets it.",
                                    javaType = "String")
     String CONTENT_TYPE = Exchange.CONTENT_TYPE;
+    /**
+     * The event of the stream: onNext for a message, onCompleted when the stream completes, or onError when it fails.
+     * The consumer sets it for client and bidirectional streaming calls, and the producer on the exchanges that it
+     * sends to streamRepliesTo. The STREAMING producer and a producer with toRouteControlledStreamObserver read it to
+     * select the event to send.
+     */
     @org.apache.camel.spi.Metadata(label = "consumer",
                                    description = "The event of the stream: onNext for a message, onCompleted when the stream"
                                                  + " completes, or onError when it fails. The consumer sets it for client and"

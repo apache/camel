@@ -215,6 +215,10 @@ public class RestEndpoint extends DefaultEndpoint {
         return method;
     }
 
+    /**
+     * The HTTP method of the REST service. The consumer answers requests with this method, and the producer sends the
+     * request with it.
+     */
     public void setMethod(String method) {
         this.method = method;
     }
@@ -223,6 +227,10 @@ public class RestEndpoint extends DefaultEndpoint {
         return path;
     }
 
+    /**
+     * The base path of the REST service, such as users. Without uriTemplate, it is the whole path, and it can hold
+     * {name} path parameters as in uriTemplate. A consumer can end it with * to match all the paths that start with it.
+     */
     public void setPath(String path) {
         this.path = path;
     }
@@ -231,6 +239,11 @@ public class RestEndpoint extends DefaultEndpoint {
         return uriTemplate;
     }
 
+    /**
+     * The path below the base path, such as {id}, which can hold {name} path parameters. The consumer sets each path
+     * parameter of a request as a header. The producer fills each {name} with the header of that name, or else the
+     * exchange variable of that name.
+     */
     public void setUriTemplate(String uriTemplate) {
         this.uriTemplate = uriTemplate;
     }
@@ -239,6 +252,11 @@ public class RestEndpoint extends DefaultEndpoint {
         return consumes;
     }
 
+    /**
+     * The media types, separated by comma, that this endpoint takes in, such as application/json. For the consumer, the
+     * media types of the request body that the REST service accepts. The producer sets it as the Accept header of the
+     * request when the message has no Accept header.
+     */
     public void setConsumes(String consumes) {
         this.consumes = MimeTypeHelper.sanitizeMimeType(consumes);
     }
@@ -247,6 +265,11 @@ public class RestEndpoint extends DefaultEndpoint {
         return produces;
     }
 
+    /**
+     * The media types, separated by comma, that this endpoint sends, such as application/json. For the consumer, the
+     * media types of the response body that the REST service returns. The producer sets it as the Content-Type header
+     * of the request when the message has no Content-Type header.
+     */
     public void setProduces(String produces) {
         this.produces = MimeTypeHelper.sanitizeMimeType(produces);
     }
@@ -255,6 +278,13 @@ public class RestEndpoint extends DefaultEndpoint {
         return producerComponentName;
     }
 
+    /**
+     * The name of the Camel component that sends the HTTP request, such as http or vertx-http. If not set, the
+     * producerComponent of the rest configuration is used. If that is not set either, the producer takes the first
+     * component of the CamelContext that is a RestProducerFactory, then the component of consumerComponentName, then a
+     * single RestProducerFactory in the registry, then http, vertx-http, undertow or netty-http, whichever is on the
+     * classpath.
+     */
     public void setProducerComponentName(String producerComponentName) {
         this.producerComponentName = producerComponentName;
     }
@@ -263,6 +293,13 @@ public class RestEndpoint extends DefaultEndpoint {
         return consumerComponentName;
     }
 
+    /**
+     * The name of the Camel component that runs the REST service, such as platform-http, servlet or jetty. If not set,
+     * the component of the rest configuration is used. If that is not set either, the consumer takes the first
+     * component of the CamelContext that is a RestConsumerFactory, then platform-http, then a single
+     * RestConsumerFactory in the registry, then servlet, jetty, undertow, netty-http or coap, whichever is on the
+     * classpath.
+     */
     public void setConsumerComponentName(String consumerComponentName) {
         this.consumerComponentName = consumerComponentName;
     }
@@ -271,6 +308,10 @@ public class RestEndpoint extends DefaultEndpoint {
         return inType;
     }
 
+    /**
+     * The class name of the request body, with [] appended for an array. The consumer stores it in the rest registry.
+     * With xml binding, the producer uses it as the JAXB context of the request body.
+     */
     public void setInType(String inType) {
         this.inType = inType;
     }
@@ -279,6 +320,11 @@ public class RestEndpoint extends DefaultEndpoint {
         return outType;
     }
 
+    /**
+     * The class name of the response body, with [] appended for an array. With a binding mode other than off, the
+     * producer reads a JSON or XML response into this class, and without it the producer does not read the response.
+     * The consumer stores it in the rest registry.
+     */
     public void setOutType(String outType) {
         this.outType = outType;
     }
@@ -287,6 +333,11 @@ public class RestEndpoint extends DefaultEndpoint {
         return routeId;
     }
 
+    /**
+     * The id of the route of this REST service, which the consumer stores in the rest registry to count the requests of
+     * the service. The Rest DSL sets it to the id of the route that it creates. This option does not set the id of the
+     * route.
+     */
     public void setRouteId(String routeId) {
         this.routeId = routeId;
     }
@@ -295,6 +346,10 @@ public class RestEndpoint extends DefaultEndpoint {
         return description;
     }
 
+    /**
+     * A description of this REST service, which the consumer stores in the rest registry. The Rest DSL sets it from the
+     * description of the route, the verb or the rest.
+     */
     public void setDescription(String description) {
         this.description = description;
     }
@@ -314,6 +369,12 @@ public class RestEndpoint extends DefaultEndpoint {
         return apiDoc;
     }
 
+    /**
+     * The location of the OpenAPI document (JSON or YAML) of the REST service to call: a file, an http or https URL, or
+     * a classpath resource. When set, the producer needs camel-openapi-java, and fails to start if the document has no
+     * operation for the method and path. If not set, the apiDoc option of the component, or else the producerApiDoc of
+     * the rest configuration, is used.
+     */
     public void setApiDoc(String apiDoc) {
         this.apiDoc = apiDoc;
     }
@@ -322,6 +383,11 @@ public class RestEndpoint extends DefaultEndpoint {
         return host;
     }
 
+    /**
+     * The scheme, host and port of the REST service to call, with an optional base path, such as
+     * http://myserver:8080/foo. The scheme is http when it is not given. If not set, the host option of the component,
+     * or else the host and port of the rest configuration, is used. The producer fails to start without a host.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -330,6 +396,12 @@ public class RestEndpoint extends DefaultEndpoint {
         return queryParameters;
     }
 
+    /**
+     * The query string of the request, such as foo=123&amp;bar=456. A value {name} is filled with the header or the
+     * exchange variable of that name, and a parameter with the value {name?} is left out when neither is set. The
+     * endpoint also adds the parameters of its URI that it does not know, except the options of the component that
+     * sends the HTTP request.
+     */
     public void setQueryParameters(String queryParameters) {
         this.queryParameters = queryParameters;
     }
@@ -338,10 +410,20 @@ public class RestEndpoint extends DefaultEndpoint {
         return bindingMode;
     }
 
+    /**
+     * The binding mode of the producer, which replaces the bindingMode of the rest configuration (off by default). With
+     * json, xml or json_xml, the producer writes a POJO body as JSON or XML, and reads the response into outType. With
+     * auto, it chooses from the Content-Type header, and sends or keeps a body that it cannot bind as it is.
+     */
     public void setBindingMode(RestConfiguration.RestBindingMode bindingMode) {
         this.bindingMode = bindingMode;
     }
 
+    /**
+     * The binding mode of the producer, which replaces the bindingMode of the rest configuration (off by default). With
+     * json, xml or json_xml, the producer writes a POJO body as JSON or XML, and reads the response into outType. With
+     * auto, it chooses from the Content-Type header, and sends or keeps a body that it cannot bind as it is.
+     */
     public void setBindingMode(String bindingMode) {
         this.bindingMode = RestConfiguration.RestBindingMode.valueOf(bindingMode.toLowerCase());
     }

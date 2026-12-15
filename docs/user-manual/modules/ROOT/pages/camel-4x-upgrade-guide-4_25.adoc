@@ -1577,6 +1577,20 @@ that stores other content after it read an object. A `CamelAlibabaOssMetadata` h
 a `Map`. Each of its entries needs a name and a value, or the put fails. The `Map` of `headObject` has three new keys:
 `contentEncoding`, `contentDisposition` and `cacheControl`.
 
+=== camel-alibaba-oss - the includeBody option also holds for getObject
+
+The `includeBody` option of `alibaba-oss` now also holds for the `getObject` operation. Before, `getObject` ignored the
+option and gave a `byte[]`. With `includeBody=false`, the body is now the stream of the content of the object. The
+component aborts and closes the stream when the exchange is done, so read the stream inside the route. To keep a large
+object out of memory, also disable stream caching for the route, or let stream caching spool to disk. A call of a
+`ProducerTemplate` can return a stream that is closed already. When the template needs the content, keep the default
+`includeBody=true`.
+
+The default stays: with `includeBody=true`, the body is a `byte[]`. With it, an object whose content length is 2 GiB or
+more now fails before the read, with a message that names `includeBody=false`. The consumer skips such an object on each
+poll. Before, the `OutOfMemoryError` of the read stopped the consumer. An `IOException` of the read of the content is no
+longer wrapped in a `RuntimeException`.
+
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
 A producer whose `endpoint` option is set without the `region` option now logs a WARN when it starts, as the URN of
@@ -1911,6 +1925,16 @@ since the epoch, a 17-digit number) was placed directly into `CamelMessageTimest
 The header value has changed: it is now `timetoken / 10_000`.
 
 The raw timetoken is still available on the `CamelPubNubTimeToken` header.
+
+=== camel-pubnub - GETHISTORY result type changed
+
+The producer no longer calls the PubNub Java SDK's deprecated builder-style `publish()`, `fire()` and `history()`
+methods, which logged a WARN on every call. GETHISTORY now uses `fetchMessages()`, and as a result the message
+body is no longer a `List` of `PNHistoryItemResult`: it is now the whole `PNFetchMessagesResult` returned by the
+PubNub client, consistent with how GETSTATE, HERENOW and SETSTATE already expose their full result object. Use
+`getChannels().get(channel)` to get the `List` of `PNFetchMessageItem` for the channel; it is `null` when the
+channel has no stored messages. Each item's payload is on `getMessage()`, where `PNHistoryItemResult` used
+`getEntry()`.
 
 === camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - oauthToken, key, quotaUser, userIp and callback are not set on the request
 

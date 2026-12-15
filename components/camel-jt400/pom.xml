@@ -32,6 +32,7 @@
     <description>Camel IBM i support</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
     </properties>
 
     <dependencies>

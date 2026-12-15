@@ -16,14 +16,12 @@
  */
 package org.apache.camel.component.pubnub;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
-import com.pubnub.api.models.consumer.history.PNHistoryItemResult;
+import com.pubnub.api.models.consumer.history.PNFetchMessageItem;
+import com.pubnub.api.models.consumer.history.PNFetchMessagesResult;
 import com.pubnub.api.models.consumer.presence.PNGetStateResult;
 import com.pubnub.api.models.consumer.presence.PNHereNowResult;
 import com.pubnub.api.models.consumer.presence.PNSetStateResult;
@@ -31,6 +29,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.junit.jupiter.api.Test;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
@@ -55,43 +54,21 @@ public class PubNubOperationsTest extends PubNubTestBase {
     }
 
     @Test
-    public void testGetHistory() throws Exception {
-        List<Object> testArray = new ArrayList<>();
-        List<Object> historyItems = new ArrayList<>();
-
-        Map<String, Object> historyEnvelope1 = new HashMap<>();
-        Map<String, Object> historyItem1 = new HashMap<>();
-        historyItem1.put("a", 11);
-        historyItem1.put("b", 22);
-        historyEnvelope1.put("timetoken", 1111);
-        historyEnvelope1.put("message", historyItem1);
-
-        Map<String, Object> historyEnvelope2 = new HashMap<>();
-        Map<String, Object> historyItem2 = new HashMap<>();
-        historyItem2.put("a", 33);
-        historyItem2.put("b", 44);
-        historyEnvelope2.put("timetoken", 2222);
-        historyEnvelope2.put("message", historyItem2);
-
-        historyItems.add(historyEnvelope1);
-        historyItems.add(historyEnvelope2);
-
-        testArray.add(historyItems);
-        testArray.add(1234);
-        testArray.add(4321);
-
-        ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
-        String json = ow.writeValueAsString(testArray);
-
-        stubFor(get(urlPathEqualTo("/v2/history/sub-key/mySubscribeKey/channel/myChannel"))
-                .willReturn(aResponse().withBody(json)));
+    public void testGetHistory() {
+        stubFor(get(urlPathEqualTo("/v3/history/sub-key/mySubscribeKey/channel/myChannel"))
+                .withQueryParam("max", equalTo("100"))
+                .willReturn(aResponse()
+                        .withBody("{\"status\" : 200, \"error\" : false, \"error_message\" : \"\", \"channels\" : "
+                                  + "{\"myChannel\" : [{\"message\" : {\"a\" : 11, \"b\" : 22}, \"timetoken\" : \"1111\"}, "
+                                  + "{\"message\" : {\"a\" : 33, \"b\" : 44}, \"timetoken\" : \"2222\"}]}}")));
 
         Map<String, Object> headers = new HashMap<>();
         headers.put(PubNubConstants.OPERATION, "GETHISTORY");
-        @SuppressWarnings("unchecked")
-        List<PNHistoryItemResult> response = template.requestBodyAndHeaders("direct:publish", null, headers, List.class);
+        PNFetchMessagesResult response
+                = template.requestBodyAndHeaders("direct:publish", null, headers, PNFetchMessagesResult.class);
         assertNotNull(response);
-        assertListSize(response, 2);
+        List<PNFetchMessageItem> items = response.getChannels().get("myChannel");
+        assertListSize(items, 2);
     }
 
     @Test

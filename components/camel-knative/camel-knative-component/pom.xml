@@ -32,6 +32,10 @@
     <name>Camel :: Knative Component</name>
     <description>Camel Knative</description>
 
+    <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
+    </properties>
+
     <dependencies>
 
         <dependency>

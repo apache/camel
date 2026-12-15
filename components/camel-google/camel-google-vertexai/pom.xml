@@ -35,6 +35,7 @@
     <properties>
         <camel.option.docs.strict>true</camel.option.docs.strict>
         <camel.surefire.forkTimeout>300</camel.surefire.forkTimeout>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
     </properties>
 
     <dependencies>

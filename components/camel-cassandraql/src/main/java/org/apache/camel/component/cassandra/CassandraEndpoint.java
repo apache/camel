@@ -331,6 +331,11 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return beanRef;
     }
 
+    /**
+     * The name of a com.datastax.oss.driver.api.core.CqlSession in the registry, written as bean:name in the URI. The
+     * endpoint uses the keyspace of this session, not the keyspace in the URI, and does not close the session. The
+     * session option replaces it.
+     */
     @Deprecated
     public void setBeanRef(String beanRef) {
         this.beanRef = beanRef;
@@ -340,6 +345,11 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return hosts;
     }
 
+    /**
+     * The host names or IP addresses of the Cassandra nodes that the driver contacts first, separated by commas. When
+     * neither the session option nor a bean is set, the endpoint creates a session from them and closes it when it
+     * stops.
+     */
     public void setHosts(String hosts) {
         this.hosts = hosts;
     }
@@ -348,6 +358,9 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return port;
     }
 
+    /**
+     * The port of the CQL native protocol, the same for all the nodes in the hosts. If not set, 9042 is used.
+     */
     public void setPort(Integer port) {
         this.port = port;
     }
@@ -356,6 +369,10 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return keyspace;
     }
 
+    /**
+     * The keyspace of the session that the endpoint creates from the hosts, so that the CQL can name tables without
+     * their keyspace. It is not used with the session option or a bean.
+     */
     public void setKeyspace(String keyspace) {
         this.keyspace = keyspace;
     }
@@ -364,6 +381,10 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return datacenter;
     }
 
+    /**
+     * The name of the local datacenter, whose nodes the default load balancing policy of the driver sends the requests
+     * to. Used only for the session that the endpoint creates from the hosts.
+     */
     public void setDatacenter(String datacenter) {
         this.datacenter = datacenter;
     }
@@ -372,6 +393,10 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return cql;
     }
 
+    /**
+     * The CQL statement that the consumer executes at each poll, and that the producer executes when the CamelCqlQuery
+     * header is not set. The producer binds the values of the ? or :name markers from the message body.
+     */
     public void setCql(String cql) {
         this.cql = cql;
     }
@@ -384,6 +409,11 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         }
     }
 
+    /**
+     * To use a custom com.datastax.oss.driver.api.core.CqlSession. When set, the endpoint does not create a session
+     * from the hosts or look up a bean, and does not close this session. The options for creating a session, such as
+     * keyspace, datacenter, username and password, are not used.
+     */
     public void setSession(CqlSession session) {
         this.session = session;
     }
@@ -393,6 +423,9 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return clusterName;
     }
 
+    /**
+     * Not used: the component does not pass this value to the driver.
+     */
     @Deprecated
     public void setClusterName(String clusterName) {
         this.clusterName = clusterName;
@@ -402,6 +435,10 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return username;
     }
 
+    /**
+     * The user name for plain text authentication with the Cassandra nodes. Used only together with the password
+     * option, and only for the session that the endpoint creates from the hosts.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -410,6 +447,10 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return password;
     }
 
+    /**
+     * The password for plain text authentication with the Cassandra nodes. Used only together with the username option,
+     * and only for the session that the endpoint creates from the hosts.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -419,7 +460,9 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
     }
 
     /**
-     * Consistency level to use
+     * The consistency level of the prepared statements: the cql option and a CQL String in the CamelCqlQuery header,
+     * when prepareStatements is true. It is not used for a simple statement (prepareStatements=false) or a
+     * SimpleStatement in the header. If not set, the driver uses the consistency level of its configuration.
      */
     public void setConsistencyLevel(DefaultConsistencyLevel consistencyLevel) {
         this.consistencyLevel = consistencyLevel;
@@ -429,6 +472,12 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return resultSetConversionStrategy;
     }
 
+    /**
+     * How the rows of the result become the message body: ALL for a List of all the
+     * com.datastax.oss.driver.api.core.cql.Row objects (the default), ONE for the first Row or null, LIMIT_n, such as
+     * LIMIT_10, for a List of at most n rows. The names are matched ignoring case. A custom
+     * org.apache.camel.component.cassandra.ResultSetConversionStrategy can be set instead.
+     */
     public void setResultSetConversionStrategy(ResultSetConversionStrategy resultSetConversionStrategy) {
         this.resultSetConversionStrategy = resultSetConversionStrategy;
     }
@@ -437,6 +486,11 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return prepareStatements;
     }
 
+    /**
+     * Whether to execute the CQL as a prepared statement. The cql option is prepared once when the consumer or producer
+     * starts, and a CQL from the CamelCqlQuery header is prepared for each message. If false, the CQL is sent as a
+     * simple statement each time.
+     */
     public void setPrepareStatements(boolean prepareStatements) {
         this.prepareStatements = prepareStatements;
     }
@@ -445,6 +499,11 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return loadBalancingPolicyClass;
     }
 
+    /**
+     * The class of the load balancing policy of the driver (its basic.load-balancing-policy.class setting). A class
+     * name without a package, such as DcInferringLoadBalancingPolicy, is one of the policies of the driver; if not set,
+     * the driver uses DefaultLoadBalancingPolicy. Used only for the session that the endpoint creates from the hosts.
+     */
     public void setLoadBalancingPolicyClass(String loadBalancingPolicyClass) {
         this.loadBalancingPolicyClass = loadBalancingPolicyClass;
     }
@@ -453,6 +512,14 @@ public class CassandraEndpoint extends ScheduledPollEndpoint implements Endpoint
         return extraTypeCodecs;
     }
 
+    /**
+     * The extra codecs of the driver (from its ExtraTypeCodecs class) to register, separated by commas: BLOB_TO_ARRAY,
+     * BOOLEAN_LIST_TO_ARRAY, BYTE_LIST_TO_ARRAY, SHORT_LIST_TO_ARRAY, INT_LIST_TO_ARRAY, LONG_LIST_TO_ARRAY,
+     * FLOAT_LIST_TO_ARRAY, DOUBLE_LIST_TO_ARRAY, TIMESTAMP_UTC, TIMESTAMP_MILLIS_SYSTEM, TIMESTAMP_MILLIS_UTC,
+     * ZONED_TIMESTAMP_SYSTEM, ZONED_TIMESTAMP_UTC, ZONED_TIMESTAMP_PERSISTED, LOCAL_TIMESTAMP_SYSTEM or
+     * LOCAL_TIMESTAMP_UTC. An unknown name fails the start of the endpoint. Used only for the session that the endpoint
+     * creates from the hosts.
+     */
     public void setExtraTypeCodecs(String extraTypeCodecs) {
         this.extraTypeCodecs = extraTypeCodecs;
     }

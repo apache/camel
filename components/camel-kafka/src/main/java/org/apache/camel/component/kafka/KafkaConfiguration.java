@@ -317,6 +317,7 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
     private Integer workerPoolMaxSize = 20;
 
     // Async producer config
+    @Metadata(deprecationNote = "This option has no effect since the old Scala Kafka producer was removed (CAMEL-9467). Use bufferMemorySize or maxBlockMs instead.")
     @Deprecated
     @UriParam(label = "producer", defaultValue = "10000", description = "Deprecated: this option has no effect."
                                                                         + " Use bufferMemorySize or maxBlockMs instead.")
@@ -922,10 +923,6 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         this.deliveryTimeoutMs = deliveryTimeoutMs;
     }
 
-    /**
-     * @deprecated This option has no effect since the old Scala Kafka producer was removed (CAMEL-9467). Use
-     *             {@link #setBufferMemorySize(Integer)} or {@link #setMaxBlockMs(Integer)} instead.
-     */
     @Deprecated
     public Integer getQueueBufferingMaxMessages() {
         return queueBufferingMaxMessages;

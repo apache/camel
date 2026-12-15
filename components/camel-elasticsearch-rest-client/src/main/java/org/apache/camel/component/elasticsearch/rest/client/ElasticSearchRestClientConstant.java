@@ -20,24 +20,41 @@ import org.apache.camel.spi.Metadata;
 
 public class ElasticSearchRestClientConstant {
 
+    /**
+     * The id of the document to index, get or delete. INDEX_OR_UPDATE indexes the body under this id, or under an id
+     * that Elasticsearch generates when not set. GET_BY_ID and DELETE use the body as the id when this header is not
+     * set.
+     */
     @Metadata(description = "The id of the document to index, get or delete. INDEX_OR_UPDATE indexes the body under this id,"
                             + " or under an id that Elasticsearch generates when not set. GET_BY_ID and DELETE use the body"
                             + " as the id when this header is not set.",
               javaType = "String")
     public static final String ID = "CamelElasticsearchId";
 
+    /**
+     * The JSON query of the SEARCH operation. When not set, the body is used.
+     */
     @Metadata(description = "The JSON query of the SEARCH operation. When not set, the body is used.", javaType = "String")
     public static final String SEARCH_QUERY = "CamelElasticsearchSearchQuery";
 
+    /**
+     * The JSON body of the CREATE_INDEX request, with the settings, mappings or aliases of the new index.
+     */
     @Metadata(description = "The JSON body of the CREATE_INDEX request, with the settings, mappings or aliases of the new"
                             + " index.",
               javaType = "String")
     public static final String INDEX_SETTINGS = "CamelElasticsearchIndexSettings";
 
+    /**
+     * The name of the index that the operation acts on, used when the indexName option is not set.
+     */
     @Metadata(description = "The name of the index that the operation acts on, used when the indexName option is not set.",
               javaType = "String")
     public static final String INDEX_NAME = "CamelElasticsearchIndexName";
 
+    /**
+     * The operation to perform. It replaces the operation option.
+     */
     @Metadata(description = "The operation to perform. It replaces the operation option.",
               javaType = "org.apache.camel.component.elasticsearch.rest.client.ElasticsearchRestClientOperation")
     public static final String OPERATION = "CamelElasticsearchOperation";

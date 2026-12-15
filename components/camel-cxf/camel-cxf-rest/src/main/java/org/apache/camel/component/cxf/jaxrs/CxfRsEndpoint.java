@@ -128,7 +128,8 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
 
     private static final Logger LOG = LoggerFactory.getLogger(CxfRsEndpoint.class);
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "To use a custom configured CXF Bus.")
     protected Bus bus;
 
     private final InterceptorHolder interceptorHolder = new InterceptorHolder();
@@ -188,7 +189,8 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
                             + " service through another address, for example when the service is behind a proxy. CXF serves"
                             + " the WADL only when the module cxf-rt-rs-service-description is on the classpath.")
     private String publishedEndpointUrl;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "To use a custom HeaderFilterStrategy to filter header to and from Camel message.")
     private HeaderFilterStrategy headerFilterStrategy;
     @UriParam(label = "advanced",
               description = "To use a custom org.apache.camel.component.cxf.jaxrs.CxfRsBinding to map between the Camel"
@@ -203,7 +205,8 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
                             + " #myProviders. The built-in CXF providers stay registered.")
     private List<Object> providers = new LinkedList<>();
     private String providersRef;
-    @UriParam
+    @UriParam(description = "Sets the locations of the schema(s) which can be used to validate the incoming XML or "
+                            + "JAXB-driven JSON.")
     private List<String> schemaLocations;
     @UriParam(description = "The CXF features to add to the server that the consumer creates and to each client that the"
                             + " producer creates, as a List of org.apache.cxf.feature.Feature. Written in the endpoint URI as"
@@ -345,6 +348,13 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return parameters;
     }
 
+    /**
+     * Whether to use the CXF WebClient API instead of the proxy-based API. With the WebClient API, the producer builds
+     * the request from the CamelHttpMethod and CamelHttpPath headers and, for methods such as POST and PUT, takes the
+     * request entity from the message body. With the proxy-based API, the producer calls the resource method named by
+     * the CamelCxfOperationName header on a proxy of the first resource class, with the message body as its parameters.
+     * The CamelCxfRsUsingHttpAPI header replaces this option for a request that the producer sends.
+     */
     public void setHttpClientAPI(boolean clientAPI) {
         httpClientAPI = clientAPI;
     }
@@ -386,6 +396,10 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         }
     }
 
+    /**
+     * To use a custom org.apache.camel.component.cxf.jaxrs.CxfRsBinding to map between the Camel message and the JAX-RS
+     * request and response, on the consumer and on the producer. Setting this option sets bindingStyle to Custom.
+     */
     public void setBinding(CxfRsBinding binding) {
         this.binding = binding;
     }
@@ -402,6 +416,11 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return chainedConfigurer;
     }
 
+    /**
+     * Whether to skip the log entry that the PhaseInterceptorChain writes when an interceptor throws an exception. Sets
+     * the CXF property org.apache.cxf.logging.FaultListener to a FaultListener that skips this log entry. Other log
+     * entries that CXF writes while it handles the fault are not affected.
+     */
     public void setSkipFaultLogging(boolean skipFaultLogging) {
         this.skipFaultLogging = skipFaultLogging;
     }
@@ -615,10 +634,24 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         resourceClasses.add(resourceClass);
     }
 
+    /**
+     * The JAX-RS resource classes. Written in the endpoint URI as fully qualified class names, separated by commas. The
+     * consumer serves them as root resources, and a resource class can be an interface only when performInvocation is
+     * false. Without resource classes, the consumer needs other resources, for example from serviceBeans or modelRef.
+     * With the proxy-based API, the producer calls the resource method named by the CamelCxfOperationName header on a
+     * proxy of the first resource class. With the WebClient API, the producer does not need resource classes.
+     */
     public void setResourceClasses(List<Class<?>> resourceClasses) {
         this.resourceClasses = resourceClasses;
     }
 
+    /**
+     * The JAX-RS resource classes. Written in the endpoint URI as fully qualified class names, separated by commas. The
+     * consumer serves them as root resources, and a resource class can be an interface only when performInvocation is
+     * false. Without resource classes, the consumer needs other resources, for example from serviceBeans or modelRef.
+     * With the proxy-based API, the producer calls the resource method named by the CamelCxfOperationName header on a
+     * proxy of the first resource class. With the WebClient API, the producer does not need resource classes.
+     */
     public void setResourceClasses(Class<?>... classes) {
         setResourceClasses(Arrays.asList(classes));
     }
@@ -627,10 +660,22 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return serviceBeans;
     }
 
+    /**
+     * The beans to serve as JAX-RS root resources of the consumer, in addition to resourceClasses. Written in the
+     * endpoint URI as bean ids with the prefix #, separated by commas, for example #customerService, or as the id of
+     * one List bean, for example #myServiceBeans. The consumer calls the resource methods of the beans only when
+     * performInvocation is true, but always calls their sub-resource locators.
+     */
     public void setServiceBeans(String beans) {
         this.serviceBeansRef = beans;
     }
 
+    /**
+     * The beans to serve as JAX-RS root resources of the consumer, in addition to resourceClasses. Written in the
+     * endpoint URI as bean ids with the prefix #, separated by commas, for example #customerService, or as the id of
+     * one List bean, for example #myServiceBeans. The consumer calls the resource methods of the beans only when
+     * performInvocation is true, but always calls their sub-resource locators.
+     */
     public void setServiceBeans(List<?> beans) {
         this.serviceBeans.addAll(beans);
     }
@@ -639,6 +684,11 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         this.serviceBeans.add(bean);
     }
 
+    /**
+     * The service address, for example http://localhost:9000/rest. The consumer receives requests at this address, and
+     * the producer sends requests to it. The CamelDestinationOverrideUrl header replaces this address for a request
+     * that the producer sends.
+     */
     public void setAddress(String address) {
         this.address = address;
     }
@@ -647,6 +697,13 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return modelRef;
     }
 
+    /**
+     * The location of a CXF user model, for example classpath:/model/customers.xml. The model is an XML document that
+     * describes resources and their operations in place of JAX-RS annotations, and the name attribute of each resource
+     * names its resource class. On the consumer, one resource of the model can be without a name attribute: the
+     * consumer gives it the interface org.apache.camel.component.cxf.jaxrs.DefaultModelResource, which works only when
+     * performInvocation is false. The producer builds requests from the model only with the proxy-based API.
+     */
     public void setModelRef(String ref) {
         this.modelRef = ref;
     }
@@ -659,6 +716,12 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return publishedEndpointUrl;
     }
 
+    /**
+     * The address to publish in the WADL that the consumer serves at the service address followed by ?_wadl. It
+     * replaces the base attribute of the resources element. Use it when clients reach the service through another
+     * address, for example when the service is behind a proxy. CXF serves the WADL only when the module
+     * cxf-rt-rs-service-description is on the classpath.
+     */
     public void setPublishedEndpointUrl(String publishedEndpointUrl) {
         this.publishedEndpointUrl = publishedEndpointUrl;
     }
@@ -667,6 +730,10 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return loggingFeatureEnabled;
     }
 
+    /**
+     * Whether to add a LoggingFeature, which writes the requests and responses of the endpoint to the log. The
+     * LoggingFeature writes them with SLF4J at INFO level to loggers whose names start with org.apache.cxf.services.
+     */
     public void setLoggingFeatureEnabled(boolean loggingFeatureEnabled) {
         this.loggingFeatureEnabled = loggingFeatureEnabled;
     }
@@ -675,6 +742,10 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return loggingSizeLimit;
     }
 
+    /**
+     * The size limit at which CXF truncates the payload of a request or response in the log. Sets the limit of the
+     * LoggingFeature that the endpoint adds when loggingFeatureEnabled is true. Use -1 for no limit.
+     */
     public void setLoggingSizeLimit(int loggingSizeLimit) {
         if (loggingSizeLimit < -1) {
             throw new IllegalArgumentException("LoggingSizeLimit must be greater or equal to -1.");
@@ -686,10 +757,23 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return throwExceptionOnFailure;
     }
 
+    /**
+     * Whether to fail the exchange with an org.apache.camel.component.cxf.common.CxfOperationException when the HTTP
+     * status code of the response is greater than 207. The exception holds the status code, the response headers and
+     * the response entity. When synchronous is true, the producer does this only when it reads the response as a
+     * jakarta.ws.rs.core.Response. CXF itself can also fail the exchange for a status code of 300 or more, for example
+     * with the proxy-based API when the resource method does not return a Response.
+     */
     public void setThrowExceptionOnFailure(boolean throwExceptionOnFailure) {
         this.throwExceptionOnFailure = throwExceptionOnFailure;
     }
 
+    /**
+     * The maximum number of CXF JAXRSClientFactoryBean instances that the producer keeps in its cache, one for each
+     * address that it sends requests to: the service address, or the address in the CamelDestinationOverrideUrl header.
+     * When the cache is full, the producer drops the least recently used factory bean. The producer creates a new
+     * client from the factory bean for each request. The value must be greater than 0.
+     */
     public void setMaxClientCacheSize(int maxClientCacheSize) {
         if (maxClientCacheSize <= 0) {
             throw new IllegalArgumentException("maxClientCacheSize must be greater than 0, was: " + maxClientCacheSize);
@@ -716,6 +800,12 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return bus;
     }
 
+    /**
+     * Whether to set the Bus of the bus option as the CXF default bus by calling BusFactory.setDefaultBus. The endpoint
+     * makes this call when the bus option is set, so this option must be set before the bus option, which is the order
+     * in which an endpoint URI sets them. Without the bus option, this option has no effect, because the endpoint does
+     * not create a Bus.
+     */
     public void setDefaultBus(boolean isSetDefaultBus) {
         this.defaultBus = isSetDefaultBus;
     }
@@ -728,6 +818,11 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return ignoreDeleteMethodMessageBody;
     }
 
+    /**
+     * Whether to ignore the message body for a DELETE request and send the request without an entity. If false, the
+     * producer takes the request entity of a DELETE request from the message body, as for POST and PUT. The producer
+     * uses this option only with the WebClient API.
+     */
     public void setIgnoreDeleteMethodMessageBody(boolean ignoreDeleteMethodMessageBody) {
         this.ignoreDeleteMethodMessageBody = ignoreDeleteMethodMessageBody;
     }
@@ -740,10 +835,22 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return providers;
     }
 
+    /**
+     * The JAX-RS providers to add to the server that the consumer creates and to each client that the producer creates,
+     * for example a MessageBodyReader and MessageBodyWriter for JSON. Written in the endpoint URI as bean ids with the
+     * prefix #, separated by commas, for example #jsonProvider,#xmlProvider. One bean that is a List of providers works
+     * too, for example #myProviders. The built-in CXF providers stay registered.
+     */
     public void setProviders(List<?> providers) {
         this.providers.addAll(providers);
     }
 
+    /**
+     * The JAX-RS providers to add to the server that the consumer creates and to each client that the producer creates,
+     * for example a MessageBodyReader and MessageBodyWriter for JSON. Written in the endpoint URI as bean ids with the
+     * prefix #, separated by commas, for example #jsonProvider,#xmlProvider. One bean that is a List of providers works
+     * too, for example #myProviders. The built-in CXF providers stay registered.
+     */
     public void setProviders(String providers) {
         this.providersRef = providers;
     }
@@ -821,6 +928,11 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return features;
     }
 
+    /**
+     * The CXF features to add to the server that the consumer creates and to each client that the producer creates, as
+     * a List of org.apache.cxf.feature.Feature. Written in the endpoint URI as bean ids with the prefix #, separated by
+     * commas, for example #gzipFeature, or as the id of one List bean, for example #myFeatures.
+     */
     public void setFeatures(List<Feature> features) {
         this.features = new ArrayList<>(features);
     }
@@ -837,6 +949,15 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         }
     }
 
+    /**
+     * How the consumer maps the request to the Camel message and the reply to the response. Default: the message body
+     * is a MessageContentsList of the parameters of the resource method. SimpleConsumer: the path, query, header,
+     * cookie, form and matrix parameters become Camel headers named as in their annotations, and the first other
+     * parameter, normally the request entity, becomes the message body. The component documentation describes
+     * SimpleConsumer in detail. Custom: the CxfRsBinding of the binding option maps the request and the reply. Setting
+     * the binding option sets bindingStyle to Custom. The producer uses the binding that Default or Custom selects, and
+     * cannot be created with SimpleConsumer.
+     */
     public void setBindingStyle(BindingStyle bindingStyle) {
         this.bindingStyle = bindingStyle;
     }
@@ -845,6 +966,14 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return beanId;
     }
 
+    /**
+     * The id of the registry bean that defines this endpoint. Written in the path of the endpoint URI in place of the
+     * service address, with the prefix bean:, for example bean:rsEndpoint. The bean is a CxfRsEndpoint, or, with
+     * camel-cxf-spring-rest, a CXF JAXRSServerFactoryBean for the consumer or a JAXRSClientFactoryBean for the
+     * producer, for example from a cxf:rsServer or cxf:rsClient element in Spring XML. The options of the endpoint URI
+     * are applied after the settings of the bean. On a CxfRsEndpoint bean, they are applied to the bean itself, so
+     * endpoint URIs with different options must not share one CxfRsEndpoint bean.
+     */
     public void setBeanId(String beanId) {
         this.beanId = beanId;
     }
@@ -903,6 +1032,13 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return continuationTimeout;
     }
 
+    /**
+     * The timeout in milliseconds of the CXF continuation that the consumer uses to process the exchange
+     * asynchronously. If it expires before the route has completed, the consumer sets an ExchangeTimedOutException on
+     * the exchange and fails the request with this exception, which a JAX-RS ExceptionMapper can turn into a response.
+     * Use 0 for no timeout. Not used when synchronous is true or when the consumer gets no continuation from the
+     * transport.
+     */
     public void setContinuationTimeout(long continuationTimeout) {
         this.continuationTimeout = continuationTimeout;
     }
@@ -911,6 +1047,12 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return performInvocation;
     }
 
+    /**
+     * Whether to call the resource method, on an instance of the resource class or on a bean of serviceBeans, before
+     * the consumer runs the route. If true, the consumer does not serve resource classes that are interfaces. If the
+     * method throws an exception, the route does not run. If the method returns a value other than null, the route gets
+     * that value as the message body, without the Camel headers that the binding sets from the request.
+     */
     public void setPerformInvocation(boolean performInvocation) {
         this.performInvocation = performInvocation;
     }
@@ -919,6 +1061,11 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return propagateContexts;
     }
 
+    /**
+     * Whether to set the JAX-RS contexts of the request as exchange properties, so that the route can use the JAX-RS
+     * API on them. The consumer sets the UriInfo, Request, HttpHeaders and SecurityContext of the request, each under
+     * the fully qualified name of its interface, for example jakarta.ws.rs.core.UriInfo.
+     */
     public void setPropagateContexts(boolean propagateContexts) {
         this.propagateContexts = propagateContexts;
     }
@@ -930,6 +1077,11 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return sslContextParameters;
     }
 
+    /**
+     * To use a custom org.apache.camel.support.jsse.SSLContextParameters for the HTTPS requests that the producer
+     * sends. If not set, the component sets it to the global SSL context parameters when it creates the endpoint and
+     * its own useGlobalSslContextParameters option is true. The consumer does not use it.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -938,6 +1090,10 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return hostnameVerifier;
     }
 
+    /**
+     * To use a custom javax.net.ssl.HostnameVerifier for the HTTPS requests that the producer sends. The consumer does
+     * not use it.
+     */
     public void setHostnameVerifier(HostnameVerifier hostnameVerifier) {
         this.hostnameVerifier = hostnameVerifier;
     }
@@ -946,6 +1102,11 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return cxfRsConfigurer;
     }
 
+    /**
+     * To use a custom org.apache.camel.component.cxf.jaxrs.CxfRsConfigurer to configure CXF in Java code. Its configure
+     * method receives the CXF factory bean before a client or the server is created, and configureClient receives each
+     * client that the producer creates. The consumer does not call configureServer.
+     */
     public void setCxfRsConfigurer(CxfRsConfigurer configurer) {
         this.cxfRsConfigurer = configurer;
     }
@@ -954,6 +1115,11 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return cookieHandler;
     }
 
+    /**
+     * To use a custom org.apache.camel.http.base.cookie.CookieHandler to keep the cookies of an HTTP session between
+     * the requests that the producer sends. An InstanceCookieHandler keeps the cookies in the handler itself, and an
+     * ExchangeCookieHandler keeps them in an exchange property. The consumer does not use it.
+     */
     public void setCookieHandler(CookieHandler cookieHandler) {
         this.cookieHandler = cookieHandler;
     }
@@ -962,6 +1128,12 @@ public class CxfRsEndpoint extends DefaultEndpoint implements HeaderFilterStrate
         return synchronous;
     }
 
+    /**
+     * Whether to always process the exchange synchronously. If true, the producer sends each request without an
+     * InvocationCallback and waits for the response, and the consumer runs the route without a CXF continuation. The
+     * component sets it to the value of its own synchronous option when it creates the endpoint, including a bean:
+     * endpoint, unless the endpoint URI sets it.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }

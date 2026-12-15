@@ -28,6 +28,7 @@
     </parent>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <firstVersion>4.23.0</firstVersion>
     </properties>
 

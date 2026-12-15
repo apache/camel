@@ -34,6 +34,7 @@
     <description>Camel Component for GoogleCalendar</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <schemeName>google-calendar</schemeName>
         <componentName>GoogleCalendar</componentName>
         <componentPackage>org.apache.camel.component.google.calendar</componentPackage>

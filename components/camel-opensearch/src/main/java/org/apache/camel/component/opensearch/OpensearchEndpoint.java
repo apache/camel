@@ -151,6 +151,11 @@ public class OpensearchEndpoint extends DefaultEndpoint implements EndpointServi
         return openSearchClient;
     }
 
+    /**
+     * To use an existing org.opensearch.client.opensearch.OpenSearchClient for this endpoint. It takes precedence over
+     * the client and openSearchClient options of the component. The hostAddresses, timeout, SSL, sniffer and disconnect
+     * options are then not used. The application is responsible for closing the client.
+     */
     public void setOpenSearchClient(OpenSearchClient openSearchClient) {
         this.openSearchClient = openSearchClient;
     }

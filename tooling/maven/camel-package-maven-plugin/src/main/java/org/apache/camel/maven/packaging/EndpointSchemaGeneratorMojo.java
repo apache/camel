@@ -182,7 +182,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
         if (optionDocsJavadoc || optionDocsStrict) {
             addModuleOptionJavadoc();
-            writeJavadoc(optionJavadoc, this::findJavaSourceFile);
+            writeJavadoc(optionJavadoc, this::findJavaSourceFile, optionDocsStrict);
         }
     }
 

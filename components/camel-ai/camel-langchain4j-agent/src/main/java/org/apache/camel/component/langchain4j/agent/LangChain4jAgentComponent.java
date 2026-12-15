@@ -51,6 +51,9 @@ public class LangChain4jAgentComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration shared by the endpoints. Each endpoint starts from a copy of it.
+     */
     public void setConfiguration(LangChain4jAgentConfiguration configuration) {
         this.configuration = configuration;
     }
