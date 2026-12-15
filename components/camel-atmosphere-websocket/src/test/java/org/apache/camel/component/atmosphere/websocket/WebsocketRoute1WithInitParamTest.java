@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class WebsocketRoute1WithInitParamTest extends WebsocketCamelRouterWithInitParamTestSupport {
 
     private void runtTest(String s) {
-        WebsocketTestClient wsclient = new WebsocketTestClient("ws://localhost:" + PORT + s);
+        WebsocketTestClient wsclient = new WebsocketTestClient("ws://localhost:" + port + s);
         wsclient.connect();
         wsclient.close();
     }

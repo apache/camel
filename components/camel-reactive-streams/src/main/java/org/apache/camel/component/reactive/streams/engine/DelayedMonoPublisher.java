@@ -92,32 +92,38 @@ public class DelayedMonoPublisher<T> implements Publisher<T> {
         boolean notRunning = flushing.compareAndSet(false, true);
 
         if (notRunning) {
-            workerPool.execute(() -> {
-                try {
-                    List<MonoSubscription> completed = new LinkedList<>();
+            try {
+                workerPool.execute(() -> {
+                    try {
+                        List<MonoSubscription> completed = new LinkedList<>();
+                        for (MonoSubscription sub : this.subscriptions) {
+                            sub.flush();
+                            if (sub.isTerminated()) {
+                                completed.add(sub);
+                            }
+                        }
+                        this.subscriptions.removeAll(completed);
+                    } finally {
+                        flushing.set(false);
+                    }
+
+                    boolean runAgain = false;
                     for (MonoSubscription sub : this.subscriptions) {
-                        sub.flush();
-                        if (sub.isTerminated()) {
-                            completed.add(sub);
+                        if (sub.isReady()) {
+                            runAgain = true;
+                            break;
                         }
                     }
-                    this.subscriptions.removeAll(completed);
-                } finally {
-                    flushing.set(false);
-                }
-
-                boolean runAgain = false;
-                for (MonoSubscription sub : this.subscriptions) {
-                    if (sub.isReady()) {
-                        runAgain = true;
-                        break;
+                    if (runAgain) {
+                        flushCycle();
                     }
-                }
-                if (runAgain) {
-                    flushCycle();
-                }
 
-            });
+                });
+            } catch (RuntimeException e) {
+                // the task was not accepted (e.g. the pool is shut down), so it will never reset the flag
+                flushing.set(false);
+                throw e;
+            }
         }
     }
 

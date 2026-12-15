@@ -39,8 +39,8 @@ public class WebsocketRoute2Test extends WebsocketCamelRouterTestSupport {
 
     @Test
     void testWebsocketBroadcastClient() throws Exception {
-        WebsocketTestClient wsclient1 = new WebsocketTestClient("ws://localhost:" + PORT + "/broadcast", 2);
-        WebsocketTestClient wsclient2 = new WebsocketTestClient("ws://localhost:" + PORT + "/broadcast", 2);
+        WebsocketTestClient wsclient1 = new WebsocketTestClient("ws://localhost:" + port + "/broadcast", 2);
+        WebsocketTestClient wsclient2 = new WebsocketTestClient("ws://localhost:" + port + "/broadcast", 2);
         wsclient1.connect();
         wsclient2.connect();
 
