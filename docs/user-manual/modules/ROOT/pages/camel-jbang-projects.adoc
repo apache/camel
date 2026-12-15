@@ -852,4 +852,10 @@ NOTE: Run from the project directory containing `pom.xml`.
 Options: `--runtime` (camel-main, spring-boot, quarkus), `--repos` (extra Maven repos),
 `--dry-run` (preview only), `--extraActiveRecipes`, `--extraRecipeArtifactCoordinates`.
 
+For Camel Main and Spring Boot, the recipes run with the `org.openrewrite.maven:rewrite-maven-plugin` version that the
+recipes release declares: `rewrite-maven-plugin.version` in the `versions.properties` of `camel-upgrade-recipes` (from
+4.25.0; the Spring Boot recipes use the one of the `camel-upgrade-recipes` of the same version, and custom recipes of
+`--camel-artifact` or `--camel-spring-boot-artifact` their own when they have one). The older recipes releases run with
+a version known to run them: 6.0.4 before 4.18.0, 6.46.1 from 4.18.0. `--open-rewrite-version` sets another version.
+
 TIP: Run `camel update run --help` for all options.

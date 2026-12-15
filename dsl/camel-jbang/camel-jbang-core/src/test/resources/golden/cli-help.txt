@@ -7404,9 +7404,10 @@ Options:
                             Default: false
   -h, --help                Display this help and exit
       --open-rewrite-version, --openRewriteVersion=<open-rewrite-version>
-                            The version of OpenRewrite to use during the update
-                            process.
-                            Default: 6.0.4
+                            The version of the OpenRewrite Maven plugin
+                            (rewrite-maven-plugin) that runs the recipes. By
+                            default, the version the recipes declare, or for
+                            older recipes a version known to run them.
       --quarkus-ext-registry=<quarkus-ext-registry>
                             The base URI of Quarkus Extension Registry. The
                             default is https://registry.quarkus.io unless
