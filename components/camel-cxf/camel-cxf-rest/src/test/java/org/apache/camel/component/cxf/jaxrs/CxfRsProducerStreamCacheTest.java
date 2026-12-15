@@ -67,7 +67,7 @@ public class CxfRsProducerStreamCacheTest extends CamelTestSupport {
 
     @Override
     @Deprecated
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         startRsEchoServer();
     }
 

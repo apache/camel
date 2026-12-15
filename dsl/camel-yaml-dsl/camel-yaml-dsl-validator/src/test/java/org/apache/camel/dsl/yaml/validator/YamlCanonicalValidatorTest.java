@@ -163,6 +163,47 @@ public class YamlCanonicalValidatorTest {
         assertThat(report).as("loadBalance with two load balancers should fail canonical validation").isNotEmpty();
     }
 
+    @Test
+    public void testChunkerNeedsExactlyOneSplitter() throws Exception {
+        var one = """
+                - route:
+                    from:
+                      uri: "direct:start"
+                      steps:
+                        - chunker:
+                            recursive:
+                              maxSegmentSize: 512
+                              maxOverlap: 32
+                """;
+        assertThat(canonicalValidator.validate(one)).isEmpty();
+        assertThat(classicValidator.validate(one)).isEmpty();
+        var two = """
+                - route:
+                    from:
+                      uri: "direct:start"
+                      steps:
+                        - chunker:
+                            recursive:
+                              maxSegmentSize: 512
+                            word:
+                              maxSegmentSize: 512
+                """;
+        assertThat(canonicalValidator.validate(two)).as("chunker with two splitters should fail canonical validation")
+                .isNotEmpty();
+        assertThat(classicValidator.validate(two)).as("chunker with two splitters should fail classic validation")
+                .isNotEmpty();
+        var none = """
+                - route:
+                    from:
+                      uri: "direct:start"
+                      steps:
+                        - chunker:
+                            id: noSplitter
+                """;
+        assertThat(canonicalValidator.validate(none)).as("chunker without a splitter should fail canonical validation")
+                .isNotEmpty();
+    }
+
     // CAMEL-24723: the compact notation is reported as such, one message per occurrence, with the canonical form
     @Test
     public void testTopLevelFromIsReportedWithTheRouteForm() throws Exception {

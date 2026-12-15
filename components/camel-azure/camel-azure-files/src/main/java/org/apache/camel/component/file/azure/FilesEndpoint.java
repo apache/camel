@@ -165,6 +165,11 @@ public class FilesEndpoint extends RemoteFileEndpoint<ShareFileItem> implements 
         return resumeDownload;
     }
 
+    /**
+     * Whether the consumer resumes a download that failed, instead of downloading the whole file again. It needs
+     * localWorkDirectory: the consumer keeps the partial .inprogress file of a failed download there and fetches only
+     * the rest of the file in the next attempt. The route fails to start if localWorkDirectory is not set.
+     */
     public void setResumeDownload(boolean resumeDownload) {
         this.resumeDownload = resumeDownload;
     }

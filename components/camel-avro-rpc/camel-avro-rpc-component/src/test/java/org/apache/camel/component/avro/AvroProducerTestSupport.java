@@ -45,14 +45,14 @@ public abstract class AvroProducerTestSupport extends AvroTestSupport {
     protected abstract void initializeServer() throws IOException, InterruptedException;
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
 
         initializeServer();
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (server != null) {
             server.close();
         }

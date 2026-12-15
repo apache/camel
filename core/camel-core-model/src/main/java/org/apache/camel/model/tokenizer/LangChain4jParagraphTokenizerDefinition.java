@@ -25,11 +25,14 @@ import org.apache.camel.spi.Metadata;
 
 /**
  * Camel AI: Tokenizer for splitting by paragraphs.
+ *
+ * @deprecated use the Chunk EIP: {@code chunk(chunker()...)} of camel-langchain4j-chunker
  */
 @Metadata(firstVersion = "4.8.0", label = "eip,transformation,ai", title = "LangChain4J Tokenizer with paragraph splitter",
           description = "Splits text into chunks by paragraph boundaries, using LangChain4j's paragraph tokenizer for AI text processing")
 @XmlRootElement(name = "langChain4jParagraphTokenizer")
 @XmlAccessorType(XmlAccessType.FIELD)
+@Deprecated(since = "4.25.0")
 public class LangChain4jParagraphTokenizerDefinition extends LangChain4jTokenizerDefinition {
 
     public LangChain4jParagraphTokenizerDefinition() {

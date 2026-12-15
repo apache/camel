@@ -83,7 +83,7 @@ public class CometdConsumerRestartTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         uri = "cometd://127.0.0.1:" + port.getPort() + "/service/test?baseResource=file:./target/test-classes/webapp&"
               + "timeout=240000&interval=0&maxInterval=30000&multiFrameInterval=1500&jsonCommented=true&logLevel=2";
     }

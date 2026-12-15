@@ -4,7 +4,7 @@
     "name": "langChain4jLineTokenizer",
     "title": "LangChain4J Tokenizer with line splitter",
     "description": "Splits text into chunks line by line, using LangChain4j's line tokenizer for AI text processing",
-    "deprecated": false,
+    "deprecated": true,
     "firstVersion": "4.8.0",
     "label": "eip,transformation,ai",
     "javaType": "org.apache.camel.model.tokenizer.LangChain4jLineTokenizerDefinition",

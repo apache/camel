@@ -55,8 +55,12 @@ public final class ModelDeserializersResolver implements YamlDeserializerResolve
             case "org.apache.camel.model.CacheDefinition": return new ModelDeserializers.CacheDefinitionDeserializer();
             case "doCatch": return new ModelDeserializers.CatchDefinitionDeserializer();
             case "org.apache.camel.model.CatchDefinition": return new ModelDeserializers.CatchDefinitionDeserializer();
+            case "character": return new ModelDeserializers.CharacterSplitterDefinitionDeserializer();
+            case "org.apache.camel.model.chunker.CharacterSplitterDefinition": return new ModelDeserializers.CharacterSplitterDefinitionDeserializer();
             case "choice": return new ModelDeserializers.ChoiceDefinitionDeserializer();
             case "org.apache.camel.model.ChoiceDefinition": return new ModelDeserializers.ChoiceDefinitionDeserializer();
+            case "chunker": return new ModelDeserializers.ChunkDefinitionDeserializer();
+            case "org.apache.camel.model.ChunkDefinition": return new ModelDeserializers.ChunkDefinitionDeserializer();
             case "circuitBreaker": return new ModelDeserializers.CircuitBreakerDefinitionDeserializer();
             case "org.apache.camel.model.CircuitBreakerDefinition": return new ModelDeserializers.CircuitBreakerDefinitionDeserializer();
             case "claimCheck": return new ModelDeserializers.ClaimCheckDefinitionDeserializer();
@@ -202,6 +206,8 @@ public final class ModelDeserializersResolver implements YamlDeserializerResolve
             case "org.apache.camel.model.tokenizer.LangChain4jWordTokenizerDefinition": return new ModelDeserializers.LangChain4jWordTokenizerDefinitionDeserializer();
             case "language": return new ModelDeserializers.LanguageExpressionDeserializer();
             case "org.apache.camel.model.language.LanguageExpression": return new ModelDeserializers.LanguageExpressionDeserializer();
+            case "line": return new ModelDeserializers.LineSplitterDefinitionDeserializer();
+            case "org.apache.camel.model.chunker.LineSplitterDefinition": return new ModelDeserializers.LineSplitterDefinitionDeserializer();
             case "loadBalance": return new ModelDeserializers.LoadBalanceDefinitionDeserializer();
             case "org.apache.camel.model.LoadBalanceDefinition": return new ModelDeserializers.LoadBalanceDefinitionDeserializer();
             case "loadTransformer": return new ModelDeserializers.LoadTransformerDefinitionDeserializer();
@@ -253,6 +259,8 @@ public final class ModelDeserializersResolver implements YamlDeserializerResolve
             case "org.apache.camel.model.dataformat.PQCDataFormat": return new ModelDeserializers.PQCDataFormatDeserializer();
             case "packageScan": return new ModelDeserializers.PackageScanDefinitionDeserializer();
             case "org.apache.camel.model.PackageScanDefinition": return new ModelDeserializers.PackageScanDefinitionDeserializer();
+            case "paragraph": return new ModelDeserializers.ParagraphSplitterDefinitionDeserializer();
+            case "org.apache.camel.model.chunker.ParagraphSplitterDefinition": return new ModelDeserializers.ParagraphSplitterDefinitionDeserializer();
             case "param": return new ModelDeserializers.ParamDefinitionDeserializer();
             case "org.apache.camel.model.rest.ParamDefinition": return new ModelDeserializers.ParamDefinitionDeserializer();
             case "parquetAvro": return new ModelDeserializers.ParquetAvroDataFormatDeserializer();
@@ -293,6 +301,8 @@ public final class ModelDeserializersResolver implements YamlDeserializerResolve
             case "org.apache.camel.model.loadbalancer.RandomLoadBalancerDefinition": return new ModelDeserializers.RandomLoadBalancerDefinitionDeserializer();
             case "recipientList": return new ModelDeserializers.RecipientListDefinitionDeserializer();
             case "org.apache.camel.model.RecipientListDefinition": return new ModelDeserializers.RecipientListDefinitionDeserializer();
+            case "recursive": return new ModelDeserializers.RecursiveSplitterDefinitionDeserializer();
+            case "org.apache.camel.model.chunker.RecursiveSplitterDefinition": return new ModelDeserializers.RecursiveSplitterDefinitionDeserializer();
             case "redeliveryPolicy": return new ModelDeserializers.RedeliveryPolicyDefinitionDeserializer();
             case "org.apache.camel.model.RedeliveryPolicyDefinition": return new ModelDeserializers.RedeliveryPolicyDefinitionDeserializer();
             case "refErrorHandler": return new ModelDeserializers.RefErrorHandlerDefinitionDeserializer();
@@ -361,6 +371,8 @@ public final class ModelDeserializersResolver implements YamlDeserializerResolve
             case "org.apache.camel.model.ScriptDefinition": return new ModelDeserializers.ScriptDefinitionDeserializer();
             case "security": return new ModelDeserializers.SecurityDefinitionDeserializer();
             case "org.apache.camel.model.rest.SecurityDefinition": return new ModelDeserializers.SecurityDefinitionDeserializer();
+            case "sentence": return new ModelDeserializers.SentenceSplitterDefinitionDeserializer();
+            case "org.apache.camel.model.chunker.SentenceSplitterDefinition": return new ModelDeserializers.SentenceSplitterDefinitionDeserializer();
             case "setBody": return new ModelDeserializers.SetBodyDefinitionDeserializer();
             case "org.apache.camel.model.SetBodyDefinition": return new ModelDeserializers.SetBodyDefinitionDeserializer();
             case "setExchangePattern": return new ModelDeserializers.SetExchangePatternDefinitionDeserializer();
@@ -472,6 +484,8 @@ public final class ModelDeserializersResolver implements YamlDeserializerResolve
             case "org.apache.camel.model.WhenDefinition": return new ModelDeserializers.WhenDefinitionDeserializer();
             case "wireTap": return new ModelDeserializers.WireTapDefinitionDeserializer();
             case "org.apache.camel.model.WireTapDefinition": return new ModelDeserializers.WireTapDefinitionDeserializer();
+            case "word": return new ModelDeserializers.WordSplitterDefinitionDeserializer();
+            case "org.apache.camel.model.chunker.WordSplitterDefinition": return new ModelDeserializers.WordSplitterDefinitionDeserializer();
             case "xmlSecurity": return new ModelDeserializers.XMLSecurityDataFormatDeserializer();
             case "org.apache.camel.model.dataformat.XMLSecurityDataFormat": return new ModelDeserializers.XMLSecurityDataFormatDeserializer();
             case "xtokenize": return new ModelDeserializers.XMLTokenizerExpressionDeserializer();

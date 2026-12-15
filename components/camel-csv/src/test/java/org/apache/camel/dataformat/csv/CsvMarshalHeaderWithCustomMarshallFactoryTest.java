@@ -60,7 +60,7 @@ public class CsvMarshalHeaderWithCustomMarshallFactoryTest extends CamelTestSupp
     private File outputFile;
 
     @Override
-    protected void doPreSetup() {
+    protected void setupResources() {
         outputFile = new File(folder, "output.csv");
     }
 

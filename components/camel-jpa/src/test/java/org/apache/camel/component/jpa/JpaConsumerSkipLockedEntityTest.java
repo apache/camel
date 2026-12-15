@@ -87,7 +87,7 @@ class JpaConsumerSkipLockedEntityTest extends CamelTestSupport {
     }
 
     @Override
-    protected void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         if (entityManagerFactoryBean != null) {
             entityManagerFactoryBean.destroy();
         }

@@ -57,7 +57,7 @@ class EhcacheRemoveRouteTest extends CamelTestSupport {
             .build(true);
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         myManager.close();
     }
 

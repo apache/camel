@@ -160,6 +160,10 @@ public class SftpComponent extends RemoteFileComponent<SftpRemoteFile> {
         return useUserKnownHostsFile;
     }
 
+    /**
+     * Whether the SFTP endpoints use the known_hosts file of the user (.ssh/known_hosts in the home directory of the
+     * user) when knownHostsFile, knownHostsUri and knownHosts are not set.
+     */
     public void setUseUserKnownHostsFile(boolean useUserKnownHostsFile) {
         this.useUserKnownHostsFile = useUserKnownHostsFile;
     }
@@ -168,6 +172,10 @@ public class SftpComponent extends RemoteFileComponent<SftpRemoteFile> {
         return autoCreateKnownHostsFile;
     }
 
+    /**
+     * Whether to create the known_hosts file, and its directory, when it does not exist. The file is created by the
+     * user that runs the Java process, which may not have the permission to create it.
+     */
     public void setAutoCreateKnownHostsFile(boolean autoCreateKnownHostsFile) {
         this.autoCreateKnownHostsFile = autoCreateKnownHostsFile;
     }

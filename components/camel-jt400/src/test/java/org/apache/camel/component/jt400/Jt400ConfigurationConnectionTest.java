@@ -36,7 +36,7 @@ public class Jt400ConfigurationConnectionTest extends Jt400TestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (connection != null) {
             jt400Configuration.releaseConnection(connection);
         }

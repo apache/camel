@@ -98,9 +98,9 @@ public class SslGlobalTest extends CamelSpringTestSupport {
     }
 
     @Override
-    public void doPostTearDown() throws Exception {
+    protected void cleanupResources() throws Exception {
         try {
-            super.doPostTearDown();
+            super.cleanupResources();
         } finally {
             System.clearProperty(PORT_PROPERTY);
             if (sslPort != null) {

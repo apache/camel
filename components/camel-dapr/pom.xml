@@ -35,6 +35,7 @@
 
   <properties>
     <firstVersion>4.12.0</firstVersion>
+    <camel.option.docs.strict>true</camel.option.docs.strict>
     <!-- Make use of native access during unit test execution only -->
     <camel.surefire.fork.additional-vmargs>--enable-native-access=ALL-UNNAMED</camel.surefire.fork.additional-vmargs>
   </properties>

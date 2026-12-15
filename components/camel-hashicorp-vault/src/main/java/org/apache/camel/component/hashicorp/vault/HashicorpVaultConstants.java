@@ -22,6 +22,9 @@ public final class HashicorpVaultConstants {
     private static final String HEADER_PREFIX = "CamelHashicorpVault";
 
     // headers set by the producer only
+    /**
+     * The operation to perform: createSecret, getSecret, deleteSecret or listSecrets. Overrides the operation option.
+     */
     @Metadata(label = "producer",
               description = "The operation to perform: createSecret, getSecret, deleteSecret or listSecrets."
                             + " Overrides the operation option.",
@@ -29,12 +32,18 @@ public final class HashicorpVaultConstants {
     public static final String OPERATION = HEADER_PREFIX + "ProducerOperation";
 
     // headers set by the producer only
+    /**
+     * The path of the secret in the secrets engine, which overrides the secretPath option.
+     */
     @Metadata(label = "producer", description = "The path of the secret in the secrets engine, which overrides the secretPath"
                                                 + " option.",
               javaType = "String")
     public static final String SECRET_PATH = HEADER_PREFIX + "SecretPath";
 
     // headers set by the producer only
+    /**
+     * The version of the secret that getSecret reads, as a number. 0, or no header, reads the latest version.
+     */
     @Metadata(label = "producer", description = "The version of the secret that getSecret reads, as a number. 0, or no header,"
                                                 + " reads the latest version.",
               javaType = "String")

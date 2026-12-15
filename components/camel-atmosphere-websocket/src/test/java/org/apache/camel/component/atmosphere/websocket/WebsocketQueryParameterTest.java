@@ -33,7 +33,7 @@ public class WebsocketQueryParameterTest extends WebsocketCamelRouterWithInitPar
     @Test
     void testRequestWithParameterWithoutValue() throws Exception {
         try (HttpClient client = HttpClient.newHttpClient()) {
-            HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + PORT + "/hola?flag")).build();
+            HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/hola?flag")).build();
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
             assertEquals(200, response.statusCode());

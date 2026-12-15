@@ -33,9 +33,15 @@ public class MustacheComponent extends DefaultComponent {
 
     @Metadata(defaultValue = "true", description = "Sets whether to use resource content cache or not")
     private boolean contentCache = true;
-    @Metadata
+    @Metadata(description = "Whether to allow to use resource template from header or not (default false). Enabling "
+                            + "this allows to specify dynamic templates via message header. However this can be seen "
+                            + "as a potential security vulnerability if the header is coming from a malicious user, "
+                            + "so use this with care.")
     private boolean allowTemplateFromHeader;
-    @Metadata
+    @Metadata(description = "Sets whether the context map should allow access to all details. By default only the "
+                            + "message body and headers can be accessed. This option can be enabled for full access "
+                            + "to the current Exchange and CamelContext. Doing so impose a potential security risk as "
+                            + "this opens access to the full power of CamelContext API.")
     private boolean allowContextMapAll;
     @Metadata(label = "advanced", autowired = true,
               description = "To use a custom com.github.mustachejava.MustacheFactory, which compiles the templates of all"
@@ -71,6 +77,12 @@ public class MustacheComponent extends DefaultComponent {
         return mustacheFactory;
     }
 
+    /**
+     * To use a custom com.github.mustachejava.MustacheFactory, which compiles the templates of all endpoints of the
+     * component and reads the partials that they include. If not set, the component uses a
+     * com.github.mustachejava.DefaultMustacheFactory. The startDelimiter and endDelimiter options are only applied with
+     * a DefaultMustacheFactory.
+     */
     public void setMustacheFactory(MustacheFactory mustacheFactory) {
         this.mustacheFactory = mustacheFactory;
     }
@@ -91,10 +103,9 @@ public class MustacheComponent extends DefaultComponent {
     }
 
     /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
+     * Whether to allow to use resource template from header or not (default false). Enabling this allows to specify
+     * dynamic templates via message header. However this can be seen as a potential security vulnerability if the
+     * header is coming from a malicious user, so use this with care.
      */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;

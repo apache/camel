@@ -69,6 +69,11 @@ public class ScpComponent extends RemoteFileComponent<ScpFile> {
         return verboseLogging;
     }
 
+    /**
+     * Whether to log the INFO messages of JSch at INFO level. JSch logs much at INFO level, so by default the component
+     * logs these messages at DEBUG level. The component passes the JSch log messages, with the [JSCH] prefix, to its
+     * own logger.
+     */
     public void setVerboseLogging(boolean verboseLogging) {
         this.verboseLogging = verboseLogging;
     }

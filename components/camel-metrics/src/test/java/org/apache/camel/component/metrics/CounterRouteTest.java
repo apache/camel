@@ -113,7 +113,7 @@ public class CounterRouteTest extends CamelSpringTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         endpoint.reset();
         reset(mockRegistry, mockCounter);
     }

@@ -190,6 +190,10 @@ public class MllpEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return hostname;
     }
 
+    /**
+     * The host name or IP address. The consumer binds its server socket to it, or to all local addresses when not set
+     * (such as mllp:8888). The producer connects to it, or to the local host when not set.
+     */
     public void setHostname(String hostname) {
         this.hostname = hostname;
     }
@@ -198,6 +202,9 @@ public class MllpEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         return port;
     }
 
+    /**
+     * The TCP port: the consumer listens on it, and the producer connects to it.
+     */
     public void setPort(int port) {
         this.port = port;
     }

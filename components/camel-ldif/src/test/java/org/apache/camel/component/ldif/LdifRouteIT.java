@@ -112,7 +112,7 @@ public class LdifRouteIT extends LdifTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (camel != null) {
             camel.stop();
         }

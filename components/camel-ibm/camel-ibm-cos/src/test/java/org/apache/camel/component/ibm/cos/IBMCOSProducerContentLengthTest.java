@@ -65,7 +65,7 @@ class IBMCOSProducerContentLengthTest extends CamelTestSupport {
     Path dir;
 
     @Override
-    protected void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         when(cosClient.doesBucketExistV2(anyString())).thenReturn(true);
         when(cosClient.putObject(any(PutObjectRequest.class))).thenReturn(new PutObjectResult());
     }

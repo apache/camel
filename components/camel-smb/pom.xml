@@ -33,6 +33,10 @@
   <name>Camel :: SMB</name>
   <description>Server Message Block (SMB) file shares</description>
 
+  <properties>
+    <camel.option.docs.strict>true</camel.option.docs.strict>
+  </properties>
+
   <dependencies>
 
     <!-- camel -->

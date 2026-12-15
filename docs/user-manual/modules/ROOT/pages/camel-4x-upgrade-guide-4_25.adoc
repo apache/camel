@@ -857,6 +857,20 @@ camel run my-route.yaml --observe
 camel cmd span my-route
 ----
 
+=== Tokenizer EIP and camel-langchain4j-tokenizer - deprecated
+
+The xref:components:eips:tokenizer-eip.adoc[Tokenizer EIP] (`.tokenize(tokenizer()...)` in Java, `tokenizer` in XML
+and YAML) and the `camel-langchain4j-tokenizer` module are deprecated, and will be removed in a future release. Use
+the new Chunk EIP (`.chunk(chunker()...)` in Java, `chunker` in XML and YAML) of the new `camel-langchain4j-chunker`
+module instead, which packs the parts of the text into segments of at most `maxSegmentSize` with an overlap, and can
+parse documents such as PDF files. The page of the Chunk EIP has a migration table.
+
+Routes that use the Tokenizer EIP keep working, with the same results. The implementation of the Tokenizer EIP moved,
+in the same package, to `camel-langchain4j-chunker`, and `camel-langchain4j-tokenizer` is now an empty module that
+depends on `camel-langchain4j-chunker`: either dependency runs the Tokenizer EIP. The Tokenizer EIP still needs the
+LangChain4j module of its `tokenizerType` (`langchain4j-open-ai`, `langchain4j-azure-open-ai` or
+`langchain4j-community-dashscope`) when it sets a `modelName`.
+
 === camel-azure-schema-registry - deprecated
 
 The `camel-azure-schema-registry` component is deprecated, and will be removed in a future release. Its only class,
@@ -1039,6 +1053,17 @@ password, configure `KeyManagersParameters.keyPassword` explicitly. This
 includes entries protected with an empty password; set `keyPassword` to an
 empty string in that case. An explicitly configured `keyPassword` continues
 to take precedence.
+
+=== camel-kafka - batching with breakOnFirstError consumes the failed batch again
+
+With `batching=true` and `breakOnFirstError=true`, and without manual commit, a failed batch was committed: the consumer
+reconnected after the batch, and the records of the failed batch were not consumed again. Now the failed batch is not
+committed: Camel commits the offset of its first record, so the consumer consumes the batch again after it reconnects,
+as the documentation describes and as a failed record in streaming mode. All records of the batch are consumed again,
+also those that were processed before the error.
+
+A batch that always fails is now consumed again and again, and the consumer does not go past it. Handle such records in
+the route, for example send them to a dead letter topic, so the batch can complete.
 
 === camel-iggy - sslContextParameters fails the endpoint
 
@@ -2910,3 +2935,9 @@ on host port `8080`. This means they can run at the same time as each other and 
 * pulsar: the admin (HTTP) port is on host port `8089` (was `8080`)
 
 The port inside the container is still `8080`. Use the new host port to connect to these services from the host.
+
+=== camel-hazelcast - upgraded Hazelcast from 5.4.0 to 5.7.0
+
+Since Hazelcast 5.5, the CP Subsystem (`IAtomicLong`, `FencedLock`, etc.) is an Enterprise feature,
+so application code using CP structures on the same `HazelcastInstance` with Hazelcast Community Edition will now fail.
+Running cluster members of different minor versions during a rolling upgrade is also an Enterprise-only feature.

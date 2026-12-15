@@ -45,8 +45,8 @@ class JGroupsComponentChannelEndpointsTest extends CamelTestSupport {
     private JChannel sender;
 
     @Override
-    protected void doPreSetup() throws Exception {
-        super.doPreSetup();
+    protected void setupResources() throws Exception {
+        super.setupResources();
         componentChannel = new JChannel();
         sender = new JChannel();
         sender.connect(CLUSTER);
@@ -60,7 +60,7 @@ class JGroupsComponentChannelEndpointsTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         sender.close();
         componentChannel.close();
         endpointChannel.close();

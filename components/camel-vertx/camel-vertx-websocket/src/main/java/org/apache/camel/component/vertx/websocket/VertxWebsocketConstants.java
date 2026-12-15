@@ -27,6 +27,12 @@ public final class VertxWebsocketConstants {
     public static final int DEFAULT_VERTX_CLIENT_WSS_PORT = 443;
     public static final String ORIGIN_HTTP_HEADER_NAME = "Origin";
 
+    /**
+     * The key of a peer connected to the server consumer. The server consumer sets it to the key of the peer that the
+     * exchange comes from, a key that it creates when the peer connects. The producer sends the message to the peer
+     * with this key, or to each peer of a comma-separated list of keys, among the peers that are connected on its path
+     * to a server consumer of this component with the same host name and port.
+     */
     @Metadata(description = "The key of a peer connected to the server consumer. The server consumer sets it to the key of the"
                             + " peer that the exchange comes from, a key that it creates when the peer connects. The producer"
                             + " sends the message to the peer with this key, or to each peer of a comma-separated list of keys,"
@@ -34,17 +40,30 @@ public final class VertxWebsocketConstants {
                             + " same host name and port.",
               javaType = "String")
     public static final String CONNECTION_KEY = "CamelVertxWebsocket.connectionKey";
+    /**
+     * Whether the producer sends the message to all the peers that are connected on its path to a server consumer of
+     * this component with the same host name and port. Replaces the sendToAll option of the endpoint for this message.
+     */
     @Metadata(label = "producer",
               description = "Whether the producer sends the message to all the peers that are connected on its path to a"
                             + " server consumer of this component with the same host name and port. Replaces the sendToAll"
                             + " option of the endpoint for this message.",
               javaType = "boolean")
     public static final String SEND_TO_ALL = "CamelVertxWebsocket.sendToAll";
+    /**
+     * The address of the peer that the exchange comes from, as a Vert.x SocketAddress with its host and port. Set by
+     * the server consumer.
+     */
     @Metadata(label = "consumer",
               description = "The address of the peer that the exchange comes from, as a Vert.x SocketAddress with its host and"
                             + " port. Set by the server consumer.",
               javaType = "io.vertx.core.net.SocketAddress")
     public static final String REMOTE_ADDRESS = "CamelVertxWebsocket.remoteAddress";
+    /**
+     * The event that the exchange comes from: MESSAGE for a received message, and OPEN or CLOSE for a peer that
+     * connects or disconnects when fireWebSocketConnectionEvents is true. Set by the server consumer. An exchange with
+     * the event ERROR goes to the exception handler of the consumer instead of the route.
+     */
     @Metadata(label = "consumer",
               description = "The event that the exchange comes from: MESSAGE for a received message, and OPEN or CLOSE for a"
                             + " peer that connects or disconnects when fireWebSocketConnectionEvents is true. Set by the server"

@@ -41,6 +41,7 @@ import org.apache.camel.model.BeanDefinition;
 import org.apache.camel.model.CacheDefinition;
 import org.apache.camel.model.CatchDefinition;
 import org.apache.camel.model.ChoiceDefinition;
+import org.apache.camel.model.ChunkDefinition;
 import org.apache.camel.model.CircuitBreakerDefinition;
 import org.apache.camel.model.ClaimCheckDefinition;
 import org.apache.camel.model.ConvertBodyDefinition;
@@ -218,6 +219,8 @@ public abstract class ProcessorReifier<T extends ProcessorDefinition<?>> extends
             return new CacheReifier(route, definition);
         } else if (definition instanceof CatchDefinition) {
             return new CatchReifier(route, definition);
+        } else if (definition instanceof ChunkDefinition) {
+            return new ChunkReifier(route, definition);
         } else if (definition instanceof SwitchDefinition) {
             return new SwitchReifier(route, definition);
         } else if (definition instanceof ChoiceDefinition) {

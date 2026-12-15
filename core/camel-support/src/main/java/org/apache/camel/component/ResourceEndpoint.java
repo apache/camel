@@ -131,9 +131,6 @@ public abstract class ResourceEndpoint extends ProcessorEndpoint implements Mana
         return buffer == null;
     }
 
-    /**
-     * Whether the context map is limited to only include the message body and headers
-     */
     public boolean isAllowContextMapAll() {
         return allowContextMapAll;
     }

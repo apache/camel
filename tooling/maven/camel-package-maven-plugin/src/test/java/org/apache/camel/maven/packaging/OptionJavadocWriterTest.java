@@ -174,6 +174,118 @@ class OptionJavadocWriterTest {
     }
 
     @Test
+    void removesTheJavadocOfTheGetters() {
+        String source = """
+                package org.foo;
+
+                public class FooConfiguration {
+
+                    private String name;
+                    private boolean enabled;
+                    private int size;
+                    private String other;
+
+                    /**
+                     * The old text of the getter.
+                     *
+                     * @return the name
+                     */
+                    public String getName() {
+                        return name;
+                    }
+
+                    public void setName(String name) {
+                        this.name = name;
+                    }
+
+                    /**
+                     * Whether it is enabled.
+                     */
+                    @Deprecated
+                    public boolean isEnabled() {
+                        return enabled;
+                    }
+
+                    public void setEnabled(boolean enabled) {
+                        this.enabled = enabled;
+                    }
+
+                    /**
+                     * The old size.
+                     *
+                     * @return     the size
+                     * @deprecated use something else
+                     */
+                    @Deprecated
+                    public int getSize() {
+                        return size;
+                    }
+
+                    public void setSize(int size) {
+                        this.size = size;
+                    }
+
+                    /**
+                     * An option without a setter keeps it.
+                     */
+                    public String getOther() {
+                        return other;
+                    }
+
+                    /**
+                     * Not a getter.
+                     */
+                    public String getName(String prefix) {
+                        return prefix + name;
+                    }
+
+                    /**
+                     * Computed from the option, not its getter.
+                     */
+                    public boolean isName() {
+                        return name != null;
+                    }
+                }
+                """;
+        writer.add("org.foo.FooConfiguration", Kind.SETTER, "setName", "The name.", true);
+        writer.add("org.foo.FooConfiguration", Kind.SETTER, "setEnabled", "Whether to enable it.", true);
+        writer.add("org.foo.FooConfiguration", Kind.SETTER, "setSize", "The size.", true);
+
+        String out = writer.update(source);
+
+        assertThat(out).doesNotContain("The old text of the getter").doesNotContain("@return the name")
+                .doesNotContain("Whether it is enabled.").doesNotContain("The old size");
+        assertThat(out).contains("""
+                    private String other;
+
+                    public String getName() {
+                """);
+        assertThat(out).contains("""
+                    }
+
+                    @Deprecated
+                    public boolean isEnabled() {
+                """);
+        assertThat(out).contains("""
+                    /**
+                     * @deprecated use something else
+                     */
+                    @Deprecated
+                    public int getSize() {
+                """);
+        assertThat(out).contains("""
+                    /**
+                     * The name.
+                     */
+                    public void setName(String name) {
+                """);
+        assertThat(out).contains("An option without a setter keeps it.").contains("Not a getter.")
+                .contains("Computed from the option, not its getter.");
+        // a second run changes nothing
+        assertThat(writer.update(out)).isEqualTo(out);
+    }
+
+    @Test
     void builderThatTakesAnObjectKeepsItsJavadoc() {
         writer.addBuilder("org.foo.FooDefinition", "aggregationStrategy", "Reference to the AggregationStrategy to use.",
                 Set.of("String"));

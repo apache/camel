@@ -35,7 +35,7 @@ public class ValidatorFactoryAutowireTest extends CamelTestSupport {
     private ValidatorFactory validatorFactory;
 
     @Override
-    public void doPreSetup() {
+    protected void setupResources() {
         GenericBootstrap bootstrap = Validation.byDefaultProvider();
         bootstrap.providerResolver(new HibernateValidationProviderResolver());
 

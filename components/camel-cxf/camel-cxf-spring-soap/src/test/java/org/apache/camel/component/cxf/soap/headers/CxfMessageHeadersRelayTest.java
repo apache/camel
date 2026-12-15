@@ -50,6 +50,7 @@ import org.apache.camel.component.cxf.transport.header.CxfHeaderFilterStrategy;
 import org.apache.camel.component.cxf.transport.header.MessageHeaderFilter;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.AvailablePortFinder;
+import org.apache.cxf.BusFactory;
 import org.apache.cxf.binding.soap.SoapHeader;
 import org.apache.cxf.endpoint.Client;
 import org.apache.cxf.headers.Header;
@@ -145,6 +146,9 @@ public class CxfMessageHeadersRelayTest {
 
     @BeforeEach
     public void setUp() throws Exception {
+        // a failed first load of the Spring context (e.g. port collision) leaves its closed bus as the CXF default bus,
+        // and Endpoint.publish would then fail on a rerun with "has not been refreshed yet"
+        BusFactory.setDefaultBus(null);
         template = context.createProducerTemplate();
 
         relayEndpoint = Endpoint.publish("http://localhost:"

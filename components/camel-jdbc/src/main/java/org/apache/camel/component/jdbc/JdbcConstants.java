@@ -23,21 +23,37 @@ import org.apache.camel.spi.Metadata;
  */
 public final class JdbcConstants {
 
+    /**
+     * The update count (Statement.getUpdateCount()) of a statement that returns no {@code ResultSet}, such as an {@code
+     * INSERT}, {@code UPDATE}, {@code DELETE} or DDL statement; the body is then unchanged.
+     */
     @Metadata(label = "producer",
               description = "The update count (Statement.getUpdateCount()) of a statement that returns no\n" +
                             "`ResultSet`, such as an `INSERT`, `UPDATE`, `DELETE` or DDL statement; the body is\n" +
                             "then unchanged.",
               javaType = "int")
     public static final String JDBC_UPDATE_COUNT = "CamelJdbcUpdateCount";
+    /**
+     * The number of rows in the {@code List} body of a select with {@code outputType=SelectList} (at most {@code
+     * readSize} when it is set).
+     */
     @Metadata(label = "producer",
               description = "The number of rows in the `List` body of a select with `outputType=SelectList`\n" +
                             "(at most `readSize` when it is set).",
               javaType = "int")
     public static final String JDBC_ROW_COUNT = "CamelJdbcRowCount";
+    /**
+     * The column names of the {@code ResultSet} of a select, in column order, as a {@code java.util.Set}.
+     */
     @Metadata(label = "producer", description = "The column names of the `ResultSet` of a select, in column order, as a\n" +
                                                 "`java.util.Set`.",
               javaType = "Set<String>")
     public static final String JDBC_COLUMN_NAMES = "CamelJdbcColumnNames";
+    /**
+     * The values of the query parameters when {@code useHeadersAsParameters} has been enabled: a {@code java.util.Map}
+     * with the values of the named parameters, or a {@code java.util.List} with the values of the positional
+     * placeholders, in order (a single value for one placeholder).
+     */
     @Metadata(label = "producer",
               description = "The values of the query parameters when `useHeadersAsParameters` has been enabled: a\n" +
                             "`java.util.Map` with the values of the named parameters, or a `java.util.List` with the\n" +
@@ -46,7 +62,9 @@ public final class JdbcConstants {
     public static final String JDBC_PARAMETERS = "CamelJdbcParameters";
 
     /**
-     * Boolean input header. Set its value to true to retrieve generated keys, default is false
+     * Set to true to retrieve the keys that the database generates for the statement, such as an {@code INSERT} ({@code
+     * Statement.getGeneratedKeys()}), into the {@code CamelGeneratedKeysRows} and {@code CamelGeneratedKeysRowCount}
+     * headers.
      */
     @Metadata(label = "producer",
               description = "Set to true to retrieve the keys that the database generates for the statement,\n" +
@@ -57,8 +75,9 @@ public final class JdbcConstants {
     public static final String JDBC_RETRIEVE_GENERATED_KEYS = "CamelRetrieveGeneratedKeys";
 
     /**
-     * <tt>String[]</tt> or <tt>int[]</tt> input header - optional Set it to specify the expected generated columns,
-     * see:
+     * The columns whose generated values to return when {@code CamelRetrieveGeneratedKeys} is true: a {@code String[]}
+     * of column names or an {@code int[]} of column indexes. When not set, the driver chooses the columns ({@code
+     * Statement.RETURN_GENERATED_KEYS}); any other type fails the exchange.
      *
      * @see <a href="http://docs.oracle.com/javase/6/docs/api/java/sql/Statement.html#execute(java.lang.String, int[])">
      *      java.sql.Statement.execute(java.lang.String, int[])</a>
@@ -75,14 +94,15 @@ public final class JdbcConstants {
     public static final String JDBC_GENERATED_COLUMNS = "CamelGeneratedColumns";
 
     /**
-     * int output header giving the number of rows of generated keys
+     * The number of rows of generated keys in the {@code CamelGeneratedKeysRows} header.
      */
     @Metadata(label = "producer", description = "The number of rows of generated keys in the `CamelGeneratedKeysRows` header.",
               javaType = "int")
     public static final String JDBC_GENERATED_KEYS_ROW_COUNT = "CamelGeneratedKeysRowCount";
 
     /**
-     * <tt>List<Map<String, Object>></tt> output header containing the generated keys retrieved
+     * The generated keys of the statement: a {@code List} with a {@code Map} of the key column names and values per
+     * row.
      */
     @Metadata(label = "producer",
               description = "The generated keys of the statement: a `List` with a `Map` of the key column\n" +

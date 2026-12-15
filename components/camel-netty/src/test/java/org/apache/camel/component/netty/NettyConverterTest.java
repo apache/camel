@@ -50,7 +50,7 @@ public class NettyConverterTest extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         buf.release();
     }
 

@@ -929,8 +929,6 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * Whether to support JBang style //DEPS to specify additional dependencies when running Camel CLI
-     *
      * @deprecated //DEPS lines in route files are deprecated, and will be removed in a future release. Declare the
      *             dependencies in application.properties (camel.jbang.dependencies) or with camel run --dep instead.
      */
@@ -1913,8 +1911,6 @@ public abstract class DefaultConfigurationProperties<T> {
     }
 
     /**
-     * The capacity the pool (for each consumer) uses for storing exchanges. The default capacity is 100.
-     *
      * @deprecated Exchange pooling is deprecated and will be removed in a future release.
      */
     @Deprecated(since = "4.23.0")

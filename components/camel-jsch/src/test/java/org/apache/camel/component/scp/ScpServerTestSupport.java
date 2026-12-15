@@ -79,7 +79,7 @@ public abstract class ScpServerTestSupport extends CamelTestSupport {
     }
 
     @Override
-    public void doPreSetup() throws Exception {
+    protected void setupResources() throws Exception {
         deleteDirectory(getScpPath());
         createDirectory(getScpPath());
 
@@ -88,7 +88,7 @@ public abstract class ScpServerTestSupport extends CamelTestSupport {
     }
 
     @Override
-    public void doPostTearDown() {
+    protected void cleanupResources() {
         if (sshd != null) {
             try {
                 sshd.stop(true);

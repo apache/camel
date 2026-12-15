@@ -28,11 +28,16 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.reactivestreams.Publisher;
 import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Publish a single item as soon as it's available.
  */
 public class DelayedMonoPublisher<T> implements Publisher<T> {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DelayedMonoPublisher.class);
+
     private final ExecutorService workerPool;
 
     private final List<MonoSubscription> subscriptions = new CopyOnWriteArrayList<>();
@@ -92,32 +97,38 @@ public class DelayedMonoPublisher<T> implements Publisher<T> {
         boolean notRunning = flushing.compareAndSet(false, true);
 
         if (notRunning) {
-            workerPool.execute(() -> {
-                try {
-                    List<MonoSubscription> completed = new LinkedList<>();
+            try {
+                workerPool.execute(() -> {
+                    try {
+                        List<MonoSubscription> completed = new LinkedList<>();
+                        for (MonoSubscription sub : this.subscriptions) {
+                            sub.flush();
+                            if (sub.isTerminated()) {
+                                completed.add(sub);
+                            }
+                        }
+                        this.subscriptions.removeAll(completed);
+                    } finally {
+                        flushing.set(false);
+                    }
+
+                    boolean runAgain = false;
                     for (MonoSubscription sub : this.subscriptions) {
-                        sub.flush();
-                        if (sub.isTerminated()) {
-                            completed.add(sub);
+                        if (sub.isReady()) {
+                            runAgain = true;
+                            break;
                         }
                     }
-                    this.subscriptions.removeAll(completed);
-                } finally {
-                    flushing.set(false);
-                }
-
-                boolean runAgain = false;
-                for (MonoSubscription sub : this.subscriptions) {
-                    if (sub.isReady()) {
-                        runAgain = true;
-                        break;
+                    if (runAgain) {
+                        flushCycle();
                     }
-                }
-                if (runAgain) {
-                    flushCycle();
-                }
 
-            });
+                });
+            } catch (RuntimeException e) {
+                // the task was not accepted (e.g. the pool is shut down), so it will never reset the flag
+                flushing.set(false);
+                throw e;
+            }
         }
     }
 
@@ -178,11 +189,16 @@ public class DelayedMonoPublisher<T> implements Publisher<T> {
                 lock.unlock();
             }
 
-            if (data != null) {
-                subscriber.onNext(data);
-                subscriber.onComplete();
-            } else {
-                subscriber.onError(exception);
+            try {
+                if (data != null) {
+                    subscriber.onNext(data);
+                    subscriber.onComplete();
+                } else {
+                    subscriber.onError(exception);
+                }
+            } catch (RuntimeException e) {
+                // a failing subscriber must not prevent the other subscribers from receiving their result
+                LOG.warn("Subscriber {} threw an exception while being notified: {}", subscriber, e.getMessage(), e);
             }
         }
 
