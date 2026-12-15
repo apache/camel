@@ -158,8 +158,9 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
                             + " nothing is committed), closes the Kafka consumer and creates a new one, which polls again from"
                             + " the committed offset: the failed record is consumed again, and so are the records after the"
                             + " last commit. A record that always fails is consumed again and again, so handle such errors"
-                            + " with the Camel error handler. In batching mode, nothing is committed with allowManualCommit,"
-                            + " and without it the failed batch is committed, so it is not consumed again.")
+                            + " with the Camel error handler. In batching mode, nothing is committed with allowManualCommit;"
+                            + " without it the offset of the first record of the failed batch is committed, so the whole"
+                            + " batch is consumed again.")
     private boolean breakOnFirstError;
     @UriParam(label = "consumer",
               description = "The repository (a StateRepository) in which the consumer stores the offset of each partition,"
