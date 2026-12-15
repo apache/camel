@@ -54,12 +54,15 @@ public final class RepositoryClasses {
     /**
      * A repository class Camel ships.
      *
-     * @param className the class, with its package
-     * @param kind      an idempotent or an aggregation repository
-     * @param storage   whether a crash empties it
-     * @param note      what the report says of it next to the class, or null
+     * @param className   the class, with its package
+     * @param kind        an idempotent or an aggregation repository
+     * @param storage     whether a crash empties it
+     * @param note        what the report says of it next to the class, or null
+     * @param recoverable for an aggregation repository, whether its class is a
+     *                    {@code RecoverableAggregationRepository}, whose recover task sends again a completed group it
+     *                    has not confirmed; true for an idempotent repository, where it does not apply
      */
-    public record Entry(String className, Kind kind, Storage storage, String note) {
+    public record Entry(String className, Kind kind, Storage storage, String note, boolean recoverable) {
 
         public String simpleName() {
             return className.substring(className.lastIndexOf('.') + 1);
@@ -145,8 +148,10 @@ public final class RepositoryClasses {
                     Storage.CONFIGURED, EHCACHE),
             idempotent("org.apache.camel.component.jcache.processor.idempotent.JCacheIdempotentRepository",
                     Storage.CONFIGURED, JCACHE),
-            aggregation("org.apache.camel.component.jcache.processor.aggregate.JCacheAggregationRepository",
-                    Storage.CONFIGURED, JCACHE),
+            // not a RecoverableAggregationRepository: no recover task sends a completed group again
+            new Entry(
+                    "org.apache.camel.component.jcache.processor.aggregate.JCacheAggregationRepository",
+                    Kind.AGGREGATION, Storage.CONFIGURED, JCACHE, false),
             idempotent("org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedIdempotentRepository",
                     Storage.CONFIGURED, INFINISPAN_EMBEDDED),
             aggregation("org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedAggregationRepository",
@@ -160,11 +165,11 @@ public final class RepositoryClasses {
     }
 
     private static Entry idempotent(String className, Storage storage, String note) {
-        return new Entry(className, Kind.IDEMPOTENT, storage, note);
+        return new Entry(className, Kind.IDEMPOTENT, storage, note, true);
     }
 
     private static Entry aggregation(String className, Storage storage, String note) {
-        return new Entry(className, Kind.AGGREGATION, storage, note);
+        return new Entry(className, Kind.AGGREGATION, storage, note, true);
     }
 
     /** Every class of the list. */
@@ -210,8 +215,10 @@ public final class RepositoryClasses {
      * A {@code #type:X} reference is a lookup of the one bean of type X in the registry. When exactly one of the beans
      * the route files declare is of type X, as far as this list tells (its class is X, or X is
      * {@code IdempotentRepository} or {@code AggregationRepository} and its class is one of the list of that kind), the
-     * repository is that bean, by its name, so it shares its keys with a step that names the bean. Otherwise it is
-     * named by the reference, with class X.
+     * repository is that bean, by its name, so it shares its keys with a step that names the bean. When another
+     * declared bean gives no class, it is taken not to be of type X, which an Assumed line says: if it is, Camel finds
+     * two beans and the route does not start, so no message is lost or sent twice. Otherwise the repository is named by
+     * the reference, with class X.
      *
      * @param step what names the step apart from the other steps of the routes, such as its position; null to name a
      *             {@code #class:} repository by the reference alone
@@ -221,10 +228,24 @@ public final class RepositoryClasses {
                 ? reference.substring("#bean:".length())
                 : reference.startsWith("#") ? reference.substring(1) : reference;
         DeclaredBean bean = null;
+        boolean assume = false;
         if (name.startsWith("class:") || name.startsWith("type:")) {
             String kind = name.substring(0, name.indexOf(':'));
             String type = BeanReader.className(reference.startsWith("#") ? reference : "#" + reference);
             bean = kind.equals("type") ? single(type, beans) : null;
+            DeclaredBean classless = bean == null ? null : classless(bean.name(), beans);
+            if (classless != null) {
+                // the storage of the one bean is known; the other bean is taken not to be of the type, as when it is,
+                // Camel finds two beans and the route does not start, so no message is lost or sent twice
+                String simple = type.substring(type.lastIndexOf('.') + 1);
+                bean = new DeclaredBean(
+                        bean.name(), bean.type(), bean.source() + "; bean " + classless.name()
+                                                  + ", from " + classless.source()
+                                                  + ", gives no class and is taken not to be of type "
+                                                  + simple + ": if it is, Camel finds two beans and"
+                                                  + " the route does not start");
+                assume = true;
+            }
             if (bean == null) {
                 name = kind.equals("class") && step != null ? reference + " of " + step : reference;
                 bean = new DeclaredBean(name, type, "the #" + kind + ": reference");
@@ -250,13 +271,17 @@ public final class RepositoryClasses {
             return Repository.either(name, found + ", is not one the model knows");
         }
         String text = entry.note() != null ? found + "; " + entry.note() : found;
+        Repository repository;
         if (entry.storage() == Storage.MEMORY) {
             // a crash empties it: known from the route files, unless the class has a limit the model does not have
-            return entry.note() != null ? Repository.memory(name).assumed(text) : Repository.memory(name);
+            repository = entry.note() != null || assume
+                    ? Repository.memory(name).assumed(text) : Repository.memory(name);
         } else if (entry.storage() == Storage.CONFIGURED) {
-            return Repository.either(name, text);
+            repository = Repository.either(name, text);
+        } else {
+            repository = Repository.persistent(name).assumed(text);
         }
-        return Repository.persistent(name).assumed(text);
+        return entry.recoverable() ? repository : repository.withoutRecovery();
     }
 
     /**
@@ -276,6 +301,17 @@ public final class RepositoryClasses {
         DeclaredBean bean = found.get(0);
         String simple = type.substring(type.lastIndexOf('.') + 1);
         return new DeclaredBean(bean.name(), bean.type(), bean.source() + ", the one bean of type " + simple);
+    }
+
+    /**
+     * Another declared bean than the one named, that gives no class, so it may be of any type; null when there is none.
+     * A later bean with the same name replaces an earlier one.
+     */
+    private static DeclaredBean classless(String name, List<DeclaredBean> beans) {
+        Map<String, DeclaredBean> byName = new LinkedHashMap<>();
+        beans.forEach(b -> byName.put(b.name(), b));
+        return byName.values().stream().filter(b -> b.type() == null && !b.name().equals(name)).findFirst()
+                .orElse(null);
     }
 
     private static boolean isOfType(String beanType, String type) {

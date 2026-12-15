@@ -160,8 +160,9 @@ class E2AcceptanceTest {
                           completeAllOnStop     none: a stop that times out drops the aggregation group in memory after the file was moved to
                                                 .camel, and a stop that times out after the call and before the exchange completes calls the
                                                 SFTP server twice
-                          persistent repository at least once: a stop that times out after the call and before the exchange completes calls
-                                                the SFTP server twice
+                          persistent repository at least once: a stop that times out after a record of a file is added to the persistent group
+                                                and before the exchange of the file completes lets the file be read again into the group, so
+                                                the SFTP server gets it twice in one call
                         """);
     }
 }

@@ -393,7 +393,9 @@ The code leaves some choices of these models open, and phase 1 makes them so:
   come after the group is completed and the file is moved, and before any step of the block runs, even a local one.
 * The recover task of a persistent repository runs at any moment while the application runs and is not stopping
   (`RecoverTask` does nothing unless the CamelContext is started), for a completed group that no exchange carries. A
-  persistent repository is taken as recoverable, as the persistent repositories of Camel are by default.
+  persistent repository is taken as recoverable, as the persistent repositories of Camel are by default, except a class
+  that is not a `RecoverableAggregationRepository` (`JCacheAggregationRepository`): its groups survive a crash, and no
+  recover task sends one again.
 * A record of a `split` keeps the completions with the whole message: the file is moved when the split is done.
 * The run is at rest when no exchange is in flight, no aggregator holds an open group that an interval or a timeout
   completes, and no completed group waits for its recovery. A message that waits in an open group of an aggregator
@@ -431,13 +433,18 @@ that is not in the list, or whose answer depends on its configuration (`KeyValue
 repository it wraps), stays an assumption and is checked both ways, by the same rule as a bean or a processor: the
 verdict lines, the guarantee and the exit code follow the worse of the two answers, and each answer is printed with the
 other settings. `verify` does so for the repository of the idempotent consumer and for the `idempotentRepository` of the
-file consumer, and for the `aggregationRepository` of the aggregator, which recovers only in the persistent answer, in
-every route of the integration, a route that takes its messages from a `seda` queue included. With several such
-repositories, each combination of their answers is a search of its own, so routes with more than four are not checked,
-and say so on the "Limits" line. A `#type:X` reference is a lookup of the one bean of type X: when exactly one bean the
-route files declare is of type X (as far as the list tells), it is that bean, by its name, so it shares its keys with a
-step that names the bean. An aggregator without a repository is an assumption too when the project may bind a
-`KeyValueRepository` bean, which the aggregator then wraps: whether a crash empties its groups depends on that bean.
+file consumer, and for the `aggregationRepository` of the aggregator, in every route of the integration, a route that
+takes its messages from a `seda` queue included. The aggregator recovers only in the persistent answer, and only when
+its class is a `RecoverableAggregationRepository`: `JCacheAggregationRepository` is not one, so in its persistent answer
+the groups survive a crash and none is sent again, and its "Assumed" line says so. With several such repositories, each
+combination of their answers is a search of its own, so routes with more than four are not checked, and say so on the
+"Limits" line. A `#type:X` reference is a lookup of the one bean of type X: when exactly one bean the route files
+declare is of type X (as far as the list tells), it is that bean, by its name, so it shares its keys with a step that
+names the bean. When another declared bean gives no class, it is taken not to be of type X, and the "Assumed" line says
+so: if it is, Camel finds two beans and the route does not start, so no message is lost or sent twice. The storage of
+the one bean is known, and it keeps sharing its keys. An aggregator without a repository is an assumption too when the
+project may bind a `KeyValueRepository` bean, which the aggregator then wraps: whether a crash empties its groups
+depends on that bean.
 
 Property placeholders are resolved from the properties `camel run` reads (`application.properties`, `--properties`,
 `--prop`); one that does not resolve is an assumption. Until the command reads them, an option that a model reads as a
