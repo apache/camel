@@ -90,9 +90,8 @@ public class LangChain4jAgentEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * Return the Agent ID
-     *
-     * @return
+     * The id of the agent. When none of agent, agentFactory, agentConfiguration and provider is set, the producer looks
+     * up the bean of type Agent with this name in the registry.
      */
     public String getAgentId() {
         return agentId;
