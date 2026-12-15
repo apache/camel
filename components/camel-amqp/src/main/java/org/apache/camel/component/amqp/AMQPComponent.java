@@ -276,6 +276,10 @@ public class AMQPComponent extends JmsComponent {
 
     // Properties
 
+    /**
+     * Whether the message annotations of a received AMQP message become message headers, named JMS_AMQP_MA_ followed by
+     * the annotation name. The delivery annotations are not mapped, as the Qpid JMS client gives no access to them.
+     */
     @Metadata(displayName = "Include AMQP Annotations",
               description = "Whether the message annotations of a received AMQP message become message headers, named"
                             + " JMS_AMQP_MA_ followed by the annotation name. The delivery annotations are not mapped, as the"
@@ -308,6 +312,12 @@ public class AMQPComponent extends JmsComponent {
         return brokerUrl;
     }
 
+    /**
+     * The connection URI of the broker in the Qpid JMS format, such as amqp://localhost:5672, amqps://broker:5671 or
+     * failover:(amqp://host1:5672,amqp://host2:5672), with Qpid JMS options in its query. The component creates a Qpid
+     * JMS connection factory from it, which replaces the connectionFactory of the component. The host, port, useSsl,
+     * keystore and truststore options are then not used.
+     */
     public void setBrokerUrl(String brokerUrl) {
         this.brokerUrl = brokerUrl;
     }
@@ -316,6 +326,10 @@ public class AMQPComponent extends JmsComponent {
         return host;
     }
 
+    /**
+     * The host name or IP address of the AMQP broker, default localhost. The component connects to amqp://host:port
+     * (amqps:// with useSsl) when neither brokerUrl nor connectionFactory is set.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -324,6 +338,10 @@ public class AMQPComponent extends JmsComponent {
         return port;
     }
 
+    /**
+     * The port of the AMQP broker, default 5672, also with useSsl. It is used with host when neither brokerUrl nor
+     * connectionFactory is set.
+     */
     public void setPort(Integer port) {
         this.port = port;
     }
@@ -332,6 +350,11 @@ public class AMQPComponent extends JmsComponent {
         return useTopicPrefix;
     }
 
+    /**
+     * Whether the connection factory that the component creates, from brokerUrl or from host and port, adds the
+     * topic:// prefix to the address of each topic (the topicPrefix option of Qpid JMS). The prefix is added unless
+     * this is false. A connectionFactory that you set yourself is not changed.
+     */
     public void setUseTopicPrefix(Boolean useTopicPrefix) {
         this.useTopicPrefix = useTopicPrefix;
     }
@@ -340,6 +363,10 @@ public class AMQPComponent extends JmsComponent {
         return useSsl;
     }
 
+    /**
+     * Whether the component connects to the broker over TLS, with an amqps:// connection URI built from host and port.
+     * Only then are the keystore and truststore options used. Not used when brokerUrl or connectionFactory is set.
+     */
     public void setUseSsl(Boolean useSsl) {
         this.useSsl = useSsl;
     }
@@ -348,6 +375,11 @@ public class AMQPComponent extends JmsComponent {
         return keyStoreLocation;
     }
 
+    /**
+     * The path of the keystore file with the client certificate and key that the client presents to the broker over TLS
+     * (the transport.keyStoreLocation option of Qpid JMS). Used only with useSsl. When not set, Qpid JMS uses the
+     * javax.net.ssl.keyStore system property.
+     */
     public void setKeyStoreLocation(String keyStoreLocation) {
         this.keyStoreLocation = keyStoreLocation;
     }
@@ -356,6 +388,9 @@ public class AMQPComponent extends JmsComponent {
         return keyStoreType;
     }
 
+    /**
+     * The type of the keystore file, such as JKS or PKCS12. Used only with useSsl and keyStoreLocation.
+     */
     public void setKeyStoreType(String keyStoreType) {
         this.keyStoreType = keyStoreType;
     }
@@ -364,6 +399,9 @@ public class AMQPComponent extends JmsComponent {
         return keyStorePassword;
     }
 
+    /**
+     * The password of the keystore file. Used only with useSsl and keyStoreLocation.
+     */
     public void setKeyStorePassword(String keyStorePassword) {
         this.keyStorePassword = keyStorePassword;
     }
@@ -372,6 +410,11 @@ public class AMQPComponent extends JmsComponent {
         return trustStoreLocation;
     }
 
+    /**
+     * The path of the truststore file with the certificates that the client trusts to verify the broker over TLS (the
+     * transport.trustStoreLocation option of Qpid JMS). Used only with useSsl. When not set, Qpid JMS uses the
+     * javax.net.ssl.trustStore system property.
+     */
     public void setTrustStoreLocation(String trustStoreLocation) {
         this.trustStoreLocation = trustStoreLocation;
     }
@@ -380,6 +423,9 @@ public class AMQPComponent extends JmsComponent {
         return trustStoreType;
     }
 
+    /**
+     * The type of the truststore file, such as JKS or PKCS12. Used only with useSsl and trustStoreLocation.
+     */
     public void setTrustStoreType(String trustStoreType) {
         this.trustStoreType = trustStoreType;
     }
@@ -388,6 +434,9 @@ public class AMQPComponent extends JmsComponent {
         return trustStorePassword;
     }
 
+    /**
+     * The password of the truststore file. Used only with useSsl and trustStoreLocation.
+     */
     public void setTrustStorePassword(String trustStorePassword) {
         this.trustStorePassword = trustStorePassword;
     }
@@ -396,6 +445,12 @@ public class AMQPComponent extends JmsComponent {
         return cacheConnection;
     }
 
+    /**
+     * Whether the producers send over one shared connection to the broker, when the component creates the connection
+     * factory: from brokerUrl, from the host, port, username, password and useSsl options, or with the amqpComponent
+     * factory methods. Turn it off to open and close a connection for every message sent. The consumers keep their own
+     * connections. A connectionFactory that you set yourself, on the component or on the endpoint, is used as it is.
+     */
     public void setCacheConnection(boolean cacheConnection) {
         this.cacheConnection = cacheConnection;
     }

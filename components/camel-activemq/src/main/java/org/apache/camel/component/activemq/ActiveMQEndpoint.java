@@ -155,6 +155,12 @@ public class ActiveMQEndpoint extends JmsEndpoint implements EndpointServiceLoca
         return destinationOptions;
     }
 
+    /**
+     * Destination options of the ActiveMQ client for the consumer, such as destination.consumer.prefetchSize=10 or
+     * destination.consumer.exclusive=true. The component appends them, without the destination. prefix, to the
+     * destination name in URI query syntax. Each key starts with consumer. and names a property of the ActiveMQ
+     * ConsumerInfo; an unknown key makes the client fail to create the consumer.
+     */
     public void setDestinationOptions(Map<String, String> destinationOptions) {
         this.destinationOptions = destinationOptions;
     }

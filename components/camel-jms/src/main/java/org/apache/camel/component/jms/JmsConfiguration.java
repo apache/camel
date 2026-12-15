@@ -94,8 +94,9 @@ public class JmsConfiguration implements Cloneable {
                             + "redelivers it when the processing fails.")
     private String acknowledgementModeName;
     @UriParam(label = "advanced",
-              description = "A pluggable org.springframework.jms.support.destination.DestinationResolver that allows you to use your own resolver"
-                            + " (for example, to lookup the real destination in a JNDI registry).")
+              description = "A pluggable org.springframework.jms.support.destination.DestinationResolver that "
+                            + "allows you to use your own resolver (for example, to look up the real destination in a "
+                            + "JNDI registry).")
     private DestinationResolver destinationResolver;
     @UriParam(label = "advanced",
               description = "A pluggable TemporaryQueueResolver that allows you to use your own resolver for creating temporary queues"
@@ -115,11 +116,14 @@ public class JmsConfiguration implements Cloneable {
                             + " will determine what org.springframework.jms.listener.AbstractMessageListenerContainer to use.")
     private ConsumerType consumerType = ConsumerType.Default;
     @UriParam(label = "consumer,advanced", defaultValue = "Default",
-              description = "The consumer type of the reply consumer (when doing request/reply), which can be one of: Simple, Default, or Custom."
-                            + " The consumer type determines which Spring JMS listener to use. Default will use org.springframework.jms.listener.DefaultMessageListenerContainer,"
-                            + " Simple will use org.springframework.jms.listener.SimpleMessageListenerContainer."
-                            + " When Custom is specified, the MessageListenerContainerFactory defined by the messageListenerContainerFactory option"
-                            + " will determine what org.springframework.jms.listener.AbstractMessageListenerContainer to use.")
+              description = "The consumer type of the reply consumer (when doing request/reply), which can be one "
+                            + "of: Simple, Default, or Custom. The consumer type determines which Spring JMS listener "
+                            + "to use. Default will use "
+                            + "org.springframework.jms.listener.DefaultMessageListenerContainer. Simple will use "
+                            + "org.springframework.jms.listener.SimpleMessageListenerContainer. When Custom is "
+                            + "specified, the MessageListenerContainerFactory defined by the "
+                            + "messageListenerContainerFactory option will determine what "
+                            + "org.springframework.jms.listener.AbstractMessageListenerContainer to use.")
     private ConsumerType replyToConsumerType = ConsumerType.Default;
     @UriParam(label = "advanced",
               description = "A Spring org.springframework.util.ErrorHandler that the listener container invokes for the uncaught "
@@ -146,11 +150,13 @@ public class JmsConfiguration implements Cloneable {
                             + "while the CamelContext is stopping.")
     private boolean allowReplyManagerQuickStop;
     @UriParam(label = "consumer,advanced",
-              description = "Specifies whether the consumer accept messages while it is stopping."
-                            + " You may consider enabling this option, if you start and stop JMS routes at runtime, while there are still messages"
-                            + " enqueued on the queue. If this option is false, and you stop the JMS route, then messages may be rejected,"
-                            + " and the JMS broker would have to attempt redeliveries, which yet again may be rejected, and eventually the message"
-                            + " may be moved at a dead letter queue on the JMS broker. To avoid this its recommended to enable this option.")
+              description = "Specifies whether the consumer accepts messages while it is stopping. You may consider "
+                            + "enabling this option if you start and stop JMS routes at runtime, while there are "
+                            + "still messages enqueued in the queue. If this option is false, and you stop the JMS "
+                            + "route, then messages may be rejected. In this case, the JMS broker would have to "
+                            + "attempt redeliveries, which yet again may be rejected, and eventually the message may "
+                            + "be moved to a dead letter queue on the JMS broker. To avoid this, it's recommended to "
+                            + "enable this option.")
     private boolean acceptMessagesWhileStopping;
     @UriParam(description = "Sets the JMS client ID to use. Note that this value, if specified, must be unique and can only be used by a single JMS connection instance."
                             + " It is typically only required for durable topic subscriptions with JMS 1.1.")
@@ -237,9 +243,10 @@ public class JmsConfiguration implements Cloneable {
                             + "requestTimeoutCheckerInterval.")
     private long requestTimeout = 20000L;
     @UriParam(defaultValue = "1000", label = "advanced", javaType = "java.time.Duration",
-              description = "Configures how often Camel should check for timed out Exchanges when doing request/reply over JMS."
-                            + " By default Camel checks once per second. But if you must react faster when a timeout occurs,"
-                            + " then you can lower this interval, to check more frequently. The timeout is determined by the option requestTimeout.")
+              description = "Configures how often Camel should check for timed out Exchanges when doing "
+                            + "request/reply over JMS. By default, Camel checks once per second. But if you must "
+                            + "react faster when a timeout occurs, then you can lower this interval to check more "
+                            + "frequently. The timeout is determined by the option requestTimeout.")
     private long requestTimeoutCheckerInterval = 1000L;
     @UriParam(defaultValue = "1", label = "advanced",
               description = "The number of consecutive executions without a message after which a consumer task of the "
@@ -332,14 +339,16 @@ public class JmsConfiguration implements Cloneable {
                             + "Not used when messageConverter is set.")
     private boolean mapJmsMessage = true;
     @UriParam(defaultValue = "true", label = "advanced",
-              description = "When sending, specifies whether message IDs should be added. This is just an hint to the JMS broker."
-                            + " If the JMS provider accepts this hint, these messages must have the message ID set to null; if the provider ignores the hint, "
-                            + "the message ID must be set to its normal unique value.")
+              description = "When sending, specifies whether message IDs should be added. This is just a hint to "
+                            + "the JMS broker. If the JMS provider accepts this hint, these messages must have the "
+                            + "message ID set to null; if the provider ignores the hint, the message ID must be set "
+                            + "to its normal unique value.")
     private boolean messageIdEnabled = true;
     @UriParam(defaultValue = "true", label = "advanced",
-              description = "Specifies whether timestamps should be enabled by default on sending messages. This is just an hint to the JMS broker."
-                            + " If the JMS provider accepts this hint, these messages must have the timestamp set to zero; if the provider ignores the hint "
-                            + "the timestamp must be set to its normal value.")
+              description = "Specifies whether timestamps should be enabled by default on sending messages. This is "
+                            + "just a hint to the JMS broker. If the JMS provider accepts this hint, these messages "
+                            + "must have the timestamp set to zero; if the provider ignores the hint, the timestamp "
+                            + "must be set to its normal value.")
     private boolean messageTimestampEnabled = true;
     @UriParam(defaultValue = "" + Message.DEFAULT_PRIORITY, enums = "0,1,2,3,4,5,6,7,8,9", label = "producer",
               description = "The JMS priority of the messages sent, from 0 (lowest) to 9 (highest). Setting it enables "
@@ -497,13 +506,14 @@ public class JmsConfiguration implements Cloneable {
                             + "with failed connections.")
     private boolean testConnectionOnStartup;
     @UriParam(label = "advanced",
-              description = "Whether to startup the JmsConsumer message listener asynchronously, when starting a route."
-                            + " For example if a JmsConsumer cannot get a connection to a remote JMS broker, then it may block while retrying"
-                            + " and/or fail-over. This will cause Camel to block while starting routes. By setting this option to true,"
-                            + " you will let routes startup, while the JmsConsumer connects to the JMS broker using a dedicated thread"
-                            + " in asynchronous mode. If this option is used, then beware that if the connection could not be established,"
-                            + " then an exception is logged at WARN level, and the consumer will not be able to receive messages;"
-                            + " You can then restart the route to retry.")
+              description = "Whether to start up the JmsConsumer message listener asynchronously, when starting a "
+                            + "route. For example, if a JmsConsumer cannot get a connection to a remote JMS broker, "
+                            + "then it may block while retrying and/or failover. This will cause Camel to block while "
+                            + "starting routes. By setting this option to true, you will let routes start up, while "
+                            + "the JmsConsumer connects to the JMS broker using a dedicated thread in asynchronous "
+                            + "mode. If this option is used, then beware that if the connection could not be "
+                            + "established, then an exception is logged at WARN level, and the consumer will not be "
+                            + "able to receive messages; You can then restart the route to retry.")
     private boolean asyncStartListener;
     @UriParam(label = "advanced",
               description = "Whether to stop the JmsConsumer message listener asynchronously, when stopping a route.")
@@ -531,12 +541,14 @@ public class JmsConfiguration implements Cloneable {
                             + "environment.")
     private ReplyToType replyToType;
     @UriParam(label = "consumer",
-              description = "Whether the JmsConsumer processes the Exchange asynchronously."
-                            + " If enabled then the JmsConsumer may pickup the next message from the JMS queue,"
-                            + " while the previous message is being processed asynchronously (by the Asynchronous Routing Engine)."
-                            + " This means that messages may be processed not 100% strictly in order. If disabled (as default)"
-                            + " then the Exchange is fully processed before the JmsConsumer will pickup the next message from the JMS queue."
-                            + " Note if transacted has been enabled, then asyncConsumer=true does not run asynchronously, as transaction must be executed synchronously.")
+              description = "Whether the JmsConsumer processes the Exchange asynchronously. If enabled, then the "
+                            + "JmsConsumer may pick up the next message from the JMS queue, while the previous "
+                            + "message is being processed asynchronously (by the Asynchronous Routing Engine). This "
+                            + "means that messages may be processed not 100% strictly in order. If disabled (as "
+                            + "default), then the Exchange is fully processed before the JmsConsumer will pick up the "
+                            + "next message from the JMS queue. Note if transacted has been enabled, then "
+                            + "asyncConsumer=true does not run asynchronously, as transaction must be executed "
+                            + "synchronously.")
     private boolean asyncConsumer;
     // the cacheLevelName of reply manager
     @UriParam(label = "producer,advanced", enums = "CACHE_AUTO,CACHE_CONNECTION,CACHE_CONSUMER,CACHE_NONE,CACHE_SESSION",
@@ -547,7 +559,8 @@ public class JmsConfiguration implements Cloneable {
                             + " require CACHE_NONE, which is not allowed with temporary reply queues.")
     private String replyToCacheLevelName;
     @UriParam(defaultValue = "true", label = "producer,advanced",
-              description = "Whether to allow sending messages with no body. If this option is false and the message body is null, then an JMSException is thrown.")
+              description = "Whether to allow sending messages without a body. If this option is false and the "
+                            + "message body is null, then a JMSException is thrown.")
     private boolean allowNullBody = true;
     @UriParam(label = "advanced",
               description = "The MessageListenerContainerFactory that creates the "
@@ -559,14 +572,15 @@ public class JmsConfiguration implements Cloneable {
                             + " to the message sent. Only for messages sent as InOnly (fire and forget).")
     private boolean includeSentJMSMessageID;
     @UriParam(label = "consumer,advanced",
-              description = "Specifies what default TaskExecutor type to use in the DefaultMessageListenerContainer,"
-                            + " for both consumer endpoints and the ReplyTo consumer of producer endpoints."
-                            + " Possible values: SimpleAsync (uses Spring's SimpleAsyncTaskExecutor) or ThreadPool"
-                            + " (uses Spring's ThreadPoolTaskExecutor with optimal values - cached thread-pool-like)."
-                            + " If not set, it defaults to the previous behaviour, which uses a cached thread pool"
-                            + " for consumer endpoints and SimpleAsync for reply consumers."
-                            + " The use of ThreadPool is recommended to reduce thread trash in elastic configurations"
-                            + " with dynamically increasing and decreasing concurrent consumers.")
+              description = "Specifies what default TaskExecutor type to use in the "
+                            + "DefaultMessageListenerContainer, for both consumer endpoints and the ReplyTo consumer "
+                            + "of producer endpoints. Possible values: SimpleAsync (uses Spring's "
+                            + "SimpleAsyncTaskExecutor) or ThreadPool (uses Spring's ThreadPoolTaskExecutor with "
+                            + "optimal values - cached threadpool-like). If not set, it defaults to the previous "
+                            + "behavior, which uses a cached thread pool for consumer endpoints and SimpleAsync for "
+                            + "reply consumers. The use of ThreadPool is recommended to reduce thread trash in "
+                            + "elastic configurations with dynamically increasing and decreasing concurrent "
+                            + "consumers.")
     private DefaultTaskExecutorType defaultTaskExecutorType;
     @UriParam(label = "advanced",
               description = "Whether the JMSX headers defined by the JMS specification that the JMS provider sets (JMSXUserID, "
@@ -633,10 +647,15 @@ public class JmsConfiguration implements Cloneable {
                             + "switches the listener container to the publish-subscribe domain when it is enabled. Requires a JMS "
                             + "2.0 message broker.")
     private boolean subscriptionShared;
-    @UriParam(label = "producer,advanced", description = "Sets whether StreamMessage type is enabled or not."
-                                                         + " Message payloads of streaming kind such as files, InputStream, etc will either by sent as BytesMessage or StreamMessage."
-                                                         + " This option controls which kind will be used. By default BytesMessage is used which enforces the entire message payload to be read into memory."
-                                                         + " By enabling this option the message payload is read into memory in chunks and each chunk is then written to the StreamMessage until no more data.")
+    @UriParam(label = "producer,advanced", description = "Sets whether StreamMessage type is enabled or not. "
+                                                         + "Message payloads of streaming kind such as files, "
+                                                         + "InputStream, and others, will either be sent as "
+                                                         + "BytesMessage or StreamMessage. This option controls which "
+                                                         + "kind will be used. By default, BytesMessage is used which "
+                                                         + "enforces the entire message payload to be read into "
+                                                         + "memory. By enabling this option, the message payload is "
+                                                         + "read into memory in chunks, and each chunk is then "
+                                                         + "written to the StreamMessage until no more data.")
     private boolean streamMessageTypeEnabled;
     @UriParam(defaultValue = "-1", label = "producer",
               description = "The delivery delay in milliseconds of the messages sent: the JMS broker delivers a message no "
@@ -1047,10 +1066,10 @@ public class JmsConfiguration implements Cloneable {
 
     /**
      * The consumer type of the reply consumer (when doing request/reply), which can be one of: Simple, Default, or
-     * Custom." The consumer type determines which Spring JMS listener to use. Default will use
-     * "org.springframework.jms.listener.DefaultMessageListenerContainer". Simple will use
-     * "org.springframework.jms.listener.SimpleMessageListenerContainer". When Custom is specified, the
-     * MessageListenerContainerFactory defined by the messageListenerContainerFactory option" will determine what
+     * Custom. The consumer type determines which Spring JMS listener to use. Default will use
+     * org.springframework.jms.listener.DefaultMessageListenerContainer. Simple will use
+     * org.springframework.jms.listener.SimpleMessageListenerContainer. When Custom is specified, the
+     * MessageListenerContainerFactory defined by the messageListenerContainerFactory option will determine what
      * org.springframework.jms.listener.AbstractMessageListenerContainer to use.
      */
     public void setReplyToConsumerType(ConsumerType replyToConsumerType) {
@@ -1068,6 +1087,11 @@ public class JmsConfiguration implements Cloneable {
         return connectionFactory;
     }
 
+    /**
+     * The jakarta.jms.ConnectionFactory that the consumers and producers create their JMS connections with. When none
+     * is configured, the component uses the single ConnectionFactory found in the registry (see
+     * allowAutoWiredConnectionFactory).
+     */
     public void setConnectionFactory(ConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
     }
@@ -1137,6 +1161,10 @@ public class JmsConfiguration implements Cloneable {
         return autoStartup;
     }
 
+    /**
+     * Whether the consumer starts its listener container, and so receives messages, when the consumer starts. When
+     * disabled, the listener container is started when the consumer is resumed.
+     */
     public void setAutoStartup(boolean autoStartup) {
         this.autoStartup = autoStartup;
     }
@@ -1149,7 +1177,7 @@ public class JmsConfiguration implements Cloneable {
      * Specifies whether the consumer accepts messages while it is stopping. You may consider enabling this option if
      * you start and stop JMS routes at runtime, while there are still messages enqueued in the queue. If this option is
      * false, and you stop the JMS route, then messages may be rejected. In this case, the JMS broker would have to
-     * attempt redeliveries, which yet again may be rejected, and eventually the message may be moved at a dead letter
+     * attempt redeliveries, which yet again may be rejected, and eventually the message may be moved to a dead letter
      * queue on the JMS broker. To avoid this, it's recommended to enable this option.
      */
     public void setAcceptMessagesWhileStopping(boolean acceptMessagesWhileStopping) {
@@ -1160,6 +1188,11 @@ public class JmsConfiguration implements Cloneable {
         return allowReplyManagerQuickStop;
     }
 
+    /**
+     * Whether the DefaultMessageListenerContainer of the reply consumer of request/reply over JMS stops receiving right
+     * away when the CamelContext is stopping and acceptMessagesWhileStopping is disabled, as the regular JMS consumers
+     * do. Disabled by default, so the reply consumer keeps receiving replies while the CamelContext is stopping.
+     */
     public void setAllowReplyManagerQuickStop(boolean allowReplyManagerQuickStop) {
         this.allowReplyManagerQuickStop = allowReplyManagerQuickStop;
     }
@@ -1180,6 +1213,11 @@ public class JmsConfiguration implements Cloneable {
         return durableSubscriptionName;
     }
 
+    /**
+     * The name of a durable topic subscription. Setting it makes the subscription durable, as subscriptionDurable
+     * together with subscriptionName does (subscriptionName takes precedence for the name). A durable subscription that
+     * is not shared also requires the clientId option.
+     */
     public void setDurableSubscriptionName(String durableSubscriptionName) {
         this.durableSubscriptionName = durableSubscriptionName;
     }
@@ -1188,10 +1226,20 @@ public class JmsConfiguration implements Cloneable {
         return exceptionListener;
     }
 
+    /**
+     * A jakarta.jms.ExceptionListener that the listener container of the consumer (and of the reply consumer of
+     * request/reply) notifies of the JMSExceptions it gets, such as when it cannot connect to the JMS broker.
+     */
     public void setExceptionListener(ExceptionListener exceptionListener) {
         this.exceptionListener = exceptionListener;
     }
 
+    /**
+     * A Spring org.springframework.util.ErrorHandler that the listener container invokes for the uncaught exceptions
+     * thrown while processing a message, such as a failed exchange that the route did not handle. When not set, Camel
+     * logs these exceptions at the level of errorHandlerLoggingLevel, with a stack trace unless
+     * errorHandlerLogStackTrace is disabled.
+     */
     public void setErrorHandler(ErrorHandler errorHandler) {
         this.errorHandler = errorHandler;
     }
@@ -1204,6 +1252,10 @@ public class JmsConfiguration implements Cloneable {
         return errorHandlerLoggingLevel;
     }
 
+    /**
+     * The logging level at which the default errorHandler (used when no errorHandler is set) logs the uncaught
+     * exceptions thrown while processing a message.
+     */
     public void setErrorHandlerLoggingLevel(LoggingLevel errorHandlerLoggingLevel) {
         this.errorHandlerLoggingLevel = errorHandlerLoggingLevel;
     }
@@ -1212,6 +1264,10 @@ public class JmsConfiguration implements Cloneable {
         return errorHandlerLogStackTrace;
     }
 
+    /**
+     * Whether the default errorHandler (used when no errorHandler is set) logs the stack trace of the uncaught
+     * exceptions thrown while processing a message.
+     */
     public void setErrorHandlerLogStackTrace(boolean errorHandlerLogStackTrace) {
         this.errorHandlerLogStackTrace = errorHandlerLogStackTrace;
     }
@@ -1220,6 +1276,13 @@ public class JmsConfiguration implements Cloneable {
         return acknowledgementModeName;
     }
 
+    /**
+     * The JMS acknowledgement mode of the sessions of the consumer: AUTO_ACKNOWLEDGE, CLIENT_ACKNOWLEDGE,
+     * DUPS_OK_ACKNOWLEDGE or SESSION_TRANSACTED. Not used when transacted is enabled, as the sessions are then
+     * transacted. With the DefaultMessageListenerContainer, AUTO_ACKNOWLEDGE acknowledges a message when it is
+     * received, before the route processes it, so a failed message is not redelivered. CLIENT_ACKNOWLEDGE acknowledges
+     * it after it has been processed successfully, and transacted also redelivers it when the processing fails.
+     */
     public void setAcknowledgementModeName(String consumerAcknowledgementMode) {
         this.acknowledgementModeName = consumerAcknowledgementMode;
         this.acknowledgementMode = -1;
@@ -1229,6 +1292,12 @@ public class JmsConfiguration implements Cloneable {
         return exposeListenerSession;
     }
 
+    /**
+     * Whether the listener container exposes the JMS session of the consumer to the Spring JmsTemplate calls on the
+     * same thread, so a producer in the route that uses the same connection factory reuses that session (and its local
+     * transaction). Disable it to use a new session of the same connection instead, which some JMS providers need. A
+     * session of a transaction manager is always exposed.
+     */
     public void setExposeListenerSession(boolean exposeListenerSession) {
         this.exposeListenerSession = exposeListenerSession;
     }
@@ -1237,6 +1306,10 @@ public class JmsConfiguration implements Cloneable {
         return taskExecutor;
     }
 
+    /**
+     * A custom Spring TaskExecutor that the listener container of the consumer (and of the reply consumer of
+     * request/reply) runs its consumers with. When not set, see defaultTaskExecutorType.
+     */
     public void setTaskExecutor(TaskExecutor taskExecutor) {
         this.taskExecutor = taskExecutor;
     }
@@ -1256,6 +1329,13 @@ public class JmsConfiguration implements Cloneable {
         return concurrentConsumers;
     }
 
+    /**
+     * The number of concurrent consumers that consume from the destination: the minimum number with the
+     * DefaultMessageListenerContainer, which scales up to maxConcurrentConsumers. The SimpleMessageListenerContainer
+     * uses a fixed number, which is maxConcurrentConsumers when that is set. Not used by the reply consumer of
+     * request/reply over JMS (see replyToConcurrentConsumers). On a topic, each consumer has its own subscription and
+     * receives every message, unless subscriptionShared is enabled.
+     */
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -1264,6 +1344,10 @@ public class JmsConfiguration implements Cloneable {
         return replyToConcurrentConsumers;
     }
 
+    /**
+     * The number of concurrent consumers of the reply consumer of request/reply over JMS: the minimum number with the
+     * DefaultMessageListenerContainer, which scales up to replyToMaxConcurrentConsumers.
+     */
     public void setReplyToConcurrentConsumers(int replyToConcurrentConsumers) {
         this.replyToConcurrentConsumers = replyToConcurrentConsumers;
     }
@@ -1272,6 +1356,14 @@ public class JmsConfiguration implements Cloneable {
         return maxMessagesPerTask;
     }
 
+    /**
+     * The maximum number of receive attempts (including those that time out without a message, see receiveTimeout) that
+     * a consumer task of the DefaultMessageListenerContainer makes before it is released and scheduled again; also used
+     * by the reply consumer of request/reply. With a range of concurrent consumers (maxConcurrentConsumers higher than
+     * concurrentConsumers), a value such as 100 controls how fast the surplus consumers shrink when less work is
+     * required. The default -1 leaves it to Spring JMS: unlimited, or 10 when the task executor prefers short-lived
+     * tasks (such as with defaultTaskExecutorType ThreadPool).
+     */
     public void setMaxMessagesPerTask(int maxMessagesPerTask) {
         this.maxMessagesPerTask = maxMessagesPerTask;
     }
@@ -1280,6 +1372,16 @@ public class JmsConfiguration implements Cloneable {
         return idleReceivesPerTaskLimit;
     }
 
+    /**
+     * The number of consecutive receives without a message after which a consumer task of the
+     * DefaultMessageListenerContainer is marked idle and released. Each receive waits up to receiveTimeout. Also used
+     * by the reply consumer of request/reply. Unlike maxMessagesPerTask, which releases a task after a number of
+     * receives whether they got a message or not, this option releases the task only once there are no more messages.
+     * idleTaskExecutionLimit then decides after how many idle executions the consumer is shut down. On its own it
+     * applies only to the surplus consumers above concurrentConsumers. For example, with receiveTimeout 1000 and
+     * idleReceivesPerTaskLimit 60, a task is released after 60 seconds without messages. When not set, Spring JMS uses
+     * 10 for the surplus consumers, unless the task executor prefers short-lived tasks.
+     */
     public void setIdleReceivesPerTaskLimit(int idleReceivesPerTaskLimit) {
         this.idleReceivesPerTaskLimit = idleReceivesPerTaskLimit;
     }
@@ -1288,6 +1390,11 @@ public class JmsConfiguration implements Cloneable {
         return cacheLevel;
     }
 
+    /**
+     * The cache level of the JMS resources of the DefaultMessageListenerContainer of the consumer, by number: 0
+     * (CACHE_NONE), 1 (CACHE_CONNECTION), 2 (CACHE_SESSION), 3 (CACHE_CONSUMER) or 4 (CACHE_AUTO). Takes precedence
+     * over cacheLevelName, which describes the levels.
+     */
     public void setCacheLevel(int cacheLevel) {
         this.cacheLevel = cacheLevel;
     }
@@ -1296,6 +1403,13 @@ public class JmsConfiguration implements Cloneable {
         return cacheLevelName;
     }
 
+    /**
+     * The cache level of the JMS resources (connection, session and consumer) that the DefaultMessageListenerContainer
+     * of the consumer keeps between receives: CACHE_NONE, CACHE_CONNECTION, CACHE_SESSION, CACHE_CONSUMER or
+     * CACHE_AUTO. CACHE_AUTO uses CACHE_NONE when there is a transaction manager (including the JmsTransactionManager
+     * that Camel creates when transacted is enabled), and CACHE_CONSUMER otherwise. Not used by the
+     * SimpleMessageListenerContainer. See also cacheLevel.
+     */
     public void setCacheLevelName(String cacheName) {
         this.cacheLevelName = cacheName;
     }
@@ -1304,6 +1418,11 @@ public class JmsConfiguration implements Cloneable {
         return recoveryInterval;
     }
 
+    /**
+     * The interval in milliseconds between the attempts of the DefaultMessageListenerContainer of the consumer (and of
+     * the reply consumer of request/reply) to recover, such as to connect again after the connection to the JMS broker
+     * failed.
+     */
     public void setRecoveryInterval(long recoveryInterval) {
         this.recoveryInterval = recoveryInterval;
     }
@@ -1312,6 +1431,12 @@ public class JmsConfiguration implements Cloneable {
         return receiveTimeout;
     }
 
+    /**
+     * The time in milliseconds that a consumer of the DefaultMessageListenerContainer (also of the reply consumer of
+     * request/reply) waits for a message in each receive call. 0 waits without a timeout, which prevents the consumer
+     * from stopping cleanly. With a transaction manager it must be shorter than the transaction timeout. Not used by
+     * the SimpleMessageListenerContainer.
+     */
     public void setReceiveTimeout(long receiveTimeout) {
         this.receiveTimeout = receiveTimeout;
     }
@@ -1327,6 +1452,11 @@ public class JmsConfiguration implements Cloneable {
         return transactionManager;
     }
 
+    /**
+     * The Spring PlatformTransactionManager (such as a JmsTransactionManager or JtaTransactionManager) that the
+     * DefaultMessageListenerContainer of the consumer runs the receive and the processing of each message in. When not
+     * set and transacted is enabled, Camel creates a JmsTransactionManager (see lazyCreateTransactionManager).
+     */
     public void setTransactionManager(PlatformTransactionManager transactionManager) {
         this.transactionManager = transactionManager;
     }
@@ -1335,6 +1465,10 @@ public class JmsConfiguration implements Cloneable {
         return transactionName;
     }
 
+    /**
+     * The name of the transactions of the consumer. Defaults to the name of the consumer thread, which includes the
+     * destination. Only used with a transaction manager and the DefaultMessageListenerContainer.
+     */
     public void setTransactionName(String transactionName) {
         this.transactionName = transactionName;
     }
@@ -1343,6 +1477,10 @@ public class JmsConfiguration implements Cloneable {
         return transactionTimeout;
     }
 
+    /**
+     * The timeout in seconds of the transactions of the consumer. The default -1 uses the default timeout of the
+     * transaction manager. Only used with a transaction manager and the DefaultMessageListenerContainer.
+     */
     public void setTransactionTimeout(int transactionTimeout) {
         this.transactionTimeout = transactionTimeout;
     }
@@ -1351,6 +1489,12 @@ public class JmsConfiguration implements Cloneable {
         return idleTaskExecutionLimit;
     }
 
+    /**
+     * The number of consecutive executions without a message after which a consumer task of the
+     * DefaultMessageListenerContainer shuts down when the container scales dynamically (see maxConcurrentConsumers);
+     * the concurrentConsumers consumers are kept. Also used by the reply consumer of request/reply. Raise it if the
+     * consumers scale up and down too often.
+     */
     public void setIdleTaskExecutionLimit(int idleTaskExecutionLimit) {
         this.idleTaskExecutionLimit = idleTaskExecutionLimit;
     }
@@ -1359,6 +1503,11 @@ public class JmsConfiguration implements Cloneable {
         return idleConsumerLimit;
     }
 
+    /**
+     * The maximum number of consumers of the DefaultMessageListenerContainer that may be idle at any time: a new
+     * consumer is only scheduled when fewer consumers are idle. Raising it scales up faster. Also used by the reply
+     * consumer of request/reply.
+     */
     public void setIdleConsumerLimit(int idleConsumerLimit) {
         this.idleConsumerLimit = idleConsumerLimit;
     }
@@ -1367,6 +1516,11 @@ public class JmsConfiguration implements Cloneable {
         return waitForProvisionCorrelationToBeUpdatedCounter;
     }
 
+    /**
+     * The number of times to wait (each for waitForProvisionCorrelationToBeUpdatedThreadSleepingTime) for the
+     * provisional correlation id to be updated to the JMSMessageID of the request, when a reply arrives before that,
+     * with request/reply over JMS and useMessageIDAsCorrelationID enabled.
+     */
     public void setWaitForProvisionCorrelationToBeUpdatedCounter(int counter) {
         this.waitForProvisionCorrelationToBeUpdatedCounter = counter;
     }
@@ -1375,6 +1529,9 @@ public class JmsConfiguration implements Cloneable {
         return waitForProvisionCorrelationToBeUpdatedThreadSleepingTime;
     }
 
+    /**
+     * The interval in milliseconds between the attempts of waitForProvisionCorrelationToBeUpdatedCounter.
+     */
     public void setWaitForProvisionCorrelationToBeUpdatedThreadSleepingTime(long sleepingTime) {
         this.waitForProvisionCorrelationToBeUpdatedThreadSleepingTime = sleepingTime;
     }
@@ -1383,6 +1540,9 @@ public class JmsConfiguration implements Cloneable {
         return waitForTemporaryReplyToToBeUpdatedThreadSleepingTime;
     }
 
+    /**
+     * The interval in milliseconds between the attempts of waitForTemporaryReplyToToBeUpdatedCounter.
+     */
     public void setWaitForTemporaryReplyToToBeUpdatedThreadSleepingTime(
             long waitForTemporaryReplyToToBeUpdatedThreadSleepingTime) {
         this.waitForTemporaryReplyToToBeUpdatedThreadSleepingTime = waitForTemporaryReplyToToBeUpdatedThreadSleepingTime;
@@ -1392,6 +1552,10 @@ public class JmsConfiguration implements Cloneable {
         return waitForTemporaryReplyToToBeUpdatedCounter;
     }
 
+    /**
+     * The number of times to wait (each for waitForTemporaryReplyToToBeUpdatedThreadSleepingTime) for the reply queue
+     * of request/reply over JMS (the temporary queue, or the replyTo queue) to be ready, before sending a request.
+     */
     public void setWaitForTemporaryReplyToToBeUpdatedCounter(int waitForTemporaryReplyToToBeUpdatedCounter) {
         this.waitForTemporaryReplyToToBeUpdatedCounter = waitForTemporaryReplyToToBeUpdatedCounter;
     }
@@ -1400,6 +1564,14 @@ public class JmsConfiguration implements Cloneable {
         return maxConcurrentConsumers;
     }
 
+    /**
+     * The maximum number of concurrent consumers that consume from the destination: the DefaultMessageListenerContainer
+     * scales between concurrentConsumers and this number (see also maxMessagesPerTask, idleTaskExecutionLimit and
+     * idleConsumerLimit), and the SimpleMessageListenerContainer uses this fixed number of consumers. Must not be lower
+     * than concurrentConsumers. Not used by the reply consumer of request/reply over JMS (see
+     * replyToMaxConcurrentConsumers). On a topic, each consumer has its own subscription and receives every message,
+     * unless subscriptionShared is enabled.
+     */
     public void setMaxConcurrentConsumers(int maxConcurrentConsumers) {
         this.maxConcurrentConsumers = maxConcurrentConsumers;
     }
@@ -1408,6 +1580,11 @@ public class JmsConfiguration implements Cloneable {
         return replyToMaxConcurrentConsumers;
     }
 
+    /**
+     * The maximum number of concurrent consumers of the reply consumer of request/reply over JMS: the
+     * DefaultMessageListenerContainer scales between replyToConcurrentConsumers and this number. Not used with
+     * replyToConsumerType Simple.
+     */
     public void setReplyToMaxConcurrentConsumers(int replyToMaxConcurrentConsumers) {
         this.replyToMaxConcurrentConsumers = replyToMaxConcurrentConsumers;
     }
@@ -1416,6 +1593,10 @@ public class JmsConfiguration implements Cloneable {
         return replyToOnTimeoutMaxConcurrentConsumers;
     }
 
+    /**
+     * The maximum number of threads of the thread pool that continues routing the exchanges whose reply of
+     * request/reply over JMS did not arrive within requestTimeout. Must be at least 1.
+     */
     public void setReplyToOnTimeoutMaxConcurrentConsumers(int replyToOnTimeoutMaxConcurrentConsumers) {
         this.replyToOnTimeoutMaxConcurrentConsumers = replyToOnTimeoutMaxConcurrentConsumers;
     }
@@ -1428,6 +1609,13 @@ public class JmsConfiguration implements Cloneable {
         return explicitQosEnabled;
     }
 
+    /**
+     * Whether the producer sends the messages with the deliveryMode (or deliveryPersistent), priority and timeToLive
+     * options of the endpoint (the explicitQosEnabled of Spring's JmsTemplate); otherwise the defaults of the JMS
+     * provider apply. It is enabled automatically when one of these options is set, unless explicitQosEnabled is
+     * configured, and always for the requests of request/reply over JMS. In contrast, preserveMessageQos takes the
+     * values from the message headers. Also keeps the JMSReplyTo of a message sent as InOnly.
+     */
     public void setExplicitQosEnabled(boolean explicitQosEnabled) {
         this.explicitQosEnabled = explicitQosEnabled;
     }
@@ -1436,6 +1624,10 @@ public class JmsConfiguration implements Cloneable {
         return deliveryPersistent;
     }
 
+    /**
+     * Whether the messages are sent with persistent delivery (PERSISTENT) or not (NON_PERSISTENT). Not used when
+     * deliveryMode is set. Setting it enables explicitQosEnabled, unless that is configured.
+     */
     public void setDeliveryPersistent(boolean deliveryPersistent) {
         this.deliveryPersistent = deliveryPersistent;
         configuredQoS();
@@ -1445,6 +1637,11 @@ public class JmsConfiguration implements Cloneable {
         return deliveryMode;
     }
 
+    /**
+     * The JMS delivery mode of the messages sent: 1 (NON_PERSISTENT) or 2 (PERSISTENT), as defined by
+     * jakarta.jms.DeliveryMode. Takes precedence over deliveryPersistent. Setting it enables explicitQosEnabled, unless
+     * that is configured.
+     */
     public void setDeliveryMode(Integer deliveryMode) {
         this.deliveryMode = deliveryMode;
         configuredQoS();
@@ -1454,6 +1651,11 @@ public class JmsConfiguration implements Cloneable {
         return replyToDeliveryPersistent;
     }
 
+    /**
+     * Whether the consumer sends its replies of request/reply with persistent delivery (PERSISTENT) or not
+     * (NON_PERSISTENT). Takes effect only when the QoS options of the endpoint of the consumer are used (see
+     * explicitQosEnabled), not with preserveMessageQos.
+     */
     public void setReplyToDeliveryPersistent(boolean replyToDeliveryPersistent) {
         this.replyToDeliveryPersistent = replyToDeliveryPersistent;
     }
@@ -1462,6 +1664,11 @@ public class JmsConfiguration implements Cloneable {
         return timeToLive;
     }
 
+    /**
+     * The time to live in milliseconds of the messages sent, after which the JMS broker discards them. The default -1
+     * sets none, so the messages do not expire, except the requests of request/reply over JMS, which use requestTimeout
+     * instead (see disableTimeToLive). Setting it enables explicitQosEnabled, unless that is configured.
+     */
     public void setTimeToLive(long timeToLive) {
         this.timeToLive = timeToLive;
         configuredQoS();
@@ -1471,6 +1678,11 @@ public class JmsConfiguration implements Cloneable {
         return messageConverter;
     }
 
+    /**
+     * A custom Spring org.springframework.jms.support.converter.MessageConverter that converts the message body to a
+     * jakarta.jms.Message when sending, and a received jakarta.jms.Message to the message body. It replaces the body
+     * mapping of Camel (mapJmsMessage and jmsMessageType); the headers are still mapped by Camel.
+     */
     public void setMessageConverter(MessageConverter messageConverter) {
         this.messageConverter = messageConverter;
     }
@@ -1479,6 +1691,12 @@ public class JmsConfiguration implements Cloneable {
         return mapJmsMessage;
     }
 
+    /**
+     * Whether the body of a received JMS message is mapped to a Java type: a TextMessage to String, a BytesMessage to
+     * byte[], a MapMessage to Map, a StreamMessage to InputStream and an ObjectMessage to its object (see
+     * objectMessageEnabled). When disabled, the body is the jakarta.jms.Message itself. Not used when messageConverter
+     * is set.
+     */
     public void setMapJmsMessage(boolean mapJmsMessage) {
         this.mapJmsMessage = mapJmsMessage;
     }
@@ -1488,9 +1706,9 @@ public class JmsConfiguration implements Cloneable {
     }
 
     /**
-     * When sending, specifies whether message IDs should be added. This is just a hint to the JMS Broker. If the JMS
+     * When sending, specifies whether message IDs should be added. This is just a hint to the JMS broker. If the JMS
      * provider accepts this hint, these messages must have the message ID set to null; if the provider ignores the
-     * hint, the message ID must be set to its normal unique value
+     * hint, the message ID must be set to its normal unique value.
      */
     public void setMessageIdEnabled(boolean messageIdEnabled) {
         this.messageIdEnabled = messageIdEnabled;
@@ -1502,7 +1720,7 @@ public class JmsConfiguration implements Cloneable {
 
     /**
      * Specifies whether timestamps should be enabled by default on sending messages. This is just a hint to the JMS
-     * Broker. If the JMS provider accepts this hint, these messages must have the timestamp set to zero; if the
+     * broker. If the JMS provider accepts this hint, these messages must have the timestamp set to zero; if the
      * provider ignores the hint, the timestamp must be set to its normal value.
      */
     public void setMessageTimestampEnabled(boolean messageTimestampEnabled) {
@@ -1513,6 +1731,10 @@ public class JmsConfiguration implements Cloneable {
         return priority;
     }
 
+    /**
+     * The JMS priority of the messages sent, from 0 (lowest) to 9 (highest). Setting it enables explicitQosEnabled,
+     * unless that is configured.
+     */
     public void setPriority(int priority) {
         this.priority = priority;
         configuredQoS();
@@ -1535,6 +1757,13 @@ public class JmsConfiguration implements Cloneable {
         return transacted;
     }
 
+    /**
+     * Whether to use transacted JMS sessions: the consumer receives and processes each message in a transaction, which
+     * is rolled back when the processing fails, so that the JMS broker redelivers the message (see also
+     * transactionManager and lazyCreateTransactionManager), and the producer sends in a transacted session. The
+     * consumer then processes the messages synchronously. Not used by the producer of request/reply over JMS (see
+     * transactedInOut).
+     */
     public void setTransacted(boolean transacted) {
         this.transacted = transacted;
     }
@@ -1543,6 +1772,12 @@ public class JmsConfiguration implements Cloneable {
         return transactedInOut;
     }
 
+    /**
+     * Whether the producer sends the requests of request/reply over JMS (InOut) in a transacted session (the
+     * sessionTransacted of Spring's JmsTemplate): outside a transaction a short local JMS transaction, and within a
+     * Spring managed transaction (other than XA) a local JMS transaction that commits right after it. The reply
+     * consumer is never transacted.
+     */
     public void setTransactedInOut(boolean transactedInOut) {
         this.transactedInOut = transactedInOut;
     }
@@ -1551,6 +1786,11 @@ public class JmsConfiguration implements Cloneable {
         return lazyCreateTransactionManager;
     }
 
+    /**
+     * Whether Camel creates a JmsTransactionManager for the consumer when transacted is enabled and no
+     * transactionManager is set. When disabled, the consumer uses locally transacted JMS sessions without a transaction
+     * manager.
+     */
     public void setLazyCreateTransactionManager(boolean lazyCreating) {
         this.lazyCreateTransactionManager = lazyCreating;
     }
@@ -1559,6 +1799,12 @@ public class JmsConfiguration implements Cloneable {
         return eagerPoisonBody;
     }
 
+    /**
+     * The text that replaces the message body when eagerLoadingOfProperties is enabled and the body or the properties
+     * of the JMS message cannot be read (a poison message), so the message can be processed; the cause is stored as the
+     * exception of the exchange, which is not redelivered. It can be a simple language expression. Set it to false to
+     * turn this off.
+     */
     public void setEagerPoisonBody(String eagerPoisonBody) {
         this.eagerPoisonBody = eagerPoisonBody;
     }
@@ -1567,6 +1813,11 @@ public class JmsConfiguration implements Cloneable {
         return eagerLoadingOfProperties;
     }
 
+    /**
+     * Whether the consumer reads the body and the properties of a JMS message as soon as it receives it, instead of
+     * when the route uses them. This is generally less efficient, but catches problems of the JMS provider with the
+     * message early. See also eagerPoisonBody.
+     */
     public void setEagerLoadingOfProperties(boolean eagerLoadingOfProperties) {
         this.eagerLoadingOfProperties = eagerLoadingOfProperties;
     }
@@ -1575,10 +1826,25 @@ public class JmsConfiguration implements Cloneable {
         return disableReplyTo;
     }
 
+    /**
+     * Whether to disable request/reply. A consumer then ignores the JMSReplyTo of the received messages and sends no
+     * reply, for example when another part of the application sends the reply, or when Camel routes the messages from
+     * one message broker to another. A producer sends the messages as InOnly and without JMSReplyTo, also when the
+     * exchange is InOut.
+     */
     public void setDisableReplyTo(boolean disableReplyTo) {
         this.disableReplyTo = disableReplyTo;
     }
 
+    /**
+     * Whether the producer sends each message with the QoS values of the message instead of those of the endpoint: the
+     * JMSPriority, JMSDeliveryMode and JMSExpiration headers, of which you can set all or only some. JMSExpiration is
+     * the time in milliseconds at which the message expires, which is turned into the time to live. Without a
+     * JMSExpiration header the timeToLive of the endpoint (or the requestTimeout of request/reply) is used. Without a
+     * JMSDeliveryMode or JMSPriority header the values of the JMS message are used: PERSISTENT and the default priority
+     * of the JMS provider, or those of a received JMS message that is sent on. Also keeps the JMSReplyTo of a message
+     * sent as InOnly. In contrast, explicitQosEnabled uses the options of the endpoint.
+     */
     public void setPreserveMessageQos(boolean preserveMessageQos) {
         this.preserveMessageQos = preserveMessageQos;
     }
@@ -1886,6 +2152,10 @@ public class JmsConfiguration implements Cloneable {
         return alwaysCopyMessage;
     }
 
+    /**
+     * Whether the producer always creates a new JMS message from the Camel message, instead of sending a received JMS
+     * message as it is (when the route did not change it). Camel enables it when replyToDestinationSelectorName is set.
+     */
     public void setAlwaysCopyMessage(boolean alwaysCopyMessage) {
         this.alwaysCopyMessage = alwaysCopyMessage;
     }
@@ -1894,6 +2164,11 @@ public class JmsConfiguration implements Cloneable {
         return useMessageIDAsCorrelationID;
     }
 
+    /**
+     * Whether request/reply over JMS correlates the reply with the JMSMessageID of the request, instead of a
+     * JMSCorrelationID that the producer sets: the replier must set the JMSCorrelationID of the reply to the
+     * JMSMessageID of the request, which a consumer does when this option is enabled.
+     */
     public void setUseMessageIDAsCorrelationID(boolean useMessageIDAsCorrelationID) {
         this.useMessageIDAsCorrelationID = useMessageIDAsCorrelationID;
     }
@@ -1902,6 +2177,11 @@ public class JmsConfiguration implements Cloneable {
         return requestTimeout;
     }
 
+    /**
+     * The time in milliseconds that the producer waits for the reply with request/reply over JMS (InOut). The
+     * CamelJmsRequestTimeout header overrides it for a message. Also used as the time to live of the request, unless
+     * timeToLive is set or disableTimeToLive is enabled. See also requestTimeoutCheckerInterval.
+     */
     public void setRequestTimeout(long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -1923,6 +2203,11 @@ public class JmsConfiguration implements Cloneable {
         return replyTo;
     }
 
+    /**
+     * The reply destination. A producer doing request/reply over JMS sets it as JMSReplyTo of the request and receives
+     * the replies from it (see replyToType); without it, a temporary queue is used. A consumer sends its replies to it,
+     * instead of to the JMSReplyTo of the received message.
+     */
     public void setReplyTo(String replyToDestination) {
         this.replyTo = normalizeDestinationName(replyToDestination);
     }
@@ -1931,6 +2216,12 @@ public class JmsConfiguration implements Cloneable {
         return replyToDestinationSelectorName;
     }
 
+    /**
+     * The name of a JMS property that the producer sets on each request to a value unique to the producer, and that its
+     * reply consumer selects the replies on (a fixed JMS message selector), so the producer receives only its own
+     * replies from a Shared reply queue. The reply must carry the property with the same value. Enables
+     * alwaysCopyMessage.
+     */
     public void setReplyToDestinationSelectorName(String replyToDestinationSelectorName) {
         this.replyToDestinationSelectorName = replyToDestinationSelectorName;
         // in the case of consumer -> producer and a named replyTo correlation selector
@@ -1945,6 +2236,11 @@ public class JmsConfiguration implements Cloneable {
         return replyToOverride;
     }
 
+    /**
+     * The destination to set as JMSReplyTo of the messages sent, instead of the reply queue (replyTo, or the temporary
+     * queue) that the producer receives the replies from. Useful when a remote system receives the message, and the
+     * reply reaches the reply queue of the producer in another way.
+     */
     public void setReplyToOverride(String replyToDestination) {
         this.replyToOverride = normalizeDestinationName(replyToDestination);
     }
@@ -1953,6 +2249,10 @@ public class JmsConfiguration implements Cloneable {
         return replyToSameDestinationAllowed;
     }
 
+    /**
+     * Whether the consumer may send a reply to the destination it consumes from. Disabled by default, to prevent an
+     * endless loop of consuming and sending back the same message to itself.
+     */
     public void setReplyToSameDestinationAllowed(boolean replyToSameDestinationAllowed) {
         this.replyToSameDestinationAllowed = replyToSameDestinationAllowed;
     }
@@ -1961,6 +2261,12 @@ public class JmsConfiguration implements Cloneable {
         return jmsMessageType;
     }
 
+    /**
+     * The JMS message type (Bytes, Map, Object, Stream or Text) of the messages that the producer sends (also the
+     * requests of request/reply) and of the replies that the consumer sends, instead of the type that Camel chooses
+     * from the message body. The CamelJmsMessageType header overrides it. Not used when receiving, as a received
+     * message keeps the type that its sender chose. Object requires objectMessageEnabled.
+     */
     public void setJmsMessageType(JmsMessageType jmsMessageType) {
         if (jmsMessageType == JmsMessageType.Blob && !supportBlobMessage()) {
             throw new IllegalArgumentException("BlobMessage is not supported by this implementation");
@@ -1984,6 +2290,12 @@ public class JmsConfiguration implements Cloneable {
         return jmsKeyFormatStrategy;
     }
 
+    /**
+     * The strategy that encodes the names of the Camel headers into valid JMS property names when sending, and decodes
+     * them back when receiving: default replaces a dot with _DOT_ and a hyphen with _HYPHEN_, and passthrough keeps the
+     * names as they are (for JMS brokers that accept such names). You can also refer to your own implementation of
+     * org.apache.camel.component.jms.JmsKeyFormatStrategy with the # notation.
+     */
     public void setJmsKeyFormatStrategy(JmsKeyFormatStrategy jmsKeyFormatStrategy) {
         this.jmsKeyFormatStrategy = jmsKeyFormatStrategy;
     }
@@ -1992,6 +2304,13 @@ public class JmsConfiguration implements Cloneable {
         return transferExchange;
     }
 
+    /**
+     * Whether to send the exchange instead of only the body and headers: the in and out body and headers, the exchange
+     * properties and variables, and the exception, as a Java serialized jakarta.jms.ObjectMessage. Values that are not
+     * serializable are left out and logged at WARN level. Must be enabled on both the producer and the consumer, and
+     * requires objectMessageEnabled. Use it with caution: Java serialization couples the producers and the consumers to
+     * compatible Camel versions.
+     */
     public void setTransferExchange(boolean transferExchange) {
         this.transferExchange = transferExchange;
     }
@@ -2000,6 +2319,11 @@ public class JmsConfiguration implements Cloneable {
         return allowSerializedHeaders;
     }
 
+    /**
+     * Whether transferExchange also sends the headers (and exchange properties and variables) whose values are other
+     * serializable objects; otherwise only the values of the types String, Number, Character, Boolean and Date are
+     * sent, and the others are left out and logged at WARN level. Applies only when transferExchange is enabled.
+     */
     public void setAllowSerializedHeaders(boolean allowSerializedHeaders) {
         this.allowSerializedHeaders = allowSerializedHeaders;
     }
@@ -2009,13 +2333,13 @@ public class JmsConfiguration implements Cloneable {
     }
 
     /**
-     * Sets an {@link java.io.ObjectInputFilter} pattern (same syntax as {@code jdk.serialFilter}) applied as a
-     * defense-in-depth check on the class of the body returned by {@link jakarta.jms.ObjectMessage#getObject()}. The
-     * pattern is evaluated after the JMS provider has deserialized the payload, so this option alone does not prevent
-     * gadget-chain execution that happens inside the provider's {@code ObjectInputStream}; to block such attacks, also
-     * configure the JMS provider's own deserialization filter and/or the JVM-wide {@code -Djdk.serialFilter}. When this
-     * option is not set and no JVM-wide filter is configured, a conservative default filter denying {@code java.net.**}
-     * and otherwise allowing {@code java.**}, {@code javax.**} and {@code org.apache.camel.**} is applied.
+     * Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied as a defense-in-depth check on the class of
+     * the body returned by jakarta.jms.ObjectMessage.getObject(). The pattern is evaluated after the JMS provider has
+     * deserialized the payload, so this option alone does not prevent gadget-chain execution that happens inside the
+     * provider's ObjectInputStream; to block such attacks, also configure the JMS provider's own deserialization filter
+     * and/or the JVM-wide -Djdk.serialFilter. When this option is not set and no JVM-wide filter is configured, a
+     * conservative default filter denying java.net.** and otherwise allowing java.**, javax.** and org.apache.camel.**
+     * is applied.
      */
     public void setDeserializationFilter(String deserializationFilter) {
         this.deserializationFilter = deserializationFilter;
@@ -2040,6 +2364,14 @@ public class JmsConfiguration implements Cloneable {
         return transferException;
     }
 
+    /**
+     * Whether the consumer of request/reply (InOut) sends the exception of a failed exchange back as the reply, in a
+     * jakarta.jms.ObjectMessage, and the producer rethrows it; the exception may be wrapped, such as in
+     * org.apache.camel.RuntimeCamelException. This allows you to use Camel JMS as a bridge in your routing, for example
+     * with persistent queues for robust routing. Takes precedence over transferExchange. Must be enabled on both the
+     * producer and the consumer, requires objectMessageEnabled, and the exception must be serializable. Use it with
+     * caution: Java serialization couples the producers and the consumers to compatible classes.
+     */
     public void setTransferException(boolean transferException) {
         this.transferException = transferException;
     }
@@ -2075,6 +2407,10 @@ public class JmsConfiguration implements Cloneable {
         return testConnectionOnStartup;
     }
 
+    /**
+     * Whether the consumers and producers create (and close) a JMS connection when they start, so that Camel fails to
+     * start, with an exception, when the JMS broker cannot be reached, instead of starting with failed connections.
+     */
     public void setTestConnectionOnStartup(boolean testConnectionOnStartup) {
         this.testConnectionOnStartup = testConnectionOnStartup;
     }
@@ -2096,6 +2432,11 @@ public class JmsConfiguration implements Cloneable {
         return disableTimeToLive;
     }
 
+    /**
+     * Whether to send the messages without a time to live, so they do not expire, also when timeToLive is set. By
+     * default request/reply over JMS sends the request with requestTimeout as time to live, which requires the clocks
+     * of the sending and the receiving systems to be in sync; enable this option to avoid that.
+     */
     public void setDisableTimeToLive(boolean disableTimeToLive) {
         this.disableTimeToLive = disableTimeToLive;
     }
@@ -2104,6 +2445,13 @@ public class JmsConfiguration implements Cloneable {
         return replyToType;
     }
 
+    /**
+     * The kind of reply queue of request/reply over JMS: Temporary (a temporary queue of the producer, the default
+     * without replyTo, and not allowed with replyTo), Shared (the replyTo queue, which others may use as well, so the
+     * reply consumer selects its replies with a JMS message selector; the default with replyTo, and slower than the
+     * others) or Exclusive (the replyTo queue, which only this producer uses, so no selector is needed). See the
+     * documentation about the implications in a clustered environment.
+     */
     public void setReplyToType(ReplyToType replyToType) {
         this.replyToType = replyToType;
     }
@@ -2124,6 +2472,13 @@ public class JmsConfiguration implements Cloneable {
         this.asyncConsumer = asyncConsumer;
     }
 
+    /**
+     * The cache level of the DefaultMessageListenerContainer of the reply consumer of request/reply over JMS. By
+     * default Camel uses CACHE_CONSUMER for a temporary or Exclusive reply queue, and for a Shared reply queue with
+     * replyToDestinationSelectorName, and CACHE_SESSION for a Shared reply queue without it (whose message selector
+     * changes with the requests). Some JMS brokers, such as IBM WebSphere, may require CACHE_NONE, which is not allowed
+     * with temporary reply queues.
+     */
     public void setReplyToCacheLevelName(String name) {
         this.replyToCacheLevelName = name;
     }
@@ -2137,7 +2492,7 @@ public class JmsConfiguration implements Cloneable {
     }
 
     /**
-     * Whether to allow sending messages without a body. If this option is false and the message body is null, then an
+     * Whether to allow sending messages without a body. If this option is false and the message body is null, then a
      * JMSException is thrown.
      */
     public void setAllowNullBody(boolean allowNullBody) {
@@ -2148,6 +2503,11 @@ public class JmsConfiguration implements Cloneable {
         return messageListenerContainerFactory;
     }
 
+    /**
+     * The MessageListenerContainerFactory that creates the
+     * org.springframework.jms.listener.AbstractMessageListenerContainer of the consumer (and of the reply consumer when
+     * replyToConsumerType is Custom). Setting it sets consumerType to Custom.
+     */
     public void setMessageListenerContainerFactory(MessageListenerContainerFactory messageListenerContainerFactory) {
         this.messageListenerContainerFactory = messageListenerContainerFactory;
     }
@@ -2156,6 +2516,10 @@ public class JmsConfiguration implements Cloneable {
         return includeSentJMSMessageID;
     }
 
+    /**
+     * Whether the producer sets the JMSMessageID header to the JMSMessageID that the JMS provider assigned to the
+     * message sent. Only for messages sent as InOnly (fire and forget).
+     */
     public void setIncludeSentJMSMessageID(boolean includeSentJMSMessageID) {
         this.includeSentJMSMessageID = includeSentJMSMessageID;
     }
@@ -2169,7 +2533,7 @@ public class JmsConfiguration implements Cloneable {
      * endpoints and the ReplyTo consumer of producer endpoints. Possible values: SimpleAsync (uses Spring's
      * SimpleAsyncTaskExecutor) or ThreadPool (uses Spring's ThreadPoolTaskExecutor with optimal values - cached
      * threadpool-like). If not set, it defaults to the previous behavior, which uses a cached thread pool for consumer
-     * endpoints and SimpleAsync for reply consumers. The use of ThreadPool is recommended to reduce "thread trash" in
+     * endpoints and SimpleAsync for reply consumers. The use of ThreadPool is recommended to reduce thread trash in
      * elastic configurations with dynamically increasing and decreasing concurrent consumers.
      */
     public void setDefaultTaskExecutorType(DefaultTaskExecutorType defaultTaskExecutorType) {
@@ -2180,6 +2544,11 @@ public class JmsConfiguration implements Cloneable {
         return includeAllJMSXProperties;
     }
 
+    /**
+     * Whether the JMSX headers defined by the JMS specification that the JMS provider sets (JMSXUserID, JMSXAppID,
+     * JMSXDeliveryCount, JMSXProducerTXID, JMSXConsumerTXID, JMSXRcvTimestamp and JMSXState) are also sent as JMS
+     * properties when sending a message; by default they are left out. Not used with a custom headerFilterStrategy.
+     */
     public void setIncludeAllJMSXProperties(boolean includeAllJMSXProperties) {
         this.includeAllJMSXProperties = includeAllJMSXProperties;
     }
@@ -2188,6 +2557,10 @@ public class JmsConfiguration implements Cloneable {
         return messageCreatedStrategy;
     }
 
+    /**
+     * A MessageCreatedStrategy that Camel invokes each time it creates a jakarta.jms.Message to send, so the message
+     * can be customized.
+     */
     public void setMessageCreatedStrategy(MessageCreatedStrategy messageCreatedStrategy) {
         this.messageCreatedStrategy = messageCreatedStrategy;
     }
@@ -2196,10 +2569,19 @@ public class JmsConfiguration implements Cloneable {
         return selector;
     }
 
+    /**
+     * The JMS message selector (an SQL-92 conditional expression on the JMS headers and properties of the messages,
+     * such as color = 'red') that the consumer uses to receive only the matching messages.
+     */
     public void setSelector(String selector) {
         this.selector = selector;
     }
 
+    /**
+     * The name of the JMS property that request/reply over JMS (InOut) correlates the request and the reply with,
+     * instead of JMSCorrelationID. The producer generates its value, unless the message has a header with that name,
+     * and the reply must carry it. JMSCorrelationID is then not used, nor set by Camel.
+     */
     public void setCorrelationProperty(final String correlationProperty) {
         this.correlationProperty = correlationProperty;
     }
@@ -2212,6 +2594,12 @@ public class JmsConfiguration implements Cloneable {
         return replyCorrelationProperty;
     }
 
+    /**
+     * The name of the JMS property of the reply that holds the correlation id, for a Shared reply queue without
+     * replyToDestinationSelectorName: the JMS message selector of the reply consumer then matches this property instead
+     * of JMSCorrelationID. In contrast, correlationProperty names the property of the request, and does not change the
+     * selector.
+     */
     public void setReplyCorrelationProperty(String replyCorrelationProperty) {
         this.replyCorrelationProperty = replyCorrelationProperty;
     }
@@ -2221,9 +2609,9 @@ public class JmsConfiguration implements Cloneable {
     }
 
     /**
-     * This option is used to allow additional headers which may have values that are invalid, according to JMS
-     * specification. + For example, some message systems, such as WMQ, do this with header names using prefix
-     * JMS_IBM_MQMD_ containing values with a byte array or other invalid types. + You can specify multiple header names
+     * This option is used to allow additional headers which may have values that are invalid according to JMS
+     * specification. For example, some message systems, such as WMQ, do this with header names using prefix
+     * JMS_IBM_MQMD_ containing values with byte array or other invalid types. You can specify multiple header names
      * separated by comma, and use * as suffix for wildcard matching.
      */
     public void setAllowAdditionalHeaders(String allowAdditionalHeaders) {
@@ -2234,6 +2622,12 @@ public class JmsConfiguration implements Cloneable {
         return subscriptionDurable;
     }
 
+    /**
+     * Whether the topic subscription is durable, so the JMS broker keeps its messages while the consumer is not
+     * connected. Its name is set with subscriptionName. Only for topics: Spring JMS switches the listener container to
+     * the publish-subscribe domain when it is enabled. A durable subscription that is not shared also requires the
+     * clientId option.
+     */
     public void setSubscriptionDurable(boolean subscriptionDurable) {
         this.subscriptionDurable = subscriptionDurable;
     }
@@ -2242,6 +2636,12 @@ public class JmsConfiguration implements Cloneable {
         return subscriptionShared;
     }
 
+    /**
+     * Whether the topic subscription is shared (JMS 2.0), so its consumers (the concurrent consumers, and those of
+     * other connections that use the same subscriptionName) share its messages, instead of each receiving every
+     * message. Can be combined with subscriptionDurable. Only for topics: Spring JMS switches the listener container to
+     * the publish-subscribe domain when it is enabled. Requires a JMS 2.0 message broker.
+     */
     public void setSubscriptionShared(boolean subscriptionShared) {
         this.subscriptionShared = subscriptionShared;
     }
@@ -2250,6 +2650,12 @@ public class JmsConfiguration implements Cloneable {
         return subscriptionName;
     }
 
+    /**
+     * The name of the shared or durable topic subscription to create. It must be unique within the JMS client id of the
+     * connection. Defaults to the class name of the message listener
+     * (org.apache.camel.component.jms.EndpointMessageListener). A subscription that is not shared allows only one
+     * concurrent consumer.
+     */
     public void setSubscriptionName(String subscriptionName) {
         this.subscriptionName = subscriptionName;
     }
@@ -2273,6 +2679,10 @@ public class JmsConfiguration implements Cloneable {
         return formatDateHeadersToIso8601;
     }
 
+    /**
+     * Whether the java.util.Date headers are sent as JMS string properties in the ISO 8601 format (in UTC), instead of
+     * the format of Date.toString().
+     */
     public void setFormatDateHeadersToIso8601(boolean formatDateHeadersToIso8601) {
         this.formatDateHeadersToIso8601 = formatDateHeadersToIso8601;
     }
@@ -2281,6 +2691,10 @@ public class JmsConfiguration implements Cloneable {
         return deliveryDelay;
     }
 
+    /**
+     * The delivery delay in milliseconds of the messages sent: the JMS broker delivers a message no earlier than this
+     * delay after it was sent. The default -1 sets none. Requires a JMS 2.0 message broker.
+     */
     public void setDeliveryDelay(long deliveryDelay) {
         this.deliveryDelay = deliveryDelay;
     }
@@ -2289,10 +2703,22 @@ public class JmsConfiguration implements Cloneable {
         return artemisStreamingEnabled;
     }
 
+    /**
+     * Whether to use the large message streaming of Apache ActiveMQ Artemis: the producer streams the body into a
+     * BytesMessage (instead of a StreamMessage) with the JMS_AMQ_InputStream property, and the consumer streams a large
+     * BytesMessage into a stream cache with the JMS_AMQ_SaveStream property, instead of reading the whole body into
+     * memory. Only enable it with Apache ActiveMQ Artemis.
+     */
     public void setArtemisStreamingEnabled(boolean artemisStreamingEnabled) {
         this.artemisStreamingEnabled = artemisStreamingEnabled;
     }
 
+    /**
+     * The consumer priority of the consumer on an Apache ActiveMQ Artemis broker, which Camel adds to the destination
+     * name as the consumer-priority parameter (0, the default, adds none). The broker delivers the messages to the
+     * consumers of the highest priority (round-robin between those of the same priority), and to consumers of a lower
+     * priority only when those have no credit or do not accept the message, for example because of their selector.
+     */
     public void setArtemisConsumerPriority(int priority) {
         this.artemisConsumerPriority = priority;
     }
@@ -2305,6 +2731,10 @@ public class JmsConfiguration implements Cloneable {
         return browseLimit;
     }
 
+    /**
+     * The maximum number of messages that browsing the queue of the endpoint (with a JMS QueueBrowser) reads into
+     * memory and returns. Use 0 for unlimited.
+     */
     public void setBrowseLimit(int browseLimit) {
         this.browseLimit = browseLimit;
     }
@@ -2313,6 +2743,11 @@ public class JmsConfiguration implements Cloneable {
         return synchronous;
     }
 
+    /**
+     * Whether to process strictly synchronously: the consumer processes each message in the thread that received it
+     * (also when asyncConsumer is enabled), and the producer blocks the calling thread until request/reply over JMS has
+     * received its reply.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
