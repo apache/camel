@@ -139,6 +139,10 @@ public class ElasticsearchConfiguration {
         return from;
     }
 
+    /**
+     * The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces the from of the
+     * body, and the CamelElasticsearchFrom header replaces this option.
+     */
     public void setFrom(Integer from) {
         this.from = from;
     }
@@ -147,6 +151,10 @@ public class ElasticsearchConfiguration {
         return size;
     }
 
+    /**
+     * The maximum number of hits that Search returns when the body is JSON text or a Map. It replaces the size of the
+     * body, and the CamelElasticsearchSize header replaces this option.
+     */
     public void setSize(Integer size) {
         this.size = size;
     }
@@ -155,6 +163,10 @@ public class ElasticsearchConfiguration {
         return clusterName;
     }
 
+    /**
+     * The name of the Elasticsearch cluster. The producer uses it only in its log messages: the hostAddresses option or
+     * the client option of the component sets the nodes to connect to.
+     */
     public void setClusterName(String clusterName) {
         this.clusterName = clusterName;
     }
@@ -163,6 +175,11 @@ public class ElasticsearchConfiguration {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelElasticsearchOperation header replaces this option. A request
+     * of the Elasticsearch Java API Client in the body, such as an IndexRequest or a SearchRequest, sets the operation
+     * by its type and replaces both.
+     */
     public void setOperation(ElasticsearchOperation operation) {
         this.operation = operation;
     }
@@ -171,6 +188,11 @@ public class ElasticsearchConfiguration {
         return indexName;
     }
 
+    /**
+     * The name of the index that the operation acts on. Bulk uses it as the default index of its operations, and
+     * DeleteIndex deletes this index instead of the one named by the body. The CamelElasticsearchIndexName header
+     * replaces this option, and a request of the Elasticsearch Java API Client in the body keeps its own index.
+     */
     public void setIndexName(String indexName) {
         this.indexName = indexName;
     }
@@ -179,6 +201,11 @@ public class ElasticsearchConfiguration {
         return hostAddresses;
     }
 
+    /**
+     * The comma-separated list of the nodes to connect to, each as host:port, for example es1:9200,es2:9200. The port
+     * is 9200 if not set, and the scheme is https when enableSSL is set. Required unless the client option of the
+     * component is set.
+     */
     public void setHostAddresses(String hostAddresses) {
         this.hostAddresses = hostAddresses;
     }
@@ -187,6 +214,10 @@ public class ElasticsearchConfiguration {
         return waitForActiveShards;
     }
 
+    /**
+     * The number of active shard copies that Index and Update wait for before they write. The default of 1 waits only
+     * for the primary shard. The CamelElasticsearchWaitForActiveShards header replaces this option.
+     */
     public void setWaitForActiveShards(int waitForActiveShards) {
         this.waitForActiveShards = waitForActiveShards;
     }
@@ -203,6 +234,10 @@ public class ElasticsearchConfiguration {
         return socketTimeout;
     }
 
+    /**
+     * The socket timeout in milliseconds: the longest time that the client waits for data from a node before the
+     * request fails. Not used when the client option of the component is set.
+     */
     public void setSocketTimeout(int socketTimeout) {
         this.socketTimeout = socketTimeout;
     }
@@ -211,6 +246,10 @@ public class ElasticsearchConfiguration {
         return connectionTimeout;
     }
 
+    /**
+     * The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a
+     * node. Not used when the client option of the component is set.
+     */
     public void setConnectionTimeout(int connectionTimeout) {
         this.connectionTimeout = connectionTimeout;
     }
@@ -243,6 +282,10 @@ public class ElasticsearchConfiguration {
         return enableSSL;
     }
 
+    /**
+     * Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default SSLContext of the JVM is
+     * used unless sslContextParameters or certificatePath is set.
+     */
     public void setEnableSSL(boolean enableSSL) {
         this.enableSSL = enableSSL;
     }
@@ -251,6 +294,11 @@ public class ElasticsearchConfiguration {
         return certificatePath;
     }
 
+    /**
+     * The CA certificate, in X.509 format, that the client trusts for HTTPS instead of the default trust store of the
+     * JVM. It is loaded from the classpath by default, or with the prefix classpath:, file: or http:. It needs
+     * enableSSL, and sslContextParameters takes precedence.
+     */
     public void setCertificatePath(String certificatePath) {
         this.certificatePath = certificatePath;
     }
@@ -259,6 +307,10 @@ public class ElasticsearchConfiguration {
         return sslContextParameters;
     }
 
+    /**
+     * To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and
+     * signature schemes of the HTTPS connection. It takes precedence over certificatePath, and it needs enableSSL.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -271,6 +323,10 @@ public class ElasticsearchConfiguration {
         return maxRetryTimeout;
     }
 
+    /**
+     * Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current
+     * client.
+     */
     @Deprecated
     public void setMaxRetryTimeout(int maxRetryTimeout) {
         this.maxRetryTimeout = maxRetryTimeout;
@@ -280,6 +336,11 @@ public class ElasticsearchConfiguration {
         return disconnect;
     }
 
+    /**
+     * Whether the producer creates the client for each exchange and closes it when the exchange is done, or with
+     * useScroll when the scroll iterator is closed, instead of keeping one client from its start to its stop. Not used
+     * when the client option of the component is set.
+     */
     public void setDisconnect(boolean disconnect) {
         this.disconnect = disconnect;
     }
@@ -288,6 +349,12 @@ public class ElasticsearchConfiguration {
         return enableSniffer;
     }
 
+    /**
+     * Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the cluster from its
+     * Nodes Info API at an interval and updates the nodes that the client uses. The nodes it finds get the scheme of
+     * the configured hosts: https when enableSSL is set. Not used when the client option of the component is set or
+     * autowired, as Spring Boot does.
+     */
     public void setEnableSniffer(boolean enableSniffer) {
         this.enableSniffer = enableSniffer;
     }
@@ -296,6 +363,9 @@ public class ElasticsearchConfiguration {
         return snifferInterval;
     }
 
+    /**
+     * The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set.
+     */
     public void setSnifferInterval(int snifferInterval) {
         this.snifferInterval = snifferInterval;
     }
@@ -304,6 +374,10 @@ public class ElasticsearchConfiguration {
         return sniffAfterFailureDelay;
     }
 
+    /**
+     * The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed request, when
+     * enableSniffer is set.
+     */
     public void setSniffAfterFailureDelay(int sniffAfterFailureDelay) {
         this.sniffAfterFailureDelay = sniffAfterFailureDelay;
     }
@@ -312,6 +386,11 @@ public class ElasticsearchConfiguration {
         return useScroll;
     }
 
+    /**
+     * Whether Search reads all the hits with the scroll API. The body is then an ElasticsearchScrollRequestIterator of
+     * the hits, which sends the scroll requests while it is read and is to be closed after use. The
+     * CamelElasticsearchUseScroll header replaces this option.
+     */
     public void setUseScroll(boolean useScroll) {
         this.useScroll = useScroll;
     }
@@ -320,6 +399,10 @@ public class ElasticsearchConfiguration {
         return scrollKeepAliveMs;
     }
 
+    /**
+     * The time in milliseconds that Elasticsearch keeps the search context of a scroll alive between two scroll
+     * requests, when useScroll is set. The CamelElasticsearchScrollKeepAliveMs header replaces this option.
+     */
     public void setScrollKeepAliveMs(int scrollKeepAliveMs) {
         this.scrollKeepAliveMs = scrollKeepAliveMs;
     }
@@ -328,6 +411,11 @@ public class ElasticsearchConfiguration {
         return documentClass;
     }
 
+    /**
+     * The class to which the documents in the responses of GetById, MultiGet, Search and MultiSearch are deserialized.
+     * The default is the Jackson ObjectNode. The CamelElasticsearchDocumentClass header replaces this option when
+     * allowDocumentClassFromHeader is enabled.
+     */
     public void setDocumentClass(Class<?> documentClass) {
         this.documentClass = documentClass;
     }
@@ -336,6 +424,11 @@ public class ElasticsearchConfiguration {
         return allowDocumentClassFromHeader;
     }
 
+    /**
+     * Whether the CamelElasticsearchDocumentClass header, when set, is used instead of the documentClass option as the
+     * class to which the documents in the responses are deserialized. The header is ignored by default. Enable it only
+     * when the routes control the value of the header.
+     */
     public void setAllowDocumentClassFromHeader(boolean allowDocumentClassFromHeader) {
         this.allowDocumentClassFromHeader = allowDocumentClassFromHeader;
     }
@@ -344,6 +437,11 @@ public class ElasticsearchConfiguration {
         return enableDocumentOnlyMode;
     }
 
+    /**
+     * Whether the body of Update is only the partial document to merge into the document. If false, the body is the
+     * request body of the Update API, such as {"doc": {...}} or a script. Only JSON text, bytes, a stream, a file or a
+     * Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode header replaces this option.
+     */
     public void setEnableDocumentOnlyMode(boolean enableDocumentOnlyMode) {
         this.enableDocumentOnlyMode = enableDocumentOnlyMode;
     }

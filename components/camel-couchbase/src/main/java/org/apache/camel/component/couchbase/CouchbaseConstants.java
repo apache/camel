@@ -31,27 +31,48 @@ public interface CouchbaseConstants {
     String COUCHBASE_DELETE = "CCB_DEL";
     String DEFAULT_DESIGN_DOCUMENT_NAME = "beer";
     String DEFAULT_VIEWNAME = "brewery_beers";
+    /**
+     * The key of the view row, as text: a key that is not a string, such as the compound key [2024, "orders"], as its
+     * JSON text. Only with useView=true
+     */
     @Metadata(label = "consumer", description = "The key of the view row, as text: a key that is not a string, such as the"
                                                 + " compound key [2024, \"orders\"], as its JSON text. Only with useView=true",
               javaType = "String")
     String HEADER_KEY = "CamelCouchbaseKey";
+    /**
+     * The id of the document. The consumer sets it on each message, except for a row of a reduce view. The producer
+     * works on the document with this id, else on the one of the key option, and leaves the header on the message
+     */
     @Metadata(description = "The id of the document. The consumer sets it on each message, except for a row of a reduce view."
                             + " The producer works on the document with this id, else on the one of the key option, and"
                             + " leaves the header on the message",
               javaType = "String")
     String HEADER_ID = "CamelCouchbaseId";
+    /**
+     * The expiry of the document that CCB_PUT stores, in seconds. 0, the default, means the document does not expire
+     */
     @Metadata(label = "producer",
               description = "The expiry of the document that CCB_PUT stores, in seconds. 0, the default, means"
                             + " the document does not expire",
               javaType = "String")
     String HEADER_TTL = "CamelCouchbaseTtl";
+    /**
+     * The name of the design document of the view query. Only with useView=true
+     */
     @Metadata(label = "consumer", description = "The name of the design document of the view query. Only with useView=true",
               javaType = "String")
     String HEADER_DESIGN_DOCUMENT_NAME = "CamelCouchbaseDesignDocumentName";
+    /**
+     * The name of the view of the view query. Only with useView=true
+     */
     @Metadata(label = "consumer", description = "The name of the view of the view query. Only with useView=true",
               javaType = "String")
     String HEADER_VIEWNAME = "CamelCouchbaseViewName";
 
+    /**
+     * Not a message header: the name of the ResumeAction bean that the consumer looks up in the registry when it starts
+     * with a resume strategy
+     */
     @Metadata(label = "consumer",
               description = "Not a message header: the name of the ResumeAction bean that the consumer looks up in the registry"
                             + " when it starts with a resume strategy",

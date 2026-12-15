@@ -32,7 +32,12 @@ import org.apache.camel.util.ObjectHelper;
 @Component("controlbus")
 public class ControlBusComponent extends DefaultComponent {
 
-    @Metadata(label = "security")
+    @Metadata(label = "security",
+              description = "The names of the languages the language command may use, separated by comma, such as "
+                            + "simple. The language command evaluates the message body as an expression, so it is off "
+                            + "until the language is in this list: a controlbus:language endpoint whose language is "
+                            + "not listed fails when it is created. The route actions are not affected. An endpoint "
+                            + "can set its own list.")
     private String allowedLanguages;
 
     private ExecutorService executorService;

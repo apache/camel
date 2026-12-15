@@ -142,6 +142,10 @@ public class OpensearchConfiguration {
         return from;
     }
 
+    /**
+     * The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces the from of the
+     * body, and the CamelOpensearchFrom header replaces this option.
+     */
     public void setFrom(Integer from) {
         this.from = from;
     }
@@ -150,6 +154,10 @@ public class OpensearchConfiguration {
         return size;
     }
 
+    /**
+     * The maximum number of hits that Search returns when the body is JSON text or a Map. It replaces the size of the
+     * body, and the CamelOpensearchSize header replaces this option.
+     */
     public void setSize(Integer size) {
         this.size = size;
     }
@@ -158,6 +166,10 @@ public class OpensearchConfiguration {
         return clusterName;
     }
 
+    /**
+     * The name of the OpenSearch cluster. The producer uses it only in its log messages: the hostAddresses option, the
+     * client option of the component or the openSearchClient option sets the nodes to connect to.
+     */
     public void setClusterName(String clusterName) {
         this.clusterName = clusterName;
     }
@@ -166,6 +178,11 @@ public class OpensearchConfiguration {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelOpensearchOperation header replaces this option. A request of
+     * the OpenSearch Java client in the body, such as an IndexRequest or a SearchRequest, sets the operation by its
+     * type and replaces both.
+     */
     public void setOperation(OpensearchOperation operation) {
         this.operation = operation;
     }
@@ -174,6 +191,11 @@ public class OpensearchConfiguration {
         return indexName;
     }
 
+    /**
+     * The name of the index that the operation acts on. Bulk uses it as the default index of its operations, and
+     * DeleteIndex deletes this index instead of the one named by the body. The CamelOpensearchIndexName header replaces
+     * this option, and a request of the OpenSearch Java client in the body keeps its own index.
+     */
     public void setIndexName(String indexName) {
         this.indexName = indexName;
     }
@@ -182,6 +204,11 @@ public class OpensearchConfiguration {
         return hostAddresses;
     }
 
+    /**
+     * The comma-separated list of the nodes to connect to, each as host:port or [host]:port for IPv6, for example
+     * os1:9200,os2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set. Required unless
+     * the client option of the component or the openSearchClient option is set.
+     */
     public void setHostAddresses(String hostAddresses) {
         this.hostAddresses = hostAddresses;
     }
@@ -190,6 +217,10 @@ public class OpensearchConfiguration {
         return waitForActiveShards;
     }
 
+    /**
+     * The number of active shard copies that Index and Update wait for before they write. The default of 1 waits only
+     * for the primary shard. The CamelOpensearchWaitForActiveShards header replaces this option.
+     */
     public void setWaitForActiveShards(int waitForActiveShards) {
         this.waitForActiveShards = waitForActiveShards;
     }
@@ -206,6 +237,10 @@ public class OpensearchConfiguration {
         return socketTimeout;
     }
 
+    /**
+     * The socket timeout in milliseconds: the longest time that the client waits for data from a node before the
+     * request fails. Not used when the client option of the component or the openSearchClient option is set.
+     */
     public void setSocketTimeout(int socketTimeout) {
         this.socketTimeout = socketTimeout;
     }
@@ -214,6 +249,10 @@ public class OpensearchConfiguration {
         return connectionTimeout;
     }
 
+    /**
+     * The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a
+     * node. Not used when the client option of the component or the openSearchClient option is set.
+     */
     public void setConnectionTimeout(int connectionTimeout) {
         this.connectionTimeout = connectionTimeout;
     }
@@ -246,6 +285,10 @@ public class OpensearchConfiguration {
         return enableSSL;
     }
 
+    /**
+     * Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default SSLContext of the JVM is
+     * used unless sslContextParameters or certificatePath is set.
+     */
     public void setEnableSSL(boolean enableSSL) {
         this.enableSSL = enableSSL;
     }
@@ -254,6 +297,11 @@ public class OpensearchConfiguration {
         return certificatePath;
     }
 
+    /**
+     * The CA certificate, in X.509 format, that the client trusts for the HTTPS connections to the OpenSearch cluster.
+     * It is loaded from the classpath by default, or with the prefix classpath:, file: or http:. It needs enableSSL,
+     * and sslContextParameters takes precedence.
+     */
     public void setCertificatePath(String certificatePath) {
         this.certificatePath = certificatePath;
     }
@@ -266,6 +314,10 @@ public class OpensearchConfiguration {
         return maxRetryTimeout;
     }
 
+    /**
+     * Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current
+     * client.
+     */
     @Deprecated
     public void setMaxRetryTimeout(int maxRetryTimeout) {
         this.maxRetryTimeout = maxRetryTimeout;
@@ -275,6 +327,11 @@ public class OpensearchConfiguration {
         return disconnect;
     }
 
+    /**
+     * Whether the producer creates the client for each exchange and closes it when the exchange is done, instead of
+     * keeping one client from its start to its stop. Not used when the client option of the component or the
+     * openSearchClient option is set.
+     */
     public void setDisconnect(boolean disconnect) {
         this.disconnect = disconnect;
     }
@@ -283,6 +340,12 @@ public class OpensearchConfiguration {
         return enableSniffer;
     }
 
+    /**
+     * Whether to start the Sniffer of the OpenSearch REST client, which reads the nodes of the cluster from its Nodes
+     * Info API at an interval and updates the nodes that the client uses. The nodes it finds get the scheme of the
+     * configured hosts: https when enableSSL is set. Not used when the client option of the component or the
+     * openSearchClient option is set.
+     */
     public void setEnableSniffer(boolean enableSniffer) {
         this.enableSniffer = enableSniffer;
     }
@@ -291,6 +354,10 @@ public class OpensearchConfiguration {
         return snifferInterval;
     }
 
+    /**
+     * The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set. It must be
+     * greater than 0.
+     */
     public void setSnifferInterval(int snifferInterval) {
         this.snifferInterval = snifferInterval;
     }
@@ -299,6 +366,10 @@ public class OpensearchConfiguration {
         return sniffAfterFailureDelay;
     }
 
+    /**
+     * The delay in milliseconds before the Sniffer reads the nodes of the cluster after a failed request, when
+     * enableSniffer is set. The sniffer schedules a read after the delay, in addition to its regular interval.
+     */
     public void setSniffAfterFailureDelay(int sniffAfterFailureDelay) {
         this.sniffAfterFailureDelay = sniffAfterFailureDelay;
     }
@@ -307,6 +378,11 @@ public class OpensearchConfiguration {
         return useScroll;
     }
 
+    /**
+     * Whether Search reads all the hits with the scroll API. The body is then an OpensearchScrollRequestIterator of the
+     * hits, which sends the scroll requests while it is read and is to be closed after use. The
+     * CamelOpensearchUseScroll header replaces this option.
+     */
     public void setUseScroll(boolean useScroll) {
         this.useScroll = useScroll;
     }
@@ -315,6 +391,10 @@ public class OpensearchConfiguration {
         return scrollKeepAliveMs;
     }
 
+    /**
+     * The time in milliseconds that OpenSearch keeps the search context of a scroll alive between two scroll requests,
+     * when useScroll is set. The CamelOpensearchScrollKeepAliveMs header replaces this option.
+     */
     public void setScrollKeepAliveMs(int scrollKeepAliveMs) {
         this.scrollKeepAliveMs = scrollKeepAliveMs;
     }
@@ -323,6 +403,10 @@ public class OpensearchConfiguration {
         return documentClass;
     }
 
+    /**
+     * The class to use when deserializing the documents. The CamelOpensearchDocumentClass header replaces this option
+     * when allowDocumentClassFromHeader is enabled.
+     */
     public void setDocumentClass(Class<?> documentClass) {
         this.documentClass = documentClass;
     }
@@ -331,6 +415,11 @@ public class OpensearchConfiguration {
         return allowDocumentClassFromHeader;
     }
 
+    /**
+     * Whether the CamelOpensearchDocumentClass header, when set, is used instead of the documentClass option as the
+     * class to use when deserializing the documents. The header is ignored by default. Enable it only when the routes
+     * control the value of the header.
+     */
     public void setAllowDocumentClassFromHeader(boolean allowDocumentClassFromHeader) {
         this.allowDocumentClassFromHeader = allowDocumentClassFromHeader;
     }
@@ -339,6 +428,10 @@ public class OpensearchConfiguration {
         return hostnameVerifier;
     }
 
+    /**
+     * The HostnameVerifier to use for the HTTPS connections, when enableSSL is set. By default none is set, and the
+     * HTTP client checks the host name itself.
+     */
     public void setHostnameVerifier(HostnameVerifier hostnameVerifier) {
         this.hostnameVerifier = hostnameVerifier;
     }
@@ -347,6 +440,10 @@ public class OpensearchConfiguration {
         return sslContextParameters;
     }
 
+    /**
+     * To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and
+     * signature schemes of the HTTPS connection. It takes precedence over certificatePath, and it needs enableSSL.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }

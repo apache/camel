@@ -59,6 +59,11 @@ public class SlackComponent extends HealthCheckComponent {
         return webhookUrl;
     }
 
+    /**
+     * The URL of a Slack incoming webhook that the producers post the message to as JSON. It starts with
+     * https://hooks.slack.com/services/. Endpoints use it unless they set their own webhookUrl, and only when no token
+     * is set.
+     */
     public void setWebhookUrl(String webhookUrl) {
         this.webhookUrl = webhookUrl;
     }
@@ -67,6 +72,11 @@ public class SlackComponent extends HealthCheckComponent {
         return token;
     }
 
+    /**
+     * The OAuth token of a Slack app, a bot token (xoxb-) or a user token (xoxp-), that endpoints use unless they set
+     * their own token. The producer needs the chat:write scope, the consumer the history and read scopes of its
+     * conversationType, such as channels:history and channels:read.
+     */
     public void setToken(String token) {
         this.token = token;
     }

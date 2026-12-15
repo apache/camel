@@ -121,19 +121,19 @@ two: check the module itself.
 | camel-coap | `components/camel-coap` | 1 | 0 | |
 | camel-cometd | `components/camel-cometd` | 1 | 0 | |
 | camel-consul | `components/camel-consul` | 2 | 0 | |
-| camel-controlbus | `components/camel-controlbus` | 2 | 0 | |
-| camel-couchbase | `components/camel-couchbase` | 0 | 2 | |
+| camel-controlbus | `components/camel-controlbus` | 2 | 0 | yes |
+| camel-couchbase | `components/camel-couchbase` | 0 | 2 | yes |
 | camel-crypto | `components/camel-crypto` | 0 | 13 | |
 | camel-cxf-rest | `components/camel-cxf/camel-cxf-rest` | 3 | 0 | |
 | camel-cxf-soap | `components/camel-cxf/camel-cxf-soap` | 5 | 0 | |
-| camel-cyberark-vault | `components/camel-cyberark-vault` | 2 | 0 | |
+| camel-cyberark-vault | `components/camel-cyberark-vault` | 2 | 0 | yes |
 | camel-dapr | `components/camel-dapr` | 0 | 39 | yes |
 | camel-dns | `components/camel-dns` | 2 | 1 | |
 | camel-docker | `components/camel-docker` | 8 | 25 | yes |
-| camel-docling | `components/camel-ai/camel-docling` | 0 | 2 | |
+| camel-docling | `components/camel-ai/camel-docling` | 0 | 2 | yes |
 | camel-dynamic-router | `components/camel-dynamic-router` | 0 | 39 | yes |
 | camel-ehcache | `components/camel-ehcache` | 1 | 0 | |
-| camel-elasticsearch | `components/camel-elasticsearch` | 0 | 2 | |
+| camel-elasticsearch | `components/camel-elasticsearch` | 0 | 2 | yes |
 | camel-elasticsearch-rest-client | `components/camel-elasticsearch-rest-client` | 1 | 0 | |
 | camel-file | `components/camel-file` | 0 | 22 | yes |
 | camel-flink | `components/camel-flink` | 0 | 3 | |
@@ -143,7 +143,7 @@ two: check the module itself.
 | camel-google-drive | `components/camel-google/camel-google-drive` | 1 | 0 | |
 | camel-google-functions | `components/camel-google/camel-google-functions` | 1 | 0 | |
 | camel-google-secret-manager | `components/camel-google/camel-google-secret-manager` | 1 | 0 | |
-| camel-google-sheets | `components/camel-google/camel-google-sheets` | 2 | 0 | |
+| camel-google-sheets | `components/camel-google/camel-google-sheets` | 2 | 0 | yes |
 | camel-google-speech-to-text | `components/camel-google/camel-google-speech-to-text` | 1 | 0 | |
 | camel-google-storage | `components/camel-google/camel-google-storage` | 3 | 1 | |
 | camel-google-text-to-speech | `components/camel-google/camel-google-text-to-speech` | 1 | 0 | |
@@ -151,9 +151,9 @@ two: check the module itself.
 | camel-google-vision | `components/camel-google/camel-google-vision` | 1 | 0 | |
 | camel-grpc | `components/camel-grpc` | 1 | 0 | |
 | camel-hashicorp-vault | `components/camel-hashicorp-vault` | 21 | 0 | yes |
-| camel-hazelcast | `components/camel-hazelcast` | 2 | 0 | |
-| camel-hibernate | `components/camel-hibernate` | 2 | 0 | |
-| camel-hivemq | `components/camel-hivemq` | 2 | 0 | |
+| camel-hazelcast | `components/camel-hazelcast` | 2 | 0 | yes |
+| camel-hibernate | `components/camel-hibernate` | 2 | 0 | yes |
+| camel-hivemq | `components/camel-hivemq` | 2 | 0 | yes |
 | camel-http | `components/camel-http` | 1 | 5 | |
 | camel-huggingface | `components/camel-ai/camel-huggingface` | 1 | 0 | |
 | camel-ibm-cos | `components/camel-ibm/camel-ibm-cos` | 1 | 0 | |
@@ -165,10 +165,10 @@ two: check the module itself.
 | camel-jmx | `components/camel-jmx` | 0 | 1 | |
 | camel-jpa | `components/camel-jpa` | 3 | 0 | |
 | camel-jsch | `components/camel-jsch` | 0 | 2 | yes |
-| camel-jslt | `components/camel-jslt` | 1 | 1 | |
+| camel-jslt | `components/camel-jslt` | 1 | 1 | yes |
 | camel-jsonata | `components/camel-jsonata` | 0 | 1 | |
 | camel-jt400 | `components/camel-jt400` | 0 | 1 | |
-| camel-jte | `components/camel-jte` | 1 | 1 | |
+| camel-jte | `components/camel-jte` | 1 | 1 | yes |
 | camel-kafka | `components/camel-kafka` | 34 | 4 | |
 | camel-kafka-share | `components/camel-kafka-share` | 10 | 0 | |
 | camel-keycloak | `components/camel-keycloak` | 1 | 3 | |
@@ -187,17 +187,17 @@ two: check the module itself.
 | camel-mock | `components/camel-mock` | 0 | 11 | |
 | camel-mongodb | `components/camel-mongodb` | 9 | 2 | |
 | camel-mustache | `components/camel-mustache` | 3 | 1 | |
-| camel-nats | `components/camel-nats` | 2 | 0 | |
-| camel-neo4j | `components/camel-ai/camel-neo4j` | 1 | 1 | |
+| camel-nats | `components/camel-nats` | 2 | 0 | yes |
+| camel-neo4j | `components/camel-ai/camel-neo4j` | 1 | 1 | yes |
 | camel-netty | `components/camel-netty` | 0 | 14 | |
 | camel-netty-http | `components/camel-netty-http` | 18 | 0 | yes |
 | camel-opa | `components/camel-opa` | 1 | 0 | |
 | camel-openai | `components/camel-ai/camel-openai` | 1 | 0 | |
 | camel-openfga | `components/camel-openfga` | 17 | 1 | yes |
-| camel-opensearch | `components/camel-opensearch` | 0 | 2 | |
-| camel-paho | `components/camel-paho` | 0 | 2 | |
-| camel-paho-mqtt5 | `components/camel-paho-mqtt5` | 0 | 2 | |
-| camel-platform-http | `components/camel-platform-http` | 0 | 2 | |
+| camel-opensearch | `components/camel-opensearch` | 0 | 2 | yes |
+| camel-paho | `components/camel-paho` | 0 | 2 | yes |
+| camel-paho-mqtt5 | `components/camel-paho-mqtt5` | 0 | 2 | yes |
+| camel-platform-http | `components/camel-platform-http` | 0 | 2 | yes |
 | camel-pqc | `components/camel-pqc` | 3 | 2 | |
 | camel-pulsar | `components/camel-pulsar` | 4 | 0 | |
 | camel-quartz | `components/camel-quartz` | 1 | 0 | |
@@ -207,7 +207,7 @@ two: check the module itself.
 | camel-salesforce-component | `components/camel-salesforce/camel-salesforce-component` | 1 | 0 | |
 | camel-servicenow-component | `components/camel-servicenow/camel-servicenow-component` | 1 | 0 | |
 | camel-sjms | `components/camel-sjms` | 0 | 3 | |
-| camel-slack | `components/camel-slack` | 1 | 1 | |
+| camel-slack | `components/camel-slack` | 1 | 1 | yes |
 | camel-smb | `components/camel-smb` | 0 | 1 | yes |
 | camel-smpp | `components/camel-smpp` | 5 | 1 | |
 | camel-snmp | `components/camel-snmp` | 1 | 0 | |
@@ -222,7 +222,7 @@ two: check the module itself.
 | camel-twitter | `components/camel-twitter` | 3 | 0 | |
 | camel-typesafe-ai | `components/camel-ai/camel-typesafe-ai` | 0 | 1 | |
 | camel-undertow | `components/camel-undertow` | 4 | 0 | |
-| camel-velocity | `components/camel-velocity` | 1 | 1 | |
+| camel-velocity | `components/camel-velocity` | 1 | 1 | yes |
 | camel-vertx-mqtt | `components/camel-vertx/camel-vertx-mqtt` | 9 | 0 | |
 | camel-vertx-websocket | `components/camel-vertx/camel-vertx-websocket` | 2 | 2 | |
 | camel-wasm | `components/camel-wasm` | 7 | 0 | |
@@ -230,7 +230,7 @@ two: check the module itself.
 | camel-weaviate | `components/camel-ai/camel-weaviate` | 0 | 6 | |
 | camel-web3j | `components/camel-web3j` | 1 | 0 | |
 | camel-whatsapp | `components/camel-whatsapp` | 1 | 0 | |
-| camel-xchange | `components/camel-xchange` | 0 | 2 | |
+| camel-xchange | `components/camel-xchange` | 0 | 2 | yes |
 
 ## Core, EIPs, data formats, languages and Camel Main
 

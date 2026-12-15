@@ -182,6 +182,11 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return client;
     }
 
+    /**
+     * To use an existing org.elasticsearch.client.RestClient, shared by all the endpoints of the component, instead of
+     * a client that each producer creates. The hostAddresses, timeout, authentication, SSL, sniffer and disconnect
+     * options are then not used, and the producers do not close the client.
+     */
     public void setClient(RestClient client) {
         this.client = client;
     }
@@ -190,6 +195,10 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return hostAddresses;
     }
 
+    /**
+     * The comma-separated list of the nodes to connect to, each as host:port, for example es1:9200,es2:9200. The port
+     * is 9200 if not set, and the scheme is https when enableSSL is set. Required unless the client option is set.
+     */
     public void setHostAddresses(String hostAddresses) {
         this.hostAddresses = hostAddresses;
     }
@@ -198,6 +207,10 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return socketTimeout;
     }
 
+    /**
+     * The socket timeout in milliseconds: the longest time that the client waits for data from a node before the
+     * request fails. Not used when the client option is set.
+     */
     public void setSocketTimeout(int socketTimeout) {
         this.socketTimeout = socketTimeout;
     }
@@ -206,6 +219,10 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return connectionTimeout;
     }
 
+    /**
+     * The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a
+     * node. Not used when the client option is set.
+     */
     public void setConnectionTimeout(int connectionTimeout) {
         this.connectionTimeout = connectionTimeout;
     }
@@ -214,6 +231,10 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return user;
     }
 
+    /**
+     * The user name for HTTP basic authentication to the nodes, used only together with password. It cannot be combined
+     * with apiKey. Not used when the client option is set.
+     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -222,6 +243,10 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return password;
     }
 
+    /**
+     * The password for HTTP basic authentication to the nodes, used only together with user. Not used when the client
+     * option is set.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -230,6 +255,11 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return apiKey;
     }
 
+    /**
+     * API key to authenticate with, sent in the Authorization header instead of a user and password. Either the encoded
+     * key as Elasticsearch shows it when the key is created, or the id and the key separated by a colon (id:key). The
+     * key is only sent to the configured hosts and the nodes found by the sniffer.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -238,6 +268,10 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return enableSSL;
     }
 
+    /**
+     * Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default SSLContext of the JVM is
+     * used unless sslContextParameters or certificatePath is set.
+     */
     public void setEnableSSL(boolean enableSSL) {
         this.enableSSL = enableSSL;
     }
@@ -246,6 +280,11 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return certificatePath;
     }
 
+    /**
+     * The CA certificate, in X.509 format, that the client trusts for HTTPS instead of the default trust store of the
+     * JVM. It is loaded from the classpath by default, or with the prefix classpath:, file: or http:. It needs
+     * enableSSL, and sslContextParameters takes precedence.
+     */
     public void setCertificatePath(String certificatePath) {
         this.certificatePath = certificatePath;
     }
@@ -254,6 +293,11 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return enableDocumentOnlyMode;
     }
 
+    /**
+     * Whether the body of Update is only the partial document to merge into the document. If false, the body is the
+     * request body of the Update API, such as {"doc": {...}} or a script. Only JSON text, bytes, a stream, a file or a
+     * Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode header replaces this option.
+     */
     public void setEnableDocumentOnlyMode(boolean enableDocumentOnlyMode) {
         this.enableDocumentOnlyMode = enableDocumentOnlyMode;
     }
@@ -266,6 +310,10 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return maxRetryTimeout;
     }
 
+    /**
+     * Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current
+     * client.
+     */
     @Deprecated
     public void setMaxRetryTimeout(int maxRetryTimeout) {
         this.maxRetryTimeout = maxRetryTimeout;
@@ -275,6 +323,12 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return enableSniffer;
     }
 
+    /**
+     * Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the cluster from its
+     * Nodes Info API at an interval and updates the nodes that the client uses. The nodes it finds get the scheme of
+     * the configured hosts: https when enableSSL is set. Not used when the client option is set or autowired, as Spring
+     * Boot does.
+     */
     public void setEnableSniffer(boolean enableSniffer) {
         this.enableSniffer = enableSniffer;
     }
@@ -283,6 +337,9 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return snifferInterval;
     }
 
+    /**
+     * The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set.
+     */
     public void setSnifferInterval(int snifferInterval) {
         this.snifferInterval = snifferInterval;
     }
@@ -291,6 +348,10 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return sniffAfterFailureDelay;
     }
 
+    /**
+     * The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed request, when
+     * enableSniffer is set.
+     */
     public void setSniffAfterFailureDelay(int sniffAfterFailureDelay) {
         this.sniffAfterFailureDelay = sniffAfterFailureDelay;
     }
@@ -299,6 +360,10 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return sslContextParameters;
     }
 
+    /**
+     * To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and
+     * signature schemes of the HTTPS connection. It takes precedence over certificatePath, and it needs enableSSL.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -308,6 +373,10 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         return useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSLContextParameters of the CamelContext for an endpoint that has no
+     * sslContextParameters.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
