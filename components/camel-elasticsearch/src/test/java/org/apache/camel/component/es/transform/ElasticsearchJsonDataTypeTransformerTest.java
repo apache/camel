@@ -233,6 +233,27 @@ class ElasticsearchJsonDataTypeTransformerTest {
     }
 
     @Test
+    void shouldSerializeMixedListWithNonJsonpSerializableElement() throws Exception {
+        Exchange exchange = new DefaultExchange(camelContext);
+        BulkResponseItem item = BulkResponseItem.of(i -> i.index("test").id("1").status(201).operationType(OperationType.Index)
+                .result(Result.Created.jsonValue())
+                .shards(s -> s.total(2).successful(1).failed(0)));
+        // Mix a JsonpSerializable and a plain Java string; the string goes through Jackson's ObjectMapper
+        List<Object> mixed = List.of(item, "plain-string");
+        exchange.getMessage().setBody(mixed);
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(TRANSFORMER_NAME));
+
+        Assertions.assertInstanceOf(String.class, exchange.getMessage().getBody());
+        JsonNode root = JSON.readTree(exchange.getMessage().getBody(String.class));
+        Assertions.assertTrue(root.isArray());
+        Assertions.assertEquals(2, root.size());
+        Assertions.assertEquals("1", root.get(0).get("index").get("_id").asText());
+        Assertions.assertEquals("plain-string", root.get(1).asText());
+        Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    @Test
     void shouldLookupDataType() throws Exception {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey(DataType.ANY, new DataType(TRANSFORMER_NAME)));
