@@ -83,6 +83,12 @@ public interface AiGuardrailComponentBuilderFactory {
         /**
          * The configuration that every endpoint starts from. The endpoint
          * copies it, and the options of the endpoint URI replace its values.
+         * Setting it merges: the options already set on the component, and a
+         * configuration set before, win over the values of the given
+         * configuration, so the result does not depend on the order they are
+         * bound in (such as from camel.component.ai-guardrail.* properties).
+         * The given configuration is copied, so a shared bean is never
+         * modified.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.ai.guardrail.AiGuardrailConfiguration&lt;/code&gt; type.

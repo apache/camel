@@ -118,6 +118,10 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return sslContextParameters;
     }
 
+    /**
+     * To configure TLS, such as a trust store for a registry with a private CA or a client certificate (mTLS), using
+     * the Camel JSSE configuration. Also applies to the OAuth2 token endpoint.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -126,6 +130,9 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return proxyHost;
     }
 
+    /**
+     * The proxy host to use for registry (and OAuth2 token) requests
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -134,6 +141,9 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy set with proxyHost. If not set, Vert.x uses port 3128.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -142,6 +152,9 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return proxyUsername;
     }
 
+    /**
+     * The username for proxy authentication
+     */
     public void setProxyUsername(String proxyUsername) {
         this.proxyUsername = proxyUsername;
     }
@@ -150,6 +163,9 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return proxyPassword;
     }
 
+    /**
+     * The password for proxy authentication
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
@@ -158,6 +174,11 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return registryUrl;
     }
 
+    /**
+     * The URL of Apicurio Registry, such as http://localhost:8080. The client appends the path of the REST API v3
+     * (/apis/registry/v3) unless the URL already ends with it, and adds http:// when the URL has no scheme. Not used
+     * when the endpoint has a registryClient.
+     */
     public void setRegistryUrl(String registryUrl) {
         this.registryUrl = registryUrl;
     }
@@ -166,6 +187,9 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelApicurioRegistryOperation header overrides it.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -174,6 +198,12 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return artifactType;
     }
 
+    /**
+     * The artifact type that createArtifact gives a new artifact, such as AVRO, PROTOBUF, JSON (JSON Schema), OPENAPI,
+     * ASYNCAPI, GRAPHQL, WSDL or XSD. The producer also uses it to choose the content type of PROTOBUF and GRAPHQL
+     * content when the CamelApicurioRegistryContentType header is not set. The CamelApicurioRegistryArtifactType header
+     * overrides it.
+     */
     public void setArtifactType(String artifactType) {
         this.artifactType = artifactType;
     }
@@ -182,6 +212,11 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return authType;
     }
 
+    /**
+     * How the client authenticates to the registry: none, basic (HTTP Basic with username and password) or oidc (an
+     * OAuth2 access token from tokenEndpoint, obtained with the client credentials grant using clientId, clientSecret
+     * and scope).
+     */
     public void setAuthType(String authType) {
         this.authType = authType;
     }
@@ -190,6 +225,9 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return username;
     }
 
+    /**
+     * Username for basic authentication
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -198,6 +236,9 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return password;
     }
 
+    /**
+     * Password for basic authentication
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -206,6 +247,9 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return tokenEndpoint;
     }
 
+    /**
+     * The full URL of the OAuth2 token endpoint that issues the access token when authType is oidc.
+     */
     public void setTokenEndpoint(String tokenEndpoint) {
         this.tokenEndpoint = tokenEndpoint;
     }
@@ -214,6 +258,9 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return clientId;
     }
 
+    /**
+     * OAuth2 client ID
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -222,6 +269,9 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return clientSecret;
     }
 
+    /**
+     * OAuth2 client secret
+     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -230,6 +280,9 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return scope;
     }
 
+    /**
+     * The OAuth2 scope to request with the access token when authType is oidc. Separate several scopes with spaces.
+     */
     public void setScope(String scope) {
         this.scope = scope;
     }
@@ -238,6 +291,11 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return ifExists;
     }
 
+    /**
+     * What createArtifact does when the artifact already exists: FAIL rejects the request (HTTP 409), CREATE_VERSION
+     * adds the content as a new version, and FIND_OR_CREATE_VERSION returns the existing version with the same content
+     * or adds a new version when there is none. The CamelApicurioRegistryIfExists header overrides it.
+     */
     public void setIfExists(String ifExists) {
         this.ifExists = ifExists;
     }
@@ -246,6 +304,11 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return fetchContent;
     }
 
+    /**
+     * Whether the consumer fetches the content of each new artifact version and sets it as the message body (byte[]).
+     * If false, the body is the version metadata (a SearchedVersion of the Apicurio Registry Java SDK). If true,
+     * DISABLED versions are skipped, because the registry does not return their content.
+     */
     public void setFetchContent(boolean fetchContent) {
         this.fetchContent = fetchContent;
     }
@@ -254,6 +317,12 @@ public class ApicurioRegistryConfiguration implements Cloneable {
         return failOnValidation;
     }
 
+    /**
+     * Whether the validate operation fails with an ApicurioRegistryValidationException when the content breaks a rule
+     * of the registry. If false, the exchange continues and the outcome is only in the
+     * CamelApicurioRegistryValidationResult and CamelApicurioRegistryValidationErrors headers. Does not apply to
+     * testCompatibility, which never fails on a rule violation.
+     */
     public void setFailOnValidation(boolean failOnValidation) {
         this.failOnValidation = failOnValidation;
     }

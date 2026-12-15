@@ -248,6 +248,11 @@ public class IBMCOSEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of objects to list, and so to consume, in each poll. The next poll continues the listing where
+     * the previous one stopped. Set 0 or a negative value for no limit, in which case IBM COS lists up to 1,000 objects
+     * per poll.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -256,6 +261,11 @@ public class IBMCOSEndpoint extends ScheduledPollEndpoint implements EndpointSer
         return inProgressRepository;
     }
 
+    /**
+     * The repository that holds the keys of the objects being consumed, so a later poll does not consume an object
+     * again while its exchange is still in progress. A key is removed when its exchange is done. Defaults to an
+     * in-memory repository of up to 10,000 keys.
+     */
     public void setInProgressRepository(IdempotentRepository inProgressRepository) {
         this.inProgressRepository = inProgressRepository;
     }

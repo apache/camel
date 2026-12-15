@@ -229,6 +229,12 @@ public class OpaEndpoint extends DefaultEndpoint {
         return policyPath;
     }
 
+    /**
+     * Path of the policy decision to evaluate, relative to the OPA data document: the package path and the rule name,
+     * separated by slashes. For a rule named allow in a policy with package authz.orders, this is authz/orders/allow; a
+     * leading slash is ignored. It is set on the endpoint only and never taken from a message header, so a message
+     * cannot choose the policy that judges it. In wasm mode it is also the default entrypoint.
+     */
     public void setPolicyPath(String policyPath) {
         this.policyPath = policyPath;
     }

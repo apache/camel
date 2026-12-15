@@ -34,7 +34,8 @@ public class ApicurioRegistryComponent extends DefaultComponent {
 
     @Metadata(label = "advanced", autowired = true,
               description = "To use an existing Vert.x instance for the registry clients. If not set, the component creates"
-                            + " one shared Vert.x instance on first use and closes it when the component stops.")
+                            + " one shared Vert.x instance on first use and closes it when the component stops. The"
+                            + " component never closes a Vert.x instance set here.")
     private Vertx vertx;
 
     private boolean managedVertx;
@@ -103,8 +104,9 @@ public class ApicurioRegistryComponent extends DefaultComponent {
     }
 
     /**
-     * Sets the Vert.x instance to use. The component never closes a Vert.x instance set here. If the component had
-     * already created its own instance, that one is still closed when the component stops.
+     * To use an existing Vert.x instance for the registry clients. If not set, the component creates one shared Vert.x
+     * instance on first use and closes it when the component stops. The component never closes a Vert.x instance set
+     * here.
      */
     public synchronized void setVertx(Vertx vertx) {
         if (managedVertx && this.vertx != null && this.vertx != vertx) {
@@ -118,6 +120,9 @@ public class ApicurioRegistryComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The component configuration
+     */
     public void setConfiguration(ApicurioRegistryConfiguration configuration) {
         this.configuration = configuration;
     }

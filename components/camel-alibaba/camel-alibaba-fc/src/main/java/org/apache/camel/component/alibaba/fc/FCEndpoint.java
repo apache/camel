@@ -187,6 +187,10 @@ public class FCEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAlibabaFcOperation header replaces this option for a request
+     * that the producer sends. If that header is not set, an exchange property of the same name replaces this option.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -200,6 +204,8 @@ public class FCEndpoint extends DefaultEndpoint {
     }
 
     /**
+     * The region ID of Function Compute, for example cn-hangzhou. The producer does not use it.
+     *
      * @deprecated Use the endpoint option, which contains the region.
      */
     @Deprecated
@@ -211,6 +217,12 @@ public class FCEndpoint extends DefaultEndpoint {
         return endpoint;
     }
 
+    /**
+     * The endpoint of Function Compute, which is a host name without http:// or https://. It contains the ID of the
+     * Alibaba Cloud account, as in 12345.cn-hangzhou.fc.aliyuncs.com. The producer sends requests to it over HTTPS. The
+     * region option does not determine the endpoint, so this option is required. Not used when the fcClient option is
+     * set or autowired.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -219,6 +231,11 @@ public class FCEndpoint extends DefaultEndpoint {
         return accessKey;
     }
 
+    /**
+     * The AccessKey ID of the AccessKey pair for the requests that the producer sends to Function Compute. If not set,
+     * the accessKey of the serviceKeys option is used, and one of the two is required. Not used when the fcClient
+     * option is set or autowired.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -227,6 +244,11 @@ public class FCEndpoint extends DefaultEndpoint {
         return secretKey;
     }
 
+    /**
+     * The AccessKey secret of the AccessKey pair for the requests that the producer sends to Function Compute. If not
+     * set, the secretKey of the serviceKeys option is used, and one of the two is required. Not used when the fcClient
+     * option is set or autowired.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -235,6 +257,11 @@ public class FCEndpoint extends DefaultEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey is the
+     * AccessKey ID and its secretKey is the AccessKey secret. Each of the two is used when the option of the same name
+     * is not set. Not used when the fcClient option is set or autowired.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -243,6 +270,11 @@ public class FCEndpoint extends DefaultEndpoint {
         return serviceName;
     }
 
+    /**
+     * The name of the service that contains the function. The CamelAlibabaFcServiceName header replaces this option for
+     * a request that the producer sends. If that header is not set, an exchange property of the same name replaces this
+     * option. One of the three is required.
+     */
     public void setServiceName(String serviceName) {
         this.serviceName = serviceName;
     }
@@ -251,6 +283,11 @@ public class FCEndpoint extends DefaultEndpoint {
         return functionName;
     }
 
+    /**
+     * The name of the function. The CamelAlibabaFcFunctionName header replaces this option for a request that the
+     * producer sends. If that header is not set, an exchange property of the same name replaces this option. One of the
+     * three is required.
+     */
     public void setFunctionName(String functionName) {
         this.functionName = functionName;
     }
@@ -259,6 +296,11 @@ public class FCEndpoint extends DefaultEndpoint {
         return qualifier;
     }
 
+    /**
+     * The version or alias of the service. The CamelAlibabaFcQualifier header replaces this option for a request that
+     * the producer sends. If that header is not set, an exchange property of the same name replaces this option. If
+     * none of the three is set, the producer adds no version or alias to the request.
+     */
     public void setQualifier(String qualifier) {
         this.qualifier = qualifier;
     }
@@ -267,6 +309,10 @@ public class FCEndpoint extends DefaultEndpoint {
         return readTimeout;
     }
 
+    /**
+     * The time in milliseconds that the client waits for the response of Function Compute. 0 sets no limit, and without
+     * this option the client waits 10 seconds. Not used when the fcClient option is set or autowired.
+     */
     public void setReadTimeout(Integer readTimeout) {
         this.readTimeout = readTimeout;
     }
@@ -275,6 +321,12 @@ public class FCEndpoint extends DefaultEndpoint {
         return fcClient;
     }
 
+    /**
+     * To use a custom com.aliyun.fc_open20210406.Client. The producer sends its requests with this client, and the
+     * endpoint, accessKey, secretKey and serviceKeys options are not used. If no client is set or autowired, the Camel
+     * endpoint creates a client from these options. It creates this client when the producer processes its first
+     * message.
+     */
     public void setFcClient(Client fcClient) {
         lock.lock();
         try {

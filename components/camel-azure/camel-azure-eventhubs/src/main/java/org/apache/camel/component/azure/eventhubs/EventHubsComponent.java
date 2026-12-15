@@ -37,7 +37,7 @@ public class EventHubsComponent extends HeaderFilterStrategyComponent {
 
     private static final Logger LOG = LoggerFactory.getLogger(EventHubsComponent.class);
 
-    @Metadata
+    @Metadata(description = "The component configurations")
     private EventHubsConfiguration configuration = new EventHubsConfiguration();
 
     public EventHubsComponent() {
@@ -84,13 +84,13 @@ public class EventHubsComponent extends HeaderFilterStrategyComponent {
         return endpoint;
     }
 
-    /**
-     * The component configurations
-     */
     public EventHubsConfiguration getConfiguration() {
         return configuration;
     }
 
+    /**
+     * The component configurations
+     */
     public void setConfiguration(EventHubsConfiguration configuration) {
         this.configuration = configuration;
     }

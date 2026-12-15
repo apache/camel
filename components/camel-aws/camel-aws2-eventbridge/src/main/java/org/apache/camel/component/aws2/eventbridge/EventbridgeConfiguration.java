@@ -164,6 +164,12 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return eventbridgeClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.eventbridge.EventBridgeClient, which is autowired when the
+     * registry has a single one. When this option is set, the EventBridge client does not use the credentials, region,
+     * proxy, endpoint override and trustAllCertificates options, but the consumer still uses them for its SQS client.
+     * The endpoint does not close a client that is set or autowired.
+     */
     public void setEventbridgeClient(EventBridgeClient eventbridgeClient) {
         this.eventbridgeClient = eventbridgeClient;
     }
@@ -172,6 +178,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it,
+     * unless eventbridgeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -180,6 +191,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it,
+     * unless eventbridgeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -188,6 +204,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -196,6 +217,9 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsEventbridgeOperation header replaces this option.
+     */
     public void setOperation(EventbridgeOperations operation) {
         this.operation = operation;
     }
@@ -204,6 +228,10 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return proxyProtocol;
     }
 
+    /**
+     * The protocol of the proxy that the EventBridge client, and the SQS client of the consumer, use. It is used only
+     * when the proxyHost and proxyPort options are both set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -212,6 +240,10 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the EventBridge client, and the SQS client of the consumer, use. The clients use
+     * a proxy only when the proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -220,6 +252,10 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the EventBridge client, and the SQS client of the consumer, use. The clients use a
+     * proxy only when the proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -228,6 +264,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return region;
     }
 
+    /**
+     * The ID of the AWS region of EventBridge, in lower case, for example eu-west-1 (the value of
+     * Region.EU_WEST_1.id()). The SQS client of the consumer uses this region too. If not set, the AWS SDK resolves the
+     * region itself, for example from the AWS_REGION environment variable.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -236,6 +277,12 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return pojoRequest;
     }
 
+    /**
+     * Whether the body is the request of the AWS SDK for the operation, such as a PutRuleRequest for putRule or a
+     * PutEventsRequest for putEvent. If true, the producer sends that request as it is, without the event bus of the
+     * endpoint, the eventPatternFile option or the headers, and a body of another type fails. If false, the producer
+     * builds the request from the event bus of the endpoint, the options and the headers.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -244,6 +291,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the EventBridge client, and the SQS client of the consumer, accept any TLS certificate of the server
+     * without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example
+     * with a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -252,6 +304,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return eventPatternFile;
     }
 
+    /**
+     * The location of a JSON file with the event pattern of the rule, for the putRule operation, which reads the file
+     * on every call. It is loaded from the classpath by default; use the prefix file: or http: to load it from another
+     * location. The CamelAwsEventbridgeEventPattern header replaces it, and putRule fails when neither is set.
+     */
     public void setEventPatternFile(String eventPatternFile) {
         this.eventPatternFile = eventPatternFile;
     }
@@ -268,6 +325,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return overrideEndpoint;
     }
 
+    /**
+     * Whether the EventBridge client sends the requests to the URI of the uriEndpointOverride option instead of the
+     * EventBridge endpoint of the region. The SQS client of the consumer then sends its requests to that URI too. It
+     * has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -276,10 +338,20 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI that the EventBridge client sends the requests to, for example http://localhost:4566 for a local
+     * emulator. The SQS client of the consumer uses it too, so it must serve SQS as well. It is used only when
+     * overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(Boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -292,6 +364,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -300,6 +377,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -308,6 +390,10 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }
@@ -316,6 +402,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return ruleName;
     }
 
+    /**
+     * The name of the rule, on the event bus of the endpoint, whose events the consumer receives: the consumer adds its
+     * SQS queue as a target of the rule, so the event pattern of the rule selects the events. The rule must exist.
+     * Required for the consumer; the producer takes the rule name from the CamelAwsEventbridgeRuleName header instead.
+     */
     public void setRuleName(String ruleName) {
         this.ruleName = ruleName;
     }
@@ -324,6 +415,12 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return queueUrl;
     }
 
+    /**
+     * The URL of an existing SQS queue that the consumer adds as a target of the rule and receives the events from,
+     * instead of creating a queue. The consumer does not change the access policy of the queue, which must allow
+     * EventBridge (events.amazonaws.com) to send messages to it. The target stays on the rule on shutdown, so the queue
+     * keeps collecting the events. If set, autoCreateQueue is not used.
+     */
     public void setQueueUrl(String queueUrl) {
         this.queueUrl = queueUrl;
     }
@@ -332,6 +429,10 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return autoCreateQueue;
     }
 
+    /**
+     * Whether the consumer creates an SQS queue when it starts, if queueUrl is not set, with an access policy that lets
+     * only the rule send messages to it, and adds the queue as a target of the rule. If false, queueUrl is required.
+     */
     public void setAutoCreateQueue(boolean autoCreateQueue) {
         this.autoCreateQueue = autoCreateQueue;
     }
@@ -340,6 +441,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return deleteQueueOnShutdown;
     }
 
+    /**
+     * Whether to delete the auto-created SQS queue and remove the EventBridge target on shutdown. When false, the queue
+     * and its target are kept, so the queue collects the events while the consumer is stopped, and the queue name is
+     * derived from the event bus and the rule name, so the next start reuses the queue.
+     */
     public void setDeleteQueueOnShutdown(boolean deleteQueueOnShutdown) {
         this.deleteQueueOnShutdown = deleteQueueOnShutdown;
     }
@@ -348,6 +454,10 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of messages that one poll receives from the SQS queue, from 1 to 10. SQS rejects a value out
+     * of this range, which fails every poll.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -356,6 +466,10 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return waitTimeSeconds;
     }
 
+    /**
+     * How long, in seconds, a poll waits for a message to arrive in an empty SQS queue (long polling), from 0 to 20.
+     * The poll returns as soon as a message is available, and 0 returns at once (short polling).
+     */
     public void setWaitTimeSeconds(int waitTimeSeconds) {
         this.waitTimeSeconds = waitTimeSeconds;
     }
@@ -364,6 +478,11 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
         return visibilityTimeout;
     }
 
+    /**
+     * How long, in seconds, the messages that a poll receives stay hidden from other receive requests, from 0 to 43200
+     * (12 hours). The consumer deletes a message when its exchange completes. A message whose exchange fails, or is not
+     * done within this time, becomes visible again and is received again.
+     */
     public void setVisibilityTimeout(int visibilityTimeout) {
         this.visibilityTimeout = visibilityTimeout;
     }

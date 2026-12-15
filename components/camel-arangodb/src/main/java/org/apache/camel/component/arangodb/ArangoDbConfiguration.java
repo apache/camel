@@ -77,7 +77,7 @@ public class ArangoDbConfiguration implements Cloneable {
     }
 
     /**
-     * database name
+     * The name of the ArangoDB database that the producer works on. The producer does not create the database.
      *
      * @param database
      */
@@ -89,6 +89,10 @@ public class ArangoDbConfiguration implements Cloneable {
         return host;
     }
 
+    /**
+     * The host name or IP address of the ArangoDB server. Must be set together with port, unless the arangoDB option
+     * sets a client, in which case it is not used.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -97,6 +101,10 @@ public class ArangoDbConfiguration implements Cloneable {
         return port;
     }
 
+    /**
+     * The port of the ArangoDB server, for example 8529, the default port of ArangoDB. Must be set together with host,
+     * unless the arangoDB option sets a client, in which case it is not used.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -105,6 +113,11 @@ public class ArangoDbConfiguration implements Cloneable {
         return user;
     }
 
+    /**
+     * The name of the user that the ArangoDB client logs in with. Only used when password is set as well. If either is
+     * not set, the ArangoDB driver logs in as the user root with no password. Not used when the arangoDB option sets a
+     * client.
+     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -113,6 +126,10 @@ public class ArangoDbConfiguration implements Cloneable {
         return password;
     }
 
+    /**
+     * The password of the user that the ArangoDB client logs in with. Only used when user is set as well. Not used when
+     * the arangoDB option sets a client.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -121,6 +138,10 @@ public class ArangoDbConfiguration implements Cloneable {
         return documentCollection;
     }
 
+    /**
+     * The name of the document collection for the operations SAVE_DOCUMENT, FIND_DOCUMENT_BY_KEY, UPDATE_DOCUMENT and
+     * DELETE_DOCUMENT. The producer does not create the collection.
+     */
     public void setDocumentCollection(String documentCollection) {
         this.documentCollection = documentCollection;
     }
@@ -129,6 +150,10 @@ public class ArangoDbConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. Required: the producer fails to start without it, and no header
+     * replaces it. AQL_QUERY needs only the database, not a collection or a graph.
+     */
     public void setOperation(ArangoDbOperation operation) {
         this.operation = operation;
     }
@@ -137,6 +162,10 @@ public class ArangoDbConfiguration implements Cloneable {
         return graph;
     }
 
+    /**
+     * The name of the named graph for the vertex and edge operations, such as SAVE_VERTEX and SAVE_EDGE. Use it with
+     * vertexCollection for the vertex operations, and with edgeCollection for the edge operations.
+     */
     public void setGraph(String graph) {
         this.graph = graph;
     }
@@ -145,6 +174,10 @@ public class ArangoDbConfiguration implements Cloneable {
         return vertexCollection;
     }
 
+    /**
+     * The name of the vertex collection of the graph for the operations SAVE_VERTEX, FIND_VERTEX_BY_KEY, UPDATE_VERTEX
+     * and DELETE_VERTEX. The graph option must be set as well.
+     */
     public void setVertexCollection(String vertexCollection) {
         this.vertexCollection = vertexCollection;
     }
@@ -153,6 +186,10 @@ public class ArangoDbConfiguration implements Cloneable {
         return edgeCollection;
     }
 
+    /**
+     * The name of the edge collection of the graph for the operations SAVE_EDGE, FIND_EDGE_BY_KEY, UPDATE_EDGE and
+     * DELETE_EDGE. The graph option must be set as well.
+     */
     public void setEdgeCollection(String edgeCollection) {
         this.edgeCollection = edgeCollection;
     }

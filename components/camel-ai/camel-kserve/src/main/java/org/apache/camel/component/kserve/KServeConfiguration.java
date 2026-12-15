@@ -59,6 +59,9 @@ public class KServeConfiguration implements Cloneable {
         return rpcDeadline;
     }
 
+    /**
+     * The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset.
+     */
     public void setRpcDeadline(long rpcDeadline) {
         if (rpcDeadline < 0) {
             throw new IllegalArgumentException("rpcDeadline must be zero or greater");
@@ -70,6 +73,10 @@ public class KServeConfiguration implements Cloneable {
         return target;
     }
 
+    /**
+     * The gRPC target of the model server that the channel connects to: host:port, which gRPC resolves with DNS, or a
+     * gRPC name resolver URI such as dns:///host:port
+     */
     public void setTarget(String target) {
         this.target = target;
     }
@@ -78,6 +85,11 @@ public class KServeConfiguration implements Cloneable {
         return credentials;
     }
 
+    /**
+     * The gRPC ChannelCredentials of the channel to the model server, such as a TlsChannelCredentials for TLS or a
+     * CompositeChannelCredentials that adds CallCredentials with a token. When not set, the channel uses
+     * InsecureChannelCredentials: plaintext, without TLS
+     */
     public void setCredentials(ChannelCredentials credentials) {
         this.credentials = credentials;
     }
@@ -86,6 +98,11 @@ public class KServeConfiguration implements Cloneable {
         return modelName;
     }
 
+    /**
+     * The name of the model that the infer, model/ready and model/metadata apis call. The CamelKServeModelName header
+     * overrides it, and a model name set in the protobuf request of the body overrides both. The server apis do not use
+     * it
+     */
     public void setModelName(String modelName) {
         this.modelName = modelName;
     }
@@ -94,6 +111,11 @@ public class KServeConfiguration implements Cloneable {
         return modelVersion;
     }
 
+    /**
+     * The version of the model that the infer, model/ready and model/metadata apis call. When no version is given, the
+     * server chooses one by its own version policy. The CamelKServeModelVersion header overrides it, and a model
+     * version set in the protobuf request of the body overrides both
+     */
     public void setModelVersion(String modelVersion) {
         this.modelVersion = modelVersion;
     }

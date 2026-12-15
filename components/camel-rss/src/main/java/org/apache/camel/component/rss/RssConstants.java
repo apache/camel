@@ -24,8 +24,9 @@ import org.apache.camel.spi.Metadata;
 public final class RssConstants {
 
     /**
-     * Header key for the {@link com.rometools.rome.feed.synd.SyndFeed} object is stored on the in message on the
-     * exchange.
+     * The whole feed of the poll, a ROME SyndFeed with all its entries, also when the body holds only one entry
+     * (splitEntries=true; with sortEntries=true the entries are then in the sorted order). Not set when
+     * feedHeader=false.
      */
     @Metadata(description = "The whole feed of the poll, a ROME SyndFeed with all its entries, also when the body holds"
                             + " only one entry (splitEntries=true; with sortEntries=true the entries are then in the sorted"

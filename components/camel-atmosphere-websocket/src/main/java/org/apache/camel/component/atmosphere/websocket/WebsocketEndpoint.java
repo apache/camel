@@ -80,7 +80,9 @@ public class WebsocketEndpoint extends ServletEndpoint {
                             + " false, it sends the message to the connections in the CamelAtmosphereWebsocketConnectionKeyList"
                             + " header, or else to the connection in the CamelAtmosphereWebsocketConnectionKey header.")
     private boolean sendToAll;
-    @UriParam
+    @UriParam(description = "Whether the consumer receives messages as a stream: a text message as a java.io.Reader "
+                            + "and a binary message as a java.io.InputStream, instead of a String or a byte array. "
+                            + "The producer does not use this option.")
     private boolean useStreaming;
 
     public WebsocketEndpoint(String endPointURI, WebsocketComponent component, URI httpUri) throws URISyntaxException {
@@ -110,6 +112,11 @@ public class WebsocketEndpoint extends ServletEndpoint {
         return sendToAll;
     }
 
+    /**
+     * Whether the producer sends the message to all the clients connected to this path. When false, it sends the
+     * message to the connections in the CamelAtmosphereWebsocketConnectionKeyList header, or else to the connection in
+     * the CamelAtmosphereWebsocketConnectionKey header.
+     */
     public void setSendToAll(boolean sendToAll) {
         this.sendToAll = sendToAll;
     }

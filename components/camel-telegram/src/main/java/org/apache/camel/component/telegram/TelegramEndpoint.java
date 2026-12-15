@@ -86,7 +86,10 @@ public class TelegramEndpoint extends ScheduledPollEndpoint implements WebhookCa
                             + " proxyPort and proxyType options are not used. If not set, the client of the component is used,"
                             + " or else a new client is created.")
     private HttpClient client;
-    @UriParam(label = "advanced", defaultValue = "" + (8 * 1024))
+    @UriParam(label = "advanced", defaultValue = "" + (8 * 1024),
+              description = "The initial size, in bytes, of the in-memory buffer for the body of a request sent to "
+                            + "Telegram. The buffer grows to the size of the content, so it does not limit the size "
+                            + "of the media that can be sent.")
     private int bufferSize = 8 * 1024;
 
     private WebhookConfiguration webhookConfiguration;
@@ -244,6 +247,10 @@ public class TelegramEndpoint extends ScheduledPollEndpoint implements WebhookCa
         return client;
     }
 
+    /**
+     * To use a custom java.net.http.HttpClient for the calls to the Bot API. When set, the proxyHost, proxyPort and
+     * proxyType options are not used. If not set, the client of the component is used, or else a new client is created.
+     */
     public void setClient(HttpClient client) {
         this.client = client;
     }

@@ -132,6 +132,10 @@ public class JsonataEndpoint extends ResourceEndpoint {
         return outputType;
     }
 
+    /**
+     * The type of the result that the producer sets as the message body: Jackson for a Jackson 3 JsonNode, or
+     * JsonString for the JSON text.
+     */
     public void setOutputType(JsonataInputOutputType outputType) {
         this.outputType = outputType;
     }
@@ -140,10 +144,20 @@ public class JsonataEndpoint extends ResourceEndpoint {
         return inputType;
     }
 
+    /**
+     * How the producer reads the message body as the input of the expression. With Jackson, a body that is JSON text
+     * (its first non-whitespace character is { or [), bytes, a stream or a file is parsed as JSON, other text is a JSON
+     * string value, and any other body, such as a Map or a List, is converted by Jackson. With JsonString, the body is
+     * always parsed as JSON.
+     */
     public void setInputType(JsonataInputOutputType inputType) {
         this.inputType = inputType;
     }
 
+    /**
+     * A JsonataFrameBinding that the producer calls with the Jsonata.Frame of each evaluation, to bind custom functions
+     * and variables that the expression can use. If not set, the frameBinding option of the component is used.
+     */
     public void setFrameBinding(JsonataFrameBinding frameBinding) {
         this.frameBinding = frameBinding;
     }
@@ -156,6 +170,11 @@ public class JsonataEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer takes the JSONata expression from the CamelJsonataResourceUri header, when the header is
+     * set, instead of from the resourceUri option. Enable it only when the header comes from a trusted source, as its
+     * value can be any expression or the URI of any resource that Camel can read.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -164,13 +183,15 @@ public class JsonataEndpoint extends ResourceEndpoint {
         return prettyPrint;
     }
 
+    /**
+     * Whether to format the JSON text of the result with indentation and line breaks. It applies only when outputType
+     * is JsonString.
+     */
     public void setPrettyPrint(boolean prettyPrint) {
         this.prettyPrint = prettyPrint;
     }
 
     /**
-     * Not used by jsonata.
-     *
      * @deprecated this option has no effect in jsonata
      */
     @Deprecated(since = "4.24.0")
@@ -180,7 +201,7 @@ public class JsonataEndpoint extends ResourceEndpoint {
     }
 
     /**
-     * Not used by jsonata. The component builds no context map, so this option has no effect.
+     * Not used by jsonata.
      *
      * @deprecated this option has no effect in jsonata
      */
