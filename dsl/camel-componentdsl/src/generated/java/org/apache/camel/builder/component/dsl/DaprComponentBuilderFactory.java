@@ -94,7 +94,8 @@ public interface DaprComponentBuilderFactory {
         /**
          * The name of the Dapr configuration store component of the
          * configuration operation, to get configuration items (producer) or to
-         * subscribe to their changes (consumer).
+         * subscribe to their changes (consumer). Required for the configuration
+         * operation.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

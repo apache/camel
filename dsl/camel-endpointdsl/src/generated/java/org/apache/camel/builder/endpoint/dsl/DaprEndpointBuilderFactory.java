@@ -101,7 +101,8 @@ public interface DaprEndpointBuilderFactory {
         /**
          * The name of the Dapr configuration store component of the
          * configuration operation, to get configuration items (producer) or to
-         * subscribe to their changes (consumer).
+         * subscribe to their changes (consumer). Required for the configuration
+         * operation.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -423,7 +424,8 @@ public interface DaprEndpointBuilderFactory {
         /**
          * The name of the Dapr configuration store component of the
          * configuration operation, to get configuration items (producer) or to
-         * subscribe to their changes (consumer).
+         * subscribe to their changes (consumer). Required for the configuration
+         * operation.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1423,7 +1425,8 @@ public interface DaprEndpointBuilderFactory {
         /**
          * The name of the Dapr configuration store component of the
          * configuration operation, to get configuration items (producer) or to
-         * subscribe to their changes (consumer).
+         * subscribe to their changes (consumer). Required for the configuration
+         * operation.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
