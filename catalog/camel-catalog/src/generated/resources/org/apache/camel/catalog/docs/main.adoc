@@ -619,7 +619,7 @@ The camel.vault.ibm supports 10 options, which are listed below.
 
 
 === Camel CyberArk Conjur Vault configurations
-The camel.vault.cyberark supports 9 options, which are listed below.
+The camel.vault.cyberark supports 11 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
