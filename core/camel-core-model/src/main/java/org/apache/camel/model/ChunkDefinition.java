@@ -84,7 +84,8 @@ public class ChunkDefinition extends NoOutputDefinition<ChunkDefinition> {
     }
 
     /**
-     * The document splitter, which decides where the text is cut.
+     * The document splitter, which decides where the text is cut: recursive (paragraphs, then lines, sentences, words
+     * and characters), paragraph, line, sentence, word or character.
      */
     public void setSplitter(DocumentSplitterDefinition splitter) {
         this.splitter = splitter;
