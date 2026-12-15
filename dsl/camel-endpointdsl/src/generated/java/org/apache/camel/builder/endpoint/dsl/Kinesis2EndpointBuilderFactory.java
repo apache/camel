@@ -141,7 +141,7 @@ public interface Kinesis2EndpointBuilderFactory {
          * The URI of the endpoint to use instead of the endpoint of the region,
          * for example http://localhost:4566 for a local emulator. It is used
          * only when overrideEndpoint is true. The DynamoDB and CloudWatch
-         * clients that the KCL consumer creates do not use it.
+         * clients that the KCL consumer creates also use it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -426,8 +426,8 @@ public interface Kinesis2EndpointBuilderFactory {
         /**
          * The host name of the proxy that the HTTP client of Kinesis connects
          * through. The proxy is used only when the proxyPort option is set too.
-         * The DynamoDB and CloudWatch clients that the KCL consumer creates do
-         * not use the proxy.
+         * The DynamoDB and CloudWatch clients that the KCL consumer creates
+         * also use it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1044,9 +1044,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * The name of the profile in the AWS shared credentials and config
          * files, used when useProfileCredentialsProvider is true. If not set,
          * the AWS SDK uses its default profile, which the AWS_PROFILE
-         * environment variable can change. When accessKey and secretKey are not
-         * set, the KCL consumer also uses it for the DynamoDB and CloudWatch
-         * clients that it creates.
+         * environment variable can change. The KCL consumer also uses it for
+         * the DynamoDB and CloudWatch clients that it creates, when
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1084,9 +1084,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * assumed IAM role. The Kinesis client uses it only when
          * useSessionCredentials is true, together with the accessKey and
          * secretKey options. All three are then required: if one of the three
-         * is missing, creating the client fails. The KCL consumer uses it, with
-         * accessKey and secretKey, for the DynamoDB and CloudWatch clients that
-         * it creates.
+         * is missing, creating the client fails. The DynamoDB and CloudWatch
+         * clients that the KCL consumer creates also use it, with accessKey and
+         * secretKey, when useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1606,10 +1606,10 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether the endpoint creates a KinesisAsyncClient instead of a
          * KinesisClient from its options, when amazonKinesisAsyncClient is not
          * set. The polling consumer then sends its requests with the
-         * asynchronous client, and waits for each response. The KCL consumer
-         * needs an asynchronous client: this one, or the one of
-         * amazonKinesisAsyncClient. The producer does not use it: it always
-         * sends with a KinesisClient.
+         * asynchronous client, and waits for each response. With
+         * useKclConsumers=true the endpoint creates an async client regardless
+         * of this option (unless amazonKinesisAsyncClient is set). The producer
+         * does not use it: it always sends with a KinesisClient.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1627,10 +1627,10 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether the endpoint creates a KinesisAsyncClient instead of a
          * KinesisClient from its options, when amazonKinesisAsyncClient is not
          * set. The polling consumer then sends its requests with the
-         * asynchronous client, and waits for each response. The KCL consumer
-         * needs an asynchronous client: this one, or the one of
-         * amazonKinesisAsyncClient. The producer does not use it: it always
-         * sends with a KinesisClient.
+         * asynchronous client, and waits for each response. With
+         * useKclConsumers=true the endpoint creates an async client regardless
+         * of this option (unless amazonKinesisAsyncClient is set). The producer
+         * does not use it: it always sends with a KinesisClient.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1646,9 +1646,9 @@ public interface Kinesis2EndpointBuilderFactory {
         }
         /**
          * The CloudWatch client that the KCL consumer (useKclConsumers)
-         * publishes its metrics with. If not set, the consumer creates one with
-         * the accessKey, secretKey, sessionToken, profileCredentialsName and
-         * region options.
+         * publishes its metrics with. If not set, the consumer creates one from
+         * the same credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.cloudwatch.CloudWatchAsyncClient</code> type.
@@ -1664,9 +1664,9 @@ public interface Kinesis2EndpointBuilderFactory {
         }
         /**
          * The CloudWatch client that the KCL consumer (useKclConsumers)
-         * publishes its metrics with. If not set, the consumer creates one with
-         * the accessKey, secretKey, sessionToken, profileCredentialsName and
-         * region options.
+         * publishes its metrics with. If not set, the consumer creates one from
+         * the same credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.cloudwatch.CloudWatchAsyncClient</code> type.
@@ -1683,8 +1683,9 @@ public interface Kinesis2EndpointBuilderFactory {
         /**
          * The DynamoDB client that the KCL consumer (useKclConsumers) uses for
          * its lease table, which holds the leases and the checkpoints of the
-         * shards. If not set, the consumer creates one with the accessKey,
-         * secretKey, sessionToken, profileCredentialsName and region options.
+         * shards. If not set, the consumer creates one from the same
+         * credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient</code> type.
@@ -1701,8 +1702,9 @@ public interface Kinesis2EndpointBuilderFactory {
         /**
          * The DynamoDB client that the KCL consumer (useKclConsumers) uses for
          * its lease table, which holds the leases and the checkpoints of the
-         * shards. If not set, the consumer creates one with the accessKey,
-         * secretKey, sessionToken, profileCredentialsName and region options.
+         * shards. If not set, the consumer creates one from the same
+         * credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient</code> type.
@@ -1752,9 +1754,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether to consume with the Kinesis Client Library (KCL) instead of
          * polling the shards. KCL reads the shards with leases and checkpoints
          * that it keeps in a DynamoDB table, and publishes metrics to
-         * CloudWatch. It needs an asynchronous Kinesis client: set asyncClient
-         * to true, or set amazonKinesisAsyncClient. The scheduler options do
-         * not apply to the KCL consumer.
+         * CloudWatch. The endpoint creates an async Kinesis client for the KCL
+         * consumer (unless amazonKinesisAsyncClient is set). The scheduler
+         * options do not apply to the KCL consumer.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1772,9 +1774,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether to consume with the Kinesis Client Library (KCL) instead of
          * polling the shards. KCL reads the shards with leases and checkpoints
          * that it keeps in a DynamoDB table, and publishes metrics to
-         * CloudWatch. It needs an asynchronous Kinesis client: set asyncClient
-         * to true, or set amazonKinesisAsyncClient. The scheduler options do
-         * not apply to the KCL consumer.
+         * CloudWatch. The endpoint creates an async Kinesis client for the KCL
+         * consumer (unless amazonKinesisAsyncClient is set). The scheduler
+         * options do not apply to the KCL consumer.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1898,7 +1900,7 @@ public interface Kinesis2EndpointBuilderFactory {
          * The URI of the endpoint to use instead of the endpoint of the region,
          * for example http://localhost:4566 for a local emulator. It is used
          * only when overrideEndpoint is true. The DynamoDB and CloudWatch
-         * clients that the KCL consumer creates do not use it.
+         * clients that the KCL consumer creates also use it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1914,8 +1916,8 @@ public interface Kinesis2EndpointBuilderFactory {
         /**
          * The host name of the proxy that the HTTP client of Kinesis connects
          * through. The proxy is used only when the proxyPort option is set too.
-         * The DynamoDB and CloudWatch clients that the KCL consumer creates do
-         * not use the proxy.
+         * The DynamoDB and CloudWatch clients that the KCL consumer creates
+         * also use it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2019,9 +2021,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * The name of the profile in the AWS shared credentials and config
          * files, used when useProfileCredentialsProvider is true. If not set,
          * the AWS SDK uses its default profile, which the AWS_PROFILE
-         * environment variable can change. When accessKey and secretKey are not
-         * set, the KCL consumer also uses it for the DynamoDB and CloudWatch
-         * clients that it creates.
+         * environment variable can change. The KCL consumer also uses it for
+         * the DynamoDB and CloudWatch clients that it creates, when
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2059,9 +2061,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * assumed IAM role. The Kinesis client uses it only when
          * useSessionCredentials is true, together with the accessKey and
          * secretKey options. All three are then required: if one of the three
-         * is missing, creating the client fails. The KCL consumer uses it, with
-         * accessKey and secretKey, for the DynamoDB and CloudWatch clients that
-         * it creates.
+         * is missing, creating the client fails. The DynamoDB and CloudWatch
+         * clients that the KCL consumer creates also use it, with accessKey and
+         * secretKey, when useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2381,10 +2383,10 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether the endpoint creates a KinesisAsyncClient instead of a
          * KinesisClient from its options, when amazonKinesisAsyncClient is not
          * set. The polling consumer then sends its requests with the
-         * asynchronous client, and waits for each response. The KCL consumer
-         * needs an asynchronous client: this one, or the one of
-         * amazonKinesisAsyncClient. The producer does not use it: it always
-         * sends with a KinesisClient.
+         * asynchronous client, and waits for each response. With
+         * useKclConsumers=true the endpoint creates an async client regardless
+         * of this option (unless amazonKinesisAsyncClient is set). The producer
+         * does not use it: it always sends with a KinesisClient.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2402,10 +2404,10 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether the endpoint creates a KinesisAsyncClient instead of a
          * KinesisClient from its options, when amazonKinesisAsyncClient is not
          * set. The polling consumer then sends its requests with the
-         * asynchronous client, and waits for each response. The KCL consumer
-         * needs an asynchronous client: this one, or the one of
-         * amazonKinesisAsyncClient. The producer does not use it: it always
-         * sends with a KinesisClient.
+         * asynchronous client, and waits for each response. With
+         * useKclConsumers=true the endpoint creates an async client regardless
+         * of this option (unless amazonKinesisAsyncClient is set). The producer
+         * does not use it: it always sends with a KinesisClient.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2421,9 +2423,9 @@ public interface Kinesis2EndpointBuilderFactory {
         }
         /**
          * The CloudWatch client that the KCL consumer (useKclConsumers)
-         * publishes its metrics with. If not set, the consumer creates one with
-         * the accessKey, secretKey, sessionToken, profileCredentialsName and
-         * region options.
+         * publishes its metrics with. If not set, the consumer creates one from
+         * the same credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.cloudwatch.CloudWatchAsyncClient</code> type.
@@ -2439,9 +2441,9 @@ public interface Kinesis2EndpointBuilderFactory {
         }
         /**
          * The CloudWatch client that the KCL consumer (useKclConsumers)
-         * publishes its metrics with. If not set, the consumer creates one with
-         * the accessKey, secretKey, sessionToken, profileCredentialsName and
-         * region options.
+         * publishes its metrics with. If not set, the consumer creates one from
+         * the same credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.cloudwatch.CloudWatchAsyncClient</code> type.
@@ -2458,8 +2460,9 @@ public interface Kinesis2EndpointBuilderFactory {
         /**
          * The DynamoDB client that the KCL consumer (useKclConsumers) uses for
          * its lease table, which holds the leases and the checkpoints of the
-         * shards. If not set, the consumer creates one with the accessKey,
-         * secretKey, sessionToken, profileCredentialsName and region options.
+         * shards. If not set, the consumer creates one from the same
+         * credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient</code> type.
@@ -2476,8 +2479,9 @@ public interface Kinesis2EndpointBuilderFactory {
         /**
          * The DynamoDB client that the KCL consumer (useKclConsumers) uses for
          * its lease table, which holds the leases and the checkpoints of the
-         * shards. If not set, the consumer creates one with the accessKey,
-         * secretKey, sessionToken, profileCredentialsName and region options.
+         * shards. If not set, the consumer creates one from the same
+         * credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient</code> type.
@@ -2527,9 +2531,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether to consume with the Kinesis Client Library (KCL) instead of
          * polling the shards. KCL reads the shards with leases and checkpoints
          * that it keeps in a DynamoDB table, and publishes metrics to
-         * CloudWatch. It needs an asynchronous Kinesis client: set asyncClient
-         * to true, or set amazonKinesisAsyncClient. The scheduler options do
-         * not apply to the KCL consumer.
+         * CloudWatch. The endpoint creates an async Kinesis client for the KCL
+         * consumer (unless amazonKinesisAsyncClient is set). The scheduler
+         * options do not apply to the KCL consumer.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2547,9 +2551,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether to consume with the Kinesis Client Library (KCL) instead of
          * polling the shards. KCL reads the shards with leases and checkpoints
          * that it keeps in a DynamoDB table, and publishes metrics to
-         * CloudWatch. It needs an asynchronous Kinesis client: set asyncClient
-         * to true, or set amazonKinesisAsyncClient. The scheduler options do
-         * not apply to the KCL consumer.
+         * CloudWatch. The endpoint creates an async Kinesis client for the KCL
+         * consumer (unless amazonKinesisAsyncClient is set). The scheduler
+         * options do not apply to the KCL consumer.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2674,7 +2678,7 @@ public interface Kinesis2EndpointBuilderFactory {
          * The URI of the endpoint to use instead of the endpoint of the region,
          * for example http://localhost:4566 for a local emulator. It is used
          * only when overrideEndpoint is true. The DynamoDB and CloudWatch
-         * clients that the KCL consumer creates do not use it.
+         * clients that the KCL consumer creates also use it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2690,8 +2694,8 @@ public interface Kinesis2EndpointBuilderFactory {
         /**
          * The host name of the proxy that the HTTP client of Kinesis connects
          * through. The proxy is used only when the proxyPort option is set too.
-         * The DynamoDB and CloudWatch clients that the KCL consumer creates do
-         * not use the proxy.
+         * The DynamoDB and CloudWatch clients that the KCL consumer creates
+         * also use it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2795,9 +2799,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * The name of the profile in the AWS shared credentials and config
          * files, used when useProfileCredentialsProvider is true. If not set,
          * the AWS SDK uses its default profile, which the AWS_PROFILE
-         * environment variable can change. When accessKey and secretKey are not
-         * set, the KCL consumer also uses it for the DynamoDB and CloudWatch
-         * clients that it creates.
+         * environment variable can change. The KCL consumer also uses it for
+         * the DynamoDB and CloudWatch clients that it creates, when
+         * useProfileCredentialsProvider is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2835,9 +2839,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * assumed IAM role. The Kinesis client uses it only when
          * useSessionCredentials is true, together with the accessKey and
          * secretKey options. All three are then required: if one of the three
-         * is missing, creating the client fails. The KCL consumer uses it, with
-         * accessKey and secretKey, for the DynamoDB and CloudWatch clients that
-         * it creates.
+         * is missing, creating the client fails. The DynamoDB and CloudWatch
+         * clients that the KCL consumer creates also use it, with accessKey and
+         * secretKey, when useSessionCredentials is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3114,10 +3118,10 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether the endpoint creates a KinesisAsyncClient instead of a
          * KinesisClient from its options, when amazonKinesisAsyncClient is not
          * set. The polling consumer then sends its requests with the
-         * asynchronous client, and waits for each response. The KCL consumer
-         * needs an asynchronous client: this one, or the one of
-         * amazonKinesisAsyncClient. The producer does not use it: it always
-         * sends with a KinesisClient.
+         * asynchronous client, and waits for each response. With
+         * useKclConsumers=true the endpoint creates an async client regardless
+         * of this option (unless amazonKinesisAsyncClient is set). The producer
+         * does not use it: it always sends with a KinesisClient.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3135,10 +3139,10 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether the endpoint creates a KinesisAsyncClient instead of a
          * KinesisClient from its options, when amazonKinesisAsyncClient is not
          * set. The polling consumer then sends its requests with the
-         * asynchronous client, and waits for each response. The KCL consumer
-         * needs an asynchronous client: this one, or the one of
-         * amazonKinesisAsyncClient. The producer does not use it: it always
-         * sends with a KinesisClient.
+         * asynchronous client, and waits for each response. With
+         * useKclConsumers=true the endpoint creates an async client regardless
+         * of this option (unless amazonKinesisAsyncClient is set). The producer
+         * does not use it: it always sends with a KinesisClient.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3154,9 +3158,9 @@ public interface Kinesis2EndpointBuilderFactory {
         }
         /**
          * The CloudWatch client that the KCL consumer (useKclConsumers)
-         * publishes its metrics with. If not set, the consumer creates one with
-         * the accessKey, secretKey, sessionToken, profileCredentialsName and
-         * region options.
+         * publishes its metrics with. If not set, the consumer creates one from
+         * the same credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.cloudwatch.CloudWatchAsyncClient</code> type.
@@ -3172,9 +3176,9 @@ public interface Kinesis2EndpointBuilderFactory {
         }
         /**
          * The CloudWatch client that the KCL consumer (useKclConsumers)
-         * publishes its metrics with. If not set, the consumer creates one with
-         * the accessKey, secretKey, sessionToken, profileCredentialsName and
-         * region options.
+         * publishes its metrics with. If not set, the consumer creates one from
+         * the same credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.cloudwatch.CloudWatchAsyncClient</code> type.
@@ -3191,8 +3195,9 @@ public interface Kinesis2EndpointBuilderFactory {
         /**
          * The DynamoDB client that the KCL consumer (useKclConsumers) uses for
          * its lease table, which holds the leases and the checkpoints of the
-         * shards. If not set, the consumer creates one with the accessKey,
-         * secretKey, sessionToken, profileCredentialsName and region options.
+         * shards. If not set, the consumer creates one from the same
+         * credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient</code> type.
@@ -3209,8 +3214,9 @@ public interface Kinesis2EndpointBuilderFactory {
         /**
          * The DynamoDB client that the KCL consumer (useKclConsumers) uses for
          * its lease table, which holds the leases and the checkpoints of the
-         * shards. If not set, the consumer creates one with the accessKey,
-         * secretKey, sessionToken, profileCredentialsName and region options.
+         * shards. If not set, the consumer creates one from the same
+         * credentials, region, proxy, endpoint override and
+         * trustAllCertificates options as the Kinesis client.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient</code> type.
@@ -3260,9 +3266,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether to consume with the Kinesis Client Library (KCL) instead of
          * polling the shards. KCL reads the shards with leases and checkpoints
          * that it keeps in a DynamoDB table, and publishes metrics to
-         * CloudWatch. It needs an asynchronous Kinesis client: set asyncClient
-         * to true, or set amazonKinesisAsyncClient. The scheduler options do
-         * not apply to the KCL consumer.
+         * CloudWatch. The endpoint creates an async Kinesis client for the KCL
+         * consumer (unless amazonKinesisAsyncClient is set). The scheduler
+         * options do not apply to the KCL consumer.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3280,9 +3286,9 @@ public interface Kinesis2EndpointBuilderFactory {
          * Whether to consume with the Kinesis Client Library (KCL) instead of
          * polling the shards. KCL reads the shards with leases and checkpoints
          * that it keeps in a DynamoDB table, and publishes metrics to
-         * CloudWatch. It needs an asynchronous Kinesis client: set asyncClient
-         * to true, or set amazonKinesisAsyncClient. The scheduler options do
-         * not apply to the KCL consumer.
+         * CloudWatch. The endpoint creates an async Kinesis client for the KCL
+         * consumer (unless amazonKinesisAsyncClient is set). The scheduler
+         * options do not apply to the KCL consumer.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3415,7 +3421,7 @@ public interface Kinesis2EndpointBuilderFactory {
         }
         /**
          * Set by the consumer: the approximate arrival time of the record, in
-         * milliseconds since the epoch, rounded down to the second.
+         * milliseconds since the epoch.
          * 
          * The option is a: {@code long} type.
          * 
