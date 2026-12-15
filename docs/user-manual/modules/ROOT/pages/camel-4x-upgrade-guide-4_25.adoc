@@ -26,6 +26,16 @@ Note that `camel.jbang.prompt=true` and `camel.jbang.jfr=true` in a file are ign
 (and other silent runs such as dependency resolution), because those operations do not use an interactive
 console or add JFR instrumentation.
 
+=== Camel CLI - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
+
+`camel update run` (Camel Main and Spring Boot) no longer runs the upgrade recipes with `rewrite-maven-plugin` 6.0.4 by
+default: the recipes 4.22.0 and later fail with it (`Could not load class org.openrewrite.rpc.RpcRecipe`), while older
+recipes, such as 4.9.0, fail with recent versions of the plugin. `--open-rewrite-version` has no default value any
+more. When it is not set, the command uses the `rewrite-maven-plugin.version` of the `versions.properties` of the
+`camel-upgrade-recipes` jar it runs (the Spring Boot recipes use the `camel-upgrade-recipes` of the same version), which
+the recipes declare from 4.25.0, and for the older recipes releases a version known to run them: 6.0.4 before 4.18.0,
+6.46.1 from 4.18.0. Set `--open-rewrite-version` to run the recipes with another version.
+
 === camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and
