@@ -2747,6 +2747,19 @@ when `consumes` names only the other form content type than the one of the reque
 accepts no form with 415 before the body is read, as before; a contract-first API with
 `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
 
+=== camel-odata - response headers CamelODataNextLink, CamelODataCount and CamelODataETag are cleared before each response
+
+The `CamelODataNextLink`, `CamelODataCount` and `CamelODataETag` headers are now removed before reading each OData
+response, so that a pagination loop that reuses the same exchange sees only the headers of the current page and not
+the values carried over from a previous one. Before, `CamelODataNextLink` from page N survived on page N+1 when
+page N+1 had no next link, causing pagination loops to never terminate. Similarly, `CamelODataCount` from the first
+page (which OData servers only include on that page) persisted on subsequent pages.
+
+The removal of `CamelODataETag` before reading the response is a companion to the existing removal that happened
+earlier during request preparation (where it was moved to `If-Match`): a response without an `ETag` header no longer
+carries the stale ETag from the previous response. Code that relied on `CamelODataETag` surviving across requests
+without the server echoing it back must be updated to store the value explicitly.
+
 === camel-rss - the feed is read with timeouts, and the data format writes in the encoding of the feed
 
 The `rss` consumer now reads the feed with a connect timeout and a read timeout, set with the new `connectTimeout` and
