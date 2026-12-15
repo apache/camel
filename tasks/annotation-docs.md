@@ -126,7 +126,7 @@ two: check the module itself.
 | camel-dns | `components/camel-dns` | 2 | 1 | |
 | camel-docker | `components/camel-docker` | 8 | 25 | |
 | camel-docling | `components/camel-ai/camel-docling` | 0 | 2 | |
-| camel-dynamic-router | `components/camel-dynamic-router` | 0 | 39 | |
+| camel-dynamic-router | `components/camel-dynamic-router` | 0 | 39 | yes |
 | camel-ehcache | `components/camel-ehcache` | 1 | 0 | |
 | camel-elasticsearch | `components/camel-elasticsearch` | 0 | 2 | |
 | camel-elasticsearch-rest-client | `components/camel-elasticsearch-rest-client` | 1 | 0 | |
