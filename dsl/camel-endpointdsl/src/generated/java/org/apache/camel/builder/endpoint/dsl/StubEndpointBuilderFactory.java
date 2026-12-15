@@ -512,6 +512,42 @@ public interface StubEndpointBuilderFactory {
             doSetProperty("queue", queue);
             return this;
         }
+        /**
+         * A custom BlockingQueueFactory to use when creating queues. It is only
+         * used when no queue with this name exists yet; otherwise the existing
+         * queue is used. Set it to PriorityBlockingQueueFactory to use a
+         * priority queue. The queue option takes precedence over this option.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.component.seda.BlockingQueueFactory&lt;org.apache.camel.Exchange&gt;</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param queueFactory the value to set
+         * @return the dsl builder
+         */
+        default AdvancedStubEndpointConsumerBuilder queueFactory(org.apache.camel.component.seda.BlockingQueueFactory<org.apache.camel.Exchange> queueFactory) {
+            doSetProperty("queueFactory", queueFactory);
+            return this;
+        }
+        /**
+         * A custom BlockingQueueFactory to use when creating queues. It is only
+         * used when no queue with this name exists yet; otherwise the existing
+         * queue is used. Set it to PriorityBlockingQueueFactory to use a
+         * priority queue. The queue option takes precedence over this option.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.component.seda.BlockingQueueFactory&lt;org.apache.camel.Exchange&gt;</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param queueFactory the value to set
+         * @return the dsl builder
+         */
+        default AdvancedStubEndpointConsumerBuilder queueFactory(String queueFactory) {
+            doSetProperty("queueFactory", queueFactory);
+            return this;
+        }
     }
 
     /**
@@ -950,6 +986,42 @@ public interface StubEndpointBuilderFactory {
             doSetProperty("queue", queue);
             return this;
         }
+        /**
+         * A custom BlockingQueueFactory to use when creating queues. It is only
+         * used when no queue with this name exists yet; otherwise the existing
+         * queue is used. Set it to PriorityBlockingQueueFactory to use a
+         * priority queue. The queue option takes precedence over this option.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.component.seda.BlockingQueueFactory&lt;org.apache.camel.Exchange&gt;</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param queueFactory the value to set
+         * @return the dsl builder
+         */
+        default AdvancedStubEndpointProducerBuilder queueFactory(org.apache.camel.component.seda.BlockingQueueFactory<org.apache.camel.Exchange> queueFactory) {
+            doSetProperty("queueFactory", queueFactory);
+            return this;
+        }
+        /**
+         * A custom BlockingQueueFactory to use when creating queues. It is only
+         * used when no queue with this name exists yet; otherwise the existing
+         * queue is used. Set it to PriorityBlockingQueueFactory to use a
+         * priority queue. The queue option takes precedence over this option.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.component.seda.BlockingQueueFactory&lt;org.apache.camel.Exchange&gt;</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param queueFactory the value to set
+         * @return the dsl builder
+         */
+        default AdvancedStubEndpointProducerBuilder queueFactory(String queueFactory) {
+            doSetProperty("queueFactory", queueFactory);
+            return this;
+        }
     }
 
     /**
@@ -1084,6 +1156,42 @@ public interface StubEndpointBuilderFactory {
          */
         default AdvancedStubEndpointBuilder queue(String queue) {
             doSetProperty("queue", queue);
+            return this;
+        }
+        /**
+         * A custom BlockingQueueFactory to use when creating queues. It is only
+         * used when no queue with this name exists yet; otherwise the existing
+         * queue is used. Set it to PriorityBlockingQueueFactory to use a
+         * priority queue. The queue option takes precedence over this option.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.component.seda.BlockingQueueFactory&lt;org.apache.camel.Exchange&gt;</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param queueFactory the value to set
+         * @return the dsl builder
+         */
+        default AdvancedStubEndpointBuilder queueFactory(org.apache.camel.component.seda.BlockingQueueFactory<org.apache.camel.Exchange> queueFactory) {
+            doSetProperty("queueFactory", queueFactory);
+            return this;
+        }
+        /**
+         * A custom BlockingQueueFactory to use when creating queues. It is only
+         * used when no queue with this name exists yet; otherwise the existing
+         * queue is used. Set it to PriorityBlockingQueueFactory to use a
+         * priority queue. The queue option takes precedence over this option.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.component.seda.BlockingQueueFactory&lt;org.apache.camel.Exchange&gt;</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param queueFactory the value to set
+         * @return the dsl builder
+         */
+        default AdvancedStubEndpointBuilder queueFactory(String queueFactory) {
+            doSetProperty("queueFactory", queueFactory);
             return this;
         }
     }
