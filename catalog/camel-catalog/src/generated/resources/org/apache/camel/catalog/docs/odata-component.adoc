@@ -472,7 +472,7 @@ and a plain value a number, a `String` or a boolean. A `204` or an empty respons
 `CamelODataNextLink` is set only when the OData service includes `@odata.nextLink` in its response.
 When the response does not include it — typically on the last page — the header is absent.
 A pagination loop can therefore stop when `CamelODataNextLink` is `null`.
-Similarly, `CamelODataCount` is included only when the service includes `@odata.count`, which is typically only on the first page.
+Similarly, `CamelODataCount` appears only when the service includes `@odata.count`, which is typically only on the first page.
 
 == SSL Configuration
 
