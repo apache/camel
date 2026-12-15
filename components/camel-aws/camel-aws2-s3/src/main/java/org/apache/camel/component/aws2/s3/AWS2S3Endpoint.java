@@ -162,6 +162,7 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
                             + " number (no limit) or a larger value lists up to 1,000 objects. The next poll continues the"
                             + " listing where the previous one stopped.")
     private int maxMessagesPerPoll = 10;
+    @Metadata(deprecationNote = "This option has no effect and will be removed in a future release.")
     @Deprecated
     @UriParam(label = "consumer", defaultValue = "60",
               description = "Set the maxConnections parameter in the S3 client configuration. This option is"
@@ -340,9 +341,6 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
 
-    /**
-     * @deprecated This option has no effect and will be removed in a future release.
-     */
     @Deprecated
     public int getMaxConnections() {
         return maxConnections;

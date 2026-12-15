@@ -49,14 +49,14 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
     @UriParam(label = "security", security = "secret",
               description = "The access key ID of the AWS credentials, used together with the secretKey option. The"
                             + " endpoint requires it, unless amazonS3Client is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true. It is also required when"
-                            + " useSessionCredentials is true.")
+                            + " useProfileCredentialsProvider or useSessionCredentials is true. Session credentials"
+                            + " (useSessionCredentials) use it too, together with the sessionToken option.")
     private String accessKey;
     @UriParam(label = "security", security = "secret",
               description = "The secret access key of the AWS credentials, used together with the accessKey option. The"
                             + " endpoint requires it, unless amazonS3Client is set or useDefaultCredentialsProvider,"
-                            + " useProfileCredentialsProvider or useSessionCredentials is true. It is also required when"
-                            + " useSessionCredentials is true.")
+                            + " useProfileCredentialsProvider or useSessionCredentials is true. Session credentials"
+                            + " (useSessionCredentials) use it too, together with the sessionToken option.")
     private String secretKey;
     @UriParam(label = "security", security = "secret",
               description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is"
@@ -392,7 +392,8 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
     /**
      * The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it,
      * unless amazonS3Client is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or
-     * useSessionCredentials is true. It is also required when useSessionCredentials is true.
+     * useSessionCredentials is true. Session credentials (useSessionCredentials) use it too, together with the
+     * sessionToken option.
      */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
@@ -405,7 +406,8 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
     /**
      * The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it,
      * unless amazonS3Client is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or
-     * useSessionCredentials is true. It is also required when useSessionCredentials is true.
+     * useSessionCredentials is true. Session credentials (useSessionCredentials) use it too, together with the
+     * sessionToken option.
      */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
