@@ -49,6 +49,9 @@ class PathUtilsTest {
         assertThat(PathUtils.singleDirectory(List.of(file.toString()))).isNull();
         assertThat(PathUtils.singleDirectory(List.of(dir.resolve("missing").toString()))).isNull();
         assertThat(PathUtils.singleDirectory(List.of("github:apache:camel"))).isNull();
+        // Windows does not allow a wildcard in a path
+        assertThat(PathUtils.singleDirectory(List.of(dir + "/*.yaml"))).isNull();
+        assertThat(PathUtils.singleDirectory(List.of("C:\\dir\\*.yaml"))).isNull();
     }
 
     @ParameterizedTest

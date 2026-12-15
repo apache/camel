@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.run.common;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Comparator;
@@ -129,7 +130,12 @@ public final class PathUtils {
             return null;
         }
         String name = withoutTrailingSeparator(files.get(0));
-        return SourceScheme.getScheme(name) == null && Files.isDirectory(Path.of(name)) ? name : null;
+        try {
+            return SourceScheme.getScheme(name) == null && Files.isDirectory(Path.of(name)) ? name : null;
+        } catch (InvalidPathException e) {
+            // such as a wildcard on Windows
+            return null;
+        }
     }
 
     static String withoutTrailingSeparator(String dir) {
