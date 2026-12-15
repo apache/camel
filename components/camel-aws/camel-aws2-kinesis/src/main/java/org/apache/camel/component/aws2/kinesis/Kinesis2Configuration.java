@@ -54,8 +54,8 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
               description = "The session token of temporary AWS credentials, for example of an assumed IAM role. The"
                             + " Kinesis client uses it only when useSessionCredentials is true, together with the accessKey"
                             + " and secretKey options. All three are then required: if one of the three is missing,"
-                            + " creating the client fails. The KCL consumer uses it, with accessKey and secretKey, for the"
-                            + " DynamoDB and CloudWatch clients that it creates.")
+                            + " creating the client fails. The DynamoDB and CloudWatch clients that the KCL consumer"
+                            + " creates also use it, with accessKey and secretKey, when useSessionCredentials is true.")
     private String sessionToken;
     @UriParam(enums = "ap-south-2,ap-south-1,eu-south-1,eu-south-2,us-gov-east-1,me-central-1,il-central-1,ca-central-1,eu-central-1,us-iso-west-1,eu-central-2,eu-isoe-west-1,us-west-1,us-west-2,af-south-1,eu-north-1,eu-west-3,eu-west-2,eu-west-1,ap-northeast-3,ap-northeast-2,ap-northeast-1,me-south-1,sa-east-1,ap-east-1,cn-north-1,ca-west-1,us-gov-west-1,ap-southeast-1,ap-southeast-2,us-iso-east-1,ap-southeast-3,ap-southeast-4,us-east-1,us-east-2,cn-northwest-1,us-isob-east-1,aws-global,aws-cn-global,aws-us-gov-global,aws-iso-global,aws-iso-b-global",
               description = "The AWS region of Amazon Kinesis Data Streams, as a region ID such as eu-west-1, which is the"
@@ -130,7 +130,7 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
     @UriParam(label = "proxy",
               description = "The host name of the proxy that the HTTP client of Kinesis connects through. The proxy is used"
                             + " only when the proxyPort option is set too. The DynamoDB and CloudWatch clients that the KCL"
-                            + " consumer creates do not use the proxy.")
+                            + " consumer creates also use it.")
     private String proxyHost;
     @UriParam(label = "proxy",
               description = "The port of the proxy that the HTTP client of Kinesis connects through. The proxy is used only"
@@ -144,9 +144,9 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
     @UriParam(label = "advanced",
               description = "Whether the endpoint creates a KinesisAsyncClient instead of a KinesisClient from its options,"
                             + " when amazonKinesisAsyncClient is not set. The polling consumer then sends its requests with"
-                            + " the asynchronous client, and waits for each response. The KCL consumer needs an asynchronous"
-                            + " client: this one, or the one of amazonKinesisAsyncClient. The producer does not use it: it"
-                            + " always sends with a KinesisClient.")
+                            + " the asynchronous client, and waits for each response. With useKclConsumers=true the"
+                            + " endpoint creates an async client regardless of this option (unless amazonKinesisAsyncClient"
+                            + " is set). The producer does not use it: it always sends with a KinesisClient.")
     private boolean asyncClient;
     @UriParam(label = "common", defaultValue = "true",
               description = "Whether the Kinesis client uses the CBOR format of the AWS SDK for the requests and responses."
@@ -162,7 +162,7 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
     @UriParam(label = "common",
               description = "The URI of the endpoint to use instead of the endpoint of the region, for example"
                             + " http://localhost:4566 for a local emulator. It is used only when overrideEndpoint is true."
-                            + " The DynamoDB and CloudWatch clients that the KCL consumer creates do not use it.")
+                            + " The DynamoDB and CloudWatch clients that the KCL consumer creates also use it.")
     private String uriEndpointOverride;
     @UriParam(label = "security",
               description = "Whether the Kinesis client loads the credentials with the default credentials provider chain"
@@ -185,8 +185,9 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
     @UriParam(label = "security",
               description = "The name of the profile in the AWS shared credentials and config files, used when"
                             + " useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile,"
-                            + " which the AWS_PROFILE environment variable can change. When accessKey and secretKey are not"
-                            + " set, the KCL consumer also uses it for the DynamoDB and CloudWatch clients that it creates.")
+                            + " which the AWS_PROFILE environment variable can change. The KCL consumer also uses it for"
+                            + " the DynamoDB and CloudWatch clients that it creates, when useProfileCredentialsProvider is"
+                            + " true.")
     private String profileCredentialsName;
     @UriParam(label = "consumer,advanced", defaultValue = "10000",
               description = "The interval in milliseconds between two listings of the shards of the stream (ListShards"
@@ -199,18 +200,20 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
     @UriParam(label = "advanced",
               description = "Whether to consume with the Kinesis Client Library (KCL) instead of polling the shards. KCL"
                             + " reads the shards with leases and checkpoints that it keeps in a DynamoDB table, and publishes"
-                            + " metrics to CloudWatch. It needs an asynchronous Kinesis client: set asyncClient to true, or"
-                            + " set amazonKinesisAsyncClient. The scheduler options do not apply to the KCL consumer.")
+                            + " metrics to CloudWatch. The endpoint creates an async Kinesis client for the KCL consumer"
+                            + " (unless amazonKinesisAsyncClient is set). The scheduler options do not apply to the KCL"
+                            + " consumer.")
     private boolean useKclConsumers;
     @UriParam(label = "advanced",
               description = "The DynamoDB client that the KCL consumer (useKclConsumers) uses for its lease table, which"
                             + " holds the leases and the checkpoints of the shards. If not set, the consumer creates one"
-                            + " with the accessKey, secretKey, sessionToken, profileCredentialsName and region options.")
+                            + " from the same credentials, region, proxy, endpoint override and trustAllCertificates"
+                            + " options as the Kinesis client.")
     private DynamoDbAsyncClient dynamoDbAsyncClient;
     @UriParam(label = "advanced",
               description = "The CloudWatch client that the KCL consumer (useKclConsumers) publishes its metrics with. If"
-                            + " not set, the consumer creates one with the accessKey, secretKey, sessionToken,"
-                            + " profileCredentialsName and region options.")
+                            + " not set, the consumer creates one from the same credentials, region, proxy, endpoint"
+                            + " override and trustAllCertificates options as the Kinesis client.")
     private CloudWatchAsyncClient cloudWatchAsyncClient;
     @UriParam(label = "advanced",
               description = "Whether the KCL consumer (useKclConsumers) does not publish metrics to CloudWatch: it then"

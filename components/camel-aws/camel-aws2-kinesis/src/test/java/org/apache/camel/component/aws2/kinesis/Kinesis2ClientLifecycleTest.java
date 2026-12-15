@@ -30,8 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.junit.jupiter.MockitoSettings;
-import org.mockito.quality.Strictness;
+import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.cloudwatch.CloudWatchAsyncClient;
 import software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient;
 import software.amazon.awssdk.services.kinesis.KinesisAsyncClient;
@@ -52,7 +51,6 @@ import static org.mockito.Mockito.verify;
  * client lifecycle.
  */
 @ExtendWith(MockitoExtension.class)
-@MockitoSettings(strictness = Strictness.LENIENT)
 class Kinesis2ClientLifecycleTest {
 
     private DefaultCamelContext context;
@@ -95,7 +93,7 @@ class Kinesis2ClientLifecycleTest {
             Record record = Record.builder()
                     .sequenceNumber("1")
                     .partitionKey("pk")
-                    .data(software.amazon.awssdk.core.SdkBytes.fromUtf8String("hello"))
+                    .data(SdkBytes.fromUtf8String("hello"))
                     .approximateArrivalTimestamp(arrival)
                     .build();
 
