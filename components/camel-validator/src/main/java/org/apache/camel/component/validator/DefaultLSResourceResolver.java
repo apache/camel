@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import org.w3c.dom.ls.LSInput;
@@ -50,7 +51,9 @@ public class DefaultLSResourceResolver implements LSResourceResolver {
     }
 
     private String getUri(String systemId) {
-        if (resourcePath != null && !ResourceHelper.hasScheme(systemId)) {
+        // ResourceHelper.hasScheme() is case-sensitive; RFC 3986 defines schemes
+        // as case-insensitive, so normalise first to handle e.g. "HTTP:".
+        if (resourcePath != null && !ResourceHelper.hasScheme(systemId.toLowerCase(Locale.ROOT))) {
             return FileUtil.onlyPath(resourceUri) + "/" + systemId;
         } else {
             return systemId;

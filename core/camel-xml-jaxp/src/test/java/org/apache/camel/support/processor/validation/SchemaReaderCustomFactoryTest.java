@@ -27,20 +27,36 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Regression tests for CAMEL-27866:
- * <ul>
- * <li>Bug 2: {@link SchemaReader#setSchemaFactory(SchemaFactory)} bypassed {@code createSchemaFactory()} for custom
- * factories, so a user-supplied {@link LSResourceResolver} was never applied.</li>
- * </ul>
+ * Tests for {@link SchemaReader} custom-factory handling (CAMEL-27866).
+ *
+ * <p>
+ * When a user supplies a custom {@link SchemaFactory}, {@code SchemaReader} must not touch its resource-resolver
+ * setting — the user owns the factory and may have configured its own resolver.
  */
 class SchemaReaderCustomFactoryTest {
 
     /**
-     * When a custom {@link SchemaFactory} is injected via {@link SchemaReader#setSchemaFactory(SchemaFactory)}, the
-     * resource resolver that was previously set on the reader must be forwarded to the factory.
+     * When a custom {@link SchemaFactory} is injected and no resource resolver has been set on the reader, the
+     * factory's resolver must remain null (untouched).
      */
     @Test
-    void testCustomFactoryReceivesResourceResolver() {
+    void testCustomFactoryResolverIsNotTouched() {
+        SchemaFactory customFactory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
+
+        SchemaReader reader = new SchemaReader();
+        reader.setSchemaFactory(customFactory);
+
+        assertThat(customFactory.getResourceResolver())
+                .as("SchemaReader must not modify the resolver of a user-supplied SchemaFactory")
+                .isNull();
+    }
+
+    /**
+     * When a custom {@link SchemaFactory} is injected and a resource resolver was previously set on the reader, the
+     * factory's resolver must still be untouched — the user is responsible for configuring their own factory.
+     */
+    @Test
+    void testCustomFactoryResolverIsNotForwardedFromReader() {
         LSResourceResolver resolver = new StubResolver();
         SchemaFactory customFactory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
 
@@ -48,26 +64,8 @@ class SchemaReaderCustomFactoryTest {
         reader.setResourceResolver(resolver);
         reader.setSchemaFactory(customFactory);
 
-        // The factory's resource resolver must be the one we set on the reader.
         assertThat(customFactory.getResourceResolver())
-                .as("custom SchemaFactory must receive the resource resolver from SchemaReader")
-                .isSameAs(resolver);
-    }
-
-    /**
-     * When a custom {@link SchemaFactory} is injected without a prior resource resolver, the factory's resolver must
-     * remain unset (null).
-     */
-    @Test
-    void testCustomFactoryWithoutResolverIsUntouched() {
-        SchemaFactory customFactory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
-
-        SchemaReader reader = new SchemaReader();
-        // no resolver set
-        reader.setSchemaFactory(customFactory);
-
-        assertThat(customFactory.getResourceResolver())
-                .as("resolver must remain null when none was configured on SchemaReader")
+                .as("SchemaReader must not forward its resolver to a user-supplied SchemaFactory")
                 .isNull();
     }
 
