@@ -36,9 +36,9 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * Each instruction has an id across all routes, and so has the end of each route: effects and drops are counted by
  * these ids.
  * <p>
- * Each exchange runs on a thread: the consumer that reads the messages of the bounds has one, and each aggregator has
- * the single thread it sends its completed groups on. Only the first exchange of a thread runs; the others wait their
- * turn.
+ * Each exchange runs on a thread: the consumer that reads the messages of the bounds has one, each {@code seda}
+ * consumer has its {@code concurrentConsumers}, and each aggregator has the single thread it sends its completed groups
+ * on. Only the first exchange of a thread runs; the others wait their turn.
  */
 final class Program {
 
@@ -69,10 +69,14 @@ final class Program {
     private final Map<String, VerifyMessage> messages = new LinkedHashMap<>();
     private final Map<String, VerifyMessage> units = new HashMap<>();
     private final Map<String, VerifyRoute> directs = new HashMap<>();
+    private final Map<String, Integer> sedaRoutes = new HashMap<>();
     private final Map<Integer, Integer> aggregatorThreads = new LinkedHashMap<>();
     private final Set<String> limitations = new LinkedHashSet<>();
     private final List<Model> models = new ArrayList<>();
     private final List<ConsumerModel> routeInputs = new ArrayList<>();
+    private final Map<String, Integer> queueSizes = new HashMap<>();
+    private final Map<String, Set<Integer>> senders = new HashMap<>();
+    private final Map<Integer, Set<String>> vias = new HashMap<>();
     private final Set<String> inMemory;
     // a step whose repository is taken in memory for one answer, once per step, so a step stays one model
     private final Map<Step, Step> memorySteps = new HashMap<>();
@@ -126,14 +130,23 @@ final class Program {
             routeInputs.add(input);
             List<Instr> instrs = new ArrayList<>();
             compile(route.steps(), replace, index, instrs, new ArrayList<>(), null);
+            List<Integer> threads = new ArrayList<>();
+            int count = route.input() instanceof SedaConsumerModel seda ? Math.max(1, seda.concurrentConsumers()) : 1;
+            for (int i = 0; i < count; i++) {
+                threads.add(thread++);
+            }
             ids.add(new int[] { index, instrs.size() });
-            routes.add(new Route(input, List.copyOf(instrs), ids.size() - 1, List.of(thread++)));
+            routes.add(new Route(input, List.copyOf(instrs), ids.size() - 1, List.copyOf(threads)));
             if (input.readsBounds()) {
                 if (inputRoute >= 0) {
                     limitations.add(input.text() + ": a second route reads the messages of the bounds, which"
                                     + " the search does not have");
                 }
                 inputRoute = index;
+            }
+            if (route.input() instanceof SedaConsumerModel seda
+                    && sedaRoutes.putIfAbsent(seda.endpoint(), index) != null) {
+                limitations.add(seda.text() + ": two routes consume the queue, which the seda model does not have");
             }
         }
         Set<Step> aggregators = new HashSet<>();
@@ -147,10 +160,84 @@ final class Program {
                                         + " place, which shares one group in Camel and is not in the model");
                     }
                 }
+                if (instr.step() instanceof SedaProducerModel seda) {
+                    if (!sedaRoutes.containsKey(seda.endpoint())) {
+                        limitations.add(seda.text() + ": no route consumes the queue, which the seda model does not have");
+                    }
+                    size(seda.endpoint(), seda.size(), seda.text());
+                }
+            }
+            if (route.input() instanceof SedaConsumerModel seda) {
+                size(seda.endpoint(), seda.size(), seda.text());
+            }
+        }
+        for (Route route : routes) {
+            for (int pc = 0; pc < route.instrs().size(); pc++) {
+                if (route.instrs().get(pc).step() instanceof SedaProducerModel seda) {
+                    int aggregator = enclosingAggregator(route, pc);
+                    senders.computeIfAbsent(seda.endpoint(), q -> new HashSet<>())
+                            .addAll(aggregator >= 0 ? List.of(aggregatorThreads.get(aggregator)) : route.threads());
+                }
             }
         }
         if (inputRoute < 0) {
             throw new IllegalArgumentException("No route reads the messages of the bounds");
+        }
+        copies(inputRoute, "");
+        for (Map.Entry<Integer, Set<String>> e : vias.entrySet()) {
+            if (e.getValue().size() > 1) {
+                for (Instr instr : routes.get(e.getKey()).instrs()) {
+                    if (instr.step() instanceof AggregatorModel || instr.step() instanceof IdempotentConsumerModel) {
+                        limitations.add(instr.step().text() + ": in a route that more than one send reaches, as "
+                                        + routes.get(e.getKey()).input().text() + " is, which the model does not have");
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Follows the sends to seda from the route, for the copy of a message it runs, to find the copies each route runs.
+     * A send by a producer that the copy already went through is not followed again.
+     */
+    private void copies(int route, String via) {
+        vias.computeIfAbsent(route, r -> new LinkedHashSet<>()).add(via);
+        for (Instr instr : routes.get(route).instrs()) {
+            if (instr.step() instanceof SedaProducerModel seda && sedaRoutes.containsKey(seda.endpoint())
+                    && !List.of(via.split("/")).contains(String.valueOf(instr.id()))) {
+                copies(sedaRoutes.get(seda.endpoint()), via + "/" + instr.id());
+            }
+        }
+    }
+
+    /**
+     * The copy of a message that the route runs, the first one found when it runs more than one.
+     */
+    String via(int route) {
+        Set<String> found = vias.get(route);
+        return found == null ? "" : found.iterator().next();
+    }
+
+    /**
+     * The id of the innermost aggregator whose block has instruction {@code pc}, or -1: the steps of that block run on
+     * the thread of the aggregator.
+     */
+    private static int enclosingAggregator(Route route, int pc) {
+        int id = -1;
+        for (int at = 0; at < pc; at++) {
+            Instr instr = route.instrs().get(at);
+            if (instr.step() instanceof AggregatorModel && instr.end() > pc) {
+                id = instr.id();
+            }
+        }
+        return id;
+    }
+
+    private void size(String queue, int size, String text) {
+        if (size > 0 && queueSizes.containsKey(queue) && queueSizes.get(queue) != size) {
+            limitations.add(text + ": another endpoint of the queue gives it another size, so one of them does not start");
+        } else if (size > 0) {
+            queueSizes.put(queue, size);
         }
     }
 
@@ -274,6 +361,28 @@ final class Program {
     }
 
     /**
+     * The route that consumes the seda queue, or -1.
+     */
+    int sedaRoute(String queue) {
+        return sedaRoutes.getOrDefault(queue, -1);
+    }
+
+    /**
+     * The capacity of the seda queue: as its endpoints set it, else the default of 1000 ({@code SedaComponent} uses its
+     * {@code queueSize} for a size that is not set, or 0 or less).
+     */
+    int queueSize(String queue) {
+        return queueSizes.getOrDefault(queue, 1000);
+    }
+
+    /**
+     * Whether one thread at most sends to the seda queue.
+     */
+    boolean oneSender(String queue) {
+        return senders.getOrDefault(queue, Set.of()).size() <= 1;
+    }
+
+    /**
      * The ids of the aggregators, in the order of the routes.
      */
     List<Integer> aggregators() {
@@ -308,10 +417,15 @@ final class Program {
     }
 
     /**
-     * The properties to check: GroupCompletes when a route aggregates.
+     * The properties to check: GroupCompletes when a route aggregates, NoDeadlock when a send to seda waits for its
+     * reply: it sends InOut, or it always waits, or it waits when a reply is expected and the input expects one.
      */
     List<Property> properties() {
         List<Property> properties = new ArrayList<>(List.of(Property.NO_LOSS, Property.NO_DUPLICATE_EFFECT));
+        boolean replies = input().replies();
+        if (models.stream().anyMatch(m -> m instanceof SedaProducerModel seda && seda.canWait(replies))) {
+            properties.add(Property.NO_DEADLOCK);
+        }
         if (!aggregatorThreads.isEmpty()) {
             properties.add(Property.GROUP_COMPLETES);
         }

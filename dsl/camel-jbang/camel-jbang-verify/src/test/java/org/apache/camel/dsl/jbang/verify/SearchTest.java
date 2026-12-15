@@ -172,6 +172,29 @@ class SearchTest {
                         Map.of(interval, interval.option("completeAllOnStop", "true")) },
                 new Object[] { E4AcceptanceTest.E4, E4AcceptanceTest.BOUNDS.withCrashes(1), Map.of() },
                 new Object[] { VerifyIntegration.of(E1AcceptanceTest.E1), E1AcceptanceTest.BOUNDS, Map.of() },
+                new Object[] { E2AcceptanceTest.E2, E2AcceptanceTest.BOUNDS.withCrashes(1), Map.of() },
+                new Object[] { E7AcceptanceTest.e7("30000"), E7AcceptanceTest.BOUNDS.withCrashes(1).withStops(1), Map.of() },
+                new Object[] {
+                        VerifyIntegration.of(
+                                VerifyRoute.of(new FileConsumerModel("in"), new SedaProducerModel("a")),
+                                VerifyRoute.of(new SedaConsumerModel("a").option("concurrentConsumers", "2"), API)),
+                        two.withStops(1), Map.of() },
+                // a send to a full queue depends on whether the consumer took a request first
+                new Object[] { splitToQueue(new FileConsumerModel("in"), "1", null), records(2).withCrashes(1), Map.of() },
+                new Object[] {
+                        splitToQueue(new FileConsumerModel("in"), "2", null), records(3).withStops(1).withFailedCalls(1),
+                        Map.of() },
+                new Object[] {
+                        splitToQueue(new ExternalConsumerModel("mina:tcp").inOut(), "1", "waitForTaskToComplete"),
+                        records(3).withCrashes(0).withFailedCalls(1), Map.of() },
+                new Object[] { splitToQueue(new FileConsumerModel("in"), "1", "blockWhenFull"), records(2), Map.of() },
+                new Object[] { splitToQueue(new FileConsumerModel("in"), "1", "offerTimeout"), records(2), Map.of() },
+                new Object[] {
+                        VerifyIntegration.of(
+                                VerifyRoute.of(new FileConsumerModel("in"), new SedaProducerModel("a").option("size", "1"),
+                                        LocalStep.log(), new SedaProducerModel("a").option("size", "1")),
+                                VerifyRoute.of(new SedaConsumerModel("a").option("size", "1"), API)),
+                        Bounds.of(new VerifyMessage("f1", "A")).withCrashes(0).withFailedCalls(0), Map.of() },
                 // the routes of RoutesTest, whose steps the reduction takes alone the most
                 new Object[] {
                         route(new FileConsumerModel("in"), new SplitModel("body()", API)),
@@ -217,6 +240,31 @@ class SearchTest {
             // full search
             assertThat(reduced.runs().keySet()).isEqualTo(full.runs().keySet());
         }
+    }
+
+    /**
+     * A route that splits its message into a seda queue of the size, with the option on the send (an
+     * {@code offerTimeout} with {@code blockWhenFull}, or {@code waitForTaskToComplete=Never}), and a route that calls
+     * the API from the queue.
+     */
+    private static VerifyIntegration splitToQueue(ConsumerModel input, String size, String option) {
+        SedaProducerModel send = new SedaProducerModel("a").option("size", size);
+        if ("blockWhenFull".equals(option) || "offerTimeout".equals(option)) {
+            send = send.option("blockWhenFull", "true");
+        }
+        if ("offerTimeout".equals(option)) {
+            send = send.option("offerTimeout", "100");
+        }
+        if ("waitForTaskToComplete".equals(option)) {
+            send = send.option("waitForTaskToComplete", "Never");
+        }
+        return VerifyIntegration.of(
+                VerifyRoute.of(input, new SplitModel("body()", send)),
+                VerifyRoute.of(new SedaConsumerModel("a").option("size", size), API));
+    }
+
+    private static Bounds records(int parts) {
+        return Bounds.of(new VerifyMessage("f1", "A").withParts(parts));
     }
 
     private static VerifyIntegration route(ConsumerModel input, Step... steps) {

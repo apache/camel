@@ -27,15 +27,16 @@ import org.apache.camel.dsl.jbang.verify.Event.Down;
 import org.apache.camel.dsl.jbang.verify.Search.Run;
 import org.apache.camel.dsl.jbang.verify.State.Drop;
 import org.apache.camel.dsl.jbang.verify.State.DropKey;
+import org.apache.camel.dsl.jbang.verify.State.Exchange;
 
 /**
  * Tells a run that breaks a property as a short story: a sentence per event, filled in with the names of the run.
  * <p>
  * A numbered line starts at each read of a message, at each crash, stop or restart, and at each step that time triggers
- * (a completion interval or timeout, the recover task), so a line tells what one message did between two of them. A
- * file read again after a restart stays on the line of the restart, and what it does next starts a new line. Some words
- * depend on how the run ends: whether the call of the message that stored a key ever happened, and whether a skip was
- * an intended drop.
+ * (a completion interval or timeout, the timeout of a wait, the recover task), so a line tells what one message did
+ * between two of them. A file read again after a restart stays on the line of the restart, and what it does next starts
+ * a new line. Some words depend on how the run ends: whether the call of the message that stored a key ever happened,
+ * and whether a skip was an intended drop.
  */
 final class Story {
 
@@ -133,16 +134,35 @@ final class Story {
                     case Event.GroupDiscarded g ->
                         line.add("The completion timeout drops " + group(g.group()) + " (discardOnCompletionTimeout).");
                     case Event.GroupRecovered g -> line.add("The recover task sends " + group(g.group()) + " again.");
+                    case Event.Queued q -> line.add(opening(q.m()) + " is put in the queue of seda:"
+                                                    + q.producer().endpoint()
+                                                    + (q.waits() ? ", and the sender waits for the reply." : "."));
+                    case Event.Taken t -> line.add("A consumer thread of seda:" + t.consumer().endpoint() + " takes "
+                                                   + subject(t.m()) + ".");
+                    case Event.Replied r -> line.add("The sender of " + subject(r.m()) + " gets "
+                                                     + (r.failed() ? "the failure." : "the reply."));
+                    case Event.TimedOut t -> line.add((t.outer() ? "The outer wait of " : "The wait of ") + subject(t.m())
+                                                      + " for seda:" + t.queue()
+                                                      + " runs out after " + t.timeout() + " ms, so it fails"
+                                                      + (t.removed() ? ", and its request leaves the queue." : "."));
                     case Event.GroupTaken g ->
                         line.add("The thread of the aggregator takes " + group(g.group()) + ".");
                     case Event.FailedBack f -> line.add("The client of " + f.m().name() + " gets the failure.");
+                    case Event.SendFailed f ->
+                        line.add("seda:" + f.producer().endpoint() + " fails " + subject(f.m()) + ": " + f.why() + ".");
+                    case Event.Discarded d ->
+                        line.add("seda:" + d.producer().endpoint() + " drops " + subject(d.m()) + ": " + d.why() + ".");
+                    case Event.Purged p -> line.add("The stop purges the queue of seda:" + p.queue() + ", with "
+                                                    + Program.names(p.ms().stream().map(VerifyMessage::name).toList())
+                                                    + " (purgeWhenStopping).");
                     case Down d -> {
                         line.add(down(d));
                         lastDown = d;
                         lastDownAt = i;
                     }
                     case Event.Stop st -> line.add(stop(st));
-                    case Event.WaitEnded w -> line.add("The stop has waited for the exchanges in flight.");
+                    case Event.WaitEnded w -> line.add("The stop has waited for the exchanges in flight and the queues,"
+                                                       + " so the seda consumers take nothing more.");
                     case Event.Restart r -> line.add("The application starts again.");
                 }
                 before = event;
@@ -153,6 +173,16 @@ final class Story {
             String prefix = "  " + (i + 1) + ". ";
             lines.addAll(wrap(String.join(" ", groups.get(i)), prefix, " ".repeat(prefix.length())));
         }
+        return lines;
+    }
+
+    /**
+     * The numbered lines of a run that comes to a state where only the timeouts of the waits can run, and goes on
+     * through them, and a last line that says what the timeouts did.
+     */
+    List<String> timedOut(Run run) {
+        List<String> lines = numbered(run);
+        lines.addAll(wrap("So only the timeouts end the waits, as " + waits(run.last(), false) + ".", "  ", "  "));
         return lines;
     }
 
@@ -209,9 +239,13 @@ final class Story {
                     if (d.groups().stream().anyMatch(g -> g.ms().contains(m))) {
                         return word + " drops the aggregation group in memory" + after;
                     }
-                    if (d.inFlight().stream().anyMatch(f -> carries(f.m(), m) && f.fate().contains("is gone"))) {
+                    if (d.inFlight().stream().anyMatch(f -> carries(f.m(), m) && f.fate().contains("is gone"))
+                            || d.queues().stream().anyMatch(q -> q.ms().stream().anyMatch(g -> carries(g, m)))) {
                         return word + " loses what is in flight" + after;
                     }
+                }
+                if (event instanceof Event.TimedOut t && carries(t.m(), m)) {
+                    return "a request can fail when its InOut send to seda:" + t.queue() + " times out";
                 }
             }
         }
@@ -266,16 +300,19 @@ final class Story {
         return switch (property) {
             case NO_DUPLICATE_EFFECT -> "So " + m.name() + " " + effect.twice() + ".";
             case GROUP_COMPLETES -> "So " + group(m) + " was dropped before it was completed.";
+            case NO_DEADLOCK -> deadlock(run.last());
             case NO_LOSS -> lossEnding(run, m, effect);
         };
     }
 
     private String lossEnding(Run run, VerifyMessage m, RemoteSend effect) {
         if (run.violation().failedBack()) {
-            return failedBack(m, effect);
+            return failedBack(run, m, effect);
         }
         boolean failed = run.steps().stream().flatMap(List::stream)
-                .anyMatch(e -> e instanceof Event.CallFailed f && carries(f.m(), m));
+                .anyMatch(e -> e instanceof Event.CallFailed f && carries(f.m(), m)
+                        || e instanceof Event.TimedOut t && carries(t.m(), m)
+                        || e instanceof Event.SendFailed f && carries(f.m(), m));
         String missed = effect != null
                 ? effect.missed(m)
                 : run.violation().block() != null
@@ -288,15 +325,66 @@ final class Story {
     }
 
     /**
-     * The ending of a run in which the client of a message gets its failure after an effect of the message happened.
+     * The ending of a run in which the client of a message gets its failure although an effect of the message happened,
+     * before the failure or after it.
      */
-    private String failedBack(VerifyMessage m, RemoteSend effect) {
+    private String failedBack(Run run, VerifyMessage m, RemoteSend effect) {
         if (effect == null) {
             return "So the client of " + m.name() + " gets the failure although " + m.name()
                    + " reached the end of a route, and cannot tell that it did.";
         }
-        return "So the client of " + m.name() + " gets the failure after " + effect.label() + " was called with "
-               + m.body() + ", so it cannot tell that the call happened.";
+        boolean before = false;
+        boolean back = false;
+        for (List<Event> events : run.steps()) {
+            for (Event event : events) {
+                back |= event instanceof Event.FailedBack f && f.m().equals(m);
+                before |= !back && event instanceof Event.Done d && d.step() == effect && carries(d.m(), m);
+            }
+        }
+        String what = before
+                ? " gets the failure after " + effect.label() + " was called with " + m.body() + ", so it"
+                : " gets the failure, and " + effect.label() + " is called with " + m.body() + " after it, so the client";
+        return "So the client of " + m.name() + what + " cannot tell that the call happened.";
+    }
+
+    private String deadlock(State last) {
+        return "So " + waits(last, true) + ", and no step can run.";
+    }
+
+    /**
+     * What waits in the state, where no step but the timeouts can run, starting in lower case: a consumer thread that
+     * waits for a request in its own queue if there is one, else the first exchange that waits; for ever, or until its
+     * timeout.
+     */
+    private String waits(State last, boolean forEver) {
+        List<Exchange> waiting = new ArrayList<>(
+                last.exchanges().stream()
+                        .filter(x -> x.waitsFor() != null && (!forEver || x.waitsFor().timeout() <= 0)).toList());
+        if (waiting.isEmpty()) {
+            for (Exchange x : last.exchanges()) {
+                SedaProducerModel full = outcome.blocked(last, x);
+                if (full != null) {
+                    return subject(program.message(x)) + " waits for room in the full queue of seda:" + full.endpoint()
+                           + " (blockWhenFull), which no consumer thread takes from";
+                }
+            }
+            return "nothing waits";
+        }
+        Exchange x = waiting.stream().filter(w -> program.sedaRoute(w.waitsFor().queue()) == w.route()).findFirst()
+                .orElse(waiting.get(0));
+        String how = forEver ? " waits without a timeout for " : " waits for ";
+        String queue = "seda:" + x.waitsFor().queue();
+        int route = program.sedaRoute(x.waitsFor().queue());
+        String who = subject(program.message(x));
+        if (route == x.route()) {
+            int threads = program.route(route).threads().size();
+            String thread = threads == 1
+                    ? "the only consumer thread of " + queue
+                    : "one of the " + threads + " consumer threads of " + queue;
+            return thread + how + "the reply to " + who + ", which waits in the queue of " + queue
+                   + " for a free consumer thread";
+        }
+        return who + how + "its reply from " + queue + ", which no free consumer thread takes";
     }
 
     private String completed(Event.GroupCompleted g) {
@@ -326,6 +414,20 @@ final class Story {
         return sb.toString();
     }
 
+    /**
+     * What an event names, at the start of a sentence: a message as it is, or "The group of" its messages.
+     */
+    private static String opening(VerifyMessage m) {
+        return m.name().contains("+") ? capitalize(m.body()) : m.name();
+    }
+
+    /**
+     * What an event names: a message, or "the group of" its messages.
+     */
+    private static String subject(VerifyMessage m) {
+        return m.name().contains("+") ? m.body() : m.name();
+    }
+
     private static String group(VerifyMessage m) {
         return m.name().contains("+") ? m.body() : "the group of " + m.name();
     }
@@ -345,6 +447,8 @@ final class Story {
         }
         sb.append('.');
         d.inFlight().forEach(f -> sb.append(' ').append(f.fate()));
+        d.queues().forEach(q -> sb.append(" The queue of ").append(q.where()).append(" with ")
+                .append(Program.names(q.ms().stream().map(Story::subject).toList())).append(" is gone."));
         d.groups().forEach(g -> sb.append(" The group of ")
                 .append(Program.names(g.ms().stream().map(VerifyMessage::name).toList()))
                 .append(" in memory is gone."));
@@ -366,9 +470,11 @@ final class Story {
             case Down d -> Kind.ENVIRONMENT;
             case Event.Stop s -> Kind.ENVIRONMENT;
             case Event.WaitEnded w -> Kind.ENVIRONMENT;
+            case Event.TimedOut t -> Kind.ENVIRONMENT;
             case Event.GroupCompleted g -> Kind.ENVIRONMENT;
             case Event.GroupDiscarded g -> Kind.ENVIRONMENT;
             case Event.GroupRecovered g -> Kind.ENVIRONMENT;
+            case Event.Purged p -> Kind.ENVIRONMENT;
             case Event.Restart r -> Kind.RESTART;
             default -> Kind.STEP;
         };
