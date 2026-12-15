@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import jakarta.activation.DataHandler;
@@ -86,6 +87,9 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
 
     private static final Logger LOGGER = LoggerFactory.getLogger(VertxPlatformHttpConsumer.class);
     private static final Pattern PATH_PARAMETER_PATTERN = Pattern.compile("\\{([^/}]+)\\}");
+    // a Camel {name}, or a Vert.x :name (with an optional ::type) at the start of a segment
+    private static final Pattern ROUTE_PARAMETER_PATTERN
+            = Pattern.compile("\\{([^/}]+)\\}|(?<=/):([A-Za-z0-9_]+)(?:::([A-Za-z0-9_]+))?");
     private static final String PRE_AUTHENTICATED_EXCHANGE = VertxPlatformHttpConsumer.class.getName()
                                                              + ".preAuthenticatedExchange";
     private static final String AUTHORIZATION = "Authorization";
@@ -178,11 +182,11 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
         }
 
         // standard http consumer using a single router
-        final Route newRoute = router.route(path);
+        final Route newRoute = createRoute(endpointPath(getEndpoint()));
         if (catchAll) {
             // evaluate the catch-all after all other routes on the router so it cannot shadow
             // operation routes of other consumers
-            // The call to .last() must stay the first call after router.route(path) for this to work
+            // .last() must be called before a handler is added to the route
             newRoute.last();
         }
         if (getEndpoint().getRequestTimeout() > 0) {
@@ -242,12 +246,11 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
             if (r.isContractFirst() && target.equals(r.getBasePath())) {
                 matched = true;
                 String u = buildNormalizedEndpoint(r);
-                u = configureEndpointPath(u); // in vertx-web we should replace path parameters from {xxx} to :xxx syntax
                 String v = r.getMethod();
                 String c = r.getConsumes();
                 String p = r.getProduces();
 
-                Route sr = router.route(u);
+                Route sr = createRoute(u);
                 sr.method(HttpMethod.valueOf(v));
                 if (getEndpoint().getComponent().isServerRequestValidation()) {
                     if (c != null) {
@@ -312,17 +315,74 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
         return u;
     }
 
-    private String configureEndpointPath(PlatformHttpEndpoint endpoint) {
+    private static String endpointPath(PlatformHttpEndpoint endpoint) {
         String path = endpoint.getPath();
         if (endpoint.isMatchOnUriPrefix() && !path.endsWith("*")) {
             path += "*";
         }
-        return configureEndpointPath(path);
+        return path;
     }
 
-    private String configureEndpointPath(String path) {
+    private static String configureEndpointPath(PlatformHttpEndpoint endpoint) {
+        return configureEndpointPath(endpointPath(endpoint));
+    }
+
+    private static String configureEndpointPath(String path) {
         // Transform from the Camel path param syntax /path/{key} to vert.x web's /path/:key
         return PATH_PARAMETER_PATTERN.matcher(path).replaceAll(":$1");
+    }
+
+    /**
+     * Creates the Vert.x route of a path in the Camel syntax (/path/{key}). Vert.x reads any :name in a path as a path
+     * parameter and has no escape for a literal colon (vert-x3/vertx-web#2601), so a path with a colon that does not
+     * start a segment, such as /tasks/{id}:cancel, becomes a regex route. A :name at the start of a segment stays a
+     * parameter, as in Vert.x.
+     */
+    private Route createRoute(String path) {
+        String vertxPath = configureEndpointPath(path);
+        if (ROUTE_PARAMETER_PATTERN.matcher(path).replaceAll("").indexOf(':') < 0) {
+            return router.route(vertxPath);
+        }
+        List<String> names = new ArrayList<>();
+        // the name is the http.route of metrics and traces, which is the pattern of a regex route by default
+        String name = vertxPath.endsWith("*") ? vertxPath.substring(0, vertxPath.length() - 1) : vertxPath;
+        return router.routeWithRegex(toPathRegex(path, names)).setRegexGroupsNames(names).setName(name);
+    }
+
+    /**
+     * Builds the regex that Vert.x builds for a path with parameters, with the literal parts quoted. The parameter
+     * names are added to names, in the order of their groups.
+     */
+    private static String toPathRegex(String path, List<String> names) {
+        boolean prefix = path.endsWith("*");
+        String p = prefix ? path.substring(0, path.length() - 1) : path;
+        StringBuilder sb = new StringBuilder();
+        Matcher m = ROUTE_PARAMETER_PATTERN.matcher(p);
+        int last = 0;
+        while (m.find()) {
+            if (m.group(3) != null) {
+                throw new IllegalArgumentException(
+                        "A typed path parameter (:" + m.group(2) + "::" + m.group(3)
+                                                   + ") cannot be used in a path with a literal colon: " + path);
+            }
+            appendQuoted(sb, p.substring(last, m.start()));
+            sb.append("(?<p").append(names.size()).append(">[^/]+)");
+            names.add(m.group(1) != null ? m.group(1) : m.group(2));
+            last = m.end();
+        }
+        appendQuoted(sb, p.substring(last));
+        if (prefix) {
+            sb.append(".*");
+        } else if (!p.endsWith("/")) {
+            sb.append("/?");
+        }
+        return sb.toString();
+    }
+
+    private static void appendQuoted(StringBuilder sb, String literal) {
+        if (!literal.isEmpty()) {
+            sb.append(Pattern.quote(literal));
+        }
     }
 
     protected void handleRequest(RoutingContext ctx) {

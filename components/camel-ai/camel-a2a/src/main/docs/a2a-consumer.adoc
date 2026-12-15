@@ -162,16 +162,7 @@ The REST binding exposes separate HTTP routes for the operation-serving methods 
 
 REST requests and responses use `application/a2a+json`. JSON-RPC requests and responses use `application/json`. Streaming operations produce `text/event-stream`.
 
-==== Vert.x Colon-in-Path Issue
-
-The A2A REST protocol uses Google's Custom Method convention with colons in paths (e.g., `/message:send`, `/message:stream`, `/tasks/\{id}:cancel`). Vert.x's router interprets the colon (`:`) as a path parameter delimiter, causing route collisions:
-
-* `/message:send` and `/message:stream` both match the pattern `/message\{param}` — whichever is registered first captures ALL requests
-* `/tasks/\{taskId}:cancel` and `/tasks/\{taskId}:subscribe` can collide with `/tasks/\{taskId}`
-
-This means operation serving is not reliable with REST binding on Vert.x/platform-http. For example, `POST /message:stream` can be handled by the `SendMessage` route instead of the streaming route.
-
-*Workaround:* Use `protocolBinding=JSONRPC` for agents running on Vert.x (the default `platform-http`). Alternatively, use `httpServerComponent=jetty` or `httpServerComponent=undertow`; their routers treat colons as literal characters.
+The REST paths use the custom-method convention of Google APIs, with a colon in the path (for example `/message:send` and `/tasks/\{id}:cancel`). Before Camel 4.25, `camel-platform-http-vertx` read such a colon as the start of a path parameter, so these routes collided: `POST /message:stream` could be handled as `SendMessage`, and `POST /tasks/\{id}:subscribe` as `CancelTask`. On those versions, use `protocolBinding=JSONRPC` with platform-http, or `httpServerComponent=undertow` or `httpServerComponent=jetty`.
 
 === Authentication
 

@@ -28,9 +28,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.a2a.model.AgentCapabilities;
+import org.apache.camel.component.a2a.model.AgentCard;
 import org.apache.camel.component.a2a.model.Artifact;
 import org.apache.camel.component.a2a.model.Message;
 import org.apache.camel.component.a2a.model.Task;
@@ -86,6 +89,12 @@ class A2AConsumerHttpIntegrationTest {
         // Trigger platform-http component creation so RestConsumerFactory is discoverable
         ctx.getComponent("platform-http");
         return ctx;
+    }
+
+    private void bindStreamingCard(CamelContext ctx) {
+        AgentCapabilities capabilities = new AgentCapabilities();
+        capabilities.setStreaming(true);
+        ctx.getRegistry().bind("streamingCard", AgentCard.builder().setCapabilities(capabilities).build());
     }
 
     private String baseUrl() {
@@ -295,6 +304,72 @@ class A2AConsumerHttpIntegrationTest {
         JsonNode task = MAPPER.readTree(cancelResp.body());
         assertThat(task.get("id").asString()).isEqualTo(taskId);
         assertThat(task.get("status").get("state").asString()).isEqualTo("TASK_STATE_CANCELED");
+    }
+
+    @Test
+    void messageStreamViaRest() throws Exception {
+        context = createContext();
+        bindStreamingCard(context);
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("a2a:test-agent?name=StreamAgent&version=1.0.0&validateAuth=false&agentCard=#streamingCard")
+                        .setBody(constant("streamed"));
+            }
+        });
+        context.start();
+
+        // without an Accept header, as the path alone must select the route
+        HttpResponse<String> response = post("/message:stream",
+                "{\"message\":{\"messageId\":\"msg-stream\",\"role\":\"user\",\"parts\":[{\"text\":\"hi\"}]}}");
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Content-Type")).hasValueSatisfying(
+                v -> assertThat(v).startsWith("text/event-stream"));
+        assertThat(response.body()).contains("data:").contains("streamed");
+    }
+
+    @Test
+    void subscribeTaskViaRestDoesNotCancelIt() throws Exception {
+        CountDownLatch release = new CountDownLatch(1);
+        context = createContext();
+        bindStreamingCard(context);
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("a2a:test-agent?name=SubscribeAgent&version=1.0.0&returnImmediately=true&asyncTimeout=30000"
+                     + "&validateAuth=false&agentCard=#streamingCard")
+                        .process(e -> release.await(30, TimeUnit.SECONDS))
+                        .setBody(constant("done"));
+            }
+        });
+        context.start();
+
+        HttpResponse<String> createResp = post("/message:send",
+                "{\"message\":{\"messageId\":\"msg-subscribe\",\"role\":\"user\",\"parts\":[{\"text\":\"work\"}]}}");
+        String taskId = MAPPER.readTree(createResp.body()).get("task").get("id").asString();
+
+        try {
+            // without an Accept header, as the path alone must select the route
+            HttpResponse<Stream<String>> subscribeResp = http.send(
+                    HttpRequest.newBuilder()
+                            .uri(URI.create(baseUrl() + "/tasks/" + taskId + ":subscribe"))
+                            .header("Content-Type", A2AConstants.CONTENT_TYPE)
+                            .POST(HttpRequest.BodyPublishers.noBody())
+                            .build(),
+                    HttpResponse.BodyHandlers.ofLines());
+
+            assertThat(subscribeResp.statusCode()).isEqualTo(200);
+            assertThat(subscribeResp.headers().firstValue("Content-Type")).hasValueSatisfying(
+                    v -> assertThat(v).startsWith("text/event-stream"));
+            subscribeResp.body().close();
+        } finally {
+            release.countDown();
+        }
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> assertThat(
+                MAPPER.readTree(get("/tasks/" + taskId).body()).get("status").get("state").asString())
+                .isEqualTo("TASK_STATE_COMPLETED"));
     }
 
     @Test
