@@ -70,7 +70,10 @@ public class MustacheEndpoint extends ResourceEndpoint {
     private MustacheFactory mustacheFactory;
     private Mustache mustache;
 
-    @UriParam
+    @UriParam(description = "Whether to allow to use resource template from header or not (default false). Enabling "
+                            + "this allows to specify dynamic templates via message header. However this can be seen "
+                            + "as a potential security vulnerability if the header is coming from a malicious user, "
+                            + "so use this with care.")
     private boolean allowTemplateFromHeader;
     @UriParam(description = "The name of the character encoding (charset) that the producer uses to read the template"
                             + " resource of resourceUri, for example UTF-8. If not set, the default charset of the JVM is"
@@ -242,6 +245,11 @@ public class MustacheEndpoint extends ResourceEndpoint {
         return encoding;
     }
 
+    /**
+     * The name of the character encoding (charset) that the producer uses to read the template resource of resourceUri,
+     * for example UTF-8. If not set, the default charset of the JVM is used. Not used for the template of the
+     * CamelMustacheTemplate header, which is already text, nor for partials, which the mustacheFactory reads.
+     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }
@@ -256,6 +264,12 @@ public class MustacheEndpoint extends ResourceEndpoint {
         return startDelimiter;
     }
 
+    /**
+     * The characters that start a tag in the template, in place of {{. It can be set without endDelimiter, which then
+     * stays }}. Only applied when the mustacheFactory of the component is a
+     * com.github.mustachejava.DefaultMustacheFactory, which it is by default; with another factory the endpoint logs a
+     * WARN. Also applied to the template of the CamelMustacheTemplate header.
+     */
     public void setStartDelimiter(String startDelimiter) {
         this.startDelimiter = startDelimiter;
     }
@@ -264,6 +278,12 @@ public class MustacheEndpoint extends ResourceEndpoint {
         return endDelimiter;
     }
 
+    /**
+     * The characters that end a tag in the template, in place of }}. It can be set without startDelimiter, which then
+     * stays {{. Only applied when the mustacheFactory of the component is a
+     * com.github.mustachejava.DefaultMustacheFactory, which it is by default; with another factory the endpoint logs a
+     * WARN. Also applied to the template of the CamelMustacheTemplate header.
+     */
     public void setEndDelimiter(String endDelimiter) {
         this.endDelimiter = endDelimiter;
     }
@@ -273,10 +293,9 @@ public class MustacheEndpoint extends ResourceEndpoint {
     }
 
     /**
-     * Whether to allow to use resource template from header or not (default false).
-     *
-     * Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential
-     * security vulnerability if the header is coming from a malicious user, so use this with care.
+     * Whether to allow to use resource template from header or not (default false). Enabling this allows to specify
+     * dynamic templates via message header. However this can be seen as a potential security vulnerability if the
+     * header is coming from a malicious user, so use this with care.
      */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;

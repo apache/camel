@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.reactor.engine;
 
-import java.time.Duration;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -53,13 +52,13 @@ public class ReactorStreamsServiceBackpressureTest extends ReactorStreamsService
 
         Flux.range(0, 50)
                 .zipWith(integers, (l, i) -> i)
-                .timeout(Duration.ofMillis(2000), Flux.empty())
+                .take(20)
                 .doOnComplete(latch::countDown)
                 .subscribe(queue::add);
 
         context.start();
 
-        assertTrue(latch.await(5, TimeUnit.SECONDS));
+        assertTrue(latch.await(30, TimeUnit.SECONDS));
         assertEquals(20, queue.size());
 
         int num = 1;

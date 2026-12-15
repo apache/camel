@@ -66,43 +66,35 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
     @Metadata(autowired = true)
     private WeaviateClient client;
 
-    /**
-     * Get the action to perform.
-     */
     public WeaviateVectorDbAction getAction() {
         return action;
     }
 
     /**
-     * Set the action to perform.
+     * The action to perform. The CamelWeaviateAction header, when set, wins over this option.
      */
     public void setAction(WeaviateVectorDbAction action) {
         this.action = action;
     }
 
-    /**
-     * Get the gRPC host for Weaviate server connection.
-     */
     public String getGrpcHost() {
         return grpcHost;
     }
 
     /**
-     * Set the gRPC host for Weaviate server connection.
+     * The host name or IP address of the gRPC endpoint of Weaviate, without a port. If not set, the host of the host
+     * option is used.
      */
     public void setGrpcHost(String grpcHost) {
         this.grpcHost = grpcHost;
     }
 
-    /**
-     * Get the gRPC port for Weaviate server connection.
-     */
     public Integer getGrpcPort() {
         return grpcPort;
     }
 
     /**
-     * Set the gRPC port for Weaviate server connection.
+     * The port of the gRPC endpoint of Weaviate.
      */
     public void setGrpcPort(Integer grpcPort) {
         this.grpcPort = grpcPort;
@@ -116,17 +108,13 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
     }
 
     /**
-     * Set the api key used to authenticate to weaviate server.
+     * The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP (REST) and gRPC
+     * connections. If not set, the client does not authenticate.
      */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
 
-    /**
-     * Get the scheme (http/https/etc) used in connecting to weaviate.
-     *
-     * @return scheme
-     */
     public String getScheme() {
         return scheme;
     }
@@ -134,21 +122,24 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
     /*
      * Set the scheme (http/https/etc) used in connecting to weaviate.
      */
+    /**
+     * The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST) and the gRPC
+     * connection. With https, the ports stay 8080 and 50051 unless set in the host and grpcPort options.
+     */
     public void setScheme(String scheme) {
         this.scheme = scheme;
     }
 
-    /**
-     * Get the weaviate server host.
-     *
-     * @return host
-     */
     public String getHost() {
         return host;
     }
 
     /*
      * Set the weaviate server host.
+     */
+    /**
+     * The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST) connection, such as
+     * localhost:8080, without a scheme. The port is 8080 if not given.
      */
     public void setHost(String host) {
         this.host = host;
