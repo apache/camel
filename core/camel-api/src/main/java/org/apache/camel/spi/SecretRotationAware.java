@@ -32,8 +32,9 @@ package org.apache.camel.spi;
  * <p>
  * Implementations should re-establish the authenticated resource rather than assume the process will be restarted, and
  * should be quick: the callback runs inline on the reload, and every implementation is notified before the routes come
- * back. A callback that throws is logged and ignored, so that one component cannot prevent the others from being
- * refreshed, nor break the reload as a whole.
+ * back. An ordinary exception is logged and ignored so that one component cannot prevent the others from being
+ * refreshed. Throw {@link SecretRotationException} when the resource cannot safely continue with the old credentials
+ * and the vault update must remain pending for a later retry.
  *
  * @see   ContextReloadStrategy
  * @since 4.23
@@ -47,10 +48,13 @@ public interface SecretRotationAware {
      * <p>
      * The callback is advisory: it says that a reload was triggered, not which secrets changed. Implementations should
      * re-read their configuration and refresh the authenticated resource if the credentials it holds are no longer the
-     * configured ones.
+     * configured ones. Throw {@link SecretRotationException} if the reload must be considered failed; ordinary
+     * exceptions remain advisory and are logged and ignored.
      *
-     * @param  source    the source that triggered the reload, such as the vault task that detected the change
-     * @throws Exception is thrown if the resource could not be re-authenticated
+     * @param  source                  the source that triggered the reload, such as the vault task that detected the
+     *                                 change
+     * @throws SecretRotationException when the resource cannot safely be refreshed and the provider update must retry
+     * @throws Exception               if the resource could not be re-authenticated
      */
     void onSecretRotation(Object source) throws Exception;
 

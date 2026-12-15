@@ -16,7 +16,13 @@
  */
 package org.apache.camel.component.cyberark.vault;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HexFormat;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -89,6 +95,8 @@ public class CyberArkVaultPropertiesFunction extends ServiceSupport implements P
 
     // this function is shared and invoked concurrently
     private final Set<String> secrets = ConcurrentHashMap.newKeySet();
+    // SHA-256 fingerprints only: raw secret values are never retained for refresh comparisons.
+    private final Map<String, String> loadedSecretFingerprints = new ConcurrentHashMap<>();
 
     private String url;
     private String account;
@@ -165,6 +173,7 @@ public class CyberArkVaultPropertiesFunction extends ServiceSupport implements P
             client = null;
         }
         secrets.clear();
+        loadedSecretFingerprints.clear();
         super.doStop();
     }
 
@@ -234,13 +243,18 @@ public class CyberArkVaultPropertiesFunction extends ServiceSupport implements P
     private String getSecretFromSource(
             String key, String subkey, String defaultValue, String version) {
 
-        // capture name of secret
-        secrets.add(key);
+        // Only unversioned lookups follow the latest Conjur value and can participate in automatic refresh.
+        if (version == null) {
+            secrets.add(key);
+        }
 
         String returnValue;
         try {
             // Retrieve secret from Conjur
             returnValue = client.retrieveSecret(key, version);
+            if (version == null && returnValue != null) {
+                loadedSecretFingerprints.putIfAbsent(key, fingerprint(returnValue));
+            }
 
             if (ObjectHelper.isNotEmpty(subkey)) {
                 JsonNode actualObj = MAPPER.readTree(returnValue);
@@ -257,6 +271,10 @@ public class CyberArkVaultPropertiesFunction extends ServiceSupport implements P
         } catch (Exception ex) {
             if (ObjectHelper.isNotEmpty(defaultValue)) {
                 returnValue = defaultValue;
+                if (version == null) {
+                    // A later-created secret must differ from this effective fallback and trigger a reload.
+                    loadedSecretFingerprints.putIfAbsent(key, fingerprint(defaultValue));
+                }
             } else {
                 throw ex;
             }
@@ -274,11 +292,44 @@ public class CyberArkVaultPropertiesFunction extends ServiceSupport implements P
         return camelContext;
     }
 
-    /**
-     * Ids of the secrets in use
-     */
+    /** Ids of the unversioned secrets in use. */
     public Set<String> getSecrets() {
         return Collections.unmodifiableSet(secrets);
+    }
+
+    Map<String, String> getLoadedSecretFingerprints() {
+        return Map.copyOf(loadedSecretFingerprints);
+    }
+
+    void setSecretFingerprint(String secretId, String fingerprint) {
+        loadedSecretFingerprints.put(secretId, fingerprint);
+    }
+
+    String getCurrentSecretFingerprint(String secretId) {
+        if (client == null) {
+            throw new IllegalStateException("CyberArk Conjur client is not started");
+        }
+        String value = client.retrieveSecret(secretId);
+        if (value == null) {
+            throw new IllegalStateException("CyberArk Conjur returned no value for a tracked secret");
+        }
+        return fingerprint(value);
+    }
+
+    private static String fingerprint(String value) {
+        byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
+        byte[] digest = null;
+        try {
+            digest = MessageDigest.getInstance("SHA-256").digest(bytes);
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is not available", e);
+        } finally {
+            Arrays.fill(bytes, (byte) 0);
+            if (digest != null) {
+                Arrays.fill(digest, (byte) 0);
+            }
+        }
     }
 
     /**

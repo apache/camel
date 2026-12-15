@@ -23,6 +23,7 @@ public enum Service {
     DYNAMODB("dynamodb"),
     EC2("ec2"),
     EVENT_BRIDGE("eventbridge"),
+    CLOUD_TRAIL("cloudtrail"),
     IAM("iam"),
     KINESIS("kinesis"),
     KMS("kms"),

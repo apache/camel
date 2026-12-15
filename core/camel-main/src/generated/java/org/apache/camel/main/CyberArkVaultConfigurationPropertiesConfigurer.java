@@ -36,6 +36,8 @@ public class CyberArkVaultConfigurationPropertiesConfigurer extends org.apache.c
         map.put("KubernetesConfigMapVaultConfiguration", org.apache.camel.vault.KubernetesConfigMapVaultConfiguration.class);
         map.put("KubernetesVaultConfiguration", org.apache.camel.vault.KubernetesVaultConfiguration.class);
         map.put("Password", java.lang.String.class);
+        map.put("RefreshEnabled", boolean.class);
+        map.put("RefreshPeriod", long.class);
         map.put("Secrets", java.lang.String.class);
         map.put("SpringCloudConfigConfiguration", org.apache.camel.vault.SpringCloudConfigConfiguration.class);
         map.put("SqlVaultConfiguration", org.apache.camel.vault.SqlVaultConfiguration.class);
@@ -73,6 +75,10 @@ public class CyberArkVaultConfigurationPropertiesConfigurer extends org.apache.c
         case "kubernetesvaultconfiguration":
         case "kubernetesVaultConfiguration": target.setKubernetesVaultConfiguration(property(camelContext, org.apache.camel.vault.KubernetesVaultConfiguration.class, value)); return true;
         case "password": target.setPassword(property(camelContext, java.lang.String.class, value)); return true;
+        case "refreshenabled":
+        case "refreshEnabled": target.setRefreshEnabled(property(camelContext, boolean.class, value)); return true;
+        case "refreshperiod":
+        case "refreshPeriod": target.setRefreshPeriod(property(camelContext, long.class, value)); return true;
         case "secrets": target.setSecrets(property(camelContext, java.lang.String.class, value)); return true;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": target.setSpringCloudConfigConfiguration(property(camelContext, org.apache.camel.vault.SpringCloudConfigConfiguration.class, value)); return true;
@@ -118,6 +124,10 @@ public class CyberArkVaultConfigurationPropertiesConfigurer extends org.apache.c
         case "kubernetesvaultconfiguration":
         case "kubernetesVaultConfiguration": return org.apache.camel.vault.KubernetesVaultConfiguration.class;
         case "password": return java.lang.String.class;
+        case "refreshenabled":
+        case "refreshEnabled": return boolean.class;
+        case "refreshperiod":
+        case "refreshPeriod": return long.class;
         case "secrets": return java.lang.String.class;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return org.apache.camel.vault.SpringCloudConfigConfiguration.class;
@@ -159,6 +169,10 @@ public class CyberArkVaultConfigurationPropertiesConfigurer extends org.apache.c
         case "kubernetesvaultconfiguration":
         case "kubernetesVaultConfiguration": return target.getKubernetesVaultConfiguration();
         case "password": return target.getPassword();
+        case "refreshenabled":
+        case "refreshEnabled": return target.isRefreshEnabled();
+        case "refreshperiod":
+        case "refreshPeriod": return target.getRefreshPeriod();
         case "secrets": return target.getSecrets();
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return target.getSpringCloudConfigConfiguration();

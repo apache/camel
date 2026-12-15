@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,6 +37,7 @@ import org.apache.camel.spi.PropertiesComponent;
 import org.apache.camel.spi.PropertiesFunction;
 import org.apache.camel.spi.annotations.PeriodicTask;
 import org.apache.camel.support.PatternHelper;
+import org.apache.camel.support.SecretRotationRetryPolicy;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.vault.AwsVaultConfiguration;
@@ -117,15 +119,16 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
     // the longest one call to CloudTrail or SQS may take, retries included: the task runs on the thread that runs every
     // periodic task of the CamelContext, so a call that hangs must not hold that thread for longer than this
     static final Duration API_CALL_TIMEOUT = Duration.ofSeconds(10);
+    // SQS standard queues can redeliver the same notification after it was successfully processed. Keep a bounded
+    // cache of message IDs so a late duplicate does not cause another context reload.
+    private static final int MAX_PROCESSED_SQS_MESSAGE_IDS = 10_000;
     // the events that change the value of a secret, looked up one by one
     private static final List<String> UPDATE_EVENT_NAMES
             = List.of(SECRETSMANAGER_UPDATE_EVENT, SECRETSMANAGER_UPDATE_SECRET_EVENT);
     // how far before the newest event seen each check looks again: CloudTrail can make an event visible after a newer
     // one (on average within about 5 minutes, not guaranteed), the default lookBackWindow of the aws-cloudtrail consumer
     private static final Duration LOOK_BACK = Duration.ofMinutes(10);
-    // how many reloads in a row an update triggers when they fail, one per run, before it is marked as seen anyway
-    static final int MAX_RELOAD_ATTEMPTS = 10;
-
+    // A failed update remains pending, but automatic full-context reload attempts are bounded.
     private CamelContext camelContext;
     private boolean reloadEnabled = true;
     private String secrets;
@@ -142,10 +145,16 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
     private volatile Instant lastCheckTime;
     private volatile Instant lastReloadTime;
     private final Map<String, Instant> updates = new HashMap<>();
+    private final LinkedHashMap<String, Boolean> processedSqsMessageIds = new LinkedHashMap<>(128, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+            return size() > MAX_PROCESSED_SQS_MESSAGE_IDS;
+        }
+    };
     private boolean useSqsNotification;
     private String queueUrl;
     // the reloads in a row that failed for the updates not marked as seen yet
-    private int failedReloads;
+    private volatile int failedReloads;
 
     public CloudTrailReloadTriggerTask() {
     }
@@ -192,6 +201,11 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
         return lastReloadTime;
     }
 
+    /** Number of consecutive reload failures for the pending update. */
+    public int getFailedReloads() {
+        return failedReloads;
+    }
+
     /**
      * The longest one call to CloudTrail or SQS may take, retries included (for testing).
      */
@@ -202,13 +216,16 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        failedReloads = 0;
 
         // auto-detect secrets in-use
         PropertiesComponent pc = camelContext.getPropertiesComponent();
-        PropertiesFunction pf = pc.getPropertiesFunction("aws");
-        if (pf instanceof SecretsManagerPropertiesFunction secretsManagerPropertiesFunction) {
-            propertiesFunction = secretsManagerPropertiesFunction;
-            LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
+        if (pc.hasPropertiesFunction("aws")) {
+            PropertiesFunction pf = pc.getPropertiesFunction("aws");
+            if (pf instanceof SecretsManagerPropertiesFunction secretsManagerPropertiesFunction) {
+                propertiesFunction = secretsManagerPropertiesFunction;
+                LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
+            }
         }
         // specific secrets
         secrets = camelContext.getVaultConfiguration().aws().getSecrets();
@@ -291,7 +308,7 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
     }
 
     @Override
-    protected void doShutdown() throws Exception {
+    protected synchronized void doShutdown() throws Exception {
         super.doShutdown();
 
         if (cloudTrailClient != null) {
@@ -312,10 +329,17 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
             sqsClient = null;
         }
 
-        updates.clear();
-        lastTime = null;
-        startedAt = null;
-        seenEventIds.clear();
+        // Preserve the CloudTrail watermark and pending updates when the last reload failed. On a task restart,
+        // lookupEvents resumes from the last successfully marked event and sees the still-unmarked update again.
+        if (failedReloads == 0) {
+            updates.clear();
+            lastTime = null;
+            startedAt = null;
+            seenEventIds.clear();
+        }
+        synchronized (processedSqsMessageIds) {
+            processedSqsMessageIds.clear();
+        }
         failedReloads = 0;
     }
 
@@ -357,8 +381,10 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
         } while (ObjectHelper.isNotEmpty(nextToken));
     }
 
+    // Intentionally serialized with doShutdown(): a check uses the provider clients and may synchronously reload the
+    // CamelContext. Shutdown waits for the in-flight check/reload before closing those clients.
     @Override
-    public void run() {
+    public synchronized void run() {
         lastCheckTime = Instant.now();
         boolean triggerReloading = false;
         // marks what this check found as seen: the events, or the SQS notifications (deleted). When the check triggers
@@ -433,7 +459,14 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
         } else {
             // the receipt handles of the notifications of the updates found, deleted when they are marked as seen
             List<String> updateMessages = new ArrayList<>();
-            markSeen = () -> updateMessages.forEach(this::deleteMessage);
+            List<String> updateMessageIds = new ArrayList<>();
+            Set<String> batchMessageIds = new HashSet<>();
+            markSeen = () -> {
+                synchronized (processedSqsMessageIds) {
+                    updateMessageIds.forEach(id -> processedSqsMessageIds.put(id, Boolean.TRUE));
+                }
+                updateMessages.forEach(this::deleteMessage);
+            };
             try {
                 // no long polling, whatever the receive wait time of the queue: the check runs again after the refresh
                 // period, and it must not wait on the thread of the periodic tasks (nor for longer than the call timeout)
@@ -452,6 +485,19 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
                 if (messageResult != null) {
                     for (Message message : messageResult.messages()) {
                         boolean update = false;
+                        String messageId = message.messageId();
+                        boolean alreadyProcessed = false;
+                        if (ObjectHelper.isNotEmpty(messageId)) {
+                            synchronized (processedSqsMessageIds) {
+                                alreadyProcessed = processedSqsMessageIds.containsKey(messageId);
+                            }
+                        }
+                        if (alreadyProcessed) {
+                            // A standard SQS queue can redeliver a message after it was already handled. Its receipt
+                            // handle must still be deleted, but the successful reload must not be repeated.
+                            deleteMessage(message.receiptHandle());
+                            continue;
+                        }
                         try {
                             JsonNode event = MAPPER.readTree(message.body());
                             JsonNode innerDetail = event.get("detail");
@@ -463,11 +509,22 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
                                                     .equalsIgnoreCase(SECRETSMANAGER_UPDATE_SECRET_EVENT))) {
                                 String name = innerDetail.get("requestParameters").get("secretId").asString("");
                                 if (matchSecret(name)) {
-                                    updates.put(name, Instant.parse(innerDetail.get("eventTime").asString("")));
+                                    // Multiple copies can be returned in one batch. Retain all receipt handles until
+                                    // the single reload succeeds, but schedule only one reload for this message ID.
+                                    boolean firstInBatch = ObjectHelper.isEmpty(messageId) || batchMessageIds.add(messageId);
                                     update = true;
-                                    if (isReloadEnabled()) {
-                                        LOG.info("Update for AWS secret: {} detected, triggering CamelContext reload", name);
-                                        triggerReloading = true;
+                                    if (firstInBatch) {
+                                        Instant eventTime = Instant.parse(innerDetail.get("eventTime").asString(""));
+                                        updates.merge(name, eventTime,
+                                                (previous, current) -> previous.isAfter(current) ? previous : current);
+                                        if (ObjectHelper.isNotEmpty(messageId)) {
+                                            updateMessageIds.add(messageId);
+                                        }
+                                        if (isReloadEnabled()) {
+                                            LOG.info("Update for AWS secret: {} detected, triggering CamelContext reload",
+                                                    name);
+                                            triggerReloading = true;
+                                        }
                                     }
                                 }
                             }
@@ -494,22 +551,37 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
 
         if (triggerReloading) {
             ContextReloadStrategy reload = camelContext.hasService(ContextReloadStrategy.class);
+            if (reload == null) {
+                LOG.warn("No ContextReloadStrategy is available for AWS secret refresh; "
+                         + "leaving the CloudTrail update pending");
+                return;
+            }
             if (reload != null) {
-                // trigger reload
+                // Once the retry limit is reached, do not issue another expensive full-context reload. markSeen is
+                // deliberately not run, so CloudTrail events and SQS notifications remain pending for task restart.
+                if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+                    return;
+                }
                 lastReloadTime = Instant.now();
                 if (!reload(reload)) {
-                    failedReloads++;
-                    if (failedReloads < MAX_RELOAD_ATTEMPTS) {
-                        LOG.warn("Reloading CamelContext after an update of AWS secrets failed (attempt {} of {})."
-                                 + " The update is not marked as seen, so a later run sees it and reloads again.",
-                                failedReloads, MAX_RELOAD_ATTEMPTS);
-                        return;
+                    failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
+                    if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+                        LOG.error("The AWS secret refresh retry limit of {} failed reload attempts was reached. "
+                                  + "The update remains pending; restart CamelContext after correcting the cause.",
+                                SecretRotationRetryPolicy.getMaxReloadAttempts());
+                    } else if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
+                        LOG.warn("Reloading CamelContext after an update of AWS secrets failed "
+                                 + "(consecutive attempt {}). The detected update remains pending and will be retried "
+                                 + "on the next refresh cycle.",
+                                failedReloads);
                     }
-                    LOG.warn("Reloading CamelContext after an update of AWS secrets failed {} times in a row."
-                             + " The update is marked as seen: no reload is tried again until the next update.",
-                            failedReloads);
+                    return;
                 }
                 failedReloads = 0;
+            } else {
+                LOG.warn("A AWS secret update was detected but no ContextReloadStrategy is available; "
+                         + "keeping it pending");
+                return;
             }
         }
         if (markSeen != null) {
@@ -522,14 +594,12 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
      * reload, it does not throw it.
      */
     private boolean reload(ContextReloadStrategy reload) {
-        int failed = reload.getFailedCounter();
         try {
-            reload.onReload(this);
+            return reload.tryReload(this);
         } catch (Exception e) {
             LOG.warn("Error reloading CamelContext due to {}", e.getMessage(), e);
             return false;
         }
-        return reload.getFailedCounter() == failed;
     }
 
     private void deleteMessage(String receiptHandle) {

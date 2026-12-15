@@ -59,7 +59,18 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
                             + " Other prefixes, such as http:, are not supported.")
     private @Nullable String certificatePath;
 
-    @Metadata(description = "Not used: Camel has no secret refresh for CyberArk Conjur, so it checks no secrets for updates.")
+    @Metadata(description = "Whether to poll CyberArk Conjur for changes to the latest versions of secrets used by"
+                            + " cyberark: placeholders.")
+    private boolean refreshEnabled;
+
+    @Metadata(defaultValue = "60000",
+              description = "Poll period in milliseconds for checking the fingerprints of tracked"
+                            + " CyberArk Conjur secrets.")
+    private long refreshPeriod = 60000;
+
+    @Metadata(description = "Optional comma-separated secret-name filters. Only the latest (unversioned) values"
+                            + " resolved through cyberark: placeholders are polled; this option filters which"
+                            + " resolved names can trigger a reload.")
     private @Nullable String secrets;
 
     public @Nullable String getUrl() {
@@ -154,12 +165,52 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
         this.certificatePath = certificatePath;
     }
 
+    /**
+     * Whether polling CyberArk Conjur for secret changes is enabled.
+     *
+     * @since 4.25
+     */
+    public boolean isRefreshEnabled() {
+        return refreshEnabled;
+    }
+
+    /**
+     * Whether to poll CyberArk Conjur for changes to the latest versions of secrets used by cyberark: placeholders.
+     *
+     * @since 4.25
+     */
+    public void setRefreshEnabled(boolean refreshEnabled) {
+        this.refreshEnabled = refreshEnabled;
+    }
+
+    /**
+     * Gets the poll period in milliseconds for checking tracked CyberArk Conjur secrets.
+     *
+     * @since 4.25
+     */
+    public long getRefreshPeriod() {
+        return refreshPeriod;
+    }
+
+    /**
+     * Poll period in milliseconds for checking the fingerprints of tracked CyberArk Conjur secrets.
+     *
+     * @since 4.25
+     */
+    public void setRefreshPeriod(long refreshPeriod) {
+        if (refreshPeriod <= 0) {
+            throw new IllegalArgumentException("refreshPeriod must be greater than zero");
+        }
+        this.refreshPeriod = refreshPeriod;
+    }
+
     public @Nullable String getSecrets() {
         return secrets;
     }
 
     /**
-     * Not used: Camel has no secret refresh for CyberArk Conjur, so it checks no secrets for updates.
+     * Optional comma-separated secret-name filters. Only the latest (unversioned) values resolved through cyberark:
+     * placeholders are polled; this option filters which resolved names can trigger a reload.
      */
     public void setSecrets(@Nullable String secrets) {
         this.secrets = secrets;

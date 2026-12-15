@@ -35,6 +35,7 @@ import org.apache.camel.spi.PropertiesComponent;
 import org.apache.camel.spi.PropertiesFunction;
 import org.apache.camel.spi.annotations.PeriodicTask;
 import org.apache.camel.support.PatternHelper;
+import org.apache.camel.support.SecretRotationRetryPolicy;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.vault.IBMSecretsManagerVaultConfiguration;
@@ -43,6 +44,8 @@ import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.clients.consumer.OffsetAndMetadata;
+import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.config.SaslConfigs;
 import org.apache.kafka.common.errors.InterruptException;
 import org.apache.kafka.common.serialization.StringDeserializer;
@@ -77,6 +80,7 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
     private volatile Instant lastCheckTime;
     private volatile Instant lastReloadTime;
     private final Map<String, Instant> updates = new HashMap<>();
+    private volatile int failedReloads;
     volatile KafkaConsumer<String, String> kafkaConsumer;
     private static final String IBM_SECRETS_MANAGER_SECRET_ROTATED_EVENT = "secret_rotated";
     // the wait before polling again after a failed poll, doubled after each failure in a row up to the maximum
@@ -89,6 +93,7 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        failedReloads = 0;
 
         // auto-detect secrets in-use
         PropertiesComponent pc = camelContext.getPropertiesComponent();
@@ -145,7 +150,7 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
         configs.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         configs.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
         configs.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "latest");
-        configs.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "true");
+        configs.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "false");
         configs.put(CommonClientConfigs.SECURITY_PROTOCOL_CONFIG, "SASL_SSL");
         configs.put(SaslConfigs.SASL_MECHANISM, "PLAIN");
         configs.put(SaslConfigs.SASL_JAAS_CONFIG,
@@ -216,16 +221,57 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
             }
             lastCheckTime = Instant.now();
 
+            boolean reloadPending = false;
             for (ConsumerRecord<String, String> record : records) {
+                boolean processed = true;
                 try {
-                    onRecord(mapper, record);
+                    processed = onRecord(mapper, record);
                 } catch (Exception e) {
-                    // a record this task cannot read must not end it either
+                    // Commit malformed/unreadable events so a poison record cannot block the partition forever.
                     LOG.warn("Skipping the IBM Event Streams record at offset {} of {}, as it cannot be processed: {}",
                             record.offset(), record.topic(), e.getMessage());
                     LOG.debug("Cannot process the IBM Event Streams record at offset {} of {}", record.offset(),
                             record.topic(), e);
                 }
+                if (!processed) {
+                    reloadPending = true;
+                    // Keep the event uncommitted and seek back so the same live consumer retries it.
+                    TopicPartition partition = new TopicPartition(record.topic(), record.partition());
+                    try {
+                        consumer.seek(partition, record.offset());
+                    } catch (Exception e) {
+                        LOG.warn("Unable to seek back to failed IBM Event Streams offset {} of {}; "
+                                 + "the event may be redelivered after the consumer restarts",
+                                record.offset(), record.topic(), e);
+                    }
+                    LOG.warn("IBM secret refresh reload failed at offset {}; leaving the offset uncommitted for redelivery",
+                            record.offset());
+                    break;
+                }
+                TopicPartition partition = new TopicPartition(record.topic(), record.partition());
+                try {
+                    consumer.commitSync(Map.of(partition, new OffsetAndMetadata(record.offset() + 1)));
+                } catch (Exception e) {
+                    reloadPending = true;
+                    LOG.warn("Unable to commit IBM Event Streams offset {} of {}; the record may be redelivered",
+                            record.offset(), record.topic(), e);
+                    try {
+                        consumer.seek(partition, record.offset());
+                    } catch (Exception seekError) {
+                        LOG.warn("Unable to seek back to uncommitted IBM Event Streams offset {} of {}; "
+                                 + "the event may be redelivered after the consumer restarts",
+                                record.offset(), record.topic(), seekError);
+                    }
+                    break;
+                }
+            }
+            if (reloadPending) {
+                if (!waitBeforeNextPoll(retryDelay)) {
+                    break;
+                }
+                retryDelay = Math.min(retryDelay * 2, MAX_POLL_RETRY_DELAY);
+            } else {
+                retryDelay = POLL_RETRY_DELAY;
             }
         }
 
@@ -265,8 +311,9 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
         return isRunAllowed();
     }
 
-    private void onRecord(ObjectMapper mapper, ConsumerRecord<String, String> record) {
+    private boolean onRecord(ObjectMapper mapper, ConsumerRecord<String, String> record) {
         boolean triggerReloading = false;
+        boolean reloadSucceeded = true;
         JsonNode recordJson = mapper.readTree(record.value());
         JsonNode payload = recordJson.get("data");
         if (payload != null) {
@@ -285,10 +332,38 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
                                 }
                                 if (triggerReloading) {
                                     ContextReloadStrategy reload = camelContext.hasService(ContextReloadStrategy.class);
-                                    if (reload != null) {
-                                        // trigger reload
+                                    if (reload == null) {
+                                        LOG.warn("No ContextReloadStrategy is available for IBM secret refresh; " +
+                                                 "leaving the event uncommitted");
+                                        reloadSucceeded = false;
+                                    } else if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+                                        // Leave the Kafka offset uncommitted, but stop issuing full-context reloads.
+                                        reloadSucceeded = false;
+                                    } else {
+                                        // Offset acknowledgement follows the result of this reload invocation.
                                         lastReloadTime = Instant.now();
-                                        reload.onReload(this);
+                                        try {
+                                            reloadSucceeded = reload.tryReload(this);
+                                        } catch (RuntimeException e) {
+                                            LOG.warn("Error reloading CamelContext after an IBM secret update: {}",
+                                                    e.getMessage(), e);
+                                            reloadSucceeded = false;
+                                        }
+                                        if (reloadSucceeded) {
+                                            failedReloads = 0;
+                                        } else {
+                                            failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
+                                            if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+                                                LOG.error(
+                                                        "The IBM secret refresh retry limit of {} failed reload attempts was reached. "
+                                                          + "The Kafka offset remains uncommitted; restart CamelContext after correcting the cause.",
+                                                        SecretRotationRetryPolicy.getMaxReloadAttempts());
+                                            } else {
+                                                LOG.warn(
+                                                        "IBM secret refresh reload failed on attempt {}; leaving the Kafka offset uncommitted",
+                                                        failedReloads);
+                                            }
+                                        }
                                     }
                                     triggerReloading = false;
                                 }
@@ -299,6 +374,7 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
                 }
             }
         }
+        return reloadSucceeded;
     }
 
     @Override
@@ -338,6 +414,11 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
      */
     public Instant getLastReloadTime() {
         return lastReloadTime;
+    }
+
+    /** Number of consecutive failed context reload attempts for the pending Kafka record. */
+    public int getFailedReloads() {
+        return failedReloads;
     }
 
     public boolean isReloadEnabled() {

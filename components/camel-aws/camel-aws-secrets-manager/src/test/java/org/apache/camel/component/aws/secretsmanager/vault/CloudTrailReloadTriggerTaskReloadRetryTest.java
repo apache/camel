@@ -175,26 +175,31 @@ class CloudTrailReloadTriggerTaskReloadRetryTest {
     }
 
     @Test
-    void failedReloadIsTriedAtMostMaxAttemptsTimes() {
-        task.run();
-        rotate("pw-2");
-        failStarts.set(Integer.MAX_VALUE);
-        for (int i = 0; i < CloudTrailReloadTriggerTask.MAX_RELOAD_ATTEMPTS + 3; i++) {
+    void failedReloadIsBoundedAndTheDetectedUpdateRemainsPending() {
+        String previousMax = System.getProperty("camel.vault.refresh.maxReloadAttempts");
+        System.setProperty("camel.vault.refresh.maxReloadAttempts", "2");
+        try {
             task.run();
+            rotate("pw-2");
+            failStarts.set(Integer.MAX_VALUE);
+            task.run();
+            task.run();
+            assertEquals(2, reload.getFailedCounter(), "the configured number of context reloads must be attempted");
+            assertEquals(2, task.getFailedReloads());
+
+            // The event must remain pending, but the task must not issue another full-context reload.
+            failStarts.set(0);
+            task.run();
+            assertEquals(2, reload.getFailedCounter());
+            assertEquals(2, task.getFailedReloads());
+            assertEquals(SECRET, task.getUpdates().keySet().iterator().next());
+        } finally {
+            if (previousMax == null) {
+                System.clearProperty("camel.vault.refresh.maxReloadAttempts");
+            } else {
+                System.setProperty("camel.vault.refresh.maxReloadAttempts", previousMax);
+            }
         }
-        assertEquals(CloudTrailReloadTriggerTask.MAX_RELOAD_ATTEMPTS, reload.getFailedCounter(),
-                "one reload per run, until the update is marked as seen");
-
-        failStarts.set(0);
-        task.run();
-        assertEquals(0, reload.getReloadCounter(), "the update was marked as seen");
-
-        // the next update reloads again
-        rotate("pw-3");
-        task.run();
-        assertEquals(1, reload.getReloadCounter());
-        assertEquals(ServiceStatus.Started, routeStatus());
-        assertEquals("pw-3", startedWith.get(startedWith.size() - 1));
     }
 
     @Test

@@ -2491,6 +2491,19 @@ The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secre
 `camel.vault.kubernetescm.configmaps` are now trimmed, and an empty entry is skipped: before, `a, b` did not match `b`,
 and an empty entry, as in `a,,b`, matched every secret, so any secret update reloaded the `CamelContext`.
 
+=== Vault refresh - failed context reloads have a bounded retry count
+
+Automatic refresh for AWS Secrets Manager, Azure Key Vault, Google Secret Manager, HashiCorp Vault, IBM Secrets Manager
+and CyberArk Conjur now stops issuing full `CamelContext` reloads after 10 consecutive failures by default. This avoids
+an unlimited sequence of expensive context reloads while an application has a persistent startup or listener failure.
+
+Set the JVM system property `camel.vault.refresh.maxReloadAttempts` or, when it is not set, the environment variable
+`CAMEL_VAULT_REFRESH_MAX_RELOAD_ATTEMPTS` to a different positive limit. A successful reload resets the failure count.
+When the limit is reached, the provider-specific update remains unacknowledged (for example, an SQS message is not
+deleted, an Event Hubs checkpoint or Kafka offset is not advanced, and a Pub/Sub message is not acknowledged). After
+correcting the failure, restart the CamelContext to re-arm refresh retries. See the security guide for provider-specific
+notification and checkpoint behavior.
+
 === camel-box - the sslContextParameters option is used
 
 The `sslContextParameters` option of the box component and endpoint was never read, so the connections to Box always

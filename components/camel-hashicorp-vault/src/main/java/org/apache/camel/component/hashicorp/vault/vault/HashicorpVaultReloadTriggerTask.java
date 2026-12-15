@@ -34,6 +34,7 @@ import org.apache.camel.spi.PropertiesComponent;
 import org.apache.camel.spi.PropertiesFunction;
 import org.apache.camel.spi.annotations.PeriodicTask;
 import org.apache.camel.support.PatternHelper;
+import org.apache.camel.support.SecretRotationRetryPolicy;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.vault.HashicorpVaultConfiguration;
@@ -49,9 +50,7 @@ import org.springframework.vault.support.VaultResponse;
 public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements CamelContextAware, Runnable {
 
     private static final Logger LOG = LoggerFactory.getLogger(HashicorpVaultReloadTriggerTask.class);
-    // how many reloads in a row an update triggers when they fail, one per run, before it is marked as seen anyway
-    static final int MAX_RELOAD_ATTEMPTS = 10;
-
+    // A failed update remains pending, but automatic full-context reload attempts are bounded.
     private CamelContext camelContext;
     private boolean reloadEnabled = true;
     private String secrets;
@@ -65,7 +64,7 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
     private boolean cloud;
     private String namespace;
     // the reloads in a row that failed for the updates not marked as seen yet
-    private int failedReloads;
+    private volatile int failedReloads;
 
     public HashicorpVaultReloadTriggerTask() {
     }
@@ -112,16 +111,24 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
         return lastReloadTime;
     }
 
+    /** Number of consecutive reload failures for the pending update. */
+    public int getFailedReloads() {
+        return failedReloads;
+    }
+
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        failedReloads = 0;
 
         // auto-detect secrets in-use
         PropertiesComponent pc = camelContext.getPropertiesComponent();
-        PropertiesFunction pf = pc.getPropertiesFunction("hashicorp");
-        if (pf instanceof HashicorpVaultPropertiesFunction vaultPropertiesFunction) {
-            propertiesFunction = vaultPropertiesFunction;
-            LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
+        if (pc.hasPropertiesFunction("hashicorp")) {
+            PropertiesFunction pf = pc.getPropertiesFunction("hashicorp");
+            if (pf instanceof HashicorpVaultPropertiesFunction vaultPropertiesFunction) {
+                propertiesFunction = vaultPropertiesFunction;
+                LOG.debug("Auto-detecting secrets from properties-function: {}", pf.getName());
+            }
         }
         // specific secrets
         HashicorpVaultConfiguration hashicorpVaultConfiguration = getCamelContext().getVaultConfiguration().hashicorp();
@@ -144,7 +151,7 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
     }
 
     @Override
-    protected void doStop() throws Exception {
+    protected synchronized void doStop() throws Exception {
         if (vaultClient != null) {
             // stop renewing the token, and revoke the token of the login
             vaultClient.close();
@@ -155,17 +162,23 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
     }
 
     @Override
-    protected void doShutdown() throws Exception {
+    protected synchronized void doShutdown() throws Exception {
         super.doShutdown();
 
         client = null;
-        updates.clear();
-        versionsMap.clear();
+        // Keep the observed version watermark when a reload failed. The next task start compares against this
+        // last-successful version and can detect the still-pending rotation again.
+        if (failedReloads == 0) {
+            updates.clear();
+            versionsMap.clear();
+        }
         failedReloads = 0;
     }
 
+    // Intentionally serialized with doStop()/doShutdown(): a check uses the Vault client and may synchronously
+    // reload the CamelContext. Lifecycle shutdown waits for the in-flight check/reload before closing the client.
     @Override
-    public void run() {
+    public synchronized void run() {
         VaultTemplate vault = client;
         if (vault == null) {
             // stopped
@@ -246,22 +259,37 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
 
         if (triggerReloading) {
             ContextReloadStrategy reload = camelContext.hasService(ContextReloadStrategy.class);
+            if (reload == null) {
+                LOG.warn("No ContextReloadStrategy is available for HashiCorp Vault secret refresh; "
+                         + "leaving the new version pending");
+                return;
+            }
             if (reload != null) {
-                // trigger reload
+                // Do not issue another expensive full-context reload after the retry budget is exhausted. The
+                // versions map is deliberately not advanced, so the new Vault version remains pending.
+                if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+                    return;
+                }
                 lastReloadTime = Instant.now();
                 if (!reload(reload)) {
-                    failedReloads++;
-                    if (failedReloads < MAX_RELOAD_ATTEMPTS) {
-                        LOG.warn("Reloading CamelContext after an update of Hashicorp Vault secrets failed (attempt {} of {})."
-                                 + " The update is not marked as seen, so the next run sees it and reloads again.",
-                                failedReloads, MAX_RELOAD_ATTEMPTS);
-                        return;
+                    failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
+                    if (SecretRotationRetryPolicy.isExhausted(failedReloads)) {
+                        LOG.error("The HashiCorp Vault secret refresh retry limit of {} failed reload attempts was reached. "
+                                  + "The new version remains pending; restart CamelContext after correcting the cause.",
+                                SecretRotationRetryPolicy.getMaxReloadAttempts());
+                    } else if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
+                        LOG.warn("Reloading CamelContext after an update of Hashicorp Vault secrets failed "
+                                 + "(consecutive attempt {}). The detected update remains pending and will be retried "
+                                 + "on the next refresh cycle.",
+                                failedReloads);
                     }
-                    LOG.warn("Reloading CamelContext after an update of Hashicorp Vault secrets failed {} times in a row."
-                             + " The update is marked as seen: no reload is tried again until the next update.",
-                            failedReloads);
+                    return;
                 }
                 failedReloads = 0;
+            } else {
+                LOG.warn("A Hashicorp Vault secret update was detected but no ContextReloadStrategy is available; "
+                         + "keeping it pending");
+                return;
             }
         }
         versionsMap.putAll(newVersions);
@@ -272,14 +300,12 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
      * reload, it does not throw it.
      */
     private boolean reload(ContextReloadStrategy reload) {
-        int failed = reload.getFailedCounter();
         try {
-            reload.onReload(this);
+            return reload.tryReload(this);
         } catch (Exception e) {
             LOG.warn("Error reloading CamelContext due to {}", e.getMessage(), e);
             return false;
         }
-        return reload.getFailedCounter() == failed;
     }
 
     protected boolean matchSecret(String name) {

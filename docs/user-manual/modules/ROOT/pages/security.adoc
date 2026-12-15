@@ -506,6 +506,62 @@ See <<Vault Usage Syntax>> for the full syntax reference.
 
 The only requirement is adding the `camel-cyberark-vault` JAR to your Camel application.
 
+==== Automatic Camel context reloading on Secret Refresh while using CyberArk Conjur
+
+CyberArk Conjur does not provide a secret-update notification feed. When refresh is enabled, Camel periodically polls
+the latest (unversioned) values of secrets that have already been resolved through `cyberark:` placeholders. The task
+compares SHA-256 fingerprints and retains fingerprints rather than secret values. A changed fingerprint triggers a
+`CamelContext` reload.
+
+[source,properties]
+----
+camel.vault.cyberark.refreshEnabled=true
+camel.vault.cyberark.refreshPeriod=60000
+camel.vault.cyberark.secrets=database-password,client-keystore
+camel.main.context-reload-enabled=true
+----
+
+`refreshPeriod` is in milliseconds and must be greater than zero. `secrets` is an optional comma-separated filter of
+secret names; it limits which previously resolved names can trigger a reload. Only the latest, unversioned values
+resolved through `cyberark:` placeholders are polled. Version-pinned placeholders (using `@version`) are not polled.
+Each polling cycle reads the current value of each tracked secret to calculate its fingerprint; secret values are not
+stored by the refresh task. This is polling, not push notification or durable exactly-once delivery.
+
+==== Secret refresh delivery and bounded retry semantics
+
+Automatic secret refresh uses a bounded budget of consecutive failed full `CamelContext` reload attempts. The default
+is 10. Configure a different positive value with the JVM system property `camel.vault.refresh.maxReloadAttempts`, or
+with the environment variable `CAMEL_VAULT_REFRESH_MAX_RELOAD_ATTEMPTS` when the system property is not set. For
+example:
+
+[source,bash]
+----
+java -Dcamel.vault.refresh.maxReloadAttempts=20 -jar my-camel-app.jar
+----
+
+A successful reload resets the consecutive-failure count. When the configured limit is reached, the provider stops
+requesting full-context reloads; it does not treat the failed update as successfully applied. Correct the cause and
+restart the CamelContext to re-arm automatic refresh. The provider-specific update remains unacknowledged as follows:
+
+* AWS Secrets Manager: the failed CloudTrail update is not marked as seen; with SQS notifications, the receipt is not
+deleted. The task retains its CloudTrail watermark across a task stop/start in the running application, so polling
+resumes from the last successfully marked event. CloudTrail polling state is not an external durable checkpoint.
+* Azure Key Vault: the Event Hubs checkpoint for the affected partition is withheld, so the notification can be
+replayed from the last checkpoint after the refresh task restarts.
+* Google Secret Manager: the Pub/Sub notification is not acknowledged. At the retry limit the subscriber is stopped;
+the outstanding notification can be redelivered after the task restarts.
+* HashiCorp Vault: the observed secret version is not advanced, so the next check after task restart can detect the
+same version change.
+* IBM Secrets Manager: the Kafka offset remains uncommitted and the consumer seeks back to the failed record. Poll
+retry backoff is bounded at 60 seconds.
+* CyberArk Conjur: the previous fingerprint is retained; the next polling cycle after task restart detects the same
+change unless the secret has been reverted.
+
+These mechanisms preserve each provider's notification or checkpoint behavior; they do not provide a cross-provider
+exactly-once guarantee. A component that caches its own client or TLS resources must implement and test its own
+`SecretRotationAware` callback if it needs those resources recreated by a secret refresh.
+
+
 ==== Using a SQL database as Vault
 
 Secrets can also be kept in a table of a SQL database, one row per secret, such as:

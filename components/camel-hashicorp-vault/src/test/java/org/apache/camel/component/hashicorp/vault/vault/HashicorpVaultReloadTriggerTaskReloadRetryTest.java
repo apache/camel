@@ -161,25 +161,30 @@ class HashicorpVaultReloadTriggerTaskReloadRetryTest {
     }
 
     @Test
-    void failedReloadIsTriedAtMostMaxAttemptsTimes() {
-        VERSIONS.put("secret/api", 2);
-        failStarts.set(Integer.MAX_VALUE);
-        for (int i = 0; i < HashicorpVaultReloadTriggerTask.MAX_RELOAD_ATTEMPTS + 3; i++) {
+    void failedReloadIsBoundedAndTheNewVersionRemainsPending() {
+        String previousMax = System.getProperty("camel.vault.refresh.maxReloadAttempts");
+        System.setProperty("camel.vault.refresh.maxReloadAttempts", "2");
+        try {
+            VERSIONS.put("secret/api", 2);
+            failStarts.set(Integer.MAX_VALUE);
             task.run();
+            task.run();
+            assertEquals(2, reload.getFailedCounter(), "the configured number of context reloads must be attempted");
+            assertEquals(2, task.getFailedReloads());
+
+            // Recovering the route alone does not re-arm an exhausted task; the new Vault version stays pending.
+            failStarts.set(0);
+            task.run();
+            assertEquals(2, reload.getFailedCounter());
+            assertEquals(2, task.getFailedReloads());
+            assertEquals(ServiceStatus.Stopped, routeStatus());
+        } finally {
+            if (previousMax == null) {
+                System.clearProperty("camel.vault.refresh.maxReloadAttempts");
+            } else {
+                System.setProperty("camel.vault.refresh.maxReloadAttempts", previousMax);
+            }
         }
-        assertEquals(HashicorpVaultReloadTriggerTask.MAX_RELOAD_ATTEMPTS, reload.getFailedCounter(),
-                "one reload per run, until the new version is marked as seen");
-
-        failStarts.set(0);
-        task.run();
-        assertEquals(0, reload.getReloadCounter(), "the new version was marked as seen");
-
-        // the next version reloads again
-        VERSIONS.put("secret/api", 3);
-        task.run();
-        assertEquals(1, reload.getReloadCounter());
-        assertEquals(ServiceStatus.Started, routeStatus());
-        assertEquals("pw-3", startedWith.get(startedWith.size() - 1));
     }
 
     private final class FlakyComponent extends DefaultComponent {
