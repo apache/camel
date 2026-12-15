@@ -62,6 +62,11 @@ import org.apache.camel.tooling.util.Strings;
  * Only the description part of the Javadoc is replaced. The block tags, such as {@code @param}, {@code @return} and
  * {@code @deprecated}, are kept as they are. The text is wrapped as the formatter of the Camel build does, so that the
  * formatter leaves it alone.
+ * <p>
+ * The getters of an option that has a setter have no Javadoc of their own, as it would drift from the description: the
+ * Javadoc of the getter ({@code getXxx()} or {@code isXxx()} of the class of the setter, which returns the type of the
+ * parameter of the setter) is removed, except for its block tags other than {@code @return}, such as
+ * {@code @deprecated}.
  */
 public final class OptionJavadocWriter {
 
@@ -73,6 +78,8 @@ public final class OptionJavadocWriter {
         FIELD,
         /** The methods with the name and one parameter. */
         SETTER,
+        /** The getter of an option with a setter: its Javadoc is removed. */
+        GETTER,
         /**
          * The fluent builder methods with the name: they return their own class (or a type variable of it), and have no
          * parameter or one parameter of a type given with {@link #addBuilder}.
@@ -101,6 +108,8 @@ public final class OptionJavadocWriter {
     private final Set<Key> addWhenMissing = new HashSet<>();
     // the simple names of the parameter types of the builder methods that take the value of the option
     private final Map<Key, Set<String>> builderParameterTypes = new HashMap<>();
+    // the getters of the options with a setter, whose Javadoc is removed
+    private final Set<Key> getters = new HashSet<>();
 
     /**
      * Adds the description of an option for a member of a class.
@@ -129,6 +138,11 @@ public final class OptionJavadocWriter {
             return;
         }
         Key key = new Key(className, kind, member);
+        if (kind == Kind.SETTER && member.length() > 3 && member.startsWith("set")) {
+            String name = member.substring(3);
+            getters.add(new Key(className, Kind.GETTER, "get" + name));
+            getters.add(new Key(className, Kind.GETTER, "is" + name));
+        }
         if (addWhenMissing) {
             this.addWhenMissing.add(key);
         }
@@ -230,7 +244,8 @@ public final class OptionJavadocWriter {
         Map<Integer, Edit> edits = new TreeMap<>(Comparator.reverseOrder());
         for (Tree type : unit.getTypeDecls()) {
             if (type instanceof ClassTree ct) {
-                collect(ct, pkg + ct.getSimpleName(), targets, builderTypes, addWhenMissing, unit, positions, edits);
+                collect(ct, pkg + ct.getSimpleName(), targets, builderTypes, addWhenMissing, getters, unit, positions,
+                        edits);
             }
         }
 
@@ -267,19 +282,36 @@ public final class OptionJavadocWriter {
 
     private static void collect(
             ClassTree type, String className, Map<Key, String> targets, Map<Key, Set<String>> builderTypes,
-            Set<Key> addWhenMissing, CompilationUnitTree unit, SourcePositions positions, Map<Integer, Edit> edits) {
+            Set<Key> addWhenMissing, Set<Key> getters, CompilationUnitTree unit, SourcePositions positions,
+            Map<Integer, Edit> edits) {
         // what a fluent builder method of the class returns: the class, or a type variable such as Type
         Set<String> fluentTypes = new HashSet<>();
         fluentTypes.add(type.getSimpleName().toString());
         type.getTypeParameters().forEach(tp -> fluentTypes.add(tp.getName().toString()));
+        // the type of the parameter of each setter of the class with one parameter, such as String for setName
+        Map<String, String> setterTypes = new HashMap<>();
+        for (Tree member : type.getMembers()) {
+            if (member instanceof MethodTree method && method.getParameters().size() == 1) {
+                setterTypes.put(method.getName().toString(), method.getParameters().get(0).getType().toString());
+            }
+        }
         for (Tree member : type.getMembers()) {
             Key key = null;
             if (member instanceof ClassTree nested) {
-                collect(nested, className + "$" + nested.getSimpleName(), targets, builderTypes, addWhenMissing, unit,
-                        positions, edits);
+                collect(nested, className + "$" + nested.getSimpleName(), targets, builderTypes, addWhenMissing, getters,
+                        unit, positions, edits);
             } else if (member instanceof VariableTree field) {
                 key = new Key(className, Kind.FIELD, field.getName().toString());
             } else if (member instanceof MethodTree method && method.getReturnType() != null) {
+                Key getter = new Key(className, Kind.GETTER, method.getName().toString());
+                if (method.getParameters().isEmpty() && getters.contains(getter)
+                        && method.getReturnType().toString().equals(setterTypes.get(setterName(getter.member)))) {
+                    long start = positions.getStartPosition(unit, member);
+                    if (start >= 0) {
+                        edits.put((int) start, new Edit(null, false));
+                    }
+                    continue;
+                }
                 key = methodKey(className, method, fluentTypes, targets, builderTypes);
             }
             String text = key != null ? targets.get(key) : null;
@@ -290,6 +322,13 @@ public final class OptionJavadocWriter {
                 }
             }
         }
+    }
+
+    /**
+     * The name of the setter of a getter, such as setName for getName or isName.
+     */
+    private static String setterName(String getter) {
+        return "set" + (getter.startsWith("is") ? getter.substring(2) : getter.substring(3));
     }
 
     private static Key methodKey(
@@ -327,7 +366,8 @@ public final class OptionJavadocWriter {
     }
 
     /**
-     * Replaces the description of the Javadoc before the member that starts at the position, or adds a Javadoc.
+     * Replaces the description of the Javadoc before the member that starts at the position, or adds a Javadoc. Without
+     * a description, removes the Javadoc of a getter, except for its block tags other than {@code @return}.
      */
     private static void apply(StringBuilder sb, int memberStart, String description, boolean addMissing) {
         int lineStart = sb.lastIndexOf("\n", memberStart - 1) + 1;
@@ -356,8 +396,18 @@ public final class OptionJavadocWriter {
                 return;
             }
             List<String> tags = blockTags(sb.substring(commentStart + 3, end - 2));
-            sb.replace(commentStart, end, javadoc(indent, description, tags).substring(indent.length()));
-        } else if (addMissing) {
+            if (description == null) {
+                List<String> kept = withoutReturnTag(tags);
+                if (kept.isEmpty()) {
+                    // the whole comment, with its lines, up to the line of the member
+                    sb.delete(commentLineStart, lineStart);
+                } else {
+                    sb.replace(commentStart, end, javadoc(indent, null, kept).substring(indent.length()));
+                }
+            } else {
+                sb.replace(commentStart, end, javadoc(indent, description, tags).substring(indent.length()));
+            }
+        } else if (addMissing && description != null) {
             String indent = before;
             sb.insert(lineStart, javadoc(indent, description, List.of()) + "\n");
         }
@@ -412,15 +462,36 @@ public final class OptionJavadocWriter {
     }
 
     /**
+     * The block tags without the {@code @return} tag and its lines.
+     */
+    static List<String> withoutReturnTag(List<String> tags) {
+        List<String> kept = new ArrayList<>();
+        boolean inReturn = false;
+        for (String tag : tags) {
+            String s = tag.stripLeading();
+            if (s.startsWith("@")) {
+                inReturn = s.startsWith("@return");
+            }
+            if (!inReturn) {
+                kept.add(tag);
+            }
+        }
+        while (!kept.isEmpty() && kept.get(kept.size() - 1).isBlank()) {
+            kept.remove(kept.size() - 1);
+        }
+        return kept;
+    }
+
+    /**
      * The Javadoc with the description and the block tags, starting with the indent and without a line break at the
-     * end.
+     * end. Without a description, the Javadoc has only the block tags.
      */
     static String javadoc(String indent, String description, List<String> tags) {
         StringBuilder sb = new StringBuilder();
         sb.append(indent).append("/**\n");
         int width = LINE_LENGTH - indent.length() - 3;
         boolean first = true;
-        for (String paragraph : escape(description).split("\\n\\s*\\n")) {
+        for (String paragraph : description == null ? new String[0] : escape(description).split("\\n\\s*\\n")) {
             if (paragraph.isBlank()) {
                 continue;
             }
@@ -433,7 +504,9 @@ public final class OptionJavadocWriter {
             }
         }
         if (!tags.isEmpty()) {
-            sb.append(indent).append(" *\n");
+            if (!first) {
+                sb.append(indent).append(" *\n");
+            }
             for (String tag : tags) {
                 sb.append(indent).append(" *");
                 if (!tag.isEmpty()) {
