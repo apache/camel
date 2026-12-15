@@ -37,7 +37,8 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
     @UriPath(description = "A name of your choice for the endpoint, to tell endpoints apart. The consumer does not use it.")
     @Metadata(required = true)
     private String index;
-    @UriParam(description = "The OAuth 2.0 scopes, which set the permissions of the application on the user account,"
+    @UriParam(defaultValue = CalendarScopes.CALENDAR,
+              description = "The OAuth 2.0 scopes, which set the permissions of the application on the user account,"
                             + " separated by comma. See https://developers.google.com/identity/protocols/googlescopes.")
     private String scopes = DEFAULT_SCOPES;
     @UriParam(description = "The client ID of the OAuth 2.0 application.")
@@ -159,7 +160,7 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
     @Override
     public Collection<String> getScopesAsList() {
         if (scopes != null) {
-            return List.of(scopes.split(","));
+            return List.of(scopes.split("\\s*,\\s*"));
         } else {
             return null;
         }

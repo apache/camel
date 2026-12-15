@@ -153,7 +153,7 @@ public class GoogleCalendarConfiguration implements GoogleCommonConfiguration {
     @Override
     public Collection<String> getScopesAsList() {
         if (scopes != null) {
-            return List.of(scopes.split(","));
+            return List.of(scopes.split("\\s*,\\s*"));
         } else {
             return null;
         }

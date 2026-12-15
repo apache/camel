@@ -80,7 +80,7 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
         if (ObjectHelper.isNotEmpty(getConfiguration().getQuery())) {
             request.setQ(getConfiguration().getQuery());
         }
-        if (ObjectHelper.isNotEmpty(getConfiguration().getMaxResults())) {
+        if (getConfiguration().getMaxResults() > 0) {
             request.setMaxResults(getConfiguration().getMaxResults());
         }
         // in synchronization flow only set timeMin on first request
@@ -88,8 +88,9 @@ public class GoogleCalendarStreamConsumer extends ScheduledBatchPollingConsumer 
             Date date = new Date();
             request.setTimeMin(new DateTime(date));
         }
-        // updatedMin cannot be combined with syncToken (Google Calendar API spec)
-        if (!getConfiguration().isSyncFlow() && ObjectHelper.isNotEmpty(lastUpdate)) {
+        // updatedMin is only sent when considerLastUpdate=true; the endpoint already rejects
+        // considerLastUpdate+syncFlow together, so no separate isSyncFlow guard is needed here
+        if (getConfiguration().isConsiderLastUpdate() && ObjectHelper.isNotEmpty(lastUpdate)) {
             request.setUpdatedMin(lastUpdate);
         }
 
