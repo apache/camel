@@ -309,9 +309,7 @@ public class ValidatorEndpoint extends DefaultEndpoint {
 
     /**
      * Whether to fail with a NoXmlBodyValidationException when the message body is null. When false, a null body is not
-     * validated and the message passes. The option also decides what happens to a body (or, with headerName, a header)
-     * that cannot be converted to a javax.xml.transform.Source: when true, it fails with an ExpectedBodyTypeException;
-     * when false, it is validated as an empty document and passes. Not used when headerName is set.
+     * validated and the message passes. Not used when headerName is set.
      */
     public void setFailOnNullBody(boolean failOnNullBody) {
         this.failOnNullBody = failOnNullBody;
