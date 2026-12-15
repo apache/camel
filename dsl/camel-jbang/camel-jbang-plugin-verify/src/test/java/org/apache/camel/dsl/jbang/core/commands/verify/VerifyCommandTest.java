@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.verify;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -59,6 +60,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The acceptance routes of phase 1 of {@code design/verify.adoc}, E1, E2, E4 (in the XML DSL) and E7, read from their
@@ -365,6 +367,62 @@ class VerifyCommandTest {
         command.messages = 4;
         assertThat(command.bounds("m").messages()).extracting(VerifyMessage::name, VerifyMessage::body)
                 .map(t -> t.toList().toString()).containsExactly("[m1, A]", "[m2, A]", "[m3, B]", "[m4, C]");
+    }
+
+    @Test
+    void linksAreFollowedAndWhatTheyCannotReachIsALimit(@TempDir Path dir) throws Exception {
+        Path elsewhere = Files.createDirectories(dir.resolve("elsewhere"));
+        route(elsewhere, "from(\"file:linked\").to(\"http:api\");");
+        Path shared = Files.createDirectories(dir.resolve("shared"));
+        route(shared, "from(\"file:shared\").to(\"http:api\");");
+        Path app = Files.createDirectories(dir.resolve("app"));
+        // a link to a file is read as the file, a link to a directory as the directory, and a file reached by two
+        // paths once
+        assumeTrue(link(app.resolve("R.java"), Path.of("../elsewhere/R.java")), "symbolic links cannot be created");
+        link(app.resolve("Again.java"), Path.of("../elsewhere/R.java"));
+        link(app.resolve("more"), Path.of("../shared"));
+
+        assertThat(verify(app.toString())).isEqualTo(1);
+        String output = printer.getOutput();
+        assertThat(output).contains("file:shared ->").doesNotContain("Limits");
+        assertThat(output.split("Route    file:linked ->", -1)).hasSize(2);
+        // a link and its target given as two files: read once
+        assertThat(verify(app.resolve("R.java").toString(), elsewhere.resolve("R.java").toString())).isEqualTo(1);
+        assertThat(printer.getOutput().split("Route    file:linked ->", -1)).hasSize(2);
+
+        // a loop of links and a link to nothing are not read, which is a limit, not silent
+        link(app.resolve("loop"), Path.of("."));
+        link(app.resolve("Gone.java"), Path.of("Missing.java"));
+        link(app.resolve("README.md"), Path.of("MISSING.md"));
+        assertThat(verify(app.toString())).isZero();
+        assertThat(printer.getOutput())
+                .contains("loop: a link to a directory that holds it (a loop), which verify does not follow")
+                .contains("Gone.java: a link to a file or directory that does not exist, which verify does not read")
+                .doesNotContain("README.md");
+
+        // a route file without read access is a limit too, as a directory without it is
+        Files.delete(app.resolve("loop"));
+        Files.delete(app.resolve("Gone.java"));
+        Path locked = Files.createDirectories(app.resolve("locked"));
+        Path file = locked.resolve("L.java");
+        Files.writeString(file, Files.readString(shared.resolve("R.java")).replace("class R", "class L"));
+        assumeTrue(file.toFile().setReadable(false, false) && !Files.isReadable(file),
+                "read access cannot be taken away (another file system, or run as root)");
+        try {
+            assertThat(verify(app.toString())).isZero();
+            assertThat(printer.getOutput()).contains("locked/L.java: a file or directory that cannot be read");
+        } finally {
+            file.toFile().setReadable(true, false);
+        }
+    }
+
+    private static boolean link(Path link, Path target) {
+        try {
+            Files.createSymbolicLink(link, target);
+            return true;
+        } catch (UnsupportedOperationException | IOException e) {
+            return false;
+        }
     }
 
     private String route(Path dir, String body) throws Exception {

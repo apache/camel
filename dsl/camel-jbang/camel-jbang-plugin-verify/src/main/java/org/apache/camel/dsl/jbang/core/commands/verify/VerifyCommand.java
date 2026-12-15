@@ -18,6 +18,8 @@ package org.apache.camel.dsl.jbang.core.commands.verify;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.file.FileSystemLoopException;
+import java.nio.file.FileVisitOption;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -168,8 +170,10 @@ public class VerifyCommand extends CamelCommand {
         // the options first, so a bad one is a usage error whatever the files
         Set<Property> properties = properties(check);
         checkOptions();
-        List<Input> sources = inputs(files);
-        Values values = values(sources);
+        // the files of the directories given that the walk cannot read, by their name
+        Map<String, String> unreadable = new LinkedHashMap<>();
+        List<Input> sources = inputs(files, unreadable);
+        Values values = values(sources, unreadable);
         RouteReader reader = new RouteReader(values.values(), new DefaultCamelCatalog());
         int read = 0;
         int yaml = 0;
@@ -182,7 +186,14 @@ public class VerifyCommand extends CamelCommand {
         for (Input source : sources) {
             Path dir = source.path().getParent();
             try {
-                String content = Files.readString(source.path());
+                String content;
+                try {
+                    content = Files.readString(source.path());
+                } catch (IOException e) {
+                    // a file of a directory given that cannot be read (no access, or not UTF-8)
+                    reader.notRead(source.name(), CANNOT_READ);
+                    continue;
+                }
                 if (reader.add(source.name(), content, javaSources.computeIfAbsent(dir, RouteAssist::javaSources))) {
                     read++;
                     String leaf = source.path().getFileName().toString();
@@ -205,6 +216,7 @@ public class VerifyCommand extends CamelCommand {
                 reader.notRead(other.getKey().name(), why);
             }
         }
+        unreadable.forEach(reader::notRead);
         for (Input unread : unreadProperties(files, values.loaded())) {
             reader.notRead(unread.name(), "a properties file in the directories given that is not read (give it with"
                                           + " --properties), so its settings are not in the models");
@@ -439,7 +451,7 @@ public class VerifyCommand extends CamelCommand {
             read.add(p.toAbsolutePath().normalize());
         }
         List<Input> unread = new ArrayList<>();
-        for (Input in : walked(files)) {
+        for (Input in : walked(files, new HashMap<>())) {
             String name = in.path().getFileName().toString().toLowerCase(Locale.ROOT);
             if (name.endsWith(".properties") && !read.contains(in.path())) {
                 unread.add(in);
@@ -460,22 +472,32 @@ public class VerifyCommand extends CamelCommand {
     record Input(Path path, String name) {
     }
 
-    /** The files given, with the Java, XML and YAML files of the directories given ({@link #walk}). */
-    static List<Input> inputs(List<String> files) throws IOException {
+    /**
+     * The files given, with the Java, XML and YAML files of the directories given ({@link #walk}); what the walk cannot
+     * read goes to unreadable.
+     */
+    static List<Input> inputs(List<String> files, Map<String, String> unreadable) throws IOException {
         Map<Path, String[]> found = new LinkedHashMap<>();
+        // a file given twice, or by a link and by its target, is read once
+        Set<Path> seen = new HashSet<>();
         for (String f : files) {
             Path p = Path.of(f);
             if (Files.isDirectory(p)) {
-                for (Path x : walk(p)) {
+                for (Path x : walk(p, unreadable)) {
                     String name = x.getFileName().toString().toLowerCase(Locale.ROOT);
-                    if (name.endsWith(".java") || name.endsWith(".xml") || yaml(name)) {
+                    if ((name.endsWith(".java") || name.endsWith(".xml") || yaml(name)) && seen.add(real(x))) {
                         found.putIfAbsent(x.toAbsolutePath().normalize(),
                                 new String[] { slashed(p.relativize(x)), slashed(x) });
                     }
                 }
             } else if (Files.isRegularFile(p)) {
-                found.putIfAbsent(p.toAbsolutePath().normalize(),
-                        new String[] { p.getFileName().toString(), slashed(p) });
+                if (!Files.isReadable(p)) {
+                    throw CliException.failure("Cannot read " + f);
+                }
+                if (seen.add(real(p))) {
+                    found.putIfAbsent(p.toAbsolutePath().normalize(),
+                            new String[] { p.getFileName().toString(), slashed(p) });
+                }
             } else {
                 throw CliException.fileNotFound("File not found: " + f);
             }
@@ -484,12 +506,12 @@ public class VerifyCommand extends CamelCommand {
     }
 
     /** The files of the directories given ({@link #walk}), named as {@link #inputs} names them. */
-    private static List<Input> walked(List<String> files) throws IOException {
+    private static List<Input> walked(List<String> files, Map<String, String> unreadable) throws IOException {
         Map<Path, String[]> found = new LinkedHashMap<>();
         for (String f : files) {
             Path p = Path.of(f);
             if (Files.isDirectory(p)) {
-                for (Path x : walk(p)) {
+                for (Path x : walk(p, unreadable)) {
                     found.putIfAbsent(x.toAbsolutePath().normalize(),
                             new String[] { slashed(p.relativize(x)), slashed(x) });
                 }
@@ -531,6 +553,7 @@ public class VerifyCommand extends CamelCommand {
      */
     private static final Set<String> BUILD_DIRS = Set.of("target", "build", "out", "node_modules", "bin");
     private static final List<String> BUILD_FILES = List.of("pom.xml", "build.gradle", "build.gradle.kts");
+    private static final String CANNOT_READ = "a file or directory that cannot be read";
     /** The configuration files of the logging frameworks, by their exact names, which do not change the routes. */
     private static final Set<String> LOGGING_CONFIG = Set.of(
             "log4j2.properties", "log4j2.xml", "log4j2.yaml", "log4j2.yml", "log4j2.json", "log4j2-test.properties",
@@ -540,36 +563,79 @@ public class VerifyCommand extends CamelCommand {
     /**
      * The regular files under a directory given, sorted, without the build output ({@code target}, {@code build} of the
      * project, see {@link #BUILD_DIRS}), hidden directories and files, {@code src/test}, and the configuration of the
-     * logging frameworks: what the runtime of the project runs.
+     * logging frameworks: what the runtime of the project runs. Links are followed, as the runtime reads through them,
+     * and a file reached by two paths is read once. What cannot be read (a loop of links, a link to nothing, a file or
+     * directory without access) goes to unreadable, by its path relative to the directory given, when it may hold
+     * routes or settings: a directory, or a Java, XML, YAML or properties file.
      */
-    static List<Path> walk(Path dir) throws IOException {
+    static List<Path> walk(Path dir, Map<String, String> unreadable) throws IOException {
         List<Path> files = new ArrayList<>();
-        Files.walkFileTree(dir, new SimpleFileVisitor<>() {
+        Files.walkFileTree(dir, EnumSet.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path d, BasicFileAttributes attrs) {
-                if (d.equals(dir)) {
-                    return FileVisitResult.CONTINUE;
-                }
-                String name = d.getFileName().toString();
-                Path parent = d.getParent();
-                boolean test = name.equals("test") && parent != null && parent.getFileName() != null
-                        && parent.getFileName().toString().equals("src");
-                boolean build = BUILD_DIRS.contains(name) && !inSources(dir, d)
-                        && BUILD_FILES.stream().anyMatch(f -> Files.isRegularFile(parent.resolve(f)));
-                return build || name.startsWith(".") || test ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
+                return !d.equals(dir) && skipped(dir, d) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
             }
 
             @Override
             public FileVisitResult visitFile(Path f, BasicFileAttributes attrs) {
                 String name = f.getFileName().toString();
                 if (attrs.isRegularFile() && !name.startsWith(".") && !loggingConfig(name)) {
-                    files.add(f);
+                    if (Files.isReadable(f)) {
+                        files.add(f);
+                    } else {
+                        unreadable(f, CANNOT_READ);
+                    }
+                } else if (attrs.isSymbolicLink()) {
+                    // a link followed that leads to nothing
+                    unreadable(f, "a link to a file or directory that does not exist, which verify does not read");
                 }
                 return FileVisitResult.CONTINUE;
             }
+
+            @Override
+            public FileVisitResult visitFileFailed(Path f, IOException e) throws IOException {
+                if (f.equals(dir)) {
+                    throw e;
+                }
+                unreadable(f, e instanceof FileSystemLoopException
+                        ? "a link to a directory that holds it (a loop), which verify does not follow"
+                        : CANNOT_READ);
+                return FileVisitResult.CONTINUE;
+            }
+
+            private void unreadable(Path f, String why) {
+                String name = f.getFileName().toString().toLowerCase(Locale.ROOT);
+                boolean source = name.endsWith(".java") || name.endsWith(".xml") || yaml(name)
+                        || name.endsWith(".properties") && !loggingConfig(name);
+                if (!skipped(dir, f) && (source || Files.isDirectory(f))) {
+                    unreadable.putIfAbsent(slashed(dir.relativize(f)), why);
+                }
+            }
         });
         files.sort(null);
+        // a file reached by two paths (a link to a file of the tree) is read once, by the first path
+        Set<Path> seen = new HashSet<>();
+        files.removeIf(f -> !seen.add(real(f)));
         return files;
+    }
+
+    /** Whether the walk leaves out a directory or file below the one given (see {@link #walk}). */
+    private static boolean skipped(Path dir, Path d) {
+        String name = d.getFileName().toString();
+        Path parent = d.getParent();
+        boolean test = name.equals("test") && parent != null && parent.getFileName() != null
+                && parent.getFileName().toString().equals("src");
+        boolean build = BUILD_DIRS.contains(name) && !inSources(dir, d) && parent != null
+                && BUILD_FILES.stream().anyMatch(f -> Files.isRegularFile(parent.resolve(f)));
+        return build || name.startsWith(".") || test;
+    }
+
+    private static Path real(Path f) {
+        try {
+            return f.toRealPath();
+        } catch (IOException e) {
+            return f.toAbsolutePath().normalize();
+        }
     }
 
     static boolean loggingConfig(String fileName) {
@@ -601,9 +667,11 @@ public class VerifyCommand extends CamelCommand {
      * The values of the property placeholders: the application.properties next to the first file and of a project given
      * as a directory, the files of --properties, then --prop.
      */
-    private Values values(List<Input> sources) throws IOException {
+    private Values values(List<Input> sources, Map<String, String> unreadable) throws IOException {
         Map<String, String> values = new LinkedHashMap<>();
         List<Path> files = new ArrayList<>();
+        // the files of --properties, which must be read
+        Set<Path> given = new HashSet<>();
         List<String> ignored = new ArrayList<>();
         if (!sources.isEmpty()) {
             Path dir = sources.get(0).path().getParent();
@@ -643,13 +711,23 @@ public class VerifyCommand extends CamelCommand {
                     continue;
                 }
                 files.add(p);
+                given.add(p);
             }
         }
+        List<Path> loaded = new ArrayList<>();
         for (Path f : files) {
             Properties props = new Properties();
             try (Reader r = Files.newBufferedReader(f)) {
                 props.load(r);
+            } catch (IOException e) {
+                if (given.contains(f)) {
+                    throw CliException.failure("Cannot read " + f);
+                }
+                // an application.properties found for the files given: a limit, as its settings are not known
+                unreadable.putIfAbsent(name(f), CANNOT_READ);
+                continue;
             }
+            loaded.add(f);
             props.stringPropertyNames().forEach(k -> values.put(k, props.getProperty(k)));
         }
         if (property != null) {
@@ -661,7 +739,21 @@ public class VerifyCommand extends CamelCommand {
                 values.put(p.substring(0, eq).strip(), p.substring(eq + 1));
             }
         }
-        return new Values(values, files, ignored);
+        return new Values(values, loaded, ignored);
+    }
+
+    /**
+     * The name of a file found for the files given: by its path relative to a directory given, as the walk names it.
+     */
+    private String name(Path f) {
+        Path file = f.toAbsolutePath().normalize();
+        for (String given : files) {
+            Path d = Path.of(given);
+            if (Files.isDirectory(d) && file.startsWith(d.toAbsolutePath().normalize())) {
+                return slashed(d.toAbsolutePath().normalize().relativize(file));
+            }
+        }
+        return slashed(f);
     }
 
     /**

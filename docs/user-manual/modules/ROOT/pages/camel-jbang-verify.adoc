@@ -97,10 +97,11 @@ the project runs them. Left out are the build output (`target`, `build`, `out`, 
 JBang folder, they are read),
 `src/test`, hidden directories and files, and the configuration of the logging frameworks by its usual names
 (`log4j2.properties`, `log4j2.xml`, `log4j2-test.xml`, `log4j.properties`, `logback.xml`, `logback-test.xml`,
-`logback-spring.xml`, `logging.properties` and the like). A file is named by its path relative to the directory given,
-so two files of the same name in different packages are both read. What verify does not read, and what may
-change the routes, is listed under *Not checked*, and is a limit of every route, as it may hold a route configuration
-or configure a component that the routes of all files use:
+`logback-spring.xml`, `logging.properties` and the like). Symbolic links are followed, and a file reached by two paths
+is read once. A loop of links, a link to nothing, or a directory or a Java, XML, YAML or properties file that cannot be
+opened is a limit. A file is named by its path relative to the directory given, so two files of the same name in
+different packages are both read. What verify does not read, and what may change the routes, is listed under
+*Not checked*, and is a limit of every route, as it may hold a route configuration or configure a component that the routes of all files use:
 
 * every YAML file, as YAML routes are not read yet. Only the `application.yaml` (or `application-dev.yml` and the
   like) of a runtime is left out, when it has no `camel` keys; Camel settings in YAML are not read, so give them in a
@@ -321,7 +322,9 @@ So `camel verify --strict src/main/java` can run in CI. See xref:camel-jbang-exi
 
 `--json` prints, per route that reads messages, what the text has as data: the routes, the models, the assumptions,
 the limits, the bounds, the states searched and the time, and per property the verdict and the steps of the run, one
-step per line. The routes that are not checked are listed under `notChecked`.
+step per line. The routes that are not checked are listed under `notChecked`. When a file given with `--properties` is
+not read, such as the configuration of a logging framework, the output has a `notRead` array too, with one entry per
+file and the reason, as *Not read* lists them in the text.
 
 [source,bash]
 ----
