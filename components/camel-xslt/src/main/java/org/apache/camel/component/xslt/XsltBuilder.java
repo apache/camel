@@ -30,6 +30,8 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 import javax.xml.XMLConstants;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.ErrorListener;
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
@@ -42,6 +44,10 @@ import javax.xml.transform.sax.SAXSource;
 import javax.xml.transform.stream.StreamSource;
 
 import org.xml.sax.EntityResolver;
+import org.xml.sax.SAXException;
+import org.xml.sax.SAXNotRecognizedException;
+import org.xml.sax.SAXNotSupportedException;
+import org.xml.sax.XMLReader;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
@@ -66,6 +72,32 @@ import static org.apache.camel.util.ObjectHelper.notNull;
 public class XsltBuilder implements Processor {
 
     protected static final Logger LOG = LoggerFactory.getLogger(XsltBuilder.class);
+
+    /**
+     * Shared, securely-configured factory used by {@link #tryAddEntityResolver(SAXSource)} to create an XMLReader. The
+     * factory has {@code FEATURE_SECURE_PROCESSING} enabled. External entity restrictions beyond that are applied
+     * per-reader via {@code ACCESS_EXTERNAL_DTD=""} rather than on the factory, because disabling
+     * {@code external-general-entities} on the factory prevents the {@code EntityResolver} from being called at all.
+     */
+    private static final SAXParserFactory SECURE_SAX_FACTORY = createSecureSaxParserFactory();
+
+    private static SAXParserFactory createSecureSaxParserFactory() {
+        // newDefaultInstance() guarantees the JDK's own parser regardless of the class path,
+        // so ACCESS_EXTERNAL_DTD is always supported on the resulting reader.
+        SAXParserFactory f = SAXParserFactory.newDefaultInstance();
+        f.setNamespaceAware(true);
+        try {
+            f.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        } catch (ParserConfigurationException | SAXException e) {
+            LOG.debug("Could not enable FEATURE_SECURE_PROCESSING on SAXParserFactory", e);
+        }
+        // Do NOT set external-general-entities or external-parameter-entities here:
+        // those features prevent the EntityResolver from being called at all,
+        // which defeats the purpose of this method. ACCESS_EXTERNAL_DTD is set on
+        // each XMLReader instance instead (see tryAddEntityResolver).
+        return f;
+    }
+
     private Map<String, Object> parameters = new HashMap<>();
     private volatile Templates template;
     private final AtomicLong templateGeneration = new AtomicLong();
@@ -472,10 +504,43 @@ public class XsltBuilder implements Processor {
     }
 
     private void tryAddEntityResolver(SAXSource source) {
-        //expecting source to have not null XMLReader
-        if (this.entityResolver != null && source != null) {
-            source.getXMLReader().setEntityResolver(this.entityResolver);
+        if (this.entityResolver == null || source == null) {
+            return;
         }
+        XMLReader reader = source.getXMLReader();
+        if (reader == null) {
+            // SAXSource(InputSource) leaves the XMLReader unset; create a securely configured one
+            // so the entity resolver is honoured instead of being silently ignored.
+            try {
+                reader = SECURE_SAX_FACTORY.newSAXParser().getXMLReader();
+                source.setXMLReader(reader);
+            } catch (ParserConfigurationException | SAXException e) {
+                LOG.warn("Could not create XMLReader for SAXSource; entityResolver will not be applied", e);
+                return;
+            }
+            // Fail-closed: prevent direct URL fetches for entities the resolver returns null for.
+            // ACCESS_EXTERNAL_DTD="" still lets the EntityResolver receive resolveEntity() calls;
+            // only direct URL fetches are blocked. As a last-resort fallback for parsers that do not
+            // support ACCESS_EXTERNAL_DTD (unreachable with newDefaultInstance()), external-general-entities
+            // and external-parameter-entities are disabled — this prevents the EntityResolver from being
+            // called but ensures no external fetch occurs.
+            // newDefaultInstance() guarantees this property is supported, so the catch is
+            // practically unreachable but still fails closed.
+            try {
+                reader.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+            } catch (SAXNotRecognizedException | SAXNotSupportedException e) {
+                LOG.debug("XMLReader does not support ACCESS_EXTERNAL_DTD; disabling external entity fetching", e);
+                try {
+                    reader.setFeature("http://xml.org/sax/features/external-general-entities", false);
+                    reader.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+                } catch (SAXException ex) {
+                    LOG.debug("Could not disable external entity features; leaving source without a reader", ex);
+                    source.setXMLReader(null);
+                    return;
+                }
+            }
+        }
+        reader.setEntityResolver(this.entityResolver);
     }
 
     /**

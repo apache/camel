@@ -579,14 +579,15 @@ public interface XsltEndpointBuilderFactory {
          * The maximum total number of XPath operators in the stylesheet, set as
          * the jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of
          * the endpoint; a stylesheet that exceeds it fails to compile. 0 or
-         * less keeps the setting of the JDK, 10000 by default. The endpoint
-         * option takes precedence over the component option. A
-         * TransformerFactory that does not support this attribute, such as the
-         * one of Saxon, ignores it.
+         * less (default) leaves the JDK default of jdk.xml.xpathTotalOpLimit in
+         * effect (10000 unless overridden by the -Djdk.xml.xpathTotalOpLimit
+         * system property or jaxp.properties). The endpoint option takes
+         * precedence over the component option. A TransformerFactory that does
+         * not support this attribute, such as the one of Saxon, ignores it.
          * 
          * The option is a: <code>int</code> type.
          * 
-         * Default: 10000
+         * Default: 0
          * Group: advanced
          * 
          * @param xpathTotalOpLimit the value to set
@@ -600,14 +601,15 @@ public interface XsltEndpointBuilderFactory {
          * The maximum total number of XPath operators in the stylesheet, set as
          * the jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of
          * the endpoint; a stylesheet that exceeds it fails to compile. 0 or
-         * less keeps the setting of the JDK, 10000 by default. The endpoint
-         * option takes precedence over the component option. A
-         * TransformerFactory that does not support this attribute, such as the
-         * one of Saxon, ignores it.
+         * less (default) leaves the JDK default of jdk.xml.xpathTotalOpLimit in
+         * effect (10000 unless overridden by the -Djdk.xml.xpathTotalOpLimit
+         * system property or jaxp.properties). The endpoint option takes
+         * precedence over the component option. A TransformerFactory that does
+         * not support this attribute, such as the one of Saxon, ignores it.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
-         * Default: 10000
+         * Default: 0
          * Group: advanced
          * 
          * @param xpathTotalOpLimit the value to set
