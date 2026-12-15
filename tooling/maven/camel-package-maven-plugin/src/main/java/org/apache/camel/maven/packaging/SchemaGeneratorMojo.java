@@ -244,7 +244,7 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
 
         optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
         if (optionDocsJavadoc || optionDocsStrict) {
-            writeJavadoc(optionJavadoc, this::javaSourceFile);
+            writeJavadoc(optionJavadoc, this::javaSourceFile, optionDocsStrict);
         }
     }
 
