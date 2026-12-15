@@ -46,8 +46,9 @@ public interface ClickUpEndpointBuilderFactory {
 
         /**
          * The comma-separated list of the ClickUp events that the webhook
-         * subscribes to, without spaces. Only taskTimeTrackedUpdated is
-         * supported: the endpoint cannot be created with any other event.
+         * subscribes to. Values are trimmed, so spaces around commas are
+         * accepted. Only taskTimeTrackedUpdated is supported: the endpoint
+         * cannot be created with any other event.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

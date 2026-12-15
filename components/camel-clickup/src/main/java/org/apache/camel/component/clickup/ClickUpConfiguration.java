@@ -51,9 +51,9 @@ public class ClickUpConfiguration {
               label = "security", security = "secret")
     private String webhookSecret;
 
-    @UriParam(description = "The comma-separated list of the ClickUp events that the webhook subscribes to, without"
-                            + " spaces. Only taskTimeTrackedUpdated is supported: the endpoint cannot be created with any"
-                            + " other event.")
+    @UriParam(description = "The comma-separated list of the ClickUp events that the webhook subscribes to. Values are"
+                            + " trimmed, so spaces around commas are accepted. Only taskTimeTrackedUpdated is supported:"
+                            + " the endpoint cannot be created with any other event.")
     @Metadata(required = true)
     private String events;
 
@@ -93,10 +93,14 @@ public class ClickUpConfiguration {
         if (events == null) {
             throw new IllegalArgumentException("events parameter is required");
         }
-        return Arrays.stream(events.split(","))
+        Set<String> eventSet = Arrays.stream(events.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toSet());
+        if (eventSet.isEmpty()) {
+            throw new IllegalArgumentException("events parameter must contain at least one event");
+        }
+        return eventSet;
     }
 
     public void setEvents(String events) {

@@ -70,6 +70,22 @@ class ClickUpConfigurationTest extends ClickUpTestSupport {
                 .hasMessageContaining("events parameter is required");
     }
 
+    @Test
+    void testEmptyEventsThrowsException() {
+        ClickUpConfiguration config = new ClickUpConfiguration();
+
+        // All-whitespace and comma-only strings produce an empty set
+        config.setEvents(",,,");
+        assertThatThrownBy(() -> config.getEvents())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("at least one event");
+
+        config.setEvents("  ,  ");
+        assertThatThrownBy(() -> config.getEvents())
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("at least one event");
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {

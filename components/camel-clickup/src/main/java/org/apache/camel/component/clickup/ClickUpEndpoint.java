@@ -119,18 +119,24 @@ public class ClickUpEndpoint extends DefaultEndpoint implements WebhookCapableEn
     @Override
     public void unregisterWebhook() {
         if (this.registeredWebhook == null) {
-            LOG.warn("No webhook to unregister");
+            LOG.debug("No webhook to unregister");
             return;
         }
 
-        if (!this.webhookCreatedByCamel) {
-            LOG.info("Webhook {} was not created by Camel, skipping deletion", this.registeredWebhook.getId());
-            return;
+        String webhookId = this.registeredWebhook.getId();
+        try {
+            if (!this.webhookCreatedByCamel) {
+                LOG.info("Webhook {} was not created by Camel, skipping deletion", webhookId);
+                return;
+            }
+
+            this.clickUpService.deleteWebhook(webhookId);
+
+            LOG.info("Webhook {} unregistered", webhookId);
+        } finally {
+            this.registeredWebhook = null;
+            this.webhookCreatedByCamel = false;
         }
-
-        this.clickUpService.deleteWebhook(this.registeredWebhook.getId());
-
-        LOG.info("Webhook {} unregistered", this.registeredWebhook.getId());
     }
 
     @Override

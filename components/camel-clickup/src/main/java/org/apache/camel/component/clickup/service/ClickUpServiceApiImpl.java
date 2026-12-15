@@ -28,11 +28,15 @@ import org.apache.camel.component.clickup.model.WebhookCreationCommand;
 import org.apache.camel.component.clickup.model.WebhookCreationResult;
 import org.apache.camel.component.clickup.model.WebhooksReadResult;
 import org.apache.camel.component.clickup.model.errors.WebhookAlreadyExistsException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 public class ClickUpServiceApiImpl implements ClickUpService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ClickUpServiceApiImpl.class);
 
     private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
 
@@ -72,19 +76,19 @@ public class ClickUpServiceApiImpl implements ClickUpService {
             throw new RuntimeException(e);
         }
 
-        int statusCode = response.statusCode();
-        if (statusCode < 200 || statusCode >= 300) {
-            throw new RuntimeException(
-                    "ClickUp API returned status " + statusCode + " for webhook creation: " + response.body());
-        }
-
+        // Parse the body first — ClickUp may return a known ECODE (e.g. OAUTH_171) with a non-2xx
+        // status code. We must handle recognised ECODEs before failing on the HTTP status.
         WebhookCreationResult result;
         try {
-            String body = response.body();
-
-            result = MAPPER.readValue(body, WebhookCreationResult.class);
+            result = MAPPER.readValue(response.body(), WebhookCreationResult.class);
         } catch (JacksonException e) {
-            throw new RuntimeException(e);
+            // Body is not valid JSON — fall through to the HTTP status check below
+            int statusCode = response.statusCode();
+            if (statusCode < 200 || statusCode >= 300) {
+                throw new RuntimeException(
+                        "ClickUp API returned status " + statusCode + " for webhook creation: " + response.body());
+            }
+            throw new RuntimeException("Unexpected response body for webhook creation", e);
         }
 
         if (result.isError()) {
@@ -96,6 +100,12 @@ public class ClickUpServiceApiImpl implements ClickUpService {
                             "The error " + result.getErrorCode() + " has occurred during the webhook registration: "
                                                + result.getError());
             }
+        }
+
+        int statusCode = response.statusCode();
+        if (statusCode < 200 || statusCode >= 300) {
+            throw new RuntimeException(
+                    "ClickUp API returned status " + statusCode + " for webhook creation: " + response.body());
         }
 
         return result.getWebhook();
@@ -153,6 +163,10 @@ public class ClickUpServiceApiImpl implements ClickUpService {
         }
 
         int statusCode = response.statusCode();
+        if (statusCode == 404) {
+            LOG.debug("Webhook already deleted (HTTP 404)");
+            return;
+        }
         if (statusCode < 200 || statusCode >= 300) {
             throw new RuntimeException(
                     "ClickUp API returned status " + statusCode + " for webhook deletion: " + response.body());
