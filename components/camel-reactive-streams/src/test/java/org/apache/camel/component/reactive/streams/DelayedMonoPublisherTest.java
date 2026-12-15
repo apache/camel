@@ -112,6 +112,43 @@ public class DelayedMonoPublisherTest {
     }
 
     @Test
+    public void testFailingSubscriberDoesNotPreventTheOthersFromBeingNotified() throws Exception {
+        DelayedMonoPublisher<Integer> pub = new DelayedMonoPublisher<>(service);
+
+        TestSubscriber<Integer> failing = new TestSubscriber<Integer>() {
+            @Override
+            public void onNext(Integer t) {
+                throw new IllegalStateException("failing on purpose");
+            }
+        };
+        failing.setInitiallyRequested(1);
+
+        LinkedList<Integer> data = new LinkedList<>();
+        CountDownLatch latch = new CountDownLatch(1);
+        TestSubscriber<Integer> healthy = new TestSubscriber<Integer>() {
+            @Override
+            public void onNext(Integer t) {
+                data.add(t);
+            }
+
+            @Override
+            public void onComplete() {
+                latch.countDown();
+            }
+        };
+        healthy.setInitiallyRequested(1);
+
+        // both subscribe (and request) before the data is available, so that a single flush notifies both of them
+        pub.subscribe(failing);
+        pub.subscribe(healthy);
+        pub.setData(5);
+
+        assertTrue(latch.await(10, TimeUnit.SECONDS));
+        assertEquals(1, data.size());
+        assertEquals(5, data.get(0).intValue());
+    }
+
+    @Test
     public void testExceptionAlreadyAvailable() throws Exception {
 
         Exception ex = new RuntimeCamelException("An exception");
