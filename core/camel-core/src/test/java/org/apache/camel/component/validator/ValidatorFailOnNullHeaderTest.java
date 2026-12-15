@@ -97,8 +97,10 @@ class ValidatorFailOnNullHeaderTest extends ContextTestSupport {
      * With headerName set, failOnNullHeader=false, and an unconvertible header value (a {@link Date} has no type
      * converter to {@code javax.xml.transform.Source}): the message must pass through without validation.
      * <p>
-     * When conversion of the header to InputStream returns null, the source is null and the null-header guard with
-     * {@code failOnNullHeader=false} lets the message pass through (validation is skipped, not run as empty document).
+     * A {@link Date} is first attempted as an {@code InputStream}; that conversion returns null, so the source remains
+     * null. The null-source guard in {@code process()} (not in {@code getSource()}) then consults
+     * {@code failOnNullHeader=false} and lets the message pass through. {@link ValidatingProcessorGetSourceTest} covers
+     * the {@code getSource()} path directly.
      */
     @Test
     void testUnconvertibleHeaderPassesThroughWhenFailOnNullHeaderIsFalse() throws Exception {
@@ -115,9 +117,10 @@ class ValidatorFailOnNullHeaderTest extends ContextTestSupport {
      * With headerName set, failOnNullHeader=true (default), and an unconvertible header value: the validator must throw
      * {@link NoXmlHeaderValidationException}.
      * <p>
-     * When conversion of the header to InputStream returns null, the source is null and the null-header guard with
-     * {@code failOnNullHeader=true} throws {@link NoXmlHeaderValidationException} (the same exception as for a missing
-     * header, since the value could not be obtained).
+     * A {@link Date} is first attempted as an {@code InputStream}; that conversion returns null, so the source remains
+     * null. The null-source guard in {@code process()} (not in {@code getSource()}) then consults
+     * {@code failOnNullHeader=true} and throws {@link NoXmlHeaderValidationException} (the same exception as for a
+     * missing header, since the value could not be obtained as a {@code Source}).
      */
     @Test
     void testUnconvertibleHeaderThrowsWhenFailOnNullHeaderIsTrue() {
