@@ -60,7 +60,8 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
               description = "The socket timeout in milliseconds: the longest time that the client waits for data from a node"
                             + " before the request fails. Not used when the client or openSearchClient option is set.")
     private int socketTimeout = OpensearchConstants.DEFAULT_SOCKET_TIMEOUT;
-    @Metadata(defaultValue = "" + OpensearchConstants.MAX_RETRY_TIMEOUT,
+    @Metadata(deprecationNote = "This option has no effect and is ignored by the current client.",
+              defaultValue = "" + OpensearchConstants.MAX_RETRY_TIMEOUT,
               description = "Deprecated: this option has no effect. It was used by the old low-level REST client and is"
                             + " ignored by the current client.")
     private int maxRetryTimeout = OpensearchConstants.MAX_RETRY_TIMEOUT;
@@ -209,6 +210,12 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return client;
     }
 
+    /**
+     * To use an existing org.opensearch.client.RestClient, shared by all the endpoints of the component, instead of a
+     * client that each producer creates. The hostAddresses, timeout, authentication, SSL, sniffer and disconnect
+     * options are then not used, and the producers do not close the client. The openSearchClient option takes
+     * precedence over it.
+     */
     public void setClient(RestClient client) {
         this.client = client;
     }
@@ -217,6 +224,12 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return openSearchClient;
     }
 
+    /**
+     * To use an existing org.opensearch.client.opensearch.OpenSearchClient, shared by all the endpoints of the
+     * component that do not set their own, instead of a client that each producer creates. It takes precedence over the
+     * client option. The hostAddresses, timeout, authentication, SSL, sniffer and disconnect options are then not used,
+     * and the producers do not close the client.
+     */
     public void setOpenSearchClient(OpenSearchClient openSearchClient) {
         this.openSearchClient = openSearchClient;
     }
@@ -225,6 +238,11 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return hostAddresses;
     }
 
+    /**
+     * The comma-separated list of the nodes to connect to, each as host:port or [host]:port for IPv6, for example
+     * os1:9200,os2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set. Required unless
+     * the client or openSearchClient option is set.
+     */
     public void setHostAddresses(String hostAddresses) {
         this.hostAddresses = hostAddresses;
     }
@@ -233,6 +251,10 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return socketTimeout;
     }
 
+    /**
+     * The socket timeout in milliseconds: the longest time that the client waits for data from a node before the
+     * request fails. Not used when the client or openSearchClient option is set.
+     */
     public void setSocketTimeout(int socketTimeout) {
         this.socketTimeout = socketTimeout;
     }
@@ -241,6 +263,10 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return connectionTimeout;
     }
 
+    /**
+     * The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a
+     * node. Not used when the client or openSearchClient option is set.
+     */
     public void setConnectionTimeout(int connectionTimeout) {
         this.connectionTimeout = connectionTimeout;
     }
@@ -249,6 +275,10 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return user;
     }
 
+    /**
+     * The user name for HTTP basic authentication to the nodes, used only together with password. It cannot be combined
+     * with apiKey. Not used when the client or openSearchClient option is set.
+     */
     public void setUser(String user) {
         this.user = user;
     }
@@ -257,6 +287,10 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return password;
     }
 
+    /**
+     * The password for HTTP basic authentication to the nodes, used only together with user. Not used when the client
+     * or openSearchClient option is set.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -265,6 +299,12 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return apiKey;
     }
 
+    /**
+     * API key to authenticate with, sent in the Authorization header instead of a user and password: the token
+     * OpenSearch returns when the key is created (it starts with os_), as is. API keys need OpenSearch 3.7 or newer.
+     * The key is only sent to the configured hosts and the nodes found by the sniffer. Not used when the client or
+     * openSearchClient option is set.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -273,18 +313,23 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return enableSSL;
     }
 
+    /**
+     * Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default SSLContext of the JVM is
+     * used unless sslContextParameters, or the certificatePath option of the endpoint, is set.
+     */
     public void setEnableSSL(boolean enableSSL) {
         this.enableSSL = enableSSL;
     }
 
-    /**
-     * @deprecated this option has no effect and is ignored by the current client
-     */
     @Deprecated
     public int getMaxRetryTimeout() {
         return maxRetryTimeout;
     }
 
+    /**
+     * Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current
+     * client.
+     */
     @Deprecated
     public void setMaxRetryTimeout(int maxRetryTimeout) {
         this.maxRetryTimeout = maxRetryTimeout;
@@ -294,6 +339,11 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return enableSniffer;
     }
 
+    /**
+     * Whether to start the Sniffer of the OpenSearch REST client, which reads the nodes of the cluster from its Nodes
+     * Info API at an interval and updates the nodes that the client uses. The nodes it finds get the scheme of the
+     * configured hosts: https when enableSSL is set. Not used when the client or openSearchClient option is set.
+     */
     public void setEnableSniffer(boolean enableSniffer) {
         this.enableSniffer = enableSniffer;
     }
@@ -302,6 +352,10 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return snifferInterval;
     }
 
+    /**
+     * The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set. It must be
+     * greater than 0.
+     */
     public void setSnifferInterval(int snifferInterval) {
         this.snifferInterval = snifferInterval;
     }
@@ -310,6 +364,10 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return sniffAfterFailureDelay;
     }
 
+    /**
+     * The delay in milliseconds before the Sniffer reads the nodes of the cluster after a failed request, when
+     * enableSniffer is set. The sniffer schedules a read after the delay, in addition to its regular interval.
+     */
     public void setSniffAfterFailureDelay(int sniffAfterFailureDelay) {
         this.sniffAfterFailureDelay = sniffAfterFailureDelay;
     }
@@ -318,6 +376,11 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return sslContextParameters;
     }
 
+    /**
+     * To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and
+     * signature schemes of the HTTPS connection. It takes precedence over the certificatePath option of the endpoint,
+     * and it needs enableSSL.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -327,6 +390,10 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         return useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSLContextParameters of the CamelContext for an endpoint that has no
+     * sslContextParameters.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

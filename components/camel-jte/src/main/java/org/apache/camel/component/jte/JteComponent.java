@@ -66,7 +66,10 @@ public class JteComponent extends DefaultComponent {
                             + " the CamelJteResourceUri header can name any resource, such as a file, an http URL or a bean."
                             + " Enable it only when the route sets these headers, not a message sender.")
     private boolean allowTemplateFromHeader;
-    @Metadata
+    @Metadata(description = "Sets whether the context map should allow access to all details. By default only the "
+                            + "message body and headers can be accessed. This option can be enabled for full access "
+                            + "to the current Exchange and CamelContext. Doing so imposes a potential security risk as "
+                            + "this opens access to the full power of CamelContext API.")
     private boolean allowContextMapAll;
 
     @Override
@@ -125,6 +128,12 @@ public class JteComponent extends DefaultComponent {
         return workDir;
     }
 
+    /**
+     * The directory where the jte TemplateEngine writes the Java source and class files of the templates it compiles,
+     * or, with preCompile=true, the directory it loads the precompiled template classes from. A relative path is
+     * resolved against the working directory of the JVM. With preCompile=false, the component deletes the compiled
+     * templates in this directory (the gg/jte/generated/ondemand subdirectory) when it starts and when it shuts down.
+     */
     public void setWorkDir(String workDir) {
         this.workDir = workDir;
     }
@@ -133,6 +142,13 @@ public class JteComponent extends DefaultComponent {
         return preCompile;
     }
 
+    /**
+     * Whether the jte TemplateEngine uses templates that were precompiled at build time, such as with the jte Maven or
+     * Gradle plugin, instead of compiling each template the first time it is used. The precompiled classes (package
+     * gg.jte.generated.precompiled) are loaded from the workDir directory or the classpath of the application. In this
+     * mode the template sources are not read: the endpoint resourceUri is only the name of the template, and the
+     * CamelJteTemplate header is ignored.
+     */
     public void setPreCompile(boolean preCompile) {
         this.preCompile = preCompile;
     }
@@ -141,6 +157,12 @@ public class JteComponent extends DefaultComponent {
         return contentType;
     }
 
+    /**
+     * The jte ContentType of all the templates of the component. Plain writes the output of the template expressions as
+     * it is. Html makes the TemplateEngine check the HTML of the templates when it compiles them, and escape the output
+     * of each template expression for the HTML context it is in, such as element text or an attribute value. With
+     * preCompile=true, use the ContentType that the templates were precompiled with.
+     */
     public void setContentType(ContentType contentType) {
         this.contentType = contentType;
     }
@@ -160,6 +182,12 @@ public class JteComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelJteResourceUri, CamelJteTemplate and CamelJteDataModel headers. If false, the
+     * producer ignores all three headers. jte compiles a template to Java code, so a template from the CamelJteTemplate
+     * header can run any Java code in the JVM, and the CamelJteResourceUri header can name any resource, such as a
+     * file, an http URL or a bean. Enable it only when the route sets these headers, not a message sender.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -170,8 +198,8 @@ public class JteComponent extends DefaultComponent {
 
     /**
      * Sets whether the context map should allow access to all details. By default only the message body and headers can
-     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose
-     * a potential security risk as this opens access to the full power of CamelContext API.
+     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so
+     * imposes a potential security risk as this opens access to the full power of CamelContext API.
      */
     public void setAllowContextMapAll(boolean allowContextMapAll) {
         this.allowContextMapAll = allowContextMapAll;

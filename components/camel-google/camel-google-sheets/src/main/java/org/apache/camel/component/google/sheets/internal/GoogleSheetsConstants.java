@@ -24,6 +24,11 @@ import org.apache.camel.spi.Metadata;
 public final class GoogleSheetsConstants {
 
     // suffix for parameters when passed as exchange header properties
+    /**
+     * The prefix of the headers that carry the parameters of the API method: the header CamelGoogleSheets.spreadsheetId
+     * holds the spreadsheetId parameter. The name without the dot, such as CamelGoogleSheetsRange for the range
+     * parameter, works too.
+     */
     @Metadata(label = "producer",
               description = "The prefix of the headers that carry the parameters of the API method: the header"
                             + " CamelGoogleSheets.spreadsheetId holds the spreadsheetId parameter. The name without the"

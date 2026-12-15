@@ -27,10 +27,11 @@ import org.apache.camel.support.HeaderFilterStrategyComponent;
 @Component("nats")
 public class NatsComponent extends HeaderFilterStrategyComponent implements SSLContextParametersAware {
 
-    @Metadata
+    @Metadata(description = "To use a shared configuration")
     private NatsConfiguration configuration = new NatsConfiguration();
 
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Enable usage of global SSL context parameters.")
     private boolean useGlobalSslContextParameters;
 
     @Override

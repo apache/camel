@@ -105,7 +105,12 @@ public class ControlBusEndpoint extends DefaultEndpoint {
                             + " of the error when a task fails. A failed task does not set an exception on the exchange: the"
                             + " error is only logged, so OFF hides it.")
     private LoggingLevel loggingLevel = LoggingLevel.INFO;
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The names of the languages the language command may use, separated by comma, such as "
+                            + "simple. The language command evaluates the message body as an expression, so it is off "
+                            + "until the language is in this list: a controlbus:language endpoint whose language is "
+                            + "not listed fails when it is created. The route actions are not affected. When not set, "
+                            + "the list of the component is used.")
     private String allowedLanguages;
 
     private transient CamelLogger logger;
@@ -143,6 +148,12 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return language;
     }
 
+    /**
+     * The name of the language of the language command, such as simple. The message body is read as text and evaluated
+     * as an expression of this language on a copy of the exchange, and a result that is not null replaces the message
+     * body. The language must be listed in the allowedLanguages option, otherwise the endpoint fails when it is
+     * created.
+     */
     public void setLanguage(Language language) {
         this.language = language;
     }
@@ -151,6 +162,11 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return routeId;
     }
 
+    /**
+     * The id of the route that the route action applies to. The value current means the route that routes the message.
+     * Every action needs it, except stats, which gives the statistics of all the routes of the CamelContext when it is
+     * empty.
+     */
     public void setRouteId(String routeId) {
         this.routeId = routeId;
     }
@@ -159,6 +175,15 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return action;
     }
 
+    /**
+     * The action of the route command: start starts the route, stop stops it gracefully, fail stops it and marks it as
+     * failed with the exception of the exchange, or the exception caught by an error handler or doCatch (a
+     * RejectedExecutionException when there is none), suspend suspends it (or stops it when its consumer cannot be
+     * suspended), resume resumes it, and restart stops it, waits for the restartDelay and starts it. These actions
+     * leave the message body unchanged. status sets the message body to the status of the route, such as Started,
+     * Stopped or Suspended (unchanged when the route does not exist), and stats sets it to the performance statistics
+     * of the route as XML, which needs JMX (camel-management): without JMX the body is a text that says so.
+     */
     public void setAction(String action) {
         this.action = action;
     }
@@ -167,6 +192,10 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return restartDelay;
     }
 
+    /**
+     * The time in milliseconds that the restart action waits between stopping and starting the route. 0 or less means
+     * no wait.
+     */
     public void setRestartDelay(int restartDelay) {
         this.restartDelay = restartDelay;
     }
@@ -175,6 +204,13 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return async;
     }
 
+    /**
+     * Whether to run the task on a thread pool of the component, so the message continues without waiting for it. The
+     * result of the task (the status, the statistics or the result of the expression) is then lost and the message body
+     * is not changed. A stop, suspend, restart or fail of a route that routes the message (the current route, or a
+     * route that called it, such as with direct), or of the route the message came from, always runs asynchronously, as
+     * a graceful stop waits for the message to complete.
+     */
     public void setAsync(boolean async) {
         this.async = async;
     }
@@ -183,6 +219,10 @@ public class ControlBusEndpoint extends DefaultEndpoint {
         return loggingLevel;
     }
 
+    /**
+     * The logging level of the log line that is written when a task is done, with its result, and of the error when a
+     * task fails. A failed task does not set an exception on the exchange: the error is only logged, so OFF hides it.
+     */
     public void setLoggingLevel(LoggingLevel loggingLevel) {
         this.loggingLevel = loggingLevel;
     }

@@ -73,6 +73,9 @@ public class GoogleSheetsComponent
         return clientFactory;
     }
 
+    /**
+     * The shared configuration, whose options the endpoints use as defaults.
+     */
     @Override
     public void setConfiguration(GoogleSheetsConfiguration configuration) {
         super.setConfiguration(configuration);
@@ -86,6 +89,9 @@ public class GoogleSheetsComponent
         return super.getConfiguration();
     }
 
+    /**
+     * The factory that creates the Google Sheets client of each endpoint. By default, BatchGoogleSheetsClientFactory.
+     */
     public void setClientFactory(GoogleSheetsClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

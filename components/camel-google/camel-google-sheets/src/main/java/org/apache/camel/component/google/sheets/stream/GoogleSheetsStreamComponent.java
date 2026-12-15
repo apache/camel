@@ -73,10 +73,16 @@ public class GoogleSheetsStreamComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration, whose options the endpoints use as defaults.
+     */
     public void setConfiguration(GoogleSheetsStreamConfiguration configuration) {
         this.configuration = configuration;
     }
 
+    /**
+     * The factory that creates the Google Sheets client of each endpoint. By default, BatchGoogleSheetsClientFactory.
+     */
     public void setClientFactory(GoogleSheetsClientFactory clientFactory) {
         this.clientFactory = clientFactory;
     }

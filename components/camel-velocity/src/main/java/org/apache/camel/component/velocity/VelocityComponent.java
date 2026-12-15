@@ -35,7 +35,10 @@ public class VelocityComponent extends DefaultComponent {
                             + " ignores all four headers. Enable it only when the route sets these headers, not a message"
                             + " sender.")
     private boolean allowTemplateFromHeader;
-    @Metadata
+    @Metadata(description = "Sets whether the context map should allow access to all details. By default only the "
+                            + "message body and headers can be accessed. This option can be enabled for full access "
+                            + "to the current Exchange and CamelContext. Doing so imposes a potential security risk as "
+                            + "this opens access to the full power of CamelContext API.")
     private boolean allowContextMapAll;
     @Metadata(label = "advanced", autowired = true,
               description = "To use a custom org.apache.velocity.app.VelocityEngine for all endpoints of the component. If not"
@@ -51,6 +54,11 @@ public class VelocityComponent extends DefaultComponent {
         return velocityEngine;
     }
 
+    /**
+     * To use a custom org.apache.velocity.app.VelocityEngine for all endpoints of the component. If not set, each
+     * endpoint creates its own engine, which loads the templates that a template includes with #parse or #include from
+     * the file system and the classpath, and applies the loaderCache and propertiesFile options.
+     */
     public void setVelocityEngine(VelocityEngine velocityEngine) {
         this.velocityEngine = velocityEngine;
     }
@@ -70,6 +78,11 @@ public class VelocityComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelVelocityResourceUri, CamelVelocityTemplate, CamelVelocityContext and
+     * CamelVelocitySupplementalContext headers. If false, the producer ignores all four headers. Enable it only when
+     * the route sets these headers, not a message sender.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -80,8 +93,8 @@ public class VelocityComponent extends DefaultComponent {
 
     /**
      * Sets whether the context map should allow access to all details. By default only the message body and headers can
-     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose
-     * a potential security risk as this opens access to the full power of CamelContext API.
+     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so
+     * imposes a potential security risk as this opens access to the full power of CamelContext API.
      */
     public void setAllowContextMapAll(boolean allowContextMapAll) {
         this.allowContextMapAll = allowContextMapAll;
