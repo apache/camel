@@ -90,6 +90,8 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     private Boolean download;
     // the versions of the Camel Quarkus catalog: the Camel version and the Camel Quarkus version
     private final List<String[]> quarkusVersions = new ArrayList<>();
+    // whether the Camel Quarkus versions are looked up with fresh metadata
+    private Boolean quarkusFresh;
     // the Camel version of the CLI
     private String cliVersion = "4.25.0-SNAPSHOT";
     // the command the update ran
@@ -611,6 +613,20 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    void anLtsVersionOfAnotherLineIsNotATarget() throws Exception {
+        ltsReleases();
+        // the 4.18 entry of this versions.properties is a version of the 4.22 line
+        release("camel-upgrade-recipes", "4.25.0", Map.of("camel4.18.lts.version", "4.22.4"),
+                "4.18LTS.yaml", "org.apache.camel.upgrade.Camel418LTSMigrationRecipe");
+
+        assertThat(command("4.22.4").doCall()).isEqualTo(-1);
+
+        assertThat(printer.getOutput()).contains("There are no Camel upgrade recipes that update to Camel 4.22.4")
+                .doesNotContain("(4.22.4, 4.22.3");
+        assertThat(command).isNull();
+    }
+
+    @Test
     void theLtsRecipesOfTheReleasesBefore423AreNotUsed() throws Exception {
         ltsReleases();
 
@@ -708,16 +724,31 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void aProjectAboveTheLowerBoundOfARangeIsNotDowngraded() throws Exception {
+    void aVersionRangeIsTheNewestVersionItAllows() throws Exception {
         ltsReleases();
-        Files.writeString(project.resolve("pom.xml"), corePom("(4.18.5,4.19.0)"));
+        // Maven takes the newest release of the range, such as 4.22.2
+        Files.writeString(project.resolve("pom.xml"), corePom("[4.18.0,4.22.2]"));
 
         assertThat(command("4.18.5").doCall()).isEqualTo(-1);
 
         assertThat(printer.getOutput())
-                .contains("The project uses Camel versions newer than 4.18.5 (property camel.version in pom.xml), which"
-                          + " is newer than 4.18.5")
-                .contains("Give a version that is newer than 4.18.5");
+                .contains("The project uses Camel [4.18.0,4.22.2] (property camel.version in pom.xml), which allows"
+                          + " versions newer than 4.18.5")
+                .contains("Give a version that is not older than 4.22.2");
+        assertThat(command).isNull();
+    }
+
+    @Test
+    void aVersionRangeWithoutAnUpperBoundIsNewerThanAnyVersion() throws Exception {
+        ltsReleases();
+        Files.writeString(project.resolve("pom.xml"), corePom("[4.18.0,)"));
+
+        assertThat(command("4.18.6").doCall()).isEqualTo(-1);
+
+        assertThat(printer.getOutput())
+                .contains("The project uses Camel [4.18.0,) (property camel.version in pom.xml), which allows versions"
+                          + " newer than 4.18.6")
+                .contains("Give the project a Camel version, or a version range with an upper bound, first.");
         assertThat(command).isNull();
     }
 
@@ -886,6 +917,17 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    void quarkusLooksUpTheCamelQuarkusVersionsAsBefore() throws Exception {
+        // the fresh metadata is for the releases of the recipes of Camel Main and Spring Boot
+        quarkusVersions.add(new String[] { "4.18.0", "3.33.2" });
+
+        assertThat(command("4.18.0", "--runtime=quarkus", "--quarkusMavenPluginVersion=3.33.2").doCall()).isZero();
+
+        assertThat(quarkusFresh).isFalse();
+        assertThat(command).contains("io.quarkus:quarkus-maven-plugin:3.33.2:update");
+    }
+
+    @Test
     void quarkusRunsTheQuarkusUpdateOfTheStreamOfTheCamelVersion() throws Exception {
         quarkusVersions.add(new String[] { "4.14.0", "3.27.1" });
         quarkusVersions.add(new String[] { "4.18.0", "3.33.2" });
@@ -965,6 +1007,7 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
             public List<String[]> resolveAvailableVersions(
                     String groupId, String artifactId, String minimumVersion, String repo) {
                 if ("camel-quarkus-catalog".equals(artifactId)) {
+                    quarkusFresh = isFresh();
                     return quarkusVersions;
                 }
                 download = isDownload();

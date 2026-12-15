@@ -165,8 +165,13 @@ public class UpdateList extends CamelCommand {
                 // There may be Camel recipes releases that do not follow Camel Spring Boot micro version, for example
                 // upgrade recipes 4.12.1 was released, but only Camel 4.12.0 is released, in this case,
                 // consider the major.minor only
+                String majorMinorVersion = VersionHelper.getMajorMinorVersion(l[0]);
+                if (springBootVersion == null && !l[0].equals(majorMinorVersion + ".0")) {
+                    // the first release of the minor release, such as Camel Spring Boot 4.14.0 for the recipes 4.14.0.1,
+                    // rather than a later patch release that a repository lists
+                    springBootVersion = exactSpringBootVersion(downloader, recipesVersions, majorMinorVersion + ".0");
+                }
                 if (springBootVersion == null) {
-                    String majorMinorVersion = VersionHelper.getMajorMinorVersion(l[0]);
                     String camelSpringBootVersion
                             = recipesVersions.sbVersions().stream()
                                     .filter(v -> {

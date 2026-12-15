@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 
+import org.apache.maven.artifact.versioning.ArtifactVersion;
 import org.apache.maven.artifact.versioning.ComparableVersion;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
@@ -65,25 +66,27 @@ final class ProjectCamelVersion {
     /**
      * A Camel version of the project.
      *
-     * @param version the version
-     * @param where   where it is, such as {@code org.apache.camel:camel-bom in pom.xml}
-     * @param above   whether the project uses a version newer than this one: the exclusive lower bound of a range
+     * @param version   the version; for a version range, the newest version it allows (its upper bound), as Maven takes
+     *                  the newest release in the range, or its lower bound when it has no upper bound
+     * @param where     where it is, such as {@code org.apache.camel:camel-bom in pom.xml}
+     * @param range     the version range, such as {@code [4.18.0,4.22.2]}, or null for a version
+     * @param unbounded whether the version range has no upper bound, such as {@code [4.18.0,)}: the project can use a
+     *                  newer Camel release than any version
      */
-    record Found(String version, String where, boolean above) {
+    record Found(String version, String where, String range, boolean unbounded) {
 
         Found(String version, String where) {
-            this(version, where, false);
+            this(version, where, null, false);
         }
 
-        /** Whether the project uses a newer Camel version than the given one, which would downgrade it. */
+        /** Whether the project can use a newer Camel version than the given one, which would downgrade it. */
         boolean isNewerThan(String other) {
-            int c = new ComparableVersion(version).compareTo(new ComparableVersion(other));
-            return c > 0 || c == 0 && above;
+            return unbounded || new ComparableVersion(version).compareTo(new ComparableVersion(other)) > 0;
         }
 
-        /** The version, such as 4.22.3, or a range above it, such as (4.22.3,... */
+        /** The version, such as 4.22.3, or the version range, such as [4.18.0,4.22.2]. */
         String describe() {
-            return above ? "versions newer than " + version : version;
+            return range != null ? range : version;
         }
     }
 
@@ -108,12 +111,12 @@ final class ProjectCamelVersion {
         Path dir = pom.toAbsolutePath().normalize().getParent();
         ProjectCamelVersion detector = new ProjectCamelVersion(dir);
         detector.scan(pom.toAbsolutePath().normalize(), 0);
-        ComparableVersion newest = null;
         Found answer = null;
         for (Found f : detector.found) {
-            ComparableVersion v = new ComparableVersion(f.version());
-            if (newest == null || v.compareTo(newest) > 0 || v.compareTo(newest) == 0 && f.above() && !answer.above()) {
-                newest = v;
+            // a range without an upper bound is newer than any version
+            if (answer == null || !answer.unbounded()
+                    && (f.unbounded()
+                            || new ComparableVersion(f.version()).compareTo(new ComparableVersion(answer.version())) > 0)) {
                 answer = f;
             }
         }
@@ -231,27 +234,42 @@ final class ProjectCamelVersion {
     }
 
     private void add(String version, String what, String file) {
-        boolean above = false;
-        if (version != null && (version.trim().startsWith("[") || version.trim().startsWith("("))) {
-            // an exact version constraint, such as [4.22.3], is the version, and a range, such as [4.22.0,4.23.0) or
-            // [4.22.0,4.22.1],[4.22.3,4.23.0), is at least the lower bound of its first restriction (they are in order)
-            Restriction lowest;
+        if (version == null) {
+            return;
+        }
+        String spec = version.trim();
+        if (spec.startsWith("[") || spec.startsWith("(")) {
+            List<Restriction> restrictions;
             try {
-                lowest = VersionRange.createFromVersionSpec(version.trim()).getRestrictions().get(0);
+                restrictions = VersionRange.createFromVersionSpec(spec).getRestrictions();
             } catch (InvalidVersionSpecificationException e) {
                 return;
             }
-            if (lowest.getLowerBound() == null) {
-                // no lower bound, such as (,4.23.0)
+            Restriction first = restrictions.get(0);
+            Restriction last = restrictions.get(restrictions.size() - 1);
+            if (restrictions.size() == 1 && first.getLowerBound() != null
+                    && first.getLowerBound().equals(first.getUpperBound())) {
+                // an exact version constraint, such as [4.22.3], is the version
+                spec = first.getLowerBound().toString();
+            } else {
+                // a range, such as [4.18.0,4.22.2] or [4.22.0,4.22.1],[4.22.3,4.23.0): Maven takes the newest release it
+                // allows, up to the upper bound of its last restriction (they are in order), or any newer release
+                // without one, such as [4.18.0,)
+                ArtifactVersion bound = last.getUpperBound() != null ? last.getUpperBound() : first.getLowerBound();
+                if (bound != null && isVersion(bound.toString())) {
+                    found.add(new Found(bound.toString(), what + " in " + file, spec, last.getUpperBound() == null));
+                }
                 return;
             }
-            above = !lowest.isLowerBoundInclusive();
-            version = lowest.getLowerBound().toString();
         }
-        // only a version: not a property that cannot be resolved, nor a range without a lower bound
-        if (version != null && !version.isEmpty() && Character.isDigit(version.charAt(0)) && !version.contains("${")) {
-            found.add(new Found(version.trim(), what + " in " + file, above));
+        // only a version: not a property that cannot be resolved
+        if (isVersion(spec)) {
+            found.add(new Found(spec, what + " in " + file));
         }
+    }
+
+    private static boolean isVersion(String version) {
+        return !version.isEmpty() && Character.isDigit(version.charAt(0)) && !version.contains("${");
     }
 
     /**

@@ -174,6 +174,24 @@ public class UpdateListTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    public void theSpringBootVersionOfAReleaseOfTheRecipesOnlyIsTheOneOfTheFirstReleaseOfItsMinorRelease() throws Exception {
+        release("camel-upgrade-recipes", "4.14.0.1", Map.of());
+        release("camel-spring-boot-upgrade-recipes", "4.14.0.1", null);
+        springBootOfCamelSpringBoot.put("4.14.0", "3.5.4");
+        // a later patch release, the only one that a repository lists, such as with --repo
+        camelSpringBootVersions.add(new String[] { "4.14.9", null });
+        springBootOfCamelSpringBoot.put("4.14.9", "3.5.16");
+
+        assertThat(command("--json").doCall()).isZero();
+
+        JsonArray rows = (JsonArray) Jsoner.deserialize(printer.getOutput());
+        assertThat(rows.stream().map(JsonObject.class::cast)
+                .filter(r -> "spring-boot".equals(r.getString("runtime")))
+                .map(r -> r.getString("camelVersion") + " " + r.getString("runtimeVersion")))
+                .containsExactly("4.14.0.1 3.5.4");
+    }
+
+    @Test
     public void theReleasesCannotBeListed() throws Exception {
         MavenResolutionException cause = new MavenResolutionException("Could not transfer metadata");
         cause.getRepositories().add("https://user:secret@repo.example.com/secret-token/maven2 (not reachable)");

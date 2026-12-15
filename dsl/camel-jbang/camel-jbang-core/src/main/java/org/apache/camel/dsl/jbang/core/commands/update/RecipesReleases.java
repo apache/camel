@@ -176,6 +176,9 @@ final class RecipesReleases {
             return Optional.empty();
         }
         String line = m.group(1) + "." + m.group(2);
+        // newest first: when no release matches, the camel-upgrade-recipes jar of every release from 4.23.0 on is
+        // downloaded to read its versions.properties, a cost that grows by a jar per minor release (the jar of the
+        // Spring Boot recipes is only downloaded for a release that matches)
         for (String release : ltsReleases()) {
             if (camelVersion.equals(ltsVersions(release).get(line))) {
                 String recipe = recipeName(line);
@@ -194,6 +197,8 @@ final class RecipesReleases {
      */
     List<LtsTarget> targets() {
         Map<String, LtsTarget> answer = new LinkedHashMap<>();
+        // every release from 4.23.0 on: its camel-upgrade-recipes jar is downloaded, and for Spring Boot the jar of the
+        // Spring Boot recipes too, a cost that grows by a jar (two for Spring Boot) per minor release
         for (String release : ltsReleases()) {
             for (Map.Entry<String, String> e : ltsVersions(release).entrySet()) {
                 String recipe = recipeName(e.getKey());
@@ -243,10 +248,11 @@ final class RecipesReleases {
                 Properties properties = versionsProperties(jar, r);
                 for (String key : properties.stringPropertyNames()) {
                     Matcher m = LTS_VERSION_KEY.matcher(key);
-                    String value = properties.getProperty(key).trim();
-                    // a value that was not filtered when the recipes were built is not a version
-                    if (m.matches() && !value.isEmpty() && Character.isDigit(value.charAt(0))) {
-                        answer.put(m.group(1) + "." + m.group(2), value);
+                    Matcher v = LTS_LINE.matcher(properties.getProperty(key).trim());
+                    // a version of the LTS line of the key, as camel update run looks it up: a value that was not
+                    // filtered when the recipes were built is not a version
+                    if (m.matches() && v.matches() && m.group(1).equals(v.group(1)) && m.group(2).equals(v.group(2))) {
+                        answer.put(m.group(1) + "." + m.group(2), v.group());
                     }
                 }
             }

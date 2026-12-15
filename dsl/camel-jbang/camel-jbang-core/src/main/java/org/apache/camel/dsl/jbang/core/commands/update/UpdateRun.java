@@ -101,9 +101,11 @@ public class UpdateRun extends CamelCommand {
         List<String> command = new ArrayList<>();
         try (MavenDependencyDownloader downloader = createDownloader()) {
             downloader.setRepositories(updateMixin.repos);
-            // the releases of the recipes are listed from the repositories each time, as new ones may update to the
-            // version (or to it with more fixes)
-            downloader.setFresh(true);
+            if (updateMixin.runtime != RuntimeType.quarkus) {
+                // the releases of the recipes are listed from the repositories each time, as new ones may update to
+                // the version (or to it with more fixes); the Quarkus update looks up the Camel Quarkus versions as before
+                downloader.setFresh(true);
+            }
             downloader.start();
 
             Update update = null;
@@ -182,10 +184,13 @@ public class UpdateRun extends CamelCommand {
         Optional<ProjectCamelVersion.Found> current = ProjectCamelVersion.detect(pom);
         if (current.isPresent() && current.get().isNewerThan(version)) {
             ProjectCamelVersion.Found found = current.get();
-            printer().println("The project uses Camel " + found.describe() + " (" + found.where() + "), which is newer"
-                              + " than " + version + what + ": camel update run does not downgrade a project. Give a"
-                              + " version that is " + (found.above() ? "newer" : "not older") + " than "
-                              + found.version() + " (camel update list shows them).");
+            printer().println("The project uses Camel " + found.describe() + " (" + found.where() + "), which "
+                              + (found.range() != null ? "allows versions newer" : "is newer") + " than " + version + what
+                              + ": camel update run does not downgrade a project. "
+                              + (found.unbounded()
+                                      ? "Give the project a Camel version, or a version range with an upper bound, first."
+                                      : "Give a version that is not older than " + found.version()
+                                        + " (camel update list shows them)."));
             return true;
         }
         return false;
