@@ -2774,6 +2774,43 @@ source, use `org.apache.camel.java.in.LwJavaParser`: it reads them into the Came
 The XML parsers (`XmlRouteParser`, `XmlRestDslParser`), their helpers and the `org.apache.camel.parser.model` classes
 are not deprecated.
 
+=== camel-oaipmh - header constant and Endpoint DSL method renames
+
+The OAI-PMH header constant names have been corrected from `CamelOaimph*` to `CamelOaiPmh*`:
+
+|===
+| Old name | New name
+
+| `CamelOaimphResumptionToken` | `CamelOaiPmhResumptionToken`
+| `CamelOaimphVerb`            | `CamelOaiPmhVerb`
+| `CamelOaimphFrom`            | `CamelOaiPmhFrom`
+| `CamelOaimphUntil`           | `CamelOaiPmhUntil`
+| `CamelOaimphSet`             | `CamelOaiPmhSet`
+| `CamelOaimphIdentifier`      | `CamelOaiPmhIdentifier`
+| `CamelOaimphUrl`             | `CamelOaiPmhUrl`
+| `CamelOaimphEndpointUrl`     | `CamelOaiPmhEndpointUrl`
+| `CamelOaimphMetadataPrefix`  | `CamelOaiPmhMetadataPrefix`
+| `CamelOaimphOnlyFirst`       | `CamelOaiPmhOnlyFirst`
+| `CamelOaimphHttpHeaders`     | `CamelOaiPmhHttpHeaders`
+|===
+
+The Endpoint DSL builder methods are renamed accordingly: `oaimphResumptionToken()` becomes
+`oaiPmhResumptionToken()`, and `oaimphHttpHeaders()` becomes `oaiPmhHttpHeaders()`. Java DSL routes
+using these methods will not compile until updated.
+
+The `from` and `until` parameters now also accept date-only format (`YYYY-MM-DD`) in addition to the
+full datetime format (`YYYY-MM-DDThh:mm:ssZ`). Timezone offsets (`+HH:MM`) are not accepted.
+Values that do not match the accepted format now throw `IllegalArgumentException` at endpoint startup or at send time.
+
+The verb argument matrix is now enforced per request: for example, `GetRecord` only sends `metadataPrefix` and
+`identifier`, and `ListMetadataFormats` only sends `identifier`. Previously, the verb set by header was not applied
+to argument filtering (only the endpoint-configured verb was checked), and `identifier` was sent with
+ListRecords/ListIdentifiers.
+
+The consumer re-harvests from the configured `from` date on each scheduled poll. After a full pass (all pages
+followed), the harvester resets and the next poll starts from the same `from` again. This is the standard
+`ScheduledPollConsumer` behavior and ensures no records are missed between polls.
+
 === camel-milo - client reads always wait for the result and anonymous server authentication
 
 The `milo-client` producer now always waits for the read result when the `CamelMiloNodeIds` header is set, and sets the
