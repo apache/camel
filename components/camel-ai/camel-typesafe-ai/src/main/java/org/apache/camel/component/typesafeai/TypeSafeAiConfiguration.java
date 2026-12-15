@@ -122,6 +122,9 @@ public class TypeSafeAiConfiguration implements Cloneable {
         this.questions = questions;
     }
 
+    /**
+     * @since 4.23
+     */
     public String getQuestionsResource() {
         return questionsResource;
     }
