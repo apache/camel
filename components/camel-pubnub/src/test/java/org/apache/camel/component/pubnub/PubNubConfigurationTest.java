@@ -70,6 +70,18 @@ public class PubNubConfigurationTest extends CamelTestSupport {
     }
 
     @Test
+    public void startEndpointWithoutUuid() {
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint("pubnub:xxx?subscribeKey=mysubkey", PubNubEndpoint.class));
+        assertTrue(e.getMessage().contains("uuid"));
+    }
+
+    @Test
+    public void startEndpointWithEmptyUuid() {
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint("pubnub:xxx?subscribeKey=mysubkey&uuid=", PubNubEndpoint.class));
+        assertTrue(e.getMessage().contains("uuid"));
+    }
     public void startEndpointWithoutSubscribeKey() {
         ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
                 () -> context.getEndpoint("pubnub:xxx?uuid=myuuid", PubNubEndpoint.class));
