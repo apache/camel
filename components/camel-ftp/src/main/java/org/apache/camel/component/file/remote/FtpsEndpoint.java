@@ -340,10 +340,6 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
         this.ftpClientTrustStoreParameters = param;
     }
 
-    /**
-     * Gets the JSSE configuration that overrides any settings in {@link FtpsEndpoint#ftpClientKeyStoreParameters},
-     * {@link #ftpClientTrustStoreParameters}, and {@link FtpsConfiguration#getSecurityProtocol()}.
-     */
     public SSLContextParameters getSslContextParameters() {
         return sslContextParameters;
     }

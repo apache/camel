@@ -66,9 +66,6 @@ public class FtpsConfiguration extends FtpConfiguration {
         super(uri);
     }
 
-    /**
-     * Returns the underlying security protocol.
-     */
     public String getSecurityProtocol() {
         return securityProtocol;
     }
@@ -81,9 +78,6 @@ public class FtpsConfiguration extends FtpConfiguration {
         this.securityProtocol = securityProtocol;
     }
 
-    /**
-     * Returns the security mode(Implicit/Explicit). true - Implicit Mode / False - Explicit Mode
-     */
     public boolean isImplicit() {
         return implicit;
     }
