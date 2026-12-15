@@ -120,6 +120,10 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return persistence;
     }
 
+    /**
+     * Whether the topic is persistent (its messages are stored by the broker) or non-persistent (its messages are only
+     * kept in memory, and only delivered to the consumers connected at the time).
+     */
     public void setPersistence(String persistence) {
         this.persistence = persistence;
     }
@@ -128,6 +132,9 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return tenant;
     }
 
+    /**
+     * The Pulsar tenant of the topic.
+     */
     public void setTenant(String tenant) {
         this.tenant = tenant;
     }
@@ -136,6 +143,9 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return namespace;
     }
 
+    /**
+     * The namespace of the topic, within the tenant.
+     */
     public void setNamespace(String namespace) {
         this.namespace = namespace;
     }
@@ -144,6 +154,10 @@ public class PulsarEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return topic;
     }
 
+    /**
+     * The name of the topic. With the topicsPattern option, a regular expression that the names of the topics of the
+     * namespace must match.
+     */
     public void setTopic(String topic) {
         this.topic = topic;
     }
