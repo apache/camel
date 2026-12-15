@@ -61,8 +61,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                                 + " other operations do not read the body"),
            producerOut = @BodyType(value = Carrier.UNCHANGED,
                                    byOption = {
-                                           @BodyType.When(option = "operation", value = "GETHISTORY",
-                                                          carriers = { Carrier.LIST, Carrier.UNCHANGED }),
+                                           @BodyType.When(option = "operation", value = "GETHISTORY", carriers = Carrier.POJO,
+                                                          javaType = "com.pubnub.api.models.consumer.history.PNFetchMessagesResult"),
                                            @BodyType.When(option = "operation", value = "GETSTATE", carriers = Carrier.POJO,
                                                           javaType = "com.pubnub.api.models.consumer.presence.PNGetStateResult"),
                                            @BodyType.When(option = "operation", value = "HERENOW", carriers = Carrier.POJO,
@@ -70,9 +70,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                            @BodyType.When(option = "operation", value = "SETSTATE", carriers = Carrier.POJO,
                                                           javaType = "com.pubnub.api.models.consumer.presence.PNSetStateResult") },
                                    description = "PUBLISH and FIRE leave the body unchanged, with the timetoken in the"
-                                                 + " CamelPubNubTimeToken header. GETHISTORY gives a List of"
-                                                 + " PNHistoryItemResult; GETSTATE, HERENOW and SETSTATE the result object"
-                                                 + " of the PubNub client"))
+                                                 + " CamelPubNubTimeToken header. GETHISTORY, GETSTATE, HERENOW and"
+                                                 + " SETSTATE give the result object of the PubNub client"))
 public class PubNubEndpoint extends DefaultEndpoint {
 
     @UriParam(label = "advanced",

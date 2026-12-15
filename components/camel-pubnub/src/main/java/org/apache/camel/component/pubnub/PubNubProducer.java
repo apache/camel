@@ -20,7 +20,7 @@ import java.util.List;
 
 import com.pubnub.api.PubNubException;
 import com.pubnub.api.models.consumer.PNPublishResult;
-import com.pubnub.api.models.consumer.history.PNHistoryResult;
+import com.pubnub.api.models.consumer.history.PNFetchMessagesResult;
 import com.pubnub.api.models.consumer.presence.PNGetStateResult;
 import com.pubnub.api.models.consumer.presence.PNHereNowResult;
 import com.pubnub.api.models.consumer.presence.PNSetStateResult;
@@ -101,9 +101,7 @@ public class PubNubProducer extends DefaultAsyncProducer {
         }
         LOG.debug("Sending message [{}] to channel [{}]", body, getChannel(exchange));
         endpoint.getPubnub()
-                .publish()
-                .message(body)
-                .channel(getChannel(exchange))
+                .publish(body, getChannel(exchange))
                 .usePOST(true)
                 .async((Result<PNPublishResult> result) -> {
                     LOG.debug("Got publish message [{}]", result);
@@ -130,9 +128,7 @@ public class PubNubProducer extends DefaultAsyncProducer {
         }
         LOG.debug("Sending message [{}] to channel [{}]", body, getChannel(exchange));
         endpoint.getPubnub()
-                .fire()
-                .message(body)
-                .channel(getChannel(exchange))
+                .fire(body, getChannel(exchange))
                 .async((Result<PNPublishResult> result) -> {
                     LOG.debug("Got fire message [{}]", result);
                     if (result.isFailure()) {
@@ -153,9 +149,9 @@ public class PubNubProducer extends DefaultAsyncProducer {
 
     private void doGetHistory(Exchange exchange, AsyncCallback callback) {
         endpoint.getPubnub()
-                .history()
-                .channel(getChannel(exchange))
-                .async((Result<PNHistoryResult> result) -> {
+                .fetchMessages()
+                .channels(List.of(getChannel(exchange)))
+                .async((Result<PNFetchMessagesResult> result) -> {
                     LOG.debug("Got history message [{}]", result);
                     if (result.isFailure()) {
                         PubNubException ex = result.exceptionOrNull();
@@ -164,8 +160,7 @@ public class PubNubProducer extends DefaultAsyncProducer {
                         }
                         callback.done(false);
                     } else {
-                        PNHistoryResult r = result.getOrNull();
-                        processMessage(exchange, callback, r != null ? r.getMessages() : null);
+                        processMessage(exchange, callback, result.getOrNull());
                     }
                 });
     }
