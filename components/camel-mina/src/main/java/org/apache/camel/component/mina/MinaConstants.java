@@ -23,16 +23,29 @@ import org.apache.camel.spi.Metadata;
  */
 public final class MinaConstants {
 
+    /**
+     * Whether to close the session when the exchange is complete, overriding the disconnect option. A consumer closes
+     * it after it writes the reply, a producer after the exchange is done.
+     */
     @Metadata(description = "Whether to close the session when the exchange is complete, overriding the disconnect option."
                             + " A consumer closes it after it writes the reply, a producer after the exchange is done.",
               javaType = "Boolean")
     public static final String MINA_CLOSE_SESSION_WHEN_COMPLETE = "CamelMinaCloseSessionWhenComplete";
+    /**
+     * The Apache MINA IoSession that received the message.
+     */
     @Metadata(label = "consumer", description = "The Apache MINA IoSession that received the message.",
               javaType = "org.apache.mina.core.session.IoSession")
     public static final String MINA_IOSESSION = "CamelMinaIoSession";
+    /**
+     * The local socket address of the session that received the message.
+     */
     @Metadata(label = "consumer", description = "The local socket address of the session that received the message.",
               javaType = "java.net.SocketAddress")
     public static final String MINA_LOCAL_ADDRESS = "CamelMinaLocalAddress";
+    /**
+     * The socket address of the remote peer that sent the message.
+     */
     @Metadata(label = "consumer", description = "The socket address of the remote peer that sent the message.",
               javaType = "java.net.SocketAddress")
     public static final String MINA_REMOTE_ADDRESS = "CamelMinaRemoteAddress";

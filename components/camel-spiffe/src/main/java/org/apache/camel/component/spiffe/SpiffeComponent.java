@@ -55,6 +55,9 @@ public class SpiffeComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints. Each endpoint starts from a copy of it.
+     */
     public void setConfiguration(SpiffeConfiguration configuration) {
         this.configuration = configuration;
     }
