@@ -72,14 +72,26 @@ class DoclingCliTimeoutTest extends CamelTestSupport {
         // A script that forks a long sleep, records its PID, and waits.
         // After the timeout the producer kills the process tree; we verify the sleep is dead.
         Path pidFile = tempDir.resolve("sleep.pid");
-        Path script = createScript("slow.sh",
+        Path script = createScript("slow-pid.sh",
                 "#!/bin/bash\n"
-                                              + "sleep 300 & echo $! > \"" + pidFile + "\"; wait\n");
+                                                  + "sleep 300 & echo $! > \"" + pidFile + "\"; wait\n");
+
+        // Register a dedicated route pointing at the PID-recording script
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:timeout-pid")
+                        .to("docling:convert?operation=CONVERT_TO_MARKDOWN"
+                            + "&doclingCommand=" + script
+                            + "&processTimeout=2000"
+                            + "&allowFilePathSource=true");
+            }
+        });
 
         Path inputFile = tempDir.resolve("input.pdf");
         Files.writeString(inputFile, "dummy");
 
-        assertThatThrownBy(() -> template.requestBody("direct:timeout", inputFile.toString()))
+        assertThatThrownBy(() -> template.requestBody("direct:timeout-pid", inputFile.toString()))
                 .isInstanceOf(CamelExecutionException.class)
                 .cause()
                 .isInstanceOf(RuntimeException.class)
@@ -167,7 +179,7 @@ class DoclingCliTimeoutTest extends CamelTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() throws Exception {
-                Path slowScript = createScript("slow.sh", "#!/bin/bash\nsleep 300\n");
+                Path slowScript = createScript("slow-nopid.sh", "#!/bin/bash\nsleep 300\n");
                 Path fakeDocling = createScript("fake-docling.sh", FAKE_DOCLING_SCRIPT);
                 Path workDir = Files.createDirectories(tempDir.resolve("work"));
 

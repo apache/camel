@@ -24,6 +24,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
@@ -145,11 +146,14 @@ class DoclingCliOutputHeaderTest extends CamelTestSupport {
         });
 
         // Send a String body (not a file path, not a URL) — the producer should write it to a temp file
-        // and set the TEMP_INPUT_PROPERTY
-        String result = template.requestBody("direct:temp-input", "some document content", String.class);
+        // and set the TEMP_INPUT_PROPERTY during processing, then clear it after
+        Exchange result = template.send("direct:temp-input", exchange -> exchange.getIn().setBody("some document content"));
 
         // With contentInBody=true the producer reads the output content and returns it
-        assertThat(result).isEqualTo("# Hello\n");
+        assertThat(result.getIn().getBody(String.class)).isEqualTo("# Hello\n");
+
+        // The TEMP_INPUT_PROPERTY must be cleared by executeDoclingCommand after the exchange completes
+        assertThat(result.getProperty(DoclingProducer.TEMP_INPUT_PROPERTY)).isNull();
     }
 
     // ------------------------------------------------------------ helpers
