@@ -17,6 +17,7 @@
 package org.apache.camel.dsl.jbang.verify;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +55,14 @@ public final class Report {
      * Checks the routes within the bounds, and the routes with each other setting of their steps.
      */
     public static Report check(VerifyIntegration integration, Bounds bounds) {
+        return check(integration, bounds, EnumSet.allOf(Property.class));
+    }
+
+    /**
+     * Checks the routes within the bounds, and, when the report prints the guarantee for the properties it prints
+     * ({@link #guarantee(Set)}), the routes with each other setting of their steps, which only that part shows.
+     */
+    public static Report check(VerifyIntegration integration, Bounds bounds, Set<Property> check) {
         long start = System.nanoTime();
         Program program = new Program(integration, bounds, Map.of());
         Result result = Verifier.check(integration, bounds);
@@ -61,7 +70,7 @@ public final class Report {
         // distinct: the file consumer and an idempotent consumer may name the same repository
         List<String> assumed = program.models().stream().flatMap(m -> m.assumptions().stream()).distinct().toList();
         List<Map.Entry<String, Result>> settings = new ArrayList<>();
-        if (result.verdict(Property.NO_LOSS) != Result.Verdict.NOT_CHECKED) {
+        if (guarantee(check) && result.verdict(Property.NO_LOSS) != Result.Verdict.NOT_CHECKED) {
             // a list, not a map: two steps may have a setting with the same label
             for (Model model : program.models()) {
                 if (model instanceof Step step) {

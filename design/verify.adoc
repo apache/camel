@@ -672,6 +672,10 @@ without the options (with them when two sends differ only there), as the route f
 `LambdaRouteBuilder`) today, so this is a small reader of its own. When a bean is not declared in the route files, its
 class is an assumption and both answers are printed.
 
+* The name is `camel verify`, in the plugin `camel-jbang-plugin-verify`, settled for phase 1. It was an open question
+  (`verify` is also a Maven phase and the name of the component verifier, `ComponentVerifierExtension`, and
+  `camel validate delivery` avoided both clashes); the command is Preview, which allows a rename later, and as it only
+  reads the route files and calls the verify module, moving it under `camel validate` is a move of two classes.
 * `camel verify <files>` reads the route files that `camel validate` reads into the model. Options: `--check` to check
   some of the properties, `--messages` (or `--bodies`), `--records`, `--crashes`, `--stops`, `--failed-calls` and
   `--state-limit` for the bounds, `--properties` and `--prop` for placeholder values as for `camel run` (and
@@ -810,16 +814,6 @@ proposed there, as optional additions.
 
 Each has a proposed answer; the maintainers decide.
 
-* The name. `verify` is also a Maven phase and the name of the component verifier (`ComponentVerifierExtension`).
-  This document uses `camel verify` as a working name. Proposed: a subcommand of `camel validate`, which avoids both
-  clashes: `camel validate` has the subcommands `yaml`, `properties`, `source` and `normalize` today, so this would be
-  `camel validate delivery <files>`, with the options above. Other choices: `camel verify`, or `camel check`.
-* Where it lives. Proposed: with the name above, the command in `camel-jbang-plugin-validate`, and the search and
-  the models in a module of their own (the verify module of this document), reading the route model of
-  camel-jbang-core. With the name `camel verify`, a plugin `camel-jbang-plugin-verify` next to
-  `camel-jbang-plugin-validate`. The other choice is camel-jbang-core, next to the Good to know engine. The first
-  pull request of the command uses the working name in `camel-jbang-plugin-verify`; as the command only reads the
-  route files and calls the verify module, moving it under `camel validate` is a move of two classes.
 * Where the models live. Proposed: in the verify module for phase 1, and next to their components once the shape is
   stable, as `@Facts` and the DST worlds are, so a component author sees the model next to the code. Their conformance
   tests are in the component modules from the start (see <<Keeping the models honest>>).

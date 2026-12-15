@@ -18,7 +18,9 @@ package org.apache.camel.dsl.jbang.core.commands.verify;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CliException;
@@ -675,7 +677,7 @@ class VerifyCommandTest {
         Files.createDirectories(dir.resolve("conf"));
         Files.writeString(dir.resolve("conf/application.properties"), "camel.component.http.throwExceptionOnFailure=false\n");
         assertThat(verify(dir.toString())).isZero();
-        assertThat(printer.getOutput()).contains("Limits   application.properties: a properties file in the directories"
+        assertThat(printer.getOutput()).contains("Limits   conf/application.properties: a properties file in the directories"
                                                  + " given that is not read");
         assertThat(verify(dir.toString(), "--properties=" + dir.resolve("conf/application.properties"))).isZero();
         assertThat(printer.getOutput())
@@ -881,15 +883,15 @@ class VerifyCommandTest {
                     }
                     """.formatted(statement));
             assertThat(verify(dir.toString())).as(statement).isZero();
-            assertThat(printer.getOutput()).as(statement).contains("Limits   MyApp.java: a Java class that is not a"
-                                                                   + " route builder");
+            assertThat(printer.getOutput()).as(statement).contains("Limits   src/main/java/org/acme/MyApp.java: a Java"
+                                                                   + " class that is not a route builder");
         }
         // a logging call that runs a method of the builder is a statement that is not read
         Files.writeString(java.resolve("MyApp.java"), "package org.acme;\n");
         Files.writeString(java.resolve("R.java"), Files.readString(java.resolve("R.java"))
                 .replace("log.info(\"starting the RouteBuilder\");", "log.info(helper());"));
         assertThat(verify(dir.toString())).isZero();
-        assertThat(printer.getOutput()).contains("Limits   R.java: log.info(helper());");
+        assertThat(printer.getOutput()).contains("Limits   src/main/java/org/acme/R.java: log.info(helper());");
     }
 
     @Test
@@ -1126,5 +1128,124 @@ class VerifyCommandTest {
                     = !main[0].contains("com.other.R") && !(main[0].equals("package org.app;") && main[1].equals("R.class"));
             assertThat(verify(dir.toString())).as(main[0] + " " + main[1]).isEqualTo(same ? 1 : 0);
         }
+    }
+
+    @Test
+    void twoFilesWithTheSameNameAreBothReadAndNamedByTheirPath(@TempDir Path dir) throws Exception {
+        route(dir, "from(\"file:in\").to(\"http:api\");");
+        // the first has Camel settings, the second none: both are kept, and the first stops the check
+        Files.createDirectories(dir.resolve("one"));
+        Files.createDirectories(dir.resolve("two"));
+        Files.writeString(dir.resolve("one/application.yaml"), "camel:\n  main:\n    name: demo\n");
+        Files.writeString(dir.resolve("two/application.yaml"), "server:\n  port: 8080\n");
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("Limits   one/application.yaml: Camel settings in YAML are not read")
+                .doesNotContain("two/application.yaml");
+
+        // a method of the builder in one Routes.java, a static import of the same name in the other
+        Path routes = Files.createDirectories(dir.resolve("routes"));
+        for (String[] file : List.of(
+                new String[] {
+                        "a", "", "from(\"file:a\").process(helper()).to(\"http:a\");",
+                        "org.apache.camel.Processor helper() {\n    return e -> {\n    };\n}" },
+                new String[] {
+                        "b", "import static com.acme.Util.helper;",
+                        "from(\"file:b\").process(new com.acme.P(helper())).to(\"http:b\");", "" })) {
+            Path pkg = Files.createDirectories(routes.resolve(file[0]));
+            Files.writeString(pkg.resolve("Routes.java"), """
+                    package %s;
+
+                    %s
+                    import org.apache.camel.builder.RouteBuilder;
+
+                    public class Routes extends RouteBuilder {
+                        @Override
+                        public void configure() {
+                            %s
+                        }
+
+                    %s
+                    }
+                    """.formatted(file[0], file[1], file[2], file[3].indent(4)));
+        }
+        assertThat(verify(routes.toString())).isZero();
+        assertThat(printer.getOutput()).contains("Limits   a/Routes.java: helper() (line 9): code of the route builder")
+                .doesNotContain("b/Routes.java: new com.acme.P(helper())");
+        assertThat(printer.getOutput().split("Route    ")).hasSize(3);
+    }
+
+    @Test
+    void aDirectoryIsReadWithoutBuildOutputTestsHiddenFilesAndLoggingConfiguration(@TempDir Path dir) throws Exception {
+        Path java = Files.createDirectories(dir.resolve("src/main/java"));
+        route(java, "from(\"file:in\").to(\"http:api\");");
+        Path resources = Files.createDirectories(dir.resolve("src/main/resources"));
+        Files.writeString(resources.resolve("log4j2.properties"), "logger.camel.name=org.apache.camel\n");
+        Files.writeString(resources.resolve("logback.xml"), "<configuration><logger name=\"org.apache.camel\"/>"
+                                                            + "</configuration>\n");
+        // what the runtime does not run: copies of the build next to a build file, the routes of the tests, tooling
+        Files.writeString(dir.resolve("pom.xml"), "<project/>\n");
+        Files.createDirectories(dir.resolve("module"));
+        Files.writeString(dir.resolve("module/pom.xml"), "<project/>\n");
+        for (String other : List.of("target/classes/R.java", "build/R.java", "out/production/R.java",
+                "module/target/classes/R.java", "src/test/java/TestRoute.java", ".camel-jbang/R.java")) {
+            Path file = dir.resolve(other);
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, Files.readString(java.resolve("R.java")).replace("file:in", "file:other"));
+        }
+        Files.writeString(dir.resolve("target/classes/application.properties"), "camel.main.tracing=true\n");
+        Files.writeString(dir.resolve("src/test/application.yaml"), "camel:\n  main:\n    name: test\n");
+        // in the sources, the same names are packages, and an XML file named like a logging one may hold routes
+        for (String pkg : List.of("out", "build", "bin", "target")) {
+            Path file = Files.createDirectories(java.resolve("com/acme/" + pkg)).resolve("R.java");
+            Files.writeString(file, Files.readString(java.resolve("R.java")).replace("file:in", "file:" + pkg));
+        }
+        Files.writeString(resources.resolve("logback-routes.xml"), """
+                <routes xmlns="http://camel.apache.org/schema/xml-io">
+                    <route>
+                        <from uri="file:xml"/>
+                        <to uri="http:api"/>
+                    </route>
+                </routes>
+                """);
+        assertThat(verify(dir.toString())).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits").doesNotContain("file:other")
+                .contains("file:out ->", "file:build ->", "file:bin ->", "file:target ->", "file:xml ->");
+        // a logging configuration given with --properties is not one of Camel, and the output says so
+        assertThat(verify(dir.toString(), "--properties=" + resources.resolve("log4j2.properties"))).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits").contains("Not read: ")
+                .contains("log4j2.properties: the configuration of a logging framework, which --properties does not read");
+
+        // a folder without a build (a JBang folder): out, bin, build and target are read, as nothing says they are output
+        Path flat = Files.createDirectories(dir.resolve("flat"));
+        route(flat, "from(\"file:in\").to(\"http:api\");");
+        for (String output : List.of("out", "bin", "build", "target")) {
+            Path file = Files.createDirectories(flat.resolve(output)).resolve("R.java");
+            Files.writeString(file, Files.readString(flat.resolve("R.java")).replace("file:in", "file:" + output));
+        }
+        assertThat(verify(flat.toString())).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("file:out ->", "file:bin ->", "file:build ->", "file:target ->");
+    }
+
+    @Test
+    void twoFilesKeepDifferentNamesWhateverTheArgumentsGiven() {
+        // a directory c gives a/R.java; the files a/R.java and b/R.java given as files are both R.java, then the path
+        // as given, which is the name of the first: then each by its path from the working directory
+        Path cwd = Path.of("").toAbsolutePath();
+        Map<Path, String[]> found = new LinkedHashMap<>();
+        found.put(cwd.resolve("x/c/a/R.java"), new String[] { "a/R.java", "x/c/a/R.java" });
+        found.put(cwd.resolve("a/R.java"), new String[] { "R.java", "a/R.java" });
+        found.put(cwd.resolve("b/R.java"), new String[] { "R.java", "b/R.java" });
+        assertThat(VerifyCommand.named(found)).extracting(VerifyCommand.Input::name)
+                .containsExactly("x/c/a/R.java", "a/R.java", "b/R.java");
+    }
+
+    @Test
+    void theOptionsAreCheckedBeforeTheFiles(@TempDir Path dir) {
+        assertThatThrownBy(() -> verify(dir.toString(), "--messages=0")).isInstanceOf(CliException.class)
+                .hasMessageContaining("--messages must be from 1 to 26")
+                .extracting(e -> ((CliException) e).getExitCode()).isEqualTo(2);
+        assertThatThrownBy(() -> verify(DIR + "JpaIdempotentRoute.java", "--messages=2", "--bodies=A,B"))
+                .isInstanceOf(CliException.class).hasMessageContaining("--bodies and --messages cannot be used together")
+                .extracting(e -> ((CliException) e).getExitCode()).isEqualTo(2);
     }
 }

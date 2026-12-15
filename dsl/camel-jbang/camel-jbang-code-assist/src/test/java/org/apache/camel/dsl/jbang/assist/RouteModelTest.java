@@ -25,6 +25,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class RouteModelTest {
 
@@ -161,5 +162,8 @@ class RouteModelTest {
         // not a part of a route, so no route is partial because of them
         assertThat(model.unread()).isEmpty();
         assertThat(model.routes()).hasSize(1);
+        // the ones the parser does not resolve either, with its reason, which camel validate reports as before
+        assertThat(model.unresolvedNotRoutes()).extracting(RouteModel.Unread::line, RouteModel.Unread::reason)
+                .containsExactly(tuple(8, "not a DSL method (a helper method, or the endpoint DSL)"));
     }
 }

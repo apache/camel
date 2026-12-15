@@ -18,10 +18,14 @@ package org.apache.camel.dsl.jbang.core.commands.verify;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,6 +33,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -108,9 +114,9 @@ public class VerifyCommand extends CamelCommand {
                paramLabel = "files")
     List<String> files = new ArrayList<>();
 
-    @Option(name = "messages", defaultValue = "3",
-            description = "The messages the input reads (the first two have the same body)")
-    int messages = 3;
+    @Option(name = "messages",
+            description = "The messages the input reads, 3 by default (the first two have the same body)")
+    Integer messages;
 
     @Option(name = "bodies",
             description = "The bodies of the messages the input reads, separated by commas, in place of --messages")
@@ -159,45 +165,49 @@ public class VerifyCommand extends CamelCommand {
 
     @Override
     public Integer doCall() throws Exception {
+        // the options first, so a bad one is a usage error whatever the files
         Set<Property> properties = properties(check);
-        List<Path> sources = sources(files);
+        checkOptions();
+        List<Input> sources = inputs(files);
         Values values = values(sources);
         RouteReader reader = new RouteReader(values.values(), new DefaultCamelCatalog());
         int read = 0;
         int yaml = 0;
         // the classes of the route builders read, which a main class may add
         Set<String> builders = new HashSet<>();
-        Map<String, String> others = new LinkedHashMap<>();
-        for (Path source : sources) {
-            Path dir = source.toAbsolutePath().getParent();
+        // the files that are not route files, by the path printed for them
+        Map<Input, String> others = new LinkedHashMap<>();
+        // the Java sources of each directory, for the constants of other classes, walked once
+        Map<Path, Map<String, Supplier<String>>> javaSources = new HashMap<>();
+        for (Input source : sources) {
+            Path dir = source.path().getParent();
             try {
-                String name = source.getFileName().toString();
-                String content = Files.readString(source);
-                if (reader.add(name, content, RouteAssist.javaSources(dir))) {
+                String content = Files.readString(source.path());
+                if (reader.add(source.name(), content, javaSources.computeIfAbsent(dir, RouteAssist::javaSources))) {
                     read++;
-                    if (name.endsWith(".java")) {
+                    String leaf = source.path().getFileName().toString();
+                    if (leaf.endsWith(".java")) {
                         builders.add(qualified(NOT_CODE.matcher(content).replaceAll(" "),
-                                name.substring(0, name.length() - ".java".length())));
+                                leaf.substring(0, leaf.length() - ".java".length())));
                     }
                 } else {
-                    others.put(name, content);
+                    others.put(source, content);
                 }
             } catch (IllegalArgumentException e) {
                 throw CliException.failure("Cannot read " + e.getMessage());
             }
         }
-        for (Map.Entry<String, String> other : others.entrySet()) {
-            String name = other.getKey();
-            String why = notRead(name, other.getValue(), builders);
+        for (Map.Entry<Input, String> other : others.entrySet()) {
+            String leaf = other.getKey().path().getFileName().toString();
+            String why = notRead(leaf, other.getValue(), builders);
             if (why != null) {
-                yaml += yaml(name) && !APPLICATION_YAML.matcher(name.toLowerCase(Locale.ROOT)).matches() ? 1 : 0;
-                reader.notRead(name, why);
+                yaml += yaml(leaf) && !APPLICATION_YAML.matcher(leaf.toLowerCase(Locale.ROOT)).matches() ? 1 : 0;
+                reader.notRead(other.getKey().name(), why);
             }
         }
-        for (Path unread : unreadProperties(files, values.loaded())) {
-            reader.notRead(unread.getFileName().toString(), "a properties file in the directories given that is not"
-                                                            + " read (give it with --properties), so its settings are"
-                                                            + " not in the models");
+        for (Input unread : unreadProperties(files, values.loaded())) {
+            reader.notRead(unread.name(), "a properties file in the directories given that is not read (give it with"
+                                          + " --properties), so its settings are not in the models");
         }
         if (read == 0) {
             throw CliException.fileNotFound("No Java or XML DSL route files to verify in: " + String.join(", ", files)
@@ -212,7 +222,7 @@ public class VerifyCommand extends CamelCommand {
         List<Object> json = new ArrayList<>();
         StringBuilder text = new StringBuilder();
         for (RouteReader.Group group : routes.groups()) {
-            Report report = Report.check(group.integration(), bounds(group.prefix()));
+            Report report = Report.check(group.integration(), bounds(group.prefix()), properties);
             for (Property p : report.result().properties()) {
                 if (properties.contains(p)) {
                     Verdict verdict = report.result().verdict(p);
@@ -236,6 +246,9 @@ public class VerifyCommand extends CamelCommand {
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("reports", json);
             out.put("notChecked", routes.skipped());
+            if (!values.ignored().isEmpty()) {
+                out.put("notRead", values.ignored());
+            }
             JsonOutput.print(printer(), out);
         } else {
             // the reports end with a new line, which println adds
@@ -244,6 +257,10 @@ public class VerifyCommand extends CamelCommand {
                 printer().println("");
                 printer().println("Not checked:");
                 routes.skipped().forEach(s -> printer().println("  " + s));
+            }
+            if (!values.ignored().isEmpty()) {
+                printer().println("");
+                values.ignored().forEach(s -> printer().println("Not read: " + s));
             }
         }
         return failed || strict && open ? 1 : 0;
@@ -269,29 +286,41 @@ public class VerifyCommand extends CamelCommand {
      * another message.
      */
     Bounds bounds(String prefix) {
+        checkOptions();
         List<String> list = new ArrayList<>();
         if (bodies != null) {
             for (String body : bodies.split(",")) {
                 list.add(body.strip());
             }
         } else {
-            if (messages < 1 || messages > 26) {
-                throw CliException.usage("--messages must be from 1 to 26, got: " + messages);
-            }
-            for (int i = 0; i < messages; i++) {
+            int count = messages != null ? messages : DEFAULT_MESSAGES;
+            for (int i = 0; i < count; i++) {
                 // the first two have the same body, so an idempotent consumer on the body sees a duplicate
                 list.add(String.valueOf((char) ('A' + Math.max(0, i - 1))));
             }
-        }
-        if (records < 1 || crashes < 0 || stops < 0 || failedCalls < 0 || stateLimit < 1) {
-            throw CliException.usage("--records and --state-limit must be at least 1, and --crashes, --stops and"
-                                     + " --failed-calls at least 0");
         }
         List<VerifyMessage> read = new ArrayList<>();
         for (int i = 0; i < list.size(); i++) {
             read.add(new VerifyMessage(prefix + (i + 1), list.get(i)).withParts(records));
         }
         return new Bounds(read, crashes, stops, failedCalls, stateLimit);
+    }
+
+    /** The messages the input reads when neither --messages nor --bodies is given. */
+    private static final int DEFAULT_MESSAGES = 3;
+
+    /** Checks the bounds of the options: a usage error (exit 2) when one is out of range or two exclude each other. */
+    private void checkOptions() {
+        if (bodies != null && messages != null) {
+            throw CliException.usage("--bodies and --messages cannot be used together: --bodies gives the messages");
+        }
+        if (messages != null && (messages < 1 || messages > 26)) {
+            throw CliException.usage("--messages must be from 1 to 26, got: " + messages);
+        }
+        if (records < 1 || crashes < 0 || stops < 0 || failedCalls < 0 || stateLimit < 1) {
+            throw CliException.usage("--records and --state-limit must be at least 1, and --crashes, --stops and"
+                                     + " --failed-calls at least 0");
+        }
     }
 
     /**
@@ -402,23 +431,18 @@ public class VerifyCommand extends CamelCommand {
 
     /**
      * The properties files in the directories given that are not read: their settings may change the routes, as a
-     * runtime reads them.
+     * runtime reads them. Logging configuration ({@code log4j2.properties}) is left out.
      */
-    private static List<Path> unreadProperties(List<String> files, List<Path> loaded) throws IOException {
-        List<Path> unread = new ArrayList<>();
+    private static List<Input> unreadProperties(List<String> files, List<Path> loaded) throws IOException {
         Set<Path> read = new HashSet<>();
         for (Path p : loaded) {
             read.add(p.toAbsolutePath().normalize());
         }
-        for (String f : files) {
-            Path p = Path.of(f);
-            if (Files.isDirectory(p)) {
-                try (Stream<Path> walk = Files.walk(p)) {
-                    walk.filter(Files::isRegularFile)
-                            .filter(x -> x.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".properties"))
-                            .filter(x -> !read.contains(x.toAbsolutePath().normalize()))
-                            .sorted().forEach(unread::add);
-                }
+        List<Input> unread = new ArrayList<>();
+        for (Input in : walked(files)) {
+            String name = in.path().getFileName().toString().toLowerCase(Locale.ROOT);
+            if (name.endsWith(".properties") && !read.contains(in.path())) {
+                unread.add(in);
             }
         }
         return unread;
@@ -430,39 +454,159 @@ public class VerifyCommand extends CamelCommand {
     }
 
     /**
-     * The files given, with the Java and XML files of the directories given.
+     * A file to read, by its normalized absolute path, and the name printed for it: its path relative to the directory
+     * given, or its file name when given as a file, or the path as given when two files would have the same name.
      */
-    private static List<Path> sources(List<String> files) throws IOException {
-        List<Path> sources = new ArrayList<>();
+    record Input(Path path, String name) {
+    }
+
+    /** The files given, with the Java, XML and YAML files of the directories given ({@link #walk}). */
+    static List<Input> inputs(List<String> files) throws IOException {
+        Map<Path, String[]> found = new LinkedHashMap<>();
         for (String f : files) {
             Path p = Path.of(f);
             if (Files.isDirectory(p)) {
-                try (Stream<Path> walk = Files.walk(p)) {
-                    walk.filter(Files::isRegularFile)
-                            .filter(x -> {
-                                String name = x.getFileName().toString().toLowerCase(Locale.ROOT);
-                                return name.endsWith(".java") || name.endsWith(".xml") || yaml(name);
-                            })
-                            .sorted().forEach(sources::add);
+                for (Path x : walk(p)) {
+                    String name = x.getFileName().toString().toLowerCase(Locale.ROOT);
+                    if (name.endsWith(".java") || name.endsWith(".xml") || yaml(name)) {
+                        found.putIfAbsent(x.toAbsolutePath().normalize(),
+                                new String[] { slashed(p.relativize(x)), slashed(x) });
+                    }
                 }
             } else if (Files.isRegularFile(p)) {
-                sources.add(p);
+                found.putIfAbsent(p.toAbsolutePath().normalize(),
+                        new String[] { p.getFileName().toString(), slashed(p) });
             } else {
                 throw CliException.fileNotFound("File not found: " + f);
             }
         }
-        return sources;
+        return named(found);
+    }
+
+    /** The files of the directories given ({@link #walk}), named as {@link #inputs} names them. */
+    private static List<Input> walked(List<String> files) throws IOException {
+        Map<Path, String[]> found = new LinkedHashMap<>();
+        for (String f : files) {
+            Path p = Path.of(f);
+            if (Files.isDirectory(p)) {
+                for (Path x : walk(p)) {
+                    found.putIfAbsent(x.toAbsolutePath().normalize(),
+                            new String[] { slashed(p.relativize(x)), slashed(x) });
+                }
+            }
+        }
+        return named(found);
+    }
+
+    /**
+     * Names each file by its path relative to the directory given; when two have the same name, by the path as given;
+     * when two still have the same name, by the path relative to the working directory, which is unique.
+     */
+    static List<Input> named(Map<Path, String[]> found) {
+        Map<Path, String> names = new LinkedHashMap<>();
+        found.forEach((path, n) -> names.put(path, n[0]));
+        rename(names, path -> found.get(path)[1]);
+        Path cwd = Path.of("").toAbsolutePath();
+        rename(names, path -> slashed(path.startsWith(cwd) ? cwd.relativize(path) : path));
+        List<Input> inputs = new ArrayList<>();
+        names.forEach((path, name) -> inputs.add(new Input(path, name)));
+        return inputs;
+    }
+
+    /** Gives the files whose name another file has too the other name. */
+    private static void rename(Map<Path, String> names, Function<Path, String> other) {
+        Map<String, Integer> count = new HashMap<>();
+        names.values().forEach(n -> count.merge(n, 1, Integer::sum));
+        names.replaceAll((path, name) -> count.get(name) > 1 ? other.apply(path) : name);
+    }
+
+    private static String slashed(Path p) {
+        return p.toString().replace('\\', '/');
+    }
+
+    /**
+     * The build output and tooling directories, which a runtime does not run: skipped only as such, next to the build
+     * of a project (a pom.xml or a Gradle build), and never in the sources ({@code src}), where they may be packages
+     * ({@code com/acme/out}). In a folder without a build (a JBang folder) they are read.
+     */
+    private static final Set<String> BUILD_DIRS = Set.of("target", "build", "out", "node_modules", "bin");
+    private static final List<String> BUILD_FILES = List.of("pom.xml", "build.gradle", "build.gradle.kts");
+    /** The configuration files of the logging frameworks, by their exact names, which do not change the routes. */
+    private static final Set<String> LOGGING_CONFIG = Set.of(
+            "log4j2.properties", "log4j2.xml", "log4j2.yaml", "log4j2.yml", "log4j2.json", "log4j2-test.properties",
+            "log4j2-test.xml", "log4j2-test.yaml", "log4j2-test.yml", "log4j2-test.json", "log4j.properties", "log4j.xml",
+            "logback.xml", "logback-test.xml", "logback-spring.xml", "logging.properties");
+
+    /**
+     * The regular files under a directory given, sorted, without the build output ({@code target}, {@code build} of the
+     * project, see {@link #BUILD_DIRS}), hidden directories and files, {@code src/test}, and the configuration of the
+     * logging frameworks: what the runtime of the project runs.
+     */
+    static List<Path> walk(Path dir) throws IOException {
+        List<Path> files = new ArrayList<>();
+        Files.walkFileTree(dir, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path d, BasicFileAttributes attrs) {
+                if (d.equals(dir)) {
+                    return FileVisitResult.CONTINUE;
+                }
+                String name = d.getFileName().toString();
+                Path parent = d.getParent();
+                boolean test = name.equals("test") && parent != null && parent.getFileName() != null
+                        && parent.getFileName().toString().equals("src");
+                boolean build = BUILD_DIRS.contains(name) && !inSources(dir, d)
+                        && BUILD_FILES.stream().anyMatch(f -> Files.isRegularFile(parent.resolve(f)));
+                return build || name.startsWith(".") || test ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult visitFile(Path f, BasicFileAttributes attrs) {
+                String name = f.getFileName().toString();
+                if (attrs.isRegularFile() && !name.startsWith(".") && !loggingConfig(name)) {
+                    files.add(f);
+                }
+                return FileVisitResult.CONTINUE;
+            }
+        });
+        files.sort(null);
+        return files;
+    }
+
+    static boolean loggingConfig(String fileName) {
+        return LOGGING_CONFIG.contains(fileName.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * Whether a directory below the one given is in the sources of a project: a {@code src} between them, or a
+     * directory given in a {@code src/main} or {@code src/test} tree.
+     */
+    private static boolean inSources(Path given, Path d) {
+        for (Path element : given.relativize(d)) {
+            if (element.toString().equals("src")) {
+                return true;
+            }
+        }
+        Path previous = null;
+        for (Path element : given.toAbsolutePath().normalize()) {
+            if (previous != null && previous.toString().equals("src")
+                    && (element.toString().equals("main") || element.toString().equals("test"))) {
+                return true;
+            }
+            previous = element;
+        }
+        return false;
     }
 
     /**
      * The values of the property placeholders: the application.properties next to the first file and of a project given
      * as a directory, the files of --properties, then --prop.
      */
-    private Values values(List<Path> sources) throws IOException {
+    private Values values(List<Input> sources) throws IOException {
         Map<String, String> values = new LinkedHashMap<>();
         List<Path> files = new ArrayList<>();
+        List<String> ignored = new ArrayList<>();
         if (!sources.isEmpty()) {
-            Path dir = sources.get(0).toAbsolutePath().getParent();
+            Path dir = sources.get(0).path().getParent();
             Path app = dir != null ? dir.resolve("application.properties") : null;
             if (app != null && Files.isRegularFile(app)) {
                 files.add(app.toAbsolutePath().normalize());
@@ -492,6 +636,12 @@ public class VerifyCommand extends CamelCommand {
                 if (!Files.isRegularFile(p)) {
                     throw CliException.fileNotFound("Properties file not found: " + f.strip());
                 }
+                if (loggingConfig(p.getFileName().toString())) {
+                    // the configuration of a logging framework (logger.camel.name=org.apache.camel), not of Camel
+                    ignored.add(slashed(p) + ": the configuration of a logging framework, which --properties does not"
+                                + " read");
+                    continue;
+                }
                 files.add(p);
             }
         }
@@ -511,10 +661,13 @@ public class VerifyCommand extends CamelCommand {
                 values.put(p.substring(0, eq).strip(), p.substring(eq + 1));
             }
         }
-        return new Values(values, files);
+        return new Values(values, files, ignored);
     }
 
-    /** The values of the property placeholders, and the properties files they were read from. */
-    private record Values(Map<String, String> values, List<Path> loaded) {
+    /**
+     * The values of the property placeholders, the properties files they were read from, and the files of --properties
+     * that are not read (the configuration of a logging framework), with why.
+     */
+    private record Values(Map<String, String> values, List<Path> loaded, List<String> ignored) {
     }
 }

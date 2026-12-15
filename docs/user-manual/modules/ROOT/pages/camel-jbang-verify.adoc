@@ -91,9 +91,16 @@ The report says what it read and what it assumed:
 * *Limits*: what no model covers yet. A route with one is not checked, and its properties are `n/a`.
 * *Other settings*: the guarantee the same routes would have with another setting of an option that decides it.
 
-You can give several files, or a directory, which is read with the Java, XML and YAML files in it. What verify does not
-read, and what may change the routes, is listed under *Not checked*, and is a limit of every route, as it may hold a
-route configuration or configure a component that the routes of all files use:
+You can give several files, or a directory, which is read with the Java, XML and YAML files in it, as the runtime of
+the project runs them. Left out are the build output (`target`, `build`, `out`, `bin` and `node_modules` next to a
+`pom.xml` or Gradle build, but never below `src`, where they may be packages; in a folder without a build, such as a
+JBang folder, they are read),
+`src/test`, hidden directories and files, and the configuration of the logging frameworks by its usual names
+(`log4j2.properties`, `log4j2.xml`, `log4j2-test.xml`, `log4j.properties`, `logback.xml`, `logback-test.xml`,
+`logback-spring.xml`, `logging.properties` and the like). A file is named by its path relative to the directory given,
+so two files of the same name in different packages are both read. What verify does not read, and what may
+change the routes, is listed under *Not checked*, and is a limit of every route, as it may hold a route configuration
+or configure a component that the routes of all files use:
 
 * every YAML file, as YAML routes are not read yet. Only the `application.yaml` (or `application-dev.yml` and the
   like) of a runtime is left out, when it has no `camel` keys; Camel settings in YAML are not read, so give them in a
@@ -229,7 +236,8 @@ These are limits for now, so the routes they apply to are not checked:
 
 | --bodies
 |
-| The bodies of the messages, separated by commas, in place of `--messages`. For example `--bodies=1,2,STOP`.
+| The bodies of the messages, separated by commas, in place of `--messages`. For example `--bodies=1,2,STOP`. Giving
+both is a usage error (exit code 2), as is a bound out of range, whatever the files.
 
 | --records
 | 1
@@ -264,7 +272,8 @@ next to the first route file, and from `src/main/resources/application.propertie
 from the files of `--properties`, then from `--prop`. The same properties give the
 options of the components that verify reads (`camel.component.seda.queueSize`,
 `camel.component.http.throwExceptionOnFailure`). Any other properties file in the directories given is a limit of every
-route, as a runtime may read it:
+route, as a runtime may read it. The configuration of a logging framework (`log4j2.properties`, `logging.properties`)
+is not read, even with `--properties` (the output says so, under *Not read*), as it does not change the routes:
 
 [source,bash]
 ----

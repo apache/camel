@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.verify;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -29,6 +30,7 @@ import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.assist.RouteModel;
 import org.apache.camel.dsl.jbang.verify.AggregatorModel;
@@ -221,6 +223,8 @@ final class RouteReader {
     private final Map<String, Set<String>> staticImports = new HashMap<>();
     /** The methods the source of the route being read imports by name. */
     private Set<String> staticMethods = Set.of();
+    /** The names of the sources added, which are unique. */
+    private final Set<String> names = new HashSet<>();
     /** The methods each Java source declares, which a call of that name in the source may run. */
     private final Map<String, Set<String>> declaredMethods = new HashMap<>();
     /** The methods the source of the route being read declares. */
@@ -253,11 +257,16 @@ final class RouteReader {
     }
 
     /**
-     * Adds a source, by its file name, and its content.
+     * Adds a source, by the name printed for it, and its content. The name keys what is kept of each source (its static
+     * imports, its methods), so it must be unique: the path of the file relative to the directory given, not its bare
+     * file name, which two files in different packages may share.
      *
      * @return false when it is not a Java or XML DSL source
      */
     boolean add(String fileName, String content, Map<String, Supplier<String>> javaSources) {
+        if (!names.add(fileName)) {
+            throw new IllegalArgumentException(fileName + ": two sources with the same name");
+        }
         RouteModel model = RouteModel.read(fileName, content, catalog, javaSources);
         if (model == null) {
             return false;
@@ -736,14 +745,14 @@ final class RouteReader {
 
     private static Set<String> builderMethods() {
         Set<String> names = new HashSet<>();
-        for (Class<?> c = org.apache.camel.builder.RouteBuilder.class;
+        for (Class<?> c = RouteBuilder.class;
              c != null && c != Object.class;
              c = c.getSuperclass()) {
-            for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+            for (Method m : c.getDeclaredMethods()) {
                 names.add(m.getName());
             }
         }
-        for (java.lang.reflect.Method m : Object.class.getDeclaredMethods()) {
+        for (Method m : Object.class.getDeclaredMethods()) {
             names.add(m.getName());
         }
         return names;

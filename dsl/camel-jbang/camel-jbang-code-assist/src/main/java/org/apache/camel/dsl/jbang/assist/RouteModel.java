@@ -100,10 +100,11 @@ public final class RouteModel {
     private final List<Unread> unread;
     private final List<String> builderWide;
     private final List<Unread> notRoutes;
+    private final List<Unread> unresolvedNotRoutes;
 
     private RouteModel(Dsl dsl, List<RouteDefinition> routes, List<RouteConfigurationDefinition> routeConfigurations,
                        List<RestDefinition> rests, boolean templates, List<Bean> beans, List<Unread> unread,
-                       List<String> builderWide, List<Unread> notRoutes) {
+                       List<String> builderWide, List<Unread> notRoutes, List<Unread> unresolvedNotRoutes) {
         this.dsl = dsl;
         this.routes = routes;
         this.routeConfigurations = routeConfigurations;
@@ -113,6 +114,7 @@ public final class RouteModel {
         this.unread = unread;
         this.builderWide = builderWide;
         this.notRoutes = notRoutes;
+        this.unresolvedNotRoutes = unresolvedNotRoutes;
     }
 
     public Dsl dsl() {
@@ -172,6 +174,15 @@ public final class RouteModel {
      */
     public List<Unread> notRoutes() {
         return notRoutes;
+    }
+
+    /**
+     * The statements of {@link #notRoutes()} that the parser does not resolve either ({@code configureErrors();}), with
+     * the reason it gives, in source order: camel validate reports them as not checked, as it does the parts of
+     * {@link #unread()}.
+     */
+    public List<Unread> unresolvedNotRoutes() {
+        return unresolvedNotRoutes;
     }
 
     private static List<String> builderWide(RoutesDefinition routes) {
@@ -245,9 +256,12 @@ public final class RouteModel {
         }
         List<Unread> unread = new ArrayList<>();
         List<Unread> notRoutes = new ArrayList<>();
+        List<Unread> unresolvedNotRoutes = new ArrayList<>();
         for (JavaParseResult.Unresolved u : result.unresolved()) {
             if (result.ignored().stream().anyMatch(i -> i.line() == u.line() && i.text().equals(u.text()))) {
-                // a statement that is no route, such as a call of a helper method: below
+                // a statement that is no route, such as a call of a helper method: below, and kept with the reason of
+                // the parser for camel validate
+                unresolvedNotRoutes.add(new Unread(u.line(), u.text(), u.reason(), false));
                 continue;
             }
             if (JavaParseResult.configuresTheContext(u)) {
@@ -264,7 +278,7 @@ public final class RouteModel {
         return new RouteModel(
                 Dsl.JAVA, routes, result.routeConfigurations().getRouteConfigurations(),
                 result.rests().getRests(), !result.routeTemplates().getRouteTemplates().isEmpty(), List.of(), unread,
-                builderWide(result.routes()), notRoutes);
+                builderWide(result.routes()), notRoutes, unresolvedNotRoutes);
     }
 
     private static RouteModel readXml(String content) {
@@ -331,7 +345,8 @@ public final class RouteModel {
         } catch (Exception e) {
             unread.add(new Unread(0, null, firstLine(e), true));
         }
-        return new RouteModel(Dsl.XML, routes, configurations, rests, templates, declared, unread, wide, notRoutes);
+        return new RouteModel(
+                Dsl.XML, routes, configurations, rests, templates, declared, unread, wide, notRoutes, List.of());
     }
 
     private static String firstLine(Throwable e) {

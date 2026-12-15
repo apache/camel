@@ -26,7 +26,7 @@ camel verify [options]
 | `--crashes` | The crashes of the JVM, at most | 1 | int
 | `--failed-calls` | The failed remote calls, at most | 1 | int
 | `--json` | Output in JSON format: per route that reads messages, the verdicts, the bounds, the assumptions and the steps of each run |  | boolean
-| `--messages` | The messages the input reads (the first two have the same body) | 3 | int
+| `--messages` | The messages the input reads, 3 by default (the first two have the same body) |  | Integer
 | `--prop,--property` | Additional properties for the property placeholders (override existing) |  | String[]
 | `--properties` | Comma separated list of properties files for the property placeholders, as for camel run (application.properties next to the first file is read too; environment variables and placeholder functions such as env: are not) |  | String
 | `--records` | The records a split makes of each message | 1 | int

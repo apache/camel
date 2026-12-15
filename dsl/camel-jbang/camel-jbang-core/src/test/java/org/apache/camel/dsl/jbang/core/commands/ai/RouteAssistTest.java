@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class RouteAssistTest {
 
@@ -267,6 +268,21 @@ class RouteAssistTest {
         List<Diagnostic> all = RouteAssist.diagnostics("MyRoute.java", src, catalog, null);
         assertThat(all).noneMatch(d -> d.severity() == Severity.ERROR);
         assertThat(all).anyMatch(d -> d.severity() == Severity.INFO && d.message().startsWith("not checked: "));
+    }
+
+    @Test
+    void aCallOfAHelperMethodInConfigureIsNotChecked() {
+        // the statements of a route builder that are not routes are kept apart for camel verify: camel validate still
+        // reports the ones the parser does not resolve, with the same text
+        String src = java("""
+                        configureErrors();
+                        log.info("starting");
+                        from("timer:tick").to("log:a");
+                """).replace("    @Override", "    void configureErrors() {\n    }\n\n    @Override");
+        List<Diagnostic> all = RouteAssist.diagnostics("MyRoute.java", src, catalog, null);
+        assertThat(all).extracting(Diagnostic::line, Diagnostic::severity, Diagnostic::message).containsExactly(
+                tuple(9, Severity.INFO,
+                        "not checked: configureErrors() (not a DSL method (a helper method, or the endpoint DSL))"));
     }
 
     @Test
