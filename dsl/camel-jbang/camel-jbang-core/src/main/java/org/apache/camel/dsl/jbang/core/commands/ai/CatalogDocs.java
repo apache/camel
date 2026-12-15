@@ -751,15 +751,25 @@ public final class CatalogDocs {
         return result;
     }
 
-    /** As {@link #listKamelets}, from the index in the camel-kamelets JAR; null when there is none. */
-    private static JsonObject listKameletsFromIndex(int max, String kameletsVersion, String type) {
+    /**
+     * As {@link #listKamelets}, from the index in the camel-kamelets JAR; null when there is none. A term keeps the
+     * Kamelets with it in the name or the description.
+     */
+    private static JsonObject listKameletsFromIndex(int max, String kameletsVersion, String type, String term) {
         String version = KameletDefinitions.catalogVersion(kameletsVersion);
         List<KameletModel> index = KameletCatalogHelper.loadIndex(version);
-        if (index == null) {
-            return null;
-        }
+        return index != null ? listKameletsFromIndex(index, max, version, type, term) : null;
+    }
+
+    static JsonObject listKameletsFromIndex(
+            List<KameletModel> index, int max, String version, String type, String term) {
+        String lowerTerm = term == null ? null : term.trim().toLowerCase(Locale.ROOT);
+        String dashed = lowerTerm == null ? null : lowerTerm.replace(' ', '-');
         List<KameletModel> all = index.stream()
                 .filter(k -> type == null || type.equalsIgnoreCase(k.type))
+                .filter(k -> lowerTerm == null
+                        || k.name.toLowerCase(Locale.ROOT).contains(dashed)
+                        || k.description != null && k.description.toLowerCase(Locale.ROOT).contains(lowerTerm))
                 .sorted((a, b) -> a.name.compareToIgnoreCase(b.name))
                 .toList();
         JsonObject result = new JsonObject();
@@ -1548,8 +1558,9 @@ public final class CatalogDocs {
         boolean kameletsOnly = "kamelet".equals(kind);
         boolean listOnly = term == null || term.isBlank();
         if (kameletsOnly && KameletDefinitions.catalog(kameletsVersion).isEmpty()) {
-            // the list needs no download: the camel-kamelets JAR has an index of its Kamelets (CAMEL-27070)
-            JsonObject indexed = listOnly ? listKameletsFromIndex(limit > 0 ? limit : 50, kameletsVersion, kameletType) : null;
+            // the list and the search need no download: the camel-kamelets JAR has an index of its Kamelets (CAMEL-27070)
+            JsonObject indexed = listKameletsFromIndex(limit > 0 ? limit : 50, kameletsVersion, kameletType,
+                    listOnly ? null : term);
             return indexed != null ? indexed : kameletCatalogNotLoaded(kameletsVersion);
         }
         if (listOnly) {

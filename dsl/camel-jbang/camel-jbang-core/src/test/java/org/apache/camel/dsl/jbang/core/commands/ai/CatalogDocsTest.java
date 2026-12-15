@@ -26,6 +26,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
+import org.apache.camel.dsl.jbang.run.catalog.KameletModel;
 import org.apache.camel.dsl.yaml.validator.YamlValidator;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
@@ -1208,6 +1209,36 @@ class CatalogDocsTest {
         } finally {
             KameletDefinitions.setTestCatalog("9.9.9-test", null);
         }
+    }
+
+    /** CAMEL-28346: offline, a search reads the index of the camel-kamelets JAR, as the list does. */
+    @Test
+    void aTermKeepsTheIndexedKameletsWithItInTheNameOrTheDescription() {
+        List<KameletModel> index = List.of(
+                indexed("jira-add-comment-sink", "sink", "Adds a comment to an issue."),
+                indexed("aws-s3-source", "source", "Receives data from a bucket, or from a Jira export."),
+                indexed("log-sink", "sink", "Logs the data."));
+
+        String all = CatalogDocs.listKameletsFromIndex(index, 50, "9.9.9", null, null).toJson();
+        assertTrue(all.contains("\"total\":3"), all);
+
+        String found = CatalogDocs.listKameletsFromIndex(index, 50, "9.9.9", null, "JIRA").toJson();
+        assertTrue(found.contains("\"total\":2"), found);
+        assertTrue(found.contains("jira-add-comment-sink"), found);
+        assertTrue(found.contains("aws-s3-source"), found);
+        assertFalse(found.contains("log-sink"), found);
+
+        String sinks = CatalogDocs.listKameletsFromIndex(index, 50, "9.9.9", "sink", "add comment").toJson();
+        assertTrue(sinks.contains("\"total\":1"), sinks);
+        assertTrue(sinks.contains("jira-add-comment-sink"), sinks);
+    }
+
+    private static KameletModel indexed(String name, String type, String description) {
+        KameletModel k = new KameletModel();
+        k.name = name;
+        k.type = type;
+        k.description = description;
+        return k;
     }
 
     @Test
