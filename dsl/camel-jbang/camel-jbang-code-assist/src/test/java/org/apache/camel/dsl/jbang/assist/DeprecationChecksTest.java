@@ -27,6 +27,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class DeprecationChecksTest {
 
+    private static final String FORCE_WRITES_NOTE
+            = ": This option has had no effect since Camel 2.20 and will be removed in a future release.";
+
     private static CamelCatalog catalog;
 
     @BeforeAll
@@ -93,7 +96,7 @@ class DeprecationChecksTest {
                               fileName: out.txt
                               forceWrites: true
                 """);
-        assertThat(notes).containsExactly("Line 9: the option forceWrites of file is deprecated");
+        assertThat(notes).containsExactly("Line 9: the option forceWrites of file is deprecated" + FORCE_WRITES_NOTE);
     }
 
     @Test
@@ -151,7 +154,7 @@ class DeprecationChecksTest {
                 """));
         assertThat(notes).containsExactly(
                 "Line 7: the option parallelAggregate of split is deprecated",
-                "Line 8: the option forceWrites of file is deprecated",
+                "Line 8: the option forceWrites of file is deprecated" + FORCE_WRITES_NOTE,
                 "Line 10: the paho component is deprecated");
     }
 
@@ -170,7 +173,7 @@ class DeprecationChecksTest {
                 """);
         assertThat(notes).containsExactly(
                 "Line 4: the option parallelAggregate of multicast is deprecated",
-                "Line 5: the option forceWrites of file is deprecated");
+                "Line 5: the option forceWrites of file is deprecated" + FORCE_WRITES_NOTE);
     }
 
     @Test
