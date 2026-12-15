@@ -184,7 +184,9 @@ class OptionJavadocWriterTest {
                     private boolean enabled;
                     @Metadata(deprecationNote = "Use something else.")
                     private int size;
+                    @Deprecated
                     private String old;
+                    private boolean auto;
                     private String other;
 
                     /**
@@ -240,6 +242,22 @@ class OptionJavadocWriterTest {
                         this.old = old;
                     }
 
+                    public boolean isAuto() {
+                        return auto;
+                    }
+
+                    /**
+                     * @deprecated use isAuto()
+                     */
+                    @Deprecated
+                    public boolean getAuto() {
+                        return auto;
+                    }
+
+                    public void setAuto(boolean auto) {
+                        this.auto = auto;
+                    }
+
                     /**
                      * An option without a setter keeps it.
                      */
@@ -266,6 +284,7 @@ class OptionJavadocWriterTest {
         writer.add("org.foo.FooConfiguration", Kind.SETTER, "setEnabled", "Whether to enable it.", true);
         writer.add("org.foo.FooConfiguration", Kind.SETTER, "setSize", "The size.", true);
         writer.add("org.foo.FooConfiguration", Kind.SETTER, "setOld", "The old option.", true);
+        writer.add("org.foo.FooConfiguration", Kind.SETTER, "setAuto", "Whether it is automatic.", true);
 
         String out = writer.update(source);
 
@@ -304,6 +323,14 @@ class OptionJavadocWriterTest {
                     public String getOld() {
                 """);
         assertThat(writer.deprecatedWithoutNote()).containsExactly("org.foo.FooConfiguration#getOld");
+        // a getter deprecated in favour of another, while the option is not deprecated, keeps its Javadoc
+        assertThat(out).contains("""
+                    /**
+                     * @deprecated use isAuto()
+                     */
+                    @Deprecated
+                    public boolean getAuto() {
+                """);
         assertThat(out).contains("""
                     /**
                      * The name.

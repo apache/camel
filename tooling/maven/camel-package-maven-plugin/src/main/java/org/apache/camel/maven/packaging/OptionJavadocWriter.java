@@ -71,8 +71,9 @@ import org.apache.camel.tooling.util.Strings;
  * Javadoc of the getter ({@code getXxx()} or {@code isXxx()} of the class of the setter, which returns the type of the
  * parameter of the setter) is removed, with its block tags, except {@code @since}, which the public API of camel-api
  * has on each method. The reason of a deprecation belongs in the {@code deprecationNote} of the annotation of the
- * option: a getter whose {@code @deprecated} tag has a text, while the field of the option has no
- * {@code deprecationNote}, keeps its Javadoc, and is listed by {@link #deprecatedWithoutNote()}.
+ * option: a getter whose {@code @deprecated} tag has a text, while the deprecated field of the option has no
+ * {@code deprecationNote}, keeps its Javadoc, and is listed by {@link #deprecatedWithoutNote()}. A getter that is
+ * deprecated while its option is not keeps its Javadoc too.
  */
 public final class OptionJavadocWriter {
 
@@ -364,7 +365,10 @@ public final class OptionJavadocWriter {
 
     /**
      * Whether the field of the option of the getter, such as {@code name} for {@code getName}, has a
-     * {@code deprecationNote} in one of its annotations, or {@code null} when the class has no such field.
+     * {@code deprecationNote} in one of its annotations: {@code FALSE} for a deprecated field without one, and
+     * {@code null} when the class has no such field or the field is not deprecated (the getter is then deprecated on
+     * its own, such as {@code getXxx()} in favour of {@code isXxx()}, and its Javadoc is about the method, not the
+     * option).
      */
     private static Boolean hasDeprecationNote(ClassTree type, String getter) {
         String name = getter.substring(getter.startsWith("is") ? 2 : 3);
@@ -383,7 +387,10 @@ public final class OptionJavadocWriter {
                         }
                     }
                 }
-                return Boolean.FALSE;
+                boolean deprecated = variable.getModifiers().getAnnotations().stream()
+                        .anyMatch(a -> a.getAnnotationType().toString().equals("Deprecated")
+                                || a.getAnnotationType().toString().equals("java.lang.Deprecated"));
+                return deprecated ? Boolean.FALSE : null;
             }
         }
         return null;
