@@ -92,9 +92,6 @@ public class OpenFgaComponent extends HealthCheckComponent implements SSLContext
         }
     }
 
-    /**
-     * The component configuration.
-     */
     public OpenFgaConfiguration getConfiguration() {
         return configuration;
     }

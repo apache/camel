@@ -385,13 +385,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.apiUrl = apiUrl;
     }
 
-    /**
-     * The identifier of the OpenFGA store holding the relationship tuples and the authorization model, as returned by
-     * {@code fga store create}.
-     * <p/>
-     * The store is the relationship graph that judges the exchange, so it comes from the endpoint only and is never
-     * taken from a message header.
-     */
     public String getStoreId() {
         return storeId;
     }
@@ -405,15 +398,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.storeId = storeId;
     }
 
-    /**
-     * The identifier of the authorization model revision to evaluate against. Leave it empty to use whichever model the
-     * store considers latest.
-     * <p/>
-     * Pin it in production. A store keeps every model it was ever given and "latest" moves the moment somebody writes a
-     * new one, so an unpinned endpoint can start answering a different question than the one it was reviewed with -
-     * without any change to the route. Pinning also makes a model rollout a deliberate, reviewable configuration
-     * change.
-     */
     public String getAuthorizationModelId() {
         return authorizationModelId;
     }
@@ -488,10 +472,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.type = type;
     }
 
-    /**
-     * Comma-separated list of relations the {@code listRelations} operation asks about, for example
-     * {@code reader,writer,owner}. Only the ones the subject actually holds come back.
-     */
     public String getRelations() {
         return relations;
     }
@@ -504,11 +484,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.relations = relations;
     }
 
-    /**
-     * Comma-separated list of user filters for the {@code listUsers} operation, naming which kinds of subject to
-     * return. An entry is either a type, {@code user}, or a type and a relation, {@code team#member}, to return the
-     * usersets holding the relation rather than the individual subjects. Defaults to {@code user}.
-     */
     public String getUserFilters() {
         return userFilters;
     }
@@ -522,12 +497,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.userFilters = userFilters;
     }
 
-    /**
-     * The consistency the query is answered with. OpenFGA's default, {@code MINIMIZE_LATENCY}, may answer from a
-     * replica that has not caught up yet, which right after a revoke means a tuple that was deleted can still grant
-     * access for a moment. Set {@code HIGHER_CONSISTENCY} on the paths where that window matters, at the cost of
-     * latency. Left unset, OpenFGA's own default applies.
-     */
     public String getConsistency() {
         return consistency;
     }
@@ -597,9 +566,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.clientId = clientId;
     }
 
-    /**
-     * Client secret for the OAuth 2.0 client-credentials flow.
-     */
     public String getClientSecret() {
         return clientSecret;
     }
@@ -623,9 +589,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.apiTokenIssuer = apiTokenIssuer;
     }
 
-    /**
-     * The audience to request the access token for in the client-credentials flow.
-     */
     public String getApiAudience() {
         return apiAudience;
     }
@@ -637,9 +600,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.apiAudience = apiAudience;
     }
 
-    /**
-     * Space-separated scopes to request in the client-credentials flow.
-     */
     public String getScopes() {
         return scopes;
     }
@@ -651,11 +611,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.scopes = scopes;
     }
 
-    /**
-     * TLS configuration for the connection to OpenFGA. Needed to trust a server whose certificate comes from a private
-     * CA, and to present a client certificate to a server that requires mutual TLS - a SPIFFE X.509-SVID obtained with
-     * {@code camel-spiffe}, for instance, so the workload authenticates to the decision point as itself.
-     */
     public SSLContextParameters getSslContextParameters() {
         return sslContextParameters;
     }
@@ -732,12 +687,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.maxParallelRequests = maxParallelRequests;
     }
 
-    /**
-     * Whether batchCheck fans out individual checks (client, the compatible default) or uses the native server
-     * BatchCheck API (server, requires OpenFGA 1.8.0 or later). Server mode chunks checks by maxBatchSize and
-     * correlates responses back to the original objects. Failures never fall back to an unfiltered result or another
-     * mode.
-     */
     public OpenFgaBatchCheckMode getBatchCheckMode() {
         return batchCheckMode;
     }
@@ -752,11 +701,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.batchCheckMode = batchCheckMode;
     }
 
-    /**
-     * Maximum number of checks per native server BatchCheck request, from 1 to 50. Applies only when
-     * batchCheckMode=server; the SDK splits larger input lists into requests of at most this size. 50 is the default
-     * per-request limit of an OpenFGA server (max-checks-per-batch-check).
-     */
     public int getMaxBatchSize() {
         return maxBatchSize;
     }
@@ -770,10 +714,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.maxBatchSize = maxBatchSize;
     }
 
-    /**
-     * How writeTuples and write handle an existing relationship: error (the default) fails the operation, while ignore
-     * leaves that relationship unchanged and continues. The ignore mode requires OpenFGA 1.10.0 or later.
-     */
     public OpenFgaWriteConflictMode getOnDuplicate() {
         return onDuplicate;
     }
@@ -786,10 +726,6 @@ public class OpenFgaConfiguration implements Cloneable {
         this.onDuplicate = onDuplicate;
     }
 
-    /**
-     * How deleteTuples and write handle an absent relationship: error (the default) fails the operation, while ignore
-     * skips that deletion and continues. The ignore mode requires OpenFGA 1.10.0 or later.
-     */
     public OpenFgaWriteConflictMode getOnMissing() {
         return onMissing;
     }
