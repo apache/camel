@@ -253,6 +253,25 @@ class AggregatorModelTest {
     }
 
     @Test
+    void aGroupCompletedAfterTheWaitIsNotTakenFromASedaQueueSoTheStopTimesOut() {
+        VerifyIntegration routes = VerifyIntegration.of(
+                VerifyRoute.of(new FileConsumerModel("in"),
+                        new AggregatorModel("constant(true)", new SedaProducerModel("out"))
+                                .option("completionSize", "5").option("forceCompletionOnStop", "true")),
+                VerifyRoute.of(new SedaConsumerModel("out"), API));
+        Walk walk = new Walk(routes, TWO.withStops(1)).take(Event.Read.class).take(Event.Stop.class)
+                .take(Event.Aggregated.class).take(Event.Moved.class).take(Event.WaitEnded.class)
+                .take(Event.GroupTaken.class).take(Event.Queued.class);
+
+        // the seda consumer takes nothing after the wait, and the aggregator waits for the group it completed
+        assertThat(walk.state.queues()).containsKey("out");
+        assertThat(walk.next()).containsExactly("Down");
+        walk.take(Event.Down.class);
+        assertThat(walk.events).singleElement().isInstanceOfSatisfying(Event.Down.class,
+                d -> assertThat(d.kind()).isEqualTo(Event.Down.Kind.TIMEOUT));
+    }
+
+    @Test
     void aCrashDropsAGroupInMemoryButNotInAPersistentRepository() {
         AggregatorModel memory = aggregator().option("completionSize", "2");
         Walk walk = walk(memory, TWO.withCrashes(1)).take(Event.Read.class).take(Event.Aggregated.class)
