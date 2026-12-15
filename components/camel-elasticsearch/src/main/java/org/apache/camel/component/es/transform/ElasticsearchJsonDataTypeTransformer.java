@@ -38,15 +38,17 @@ import org.apache.camel.spi.Transformer;
 /**
  * Transforms Elasticsearch Java client response payloads to JSON strings. A {@link JsonpSerializable} body (such as
  * {@code SearchResponse}, {@code GetResponse}, {@code BulkResponse}, etc.) is serialized via the JSONP SPI. A
- * {@code List} or {@code Iterable} of {@link JsonpSerializable} elements is serialized as a JSON array. A
- * {@link String} or {@code byte[]} body passes through unchanged.
+ * {@code List} or {@code Iterable} of {@link JsonpSerializable} elements is serialized as a JSON array; elements that
+ * are not {@code JsonpSerializable} are serialized via Jackson's standard {@code ObjectMapper}. A {@link String} or
+ * {@code byte[]} body passes through unchanged.
  *
  * @since 4.25
  */
 @DataTypeTransformer(name = "elasticsearch:application-json",
                      description = "Transforms Elasticsearch response payloads to JSON")
 @BodyTypes(transformerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.LIST, Carrier.POJO },
-                                     description = "A JsonpSerializable object, a List or Iterable of JsonpSerializable objects,"
+                                     description = "A JsonpSerializable object, a List or Iterable of JsonpSerializable objects"
+                                                   + " (non-JsonpSerializable elements are serialized via Jackson),"
                                                    + " a String or a byte array"),
            transformerOut = @BodyType(value = Carrier.TEXT, javaType = "java.lang.String", format = "json",
                                       description = "JSON as a String, with the Content-Type application/json"))
