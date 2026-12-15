@@ -213,11 +213,13 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
     private String statement;
 
     // View control
+    @Metadata(deprecationNote = "Use SQL++ queries, such as with the statement option, instead.")
     @UriParam(label = "consumer", defaultValue = DEFAULT_DESIGN_DOCUMENT_NAME,
               description = "The name of the design document that holds the view, with useView=true. Deprecated: use"
                             + " SQL++ queries, such as with the statement option, instead")
     @Deprecated
     private String designDocumentName = DEFAULT_DESIGN_DOCUMENT_NAME;
+    @Metadata(deprecationNote = "Use SQL++ queries, such as with the statement option, instead.")
     @UriParam(label = "consumer", defaultValue = DEFAULT_VIEWNAME,
               description = "The name of the view in the design document, with useView=true. Deprecated: use SQL++"
                             + " queries, such as with the statement option, instead")
@@ -657,9 +659,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         return sb.toString();
     }
 
-    /**
-     * @deprecated Use {@link #setStatement(String)} with SQL++ queries instead.
-     */
     @Deprecated
     public String getDesignDocumentName() {
         return designDocumentName;
@@ -676,9 +675,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         this.designDocumentName = designDocumentName;
     }
 
-    /**
-     * @deprecated Use {@link #setStatement(String)} with SQL++ queries instead.
-     */
     @Deprecated
     public String getViewName() {
         return viewName;

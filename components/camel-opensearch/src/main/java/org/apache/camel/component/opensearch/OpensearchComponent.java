@@ -60,7 +60,8 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
               description = "The socket timeout in milliseconds: the longest time that the client waits for data from a node"
                             + " before the request fails. Not used when the client or openSearchClient option is set.")
     private int socketTimeout = OpensearchConstants.DEFAULT_SOCKET_TIMEOUT;
-    @Metadata(defaultValue = "" + OpensearchConstants.MAX_RETRY_TIMEOUT,
+    @Metadata(deprecationNote = "This option has no effect and is ignored by the current client.",
+              defaultValue = "" + OpensearchConstants.MAX_RETRY_TIMEOUT,
               description = "Deprecated: this option has no effect. It was used by the old low-level REST client and is"
                             + " ignored by the current client.")
     private int maxRetryTimeout = OpensearchConstants.MAX_RETRY_TIMEOUT;
@@ -320,9 +321,6 @@ public class OpensearchComponent extends DefaultComponent implements SSLContextP
         this.enableSSL = enableSSL;
     }
 
-    /**
-     * @deprecated this option has no effect and is ignored by the current client
-     */
     @Deprecated
     public int getMaxRetryTimeout() {
         return maxRetryTimeout;

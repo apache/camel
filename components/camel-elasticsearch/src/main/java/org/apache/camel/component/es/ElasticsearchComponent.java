@@ -52,7 +52,8 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
               description = "The socket timeout in milliseconds: the longest time that the client waits for data from a node"
                             + " before the request fails. Not used when the client option is set.")
     private int socketTimeout = ElasticsearchConstants.DEFAULT_SOCKET_TIMEOUT;
-    @Metadata(defaultValue = "" + ElasticsearchConstants.MAX_RETRY_TIMEOUT,
+    @Metadata(deprecationNote = "This option has no effect and is ignored by the current client.",
+              defaultValue = "" + ElasticsearchConstants.MAX_RETRY_TIMEOUT,
               description = "Deprecated: this option has no effect. It was used by the old low-level REST client and is"
                             + " ignored by the current client.")
     private int maxRetryTimeout = ElasticsearchConstants.MAX_RETRY_TIMEOUT;
@@ -302,9 +303,6 @@ public class ElasticsearchComponent extends DefaultComponent implements SSLConte
         this.enableDocumentOnlyMode = enableDocumentOnlyMode;
     }
 
-    /**
-     * @deprecated this option has no effect and is ignored by the current client
-     */
     @Deprecated
     public int getMaxRetryTimeout() {
         return maxRetryTimeout;

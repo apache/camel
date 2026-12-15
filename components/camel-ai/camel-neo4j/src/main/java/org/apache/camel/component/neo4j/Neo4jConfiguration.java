@@ -302,10 +302,6 @@ public class Neo4jConfiguration implements Cloneable {
         this.kerberosAuthTicket = kerberosAuthTicket;
     }
 
-    /**
-     * @deprecated not used: RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY and ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY take
-     *             the Cypher query from the message body.
-     */
     @Deprecated
     public String getQuery() {
         return query;

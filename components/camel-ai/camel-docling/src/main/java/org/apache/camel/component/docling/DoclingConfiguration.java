@@ -715,9 +715,6 @@ public class DoclingConfiguration implements Cloneable {
         this.authenticationScheme = authenticationScheme;
     }
 
-    /**
-     * @deprecated not used: the docling-serve client always sends the API key in the {@code X-Api-Key} header
-     */
     @Deprecated
     public String getApiKeyHeader() {
         return apiKeyHeader;
@@ -881,10 +878,6 @@ public class DoclingConfiguration implements Cloneable {
         this.forceOcr = forceOcr;
     }
 
-    /**
-     * @deprecated docling-serve deprecates {@code ocr_engine} in favour of {@code ocr_preset}: use
-     *             {@link #getOcrPreset()}
-     */
     @Deprecated
     public String getOcrEngine() {
         return ocrEngine;

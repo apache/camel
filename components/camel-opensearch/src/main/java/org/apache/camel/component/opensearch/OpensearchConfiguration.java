@@ -71,6 +71,7 @@ public class OpensearchConfiguration {
                             + " before the request fails. Not used when the client option of the component or the openSearchClient"
                             + " option is set.")
     private int socketTimeout = OpensearchConstants.DEFAULT_SOCKET_TIMEOUT;
+    @Metadata(deprecationNote = "This option has no effect and is ignored by the current client.")
     @Deprecated
     @UriParam(defaultValue = "" + OpensearchConstants.MAX_RETRY_TIMEOUT,
               description = "Deprecated: this option has no effect. It was used by the old low-level REST client and is"
@@ -306,9 +307,6 @@ public class OpensearchConfiguration {
         this.certificatePath = certificatePath;
     }
 
-    /**
-     * @deprecated this option has no effect and is ignored by the current client
-     */
     @Deprecated
     public int getMaxRetryTimeout() {
         return maxRetryTimeout;
