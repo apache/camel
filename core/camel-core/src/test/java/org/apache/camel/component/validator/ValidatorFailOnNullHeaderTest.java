@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.validator;
 
+import java.util.Date;
+
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.ValidationException;
@@ -24,7 +26,9 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.support.processor.validation.NoXmlHeaderValidationException;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Regression tests for CAMEL-27866: {@code failOnNullHeader} ignored when content is non-XML — {@code getSource()}
@@ -56,11 +60,10 @@ class ValidatorFailOnNullHeaderTest extends ContextTestSupport {
      */
     @Test
     void testNullHeaderThrowsWhenFailOnNullHeaderIsTrue() {
-        assertThatThrownBy(
-                () -> template.sendBodyAndHeader("direct:header-fail", "body", "xml-header", null))
-                .isInstanceOf(CamelExecutionException.class)
-                .cause()
-                .isInstanceOf(NoXmlHeaderValidationException.class);
+        CamelExecutionException ex = assertThrows(CamelExecutionException.class,
+                () -> template.sendBodyAndHeader("direct:header-fail", "body", "xml-header", null));
+        assertNotNull(ex.getCause());
+        assertInstanceOf(NoXmlHeaderValidationException.class, ex.getCause());
     }
 
     /**
@@ -88,6 +91,40 @@ class ValidatorFailOnNullHeaderTest extends ContextTestSupport {
                 "<mail xmlns='http://foo.com/bar'><body>Missing subject!</body></mail>");
 
         MockEndpoint.assertIsSatisfied(invalid);
+    }
+
+    /**
+     * With headerName set, failOnNullHeader=false, and an unconvertible header value (a {@link Date} has no type
+     * converter to {@code javax.xml.transform.Source}): the message must pass through without validation.
+     * <p>
+     * When conversion of the header to InputStream returns null, the source is null and the null-header guard with
+     * {@code failOnNullHeader=false} lets the message pass through (validation is skipped, not run as empty document).
+     */
+    @Test
+    void testUnconvertibleHeaderPassesThroughWhenFailOnNullHeaderIsFalse() throws Exception {
+        MockEndpoint valid = getMockEndpoint("mock:valid-no-fail");
+        valid.expectedMessageCount(1);
+
+        // Date cannot be converted to InputStream — source ends up null, message passes through
+        template.sendBodyAndHeader("direct:header-no-fail", null, "xml-header", new Date());
+
+        MockEndpoint.assertIsSatisfied(valid);
+    }
+
+    /**
+     * With headerName set, failOnNullHeader=true (default), and an unconvertible header value: the validator must throw
+     * {@link NoXmlHeaderValidationException}.
+     * <p>
+     * When conversion of the header to InputStream returns null, the source is null and the null-header guard with
+     * {@code failOnNullHeader=true} throws {@link NoXmlHeaderValidationException} (the same exception as for a missing
+     * header, since the value could not be obtained).
+     */
+    @Test
+    void testUnconvertibleHeaderThrowsWhenFailOnNullHeaderIsTrue() {
+        CamelExecutionException ex = assertThrows(CamelExecutionException.class,
+                () -> template.sendBodyAndHeader("direct:header-fail", "body", "xml-header", new Date()));
+        assertNotNull(ex.getCause());
+        assertInstanceOf(NoXmlHeaderValidationException.class, ex.getCause());
     }
 
     @Override
