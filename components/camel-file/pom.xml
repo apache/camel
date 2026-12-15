@@ -32,6 +32,10 @@
     <name>Camel :: File</name>
     <description>Camel File component</description>
 
+    <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
+    </properties>
+
     <dependencies>
 
         <dependency>

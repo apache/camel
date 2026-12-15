@@ -83,6 +83,10 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         setPrivateKeyPassphrase(privateKeyFilePassphrase);
     }
 
+    /**
+     * A comma-separated list of the ciphers that JSch proposes to the server, in order of preference, such as
+     * aes128-gcm@openssh.com,aes256-ctr. The names are those of JSch. If not set, the default list of JSch is used.
+     */
     public void setCiphers(String ciphers) {
         this.ciphers = ciphers;
     }
@@ -95,6 +99,10 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         return jschLoggingLevel;
     }
 
+    /**
+     * The logging level for the log messages of JSch for the connections of this endpoint. WARN by default, as JSch
+     * logs a lot at INFO level.
+     */
     public void setJschLoggingLevel(LoggingLevel jschLoggingLevel) {
         this.jschLoggingLevel = jschLoggingLevel;
     }
@@ -103,6 +111,11 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         return existDirCheckUsingLs;
     }
 
+    /**
+     * Whether to check if a directory exists by listing it (ls) instead of changing into it (cd), before Camel creates
+     * it. A listing does not change the current directory, while with cd Camel has to change back afterwards. Disable
+     * it for servers where listing the directory does not work for this check, as reported on some Windows servers.
+     */
     public void setExistDirCheckUsingLs(boolean existDirCheckUsingLs) {
         this.existDirCheckUsingLs = existDirCheckUsingLs;
     }
@@ -111,6 +124,11 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         return keyExchangeProtocols;
     }
 
+    /**
+     * A comma-separated list of the key exchange algorithms that JSch proposes to the server, in order of preference,
+     * such as curve25519-sha256,ecdh-sha2-nistp256. The names are those of JSch. If not set, the default list of JSch
+     * is used.
+     */
     public void setKeyExchangeProtocols(String keyExchangeProtocols) {
         this.keyExchangeProtocols = keyExchangeProtocols;
     }
@@ -119,6 +137,10 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         return serverHostKeys;
     }
 
+    /**
+     * A comma-separated list of the algorithms for the host key of the server that JSch accepts, in order of
+     * preference, such as ssh-ed25519,ecdsa-sha2-nistp256,rsa-sha2-512. If not set, the default list of JSch is used.
+     */
     public void setServerHostKeys(String serverHostKeys) {
         this.serverHostKeys = serverHostKeys;
     }
@@ -127,6 +149,10 @@ public class SftpConfiguration extends BaseSftpConfiguration {
         return serverMessageLoggingLevel;
     }
 
+    /**
+     * The logging level for the messages to show to the user that JSch receives during the connection, such as the
+     * login banner of the server. Raise it when troubleshooting to see these messages in the log.
+     */
     public void setServerMessageLoggingLevel(LoggingLevel serverMessageLoggingLevel) {
         this.serverMessageLoggingLevel = serverMessageLoggingLevel;
     }

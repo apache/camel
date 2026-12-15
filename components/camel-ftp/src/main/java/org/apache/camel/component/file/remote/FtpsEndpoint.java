@@ -316,6 +316,12 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
         return ftpClientKeyStoreParameters;
     }
 
+    /**
+     * The key store with the client certificate: ftpClient.keyStore.file, ftpClient.keyStore.password, and optionally
+     * ftpClient.keyStore.keyPassword (the store password by default), ftpClient.keyStore.type (the default key store
+     * type of the JVM by default) and ftpClient.keyStore.algorithm (the default key manager algorithm of the JVM by
+     * default). Not used when sslContextParameters is set.
+     */
     public void setFtpClientKeyStoreParameters(Map<String, Object> param) {
         this.ftpClientKeyStoreParameters = param;
     }
@@ -324,18 +330,24 @@ public class FtpsEndpoint extends FtpEndpoint<FTPFile> {
         return ftpClientTrustStoreParameters;
     }
 
+    /**
+     * The trust store to check the certificate of the server with: ftpClient.trustStore.file,
+     * ftpClient.trustStore.password, and optionally ftpClient.trustStore.type (the default key store type of the JVM by
+     * default) and ftpClient.trustStore.algorithm (the default trust manager algorithm of the JVM by default). Without
+     * it, the default trust store of the JVM is used. Not used when sslContextParameters is set.
+     */
     public void setFtpClientTrustStoreParameters(Map<String, Object> param) {
         this.ftpClientTrustStoreParameters = param;
     }
 
-    /**
-     * Gets the JSSE configuration that overrides any settings in {@link FtpsEndpoint#ftpClientKeyStoreParameters},
-     * {@link #ftpClientTrustStoreParameters}, and {@link FtpsConfiguration#getSecurityProtocol()}.
-     */
     public SSLContextParameters getSslContextParameters() {
         return sslContextParameters;
     }
 
+    /**
+     * The SSL configuration (JSSE) for the FTPS client. When set, it replaces the options securityProtocol,
+     * ftpClient.keyStore. and ftpClient.trustStore.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }

@@ -357,6 +357,12 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return maximumReconnectAttempts;
     }
 
+    /**
+     * The maximum number of attempts to connect again to the remote server, reconnectDelay apart, after the first
+     * attempt failed, each time a connection is needed. So 3 means up to 4 attempts, and 0 or less means a single
+     * attempt. A login that the server rejects is not retried. Used by the ftp, ftps, sftp and mina-sftp components;
+     * the azure-files component ignores it.
+     */
     public void setMaximumReconnectAttempts(int maximumReconnectAttempts) {
         this.maximumReconnectAttempts = maximumReconnectAttempts;
     }
@@ -374,6 +380,9 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return reconnectDelay;
     }
 
+    /**
+     * The delay in milliseconds between two attempts to connect to the remote server.
+     */
     public void setReconnectDelay(long reconnectDelay) {
         this.reconnectDelay = reconnectDelay;
     }
@@ -382,6 +391,11 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return disconnect;
     }
 
+    /**
+     * Whether to disconnect from the remote server right after use: the consumer disconnects after each poll, and the
+     * producer after each message it writes. This only closes the current connection: to stop a consumer, stop the
+     * consumer or the route instead.
+     */
     public void setDisconnect(boolean disconnect) {
         this.disconnect = disconnect;
     }
@@ -390,6 +404,11 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return disconnectOnBatchComplete;
     }
 
+    /**
+     * Whether the producer disconnects from the remote server after the last message of a batch, which is a message
+     * whose exchange property CamelBatchComplete is true, such as the last file of a poll of a file consumer. This only
+     * closes the current connection.
+     */
     public void setDisconnectOnBatchComplete(boolean disconnectOnBatchComplete) {
         this.disconnectOnBatchComplete = disconnectOnBatchComplete;
     }
@@ -398,6 +417,14 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return fastExistsCheck;
     }
 
+    /**
+     * Whether ftp and ftps check that a file exists by listing only that file (true), instead of listing its directory
+     * and looking for the file name (false). Some FTP servers do not support listing a file directly. The changed read
+     * lock (readLock=changed) also uses this option to get the file information. Enabling it speeds up the check when
+     * the directory holds many files. The sftp and mina-sftp components check whether a file exists, also for
+     * readLock=changed, with a single request whatever the number of files, so this option makes no difference for
+     * them.
+     */
     public void setFastExistsCheck(boolean fastExistsCheck) {
         this.fastExistsCheck = fastExistsCheck;
     }
@@ -406,13 +433,22 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         return this.download;
     }
 
+    /**
+     * Whether the consumer downloads the file. When false, the message body is null, but the consumer still creates an
+     * exchange with the details of the file, such as its name and size, in the headers.
+     */
     public void setDownload(boolean download) {
         this.download = download;
     }
 
     /**
-     * Used by consumer, to only poll the files if it has exclusive read-lock on the file (i.e. the file is not
-     * in-progress or being written). The supported read locks are none, rename and changed.
+     * The read lock strategy, so that the consumer only picks up a file that is not being written (in progress). The
+     * consumer waits for the read lock up to readLockTimeout. The strategies are:&lt;p/&gt; - none - no read lock is
+     * used.&lt;p/&gt; - changed - uses the length and the modification timestamp of the file to detect whether it is
+     * still being written, so files cannot be consumed as fast as with the others. The option readLockCheckInterval
+     * sets the time between two checks.&lt;p/&gt; - rename - tries to rename the file, to test whether the consumer can
+     * get an exclusive read lock.&lt;p/&gt; The other read locks of the file component (markerFile, fileLock and the
+     * idempotent read locks) are not supported, and fail when the consumer is created.
      */
     @Override
     public void setReadLock(String readLock) {
@@ -421,6 +457,13 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         this.readLock = readLock;
     }
 
+    /**
+     * The interval in millis between the attempts to acquire the read lock, for the changed and rename read locks. For
+     * example, set a higher interval with readLock=changed to cater for slow writes. readLockTimeout must be higher
+     * than readLockCheckInterval; as a rule of thumb, make the timeout at least 2 or 3 times the interval, so the read
+     * lock has enough time to be acquired before the timeout. The azure-files component also uses it as the upper limit
+     * of the timeout of its requests for the metadata of a file, when it is lower than timeout.
+     */
     @Override
     public void setReadLockCheckInterval(long readLockCheckInterval) {
         super.setReadLockCheckInterval(readLockCheckInterval);
@@ -428,6 +471,12 @@ public abstract class RemoteFileEndpoint<T> extends GenericFileEndpoint<T> imple
         this.readLockCheckInterval = readLockCheckInterval;
     }
 
+    /**
+     * The timeout in millis to acquire the read lock, for the changed and rename read locks. When the lock is not
+     * granted within the timeout, the file is skipped and tried again on the next poll. 0 or lower waits forever.
+     * readLockTimeout must be higher than readLockCheckInterval; as a rule of thumb, make the timeout at least 2 or 3
+     * times the interval, so the read lock has enough time to be acquired before the timeout.
+     */
     @Override
     public void setReadLockTimeout(long readLockTimeout) {
         super.setReadLockTimeout(readLockTimeout);
