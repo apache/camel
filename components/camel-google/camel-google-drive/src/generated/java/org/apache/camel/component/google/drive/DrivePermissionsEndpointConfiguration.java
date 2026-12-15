@@ -26,51 +26,51 @@ public final class DrivePermissionsEndpointConfiguration extends GoogleDriveConf
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The permission to create, with its role, its type and the emailAddress or domain of the grantee"), @ApiMethod(methodName = "update", description="The permission fields to change, such as the role")})
     private com.google.api.services.drive.model.Permission content;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="A plain text custom message to include in the notification email")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="A plain text custom message to include in the notification email", optional = true)})
     private java.lang.String emailMessage;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Whether the request should enforce expansive access rules; deprecated by Google, all requests use the expansive access rules"), @ApiMethod(methodName = "delete", description="Whether the request should enforce expansive access rules; deprecated by Google, all requests use the expansive access rules"), @ApiMethod(methodName = "update", description="Whether the request should enforce expansive access rules; deprecated by Google, all requests use the expansive access rules")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Whether the request should enforce expansive access rules; deprecated by Google, all requests use the expansive access rules", optional = true), @ApiMethod(methodName = "delete", description="Whether the request should enforce expansive access rules; deprecated by Google, all requests use the expansive access rules", optional = true), @ApiMethod(methodName = "update", description="Whether the request should enforce expansive access rules; deprecated by Google, all requests use the expansive access rules", optional = true)})
     private java.lang.Boolean enforceExpansiveAccess;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Deprecated: See moveToNewOwnersRoot for details")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Deprecated: See moveToNewOwnersRoot for details", optional = true)})
     @Deprecated
     private java.lang.Boolean enforceSingleParent;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "create", description="The ID of the file or shared drive"), @ApiMethod(methodName = "delete", description="The ID of the file or shared drive"), @ApiMethod(methodName = "get", description="The ID of the file"), @ApiMethod(methodName = "list", description="The ID of the file or shared drive"), @ApiMethod(methodName = "update", description="The ID of the file or shared drive")})
     private String fileId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Specifies which additional view's permissions to include in the response; only published is supported")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Specifies which additional view's permissions to include in the response; only published is supported", optional = true)})
     private java.lang.String includePermissionsForView;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Whether to move the item to the My Drive root of the new owner and remove its prior parents when the ownership is transferred; only for items not in a shared drive")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Whether to move the item to the My Drive root of the new owner and remove its prior parents when the ownership is transferred; only for items not in a shared drive", optional = true)})
     private java.lang.Boolean moveToNewOwnersRoot;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of permissions to return per page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of permissions to return per page", optional = true)})
     private java.lang.Integer pageSize;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The token for continuing a previous list request on the next page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The token for continuing a previous list request on the next page", optional = true)})
     private java.lang.String pageToken;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="The ID of the permission"), @ApiMethod(methodName = "get", description="The ID of the permission"), @ApiMethod(methodName = "update", description="The ID of the permission")})
     private String permissionId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "update", description="Whether to remove the expiration date")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "update", description="Whether to remove the expiration date", optional = true)})
     private java.lang.Boolean removeExpiration;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Whether to send a notification email when sharing to users or groups; default true for users and groups, and not allowed for other requests")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Whether to send a notification email when sharing to users or groups; default true for users and groups, and not allowed for other requests", optional = true)})
     private java.lang.Boolean sendNotificationEmail;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "delete", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "get", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "list", description="Whether the requesting application supports both My Drives and shared drives"), @ApiMethod(methodName = "update", description="Whether the requesting application supports both My Drives and shared drives")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Whether the requesting application supports both My Drives and shared drives", optional = true), @ApiMethod(methodName = "delete", description="Whether the requesting application supports both My Drives and shared drives", optional = true), @ApiMethod(methodName = "get", description="Whether the requesting application supports both My Drives and shared drives", optional = true), @ApiMethod(methodName = "list", description="Whether the requesting application supports both My Drives and shared drives", optional = true), @ApiMethod(methodName = "update", description="Whether the requesting application supports both My Drives and shared drives", optional = true)})
     private java.lang.Boolean supportsAllDrives;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Deprecated: Use supportsAllDrives instead"), @ApiMethod(methodName = "delete", description="Deprecated: Use supportsAllDrives instead"), @ApiMethod(methodName = "get", description="Deprecated: Use supportsAllDrives instead"), @ApiMethod(methodName = "list", description="Deprecated: Use supportsAllDrives instead"), @ApiMethod(methodName = "update", description="Deprecated: Use supportsAllDrives instead")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Deprecated: Use supportsAllDrives instead", optional = true), @ApiMethod(methodName = "delete", description="Deprecated: Use supportsAllDrives instead", optional = true), @ApiMethod(methodName = "get", description="Deprecated: Use supportsAllDrives instead", optional = true), @ApiMethod(methodName = "list", description="Deprecated: Use supportsAllDrives instead", optional = true), @ApiMethod(methodName = "update", description="Deprecated: Use supportsAllDrives instead", optional = true)})
     @Deprecated
     private java.lang.Boolean supportsTeamDrives;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Whether to transfer ownership to the specified user and downgrade the current owner to a writer; must be true when giving the owner role"), @ApiMethod(methodName = "update", description="Whether to transfer ownership to the specified user and downgrade the current owner to a writer; must be true when giving the owner role")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Whether to transfer ownership to the specified user and downgrade the current owner to a writer; must be true when giving the owner role", optional = true), @ApiMethod(methodName = "update", description="Whether to transfer ownership to the specified user and downgrade the current owner to a writer; must be true when giving the owner role", optional = true)})
     private java.lang.Boolean transferOwnership;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Issue the request as a domain administrator"), @ApiMethod(methodName = "delete", description="Issue the request as a domain administrator"), @ApiMethod(methodName = "get", description="Issue the request as a domain administrator"), @ApiMethod(methodName = "list", description="Issue the request as a domain administrator"), @ApiMethod(methodName = "update", description="Issue the request as a domain administrator")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "create", description="Issue the request as a domain administrator", optional = true), @ApiMethod(methodName = "delete", description="Issue the request as a domain administrator", optional = true), @ApiMethod(methodName = "get", description="Issue the request as a domain administrator", optional = true), @ApiMethod(methodName = "list", description="Issue the request as a domain administrator", optional = true), @ApiMethod(methodName = "update", description="Issue the request as a domain administrator", optional = true)})
     private java.lang.Boolean useDomainAdminAccess;
 
     public com.google.api.services.drive.model.Permission getContent() {

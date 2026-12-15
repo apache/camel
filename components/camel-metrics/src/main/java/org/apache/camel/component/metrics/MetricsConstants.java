@@ -31,7 +31,8 @@ public final class MetricsConstants {
               javaType = "long")
     public static final String HEADER_HISTOGRAM_VALUE = HEADER_PREFIX + "HistogramValue";
     @Metadata(description = "The amount to subtract from the counter, for the counter type. It replaces the decrement"
-                            + " option, and is used only when no increment is set.",
+                            + " option and wins over the increment option, and is used only when no"
+                            + " CamelMetricsCounterIncrement header is set.",
               javaType = "long")
     public static final String HEADER_COUNTER_DECREMENT = HEADER_PREFIX + "CounterDecrement";
     @Metadata(description = "The amount to add to the counter, for the counter type. It replaces the increment option.",

@@ -38,7 +38,7 @@ class VertxHttpSSLFlexibleConfigurationTest extends VertxHttpTestSupport {
         // Test one-way SSL: server presents certificate, client verifies it
         // No mutual authentication (client doesn't present certificate)
         String result
-                = template.requestBody(getProducerUri() + "?sslContextParameters=#clientSSLParameters", null, String.class);
+                = template.requestBody(getSslProducerUri() + "?sslContextParameters=#clientSSLParameters", null, String.class);
         assertEquals("Hello World", result);
     }
 

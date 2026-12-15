@@ -109,7 +109,7 @@ public class DfdlDataFormat extends DataFormatDefinition {
         private String rootNamespace;
 
         /**
-         * Sets the DFDL schema URI.
+         * The path to the DFDL schema file.
          *
          * @param  schemaUri DFDL schema URI
          * @return           this builder

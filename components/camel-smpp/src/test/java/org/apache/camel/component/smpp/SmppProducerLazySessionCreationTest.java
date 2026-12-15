@@ -55,6 +55,7 @@ public class SmppProducerLazySessionCreationTest {
         session = mock(SMPPSession.class);
 
         producer = new SmppProducer(endpoint, configuration) {
+            @Override
             SMPPSession createSMPPSession() {
                 return session;
             }

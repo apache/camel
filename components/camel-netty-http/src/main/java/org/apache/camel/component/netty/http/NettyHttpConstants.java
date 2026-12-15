@@ -29,8 +29,10 @@ public final class NettyHttpConstants {
     public static final String CONTENT_TYPE_JAVA_SERIALIZED_OBJECT = "application/x-java-serialized-object";
     public static final String CONTENT_TYPE_WWW_FORM_URLENCODED = "application/x-www-form-urlencoded";
     @Metadata(description = """
-            If the user was authenticated using HTTP Basic then this header is added
-            with the value `Basic`.""",
+            Set by the consumer to the value `Basic` when Camel checked the HTTP Basic login of the
+            request (the endpoint has a `securityConfiguration` with the Basic constraint and the
+            resource is restricted). It is not set when Camel did not check the login, also when
+            the request has an `Authorization` header.""",
               javaType = "String")
     public static final String HTTP_AUTHENTICATION = "CamelHttpAuthentication";
 
@@ -61,7 +63,7 @@ public final class NettyHttpConstants {
             The HTTP method, such as GET or POST: the method of the received request on the consumer,
             and the method of the request to send on the producer. If not set, the producer sends
             POST when the message has a body, and GET otherwise.""",
-              javaType = "String", defaultValue = "GET")
+              javaType = "String")
     public static final String HTTP_METHOD = Exchange.HTTP_METHOD;
     @Metadata(description = "Any query parameters, such as `foo=bar&beer=yes`", javaType = "String")
     public static final String HTTP_QUERY = Exchange.HTTP_QUERY;

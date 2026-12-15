@@ -31,6 +31,7 @@ import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.InMemoryStrategy;
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spi.Metadata;
+import org.apache.camel.support.KeyValueRepositoryHelper;
 import org.apache.camel.support.service.ServiceSupport;
 
 /**
@@ -118,6 +119,7 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public Object put(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
         long ttlNanos = toTtlNanos(ttl);
         TtlValue previous = cache.asMap().put(key, new TtlValue(value, ttlNanos));
         return previous != null ? previous.value() : null;
@@ -150,6 +152,7 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
 
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(value);
         long ttlNanos = toTtlNanos(ttl);
         ConcurrentMap<String, TtlValue> map = cache.asMap();
         TtlValue newEntry = new TtlValue(value, ttlNanos);
@@ -159,10 +162,11 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
 
     @Override
     public boolean replace(String key, Object expectedOldValue, Object newValue, Duration ttl) {
+        KeyValueRepositoryHelper.valueType(newValue);
         long ttlNanos = toTtlNanos(ttl);
         boolean[] replaced = { false };
         cache.asMap().computeIfPresent(key, (k, current) -> {
-            if (Objects.equals(current.value(), expectedOldValue)) {
+            if (Objects.deepEquals(current.value(), expectedOldValue)) {
                 replaced[0] = true;
                 return new TtlValue(newValue, ttlNanos);
             }
@@ -175,7 +179,7 @@ public class CaffeineKeyValueRepository extends ServiceSupport implements KeyVal
     public boolean delete(String key, Object expectedValue) {
         boolean[] removed = { false };
         cache.asMap().computeIfPresent(key, (k, current) -> {
-            if (Objects.equals(current.value(), expectedValue)) {
+            if (Objects.deepEquals(current.value(), expectedValue)) {
                 removed[0] = true;
                 return null; // returning null removes the entry
             }

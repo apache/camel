@@ -118,12 +118,7 @@ public class SimpleExpression extends TypedExpressionDefinition {
         private String nested;
 
         /**
-         * Whether to trim the returned values when this language are in use.
-         *
-         * For example the output result may contain unwanted line breaks at the beginning and end such as when using
-         * Java DSL with multi-line blocks.
-         *
-         * Is default false to be backwards compatible with existing behavior.
+         * Whether to trim the returned values when this language is in use.
          */
         public Builder trimResult(String trimResult) {
             this.trimResult = trimResult;
@@ -131,12 +126,7 @@ public class SimpleExpression extends TypedExpressionDefinition {
         }
 
         /**
-         * Whether to trim the returned values when this language are in use.
-         *
-         * For example the output result may contain unwanted line breaks at the beginning and end such as when using
-         * Java DSL with multi-line blocks.
-         *
-         * Is default false to be backwards compatible with existing behavior.
+         * Whether to trim the returned values when this language is in use.
          */
         public Builder trimResult(boolean trimResult) {
             this.trimResult = Boolean.toString(trimResult);
@@ -144,7 +134,7 @@ public class SimpleExpression extends TypedExpressionDefinition {
         }
 
         /**
-         * To pretty format the output (only JSon or XML supported)
+         * To pretty format the output (only JSon or XML supported).
          */
         public Builder pretty(String pretty) {
             this.pretty = pretty;
@@ -152,7 +142,7 @@ public class SimpleExpression extends TypedExpressionDefinition {
         }
 
         /**
-         * To pretty format the output (only JSon or XML supported)
+         * To pretty format the output (only JSon or XML supported).
          */
         public Builder pretty(boolean pretty) {
             this.pretty = Boolean.toString(pretty);
@@ -160,7 +150,7 @@ public class SimpleExpression extends TypedExpressionDefinition {
         }
 
         /**
-         * If the result is a nested simple expression should this expression be evaluated as well
+         * If the result is a nested simple expression should this expression be evaluated as well.
          */
         public Builder nested(String nested) {
             this.nested = nested;
@@ -168,7 +158,7 @@ public class SimpleExpression extends TypedExpressionDefinition {
         }
 
         /**
-         * If the result is a nested simple expression should this expression be evaluated as well
+         * If the result is a nested simple expression should this expression be evaluated as well.
          */
         public Builder nested(boolean nested) {
             this.nested = Boolean.toString(nested);

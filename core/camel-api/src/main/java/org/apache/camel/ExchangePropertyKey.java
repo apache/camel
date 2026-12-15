@@ -42,6 +42,7 @@ public enum ExchangePropertyKey {
     BATCH_COMPLETE(Exchange.BATCH_COMPLETE),
     BATCH_INDEX(Exchange.BATCH_INDEX),
     BATCH_SIZE(Exchange.BATCH_SIZE),
+    BREADCRUMB_ID(Exchange.BREADCRUMB_ID_PROPERTY),
     CHARSET_NAME(Exchange.CHARSET_NAME),
     CIRCUIT_BREAKER_RESPONSE_SUCCESSFUL_EXECUTION(CircuitBreakerConstants.RESPONSE_SUCCESSFUL_EXECUTION),
     CIRCUIT_BREAKER_RESPONSE_FROM_FALLBACK(CircuitBreakerConstants.RESPONSE_FROM_FALLBACK),
@@ -97,6 +98,8 @@ public enum ExchangePropertyKey {
     SPLIT_WATERMARK(Exchange.SPLIT_WATERMARK),
     STEP_ID(Exchange.STEP_ID),
     STREAM_CACHE_UNIT_OF_WORK(Exchange.STREAM_CACHE_UNIT_OF_WORK),
+    TELEMETRY_SPAN_ID(Exchange.TELEMETRY_SPAN_ID),
+    TELEMETRY_TRACE_ID(Exchange.TELEMETRY_TRACE_ID),
     TO_ENDPOINT(Exchange.TO_ENDPOINT),
     TRY_ROUTE_BLOCK(Exchange.TRY_ROUTE_BLOCK),
     UNIT_OF_WORK_EXHAUSTED(Exchange.UNIT_OF_WORK_EXHAUSTED),
@@ -140,6 +143,8 @@ public enum ExchangePropertyKey {
                 return BATCH_INDEX;
             case Exchange.BATCH_SIZE:
                 return BATCH_SIZE;
+            case Exchange.BREADCRUMB_ID_PROPERTY:
+                return BREADCRUMB_ID;
             case Exchange.CHARSET_NAME:
                 return CHARSET_NAME;
             case CircuitBreakerConstants.RESPONSE_SUCCESSFUL_EXECUTION:
@@ -246,6 +251,10 @@ public enum ExchangePropertyKey {
                 return STEP_ID;
             case Exchange.STREAM_CACHE_UNIT_OF_WORK:
                 return STREAM_CACHE_UNIT_OF_WORK;
+            case Exchange.TELEMETRY_SPAN_ID:
+                return TELEMETRY_SPAN_ID;
+            case Exchange.TELEMETRY_TRACE_ID:
+                return TELEMETRY_TRACE_ID;
             case Exchange.TO_ENDPOINT:
                 return TO_ENDPOINT;
             case Exchange.TRY_ROUTE_BLOCK:

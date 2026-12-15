@@ -20,16 +20,21 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import org.apache.camel.dsl.jbang.run.common.PathUtils;
 import org.apache.camel.util.FileUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Unit tests for {@link Exporter#copySourceFiles} focusing on the multi-directory {@code --local-kamelet-dir} handling
- * (CAMEL-26371) and the JKube fragments (CAMEL-26409).
+ * (CAMEL-26371), a directory given as {@code --local-kamelet-dir} that is copied file by file into the kamelets
+ * resource directory, and the JKube fragments (CAMEL-26409).
  *
  * <p>
  * Each test constructs a minimal settings file and calls {@code copySourceFiles} directly, bypassing the full Maven
@@ -40,14 +45,19 @@ class ExporterCopySourceFilesTest {
     /** Thin subclass that exposes {@code copySourceFiles} for testing. */
     private static class TestableExport extends CamelMainExporter {
         TestableExport() {
-            super(request(), new ExportContext());
+            this(false);
         }
 
-        private static ExportRequest request() {
+        TestableExport(boolean symbolicLink) {
+            super(request(symbolicLink), new ExportContext());
+        }
+
+        private static ExportRequest request(boolean symbolicLink) {
             // copySourceFiles calls mavenResolver.repos() and the plugins; skip the plugins
             // so the tests don't need a plugin infrastructure.
             ExportRequest request = new ExportRequest();
             request.skipPlugins = true;
+            request.symbolicLink = symbolicLink;
             return request;
         }
 
@@ -175,5 +185,102 @@ class ExporterCopySourceFilesTest {
         assertThat(srcKamelets.resolve(kameletName + ".kamelet.yaml"))
                 .as("kamelet from single dir should be copied to kamelets resource directory")
                 .isRegularFile();
+    }
+
+    /**
+     * A directory whose name has a dot is copied file by file into the kamelets resource directory. In dev mode each of
+     * those files becomes a symbolic link to its source, and the kamelets directory stays a directory: it used to be
+     * registered as one link, and creating it failed with a DirectoryNotEmptyException (regression of CAMEL-23293).
+     */
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void shouldLinkEachFileOfDottedLocalKameletDirInDevMode() throws Exception {
+        Path dir = Files.createDirectories(tempDir.resolve("sources/demo-1.0"));
+        Path route = dir.resolve("hello.camel.yaml");
+        Files.writeString(route, "- from:\n    uri: timer:tick\n");
+        Path kamelet = dir.resolve("my-source.kamelet.yaml");
+        Files.writeString(kamelet, "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
+
+        Path settings = writeLocalKameletDirSettings(dir);
+        Path build = tempDir.resolve("build");
+        Path export = tempDir.resolve("export");
+        TestableExport cmd = new TestableExport(true);
+        runCopySourceFiles(cmd, settings, build);
+        PathUtils.copyDirectory(build, export);
+        cmd.createDeferredSymlinks(build, export);
+
+        Path kamelets = export.resolve("src/main/resources/kamelets");
+        assertThat(kamelets).isDirectory();
+        assertThat(Files.isSymbolicLink(kamelets)).isFalse();
+        for (Path source : new Path[] { route, kamelet }) {
+            Path link = kamelets.resolve(source.getFileName());
+            assertThat(Files.isSymbolicLink(link)).as("%s should be a symbolic link", link).isTrue();
+            assertThat(Files.readSymbolicLink(link)).isEqualTo(source.toAbsolutePath());
+        }
+    }
+
+    /**
+     * Two directories whose names have a dot are copied file by file into the kamelets resource directory: each claims
+     * its files, not the kamelets directory, so they do not conflict.
+     */
+    @Test
+    void shouldExportFilesOfTwoDottedLocalKameletDirs() throws Exception {
+        Path dir1 = Files.createDirectories(tempDir.resolve("sources/a-1.0"));
+        Files.writeString(dir1.resolve("x.kamelet.yaml"), "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
+        Path dir2 = Files.createDirectories(tempDir.resolve("sources/b-2.0"));
+        Files.writeString(dir2.resolve("y.kamelet.yaml"), "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
+
+        Path build = tempDir.resolve("build");
+        runCopySourceFiles(new TestableExport(), writeLocalKameletDirSettings(dir1, dir2), build);
+
+        Path kamelets = build.resolve("src/main/resources/kamelets");
+        assertThat(kamelets.resolve("x.kamelet.yaml")).isRegularFile();
+        assertThat(kamelets.resolve("y.kamelet.yaml")).isRegularFile();
+    }
+
+    /**
+     * A file with the same name in two directories would be the same file of the project: the export fails instead of
+     * losing one of them (CAMEL-26912).
+     */
+    @Test
+    void shouldFailForSameFileInTwoDottedLocalKameletDirs() throws Exception {
+        Path dir1 = Files.createDirectories(tempDir.resolve("sources/a-1.0"));
+        Path file1 = dir1.resolve("same.kamelet.yaml");
+        Files.writeString(file1, "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
+        Path dir2 = Files.createDirectories(tempDir.resolve("sources/b-2.0"));
+        Path file2 = dir2.resolve("same.kamelet.yaml");
+        Files.writeString(file2, "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
+
+        Path settings = writeLocalKameletDirSettings(dir1, dir2);
+        Path build = tempDir.resolve("build");
+
+        assertThatThrownBy(() -> runCopySourceFiles(new TestableExport(), settings, build))
+                .isInstanceOf(ExportException.class)
+                .hasMessageContaining(file1.toAbsolutePath().toString())
+                .hasMessageContaining(file2.toAbsolutePath().toString())
+                .hasMessageContaining("kamelets/same.kamelet.yaml");
+    }
+
+    private Path writeLocalKameletDirSettings(Path... dirs) throws IOException {
+        StringBuilder value = new StringBuilder();
+        for (Path dir : dirs) {
+            if (!value.isEmpty()) {
+                value.append(',');
+            }
+            value.append("file:").append(dir.toAbsolutePath());
+        }
+        Path settings = tempDir.resolve(".camel-jbang-run.properties");
+        Files.writeString(settings, "camel.jbang.localKameletDir=" + value + "\n");
+        return settings;
+    }
+
+    private void runCopySourceFiles(TestableExport cmd, Path settings, Path build) throws Exception {
+        Path srcRoot = Files.createDirectories(build.resolve("src/main/java"));
+        Path srcResources = Files.createDirectories(build.resolve("src/main/resources"));
+        Path srcCamel = Files.createDirectories(srcResources.resolve("camel"));
+        Path srcKamelets = Files.createDirectories(srcResources.resolve("kamelets"));
+        Path profile = tempDir.resolve("application.properties");
+        Files.writeString(profile, "");
+        cmd.runCopySourceFiles(settings, profile, srcRoot, srcRoot, srcResources, srcCamel, srcKamelets);
     }
 }

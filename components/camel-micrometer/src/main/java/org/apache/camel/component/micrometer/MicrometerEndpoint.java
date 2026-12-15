@@ -83,8 +83,9 @@ public class MicrometerEndpoint extends DefaultEndpoint {
     private String increment;
     @UriParam(description = "The amount to subtract from the counter for the counter type, as a number or a Simple expression"
                             + " that gives one. Micrometer counters are meant to only increase, and some registries, such as Prometheus, ignore a"
-                            + " decrement.")
+                            + " decrement. Deprecated: use a gauge instead for values that can decrease.")
     @Metadata(supportSimpleExpression = true)
+    @Deprecated(since = "4.25.0")
     private String decrement;
 
     public MicrometerEndpoint(String uri, Component component, MeterRegistry registry, Meter.Type metricsType,
@@ -181,10 +182,12 @@ public class MicrometerEndpoint extends DefaultEndpoint {
         this.increment = increment;
     }
 
+    @Deprecated(since = "4.25.0")
     public String getDecrement() {
         return decrement;
     }
 
+    @Deprecated(since = "4.25.0")
     public void setDecrement(String decrement) {
         this.decrement = decrement;
     }

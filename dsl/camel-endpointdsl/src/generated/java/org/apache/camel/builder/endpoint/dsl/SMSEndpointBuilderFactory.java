@@ -509,7 +509,8 @@ public interface SMSEndpointBuilderFactory {
         }
         /**
          * The request ID that Short Message Service returns in the response to
-         * the operation. The producer sets it, unless the exchange fails.
+         * the operation. The producer removes it before a request, and sets it
+         * from a response with the Code OK.
          * 
          * The option is a: {@code String} type.
          * 

@@ -24,7 +24,7 @@ public class A2AEndpointUriFactory extends org.apache.camel.support.component.En
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(36);
+        Set<String> props = new HashSet<>(38);
         props.add("agentCard");
         props.add("agentCardSource");
         props.add("allowLocalWebhookUrls");
@@ -47,6 +47,7 @@ public class A2AEndpointUriFactory extends org.apache.camel.support.component.En
         props.add("lazyStartProducer");
         props.add("maxConcurrentTasks");
         props.add("maxPayloadSize");
+        props.add("maxTaskHistory");
         props.add("name");
         props.add("oauthProfile");
         props.add("operation");
@@ -57,6 +58,7 @@ public class A2AEndpointUriFactory extends org.apache.camel.support.component.En
         props.add("returnImmediately");
         props.add("sseHeartbeatInterval");
         props.add("sseQueueCapacity");
+        props.add("sslContextParameters");
         props.add("streamingReadTimeout");
         props.add("taskQueueSize");
         props.add("validateAuth");

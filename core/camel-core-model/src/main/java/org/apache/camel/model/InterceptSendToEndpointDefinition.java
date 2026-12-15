@@ -157,7 +157,8 @@ public class InterceptSendToEndpointDefinition extends OutputDefinition<Intercep
     }
 
     /**
-     * Skip sending the {@link org.apache.camel.Exchange} to the original intended endpoint
+     * Whether to skip sending the message to the original endpoint. By default, the message is both intercepted and
+     * then sent to the original endpoint.
      *
      * @return the builder
      */
@@ -167,7 +168,7 @@ public class InterceptSendToEndpointDefinition extends OutputDefinition<Intercep
     }
 
     /**
-     * After sending to the endpoint then send the message to this url which allows to process its result.
+     * After sending to the endpoint then send the message to this uri which allows to process its result.
      *
      * @return the builder
      */

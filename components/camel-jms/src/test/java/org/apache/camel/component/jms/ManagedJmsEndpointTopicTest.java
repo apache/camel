@@ -28,7 +28,6 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.infra.core.CamelContextExtension;
 import org.apache.camel.test.infra.core.DefaultCamelContextExtension;
-import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -78,8 +77,7 @@ public class ManagedJmsEndpointTopicTest extends AbstractJMSTest {
 
         getMockEndpoint("mock:result").expectedMessageCount(2);
 
-        Awaitility.await().until(() -> context.getRoute("foo").getUptimeMillis() > 100 &&
-                context.getRoute("bar").getUptimeMillis() > 100);
+        JmsTestHelper.waitForJmsConsumersRegisteredWithDestination(context, "foo", "bar");
 
         template.sendBody("activemq:topic:start", "Hello World");
 

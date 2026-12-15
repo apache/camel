@@ -297,6 +297,7 @@ public class WireTapDefinition<Type extends ProcessorDefinition<Type>> extends T
      * {@link Message}, however the headers from the {@link Message} will still be used as well. In other words, the
      * variable is used instead of the message body, but everything else is as usual.
      */
+    @Override
     public WireTapDefinition<Type> variableReceive(String variableReceive) {
         throw new IllegalArgumentException("WireTap does not support variableReceive");
     }
@@ -309,6 +310,7 @@ public class WireTapDefinition<Type extends ProcessorDefinition<Type>> extends T
      * message, however the headers from the message will still be used as well. In other words, the variable is used
      * instead of the message body, but everything else is as usual.
      */
+    @Override
     public WireTapDefinition<Type> variableSend(String variableSend) {
         setVariableSend(variableSend);
         return this;

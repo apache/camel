@@ -23,6 +23,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.component.quartz.QuartzComponent;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.model.ModelCamelContext;
 import org.apache.camel.model.RouteDefinition;
@@ -51,7 +52,7 @@ public abstract class SpringScheduledRoutePolicyTest {
 
         // the route must not auto start: the scheduled start could otherwise fire (twice) before the route is
         // stopped by the test, when the startup is slow, and then nothing would start the route again
-        CamelContext context = startRouteWithPolicy("startPolicy", false);
+        CamelContext context = startRouteWithPolicy("startPolicy", false, true);
 
         MockEndpoint mock = context.getEndpoint("mock:success", MockEndpoint.class);
         mock.expectedMinimumMessageCount(1);
@@ -97,12 +98,17 @@ public abstract class SpringScheduledRoutePolicyTest {
     public void resumeTest() throws Exception {
         setUp();
 
-        CamelContext context = startRouteWithPolicy("resumePolicy");
+        // the scheduler must not run before the consumer is suspended: the scheduled resume could otherwise fire (twice)
+        // before that, when the startup is slow, and then nothing would resume the consumer
+        CamelContext context = startRouteWithPolicy("resumePolicy", true, false);
 
         MockEndpoint mock = context.getEndpoint("mock:success", MockEndpoint.class);
         mock.expectedMinimumMessageCount(1);
 
         ServiceHelper.suspendService(context.getRoute("testRoute").getConsumer());
+
+        // the consumer is suspended: the scheduled resume can fire now
+        context.getComponent("quartz", QuartzComponent.class).getScheduler().start();
 
         Awaitility.await().atMost(5, TimeUnit.SECONDS)
                 .untilAsserted(() -> assertTrue(ServiceHelper.isStarted(context.getRoute("testRoute").getConsumer())));
@@ -114,12 +120,14 @@ public abstract class SpringScheduledRoutePolicyTest {
     }
 
     private CamelContext startRouteWithPolicy(String policyBeanName) throws Exception {
-        return startRouteWithPolicy(policyBeanName, true);
+        return startRouteWithPolicy(policyBeanName, true, true);
     }
 
     @SuppressWarnings("unchecked")
-    private CamelContext startRouteWithPolicy(String policyBeanName, boolean autoStartup) throws Exception {
+    private CamelContext startRouteWithPolicy(String policyBeanName, boolean autoStartup, boolean autoStartScheduler)
+            throws Exception {
         CamelContext context = new DefaultCamelContext();
+        context.getComponent("quartz", QuartzComponent.class).setAutoStartScheduler(autoStartScheduler);
         List<RouteDefinition> routes = (List<RouteDefinition>) applicationContext.getBean("testRouteContext");
         RoutePolicy policy = applicationContext.getBean(policyBeanName, RoutePolicy.class);
         assertTrue(getTestType() == TestType.SIMPLE

@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SimpleBackOffTimerTest {
@@ -213,6 +214,49 @@ public class SimpleBackOffTimerTest {
         // task is removed
         assertEquals(0, timer.size());
         timer.close();
+    }
+
+    /**
+     * Regression test for CAMEL-27472: an {@link Error} thrown by the scheduled function must not silently abort the
+     * back-off task. The task must transition to {@link BackOffTimer.Task.Status#Failed} and invoke the completion
+     * callbacks, instead of silently dying and leaving the task in a zombie state.
+     */
+    @Test
+    void testErrorThrownByFunctionTransitionsToFailed() throws Exception {
+        final CountDownLatch completedLatch = new CountDownLatch(1);
+        final AtomicInteger invocationCount = new AtomicInteger();
+        final AtomicReference<Throwable> completionError = new AtomicReference<>();
+        final ScheduledExecutorService executor = Executors.newScheduledThreadPool(1);
+        final BackOff backOff = BackOff.builder().delay(10).removeOnComplete(false).build();
+        final SimpleBackOffTimer timer = new SimpleBackOffTimer(executor);
+
+        BackOffTimer.Task task = timer.schedule(
+                backOff,
+                context -> {
+                    invocationCount.incrementAndGet();
+                    // Throw an Error (not an Exception) to exercise the CAMEL-27472 fix
+                    throw new AssertionError("Simulated JVM Error (CAMEL-27472)");
+                });
+
+        task.whenComplete(
+                (context, throwable) -> {
+                    completionError.set(throwable);
+                    completedLatch.countDown();
+                });
+
+        try {
+            // The completion callback must be invoked even when the function throws an Error
+            assertTrue(completedLatch.await(30, TimeUnit.SECONDS),
+                    "Completion callback was never invoked after Error — back-off task silently died (CAMEL-27472)");
+            assertEquals(1, invocationCount.get(), "Function must have been called exactly once before the Error");
+            assertEquals(BackOffTimer.Task.Status.Failed, task.getStatus(),
+                    "Task status must be Failed after an Error, not stuck in Active");
+            assertInstanceOf(AssertionError.class, completionError.get(),
+                    "Completion callback must receive the original Error as the cause");
+        } finally {
+            executor.shutdownNow();
+            timer.close();
+        }
     }
 
     @Test

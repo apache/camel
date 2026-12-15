@@ -132,13 +132,13 @@ public final class AlibabaSlsHeaders {
 
     @Metadata(label = "producer",
               description = "The request ID that Simple Log Service returns in the response to the operation. The"
-                            + " producer sets it when the response has one.",
+                            + " producer removes it before a request, and sets it from the response.",
               javaType = "String")
     public static final String REQUEST_ID = AlibabaSlsProperties.REQUEST_ID;
 
     @Metadata(label = "producer",
-              description = "The HTTP status code of the response to the operation. The producer sets it, unless the"
-                            + " exchange fails.",
+              description = "The HTTP status code of the response to the operation. The producer removes it before a"
+                            + " request, and sets it from the response.",
               javaType = "Integer")
     public static final String STATUS_CODE = AlibabaSlsProperties.STATUS_CODE;
 

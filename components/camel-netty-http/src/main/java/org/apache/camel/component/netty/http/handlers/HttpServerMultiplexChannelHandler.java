@@ -16,11 +16,12 @@
  */
 package org.apache.camel.component.netty.http.handlers;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.channels.ClosedChannelException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.stream.Collectors;
@@ -36,12 +37,14 @@ import io.netty.handler.codec.http.HttpResponse;
 import io.netty.util.Attribute;
 import io.netty.util.AttributeKey;
 import org.apache.camel.Exchange;
+import org.apache.camel.component.netty.NettyServerBootstrapFactory;
 import org.apache.camel.component.netty.http.HttpServerConsumerChannelFactory;
 import org.apache.camel.component.netty.http.InboundStreamHttpRequest;
 import org.apache.camel.component.netty.http.NettyHttpConfiguration;
 import org.apache.camel.component.netty.http.NettyHttpConstants;
 import org.apache.camel.component.netty.http.NettyHttpConsumer;
 import org.apache.camel.support.RestConsumerContextPathMatcher;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.UnsafeUriCharactersEncoder;
 import org.slf4j.Logger;
@@ -69,8 +72,6 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
     private static final AttributeKey<HttpServerChannelHandler> SERVER_HANDLER_KEY = AttributeKey.valueOf("serverHandler");
     private final Set<HttpServerChannelHandler> consumers = new CopyOnWriteArraySet<>();
     private int port;
-    private String token;
-    private int len;
 
     public HttpServerMultiplexChannelHandler() {
         // must have default no-arg constructor to allow IoC containers to manage it
@@ -79,8 +80,6 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
     @Override
     public void init(int port) {
         this.port = port;
-        this.token = ":" + port;
-        this.len = token.length();
     }
 
     @Override
@@ -115,6 +114,38 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
     }
 
     @Override
+    public void channelActive(ChannelHandlerContext ctx) throws Exception {
+        // keep track of the accepted connection, so the server closes it when it stops, as ServerChannelHandler does in
+        // camel-netty. Otherwise the connection is only closed when the server shuts down a worker group it created
+        // itself, and a connection on a configured workerGroup stays open after the consumer has stopped
+        NettyServerBootstrapFactory factory = serverBootstrapFactory();
+        if (factory != null) {
+            factory.addChannel(ctx.channel());
+        }
+        super.channelActive(ctx);
+    }
+
+    @Override
+    public void channelInactive(ChannelHandlerContext ctx) throws Exception {
+        NettyServerBootstrapFactory factory = serverBootstrapFactory();
+        if (factory != null) {
+            factory.removeChannel(ctx.channel());
+        }
+        super.channelInactive(ctx);
+    }
+
+    private NettyServerBootstrapFactory serverBootstrapFactory() {
+        // the consumers of this handler listen on the same address, so they share the same server bootstrap factory
+        for (HttpServerChannelHandler handler : consumers) {
+            NettyServerBootstrapFactory factory = handler.getConsumer().getNettyServerBootstrapFactory();
+            if (factory != null) {
+                return factory;
+            }
+        }
+        return null;
+    }
+
+    @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) throws Exception {
         // store request, as this channel handler is created per pipeline
         HttpRequest request;
@@ -130,8 +161,8 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
         if (handler != null) {
 
             // special if its an OPTIONS request
-            boolean isRestrictedToOptions = handler.getConsumer().getEndpoint().getHttpMethodRestrict() != null
-                    && handler.getConsumer().getEndpoint().getHttpMethodRestrict().contains("OPTIONS");
+            boolean isRestrictedToOptions
+                    = HttpMethodRestrictHelper.isListed(handler.getConsumer().getEndpoint().getHttpMethodRestrict(), "OPTIONS");
             if ("OPTIONS".equals(request.method().name()) && !isRestrictedToOptions) {
                 String allowedMethods
                         = METHODS.stream().filter(m -> isHttpMethodAllowed(request, m)).collect(Collectors.joining(","));
@@ -222,15 +253,15 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
             }
         }
 
-        // need to strip out host and port etc, as we only need the context-path for matching
         if (method == null) {
             return null;
         }
 
-        String path = request.uri();
-        int idx = path.indexOf(token);
-        if (idx > -1) {
-            path = path.substring(idx + len);
+        // we only need the context-path for matching, so the scheme, host and port of an absolute-form request target
+        // are not part of it
+        String path = extractPath(request.uri());
+        if (path == null) {
+            return null;
         }
         // use the path as key to find the consumer handler to use
         path = pathAsKey(path);
@@ -272,6 +303,26 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
         return answer;
     }
 
+    /**
+     * The path of the request target, which selects the consumer: the raw path of the URI of an absolute-form target
+     * ({@code http://host:port/path?query}), and the target as it is for any other form, such as an origin-form target
+     * ({@code /path?query}), whose query is removed by {@link #pathAsKey(String)}.
+     *
+     * @param  uri the request target
+     * @return     the path, or {@code null} when an absolute-form target is not a valid URI
+     */
+    static String extractPath(String uri) {
+        if (StringHelper.startsWithIgnoreCase(uri, "http://") || StringHelper.startsWithIgnoreCase(uri, "https://")) {
+            try {
+                return new URI(uri).getRawPath();
+            } catch (URISyntaxException e) {
+                // no consumer for a target that is not a valid uri
+                return null;
+            }
+        }
+        return uri;
+    }
+
     private static String pathAsKey(String path) {
         // cater for default path
         if (path == null || path.equals("/")) {
@@ -290,7 +341,7 @@ public class HttpServerMultiplexChannelHandler extends SimpleChannelInboundHandl
     }
 
     private static boolean matchRestMethod(String method, String restrict) {
-        return restrict == null || restrict.toLowerCase(Locale.ENGLISH).contains(method.toLowerCase(Locale.ENGLISH));
+        return HttpMethodRestrictHelper.isMethodAllowed(restrict, method);
     }
 
 }

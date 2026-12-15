@@ -40,7 +40,7 @@ public class BrowseDevConsole extends AbstractDevConsole {
 
     public record BrowseEntry(
             @Metadata(description = "The endpoint URI") String endpointUri,
-            @Metadata(description = "Number of messages on the endpoint (when messages are dumped without freshSize, it is at most the limit)") int queueSize,
+            @Metadata(description = "Number of messages on the endpoint (when messages are dumped without freshSize or tail, it is at most the limit)") int queueSize,
             @Metadata(description = "The maximum number of messages browsed and returned (only present when messages were dumped)") Integer limit,
             @Metadata(description = "The index of the first returned message among the browsed messages (only present when messages were dumped)") Integer position,
             @Metadata(description = "Epoch time in milliseconds of the first message (only present when available)") Long firstTimestamp,
@@ -67,7 +67,7 @@ public class BrowseDevConsole extends AbstractDevConsole {
     public static final String LIMIT = "limit";
 
     @Metadata(label = "query",
-              description = "Returns only the last N of the browsed messages. Without freshSize only the first limit messages are browsed, so the last N are taken from those",
+              description = "Returns only the last N messages of the endpoint, and no more than limit of them. All the messages of the endpoint are browsed to find them, as with freshSize",
               javaType = "java.lang.Integer")
     public static final String TAIL = "tail";
 
@@ -134,11 +134,14 @@ public class BrowseDevConsole extends AbstractDevConsole {
             if (endpoint instanceof BrowsableEndpoint be && (filter == null || matches(endpoint, filter))) {
 
                 if (dump) {
-                    List<Exchange> list = freshSize ? be.getExchanges(Integer.MAX_VALUE, null) : be.getExchanges(max, null);
+                    // the last messages can only be found by browsing all of them
+                    List<Exchange> list = freshSize || pos > 0
+                            ? be.getExchanges(Integer.MAX_VALUE, null) : be.getExchanges(max, null);
                     int queueSize = list != null ? list.size() : 0;
                     int begin = 0;
                     if (list != null && pos > 0) {
-                        begin = Math.max(0, list.size() - pos);
+                        // the last N messages, but no more than the limit
+                        begin = Math.max(0, list.size() - Math.min(pos, max));
                         list = list.subList(begin, list.size());
                     }
                     if (list != null && list.size() > max) {
@@ -185,11 +188,14 @@ public class BrowseDevConsole extends AbstractDevConsole {
         for (Endpoint endpoint : endpoints) {
             if (endpoint instanceof BrowsableEndpoint be && (filter == null || matches(endpoint, filter))) {
                 if (dump) {
-                    List<Exchange> list = freshSize ? be.getExchanges(Integer.MAX_VALUE, null) : be.getExchanges(max, null);
+                    // the last messages can only be found by browsing all of them
+                    List<Exchange> list = freshSize || pos > 0
+                            ? be.getExchanges(Integer.MAX_VALUE, null) : be.getExchanges(max, null);
                     int queueSize = list != null ? list.size() : 0;
                     int begin = 0;
                     if (list != null && pos > 0) {
-                        begin = Math.max(0, list.size() - pos);
+                        // the last N messages, but no more than the limit
+                        begin = Math.max(0, list.size() - Math.min(pos, max));
                         list = list.subList(begin, list.size());
                     }
                     if (list != null && list.size() > max) {

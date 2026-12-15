@@ -23,8 +23,8 @@ import org.apache.camel.Route;
 import org.apache.camel.health.HealthCheck;
 import org.apache.camel.health.HealthCheckAware;
 import org.apache.camel.health.HealthCheckResultBuilder;
-import org.apache.camel.spi.HttpResponseAware;
 import org.apache.camel.support.DefaultConsumer;
+import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -83,11 +83,9 @@ public class ConsumerHealthCheck extends RouteHealthCheck {
                     Throwable cause = result.getError().get();
                     builder.error(cause);
                     // if the caused exception is HTTP response aware then include the response status code
-                    if (cause instanceof HttpResponseAware httpResponseAware) {
-                        int code = httpResponseAware.getHttpResponseCode();
-                        if (code > 0) {
-                            builder.detail(HealthCheck.HTTP_RESPONSE_CODE, code);
-                        }
+                    Integer code = ExceptionHelper.getHttpResponseCode(cause);
+                    if (code != null) {
+                        builder.detail(HealthCheck.HTTP_RESPONSE_CODE, code);
                     }
                 }
                 builder.details(result.getDetails());

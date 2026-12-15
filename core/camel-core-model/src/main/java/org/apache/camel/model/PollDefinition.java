@@ -56,7 +56,8 @@ public class PollDefinition extends NoOutputDefinition<PollDefinition> implement
     protected EndpointConsumerBuilder endpointConsumerBuilder;
 
     @XmlAttribute
-    @Metadata(description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.")
+    @Metadata(description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+                            + " The received body is stored only in this variable, and not on the current message.")
     private String variableReceive;
     @XmlAttribute
     @Metadata(required = true,

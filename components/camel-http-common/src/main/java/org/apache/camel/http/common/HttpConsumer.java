@@ -19,6 +19,7 @@ package org.apache.camel.http.common;
 import org.apache.camel.Processor;
 import org.apache.camel.Suspendable;
 import org.apache.camel.support.DefaultConsumer;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 
 public class HttpConsumer extends DefaultConsumer implements Suspendable {
     protected volatile boolean canConnected;
@@ -53,6 +54,12 @@ public class HttpConsumer extends DefaultConsumer implements Suspendable {
 
     public String getPath() {
         return getEndpoint().getPath();
+    }
+
+    @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        HttpMethodRestrictHelper.validate(getEndpoint().getHttpMethodRestrict());
     }
 
     @Override

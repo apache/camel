@@ -1,4 +1,5 @@
 = Why did you choose the name Camel?
+:description: Why the project is called Camel: Concise Application Message Exchange Language, plus the other reasons and cheesy tag lines the team came up with.
 
 * it stands for Concise Application Message Exchange Language (i.e. the
 Java xref:ROOT:dsl.adoc[DSL] for routing)

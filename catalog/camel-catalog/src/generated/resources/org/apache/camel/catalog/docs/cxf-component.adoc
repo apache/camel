@@ -132,7 +132,7 @@ See more details in the https://cxf.apache.org/docs/http-transport.html[CXF Tran
 === Camel JBang and Camel Main: the platform-http server
 
 In Camel JBang (the Camel CLI), a cxf consumer is served on the platform-http server, the same Vert.x HTTP server
-(port, bind address, TLS and authentication of `camel.server.*`) that serves REST and platform-http routes. In a Camel
+(port, bind address, TLS and authentication of `+camel.server.*+`) that serves REST and platform-http routes. In a Camel
 Main application, add the `camel-cxf-platform-http` dependency (with `camel-platform-http-main`) to do the same. See
 xref:others:cxf-platform-http.adoc[CXF Platform HTTP].
 
@@ -232,9 +232,9 @@ A producer that calls this service:
 ----
 
 Other WS-Security features, such as a Timestamp, a signature or encryption, are set up with the CXF properties in
-`properties.*`, or with CXF interceptors or a `cxfConfigurer` in Java code. A value of `properties.*` that is a
-`#bean:name` reference is resolved from the registry, for example
-`properties.security.callback-handler=#bean:myCallbackHandler`. A plain `#name` is not resolved.
+`+properties.*+`, or with CXF interceptors or a `cxfConfigurer` in Java code. A value of `+properties.*+` that is a
+`+#bean:name+` reference is resolved from the registry, for example
+`+properties.security.callback-handler=#bean:myCallbackHandler+`. A plain `+#name+` is not resolved.
 
 == Usage
 
@@ -393,9 +393,9 @@ The same configuration in Spring XML:
 === HTTP headers of the reply
 
 The `cxf` consumer returns the headers of the reply message as HTTP response headers, except the ones the
-`headerFilterStrategy` filters, such as the `Camel*` headers. The headers of the request stay on the message unless
+`headerFilterStrategy` filters, such as the `+Camel*+` headers. The headers of the request stay on the message unless
 the route removes them, so the consumer also leaves out the common HTTP request headers, such as `Authorization`,
-`Cookie`, `Host`, `User-Agent` and the `Accept` and `If-*` headers (the same list as `platform-http`), compared
+`Cookie`, `Host`, `User-Agent` and the `Accept` and `+If-*+` headers (the same list as `platform-http`), compared
 without regard to case.
 
 The other headers are returned, both the ones the route set for the reply and the other headers of the request, such

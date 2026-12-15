@@ -73,7 +73,7 @@ public interface SshComponentBuilderFactory {
         
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -521,7 +521,9 @@ public interface SshComponentBuilderFactory {
          * proposes, in order of preference, for example
          * mlkem768x25519-sha256,curve25519-sha256. It replaces the default list
          * of Apache MINA SSHD, which already proposes the post-quantum hybrid
-         * algorithms. Names that are not known are skipped with a warning.
+         * algorithms, and which Camel reorders to propose mlkem768x25519-sha256
+         * ahead of sntrup761x25519-sha512. Names that are not known are skipped
+         * with a warning.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

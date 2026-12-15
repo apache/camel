@@ -103,9 +103,8 @@ public class FilterDefinition extends OutputExpressionNode {
     }
 
     /**
-     * Name of exchange property to use for storing the status of the filtering.
-     *
-     * Setting this allows to know if the filter predicate evaluated as true or false.
+     * Name of an exchange property to store whether the filter predicate matched or not. The value is stored as a
+     * boolean.
      */
     public FilterDefinition statusPropertyName(String statusPropertyName) {
         this.statusPropertyName = statusPropertyName;

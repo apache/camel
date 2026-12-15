@@ -117,8 +117,10 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
                             + " request itself, with status 200 and an Allow header that lists the HTTP methods it accepts.")
     boolean optionsEnabled;
     @UriParam(label = "consumer",
-              description = "Comma-separated list of the HTTP methods that the consumer accepts, such as GET,POST. A request"
-                            + " with another method gets the 405 Method Not Allowed response.")
+              description = "Comma-separated list of the HTTP methods that the consumer accepts, such as GET,POST. Each"
+                            + " method is trimmed and compared ignoring case. A request with another method gets the 405"
+                            + " Method Not Allowed response. Use all, or leave the option unset, to accept all methods."
+                            + " A blank value fails the consumer at startup.")
     String httpMethodRestrict;
     @UriParam(label = "consumer",
               description = "The buffer size, in bytes, of the HTTP servlet response (ServletResponse.setBufferSize), which"

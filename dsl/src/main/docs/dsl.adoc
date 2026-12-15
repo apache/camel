@@ -1,4 +1,5 @@
 = Domain Specific Languages
+:description: The Camel components that load routes from files in the supported DSLs, such as Java, XML and YAML.
 :doctitle: DSL
 
 == {doctitle} components

@@ -28,6 +28,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.KeyModifiers;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
@@ -64,19 +65,19 @@ class SemanticMetadataCompletionTest {
             var security = new SemanticCompletionContext("security", false);
             await().atMost(5, TimeUnit.SECONDS)
                     .untilAsserted(() -> assertThat(assist.provideSemanticCompletions(security).getNow(List.of()))
-                            .extracting(AutocompletePopup.CompletionItem::key)
+                            .extracting(CompletionItem::key)
                             .containsExactly("injection", "{{custom.operation}}"));
             assertThat(assist.provideSemanticCompletions(security).getNow(List.of()).get(0).description())
                     .contains("returns boolean");
             var decisions = new SemanticCompletionContext("decisions", true);
             await().atMost(5, TimeUnit.SECONDS)
                     .untilAsserted(() -> assertThat(assist.provideSemanticCompletions(decisions).getNow(List.of()))
-                            .extracting(AutocompletePopup.CompletionItem::key)
+                            .extracting(CompletionItem::key)
                             .containsExactly("boolean", "choice", "score", "{{custom.operation}}"));
             var missing = new SemanticCompletionContext("missing", false);
             await().atMost(5, TimeUnit.SECONDS)
                     .untilAsserted(() -> assertThat(assist.provideSemanticCompletions(missing).getNow(List.of()))
-                            .extracting(AutocompletePopup.CompletionItem::key).containsExactly("{{custom.operation}}"));
+                            .extracting(CompletionItem::key).containsExactly("{{custom.operation}}"));
             assertThat(runtime.requests).hasValue(3);
         }
     }
@@ -87,12 +88,12 @@ class SemanticMetadataCompletionTest {
             var completions = new SemanticCompletions(runtime);
             var context = new SemanticCompletionContext(null, false);
             await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(completions.provide(context).getNow(List.of()))
-                    .extracting(AutocompletePopup.CompletionItem::key).containsExactly("injection"));
+                    .extracting(CompletionItem::key).containsExactly("injection"));
             runtime.selectedPid = "second";
             await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(completions.provide(context).getNow(List.of()))
-                    .extracting(AutocompletePopup.CompletionItem::key).containsExactly("classify"));
+                    .extracting(CompletionItem::key).containsExactly("classify"));
             runtime.selectedPid = "project";
-            assertThat(completions.provide(context).getNow(List.of())).extracting(AutocompletePopup.CompletionItem::key)
+            assertThat(completions.provide(context).getNow(List.of())).extracting(CompletionItem::key)
                     .containsExactly("classify");
             runtime.selectedPid = "stopped";
             assertThat(completions.provide(context).getNow(List.of())).isEmpty();
@@ -106,7 +107,7 @@ class SemanticMetadataCompletionTest {
             var completions = new SemanticCompletions(runtime);
             await().atMost(5, TimeUnit.SECONDS)
                     .untilAsserted(() -> assertThat(completions.provide(new SemanticCompletionContext("mixed", false))
-                            .getNow(List.of())).extracting(AutocompletePopup.CompletionItem::key).containsExactly("Detect"));
+                            .getNow(List.of())).extracting(CompletionItem::key).containsExactly("Detect"));
             assertThat(completions.provide(new SemanticCompletionContext("mixed", true)).getNow(List.of())).isEmpty();
             assertThat(runtime.requests).hasValue(1);
         }
@@ -124,7 +125,7 @@ class SemanticMetadataCompletionTest {
             await().atMost(5, TimeUnit.SECONDS)
                     .untilAsserted(() -> assertThat(
                             completions.provide(new SemanticCompletionContext("decisions", false)).getNow(List.of()))
-                            .extracting(AutocompletePopup.CompletionItem::key).containsExactly("boolean", "choice", "score"));
+                            .extracting(CompletionItem::key).containsExactly("boolean", "choice", "score"));
         }
     }
 
@@ -160,7 +161,7 @@ class SemanticMetadataCompletionTest {
 
     @Test
     void delayedResponseOpensCompletionWithoutAnotherTab(@TempDir Path directory) throws Exception {
-        var response = new CompletableFuture<List<AutocompletePopup.CompletionItem>>();
+        var response = new CompletableFuture<List<CompletionItem>>();
         var viewer = waitingForMetadata(directory, response);
         response.complete(injection());
         viewer.completion().refreshSemanticCompletion();
@@ -170,7 +171,7 @@ class SemanticMetadataCompletionTest {
 
     @Test
     void enterDoesNotAcceptAnUnseenResponse(@TempDir Path directory) throws Exception {
-        var response = new CompletableFuture<List<AutocompletePopup.CompletionItem>>();
+        var response = new CompletableFuture<List<CompletionItem>>();
         var viewer = waitingForMetadata(directory, response);
         response.complete(injection());
         viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER));
@@ -180,7 +181,7 @@ class SemanticMetadataCompletionTest {
 
     @Test
     void discardingEditsCancelsPendingMetadata(@TempDir Path directory) throws Exception {
-        var response = new CompletableFuture<List<AutocompletePopup.CompletionItem>>();
+        var response = new CompletableFuture<List<CompletionItem>>();
         var viewer = waitingForMetadata(directory, response);
         viewer.handleKeyEvent(KeyEvent.ofChar(' '));
         viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.TAB));
@@ -193,7 +194,7 @@ class SemanticMetadataCompletionTest {
 
     @Test
     void cancelledRequestCannotReopenCompletion(@TempDir Path directory) throws Exception {
-        var response = new CompletableFuture<List<AutocompletePopup.CompletionItem>>();
+        var response = new CompletableFuture<List<CompletionItem>>();
         var viewer = waitingForMetadata(directory, response);
         viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.LEFT));
         viewer.handleKeyEvent(KeyEvent.ofKey(KeyCode.RIGHT));
@@ -204,7 +205,7 @@ class SemanticMetadataCompletionTest {
     }
 
     private static SourceViewer waitingForMetadata(
-            Path directory, CompletableFuture<List<AutocompletePopup.CompletionItem>> response)
+            Path directory, CompletableFuture<List<CompletionItem>> response)
             throws Exception {
         Path file = directory.resolve("route.yaml");
         Files.writeString(file, "- semantic:\n    evaluation:\n      check:\n        operation:\n        expert: security");
@@ -222,9 +223,9 @@ class SemanticMetadataCompletionTest {
         return viewer;
     }
 
-    private static List<AutocompletePopup.CompletionItem> injection() {
+    private static List<CompletionItem> injection() {
         return List
-                .of(new AutocompletePopup.CompletionItem("injection", "Detect injection", "string", null, false, null, null));
+                .of(new CompletionItem("injection", "Detect injection", "string", null, false, null, null));
     }
 
     private static SemanticCompletionContext at(String yaml, int row) {

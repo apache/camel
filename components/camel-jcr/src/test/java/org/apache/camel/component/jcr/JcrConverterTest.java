@@ -17,8 +17,10 @@
 package org.apache.camel.component.jcr;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.util.Calendar;
 
+import javax.jcr.PropertyType;
 import javax.jcr.Value;
 
 import org.apache.camel.TypeConverter;
@@ -34,6 +36,7 @@ import org.apache.jackrabbit.value.StringValue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -95,6 +98,45 @@ public class JcrConverterTest {
     @Test
     public void testStringValueConverter() {
         assertJcrConverterAvailable(StringValue.class, "plain text");
+    }
+
+    @Test
+    public void testLongValueConverter() throws Exception {
+        Long expected = Long.MAX_VALUE;
+        Value value = converter.convertTo(Value.class, expected);
+        assertNotNull(value);
+        assertEquals(PropertyType.LONG, value.getType());
+        assertEquals(expected.longValue(), value.getLong());
+        assertEquals(expected, converter.convertTo(Long.class, value));
+    }
+
+    @Test
+    public void testIntegerValueConverter() throws Exception {
+        Value value = converter.convertTo(Value.class, Integer.MIN_VALUE);
+        assertNotNull(value);
+        assertEquals(PropertyType.LONG, value.getType());
+        assertEquals((long) Integer.MIN_VALUE, value.getLong());
+        assertEquals(Long.valueOf(Integer.MIN_VALUE), converter.convertTo(Long.class, value));
+    }
+
+    @Test
+    public void testDoubleValueConverter() throws Exception {
+        Double expected = -1.25;
+        Value value = converter.convertTo(Value.class, expected);
+        assertNotNull(value);
+        assertEquals(PropertyType.DOUBLE, value.getType());
+        assertEquals(expected.doubleValue(), value.getDouble());
+        assertEquals(expected, converter.convertTo(Double.class, value));
+    }
+
+    @Test
+    public void testDecimalValueConverter() throws Exception {
+        BigDecimal expected = new BigDecimal("1234567890.123456789");
+        Value value = converter.convertTo(Value.class, expected);
+        assertNotNull(value);
+        assertEquals(PropertyType.DECIMAL, value.getType());
+        assertEquals(expected, value.getDecimal());
+        assertEquals(expected, converter.convertTo(BigDecimal.class, value));
     }
 
     private void assertJcrConverterAvailable(Class<?> expected, Object object) {

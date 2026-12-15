@@ -38,7 +38,9 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.CamelContextAware;
 import org.apache.camel.Component;
+import org.apache.camel.NoSuchBeanException;
 import org.apache.camel.PropertyBindingException;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.spi.BeanIntrospection;
@@ -1728,7 +1730,7 @@ public final class PropertyBindingSupport {
                 if (param instanceof String str) {
                     String ref = StringHelper.removeLeadingAndEndingQuotes(str);
                     if (ref.startsWith("#")) {
-                        Object bean = doResolveBean(camelContext, ref, placeholder);
+                        Object bean = resolveParameterReference(camelContext, ref, paramType, placeholder);
                         if (bean != null) {
                             val = bean;
                         }
@@ -1826,22 +1828,27 @@ public final class PropertyBindingSupport {
     public static Object newInstanceFactoryParameters(
             CamelContext camelContext, Class<?> type, String factoryMethod, String parameters)
             throws Exception {
-        return doNewInstanceFactoryParameters(camelContext, type, factoryMethod, parameters, true);
+        return doNewInstanceFactoryParameters(camelContext, type, null, factoryMethod, parameters, true);
     }
 
+    /**
+     * Calls the factory method with the given parameters: a static method of the type, or when a factory bean instance
+     * is given, a static or instance method of that bean.
+     */
     private static Object doNewInstanceFactoryParameters(
-            CamelContext camelContext, Class<?> type, String factoryMethod, String parameters, boolean placeholder)
+            CamelContext camelContext, Class<?> type, Object factoryBean, String factoryMethod, String parameters,
+            boolean placeholder)
             throws Exception {
         // keep quotes as we need to understand the parameter type if its boolean,numbers or string (quoted)
         String[] params = StringQuoteHelper.splitSafeQuote(parameters, ',', true, true);
-        Method found = findMatchingFactoryMethod(camelContext, type.getMethods(), factoryMethod, params);
+        Method found = findMatchingFactoryMethod(camelContext, type.getMethods(), factoryMethod, params, factoryBean != null);
         if (found == null) {
             // fallback with unquoted parameters as some may have been using property placeholders to inject their values
             String[] params2 = new String[params.length];
             for (int i = 0; i < params.length; i++) {
                 params2[i] = StringHelper.removeLeadingAndEndingQuotes(params[i]);
             }
-            found = findMatchingFactoryMethod(camelContext, type.getMethods(), factoryMethod, params2);
+            found = findMatchingFactoryMethod(camelContext, type.getMethods(), factoryMethod, params2, factoryBean != null);
         }
         if (found != null) {
             Object[] arr = new Object[found.getParameterCount()];
@@ -1853,7 +1860,7 @@ public final class PropertyBindingSupport {
                 if (param instanceof String str) {
                     String ref = removeLeadingAndEndingQuotes(str);
                     if (ref.startsWith("#")) {
-                        Object bean = doResolveBean(camelContext, ref, placeholder);
+                        Object bean = resolveParameterReference(camelContext, ref, paramType, placeholder);
                         if (bean != null) {
                             val = bean;
                         }
@@ -1873,7 +1880,7 @@ public final class PropertyBindingSupport {
                 arr[i] = val;
             }
 
-            return found.invoke(null, arr);
+            return found.invoke(Modifier.isStatic(found.getModifiers()) ? null : factoryBean, arr);
         }
         return null;
     }
@@ -1887,10 +1894,11 @@ public final class PropertyBindingSupport {
      * @param  methods       the methods
      * @param  factoryMethod the name of the factory method
      * @param  params        the parameters
+     * @param  instance      whether instance methods are allowed (the factory is a bean), or only static methods
      * @return               the constructor, or null if no matching constructor can be found
      */
     private static Method findMatchingFactoryMethod(
-            CamelContext camelContext, Method[] methods, String factoryMethod, String[] params) {
+            CamelContext camelContext, Method[] methods, String factoryMethod, String[] params, boolean instance) {
         List<Method> candidates = new ArrayList<>();
         Method fallbackCandidate = null;
 
@@ -1899,8 +1907,8 @@ public final class PropertyBindingSupport {
             if (!factoryMethod.equals(method.getName())) {
                 continue;
             }
-            // must be a public static method that returns something
-            if (!Modifier.isStatic(method.getModifiers())
+            // must be a public (static unless the factory is a bean) method that returns something
+            if (!instance && !Modifier.isStatic(method.getModifiers())
                     || !Modifier.isPublic(method.getModifiers())
                     || method.getReturnType() == Void.TYPE) {
                 continue;
@@ -2105,6 +2113,59 @@ public final class PropertyBindingSupport {
     }
 
     /**
+     * Resolves a constructor or factory method argument that starts with #. A plain <code>#name</code> refers to the
+     * bean of that name, as in the other values of property binding; the other forms (<code>#bean:</code>,
+     * <code>#type:</code>, <code>#class:</code> and so on) are resolved by {@link #resolveBean(CamelContext, Object)}.
+     * When there is no bean of that name, the text is kept for a String (or Object) argument, such as a color
+     * <code>#ff0000</code>, and an argument of another type fails instead of getting null.
+     */
+    private static Object resolveParameterReference(
+            CamelContext camelContext, String ref, Class<?> paramType, boolean placeholder)
+            throws Exception {
+        if (!isPlainReference(ref)) {
+            return doResolveBean(camelContext, ref, placeholder);
+        }
+        String name = ref.substring(1);
+        if (placeholder) {
+            name = camelContext.resolvePropertyPlaceholders(name);
+        }
+        Object bean = CamelContextHelper.lookup(camelContext, name);
+        if (bean != null) {
+            return bean;
+        }
+        if (paramType.isAssignableFrom(String.class)) {
+            return ref;
+        }
+        throw new NoSuchBeanException(name, paramType.getName());
+    }
+
+    /**
+     * Whether the value is a plain reference <code>#name</code>, and not one of the prefixed forms that
+     * {@link #resolveBean(CamelContext, Object)} resolves.
+     */
+    private static boolean isPlainReference(String value) {
+        return value.length() > 1 && value.startsWith("#")
+                && !value.equals("#autowired")
+                && !value.startsWith("#bean:")
+                && !value.startsWith("#class:")
+                && !value.startsWith("#type:")
+                && !value.startsWith("#property:")
+                && !value.startsWith("#valueAs(");
+    }
+
+    /**
+     * Whether the class has a public no-arg instance (not static) method of the name that returns something.
+     */
+    private static boolean isInstanceFactoryMethod(Class<?> type, String name) {
+        try {
+            Method method = type.getMethod(name);
+            return !Modifier.isStatic(method.getModifiers()) && method.getReturnType() != Void.TYPE;
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
+    }
+
+    /**
      * Resolves the value as either a class, type or bean.
      *
      * @param  camelContext the camel context
@@ -2152,6 +2213,7 @@ public final class PropertyBindingSupport {
             Class<?> type = camelContext.getClassResolver().resolveMandatoryClass(className);
             if (factoryMethod != null) {
                 Class<?> factoryClass;
+                Object factoryBean = null;
                 String typeOrRef = StringHelper.before(factoryMethod, ":");
                 if (typeOrRef != null) {
                     // use another class with factory method
@@ -2160,6 +2222,7 @@ public final class PropertyBindingSupport {
                     Object existing = camelContext.getRegistry().lookupByName(typeOrRef);
                     if (existing != null) {
                         factoryClass = existing.getClass();
+                        factoryBean = existing;
                     } else {
                         factoryClass = camelContext.getClassResolver().resolveMandatoryClass(typeOrRef);
                     }
@@ -2170,7 +2233,12 @@ public final class PropertyBindingSupport {
                 }
                 if (parameters != null) {
                     Class<?> target = factoryClass != null ? factoryClass : type;
-                    answer = doNewInstanceFactoryParameters(camelContext, target, factoryMethod, parameters, placeholder);
+                    answer = doNewInstanceFactoryParameters(camelContext, target, factoryBean, factoryMethod, parameters,
+                            placeholder);
+                } else if (factoryBean != null && isInstanceFactoryMethod(factoryClass, factoryMethod)) {
+                    // an instance factory method of a bean in the registry (the injector only calls static methods)
+                    answer = factoryClass.getMethod(factoryMethod).invoke(factoryBean);
+                    CamelContextAware.trySetCamelContext(answer, camelContext);
                 } else {
                     answer = camelContext.getInjector().newInstance(type, factoryClass, factoryMethod);
                 }

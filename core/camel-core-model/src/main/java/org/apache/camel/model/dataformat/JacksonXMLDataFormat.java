@@ -368,9 +368,7 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * To enable pretty printing output nicely formatted.
-         * <p>
-         * Is by default false.
+         * Whether to enable pretty printing output nicely formatted. Is by default false.
          */
         public Builder prettyPrint(String prettyPrint) {
             this.prettyPrint = prettyPrint;
@@ -378,9 +376,7 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * To enable pretty printing output nicely formatted.
-         * <p>
-         * Is by default false.
+         * Whether to enable pretty printing output nicely formatted. Is by default false.
          */
         public Builder prettyPrint(boolean prettyPrint) {
             this.prettyPrint = Boolean.toString(prettyPrint);
@@ -388,7 +384,7 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * Class name of the java type to use when unmarshalling
+         * Class name of the java type to use when unmarshalling.
          */
         public Builder unmarshalTypeName(String unmarshalTypeName) {
             this.unmarshalTypeName = unmarshalTypeName;
@@ -405,8 +401,8 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
 
         /**
          * When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson
-         * you can use JSON views to accomplish this. This option is to refer to the class which has @JsonView
-         * annotations
+         * you can use JSON views to accomplish this. This option is to refer to the class which has &#64;JsonView
+         * annotations.
          */
         public Builder jsonViewTypeName(String jsonViewTypeName) {
             this.jsonViewTypeName = jsonViewTypeName;
@@ -424,8 +420,8 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * If you want to marshal a pojo to JSON, and the pojo has some fields with null values. And you want to skip
-         * these null values, you can set this option to <code>NON_NULL</code>
+         * If you want to marshal a POJO to JSON, and the POJO has some fields with null values. And you want to skip
+         * these null values, you can set this option to NON_NULL.
          */
         public Builder include(String include) {
             this.include = include;
@@ -433,8 +429,7 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * Used for JMS users to allow the JMSType header from the JMS spec to specify a FQN classname to use to
-         * unmarshal to.
+         * Whether to allow the JMSType header from the JMS spec to specify a FQN classname to use to unmarshal to.
          */
         public Builder allowJmsType(String allowJmsType) {
             this.allowJmsType = allowJmsType;
@@ -442,8 +437,7 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * Used for JMS users to allow the JMSType header from the JMS spec to specify a FQN classname to use to
-         * unmarshal to.
+         * Whether to allow the JMSType header from the JMS spec to specify a FQN classname to use to unmarshal to.
          */
         public Builder allowJmsType(boolean allowJmsType) {
             this.allowJmsType = Boolean.toString(allowJmsType);
@@ -452,7 +446,7 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
 
         /**
          * Refers to a custom collection type to lookup in the registry to use. This option should rarely be used, but
-         * allows to use different collection types than java.util.Collection based as default.
+         * allows using different collection types than java.util.Collection based as default.
          */
         public Builder collectionTypeName(String collectionTypeName) {
             this.collectionTypeName = collectionTypeName;
@@ -465,7 +459,7 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * To unmarshal to a List of Map or a List of Pojo.
+         * Whether to unmarshal to a List of Map or a List of Pojo.
          */
         public Builder useList(String useList) {
             this.useList = useList;
@@ -473,7 +467,7 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * To unmarshal to a List of Map or a List of Pojo.
+         * Whether to unmarshal to a List of Map or a List of Pojo.
          */
         public Builder useList(boolean useList) {
             this.useList = Boolean.toString(useList);
@@ -481,7 +475,7 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * Whether to enable the JAXB annotations module when using jackson. When enabled then JAXB annotations can be
+         * Whether to enable the JAXB annotations module when using Jackson. When enabled then JAXB annotations can be
          * used by Jackson.
          */
         public Builder enableJaxbAnnotationModule(String enableJaxbAnnotationModule) {
@@ -490,7 +484,7 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * Whether to enable the JAXB annotations module when using jackson. When enabled then JAXB annotations can be
+         * Whether to enable the JAXB annotations module when using Jackson. When enabled then JAXB annotations can be
          * used by Jackson.
          */
         public Builder enableJaxbAnnotationModule(boolean enableJaxbAnnotationModule) {
@@ -516,14 +510,11 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * Set of features to enable on the Jackson <code>com.fasterxml.jackson.databind.ObjectMapper</code>.
-         * <p>
-         * The features should be a name that matches an enum from
-         * <code>com.fasterxml.jackson.databind.SerializationFeature</code>,
-         * <code>com.fasterxml.jackson.databind.DeserializationFeature</code>, or
-         * <code>com.fasterxml.jackson.databind.MapperFeature</code>
-         * <p>
-         * Multiple features can be separated by comma
+         * Set of features to enable on the Jackson ObjectMapper. The features should be a name that matches a enum from
+         * SerializationFeature, DeserializationFeature, MapperFeature, DateTimeFeature, EnumFeature, JsonNodeFeature,
+         * StreamReadFeature, StreamWriteFeature, XmlReadFeature or XmlWriteFeature. Multiple features can be separated
+         * by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g.
+         * SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name.
          */
         public Builder enableFeatures(String enableFeatures) {
             this.enableFeatures = enableFeatures;
@@ -531,14 +522,11 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * Set of features to disable on the Jackson <code>com.fasterxml.jackson.databind.ObjectMapper</code>.
-         * <p>
-         * The features should be a name that matches an enum from
-         * <code>com.fasterxml.jackson.databind.SerializationFeature</code>,
-         * <code>com.fasterxml.jackson.databind.DeserializationFeature</code>, or
-         * <code>com.fasterxml.jackson.databind.MapperFeature</code>
-         * <p>
-         * Multiple features can be separated by comma
+         * Set of features to disable on the Jackson ObjectMapper. The features should be a name that matches a enum
+         * from SerializationFeature, DeserializationFeature, MapperFeature, DateTimeFeature, EnumFeature,
+         * JsonNodeFeature, StreamReadFeature, StreamWriteFeature, XmlReadFeature or XmlWriteFeature. Multiple features
+         * can be separated by comma. When using Jackson 3, a feature can be qualified with its enum class name (e.g.
+         * SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name.
          */
         public Builder disableFeatures(String disableFeatures) {
             this.disableFeatures = disableFeatures;
@@ -546,10 +534,8 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * If enabled then Jackson is allowed to attempt to use the CamelJacksonUnmarshalType header during the
-         * unmarshalling.
-         * <p>
-         * This should only be enabled when desired to be used.
+         * Whether to allow Jackson to use the CamelJacksonUnmarshalType header during unmarshalling. Should only be
+         * enabled when desired.
          */
         public Builder allowUnmarshallType(String allowUnmarshallType) {
             this.allowUnmarshallType = allowUnmarshallType;
@@ -557,10 +543,8 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * If enabled then Jackson is allowed to attempt to use the CamelJacksonUnmarshalType header during the
-         * unmarshalling.
-         * <p>
-         * This should only be enabled when desired to be used.
+         * Whether to allow Jackson to use the CamelJacksonUnmarshalType header during unmarshalling. Should only be
+         * enabled when desired.
          */
         public Builder allowUnmarshallType(boolean allowUnmarshallType) {
             this.allowUnmarshallType = Boolean.toString(allowUnmarshallType);
@@ -586,10 +570,8 @@ public class JacksonXMLDataFormat extends DataFormatDefinition implements Conten
         }
 
         /**
-         * Sets the maximum string length (in chars or bytes, depending on input context). The default is 20,000,000.
-         * This limit is not exact, the limit is applied when we increase internal buffer sizes and an exception will
-         * happen at sizes greater than this limit. Some text values that are a little bigger than the limit may be
-         * treated as valid but no text values with sizes less than or equal to this limit will be treated as invalid.
+         * Maximum allowed string length when deserializing (in chars or bytes, depending on input context). The default
+         * is 20,000,000.
          */
         public Builder maxStringLength(String maxStringLength) {
             this.maxStringLength = maxStringLength;

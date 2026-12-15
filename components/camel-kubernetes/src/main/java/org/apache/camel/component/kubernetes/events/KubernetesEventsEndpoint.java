@@ -26,13 +26,16 @@ import org.apache.camel.component.kubernetes.KubernetesConstants;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 
+import static org.apache.camel.component.kubernetes.KubernetesConstants.CUSTOM_RESOURCES_ONLY_OPTIONS;
 import static org.apache.camel.component.kubernetes.KubernetesConstants.SCHEME_EVENTS;
 
 /**
  * Perform operations on Kubernetes Events and get notified on Event changes.
  */
+@Metadata(excludeProperties = CUSTOM_RESOURCES_ONLY_OPTIONS)
 @UriEndpoint(firstVersion = "3.20.0", scheme = SCHEME_EVENTS, title = "Kubernetes Event",
              syntax = "kubernetes-events:masterUrl",
              category = { Category.CONTAINER, Category.CLOUD }, headersClass = KubernetesConstants.class)

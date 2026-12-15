@@ -19,7 +19,10 @@ version: 2
 
 updates:
   - package-ecosystem: "github-actions"
-    directory: "/"
+    # "/" only covers .github/workflows; the composite actions pin third-party actions too
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "daily"
   - package-ecosystem: "maven"
@@ -82,7 +85,3 @@ updates:
       Jackson:
         patterns: ["com.fasterxml.jackson:*", "com.fasterxml.jackson.*:*", "tools.jackson:*", "tools.jackson.*:*"]
     open-pull-requests-limit: 20
-  - package-ecosystem: "npm"
-    directory: "docs"
-    schedule:
-       interval: "weekly"

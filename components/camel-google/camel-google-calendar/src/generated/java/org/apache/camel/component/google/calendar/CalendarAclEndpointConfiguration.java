@@ -32,22 +32,22 @@ public final class CalendarAclEndpointConfiguration extends GoogleCalendarConfig
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "watch", description="The notification channel to open: a unique id, the type web_hook and the HTTPS address that receives the notifications")})
     private com.google.api.services.calendar.model.Channel contentChannel;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of entries on one result page, 100 by default and at most 250"), @ApiMethod(methodName = "watch", description="The maximum number of entries on one result page, 100 by default and at most 250")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The maximum number of entries on one result page, 100 by default and at most 250", optional = true), @ApiMethod(methodName = "watch", description="The maximum number of entries on one result page, 100 by default and at most 250", optional = true)})
     private java.lang.Integer maxResults;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The token of the result page to return, the nextPageToken of the previous page; each call returns one page"), @ApiMethod(methodName = "watch", description="The token of the result page to return, the nextPageToken of the previous page; each call returns one page")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The token of the result page to return, the nextPageToken of the previous page; each call returns one page", optional = true), @ApiMethod(methodName = "watch", description="The token of the result page to return, the nextPageToken of the previous page; each call returns one page", optional = true)})
     private java.lang.String pageToken;
     @UriParam
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "delete", description="ACL rule identifier"), @ApiMethod(methodName = "get", description="ACL rule identifier"), @ApiMethod(methodName = "patch", description="ACL rule identifier"), @ApiMethod(methodName = "update", description="ACL rule identifier")})
     private String ruleId;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "insert", description="Whether to send notifications about the change of the calendar sharing, true by default"), @ApiMethod(methodName = "patch", description="Whether to send notifications about the change of the calendar sharing, true by default"), @ApiMethod(methodName = "update", description="Whether to send notifications about the change of the calendar sharing, true by default")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "insert", description="Whether to send notifications about the change of the calendar sharing, true by default", optional = true), @ApiMethod(methodName = "patch", description="Whether to send notifications about the change of the calendar sharing, true by default", optional = true), @ApiMethod(methodName = "update", description="Whether to send notifications about the change of the calendar sharing, true by default", optional = true)})
     private java.lang.Boolean sendNotifications;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether to include deleted ACLs in the result"), @ApiMethod(methodName = "watch", description="Whether to include deleted ACLs in the result")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="Whether to include deleted ACLs in the result", optional = true), @ApiMethod(methodName = "watch", description="Whether to include deleted ACLs in the result", optional = true)})
     private java.lang.Boolean showDeleted;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired"), @ApiMethod(methodName = "watch", description="The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "list", description="The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired", optional = true), @ApiMethod(methodName = "watch", description="The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired", optional = true)})
     private java.lang.String syncToken;
 
     public String getCalendarId() {

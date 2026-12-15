@@ -16,8 +16,13 @@
  */
 package org.apache.camel.impl.console;
 
+import java.lang.reflect.Proxy;
+import java.util.List;
+import java.util.function.Function;
+
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.console.DevConsole;
+import org.apache.camel.spi.RestRegistry;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Assertions;
@@ -44,5 +49,45 @@ public class RestDevConsoleTest extends ContextTestSupport {
         // this module has no rest DSL routes, so the "rests" key is only present if a REST registry exists
         JsonObject out = (JsonObject) con.call(DevConsole.MediaType.JSON);
         Assertions.assertNotNull(out);
+    }
+
+    @Test
+    public void testRestConsoleTextLabelsSpecificationUriApart() {
+        // camel-rest is not a dependency of this module, so a fake registry lists one contract-first REST service
+        RestRegistry.RestService service = proxy(RestRegistry.RestService.class, name -> switch (name) {
+            case "getUrl" -> "http://localhost:8080/api/pets";
+            case "getMethod" -> "GET";
+            case "getState" -> "Started";
+            case "isContractFirst" -> true;
+            case "getSpecificationUri" -> "petstore.yaml";
+            default -> null;
+        });
+        RestRegistry registry = proxy(RestRegistry.class,
+                name -> "listAllRestServices".equals(name) ? List.of(service) : null);
+        context.getCamelContextExtension().addContextPlugin(RestRegistry.class, registry);
+
+        DevConsole con = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("rest");
+        String out = (String) con.call(DevConsole.MediaType.TEXT);
+
+        // whether the service is the api-doc, and the URI of the contract, each with a label of its own
+        Assertions.assertTrue(out.contains("Specification: false"), out);
+        Assertions.assertTrue(out.contains("Specification Uri: petstore.yaml"), out);
+    }
+
+    private static <T> T proxy(Class<T> type, Function<String, Object> answer) {
+        return type.cast(Proxy.newProxyInstance(RestDevConsoleTest.class.getClassLoader(), new Class<?>[] { type },
+                (self, method, args) -> {
+                    Object result = answer.apply(method.getName());
+                    if (result == null && method.getReturnType() == boolean.class) {
+                        return false;
+                    }
+                    if (result == null && method.getReturnType() == int.class) {
+                        return 0;
+                    }
+                    if (result == null && method.getReturnType() == long.class) {
+                        return 0L;
+                    }
+                    return result;
+                }));
     }
 }

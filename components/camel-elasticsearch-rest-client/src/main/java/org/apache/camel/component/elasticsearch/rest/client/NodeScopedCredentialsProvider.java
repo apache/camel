@@ -17,7 +17,10 @@
 package org.apache.camel.component.elasticsearch.rest.client;
 
 import java.util.Collection;
+import java.util.Locale;
+import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
@@ -27,22 +30,39 @@ import org.apache.http.client.CredentialsProvider;
 /**
  * Offers the configured credentials only to the nodes of the cluster the client talks to: the configured hosts, and the
  * nodes found by the sniffer when it is enabled. A node matches when the scheme, the host name and the port are the
- * same, the default port of the scheme standing in for a missing one.
+ * same, the default port of the scheme standing in for a missing one, and when its scheme is one of the schemes of the
+ * configured hosts.
  */
 final class NodeScopedCredentialsProvider implements CredentialsProvider {
 
     private final Credentials credentials;
+    private final Set<String> schemes;
     private final Supplier<? extends Collection<HttpHost>> nodes;
 
-    NodeScopedCredentialsProvider(Credentials credentials, Supplier<? extends Collection<HttpHost>> nodes) {
+    /**
+     * @param credentials the configured credentials
+     * @param schemes     the schemes of the configured hosts, in lower case (see {@link #schemesOf(Collection)})
+     * @param nodes       the current nodes of the client
+     */
+    NodeScopedCredentialsProvider(Credentials credentials, Set<String> schemes,
+                                  Supplier<? extends Collection<HttpHost>> nodes) {
         this.credentials = credentials;
+        this.schemes = schemes;
         this.nodes = nodes;
+    }
+
+    /**
+     * The schemes of the given hosts, in lower case.
+     */
+    static Set<String> schemesOf(Collection<HttpHost> hosts) {
+        return hosts.stream().map(host -> host.getSchemeName().toLowerCase(Locale.ROOT))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override
     public Credentials getCredentials(AuthScope authScope) {
         HttpHost origin = authScope != null ? authScope.getOrigin() : null;
-        if (origin != null) {
+        if (origin != null && schemes.contains(origin.getSchemeName().toLowerCase(Locale.ROOT))) {
             for (HttpHost node : nodes.get()) {
                 if (sameAuthority(node, origin)) {
                     return credentials;

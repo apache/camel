@@ -269,8 +269,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
 
         /**
          * The string representation of a null value.
-         * <p>
-         * The default value is null
          */
         public T nullValue(String nullValue) {
             this.nullValue = nullValue;
@@ -279,8 +277,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
 
         /**
          * Whether or not the empty lines must be ignored.
-         * <p>
-         * The default value is true
          */
         public T skipEmptyLines(String skipEmptyLines) {
             this.skipEmptyLines = skipEmptyLines;
@@ -289,8 +285,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
 
         /**
          * Whether or not the empty lines must be ignored.
-         * <p>
-         * The default value is true
          */
         public T skipEmptyLines(boolean skipEmptyLines) {
             this.skipEmptyLines = Boolean.toString(skipEmptyLines);
@@ -299,8 +293,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
 
         /**
          * Whether or not the trailing white spaces must be ignored.
-         * <p>
-         * The default value is true
          */
         public T ignoreTrailingWhitespaces(String ignoreTrailingWhitespaces) {
             this.ignoreTrailingWhitespaces = ignoreTrailingWhitespaces;
@@ -309,8 +301,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
 
         /**
          * Whether or not the trailing white spaces must be ignored.
-         * <p>
-         * The default value is true
          */
         public T ignoreTrailingWhitespaces(boolean ignoreTrailingWhitespaces) {
             this.ignoreTrailingWhitespaces = Boolean.toString(ignoreTrailingWhitespaces);
@@ -319,8 +309,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
 
         /**
          * Whether or not the leading white spaces must be ignored.
-         * <p>
-         * The default value is true
          */
         public T ignoreLeadingWhitespaces(String ignoreLeadingWhitespaces) {
             this.ignoreLeadingWhitespaces = ignoreLeadingWhitespaces;
@@ -329,8 +317,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
 
         /**
          * Whether or not the leading white spaces must be ignored.
-         * <p>
-         * The default value is true
          */
         public T ignoreLeadingWhitespaces(boolean ignoreLeadingWhitespaces) {
             this.ignoreLeadingWhitespaces = Boolean.toString(ignoreLeadingWhitespaces);
@@ -340,8 +326,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
         /**
          * Whether or not the headers are disabled. When defined, this option explicitly sets the headers as null which
          * indicates that there is no header.
-         * <p>
-         * The default value is false
          */
         public T headersDisabled(String headersDisabled) {
             this.headersDisabled = headersDisabled;
@@ -351,8 +335,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
         /**
          * Whether or not the headers are disabled. When defined, this option explicitly sets the headers as null which
          * indicates that there is no header.
-         * <p>
-         * The default value is false
          */
         public T headersDisabled(boolean headersDisabled) {
             this.headersDisabled = Boolean.toString(headersDisabled);
@@ -369,8 +351,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
 
         /**
          * Whether or not the header must be read in the first line of the test document.
-         * <p>
-         * The default value is false
          */
         public T headerExtractionEnabled(String headerExtractionEnabled) {
             this.headerExtractionEnabled = headerExtractionEnabled;
@@ -379,8 +359,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
 
         /**
          * Whether or not the header must be read in the first line of the test document.
-         * <p>
-         * The default value is false
          */
         public T headerExtractionEnabled(boolean headerExtractionEnabled) {
             this.headerExtractionEnabled = Boolean.toString(headerExtractionEnabled);
@@ -412,9 +390,7 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The line separator of the files.
-         * <p>
-         * The default value is to use the JVM platform line separator
+         * The line separator of the files. The default value is to use the JVM platform line separator.
          */
         public T lineSeparator(String lineSeparator) {
             this.lineSeparator = lineSeparator;
@@ -422,9 +398,7 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The normalized line separator of the files.
-         * <p>
-         * The default value is a new line character.
+         * The normalized line separator of the files. The default value is a new line character.
          */
         public T normalizedLineSeparator(String normalizedLineSeparator) {
             this.normalizedLineSeparator = normalizedLineSeparator;
@@ -433,8 +407,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
 
         /**
          * The comment symbol.
-         * <p>
-         * The default value is #
          */
         public T comment(String comment) {
             this.comment = comment;
@@ -444,8 +416,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
         /**
          * Whether the unmarshalling should produce an iterator that reads the lines on the fly or if all the lines must
          * be read at once.
-         * <p>
-         * The default value is false
          */
         public T lazyLoad(String lazyLoad) {
             this.lazyLoad = lazyLoad;
@@ -455,8 +425,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
         /**
          * Whether the unmarshalling should produce an iterator that reads the lines on the fly or if all the lines must
          * be read at once.
-         * <p>
-         * The default value is false
          */
         public T lazyLoad(boolean lazyLoad) {
             this.lazyLoad = Boolean.toString(lazyLoad);
@@ -466,8 +434,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
         /**
          * Whether the unmarshalling should produce maps for the lines values instead of lists. It requires to have
          * header (either defined or collected).
-         * <p>
-         * The default value is false
          */
         public T asMap(String asMap) {
             this.asMap = asMap;
@@ -477,8 +443,6 @@ public abstract class UniVocityAbstractDataFormat extends DataFormatDefinition {
         /**
          * Whether the unmarshalling should produce maps for the lines values instead of lists. It requires to have
          * header (either defined or collected).
-         * <p>
-         * The default value is false
          */
         public T asMap(boolean asMap) {
             this.asMap = Boolean.toString(asMap);

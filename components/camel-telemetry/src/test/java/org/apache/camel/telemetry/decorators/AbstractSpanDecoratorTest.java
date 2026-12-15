@@ -16,9 +16,13 @@
  */
 package org.apache.camel.telemetry.decorators;
 
+import java.net.SocketTimeoutException;
+
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.spi.EndpointServiceLocation;
+import org.apache.camel.spi.HttpResponseAware;
 import org.apache.camel.telemetry.SpanDecorator;
 import org.apache.camel.telemetry.TagConstants;
 import org.apache.camel.telemetry.mock.MockSpanAdapter;
@@ -26,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class AbstractSpanDecoratorTest {
 
@@ -171,6 +176,91 @@ public class AbstractSpanDecoratorTest {
         assertEquals("error", span.logEntries().get(0).fields().get("event"));
         assertEquals("Exception", span.logEntries().get(0).fields().get("error.kind"));
         assertEquals(e.getMessage(), span.logEntries().get(0).fields().get("message"));
+        assertEquals("java.lang.Exception", span.tags().get(TagConstants.ERROR_TYPE));
+        assertEquals("java.lang.Exception", span.logEntries().get(0).fields().get(TagConstants.EXCEPTION_TYPE));
+        assertEquals(e.getMessage(), span.logEntries().get(0).fields().get(TagConstants.EXCEPTION_MESSAGE));
+    }
+
+    @Test
+    public void testPostExchangeFailedWithHttpStatus() {
+        Exchange exchange = Mockito.mock(Exchange.class);
+        Mockito.when(exchange.isFailed()).thenReturn(true);
+
+        Exception e = Mockito.mock(Exception.class, Mockito.withSettings().extraInterfaces(HttpResponseAware.class));
+        Mockito.when(((HttpResponseAware) e).getHttpResponseCode()).thenReturn(503);
+        Mockito.when(exchange.getException()).thenReturn(e);
+
+        SpanDecorator decorator = new AbstractSpanDecorator() {
+            @Override
+            public String getComponent() {
+                return null;
+            }
+
+            @Override
+            public String getComponentClassName() {
+                return null;
+            }
+        };
+
+        MockSpanAdapter span = new MockSpanAdapter();
+        decorator.afterTracingEvent(span, exchange);
+
+        assertEquals("true", span.tags().get(TagConstants.ERROR));
+        // HTTP errors use the status code as error type (OpenTelemetry semantic convention)
+        assertEquals("503", span.tags().get(TagConstants.ERROR_TYPE));
+    }
+
+    @Test
+    public void testPostExchangeFailedWrapped() {
+        Exchange exchange = Mockito.mock(Exchange.class);
+        Mockito.when(exchange.isFailed()).thenReturn(true);
+        Mockito.when(exchange.getException())
+                .thenReturn(new RuntimeCamelException(new SocketTimeoutException("Read timed out")));
+
+        SpanDecorator decorator = new AbstractSpanDecorator() {
+            @Override
+            public String getComponent() {
+                return null;
+            }
+
+            @Override
+            public String getComponentClassName() {
+                return null;
+            }
+        };
+
+        MockSpanAdapter span = new MockSpanAdapter();
+        decorator.afterTracingEvent(span, exchange);
+
+        // the Camel wrapper exception is removed
+        assertEquals("java.net.SocketTimeoutException", span.tags().get(TagConstants.ERROR_TYPE));
+        assertEquals("java.net.SocketTimeoutException",
+                span.logEntries().get(0).fields().get(TagConstants.EXCEPTION_TYPE));
+        assertEquals("Read timed out", span.logEntries().get(0).fields().get(TagConstants.EXCEPTION_MESSAGE));
+    }
+
+    @Test
+    public void testPostExchangeNotFailed() {
+        Exchange exchange = Mockito.mock(Exchange.class);
+        Mockito.when(exchange.isFailed()).thenReturn(false);
+
+        SpanDecorator decorator = new AbstractSpanDecorator() {
+            @Override
+            public String getComponent() {
+                return null;
+            }
+
+            @Override
+            public String getComponentClassName() {
+                return null;
+            }
+        };
+
+        MockSpanAdapter span = new MockSpanAdapter();
+        decorator.afterTracingEvent(span, exchange);
+
+        assertNull(span.tags().get(TagConstants.ERROR_TYPE));
+        assertEquals(0, span.logEntries().size());
     }
 
     @Test

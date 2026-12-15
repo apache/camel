@@ -46,6 +46,7 @@ public class JettyComponentSpringConfiguredTest extends CamelSpringTestSupport {
         return newAppContext("JettyComponentSpringConfiguredTest.xml");
     }
 
+    @Override
     protected Map<String, String> getTranslationProperties() {
         Map<String, String> map = super.getTranslationProperties();
         map.put("port", port.toString());

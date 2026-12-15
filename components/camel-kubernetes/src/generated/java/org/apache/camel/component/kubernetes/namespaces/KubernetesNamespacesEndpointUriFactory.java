@@ -24,7 +24,7 @@ public class KubernetesNamespacesEndpointUriFactory extends org.apache.camel.sup
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(34);
+        Set<String> props = new HashSet<>(29);
         props.add("apiVersion");
         props.add("bridgeErrorHandler");
         props.add("caCertData");
@@ -36,11 +36,6 @@ public class KubernetesNamespacesEndpointUriFactory extends org.apache.camel.sup
         props.add("clientKeyFile");
         props.add("clientKeyPassphrase");
         props.add("connectionTimeout");
-        props.add("crdGroup");
-        props.add("crdName");
-        props.add("crdPlural");
-        props.add("crdScope");
-        props.add("crdVersion");
         props.add("dnsDomain");
         props.add("exceptionHandler");
         props.add("exchangePattern");

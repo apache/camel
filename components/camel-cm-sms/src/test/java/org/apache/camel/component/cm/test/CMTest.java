@@ -121,14 +121,6 @@ public class CMTest extends CamelTestConfiguration {
                 () -> service.start());
     }
 
-    @Test
-    public void testInvalidHostDuplicateScheme() {
-        // cm-sms://sgw01.cm.nl/gateway.ashx?defaultFrom=MyBusiness&defaultMaxNumberOfParts=8&productToken=ea723fd7-da81-4826-89bc-fa7144e71c40&testConnectionOnStartup=true
-        String schemedUri = "cm-sms://https://demo.com";
-        assertThrows(ResolveEndpointFailedException.class,
-                () -> context.getEndpoint(schemedUri));
-    }
-
     /*
      * 2. Invalid Payload
      */

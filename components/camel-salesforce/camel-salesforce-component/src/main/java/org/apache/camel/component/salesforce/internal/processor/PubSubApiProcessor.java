@@ -27,6 +27,7 @@ import org.apache.camel.component.salesforce.api.SalesforceException;
 import org.apache.camel.component.salesforce.api.dto.pubsub.PublishResult;
 import org.apache.camel.component.salesforce.internal.OperationName;
 import org.apache.camel.component.salesforce.internal.client.PubSubApiClient;
+import org.apache.camel.component.salesforce.internal.client.PubSubAvroClassTrust;
 import org.apache.camel.support.service.ServiceHelper;
 
 public class PubSubApiProcessor extends AbstractSalesforceProcessor {
@@ -79,6 +80,8 @@ public class PubSubApiProcessor extends AbstractSalesforceProcessor {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        // Avro resolves these by the schema name when it writes a POJO
+        PubSubAvroClassTrust.trustEventClasses(eventClassMap.values());
         this.pubSubClient = new PubSubApiClient(
                 endpoint.getComponent().getSession(),
                 endpoint.getComponent().getLoginConfig(), endpoint.getComponent().getPubSubHost(),

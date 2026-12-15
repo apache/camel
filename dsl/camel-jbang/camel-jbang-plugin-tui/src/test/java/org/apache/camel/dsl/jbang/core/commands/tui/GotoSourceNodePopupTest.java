@@ -21,6 +21,7 @@ import java.util.List;
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.KeyModifiers;
+import org.apache.camel.dsl.jbang.assist.RouteOutline;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,9 +45,9 @@ class GotoSourceNodePopupTest {
 
         popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER, KeyModifiers.NONE));
 
-        YamlRouteNodeScanner.NodeEntry selected = popup.consumeSelection();
+        RouteOutline.NodeEntry selected = popup.consumeSelection();
         assertThat(selected).isNotNull();
-        assertThat(selected.kind()).isEqualTo(YamlRouteNodeScanner.EntryKind.ROUTE);
+        assertThat(selected.kind()).isEqualTo(RouteOutline.EntryKind.ROUTE);
         assertThat(selected.routeId()).isEqualTo("myRoute");
     }
 
@@ -58,9 +59,9 @@ class GotoSourceNodePopupTest {
         popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.DOWN, KeyModifiers.NONE));
         popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER, KeyModifiers.NONE));
 
-        YamlRouteNodeScanner.NodeEntry selected = popup.consumeSelection();
+        RouteOutline.NodeEntry selected = popup.consumeSelection();
         assertThat(selected).isNotNull();
-        assertThat(selected.kind()).isEqualTo(YamlRouteNodeScanner.EntryKind.PROCESSOR);
+        assertThat(selected.kind()).isEqualTo(RouteOutline.EntryKind.PROCESSOR);
         assertThat(selected.type()).isEqualTo("log");
     }
 
@@ -77,7 +78,7 @@ class GotoSourceNodePopupTest {
         // the processor that matches is selected, not its route shown above it as context
         popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER, KeyModifiers.NONE));
 
-        YamlRouteNodeScanner.NodeEntry selected = popup.consumeSelection();
+        RouteOutline.NodeEntry selected = popup.consumeSelection();
         assertThat(selected).isNotNull();
         assertThat(selected.type()).isEqualTo("to");
         assertThat(selected.label()).contains("kafka");
@@ -86,20 +87,20 @@ class GotoSourceNodePopupTest {
     @Test
     void duplicateRouteIdsFilteredIndependently() {
         var entries = List.of(
-                new YamlRouteNodeScanner.NodeEntry(
-                        YamlRouteNodeScanner.EntryKind.ROUTE,
+                new RouteOutline.NodeEntry(
+                        RouteOutline.EntryKind.ROUTE,
                         "dup", "timer:a", "route", "timer:a",
                         "/tmp/routes.yaml", 0, 0, 0),
-                new YamlRouteNodeScanner.NodeEntry(
-                        YamlRouteNodeScanner.EntryKind.PROCESSOR,
+                new RouteOutline.NodeEntry(
+                        RouteOutline.EntryKind.PROCESSOR,
                         "dup", null, "log", "alpha",
                         "/tmp/routes.yaml", 3, 1, 0),
-                new YamlRouteNodeScanner.NodeEntry(
-                        YamlRouteNodeScanner.EntryKind.ROUTE,
+                new RouteOutline.NodeEntry(
+                        RouteOutline.EntryKind.ROUTE,
                         "dup", "timer:b", "route", "timer:b",
                         "/tmp/routes.yaml", 5, 0, 5),
-                new YamlRouteNodeScanner.NodeEntry(
-                        YamlRouteNodeScanner.EntryKind.PROCESSOR,
+                new RouteOutline.NodeEntry(
+                        RouteOutline.EntryKind.PROCESSOR,
                         "dup", null, "log", "beta",
                         "/tmp/routes.yaml", 8, 1, 5));
 
@@ -113,7 +114,7 @@ class GotoSourceNodePopupTest {
         popup.handleKeyEvent(KeyEvent.ofChar('a', KeyModifiers.NONE));
         popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER, KeyModifiers.NONE));
 
-        YamlRouteNodeScanner.NodeEntry selected = popup.consumeSelection();
+        RouteOutline.NodeEntry selected = popup.consumeSelection();
         assertThat(selected).isNotNull();
         assertThat(selected.label()).isEqualTo("alpha");
         assertThat(selected.routeFromLine()).isEqualTo(0);
@@ -123,16 +124,16 @@ class GotoSourceNodePopupTest {
     void theNodeThatContainsTheTypedTextIsSelectedBeforeAFuzzyMatch() {
         // "log" matches the when fuzzily (l in simple, o in Counter, g in regex) and the log as it is
         var entries = List.of(
-                new YamlRouteNodeScanner.NodeEntry(
-                        YamlRouteNodeScanner.EntryKind.ROUTE,
+                new RouteOutline.NodeEntry(
+                        RouteOutline.EntryKind.ROUTE,
                         "process", "direct:process", "route", "direct:process",
                         "/tmp/routes.yaml", 0, 0, 0),
-                new YamlRouteNodeScanner.NodeEntry(
-                        YamlRouteNodeScanner.EntryKind.PROCESSOR,
+                new RouteOutline.NodeEntry(
+                        RouteOutline.EntryKind.PROCESSOR,
                         "process", null, "when", "simple{${header.CamelTimerCounter} regex '.*[05]$'}",
                         "/tmp/routes.yaml", 5, 2, 0),
-                new YamlRouteNodeScanner.NodeEntry(
-                        YamlRouteNodeScanner.EntryKind.PROCESSOR,
+                new RouteOutline.NodeEntry(
+                        RouteOutline.EntryKind.PROCESSOR,
                         "process", null, "log", "${body}",
                         "/tmp/routes.yaml", 12, 3, 0));
         var popup = new GotoSourceNodePopup();
@@ -210,18 +211,18 @@ class GotoSourceNodePopupTest {
         assertThat(popup.consumeGotoLineNumber()).isEqualTo(25);
     }
 
-    private static List<YamlRouteNodeScanner.NodeEntry> sampleEntries() {
+    private static List<RouteOutline.NodeEntry> sampleEntries() {
         return List.of(
-                new YamlRouteNodeScanner.NodeEntry(
-                        YamlRouteNodeScanner.EntryKind.ROUTE,
+                new RouteOutline.NodeEntry(
+                        RouteOutline.EntryKind.ROUTE,
                         "myRoute", "timer:tick", "route", "timer:tick",
                         "/tmp/route.camel.yaml", 2, 0, 2),
-                new YamlRouteNodeScanner.NodeEntry(
-                        YamlRouteNodeScanner.EntryKind.PROCESSOR,
+                new RouteOutline.NodeEntry(
+                        RouteOutline.EntryKind.PROCESSOR,
                         "myRoute", null, "log", "hello",
                         "/tmp/route.camel.yaml", 5, 1, 2),
-                new YamlRouteNodeScanner.NodeEntry(
-                        YamlRouteNodeScanner.EntryKind.PROCESSOR,
+                new RouteOutline.NodeEntry(
+                        RouteOutline.EntryKind.PROCESSOR,
                         "myRoute", null, "to", "kafka:orders",
                         "/tmp/route.camel.yaml", 8, 1, 2));
     }

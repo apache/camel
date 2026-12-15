@@ -29,6 +29,10 @@ public class AbstractApiConfiguration {
         return splitResult;
     }
 
+    /**
+     * When consumer return an array or collection this will generate one exchange per element, and their routes will be
+     * executed once for each exchange. Set this value to false to use a single exchange for the entire list or array.
+     */
     public void setSplitResult(boolean splitResult) {
         this.splitResult = splitResult;
     }

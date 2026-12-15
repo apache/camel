@@ -29,6 +29,7 @@ import org.apache.camel.Endpoint;
 import org.apache.camel.FailedToStartRouteException;
 import org.apache.camel.Processor;
 import org.apache.camel.Route;
+import org.apache.camel.ServiceStatus;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.component.seda.SedaComponent;
@@ -288,6 +289,88 @@ public class DefaultSupervisingRouteControllerTest extends ContextTestSupport {
             if (counter++ < 5) {
                 throw new IllegalArgumentException("Cannot start");
             }
+        }
+    }
+
+    /**
+     * Regression test for CAMEL-27472: a consumer whose first start throws an {@link ExceptionInInitializerError} (a
+     * non-VirtualMachineError {@link Error} subclass) must be supervised and eventually start successfully on retry,
+     * instead of being silently dropped from supervision. The consumer must also actually process messages — a route
+     * reporting {@code Started} while its consumer is stuck in {@code STARTING} would pass a status-only check.
+     */
+    @Test
+    public void testSupervisingRouteRecoverFromErrorOnFirstStart() throws Exception {
+        SupervisingRouteController src = context.getRouteController().supervising();
+        src.setBackOffDelay(25);
+        src.setBackOffMaxAttempts(10);
+        src.setInitialDelay(50);
+        src.setThreadPoolSize(2);
+
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                getContext().addComponent("failing-jms", new FailOnFirstStartComponent());
+                from("failing-jms:test").to("mock:result").routeId("error-route");
+            }
+        });
+
+        context.start();
+
+        // The route must eventually start after the Error on first attempt is handled by the supervisor
+        await("Route should recover from ExceptionInInitializerError and start")
+                .atMost(Duration.ofSeconds(30))
+                .untilAsserted(() -> assertEquals(ServiceStatus.Started,
+                        context.getRouteController().getRouteStatus("error-route")));
+
+        // Send a message and verify the consumer is actually running (not stuck in STARTING state)
+        MockEndpoint mock = context.getEndpoint("mock:result", MockEndpoint.class);
+        mock.expectedMinimumMessageCount(1);
+        template.sendBody("failing-jms:test", "hello");
+        MockEndpoint.assertIsSatisfied(context, 10, TimeUnit.SECONDS);
+    }
+
+    private static class FailOnFirstStartComponent extends SedaComponent {
+        @Override
+        protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) {
+            FailOnFirstStartEndpoint answer = new FailOnFirstStartEndpoint(remaining);
+            answer.setComponent(this);
+            return answer;
+        }
+    }
+
+    private static class FailOnFirstStartEndpoint extends SedaEndpoint {
+        private final String name;
+
+        public FailOnFirstStartEndpoint(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public Consumer createConsumer(Processor processor) {
+            return new FailOnFirstStartConsumer(this, processor);
+        }
+
+        @Override
+        protected String createEndpointUri() {
+            return "failing-jms:" + name;
+        }
+    }
+
+    private static class FailOnFirstStartConsumer extends SedaConsumer {
+        private int counter;
+
+        public FailOnFirstStartConsumer(SedaEndpoint endpoint, Processor processor) {
+            super(endpoint, processor);
+        }
+
+        @Override
+        protected void doStart() throws Exception {
+            if (counter++ == 0) {
+                // Simulate an Error (non-VirtualMachineError) on the first start attempt —
+                // this is the CAMEL-27472 scenario: the route must still be supervised and retried
+                throw new ExceptionInInitializerError("Simulated static initializer failure (CAMEL-27472)");
+            }
+            super.doStart();
         }
     }
 

@@ -106,9 +106,7 @@ public class HL7DataFormat extends DataFormatDefinition {
         private String targetFormat;
 
         /**
-         * Whether to validate the HL7 message
-         * <p>
-         * Is by default true.
+         * Whether to validate the HL7 message.
          */
         public Builder validate(String validate) {
             this.validate = validate;
@@ -116,9 +114,7 @@ public class HL7DataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to validate the HL7 message
-         * <p>
-         * Is by default true.
+         * Whether to validate the HL7 message.
          */
         public Builder validate(boolean validate) {
             this.validate = Boolean.toString(validate);
@@ -126,7 +122,7 @@ public class HL7DataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To use a custom HL7 parser
+         * To use a custom HL7 parser.
          */
         public Builder parser(String parser) {
             this.parser = parser;
@@ -134,9 +130,9 @@ public class HL7DataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The target format for marshal output and unmarshal result type. By default, marshal encodes to HL7 ER7, and
-         * unmarshal returns a HAPI Message object. If this is set to XML, marshal encodes to HL7 XML, and unmarshal
-         * returns an XML DOM Document.
+         * The target format for marshal output and unmarshal result type. By default, marshal encodes to HL7 ER7 and
+         * unmarshal returns a HAPI Message object. If set to XML, marshal encodes to HL7 XML and unmarshal returns an
+         * XML DOM Document.
          */
         public Builder targetFormat(String targetFormat) {
             this.targetFormat = targetFormat;

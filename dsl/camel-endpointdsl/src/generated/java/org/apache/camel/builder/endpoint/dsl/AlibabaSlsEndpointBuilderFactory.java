@@ -827,7 +827,8 @@ public interface AlibabaSlsEndpointBuilderFactory {
         }
         /**
          * The request ID that Simple Log Service returns in the response to the
-         * operation. The producer sets it when the response has one.
+         * operation. The producer removes it before a request, and sets it from
+         * the response.
          * 
          * The option is a: {@code String} type.
          * 
@@ -840,7 +841,7 @@ public interface AlibabaSlsEndpointBuilderFactory {
         }
         /**
          * The HTTP status code of the response to the operation. The producer
-         * sets it, unless the exchange fails.
+         * removes it before a request, and sets it from the response.
          * 
          * The option is a: {@code Integer} type.
          * 

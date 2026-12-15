@@ -34,6 +34,10 @@ public class ZipFileDataFormatReifier extends DataFormatReifier<ZipFileDataForma
         properties.put("allowEmptyDirectory", definition.getAllowEmptyDirectory());
         properties.put("preservePathElements", definition.getPreservePathElements());
         properties.put("maxDecompressedSize", definition.getMaxDecompressedSize());
+        properties.put("password", definition.getPassword());
+        properties.put("encryptionMethod", definition.getEncryptionMethod());
+        properties.put("aesKeyStrength", definition.getAesKeyStrength());
+        properties.put("allowUnencrypted", definition.getAllowUnencrypted());
     }
 
 }

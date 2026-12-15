@@ -26,10 +26,10 @@ public final class Dhis2PutEndpointConfiguration extends Dhis2Configuration {
     @ApiParam(optional = false, apiMethods = {@ApiMethod(methodName = "resource", description="The path of the resource, relative to the base API URL, such as organisationUnits/jUb8gELQApl.")})
     private String path;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value.")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value.", optional = true)})
     private java.util.Map<String, Object> queryParams;
     @UriParam
-    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to send as the JSON body of the request: a String, byte array, stream or file with the JSON as it is, or an object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the producer sends the message body; an empty body when there is none")})
+    @ApiParam(optional = true, apiMethods = {@ApiMethod(methodName = "resource", description="The resource to send as the JSON body of the request: a String, byte array, stream or file with the JSON as it is, or an object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the producer sends the message body; an empty body when there is none", optional = true)})
     private Object resource;
 
     public String getPath() {

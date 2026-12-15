@@ -222,6 +222,20 @@ public final class ContainerEnvironmentUtil {
     }
 
     /**
+     * Configures port exposure for a single-port container whose default host port in fixed port mode differs from the
+     * container port.
+     *
+     * @param container       the container to configure
+     * @param fixedPort       true to use fixed ports, false for random ports
+     * @param containerPort   the container port
+     * @param defaultHostPort the default host port in fixed port mode
+     */
+    public static void configurePort(
+            GenericContainer<?> container, boolean fixedPort, int containerPort, int defaultHostPort) {
+        configurePorts(container, fixedPort, PortConfig.primary(containerPort, defaultHostPort));
+    }
+
+    /**
      * Configures port exposure for a container based on fixed/random port mode. Primary port uses configured value from
      * system property; secondary ports use defaults.
      *
@@ -239,7 +253,7 @@ public final class ContainerEnvironmentUtil {
         // If fixed port mode, also add the fixed port bindings
         if (fixedPort) {
             for (PortConfig port : ports) {
-                int hostPort = port.primary() ? getConfiguredPort(port.containerPort()) : port.containerPort();
+                int hostPort = port.primary() ? getConfiguredPort(port.hostPort()) : port.hostPort();
                 invokeAddFixedExposedPort(container, hostPort, port.containerPort());
             }
         }
@@ -268,8 +282,21 @@ public final class ContainerEnvironmentUtil {
      *
      * @param containerPort the container port number
      * @param primary       true if this is the primary port (uses configured port from system property)
+     * @param hostPort      the host port in fixed port mode (for a primary port, the default when no port is
+     *                      configured)
      */
-    public record PortConfig(int containerPort, boolean primary) {
+    public record PortConfig(int containerPort, boolean primary, int hostPort) {
+
+        /**
+         * Creates a port configuration whose host port in fixed port mode is the same as the container port.
+         *
+         * @param containerPort the container port number
+         * @param primary       true if this is the primary port (uses configured port from system property)
+         */
+        public PortConfig(int containerPort, boolean primary) {
+            this(containerPort, primary, containerPort);
+        }
+
         /**
          * Creates a primary port configuration. The host port will be read from system property if configured.
          *
@@ -281,6 +308,18 @@ public final class ContainerEnvironmentUtil {
         }
 
         /**
+         * Creates a primary port configuration whose default host port in fixed port mode differs from the container
+         * port. The host port will be read from system property if configured.
+         *
+         * @param  containerPort the container port
+         * @param  hostPort      the default host port in fixed port mode
+         * @return               a primary port configuration
+         */
+        public static PortConfig primary(int containerPort, int hostPort) {
+            return new PortConfig(containerPort, true, hostPort);
+        }
+
+        /**
          * Creates a secondary port configuration. The host port will use the same value as container port.
          *
          * @param  port the container port
@@ -288,6 +327,17 @@ public final class ContainerEnvironmentUtil {
          */
         public static PortConfig secondary(int port) {
             return new PortConfig(port, false);
+        }
+
+        /**
+         * Creates a secondary port configuration whose host port in fixed port mode differs from the container port.
+         *
+         * @param  containerPort the container port
+         * @param  hostPort      the host port in fixed port mode
+         * @return               a secondary port configuration
+         */
+        public static PortConfig secondary(int containerPort, int hostPort) {
+            return new PortConfig(containerPort, false, hostPort);
         }
     }
 }

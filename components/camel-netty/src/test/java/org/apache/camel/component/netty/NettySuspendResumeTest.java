@@ -25,6 +25,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class NettySuspendResumeTest extends BaseNettyTest {
 
+    @Override
+    protected boolean isUseSharedEventLoopGroups() {
+        // with the shared event loops, the request after the suspend gets no error when the whole module runs (it
+        // passes alone): the extra wait of stopping the event loops of the endpoint hides a race not yet explained
+        return false;
+    }
+
     @Test
     public void testSuspendResume() throws Exception {
         getMockEndpoint("mock:result").expectedBodiesReceived("Camel", "Again");

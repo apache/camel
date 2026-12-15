@@ -42,10 +42,16 @@ public class WhatsAppConfiguration {
                             + " If not set, the baseUri of the component is used (https://graph.facebook.com by default).")
     private String baseUri;
 
-    @UriParam(description = "The version of the Graph API, put in the request URI after baseUri, for example v13.0. If not"
-                            + " set, the apiVersion of the component is used (v13.0 by default).",
+    @UriParam(description = "The version of the Graph API, put in the request URI after baseUri, for example v27.0. If not"
+                            + " set, the apiVersion of the component is used (v27.0 by default).",
               label = "advanced")
     private String apiVersion;
+
+    @UriParam(label = "producer", defaultValue = "30000", javaType = "java.time.Duration",
+              description = "The time in milliseconds to wait for the response headers of the WhatsApp Cloud API to a request."
+                            + " When it expires, the exchange fails with a java.net.http.HttpTimeoutException. 0 or less"
+                            + " waits without a timeout. The connect timeout is set on the httpClient.")
+    private long requestTimeout = 30000;
 
     @UriParam(description = "The verify token that is set for the webhook in the Meta for Developers app dashboard. In"
                             + " webhook mode, WhatsApp sends it as hub.verify_token in its verification request, and the"
@@ -90,6 +96,14 @@ public class WhatsAppConfiguration {
 
     public void setApiVersion(String apiVersion) {
         this.apiVersion = apiVersion;
+    }
+
+    public long getRequestTimeout() {
+        return requestTimeout;
+    }
+
+    public void setRequestTimeout(long requestTimeout) {
+        this.requestTimeout = requestTimeout;
     }
 
     public String getPhoneNumberId() {
@@ -142,8 +156,17 @@ public class WhatsAppConfiguration {
 
     @Override
     public String toString() {
-        return "WhatsAppConfiguration{" + "authorizationToken='" + authorizationToken + '\'' + ", baseUri='" + baseUri + '\''
+        return "WhatsAppConfiguration{" + "authorizationToken='" + mask(authorizationToken) + '\'' + ", baseUri='" + baseUri
+               + '\''
                + ", apiVersion='" + apiVersion + '\''
                + ", phoneNumberId='" + phoneNumberId + '\'' + '}';
+    }
+
+    /**
+     * Masks a credential so that this configuration can be logged without printing it. {@code xxxxxx} is the mask Camel
+     * uses when it sanitizes a URI, and whether the value was set at all is still visible.
+     */
+    private static String mask(Object secret) {
+        return secret != null ? "xxxxxx" : "null";
     }
 }

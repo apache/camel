@@ -449,7 +449,7 @@ framework, so camel-test does not depend on camel-chaos; the rules come from the
 |===
 +
 With `camel.mcp.security.enabled=true` and `camel.mcp.security.access-level=read-write`, add and change are refused,
-as `camel_runtime_route_control`, `_sql`, `_send` and `_receive` are; `read-only` leaves list and report. Remove and
+as `camel_runtime_route_control`, `_sql` and `_send` are; `read-only` leaves list and report. Remove and
 clear are not destructive: they only take faults away, and the report keeps the removed rules, as starting and stopping
 the tracer (`camel_runtime_trace`) is not destructive either. The group loads when the status of the application has
 the chaos console, with chaos on or off; its guidance line says which. With chaos off it has only the list and the

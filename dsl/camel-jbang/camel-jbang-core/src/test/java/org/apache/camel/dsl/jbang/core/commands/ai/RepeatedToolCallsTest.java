@@ -21,6 +21,7 @@ import java.util.Map;
 
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -59,8 +60,81 @@ class RepeatedToolCallsTest {
         // a page that was cut was not answered in full: the note says how to get the sections it left out
         assertThat(note.getString("note")).doesNotContain("in full").contains("docPage=<section title>");
 
+        // from the fourth, a catalog read is refused: the MCP server answers it as a tool error
         JsonObject fourth = calls.repeatOf(catalogDoc, sql);
         assertThat(fourth.getInteger("timesAsked")).isEqualTo(4);
+        assertThat(fourth.getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+        assertThat(fourth.getString("note"))
+                .startsWith("Not answered again: you asked camel_catalog_doc this 4 times with the same arguments")
+                .contains("Your next call should be camel_write_file or camel_edit_file");
+    }
+
+    @Test
+    void theFirstNoteOfADocAnswerGivesItsYamlExamplesAgain() {
+        // qwen4 (Dec 2026) asked one Rest DSL section 18 times in a row: the note gives what it can adapt and write
+        Map<String, String> section = Map.of("name", "rest-dsl", "docPage", "Binding to POJOs using data formats");
+        JsonObject answer = new JsonObject();
+        answer.put("doc", """
+                == Binding to POJOs using data formats
+
+                [tabs]
+                ====
+                Java::
+                +
+                [source,java]
+                ----
+                rest("/users/").post().type(UserPojo.class);
+                ----
+
+                YAML::
+                +
+                [source,yaml]
+                ----
+                - rest:
+                    post:
+                      - type: com.foo.UserPojo
+                ----
+                ====
+                """);
+        for (int i = 0; i < 2; i++) {
+            assertThat(calls.repeatOf(catalogDoc, section)).isNull();
+            calls.recordSuccessfulAnswer(catalogDoc, section, answer);
+        }
+
+        JsonObject note = calls.repeatOf(catalogDoc, section);
+        assertThat(note.getBoolean("repeated")).isTrue();
+        assertThat(note.get(RepeatedToolCalls.REFUSED)).isNull();
+        assertThat((List<Object>) note.get("yamlExamples"))
+                .containsExactly("- rest:\n    post:\n      - type: com.foo.UserPojo");
+        assertThat(note.getString("note")).startsWith("The answer is the same as before, so here are only its YAML"
+                                                      + " examples: adapt one of them and write the file");
+
+        JsonObject fourth = calls.repeatOf(catalogDoc, section);
+        assertThat(fourth.getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+        assertThat(fourth.get("yamlExamples")).isNull();
+    }
+
+    @Test
+    void onlyShortYamlExamplesAreKeptAndAtMostThree() {
+        String block = "[source,yaml]\n----\n- route: %s\n----\n";
+        String doc = "[source,java]\n----\nfrom(\"a\");\n----\n" + block.formatted("one")
+                     + block.formatted("x".repeat(RepeatedToolCalls.MAX_EXAMPLE_LENGTH)) + block.formatted("two")
+                     + block.formatted("three") + block.formatted("four");
+        assertThat(RepeatedToolCalls.yamlExamples(doc))
+                .containsExactly("- route: one", "- route: two", "- route: three");
+        assertThat(RepeatedToolCalls.yamlExamples("no examples here")).isEmpty();
+    }
+
+    @Test
+    void aToolThatIsNotACatalogReadIsNotRefused() {
+        ToolDescriptor eval = ToolRegistry.findTool("camel_eval_expression");
+        Map<String, String> expr = Map.of("expression", "${body}", "body", "hello");
+        assertThat(eval.isDeterministic(expr)).isTrue();
+        successfulCall(eval, expr);
+        successfulCall(eval, expr);
+        calls.repeatOf(eval, expr);
+        JsonObject fourth = calls.repeatOf(eval, expr);
+        assertThat(fourth.get(RepeatedToolCalls.REFUSED)).isNull();
         assertThat(fourth.getString("note")).contains("You asked this 4 times now");
     }
 
@@ -84,6 +158,55 @@ class RepeatedToolCallsTest {
                 .contains("You asked this 3 times now")
                 .doesNotContain("camel_write_file");
         assertThat(note.get("suggestions")).isEqualTo(List.of("kafka"));
+    }
+
+    /**
+     * q4h night (qwen4, Dec 2026): the note of a miss, the same text each time, came 21 times in a row for a doc
+     * section that does not exist. As for an answer that was found, the call after the note is refused.
+     */
+    @Test
+    void aMissAskedAgainAfterItsNoteIsRefused() {
+        Map<String, String> section = Map.of("name", "split", "docPage", "stopOnException");
+        JsonObject miss = new JsonObject();
+        miss.put("error", "The EIP split has no section 'stoponexception'");
+        for (int i = 0; i < 2; i++) {
+            assertThat(calls.repeatOf(catalogDoc, section)).isNull();
+            calls.recordSuccessfulAnswer(catalogDoc, section, miss);
+        }
+        assertThat(calls.repeatOf(catalogDoc, section).get(RepeatedToolCalls.REFUSED)).isNull();
+
+        JsonObject fourth = calls.repeatOf(catalogDoc, section);
+        assertThat(fourth.getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+        assertThat(fourth.getInteger("timesAsked")).isEqualTo(4);
+        assertThat(fourth.getString("note"))
+                .isEqualTo("Not answered again: you asked camel_catalog_doc this 4 times with the same arguments, and"
+                           + " the answer is the same each time: The EIP split has no section 'stoponexception'. Write"
+                           + " the file of your task with camel_write_file or camel_edit_file: the write checks the"
+                           + " options against the catalog, and its answer says what to change.");
+
+        // with suggestions, the refusal names them
+        Map<String, String> kafak = Map.of("name", "kafak");
+        JsonObject typo = new JsonObject();
+        typo.put("error", "Artifact not found: kafak");
+        typo.put("suggestions", new JsonArray(List.of("kafka")));
+        for (int i = 0; i < 2; i++) {
+            calls.recordSuccessfulAnswer(catalogDoc, kafak, typo);
+        }
+        calls.repeatOf(catalogDoc, kafak);
+        assertThat(calls.repeatOf(catalogDoc, kafak).getString("note"))
+                .contains("Artifact not found: kafak. Ask for one of these instead: kafka, or write the file of your"
+                          + " task");
+
+        // a tool that is not a catalog read keeps the note
+        ToolDescriptor eval = ToolRegistry.findTool("camel_eval_expression");
+        Map<String, String> expr = Map.of("expression", "${foo(}", "body", "x");
+        JsonObject bad = new JsonObject();
+        bad.put("error", "Unknown function: foo(");
+        for (int i = 0; i < 2; i++) {
+            calls.recordSuccessfulAnswer(eval, expr, bad);
+        }
+        calls.repeatOf(eval, expr);
+        assertThat(calls.repeatOf(eval, expr).get(RepeatedToolCalls.REFUSED)).isNull();
     }
 
     @Test
@@ -253,6 +376,52 @@ class RepeatedToolCallsTest {
         }
     }
 
+    /** A call as the MCP servers make it: the identical call check first, then the same answer check. */
+    private JsonObject call(ToolDescriptor tool, Map<String, ?> args, String answer) {
+        JsonObject note = calls.repeatOf(tool, args);
+        if (note == null) {
+            note = calls.sameAnswerOf(tool, args, answer);
+        }
+        if (note == null) {
+            calls.recordSuccessfulAnswer(tool, args, (JsonObject) Jsoner.deserialize(answer, new JsonObject()));
+        }
+        return note;
+    }
+
+    /**
+     * q4i night (qwen4, Dec 2026): the model read the same doc section 14 times, each time with another argument that
+     * did not change the answer (includeDoc, includeHeaders, includeOptions, a camelVersion, a larger limit). Such a
+     * call counts as the earlier call with the same answer.
+     */
+    @Test
+    void anotherArgumentWithTheSameAnswerIsTheSameQuestion() {
+        String section = "{\"name\":\"rest\",\"section\":\"Rest producer binding\",\"doc\":\"...\"}";
+        Map<String, String> page = Map.of("name", "rest", "docPage", "Rest producer binding");
+        assertThat(call(catalogDoc, page, section)).isNull();
+        assertThat(call(catalogDoc, Map.of("name", "rest", "docPage", "Rest producer binding", "includeDoc", "true"),
+                section)).isNull();
+
+        JsonObject third = call(catalogDoc,
+                Map.of("name", "rest", "docPage", "Rest producer binding", "includeHeaders", "true"), section);
+        assertThat(third.getInteger("timesAsked")).isEqualTo(3);
+        assertThat(third.getString("note")).contains("You asked this 3 times now, with other arguments that give the"
+                                                     + " same answer, and the answer is the same each time");
+        JsonObject fourth = call(catalogDoc, Map.of("name", "rest", "docPage", "Rest producer binding", "limit", "50"),
+                section);
+        assertThat(fourth.getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+        assertThat(fourth.getString("note")).startsWith(
+                "Not answered again: you asked camel_catalog_doc this 4 times, with other arguments that give the same"
+                                                        + " answer");
+        // a call with arguments that gave the same answer before is now refused before it runs
+        assertThat(calls.repeatOf(catalogDoc, Map.of("name", "rest", "docPage", "Rest producer binding", "limit", "50"))
+                .getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+
+        // another answer is another question; and a tool that is not a catalog read is not compared
+        assertThat(call(catalogDoc, Map.of("name", "rest", "docPage", "Rest DSL"), "{\"section\":\"Rest DSL\"}")).isNull();
+        ToolDescriptor eval = ToolRegistry.findTool("camel_eval_expression");
+        assertThat(calls.sameAnswerOf(eval, Map.of("expression", "${body}"), section)).isNull();
+    }
+
     @Test
     void anEmptyOptionalArgumentAsksTheSameAsLeavingItOut() {
         successfulCall(catalogDoc, Map.of("name", "sql"));
@@ -334,5 +503,40 @@ class RepeatedToolCallsTest {
         assertThat(calls.repeatOf(validate, Map.of("file", "routes.camel.xml", "content", xml))).isNull();
         // and the key does not hold the source itself
         assertThat(RepeatedToolCalls.key("camel_validate_source", withNewline, "content")).doesNotContain("<routes/>");
+    }
+
+    @Test
+    void manyCatalogReadsInARowWithoutAWriteGetANoteToWrite() {
+        // qwen4 night: one doc section after another, each call a little different, so no identical-call note came
+        for (int i = 1; i < RepeatedToolCalls.READS_BEFORE_WRITE_NOTE; i++) {
+            assertThat(calls.readNote("camel_catalog_doc")).as("read " + i).isNull();
+        }
+        String note = calls.readNote("camel_catalog_find");
+        assertThat(note).isNotNull();
+        assertThat(note).startsWith("You have read " + RepeatedToolCalls.READS_BEFORE_WRITE_NOTE + " catalog answers");
+        assertThat(note).contains("camel_write_file");
+        assertThat(calls.readNote("camel_catalog_sample")).contains("read 11 catalog answers");
+    }
+
+    @Test
+    void aWriteOrAnotherToolStartsTheCountOfReadsAgain() {
+        for (int i = 0; i < RepeatedToolCalls.READS_BEFORE_WRITE_NOTE; i++) {
+            calls.readNote("camel_catalog_doc");
+        }
+        calls.recordWrite();
+        assertThat(calls.readNote("camel_catalog_doc")).as("counted from zero after a write").isNull();
+
+        for (int i = 0; i < RepeatedToolCalls.READS_BEFORE_WRITE_NOTE; i++) {
+            calls.readNote("camel_catalog_doc");
+        }
+        // validating a draft is work on the content, as a write is
+        assertThat(calls.readNote("camel_validate_source")).isNull();
+        assertThat(calls.readNote("camel_catalog_doc")).isNull();
+
+        for (int i = 0; i < RepeatedToolCalls.READS_BEFORE_WRITE_NOTE; i++) {
+            calls.readNote("camel_catalog_doc");
+        }
+        calls.reset();
+        assertThat(calls.readNote("camel_catalog_doc")).as("a new session counts from zero").isNull();
     }
 }

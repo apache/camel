@@ -42,7 +42,7 @@ public class TaskRegistryDevConsole extends AbstractDevConsole {
             @Metadata(description = "Epoch time in milliseconds of the first attempt, -1 before it") long firstTime,
             @Metadata(description = "Epoch time in milliseconds of the last attempt, -1 before the first attempt") long lastTime,
             @Metadata(description = "Epoch time in milliseconds when the next attempt is planned, -1 before the first attempt") long nextTime,
-            @Metadata(description = "The message of the exception the task failed with, empty when none") String error) {
+            @Metadata(description = "The message of the exception the task failed with (only present when the task failed)") String error) {
     }
 
     public record Response(@Metadata(description = "The internal tasks") List<TaskEntry> tasks) {
@@ -78,7 +78,7 @@ public class TaskRegistryDevConsole extends AbstractDevConsole {
 
         TaskManagerRegistry reg = PluginHelper.getTaskManagerRegistry(getCamelContext().getCamelContextExtension());
         for (Task task : reg.getTasks()) {
-            String failure = task.getException() != null ? task.getException().getMessage() : "";
+            String failure = task.getException() != null ? task.getException().getMessage() : null;
             tasks.add(new TaskEntry(
                     task.getName(), task.getStatus().name(), task.isAttempting(), task.iteration(),
                     task.getCurrentDelay(), task.getCurrentElapsedTime(), task.getFirstAttemptTime(),

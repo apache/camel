@@ -79,6 +79,24 @@ final class RawHttpClient implements AutoCloseable {
         }
     }
 
+    /**
+     * Reads until the connection is closed. Returns false when the connection is not closed within the timeout.
+     */
+    boolean awaitClose(int timeoutMillis) throws IOException {
+        socket.setSoTimeout(timeoutMillis);
+        try {
+            in.readAllBytes();
+            return true;
+        } catch (SocketTimeoutException e) {
+            return false;
+        } catch (SocketException e) {
+            // the connection was reset
+            return true;
+        } finally {
+            socket.setSoTimeout(TIMEOUT);
+        }
+    }
+
     static Response send(int port, String request) throws IOException {
         try (RawHttpClient client = new RawHttpClient(port)) {
             return client.send(request);

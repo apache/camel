@@ -27,44 +27,29 @@ import org.apache.camel.component.kafka.integration.common.KafkaTestUtil;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.health.HealthCheckRegistry;
 import org.apache.camel.impl.health.DefaultHealthCheckRegistry;
-import org.apache.camel.test.infra.core.CamelContextExtension;
-import org.apache.camel.test.infra.core.DefaultCamelContextExtension;
 import org.apache.camel.test.infra.core.annotations.ContextFixture;
 import org.apache.camel.test.infra.core.annotations.RouteFixture;
 import org.apache.camel.test.infra.core.api.ConfigurableContext;
 import org.apache.camel.test.infra.core.api.ConfigurableRoute;
 import org.apache.camel.test.infra.kafka.services.KafkaService;
-import org.apache.camel.test.infra.kafka.services.KafkaServiceFactory;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 abstract class KafkaHealthCheckTestSupport implements ConfigurableRoute, ConfigurableContext {
     protected static final Logger LOG = LoggerFactory.getLogger(KafkaConsumerUnresolvableHealthCheckIT.class);
-    @Order(1)
-    @RegisterExtension
-    protected static KafkaService service = KafkaServiceFactory.createService();
-
-    @Order(2)
-    @RegisterExtension
-    protected static CamelContextExtension contextExtension = new DefaultCamelContextExtension();
     protected KafkaProducer<String, String> producer;
     @EndpointInject("mock:result")
     protected MockEndpoint to;
     protected boolean serviceShutdown = false;
 
-    @BeforeAll
-    public static void beforeClass() {
-        service.initialize();
-
-        KafkaTestUtil.setServiceProperties(service);
-        System.setProperty("brokers", service.getBootstrapServers());
-    }
+    /**
+     * The Kafka service of the test. The subclass declares it, next to the context extension, so that the service is
+     * registered (and started) before the CamelContext.
+     */
+    protected abstract KafkaService kafkaService();
 
     @AfterEach
     public void after() {
@@ -76,7 +61,7 @@ abstract class KafkaHealthCheckTestSupport implements ConfigurableRoute, Configu
     @BeforeEach
     public void before() {
         if (!serviceShutdown) {
-            Properties props = KafkaTestUtil.getDefaultProperties(service);
+            Properties props = KafkaTestUtil.getDefaultProperties(kafkaService());
             producer = new KafkaProducer<>(props);
             MockConsumerInterceptor.recordsCaptured.clear();
         }

@@ -79,6 +79,7 @@ public class ServiceBusConsumerIT extends BaseServiceBusTestSupport {
     }
 
     @RouteFixture
+    @Override
     public void createRouteBuilder(CamelContext context) throws Exception {
         context.addRoutes(createRouteBuilder());
     }

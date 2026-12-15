@@ -26,6 +26,8 @@ import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * The smb consumer implements the read locks none, rename and changed, and the readLock option lists only them.
@@ -41,5 +43,16 @@ class SmbEndpointReadLockTest extends CamelTestSupport {
 
         assertEquals(new JsonArray(List.of("none", "rename", "changed")), readLock.get("enum"));
         assertEquals("none", readLock.get("defaultValue"));
+    }
+
+    @Test
+    void readLockMarkerFileIsNotAnOption() throws Exception {
+        // the read locks of smb never create a marker file, so the option is not offered, but a uri that sets it still
+        // works
+        String json = ((CatalogCamelContext) context).getComponentParameterJsonSchema("smb");
+        JsonObject properties = (JsonObject) ((JsonObject) Jsoner.deserialize(json)).get("properties");
+
+        assertNull(properties.get("readLockMarkerFile"));
+        assertNotNull(context.getEndpoint("smb:localhost/share?readLockMarkerFile=false"));
     }
 }

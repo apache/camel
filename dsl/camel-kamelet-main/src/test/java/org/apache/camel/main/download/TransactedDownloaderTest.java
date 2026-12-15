@@ -18,20 +18,25 @@ package org.apache.camel.main.download;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.NamedNode;
+import org.apache.camel.NoSuchBeanException;
 import org.apache.camel.Processor;
 import org.apache.camel.Route;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.main.KameletMain;
 import org.apache.camel.model.TransactedDefinition;
 import org.apache.camel.spi.TransactedPolicy;
+import org.apache.camel.util.ObjectHelper;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -112,6 +117,94 @@ public class TransactedDownloaderTest {
             context.getRegistry().bind("PROPAGATION_REQUIRED", new CountingPolicy());
             assertFalse(TransactedDownloader.usesLocalTransactionManager(context, new TransactedDefinition()));
         }
+    }
+
+    @Test
+    public void exportBindsOnlyNamedStandardPropagationPolicyWhenMissing() throws Exception {
+        // CAMEL-28093: during export, bind a pass-through policy under a standard PROPAGATION_* ref that has no bean
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.getGlobalOptions().put(TransactedDownloader.EXPORT_MODE, "true");
+            assertTrue(TransactedDownloader.isExport(context));
+
+            TransactedDefinition transacted = new TransactedDefinition();
+            transacted.setRef("PROPAGATION_REQUIRED");
+            assertTrue(TransactedDownloader.bindExportPropagationPolicy(context, transacted));
+
+            Object required = context.getRegistry().lookupByName("PROPAGATION_REQUIRED");
+            assertTrue(required instanceof TransactedPolicy);
+            assertNull(context.getRegistry().lookupByName("PROPAGATION_REQUIRES_NEW"));
+        }
+    }
+
+    @Test
+    public void exportKeepsUsersOwnPropagationPolicyBean() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            CountingPolicy own = new CountingPolicy();
+            context.getRegistry().bind("PROPAGATION_REQUIRED", own);
+
+            TransactedDefinition transacted = new TransactedDefinition();
+            transacted.setRef("PROPAGATION_REQUIRED");
+            assertFalse(TransactedDownloader.bindExportPropagationPolicy(context, transacted));
+            assertSame(own, context.getRegistry().lookupByName("PROPAGATION_REQUIRED"));
+        }
+    }
+
+    @Test
+    public void exportIgnoresNonStandardPolicyRef() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            TransactedDefinition transacted = new TransactedDefinition();
+            transacted.setRef("myPolicy");
+            assertFalse(TransactedDownloader.bindExportPropagationPolicy(context, transacted));
+            assertNull(context.getRegistry().lookupByName("myPolicy"));
+        }
+    }
+
+    @Test
+    public void nonExportContextIsNotMarkedAsExport() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            assertFalse(TransactedDownloader.isExport(context));
+        }
+    }
+
+    @Test
+    public void kameletMainExportAllowsPropagationRefWhileSubsequentRunStillFails() throws Exception {
+        // Because ProcessorReifier registers TransactedDefinition statically for the JVM, verify that exporting in
+        // one KameletMain does not leak the export behavior into a subsequent non-export KameletMain
+        KameletMain exportMain = new KameletMain("camel.jbang");
+        exportMain.setDownload(false);
+        exportMain.setSilent(true);
+        exportMain.addInitialProperty("camel.jbang.export", "true");
+        exportMain.configure().addRoutesBuilder(transactedWithRef("PROPAGATION_REQUIRED"));
+        try {
+            exportMain.start();
+            assertNotNull(exportMain.getCamelContext().getRegistry().lookupByName("PROPAGATION_REQUIRED"));
+        } finally {
+            exportMain.stop();
+        }
+
+        KameletMain runMain = new KameletMain("camel.jbang");
+        runMain.setDownload(false);
+        runMain.setSilent(true);
+        runMain.configure().addRoutesBuilder(transactedWithRef("PROPAGATION_REQUIRED"));
+        try {
+            Exception e = assertThrows(Exception.class, runMain::start);
+            NoSuchBeanException cause = ObjectHelper.getException(NoSuchBeanException.class, e);
+            assertNotNull(cause, "Expected NoSuchBeanException in cause chain of " + e);
+            assertEquals("PROPAGATION_REQUIRED", cause.getName());
+        } finally {
+            runMain.stop();
+        }
+    }
+
+    private static RouteBuilder transactedWithRef(String ref) {
+        return new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:orders").routeId("orders")
+                        .transacted(ref)
+                        .to("mock:stored");
+            }
+        };
     }
 
     private static RouteBuilder orders() {

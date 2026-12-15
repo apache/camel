@@ -95,9 +95,6 @@ public class DynamicRouterControlEndpoint extends DefaultEndpoint {
     @Metadata(required = true)
     private final String controlAction;
 
-    /**
-     * The component/endpoint configuration.
-     */
     @UriParam
     private final DynamicRouterControlConfiguration configuration;
 

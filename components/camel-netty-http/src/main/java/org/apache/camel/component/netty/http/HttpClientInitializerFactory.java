@@ -99,7 +99,8 @@ public class HttpClientInitializerFactory extends ClientInitializerFactory {
             pipeline.addLast("sslHandshakeFailure", SslHandshakeFailureHandler.INSTANCE);
         }
 
-        pipeline.addLast("http", new HttpClientCodec());
+        pipeline.addLast("http", new HttpClientCodec(
+                configuration.getMaxInitialLineLength(), configuration.getMaxHeaderSize(), configuration.getMaxChunkSize()));
 
         addToPipeline(producer.getConfiguration().getEncodersAsList(), pipeline, "encoder-");
 

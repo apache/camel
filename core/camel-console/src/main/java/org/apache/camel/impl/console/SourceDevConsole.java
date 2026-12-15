@@ -136,7 +136,8 @@ public class SourceDevConsole extends AbstractDevConsole {
     }
 
     private static List<CodeLine> toCodeLines(JsonArray code) {
-        if (code == null) {
+        // the source is loaded as an empty array when it cannot be resolved, and then there is no code to show
+        if (code == null || code.isEmpty()) {
             return null;
         }
         List<CodeLine> lines = new ArrayList<>();

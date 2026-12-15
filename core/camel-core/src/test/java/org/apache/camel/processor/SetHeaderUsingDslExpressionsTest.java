@@ -92,6 +92,7 @@ public class SetHeaderUsingDslExpressionsTest extends ContextTestSupport {
         context.addRoutes(new RouteBuilder() {
             public void configure() {
                 from("direct:start").setHeader("foo").expression(new ExpressionAdapter() {
+                    @Override
                     public Object evaluate(Exchange exchange) {
                         return "ABC";
                     }

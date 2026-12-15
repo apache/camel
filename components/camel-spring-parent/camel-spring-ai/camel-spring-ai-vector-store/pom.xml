@@ -51,6 +51,15 @@
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-vector-store</artifactId>
         </dependency>
+        <!-- the Chunk of Docling, which the spring-ai-vector-store:docling-chunks transformer maps to a Document.
+             Optional: a route with Docling chunks has it with camel-docling, and the others do not get the Docling
+             model classes (and their native-image reflection metadata) -->
+        <dependency>
+            <groupId>ai.docling</groupId>
+            <artifactId>docling-serve-api</artifactId>
+            <version>${docling-java-version}</version>
+            <optional>true</optional>
+        </dependency>
 
         <!-- test dependencies -->
         <dependency>

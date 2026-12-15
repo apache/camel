@@ -65,7 +65,7 @@ public final class AgentCardResolver {
             String nameParam, String descriptionParam, String versionParam) {
 
         AgentCard card = merge(fileCard, beanCard, agentCardSource, nameParam, descriptionParam, versionParam);
-        return withDefaultInterface(card, card.getUrl(), A2AConstants.PROTOCOL_REST);
+        return withDefaultInterface(card, A2AConstants.PROTOCOL_REST);
     }
 
     /** Merge and validate the card before applying a transport-specific interface default. */
@@ -182,6 +182,11 @@ public final class AgentCardResolver {
             skill.setTags(List.of("a2a"));
             builder.setSkills(List.of(skill));
         }
+    }
+
+    /** Use the card's legacy URL with the supplied binding when it has no declared interfaces. */
+    public static AgentCard withDefaultInterface(AgentCard card, String protocolBinding) {
+        return withDefaultInterface(card, card.getUrl(), protocolBinding);
     }
 
     /** Supply an interface only when the card author did not declare one. */

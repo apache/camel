@@ -416,6 +416,7 @@ public final class MiscExpressionBuilder {
                 pred.init(context);
             }
 
+            @Override
             public Object evaluate(Exchange exchange) {
                 return pred.matches(exchange);
             }

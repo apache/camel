@@ -346,7 +346,8 @@ public interface AlibabaOtsEndpointBuilderFactory {
         }
         /**
          * The request ID that Tablestore returns in the response to the
-         * operation. The producer sets it when the operation succeeds.
+         * operation. The producer removes it before a request, and sets it from
+         * the response.
          * 
          * The option is a: {@code String} type.
          * 

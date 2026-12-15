@@ -121,8 +121,9 @@ public interface MetricsEndpointBuilderFactory {
         }
         /**
          * For the counter type: the amount to add to the counter. It wins over
-         * decrement, and if neither is set the counter is incremented by one.
-         * The CamelMetricsCounterIncrement header replaces this option.
+         * the decrement option, and if neither is set the counter is
+         * incremented by one. The CamelMetricsCounterIncrement header replaces
+         * this option, and a CamelMetricsCounterDecrement header wins over it.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -137,8 +138,9 @@ public interface MetricsEndpointBuilderFactory {
         }
         /**
          * For the counter type: the amount to add to the counter. It wins over
-         * decrement, and if neither is set the counter is incremented by one.
-         * The CamelMetricsCounterIncrement header replaces this option.
+         * the decrement option, and if neither is set the counter is
+         * incremented by one. The CamelMetricsCounterIncrement header replaces
+         * this option, and a CamelMetricsCounterDecrement header wins over it.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -335,9 +337,10 @@ public interface MetricsEndpointBuilderFactory {
          * 
          * Syntax: <code>metrics:metricsType:metricsName</code>
          * 
-         * Path parameter: metricsType (required)
+         * Path parameter: metricsType
          * The type of the metric. If the URI gives only a name, as in
          * metrics:myName, the type is meter.
+         * Default value: meter
          * There are 5 enums and the value can be one of: gauge, counter,
          * histogram, meter, timer
          * 
@@ -362,9 +365,10 @@ public interface MetricsEndpointBuilderFactory {
          * 
          * Syntax: <code>metrics:metricsType:metricsName</code>
          * 
-         * Path parameter: metricsType (required)
+         * Path parameter: metricsType
          * The type of the metric. If the URI gives only a name, as in
          * metrics:myName, the type is meter.
+         * Default value: meter
          * There are 5 enums and the value can be one of: gauge, counter,
          * histogram, meter, timer
          * 
@@ -434,8 +438,8 @@ public interface MetricsEndpointBuilderFactory {
         }
         /**
          * The amount to subtract from the counter, for the counter type. It
-         * replaces the decrement option, and is used only when no increment is
-         * set.
+         * replaces the decrement option and wins over the increment option, and
+         * is used only when no CamelMetricsCounterIncrement header is set.
          * 
          * The option is a: {@code long} type.
          * 

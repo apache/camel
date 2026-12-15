@@ -40,6 +40,8 @@ public class SMSProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
+        // the request ID of an earlier call must not stay, also when this one fails
+        exchange.getMessage().removeHeader(SMSHeaders.REQUEST_ID);
         SMSEndpoint endpoint = getEndpoint();
         ClientConfigurations configuration = SMSUtils.createClientConfigurations(endpoint, exchange);
 

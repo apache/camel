@@ -2639,7 +2639,7 @@ public interface ComponentsBuilderFactory {
      * Recognize celebrities and tag the objects, scenes and concepts in images
      * with Huawei Cloud Image Recognition.
      * 
-     * Category: cloud,messaging
+     * Category: cloud,ai
      * Since: 3.12
      * Maven coordinates: org.apache.camel:camel-huaweicloud-imagerecognition
      * 
@@ -3789,6 +3789,20 @@ public interface ComponentsBuilderFactory {
      */
     static MicrometerComponentBuilderFactory.MicrometerComponentBuilder micrometer() {
         return MicrometerComponentBuilderFactory.micrometer();
+    }
+    /**
+     * Microsoft Teams (camel-microsoft-teams)
+     * Receive the new messages of a Microsoft Teams channel and post messages
+     * to it.
+     * 
+     * Category: chat
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-microsoft-teams
+     * 
+     * @return the dsl builder
+     */
+    static MicrosoftTeamsComponentBuilderFactory.MicrosoftTeamsComponentBuilder microsoftTeams() {
+        return MicrosoftTeamsComponentBuilderFactory.microsoftTeams();
     }
     /**
      * OPC UA Browser (camel-milo)
@@ -5008,7 +5022,7 @@ public interface ComponentsBuilderFactory {
      * Solr (camel-solr)
      * Index, search and delete documents in Apache Solr.
      * 
-     * Category: search,monitoring
+     * Category: search
      * Since: 4.8
      * Maven coordinates: org.apache.camel:camel-solr
      * 

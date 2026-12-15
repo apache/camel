@@ -75,7 +75,12 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     private String aggregationStrategyMethodAllowNull;
     @Deprecated(since = "4.7.0")
     @XmlAttribute
-    @Metadata(label = "advanced", javaType = "java.lang.Boolean")
+    @Metadata(label = "advanced", javaType = "java.lang.Boolean",
+              description = "If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice"
+                            + " that this would require the implementation of AggregationStrategy to be implemented as"
+                            + " thread-safe. By default this is false meaning that Camel synchronizes the call to the"
+                            + " aggregate method. Though in some use-cases this can be used to achieve higher performance when"
+                            + " the AggregationStrategy is implemented as thread-safe.")
     private String parallelAggregate;
     @XmlAttribute
     @Metadata(javaType = "java.lang.Boolean",
@@ -96,13 +101,15 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
               description = "If enabled then stops further multicast processing if an exception or failure occurred"
                             + " during processing of an exchange, and the caused exception will be thrown."
+                            + " It also stops when the exception was handled by the error handler, such as by onException."
                             + " The default behavior is to not stop but continue processing till the end.")
     private String stopOnException;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.time.Duration", defaultValue = "0",
               description = "Total timeout in millis when using parallel processing."
                             + " If the multicast has not been able to process all replies within the given timeframe,"
-                            + " then the timeout triggers and the multicast breaks out and continues.")
+                            + " then the timeout triggers and the multicast breaks out and continues."
+                            + " Tasks that are still running when the timeout is reached may continue to run.")
     private String timeout;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.util.concurrent.ExecutorService",
@@ -199,11 +206,8 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * Sets a reference to the AggregationStrategy to be used to assemble the replies from the multicasts, into a single
-     * outgoing message from the Multicast. By default Camel will use the last reply as the outgoing message. You can
-     * also use a POJO as the AggregationStrategy. If an exception is thrown from the aggregate method in the
-     * AggregationStrategy, then by default, that exception is not handled by the error handler. The error handler can
-     * be enabled to react if enabling the shareUnitOfWork option.
+     * Reference to the AggregationStrategy to assemble the replies from the multicasts into a single outgoing message.
+     * By default Camel uses the last reply as the outgoing message.
      */
     public MulticastDefinition aggregationStrategy(String aggregationStrategy) {
         setAggregationStrategy(aggregationStrategy);
@@ -211,7 +215,7 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * This option can be used to explicit declare the method name to use, when using POJOs as the AggregationStrategy.
+     * The method name to use when using a POJO as the AggregationStrategy.
      *
      * @param  methodName the method name to call
      * @return            the builder
@@ -222,9 +226,8 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * If this option is false then the aggregate method is not used if there was no data to enrich. If this option is
-     * true then null values is used as the oldExchange (when no data to enrich), when using POJOs as the
-     * AggregationStrategy
+     * If true then null is used as the oldExchange when there is no data to aggregate, when using POJOs as the
+     * AggregationStrategy.
      *
      * @return the builder
      */
@@ -234,18 +237,8 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * If enabled then sending messages to the multicasts occurs concurrently. Note the caller thread will still wait
-     * until all messages has been fully processed, before it continues. Its only the sending and processing the replies
-     * from the multicasts which happens concurrently.
-     *
-     * When parallel processing is enabled, then the Camel routing engin will continue processing using last used thread
-     * from the parallel thread pool. However, if you want to use the original thread that called the multicast, then
-     * make sure to enable the synchronous option as well.
-     *
-     * In parallel processing mode, you may want to also synchronous = true to force this EIP to process the sub-tasks
-     * using the upper bounds of the thread-pool. If using synchronous = false then Camel will allow its reactive
-     * routing engine to use as many threads as possible, which may be available due to sub-tasks using other
-     * thread-pools such as CompletableFuture.runAsync or others.
+     * If enabled then sending messages to the multicasts occurs concurrently. The caller thread still waits until all
+     * messages are fully processed before it continues.
      *
      * @return the builder
      */
@@ -255,18 +248,8 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * If enabled then sending messages to the multicasts occurs concurrently. Note the caller thread will still wait
-     * until all messages has been fully processed, before it continues. Its only the sending and processing the replies
-     * from the multicasts which happens concurrently.
-     *
-     * When parallel processing is enabled, then the Camel routing engin will continue processing using last used thread
-     * from the parallel thread pool. However, if you want to use the original thread that called the multicast, then
-     * make sure to enable the synchronous option as well.
-     *
-     * In parallel processing mode, you may want to also synchronous = true to force this EIP to process the sub-tasks
-     * using the upper bounds of the thread-pool. If using synchronous = false then Camel will allow its reactive
-     * routing engine to use as many threads as possible, which may be available due to sub-tasks using other
-     * thread-pools such as CompletableFuture.runAsync or others.
+     * If enabled then sending messages to the multicasts occurs concurrently. The caller thread still waits until all
+     * messages are fully processed before it continues.
      *
      * @return the builder
      */
@@ -276,18 +259,8 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * If enabled then sending messages to the multicasts occurs concurrently. Note the caller thread will still wait
-     * until all messages has been fully processed, before it continues. Its only the sending and processing the replies
-     * from the multicasts which happens concurrently.
-     *
-     * When parallel processing is enabled, then the Camel routing engin will continue processing using last used thread
-     * from the parallel thread pool. However, if you want to use the original thread that called the multicast, then
-     * make sure to enable the synchronous option as well.
-     *
-     * In parallel processing mode, you may want to also synchronous = true to force this EIP to process the sub-tasks
-     * using the upper bounds of the thread-pool. If using synchronous = false then Camel will allow its reactive
-     * routing engine to use as many threads as possible, which may be available due to sub-tasks using other
-     * thread-pools such as CompletableFuture.runAsync or others.
+     * If enabled then sending messages to the multicasts occurs concurrently. The caller thread still waits until all
+     * messages are fully processed before it continues.
      *
      * @return the builder
      */
@@ -297,8 +270,8 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * Sets whether synchronous processing should be strictly used. When enabled then the same thread is used to
-     * continue routing after the multicast is complete, even if parallel processing is enabled.
+     * When enabled then the same thread is used to continue routing after the multicast is complete, even if parallel
+     * processing is enabled.
      *
      * @return the builder
      */
@@ -307,8 +280,8 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * Sets whether synchronous processing should be strictly used. When enabled then the same thread is used to
-     * continue routing after the multicast is complete, even if parallel processing is enabled.
+     * When enabled then the same thread is used to continue routing after the multicast is complete, even if parallel
+     * processing is enabled.
      *
      * @return the builder
      */
@@ -317,8 +290,8 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * Sets whether synchronous processing should be strictly used. When enabled then the same thread is used to
-     * continue routing after the multicast is complete, even if parallel processing is enabled.
+     * When enabled then the same thread is used to continue routing after the multicast is complete, even if parallel
+     * processing is enabled.
      *
      * @return the builder
      */
@@ -331,7 +304,7 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
      * If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would
      * require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
      * meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to
-     * archive higher performance when the AggregationStrategy is implemented as thread-safe.
+     * achieve higher performance when the AggregationStrategy is implemented as thread-safe.
      *
      * @return the builder
      */
@@ -345,7 +318,7 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
      * If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would
      * require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
      * meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to
-     * archive higher performance when the AggregationStrategy is implemented as thread-safe.
+     * achieve higher performance when the AggregationStrategy is implemented as thread-safe.
      *
      * @return the builder
      */
@@ -359,7 +332,7 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
      * If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would
      * require the implementation of AggregationStrategy to be implemented as thread-safe. By default this is false
      * meaning that Camel synchronizes the call to the aggregate method. Though in some use-cases this can be used to
-     * archive higher performance when the AggregationStrategy is implemented as thread-safe.
+     * achieve higher performance when the AggregationStrategy is implemented as thread-safe.
      *
      * @return the builder
      */
@@ -370,7 +343,7 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * If enabled then Camel will process replies out-of-order, eg in the order they come back. If disabled, Camel will
+     * If enabled then Camel will process replies out-of-order, in the order they come back. If disabled, Camel will
      * process replies in the same order as defined by the multicast.
      *
      * @return the builder
@@ -381,14 +354,9 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * Will now stop further processing if an exception or failure occurred during processing of an
-     * {@link org.apache.camel.Exchange} and the caused exception will be thrown.
-     * <p>
-     * Will also stop if processing the exchange failed (has a fault message) or an exception was thrown and handled by
-     * the error handler (such as using onException). In all situations the multicast will stop further processing. This
-     * is the same behavior as in pipeline, which is used by the routing engine.
-     * <p>
-     * The default behavior is to <b>not</b> stop but continue processing till the end
+     * If enabled then stops further multicast processing if an exception or failure occurred during processing of an
+     * exchange, and the caused exception will be thrown. It also stops when the exception was handled by the error
+     * handler, such as by onException. The default behavior is to not stop but continue processing till the end.
      *
      * @return the builder
      */
@@ -397,14 +365,9 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * Will now stop further processing if an exception or failure occurred during processing of an
-     * {@link org.apache.camel.Exchange} and the caused exception will be thrown.
-     * <p>
-     * Will also stop if processing the exchange failed (has a fault message) or an exception was thrown and handled by
-     * the error handler (such as using onException). In all situations the multicast will stop further processing. This
-     * is the same behavior as in pipeline, which is used by the routing engine.
-     * <p>
-     * The default behavior is to <b>not</b> stop but continue processing till the end
+     * If enabled then stops further multicast processing if an exception or failure occurred during processing of an
+     * exchange, and the caused exception will be thrown. It also stops when the exception was handled by the error
+     * handler, such as by onException. The default behavior is to not stop but continue processing till the end.
      *
      * @return the builder
      */
@@ -424,8 +387,8 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * Refers to a custom Thread Pool to be used for parallel processing. Notice if you set this option, then parallel
-     * processing is automatically implied, and you do not have to enable that option as well.
+     * Reference to a custom thread pool to use for parallel processing. Setting this option implies parallel
+     * processing.
      */
     @Override
     public MulticastDefinition executorService(String executorService) {
@@ -456,8 +419,8 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * Uses the {@link Processor} when preparing the {@link org.apache.camel.Exchange} to be send. This can be used to
-     * deep-clone messages that should be send, or any custom logic needed before the exchange is send.
+     * Reference to a processor for preparing the exchange to be sent. Can be used to deep-clone messages that should be
+     * sent.
      *
      * @param  onPrepare reference to the processor to lookup in the {@link org.apache.camel.spi.Registry}
      * @return           the builder
@@ -468,11 +431,9 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * Sets a total timeout specified in millis, when using parallel processing. If the Multicast hasn't been able to
-     * send and process all replies within the given timeframe, then the timeout triggers and the Multicast breaks out
-     * and continues. The timeout method is invoked before breaking out. If the timeout is reached with running tasks
-     * still remaining, certain tasks for which it is difficult for Camel to shut down in a graceful manner may continue
-     * to run. So use this option with a bit of care.
+     * Total timeout in millis when using parallel processing. If the multicast has not been able to process all replies
+     * within the given timeframe, then the timeout triggers and the multicast breaks out and continues. Tasks that are
+     * still running when the timeout is reached may continue to run.
      *
      * @param  timeout timeout in millis
      * @return         the builder
@@ -482,11 +443,9 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * Sets a total timeout specified in millis, when using parallel processing. If the Multicast hasn't been able to
-     * send and process all replies within the given timeframe, then the timeout triggers and the Multicast breaks out
-     * and continues. The timeout method is invoked before breaking out. If the timeout is reached with running tasks
-     * still remaining, certain tasks for which it is difficult for Camel to shut down in a graceful manner may continue
-     * to run. So use this option with a bit of care.
+     * Total timeout in millis when using parallel processing. If the multicast has not been able to process all replies
+     * within the given timeframe, then the timeout triggers and the multicast breaks out and continues. Tasks that are
+     * still running when the timeout is reached may continue to run.
      *
      * @param  timeout timeout in millis
      * @return         the builder
@@ -497,9 +456,8 @@ public class MulticastDefinition extends OutputDefinition<MulticastDefinition>
     }
 
     /**
-     * Shares the {@link org.apache.camel.spi.UnitOfWork} with the parent and each of the sub messages. Multicast will
-     * by default not share unit of work between the parent exchange and each multicasted exchange. This means each sub
-     * exchange has its own individual unit of work.
+     * Shares the unit of work with the parent and each of the multicast exchanges. By default each multicast exchange
+     * has its own individual unit of work.
      *
      * @return the builder.
      */

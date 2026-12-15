@@ -115,9 +115,13 @@ class LaunchManager {
     }
 
     void launchDetached(String displayName, List<String> extraArgs) throws IOException {
+        launchDetached(displayName, extraArgs, null);
+    }
+
+    void launchDetached(String displayName, List<String> extraArgs, Path cleanupSource) throws IOException {
         JsonObject example = exampleOf(extraArgs);
         if (example == null) {
-            start(displayName, extraArgs, null);
+            start(displayName, extraArgs, null, cleanupSource);
             return;
         }
         // the example runs in a directory of its own, with its files: its routes read relative to it (orders, inbox),
@@ -129,8 +133,9 @@ class LaunchManager {
                 Path dir = ExampleHelper.isBundled(example)
                         ? ExampleHelper.extractBundledExample(example, false)
                         : ExampleHelper.downloadGithubExample(example, false);
-                start(displayName, exampleArgs(extraArgs, example), dir);
+                start(displayName, exampleArgs(extraArgs, example), dir, cleanupSource);
             } catch (Exception e) {
+                deleteTemporarySource(cleanupSource);
                 notify("Failed to start: " + displayName + " - " + e.getMessage(), true);
             }
         }, "CamelTuiExampleLaunch");
@@ -139,6 +144,10 @@ class LaunchManager {
     }
 
     private void start(String displayName, List<String> args, Path dir) throws IOException {
+        start(displayName, args, dir, null);
+    }
+
+    private void start(String displayName, List<String> args, Path dir, Path cleanupSource) throws IOException {
         List<String> cmd = new ArrayList<>(LauncherHelper.getCamelCommand());
         cmd.addAll(args);
         Path outputFile = createSecureTempFile("camel-launch-", ".log");
@@ -153,7 +162,17 @@ class LaunchManager {
         if (dir != null) {
             exampleDirs.put(dir, process);
         }
-        addPendingLaunch(displayName, process, outputFile);
+        addPendingLaunch(displayName, process, outputFile, cleanupSource);
+    }
+
+    private static void deleteTemporarySource(Path source) {
+        if (source != null) {
+            try {
+                Files.deleteIfExists(source);
+            } catch (IOException ignored) {
+                // The process exit callback makes another cleanup attempt.
+            }
+        }
     }
 
     /** The catalog entry of the example a camel run with --example=name runs, when it lists its files; else null. */
@@ -189,7 +208,11 @@ class LaunchManager {
     }
 
     void addPendingLaunch(String name, Process process, Path outputFile) {
-        pendingLaunches.add(new PendingLaunch(name, process, outputFile, MonotonicClock.millis()));
+        addPendingLaunch(name, process, outputFile, null);
+    }
+
+    void addPendingLaunch(String name, Process process, Path outputFile, Path cleanupSource) {
+        pendingLaunches.add(new PendingLaunch(name, process, outputFile, MonotonicClock.millis(), cleanupSource));
         pendingAutoSelect = name;
         launched.add(process);
     }
@@ -461,11 +484,11 @@ class LaunchManager {
                         failureLogCallback.accept(pl.name, pl.outputFile);
                     }
                 }
-                it.remove();
+                removePendingLaunch(it, pl);
             } else if (pl.started) {
                 // up and running: a stop or a failure from now on is not a failed start
                 outcomes.put(pl.name, LaunchOutcome.started());
-                it.remove();
+                removePendingLaunch(it, pl);
             } else if (pl.startFailed()) {
                 // the app gave up starting (port in use, build failure) but its JVM lives on: stop it, and show why
                 pl.process.descendants().forEach(ProcessHandle::destroy);
@@ -474,7 +497,7 @@ class LaunchManager {
                 if (failureLogCallback != null) {
                     failureLogCallback.accept(pl.name, pl.outputFile);
                 }
-                it.remove();
+                removePendingLaunch(it, pl);
             } else if (pl.infraAlias != null) {
                 // a first start pulls the image, which can take minutes: show how far it got
                 if (pl.pullProgress != null && !pl.pullProgress.equals(pl.shownPullProgress)) {
@@ -487,7 +510,7 @@ class LaunchManager {
                     if (failureLogCallback != null) {
                         failureLogCallback.accept(pl.name, pl.outputFile);
                     }
-                    it.remove();
+                    removePendingLaunch(it, pl);
                 }
             } else {
                 if (!pl.announced && now - pl.startTime > 8000) {
@@ -495,10 +518,15 @@ class LaunchManager {
                     pl.announced = true;
                 }
                 if (now - pl.startTime > WATCH_MS) {
-                    it.remove();
+                    removePendingLaunch(it, pl);
                 }
             }
         }
+    }
+
+    private static void removePendingLaunch(Iterator<PendingLaunch> iterator, PendingLaunch launch) {
+        iterator.remove();
+        launch.cleanupSourceWhenSafe();
     }
 
     private void notify(String msg, boolean error) {
@@ -619,6 +647,7 @@ class LaunchManager {
         final String name;
         final Process process;
         final Path outputFile;
+        final Path cleanupSource;
         // a MonotonicClock time
         final long startTime;
         // the service of an infra launch: it has started once the service is up; null for an integration
@@ -632,10 +661,36 @@ class LaunchManager {
         private long offset;
 
         PendingLaunch(String name, Process process, Path outputFile, long startTime) {
+            this(name, process, outputFile, startTime, null);
+        }
+
+        PendingLaunch(String name, Process process, Path outputFile, long startTime, Path cleanupSource) {
             this.name = name;
             this.process = process;
             this.outputFile = outputFile;
             this.startTime = startTime;
+            this.cleanupSource = cleanupSource;
+            if (cleanupSource != null) {
+                // Also clean up if the TUI exits before its launch monitor gets another tick.
+                process.onExit().thenRun(this::deleteCleanupSource);
+            }
+        }
+
+        void cleanupSourceWhenSafe() {
+            // The route may still be read by the TUI source console after Camel starts; keep the file
+            // until the child exits. The onExit callback is a fallback if the child exits before the
+            // next monitor tick; a child that outlives the TUI may leave the file behind.
+            if (cleanupSource != null && !process.isAlive()) {
+                deleteCleanupSource();
+            }
+        }
+
+        private void deleteCleanupSource() {
+            try {
+                Files.deleteIfExists(cleanupSource);
+            } catch (IOException ignored) {
+                // A temporary file must not prevent the launch monitor from progressing.
+            }
         }
 
         /**

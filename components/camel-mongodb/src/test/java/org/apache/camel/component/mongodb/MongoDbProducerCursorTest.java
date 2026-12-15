@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.mongodb;
 
+import com.mongodb.MongoClientSettings;
 import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.DistinctIterable;
 import com.mongodb.client.FindIterable;
@@ -27,6 +28,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
+import org.bson.BsonValue;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 
@@ -46,7 +48,7 @@ import static org.mockito.Mockito.when;
 class MongoDbProducerCursorTest extends CamelTestSupport {
 
     private final MongoCollection<Document> collection = mock(MongoCollection.class);
-    private final DistinctIterable<String> distinctIterable = mock(DistinctIterable.class);
+    private final DistinctIterable<BsonValue> distinctIterable = mock(DistinctIterable.class);
     private final FindIterable<Document> findIterable = mock(FindIterable.class);
     private final AggregateIterable<Document> aggregateIterable = mock(AggregateIterable.class);
 
@@ -77,8 +79,9 @@ class MongoDbProducerCursorTest extends CamelTestSupport {
         final CamelContext context = super.createCamelContext();
 
         when(collection.withWriteConcern(any())).thenReturn(collection);
-        when(collection.distinct(anyString(), eq(String.class))).thenReturn(distinctIterable);
-        when(collection.distinct(anyString(), any(), eq(String.class))).thenReturn(distinctIterable);
+        when(collection.distinct(anyString(), eq(BsonValue.class))).thenReturn(distinctIterable);
+        when(collection.getCodecRegistry()).thenReturn(MongoClientSettings.getDefaultCodecRegistry());
+        when(collection.distinct(anyString(), any(), eq(BsonValue.class))).thenReturn(distinctIterable);
         when(collection.find(any(org.bson.conversions.Bson.class))).thenReturn(findIterable);
         when(collection.find()).thenReturn(findIterable);
         when(collection.aggregate(any())).thenReturn(aggregateIterable);
@@ -98,8 +101,8 @@ class MongoDbProducerCursorTest extends CamelTestSupport {
         return context;
     }
 
-    private void stubCursor(DistinctIterable<String> iterable) {
-        final MongoCursor<String> cursor = mock(MongoCursor.class);
+    private void stubCursor(DistinctIterable<BsonValue> iterable) {
+        final MongoCursor<BsonValue> cursor = mock(MongoCursor.class);
         when(cursor.hasNext()).thenReturn(false);
         when(iterable.iterator()).thenReturn(cursor);
     }

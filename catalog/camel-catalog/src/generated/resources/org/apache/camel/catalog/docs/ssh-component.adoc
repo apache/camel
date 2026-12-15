@@ -241,7 +241,7 @@ YAML::
 ====
 
 Enable `allowUsernameAndPasswordFromHeaders` only when the route sets these headers itself, and remove them from
-messages that come from elsewhere, for example with `removeHeaders("CamelSsh*")` after an HTTP or JMS consumer.
+messages that come from elsewhere, for example with `+removeHeaders("CamelSsh*")+` after an HTTP or JMS consumer.
 
 === Server host key verification
 
@@ -254,9 +254,9 @@ The entries are matched as OpenSSH matches them:
 
 * Each host pattern of an entry is compared, ignoring case, with the host name or address the client
 connects to: the host configured on the endpoint, or the `HostName` that `~/.ssh/config` gives for it.
-It is written `host` for port 22 and `[host]:port` for another port. `*` and `?` are wildcards, a
+It is written `host` for port 22 and `[host]:port` for another port. `+*+` and `?` are wildcards, a
 pattern starting with `!` excludes the hosts it matches, and hashed entries are supported. So
-`db.example.com` only applies to port 22, `[db.example.com]:2222` to port 2222, and `*` to every host
+`db.example.com` only applies to port 22, `[db.example.com]:2222` to port 2222, and `+*+` to every host
 and port. The host is never resolved: an endpoint configured with an address only uses the entries for
 that address, and an IPv6 address such as `::1` is not expanded.
 * The server is accepted when an entry of its host lists the key it presents. A host can be listed
@@ -314,9 +314,15 @@ YAML::
 `sshd-core` offers the hybrid post-quantum key exchanges `mlkem768x25519-sha256`, `mlkem768nistp256-sha256` and
 `mlkem1024nistp384-sha384`, as well as `sntrup761x25519-sha512`, and proposes them to a server that supports them
 without any configuration. They are implemented through Bouncy Castle, which `camel-ssh` already brings on the
-classpath. `sntrup761x25519-sha512` is proposed first, under its name and under its `sntrup761x25519-sha512@openssh.com`
-alias, so a server that offers both, such as OpenSSH 9.9 or later, negotiates it rather than ML-KEM; an OpenSSH server
-before 9.9 offers only the alias. To prefer ML-KEM, put `mlkem768x25519-sha256` first in `kex`.
+classpath. When `kex` is not set, Camel proposes `mlkem768x25519-sha256` first, then `sntrup761x25519-sha512` under its
+name and under its `sntrup761x25519-sha512@openssh.com` alias, and keeps the rest of the order of `sshd-core`, which
+proposes `sntrup761x25519-sha512` first. A server that offers both, such as OpenSSH 9.9 or later, therefore negotiates
+ML-KEM, as the OpenSSH 10 client does: the pure-Java `sntrup761x25519-sha512` costs tens of milliseconds of CPU per key
+exchange, and the `ssh` endpoint opens a new session, with its own key exchange, for every Camel message exchange. An
+OpenSSH server from 9.0 to 9.8 offers only the `sntrup761x25519-sha512@openssh.com` alias and negotiates it.
+
+A client built from a `clientBuilder` is reordered the same way when `kex` is not set, as long as the builder keeps the
+default key exchanges of `sshd-core`. A builder that sets its own `keyExchangeFactories` keeps its order.
 
 The `kex` option *replaces* the proposal rather than adding to it, so an endpoint that pins a list of classical
 algorithms never negotiates a post-quantum one. Check any value configured before Camel 4.24. To require the

@@ -32,6 +32,7 @@ import org.apache.camel.spi.PackageScanResourceResolver;
 import org.apache.camel.spi.Resource;
 import org.apache.camel.spi.ResourceAware;
 import org.apache.camel.spi.RoutesLoader;
+import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.util.AntPathMatcher;
@@ -220,7 +221,8 @@ public class DefaultRoutesCollector implements RoutesCollector {
             }
         } catch (Exception e) {
             if (isIgnoreLoadingError()) {
-                log.warn("Ignore Loading error: {} due to: {}. This exception is ignored.", accepted, e.getMessage());
+                log.warn("Ignore loading error: {} due to: {}. This exception is ignored.", accepted,
+                        ExceptionHelper.messageWithRootCause(e));
             } else {
                 throw RuntimeCamelException.wrapRuntimeException(e);
             }

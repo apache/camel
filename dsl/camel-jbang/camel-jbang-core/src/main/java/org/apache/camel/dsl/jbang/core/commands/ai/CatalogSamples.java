@@ -489,6 +489,33 @@ public final class CatalogSamples {
      */
     public static JsonObject sample(CamelCatalog catalog, String kind, String name, int limit) {
         String lower = name != null ? name.trim().toLowerCase(Locale.ROOT) : "";
+        if (CitrusTestDocs.isCitrusTest(name) || CitrusTestDocs.isCitrusTest(kind)
+                || CitrusTestDocs.NAME.equalsIgnoreCase(kind)) {
+            // a Citrus test, which is not a route (q4f benchmark, Dec 2026: camel_catalog_sample name="citrus test")
+            return CitrusTestDocs.sampleAnswer(name);
+        }
+        if (lower.isEmpty()) {
+            return PatternRecipes.find(catalog, null, null, 10, "markdown");
+        }
+        if (lower.startsWith("recipe:")) {
+            String id = name.trim().substring("recipe:".length()).trim();
+            return id.isEmpty()
+                    ? PatternRecipes.find(catalog, null, null, 10, "markdown")
+                    : PatternRecipes.find(catalog, id, null, 1, "markdown");
+        }
+        // Accept an exact recipe ID without the recipe: prefix only when no kind was requested.
+        // An explicit kind=eip must continue to resolve the named EIP sample.
+        if (catalog != null && (kind == null || kind.isBlank())) {
+            try {
+                JsonObject recipe = PatternRecipes.find(catalog, name, null, 1, "markdown");
+                if (recipe.get("count") instanceof Number count && count.intValue() > 0) {
+                    return recipe;
+                }
+            } catch (ToolExecutionException ignored) {
+                // Older/custom catalogs may not package pattern recipes; continue with normal sample resolution.
+            }
+        }
+
         boolean kameletKind = "kamelet".equalsIgnoreCase(kind) || "kamelet file".equalsIgnoreCase(kind);
         if (kameletKind || lower.contains("kamelet") && !lower.equals("kamelet") && kind == null) {
             // kamelet-custom, custom-kamelet, kamelet-action: how to write a Kamelet file
@@ -504,6 +531,10 @@ public final class CatalogSamples {
             }
         }
         JsonObject answer = doSample(catalog, kind, name, limit);
+        CatalogDocs.putChoice(answer, answer.get("name") instanceof String resolved ? resolved : name);
+        if (lower.equals("citrus")) {
+            answer.put("citrusTest", CitrusTestDocs.HINT);
+        }
         if (lower.equals("kamelet") && !answer.containsKey("error")) {
             // the samples show a route that uses a Kamelet; a model asking for kamelet often wants to write one
             List<Map<String, String>> files = kameletFileSamples(catalog);
@@ -665,6 +696,13 @@ public final class CatalogSamples {
             answer.put("also", new JsonArray(also));
             answer.put("hint", "'" + given + "' is also a " + String.join(" and a ", also)
                                + "; ask with kind for that sample");
+        }
+        List<String> recipeIds = PatternRecipes.idsForEip(catalog, key);
+        if (!recipeIds.isEmpty()) {
+            answer.put("recipeAvailable", new JsonArray(recipeIds));
+            answer.put("recipeHint", "Recipe available: " + String.join(", ", recipeIds)
+                                     + ". For the complete problem-level route, call camel_catalog_sample with "
+                                     + "name=recipe:<id> to get the Markdown route, options and pitfalls.");
         }
         return answer;
     }

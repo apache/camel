@@ -17,6 +17,7 @@
 package org.apache.camel.component.opensearch;
 
 import java.util.Collection;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import org.apache.hc.client5.http.protocol.HttpClientContext;
@@ -39,10 +40,19 @@ import org.apache.hc.core5.net.URIAuthority;
 final class NodeScopedApiKeyInterceptor implements HttpRequestInterceptor {
 
     private final String authorization;
+    private final Set<String> schemes;
     private final Supplier<? extends Collection<HttpHost>> nodes;
 
-    NodeScopedApiKeyInterceptor(String apiKey, Supplier<? extends Collection<HttpHost>> nodes) {
+    /**
+     * @param apiKey  the configured API key
+     * @param schemes the schemes of the configured hosts, in lower case (see
+     *                {@link NodeScopedCredentialsProvider#schemesOf(Collection)}): a node with another scheme does not
+     *                get the key
+     * @param nodes   the current nodes of the client
+     */
+    NodeScopedApiKeyInterceptor(String apiKey, Set<String> schemes, Supplier<? extends Collection<HttpHost>> nodes) {
         this.authorization = "ApiKey " + apiKey;
+        this.schemes = schemes;
         this.nodes = nodes;
     }
 
@@ -58,12 +68,12 @@ final class NodeScopedApiKeyInterceptor implements HttpRequestInterceptor {
             HttpClientContext clientContext = HttpClientContext.castOrCreate(context);
             if (clientContext.getHttpRoute() != null) {
                 HttpHost target = clientContext.getHttpRoute().getTargetHost();
-                return NodeScopedCredentialsProvider.isNode(nodes.get(), target.getSchemeName(), target.getHostName(),
-                        target.getPort());
+                return NodeScopedCredentialsProvider.isNode(schemes, nodes.get(), target.getSchemeName(),
+                        target.getHostName(), target.getPort());
             }
         }
         URIAuthority authority = request.getAuthority();
-        return authority != null && NodeScopedCredentialsProvider.isNode(nodes.get(), request.getScheme(),
+        return authority != null && NodeScopedCredentialsProvider.isNode(schemes, nodes.get(), request.getScheme(),
                 authority.getHostName(), authority.getPort());
     }
 }

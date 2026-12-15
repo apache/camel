@@ -68,6 +68,10 @@
     },
     {
       "source": "yaml-dsl.adoc",
+      "yaml": "- beans:\n  - name: kvStore\n    type: org.apache.camel.support.MemoryKeyValueRepository\n  - name: myRepo\n    type: org.apache.camel.support.KeyValueIdempotentRepository\n    constructors:\n      0: \"#bean:kvStore\"\n"
+    },
+    {
+      "source": "yaml-dsl.adoc",
       "yaml": "- beans:\n  - name: myBean\n    type: com.acme.MyBean\n    factoryMethod: createMyBean\n    constructors:\n      0: true\n      1: \"Hello World\"\n"
     },
     {
@@ -106,7 +110,7 @@
   "cache": [
     {
       "source": "cache-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - cache:\n            expression:\n              simple:\n                expression: \"${header.productId}\"\n            steps:\n              - to:\n                  uri: http:\/\/product-service\/api\/product\n              - unmarshal:\n                  json: {}\n        - to:\n            uri: direct:continue\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - cache:\n            expression:\n              simple:\n                expression: \"${header.productId}\"\n            steps:\n              - to:\n                  uri: http:\/\/product-service\/api\/product\n        - unmarshal:\n            json: {}\n        - to:\n            uri: direct:continue\n"
     },
     {
       "source": "cache-eip.adoc",
@@ -606,6 +610,10 @@
     },
     {
       "source": "keyValueRepository.adoc",
+      "yaml": "- beans:\n    - name: mongoKvr\n      type: org.apache.camel.component.mongodb.processor.keyvalue.MongoDbKeyValueRepository\n      properties:\n        mongoClient: \"#bean:mongoClient\"\n        dbName: myapp\n        collectionName: product_cache\n"
+    },
+    {
+      "source": "keyValueRepository.adoc",
       "yaml": "- beans:\n    - name: kafkaKvr\n      type: org.apache.camel.processor.keyvalue.kafka.KafkaKeyValueRepository\n      properties:\n        topic: camel-kvr-products\n        bootstrapServers: \"kafka1:9092,kafka2:9092\"\n        maxCacheSize: 50000\n        groupId: camel-kvr-consumer\n"
     },
     {
@@ -1076,7 +1084,7 @@
   "rest": [
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"\/say\"\n    get:\n      - path: \"\/hello\"\n        to: \"direct:hello\"\n      - path: \"\/bye\"\n        consumes: \"application\/json\"\n        to: \"direct:bye\"\n    post:\n      - path: \"\/bye\"\n        to: \"direct:update\"\n- route:\n    from:\n      uri: direct:hello\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Hello World\n- route:\n    from:\n      uri: direct:bye\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Bye World\n"
+      "yaml": "- rest:\n    path: \"\/say\"\n    get:\n      - path: \"\/hello\"\n        to:\n          uri: \"direct:hello\"\n      - path: \"\/bye\"\n        consumes: \"application\/json\"\n        to:\n          uri: \"direct:bye\"\n    post:\n      - path: \"\/bye\"\n        to:\n          uri: \"direct:update\"\n- route:\n    from:\n      uri: direct:hello\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Hello World\n- route:\n    from:\n      uri: direct:bye\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Bye World\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1084,7 +1092,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \/stock\n    get:\n      - path: \"\/{sku}\"\n        to: direct:one-sku\n- route:\n    from:\n      uri: direct:one-sku\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${header.sku} == 'CAMEL-MUG'\"\n                steps:\n                  - setBody:\n                      expression:\n                        constant:\n                          expression: '{\"sku\": \"CAMEL-MUG\", \"qty\": 42}'\n            otherwise:\n              steps:\n                - setHeader:\n                    name: CamelHttpResponseCode\n                    expression:\n                      constant:\n                        expression: \"404\"\n                - setBody:\n                    expression:\n                      simple:\n                        expression: '{\"error\": \"unknown SKU ${header.sku}\"}'\n"
+      "yaml": "- rest:\n    path: \/stock\n    get:\n      - path: \"\/{sku}\"\n        to:\n          uri: direct:one-sku\n- route:\n    from:\n      uri: direct:one-sku\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${header.sku} == 'CAMEL-MUG'\"\n                steps:\n                  - setBody:\n                      expression:\n                        constant:\n                          expression: '{\"sku\": \"CAMEL-MUG\", \"qty\": 42}'\n            otherwise:\n              steps:\n                - setHeader:\n                    name: CamelHttpResponseCode\n                    expression:\n                      constant:\n                        expression: \"404\"\n                - setBody:\n                    expression:\n                      simple:\n                        expression: '{\"error\": \"unknown SKU ${header.sku}\"}'\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1092,7 +1100,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to: \"direct:customerNewOrder\"\n"
+      "yaml": "- rest:\n    path: \/orders\n    get:\n      - path: \"\/{id}\"\n        outType: com.example.Order\n        responseMessage:\n          - code: \"200\"\n            message: The order\n            responseModel: com.example.Order\n          - code: \"404\"\n            message: No order with that id\n        to:\n          uri: \"direct:get-order\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1100,7 +1108,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to: \"direct:customerNewOrder\"\n"
+      "yaml": "- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1108,7 +1116,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"items\/\"\n    get:\n      - path: \"{id}\/{filename}.{content-type}\"\n        to: \"direct:item\"\n"
+      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1116,7 +1124,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to: \"direct:customerNewOrder\"\n"
+      "yaml": "- rest:\n    path: \"items\/\"\n    get:\n      - path: \"{id}\/{filename}.{content-type}\"\n        to:\n          uri: \"direct:item\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1124,25 +1132,29 @@
     },
     {
       "source": "rest-dsl.adoc",
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
+    },
+    {
+      "source": "rest-dsl.adoc",
       "yaml": "- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:customerNewOrder\n"
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n        disabled: \"{{ordersEnabled}}\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to: \"direct:customerNewOrder\"\n        disabled: true\n"
+      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n        disabled: \"{{ordersEnabled}}\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n        disabled: true\n"
     }
   ],
   "restConfiguration": [
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to: \"direct:customerNewOrder\"\n"
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
     }
   ],
   "resumable": [
@@ -1240,6 +1252,10 @@
     },
     {
       "source": "route-configuration.adoc",
+      "yaml": "- routeConfiguration:\n    id: tx\n    transacted:\n      ref: PROPAGATION_REQUIRED\n"
+    },
+    {
+      "source": "route-configuration.adoc",
       "yaml": "- routeConfiguration:\n    id: \"yamlError\"\n    onException:\n    - onException:\n        handled:\n          constant: \"true\"\n        exception:\n          - \"java.lang.Exception\"\n        steps:\n          - log:\n              message: \"YAML WARN ${exception.message}\"\n"
     },
     {
@@ -1318,27 +1334,31 @@
     },
     {
       "source": "saga-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:reserveCredit\n      steps:\n        - saga:\n            propagation: MANDATORY\n            compensation: direct:refundCredit\n        - transform:\n            expression:\n              header:\n                expression: Long-Running-Action\n        - bean:\n            ref: creditService\n            method: reserveCredit\n        - log:\n            message: \"Credit ${header.amount} reserved in action ${body}\"\n- route:\n    from:\n      uri: direct:refundCredit\n      steps:\n        - transform:\n            expression:\n              header:\n                expression: Long-Running-Action\n        - bean:\n            ref: creditService\n            method: refundCredit\n        - log:\n            message: \"Credit for action ${body} refunded\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:reserveCredit\n      steps:\n        - saga:\n            propagation: MANDATORY\n            compensation: direct:refundCredit\n            steps:\n              - transform:\n                  expression:\n                    header:\n                      expression: Long-Running-Action\n              - bean:\n                  ref: creditService\n                  method: reserveCredit\n              - log:\n                  message: \"Credit ${header.amount} reserved in action ${body}\"\n- route:\n    from:\n      uri: direct:refundCredit\n      steps:\n        - transform:\n            expression:\n              header:\n                expression: Long-Running-Action\n        - bean:\n            ref: creditService\n            method: refundCredit\n        - log:\n            message: \"Credit for action ${body} refunded\"\n"
     },
     {
       "source": "saga-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:newOrder\n      steps:\n        - saga:\n            propagation: MANDATORY\n            compensation: direct:cancelOrder\n            completion: direct:completeOrder\n        - transform:\n            expression:\n              header:\n                expression: Long-Running-Action\n        - bean:\n            ref: orderManagerService\n            method: newOrder\n        - log:\n            message: \"Order ${body} created\"\n- route:\n    from:\n      uri: direct:completeOrder\n      steps:\n        - transform:\n            expression:\n              header:\n                expression: Long-Running-Action\n        - bean:\n            ref: orderManagerService\n            method: findExternalId\n        - to:\n            uri: jms:prepareOrder\n        - log:\n            message: \"Order ${body} sent for preparation\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - saga:\n            compensation: direct:cancelOrder\n            steps:\n              - to:\n                  uri: direct:reserveCredit\n              - to:\n                  uri: direct:reserveStock\n        - to:\n            uri: direct:notify # not part of the saga\n"
     },
     {
       "source": "saga-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:reserveCredit\n      steps:\n        - bean:\n            ref: idService\n            method: generateCustomId\n        - to:\n            uri: direct:creditReservation\n- route:\n    from:\n      uri: direct:creditReservation\n      steps:\n        - saga:\n            propagation: SUPPORTS\n            option:\n              - key: CreditId\n                expression:\n                  simple: \"${body}\"\n            compensation: direct:creditRefund\n        - bean:\n            ref: creditService\n            method: reserveCredit\n        - log:\n            message: \"Credit ${header.amount} reserved. Custom Id used is ${body}\"\n- route:\n    from:\n      uri: direct:creditRefund\n      steps:\n        - transform:\n            expression:\n              header:\n                expression: CreditId\n        - bean:\n            ref: creditService\n            method: refundCredit\n        - log:\n            message: \"Credit for Custom Id ${body} refunded\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:newOrder\n      steps:\n        - saga:\n            propagation: MANDATORY\n            compensation: direct:cancelOrder\n            completion: direct:completeOrder\n            steps:\n              - transform:\n                  expression:\n                    header:\n                      expression: Long-Running-Action\n              - bean:\n                  ref: orderManagerService\n                  method: newOrder\n              - log:\n                  message: \"Order ${body} created\"\n- route:\n    from:\n      uri: direct:completeOrder\n      steps:\n        - transform:\n            expression:\n              header:\n                expression: Long-Running-Action\n        - bean:\n            ref: orderManagerService\n            method: findExternalId\n        - to:\n            uri: jms:prepareOrder\n        - log:\n            message: \"Order ${body} sent for preparation\"\n"
     },
     {
       "source": "saga-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:newOrder\n      steps:\n        - saga:\n            propagation: MANDATORY\n            timeout: 1m\n            compensation: direct:cancelOrder\n            completion: direct:completeOrder\n        - log:\n            message: \"Order ${body} created\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:reserveCredit\n      steps:\n        - bean:\n            ref: idService\n            method: generateCustomId\n        - to:\n            uri: direct:creditReservation\n- route:\n    from:\n      uri: direct:creditReservation\n      steps:\n        - saga:\n            propagation: SUPPORTS\n            option:\n              - key: CreditId\n                expression:\n                  simple: \"${body}\"\n            compensation: direct:creditRefund\n            steps:\n              - bean:\n                  ref: creditService\n                  method: reserveCredit\n              - log:\n                  message: \"Credit ${header.amount} reserved. Custom Id used is ${body}\"\n- route:\n    from:\n      uri: direct:creditRefund\n      steps:\n        - transform:\n            expression:\n              header:\n                expression: CreditId\n        - bean:\n            ref: creditService\n            method: refundCredit\n        - log:\n            message: \"Credit for Custom Id ${body} refunded\"\n"
     },
     {
       "source": "saga-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:buy\n      steps:\n        - saga:\n            timeout: \"5m\"\n        - to:\n            uri: direct:newOrder\n        - to:\n            uri: direct:reserveCredit\n"
+      "yaml": "- route:\n    from:\n      uri: direct:newOrder\n      steps:\n        - saga:\n            propagation: MANDATORY\n            timeout: 1m\n            compensation: direct:cancelOrder\n            completion: direct:completeOrder\n            steps:\n              - log:\n                  message: \"Order ${body} created\"\n"
     },
     {
       "source": "saga-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:mysaga\n      steps:\n        - saga:\n            completionMode: MANUAL\n            timeout: 2h\n            completion: direct:finalize\n        - to:\n            uri: seda:newOrder\n        - to:\n            uri: seda:reserveCredit\n- route:\n    from:\n      uri: seda:operationCompleted\n      steps:\n        - saga:\n            propagation: MANDATORY\n        - bean:\n            ref: controlService\n            method: actionExecuted\n        - filter:\n            expression:\n              simple:\n                expression: \"${body} == 'ok'\"\n            steps:\n              - to:\n                  uri: saga:complete\n"
+      "yaml": "- route:\n    from:\n      uri: direct:buy\n      steps:\n        - saga:\n            timeout: \"5m\"\n            steps:\n              - to:\n                  uri: direct:newOrder\n              - to:\n                  uri: direct:reserveCredit\n"
+    },
+    {
+      "source": "saga-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:mysaga\n      steps:\n        - saga:\n            completionMode: MANUAL\n            timeout: 2h\n            completion: direct:finalize\n            steps:\n              - to:\n                  uri: seda:newOrder\n              - to:\n                  uri: seda:reserveCredit\n- route:\n    from:\n      uri: seda:operationCompleted\n      steps:\n        - saga:\n            propagation: MANDATORY\n            steps:\n              - bean:\n                  ref: controlService\n                  method: actionExecuted\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${body} == 'ok'\"\n                  steps:\n                    - to:\n                        uri: saga:complete\n"
     }
   ],
   "sample": [
@@ -1509,6 +1529,10 @@
     {
       "source": "split-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            parallelProcessing: true\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
+    },
+    {
+      "source": "split-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            expression:\n              tokenize:\n                token: \"\\n\"\n            streaming: true\n            steps:\n              - to:\n                  uri: direct:line\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${exchangeProperty.CamelSplitComplete}\"\n                  steps:\n                    - log:\n                        message: \"File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines\"\n"
     },
     {
       "source": "split-eip.adoc",

@@ -43,10 +43,12 @@ public class BraintreeConfiguration {
                            + " of the Braintree Java SDK, for example transaction is the TransactionGateway.")
     @Metadata(required = true)
     private BraintreeApiName apiName;
-    @UriPath(enums = "accept,addFileEvidence,addTextEvidence,cancel,cancelRelease,cloneTransaction,create,createForCurrency"
-                     + ",credit,delete,fetchMerchantAccounts,finalize,find,generate,grant,holdInEscrow,parse,refund,releaseFromEscrow"
-                     + ",removeEvidence,retryCharge,revoke,sale,search,submitForPartialSettlement,submitForSettlement,transactionLevelFees"
-                     + ",update,updateDetails,verify,voidTransaction",
+    @UriPath(enums = "accept,addFileEvidence,addTextEvidence,adjustAuthorization,all,cancel,cancelRelease,cloneTransaction"
+                     + ",connectUrl,create,createForCurrency,createTokenFromCode,createTokenFromRefreshToken,credit,delete"
+                     + ",fetchMerchantAccounts,finalize,find,generate,grant,packageTracking,parse,parseWithoutSignatureVerification"
+                     + ",refund,releaseFromEscrow,removeEvidence,retryCharge,reverse,revoke,revokeAccessToken,sale,search"
+                     + ",submitForPartialSettlement,submitForSettlement,transactionLevelFees,update,updateCustomFields"
+                     + ",updateDetails,verify,voidTransaction",
              description = "The method of the selected API to call, such as sale or find for the transaction API.")
     @Metadata(required = true)
     private String methodName;

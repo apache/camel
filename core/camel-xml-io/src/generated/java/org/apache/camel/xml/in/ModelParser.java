@@ -889,8 +889,15 @@ public class ModelParser extends BaseParser {
                 case "intercept": doAdd(doParseInterceptDefinition(), def.getIntercepts(), def::setIntercepts); yield true;
                 case "onCompletion": doAdd(doParseOnCompletionDefinition(), def.getOnCompletions(), def::setOnCompletions); yield true;
                 case "onException": doAdd(doParseOnExceptionDefinition(), def.getOnExceptions(), def::setOnExceptions); yield true;
+                case "transacted": def.setTransacted(doParseTransactedDefinition()); yield true;
                 default: yield optionalIdentifiedDefinitionElementHandler().accept(def, key);
             }, noValueHandler());
+    }
+    protected TransactedDefinition doParseTransactedDefinition() throws IOException, XmlPullParserException {
+        return doParse(new TransactedDefinition(), (def, key, val) -> switch (key) {
+                case "ref": def.setRef(val); yield true;
+                default: yield processorDefinitionAttributeHandler().accept(def, key, val);
+            }, outputDefinitionElementHandler(), noValueHandler());
     }
     protected RouteConfigurationsDefinition doParseRouteConfigurationsDefinition() throws IOException, XmlPullParserException {
         return doParse(new RouteConfigurationsDefinition(), optionalIdentifiedDefinitionAttributeHandler(), (def, key) -> switch (key) {
@@ -1342,12 +1349,6 @@ public class ModelParser extends BaseParser {
     }
     protected TokenizerImplementationDefinition doParseTokenizerImplementationDefinition() throws IOException, XmlPullParserException {
         return doParse(new TokenizerImplementationDefinition(), identifiedTypeAttributeHandler(), noElementHandler(), noValueHandler());
-    }
-    protected TransactedDefinition doParseTransactedDefinition() throws IOException, XmlPullParserException {
-        return doParse(new TransactedDefinition(), (def, key, val) -> switch (key) {
-                case "ref": def.setRef(val); yield true;
-                default: yield processorDefinitionAttributeHandler().accept(def, key, val);
-            }, outputDefinitionElementHandler(), noValueHandler());
     }
     protected TransformDataTypeDefinition doParseTransformDataTypeDefinition() throws IOException, XmlPullParserException {
         return doParse(new TransformDataTypeDefinition(), (def, key, val) -> switch (key) {
@@ -2213,8 +2214,12 @@ public class ModelParser extends BaseParser {
     }
     protected ZipFileDataFormat doParseZipFileDataFormat() throws IOException, XmlPullParserException {
         return doParse(new ZipFileDataFormat(), (def, key, val) -> switch (key) {
+                case "aesKeyStrength": def.setAesKeyStrength(val); yield true;
                 case "allowEmptyDirectory": def.setAllowEmptyDirectory(val); yield true;
+                case "allowUnencrypted": def.setAllowUnencrypted(val); yield true;
+                case "encryptionMethod": def.setEncryptionMethod(val); yield true;
                 case "maxDecompressedSize": def.setMaxDecompressedSize(val); yield true;
+                case "password": def.setPassword(val); yield true;
                 case "preservePathElements": def.setPreservePathElements(val); yield true;
                 case "usingIterator": def.setUsingIterator(val); yield true;
                 default: yield identifiedTypeAttributeHandler().accept(def, key, val);
@@ -2838,6 +2843,7 @@ public class ModelParser extends BaseParser {
             case "resequence": return doParseResequenceDefinition();
             case "resumable": return doParseResumableDefinition();
             case "rollback": return doParseRollbackDefinition();
+            case "transacted": return doParseTransactedDefinition();
             case "route": return doParseRouteDefinition();
             case "routingSlip": return doParseRoutingSlipDefinition();
             case "saga": return doParseSagaDefinition();
@@ -2861,7 +2867,6 @@ public class ModelParser extends BaseParser {
             case "to": return doParseToDefinition();
             case "toD": return doParseToDynamicDefinition();
             case "tokenizer": return doParseTokenizerDefinition();
-            case "transacted": return doParseTransactedDefinition();
             case "transformDataType": return doParseTransformDataTypeDefinition();
             case "transform": return doParseTransformDefinition();
             case "doTry": return doParseTryDefinition();

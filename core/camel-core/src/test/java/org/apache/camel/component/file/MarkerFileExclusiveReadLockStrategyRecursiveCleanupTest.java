@@ -32,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Isolated("This test is regularly flaky")
 public class MarkerFileExclusiveReadLockStrategyRecursiveCleanupTest extends ContextTestSupport {
 
+    @Override
     public boolean isUseRouteBuilder() {
         return false;
     }

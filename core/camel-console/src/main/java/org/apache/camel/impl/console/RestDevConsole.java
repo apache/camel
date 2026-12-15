@@ -81,7 +81,7 @@ public class RestDevConsole extends AbstractDevConsole {
                     sb.append(String.format("%n    Operation Id: %s", rs.getOperationId()));
                 }
                 if (rs.getSpecificationUri() != null) {
-                    sb.append(String.format("%n    Specification: %s", rs.getSpecificationUri()));
+                    sb.append(String.format("%n    Specification Uri: %s", rs.getSpecificationUri()));
                 }
                 if (rs.getConsumes() != null) {
                     sb.append(String.format("%n    Consumes: %s", rs.getConsumes()));

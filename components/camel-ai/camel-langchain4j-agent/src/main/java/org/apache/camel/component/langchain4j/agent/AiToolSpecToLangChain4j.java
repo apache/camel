@@ -60,10 +60,10 @@ public final class AiToolSpecToLangChain4j {
                 .name(spec.getName())
                 .description(spec.getDescription());
 
-        if (spec.getParameterDefs() != null && !spec.getParameterDefs().isEmpty()) {
-            builder.parameters(buildSchema(spec.getParameterDefs()));
-        } else if (spec.getParametersJsonSchema() != null && !spec.getParametersJsonSchema().isBlank()) {
+        if (spec.getParametersJsonSchema() != null && !spec.getParametersJsonSchema().isBlank()) {
             builder.parameters(buildSchemaFromJson(spec.getParametersJsonSchema()));
+        } else if (spec.getParameterDefs() != null && !spec.getParameterDefs().isEmpty()) {
+            builder.parameters(buildSchema(spec.getParameterDefs()));
         }
         if (toolSearch) {
             builder.addMetadata(ToolSpecification.METADATA_SEARCH_BEHAVIOR,
@@ -129,13 +129,14 @@ public final class AiToolSpecToLangChain4j {
             AiToolParameterHelper.ParameterDef def = entry.getValue();
 
             JsonSchemaElement schema;
-            if (def.getEnumValues() != null && !def.getEnumValues().isEmpty()) {
+            String type = def.getType() == null ? "string" : def.getType().toLowerCase(Locale.ROOT);
+            if ("string".equals(type) && def.getEnumValues() != null && !def.getEnumValues().isEmpty()) {
                 schema = JsonEnumSchema.builder()
                         .enumValues(def.getEnumValues())
                         .description(def.getDescription())
                         .build();
             } else {
-                schema = switch (def.getType().toLowerCase(Locale.ROOT)) {
+                schema = switch (type) {
                     case "integer", "int", "long" -> JsonIntegerSchema.builder().description(def.getDescription()).build();
                     case "number", "double", "float" -> JsonNumberSchema.builder().description(def.getDescription()).build();
                     case "boolean", "bool" -> JsonBooleanSchema.builder().description(def.getDescription()).build();

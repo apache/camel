@@ -51,8 +51,9 @@ public interface WhatsappComponentBuilderFactory {
     interface WhatsappComponentBuilder extends ComponentBuilder<WhatsAppComponent> {
     
         /**
-         * Not used: the phone number ID is always taken from the endpoint URI,
-         * as the phoneNumberId path parameter.
+         * The ID of the WhatsApp business phone number. Deprecation note: Not
+         * used: the phone number ID is taken from the endpoint URI, as the
+         * phoneNumberId path parameter.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -61,6 +62,7 @@ public interface WhatsappComponentBuilderFactory {
          * @param phoneNumberId the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default WhatsappComponentBuilder phoneNumberId(java.lang.String phoneNumberId) {
             doSetProperty("phoneNumberId", phoneNumberId);
             return this;
@@ -69,7 +71,7 @@ public interface WhatsappComponentBuilderFactory {
         
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -122,12 +124,12 @@ public interface WhatsappComponentBuilderFactory {
         
         /**
          * The version of the Graph API, put in the request URI after baseUri,
-         * for example v13.0. Used by the endpoints that do not set their own
+         * for example v27.0. Used by the endpoints that do not set their own
          * apiVersion.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
-         * Default: v13.0
+         * Default: v27.0
          * Group: advanced
          * 
          * @param apiVersion the value to set

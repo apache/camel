@@ -33,6 +33,8 @@ import software.amazon.awssdk.services.sqs.model.ReceiveMessageRequest;
 import software.amazon.awssdk.services.sqs.model.ReceiveMessageResponse;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -106,5 +108,12 @@ public class CloudTrailReloadTriggerTaskSqsTest {
 
         assertDoesNotThrow(task::run);
         verify(sqsClient, times(1)).deleteMessage(any(DeleteMessageRequest.class));
+    }
+
+    @Test
+    public void matchSecretTrimsTheConfiguredNamesAndSkipsEmptyOnes() throws Exception {
+        CloudTrailReloadTriggerTask task = task("alpha,, beta");
+        assertTrue(task.matchSecret("beta"));
+        assertFalse(task.matchSecret("other"));
     }
 }

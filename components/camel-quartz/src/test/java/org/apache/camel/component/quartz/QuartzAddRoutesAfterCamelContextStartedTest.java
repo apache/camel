@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
+import org.quartz.Scheduler;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,18 +35,22 @@ public class QuartzAddRoutesAfterCamelContextStartedTest extends BaseQuartzTest 
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(2);
 
+        // the scheduler is already running, so the trigger is scheduled when the endpoint starts, before the consumer
+        // starts: a job that fires in between is lost. Keep the scheduler in standby until the route has started
+        Scheduler scheduler = context.getComponent("quartz", QuartzComponent.class).getScheduler();
+        scheduler.standby();
+
         // add the quartz router after CamelContext has been started
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                // use a generous interval (500ms) so that the Quartz scheduler
-                // can reliably fire both the initial and repeat triggers even
-                // on heavily-loaded CI machines (100ms was too tight)
                 from("quartz://myGroup/myTimerName?trigger.repeatInterval=500&trigger.repeatCount=1").to("mock:result");
             }
         });
 
-        // it should also work — use timed assertion for CI resilience
+        // the route has started: the triggers can fire now
+        scheduler.start();
+
         MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
     }
 

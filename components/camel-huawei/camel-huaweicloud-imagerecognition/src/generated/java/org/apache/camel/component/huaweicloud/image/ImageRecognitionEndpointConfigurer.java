@@ -29,6 +29,8 @@ public class ImageRecognitionEndpointConfigurer extends PropertyConfigurerSuppor
         case "endpoint": target.setEndpoint(property(camelContext, java.lang.String.class, value)); return true;
         case "ignoresslverification":
         case "ignoreSslVerification": target.setIgnoreSslVerification(property(camelContext, boolean.class, value)); return true;
+        case "imageclient":
+        case "imageClient": target.setImageClient(property(camelContext, com.huaweicloud.sdk.image.v2.ImageClient.class, value)); return true;
         case "imagecontent":
         case "imageContent": target.setImageContent(property(camelContext, java.lang.String.class, value)); return true;
         case "imageurl":
@@ -67,6 +69,8 @@ public class ImageRecognitionEndpointConfigurer extends PropertyConfigurerSuppor
         case "endpoint": return java.lang.String.class;
         case "ignoresslverification":
         case "ignoreSslVerification": return boolean.class;
+        case "imageclient":
+        case "imageClient": return com.huaweicloud.sdk.image.v2.ImageClient.class;
         case "imagecontent":
         case "imageContent": return java.lang.String.class;
         case "imageurl":
@@ -106,6 +110,8 @@ public class ImageRecognitionEndpointConfigurer extends PropertyConfigurerSuppor
         case "endpoint": return target.getEndpoint();
         case "ignoresslverification":
         case "ignoreSslVerification": return target.isIgnoreSslVerification();
+        case "imageclient":
+        case "imageClient": return target.getImageClient();
         case "imagecontent":
         case "imageContent": return target.getImageContent();
         case "imageurl":

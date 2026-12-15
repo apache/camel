@@ -107,7 +107,9 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
     }
 
     /**
-     * The XML Schema to use: an .xsd file, or a .wsdl file whose types are read.
+     * The XML Schema to use: an .xsd file, or a .wsdl file whose types (every xs:schema in wsdl:types) are read. A
+     * resource such as classpath:orders.xsd, file:schemas/orders.wsdl or an https URL. Imports and includes are
+     * resolved relative to it, with the same scheme only.
      */
     public void setSchema(String schema) {
         this.schema = schema;
@@ -118,7 +120,9 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
     }
 
     /**
-     * The root element: a global element of the schema, as {namespace}name or as a unique local name.
+     * The root element: a global element of the schema, as {namespace}name or as a local name that is unique in the
+     * schema. Needed to marshal (JSON to XML) unless includeRoot is enabled. On unmarshal the XML document names its
+     * root element, and this option only restricts it. The header CamelXsdJsonElement overrides it per message.
      */
     public void setElement(String element) {
         this.element = element;
@@ -129,7 +133,8 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
     }
 
     /**
-     * Whether the JSON holds the root element as its single field.
+     * Whether the JSON holds the root element as its single field, such as {getOrder: {...}}, instead of the content of
+     * the root element.
      */
     public void setIncludeRoot(String includeRoot) {
         this.includeRoot = includeRoot;
@@ -140,7 +145,8 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
     }
 
     /**
-     * A prefix for the JSON fields of XML attributes.
+     * A prefix for the JSON fields of XML attributes, such as _. By default attributes and child elements share the
+     * JSON object without a prefix.
      */
     public void setAttributePrefix(String attributePrefix) {
         this.attributePrefix = attributePrefix;
@@ -151,7 +157,8 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
     }
 
     /**
-     * The JSON field of the text of an element with simple content and attributes.
+     * The JSON field of the text of an element with simple content and attributes, such as {currency: EUR, value:
+     * 9.95}.
      */
     public void setTextName(String textName) {
         this.textName = textName;
@@ -162,7 +169,8 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
     }
 
     /**
-     * Whether to skip XML elements and attributes, or JSON fields, that the schema does not declare.
+     * Whether to skip XML elements and attributes, or JSON fields, that the schema does not declare, instead of
+     * failing.
      */
     public void setIgnoreUnknown(String ignoreUnknown) {
         this.ignoreUnknown = ignoreUnknown;
@@ -173,7 +181,7 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
     }
 
     /**
-     * Whether to indent the output.
+     * Whether to indent the output, the JSON on unmarshal and the XML on marshal.
      */
     public void setPrettyPrint(String prettyPrint) {
         this.prettyPrint = prettyPrint;
@@ -194,7 +202,9 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
         private String prettyPrint;
 
         /**
-         * The XML Schema to use: an .xsd file, or a .wsdl file whose types are read.
+         * The XML Schema to use: an .xsd file, or a .wsdl file whose types (every xs:schema in wsdl:types) are read. A
+         * resource such as classpath:orders.xsd, file:schemas/orders.wsdl or an https URL. Imports and includes are
+         * resolved relative to it, with the same scheme only.
          */
         public Builder schema(String schema) {
             this.schema = schema;
@@ -202,7 +212,9 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The root element: a global element of the schema, as {namespace}name or as a unique local name.
+         * The root element: a global element of the schema, as {namespace}name or as a local name that is unique in the
+         * schema. Needed to marshal (JSON to XML) unless includeRoot is enabled. On unmarshal the XML document names
+         * its root element, and this option only restricts it. The header CamelXsdJsonElement overrides it per message.
          */
         public Builder element(String element) {
             this.element = element;
@@ -210,7 +222,8 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether the JSON holds the root element as its single field.
+         * Whether the JSON holds the root element as its single field, such as {getOrder: {...}}, instead of the
+         * content of the root element.
          */
         public Builder includeRoot(String includeRoot) {
             this.includeRoot = includeRoot;
@@ -218,7 +231,8 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether the JSON holds the root element as its single field.
+         * Whether the JSON holds the root element as its single field, such as {getOrder: {...}}, instead of the
+         * content of the root element.
          */
         public Builder includeRoot(boolean includeRoot) {
             this.includeRoot = Boolean.toString(includeRoot);
@@ -226,7 +240,8 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * A prefix for the JSON fields of XML attributes.
+         * A prefix for the JSON fields of XML attributes, such as _. By default attributes and child elements share the
+         * JSON object without a prefix.
          */
         public Builder attributePrefix(String attributePrefix) {
             this.attributePrefix = attributePrefix;
@@ -234,7 +249,8 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The JSON field of the text of an element with simple content and attributes.
+         * The JSON field of the text of an element with simple content and attributes, such as {currency: EUR, value:
+         * 9.95}.
          */
         public Builder textName(String textName) {
             this.textName = textName;
@@ -242,7 +258,8 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to skip XML elements and attributes, or JSON fields, that the schema does not declare.
+         * Whether to skip XML elements and attributes, or JSON fields, that the schema does not declare, instead of
+         * failing.
          */
         public Builder ignoreUnknown(String ignoreUnknown) {
             this.ignoreUnknown = ignoreUnknown;
@@ -250,7 +267,8 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to skip XML elements and attributes, or JSON fields, that the schema does not declare.
+         * Whether to skip XML elements and attributes, or JSON fields, that the schema does not declare, instead of
+         * failing.
          */
         public Builder ignoreUnknown(boolean ignoreUnknown) {
             this.ignoreUnknown = Boolean.toString(ignoreUnknown);
@@ -258,7 +276,7 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to indent the output.
+         * Whether to indent the output, the JSON on unmarshal and the XML on marshal.
          */
         public Builder prettyPrint(String prettyPrint) {
             this.prettyPrint = prettyPrint;
@@ -266,7 +284,7 @@ public class XsdJsonDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to indent the output.
+         * Whether to indent the output, the JSON on unmarshal and the XML on marshal.
          */
         public Builder prettyPrint(boolean prettyPrint) {
             this.prettyPrint = Boolean.toString(prettyPrint);

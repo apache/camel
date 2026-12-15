@@ -32,6 +32,7 @@ public class ApiReferenceModel extends ArtifactModel<ApiReferenceModel.ApiMethod
     public ApiReferenceModel() {
     }
 
+    @Override
     public void addOption(ApiMethodOptionModel option) {
         options.add(option);
     }

@@ -16,11 +16,10 @@
  */
 package org.apache.camel.component.jms.integration;
 
-import org.apache.camel.ContextEvents;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.jms.AbstractPersistentJMSTest;
+import org.apache.camel.component.jms.JmsTestHelper;
 import org.apache.camel.component.mock.MockEndpoint;
-import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Tags;
@@ -32,8 +31,9 @@ public class JmsTopicSharedIT extends AbstractPersistentJMSTest {
     private static final String TEST_DESTINATION_NAME = "activemq:topic:in.only.topic.shared.test";
 
     @BeforeEach
-    void waitForArtemisToFinishCreatingConsumers() {
-        Awaitility.await().until(() -> context.getClock().get(ContextEvents.START).elapsed() > 1000);
+    void waitForConsumersToBeRegisteredWithDestination() {
+        // a message sent to a topic is lost for a subscriber which is not yet registered with it
+        JmsTestHelper.waitForJmsConsumersRegisteredWithDestination(context);
     }
 
     @Test

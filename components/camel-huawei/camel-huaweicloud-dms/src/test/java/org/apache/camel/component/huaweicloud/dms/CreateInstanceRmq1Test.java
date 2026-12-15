@@ -46,6 +46,7 @@ public class CreateInstanceRmq1Test extends CamelTestSupport {
     @BindToRegistry("availableZones")
     List<String> availableZones = new ArrayList<>();
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override

@@ -35,6 +35,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.assist.RouteModel;
+import org.apache.camel.dsl.jbang.assist.RouteNodes;
 import org.apache.camel.dsl.yaml.validator.EndpointConsumers;
 import org.apache.camel.dsl.yaml.validator.EndpointRules;
 

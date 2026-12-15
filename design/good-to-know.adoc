@@ -55,7 +55,7 @@ The questions are the same in every tool, and today each tool answers some of th
 - `ProjectOverview` (camel-jbang-core) has findings in Java: a send to a route that does not exist, a cycle, a route
   with no description, a pass-through route.
 - `SecurityData` (camel-jbang-mcp) holds the security-sensitive components, their considerations and risk levels in
-  Java, for the security scan and harden tools.
+  Java, for the security scan tool.
 - camel-chaos has tables in Java: `ChaosConsumers` (which inputs keep a failed message: file without `moveFailed`,
   JMS with `transacted=true`, Kafka with `breakOnFirstError=true`), and in `ChaosAdvisor` the inputs that deliver at
   least once, the hand-offs (`seda`, `vm`, `disruptor`) and the inputs that feed themselves (`timer`, `scheduler`,
@@ -362,7 +362,7 @@ conditions and the placeholders, not the rules. Who reads it:
 - `camel get about` (`AboutReport`): `goodToKnow` in the JSON and the text, so an AI over MCP gets the same.
 - `ProjectOverview`: its findings become rules of the file, where they fit the vocabulary (a send to a route that does
   not exist, a cycle); those that do not stay in Java until the vocabulary has them.
-- The security scan and harden tools of the MCP server: the per-component data of `SecurityData` becomes facts and
+- The security scan tool of the MCP server: the per-component data of `SecurityData` becomes facts and
   rules (an option marked `security = "insecure:*"` set to its insecure value, a secret written as plain text).
 - camel-chaos and `chaos-explore`: a hint with `tryChaos` is a hypothesis to test, and its recipe the rule to try.
 

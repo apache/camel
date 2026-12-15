@@ -37,6 +37,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
                           disabledReason = "Most CI environments use temporary build directories whose path is too long for the Netty native code leading to failure")
 public class NettyTCPSyncUDSTest extends BaseNettyTest {
 
+    @Override
+    protected boolean isUseSharedEventLoopGroups() {
+        // uses nativeTransport, whose channels cannot use the shared NIO event loops
+        return false;
+    }
+
     @Test
     public void test() {
         String response = template.requestBody(
