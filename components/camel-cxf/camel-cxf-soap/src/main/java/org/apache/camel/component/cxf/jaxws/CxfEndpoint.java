@@ -222,7 +222,8 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
 
     private static final Logger LOG = LoggerFactory.getLogger(CxfEndpoint.class);
 
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "To use a custom configured CXF Bus.")
     protected volatile Bus bus;
     @UriParam(label = "advanced",
               description = "Whether to set the Bus of this endpoint as the CXF default bus by calling"
@@ -263,7 +264,8 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
                            + " CamelDestinationOverrideUrl header replaces this address for a request that the producer"
                            + " sends over HTTP.")
     private String address;
-    @UriParam(label = "service")
+    @UriParam(label = "service",
+              description = "The location of the WSDL. Can be on the classpath, file system, or be hosted remotely.")
     private String wsdlURL;
     @UriParam(label = "service",
               description = "The Java class of the service, for example a service endpoint interface or a class that"
@@ -340,9 +342,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
                             + " org.apache.camel.component.cxf.streaming, and allows streaming when that property is not set"
                             + " either.")
     private Boolean allowStreaming;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "To use a custom CxfBinding to control the binding between Camel Message and CXF "
+                            + "Message.")
     private CxfBinding cxfBinding;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "To use a custom HeaderFilterStrategy to filter header to and from Camel message.")
     private HeaderFilterStrategy headerFilterStrategy;
     @UriParam(label = "logging",
               description = "Whether to add a LoggingFeature, which writes the incoming and outgoing SOAP messages of the"
@@ -435,7 +440,9 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
                             + " of wsSecurityUsername and wsSecurityPassword to accept more than one user without Java"
                             + " code. Not used when wsSecurityCallbackHandler is set. The producer does not use it.")
     private Map<String, String> wsSecurityCredentials;
-    @UriParam(label = "advanced", prefix = "properties.", multiValue = true)
+    @UriParam(label = "advanced", prefix = "properties.", multiValue = true,
+              description = "To set additional CXF options using the key/value pairs from the Map. For example to "
+                            + "turn on stacktraces in SOAP faults, properties.faultStackTraceEnabled=true.")
     private Map<String, Object> properties;
     @UriParam(label = "producer",
               description = "To use a custom org.apache.camel.http.base.cookie.CookieHandler to keep the cookies of an HTTP"
@@ -1025,6 +1032,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return beanId;
     }
 
+    /**
+     * The id of a CxfEndpoint bean in the registry to use as this endpoint. Written in the path of the endpoint URI in
+     * place of the service address, with the prefix bean:, for example bean:orderEndpoint. The component sets the
+     * options of the endpoint URI on that bean, so endpoint URIs with different options must not share one bean
+     * instance.
+     */
     public void setBeanId(String beanId) {
         this.beanId = beanId;
     }
@@ -1033,6 +1046,13 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return dataFormat;
     }
 
+    /**
+     * How the SOAP message is represented in the Camel message body. POJO: the parameters of the operation as Java
+     * objects (requires serviceClass). PAYLOAD: the contents of the soap:Body as a CxfPayload. RAW: the raw message
+     * stream from the transport layer, with most CXF interceptors removed, so SOAP headers are not available.
+     * CXF_MESSAGE: a SAAJ SOAPMessage, processed by the full set of CXF interceptors. MESSAGE is deprecated and is the
+     * same as RAW.
+     */
     public void setDataFormat(DataFormat format) {
         dataFormat = format;
     }
@@ -1041,6 +1061,11 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return resolvePropertyPlaceholders(publishedEndpointUrl);
     }
 
+    /**
+     * The address to publish in the WSDL that the consumer serves at the service address followed by ?wsdl. It replaces
+     * the location of the address element in the wsdl:port. Use it when clients reach the service through another
+     * address, for example when the service is behind a proxy.
+     */
     public void setPublishedEndpointUrl(String url) {
         publishedEndpointUrl = url;
     }
@@ -1060,14 +1085,29 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return serviceClass;
     }
 
+    /**
+     * The Java class of the service, for example a service endpoint interface or a class that implements one. Written
+     * as a fully qualified class name, for example org.example.orders.OrderService. Required when dataFormat is POJO,
+     * which is the default. Without a WSDL, CXF builds the service from this class.
+     */
     public void setServiceClass(Class<?> cls) {
         serviceClass = cls;
     }
 
+    /**
+     * The Java class of the service, for example a service endpoint interface or a class that implements one. Written
+     * as a fully qualified class name, for example org.example.orders.OrderService. Required when dataFormat is POJO,
+     * which is the default. Without a WSDL, CXF builds the service from this class.
+     */
     public void setServiceClass(Object instance) {
         serviceClass = ClassHelper.getRealClass(instance);
     }
 
+    /**
+     * The Java class of the service, for example a service endpoint interface or a class that implements one. Written
+     * as a fully qualified class name, for example org.example.orders.OrderService. Required when dataFormat is POJO,
+     * which is the default. Without a WSDL, CXF builds the service from this class.
+     */
     public void setServiceClass(String type) throws ClassNotFoundException {
         if (ObjectHelper.isEmpty(type)) {
             throw new IllegalArgumentException("The serviceClass option can neither be null nor an empty String.");
@@ -1075,6 +1115,11 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         serviceClass = ClassLoaderUtils.loadClass(resolvePropertyPlaceholders(type), getClass());
     }
 
+    /**
+     * The WSDL service, which is the name attribute of the wsdl:service element. Written as a QName in the form
+     * {namespaceURI}localPart, for example {http://example.org/orders}OrderService. If not set and wsdlURL points to a
+     * WSDL with one service, that service is used.
+     */
     public void setServiceName(String service) {
         serviceName = service;
     }
@@ -1127,6 +1172,10 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return portName;
     }
 
+    /**
+     * The WSDL port, which is the name attribute of the wsdl:port element. Written as a QName in the form
+     * {namespaceURI}localPart, for example {http://example.org/orders}OrderPort.
+     */
     public void setPortName(String port) {
         portName = port;
     }
@@ -1145,6 +1194,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return resolvePropertyPlaceholders(defaultOperationName);
     }
 
+    /**
+     * The name of the operation that the producer invokes. Used when the Camel message has no CamelCxfOperationName
+     * header. If neither the CamelCxfOperationName header nor this option is set, the producer invokes the first
+     * operation that CXF returns for the service, in an order that is not defined. If neither wsdlURL nor serviceClass
+     * is set, the producer sets this option to Invoke.
+     */
     public void setDefaultOperationName(String name) {
         defaultOperationName = name;
     }
@@ -1153,6 +1208,13 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return resolvePropertyPlaceholders(defaultOperationNamespace);
     }
 
+    /**
+     * The namespace of the operation named by the CamelCxfOperationName header or by defaultOperationName. Used when
+     * the Camel message has no CamelCxfOperationNamespace header. If neither the CamelCxfOperationNamespace header nor
+     * this option is set, the producer uses the namespace of the service, which is the namespace of serviceName when
+     * serviceName is set. If neither wsdlURL nor serviceClass is set, the producer sets this option to
+     * http://camel.apache.org/cxf/jaxws/dispatch.
+     */
     public void setDefaultOperationNamespace(String namespace) {
         defaultOperationNamespace = namespace;
     }
@@ -1161,6 +1223,13 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return wrapped;
     }
 
+    /**
+     * Whether to invoke a document-literal wrapped operation in its wrapped form instead of its unwrapped form. If true
+     * and dataFormat is POJO, the Camel message body of the request must hold the wrapper object in place of the
+     * parameters of the operation. Only the request is in wrapped form: the reply body is a MessageContentsList with
+     * the return value of the operation, as when this option is false, not the response wrapper object. The consumer
+     * does not use it.
+     */
     public void setWrapped(boolean wrapped) {
         this.wrapped = wrapped;
     }
@@ -1169,10 +1238,23 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return wrappedStyle;
     }
 
+    /**
+     * Whether to use the document-literal wrapped style instead of the document-literal bare style for the operations
+     * of serviceClass. Not used for RPC-style operations or when serviceClass is a Provider. Otherwise, if not set, CXF
+     * uses the parameterStyle of the SOAPBinding annotation, and the wrapped style when there is none. The consumer
+     * does not use it when dataFormat is CXF_MESSAGE.
+     */
     public void setWrappedStyle(Boolean wrapped) {
         wrappedStyle = wrapped;
     }
 
+    /**
+     * Whether to allow CXF to keep the last message part of an incoming SOAP message as a javax.xml.transform.Source
+     * read from the stream, instead of parsing it into a DOM. Only used when dataFormat is PAYLOAD. The component sets
+     * it to the value of its own allowStreaming option when it creates the endpoint, including a bean: endpoint, unless
+     * the endpoint URI sets it. If not set, the endpoint uses the JVM system property
+     * org.apache.camel.component.cxf.streaming, and allows streaming when that property is not set either.
+     */
     public void setAllowStreaming(Boolean allowStreaming) {
         this.allowStreaming = allowStreaming;
     }
@@ -1250,6 +1332,10 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return bus;
     }
 
+    /**
+     * Whether to set the Bus of this endpoint as the CXF default bus by calling BusFactory.setDefaultBus. This applies
+     * to a Bus set with the bus option as well as to a Bus that the endpoint creates.
+     */
     public void setDefaultBus(boolean defaultBus) {
         this.defaultBus = defaultBus;
     }
@@ -1258,6 +1344,11 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return defaultBus;
     }
 
+    /**
+     * Whether to add a LoggingFeature, which writes the incoming and outgoing SOAP messages of the endpoint to the log.
+     * The LoggingFeature writes them with SLF4J at INFO level to loggers whose names start with
+     * org.apache.cxf.services.
+     */
     public void setLoggingFeatureEnabled(boolean loggingFeatureEnabled) {
         this.loggingFeatureEnabled = loggingFeatureEnabled;
     }
@@ -1270,6 +1361,10 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return loggingSizeLimit;
     }
 
+    /**
+     * The size limit at which CXF truncates a SOAP message in the log. Sets the limit of the LoggingFeature that the
+     * endpoint adds when loggingFeatureEnabled is true. Use -1 for no limit.
+     */
     public void setLoggingSizeLimit(int loggingSizeLimit) {
         if (loggingSizeLimit < -1) {
             throw new IllegalArgumentException("LoggingSizeLimit must be greater or equal to -1.");
@@ -1281,6 +1376,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return skipPayloadMessagePartCheck;
     }
 
+    /**
+     * Whether to skip the check that each element in the SOAP body matches the message part that the operation
+     * declares. Sets the CXF property soap.no.validate.parts to true. This is not XML schema validation, which
+     * schemaValidationEnabled controls. If dataFormat is PAYLOAD and neither wsdlURL nor serviceClass is set, the
+     * producer sets this option to true.
+     */
     public void setSkipPayloadMessagePartCheck(boolean skipPayloadMessagePartCheck) {
         this.skipPayloadMessagePartCheck = skipPayloadMessagePartCheck;
     }
@@ -1306,7 +1407,7 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
 
     /**
      * To set additional CXF options using the key/value pairs from the Map. For example to turn on stacktraces in SOAP
-     * faults, <tt>properties.faultStackTraceEnabled=true</tt>
+     * faults, properties.faultStackTraceEnabled=true.
      */
     public void setProperties(Map<String, Object> properties) {
         if (this.properties == null) {
@@ -1330,6 +1431,11 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return cookieHandler;
     }
 
+    /**
+     * To use a custom org.apache.camel.http.base.cookie.CookieHandler to keep the cookies of an HTTP session between
+     * the requests that the producer sends. An InstanceCookieHandler keeps the cookies in the handler itself, and an
+     * ExchangeCookieHandler keeps them in an exchange property. The consumer does not use it.
+     */
     public void setCookieHandler(CookieHandler cookieHandler) {
         this.cookieHandler = cookieHandler;
     }
@@ -1338,6 +1444,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return synchronous;
     }
 
+    /**
+     * Whether to always process the exchange synchronously. If true, the producer invokes the CXF Client without a
+     * callback and waits until the invocation returns, and the consumer runs the route without a CXF continuation. The
+     * component sets it to the value of its own synchronous option when it creates the endpoint, including a bean:
+     * endpoint, unless the endpoint URI sets it.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
@@ -1390,6 +1502,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         }
     }
 
+    /**
+     * The service address, for example http://localhost:9000/orders. The consumer receives requests at this address,
+     * and the producer sends requests to it. A producer with no address sends requests to the address that the WSDL
+     * (see wsdlURL) gives for the port. The CamelDestinationOverrideUrl header replaces this address for a request that
+     * the producer sends over HTTP.
+     */
     public void setAddress(String address) {
         super.setEndpointUri(UnsafeUriCharactersEncoder.encodeHttpURI(address));
         this.address = address;
@@ -1399,6 +1517,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return resolvePropertyPlaceholders(address);
     }
 
+    /**
+     * Whether to send SOAP messages with MTOM, so that CXF writes them as XOP packages. Sets the exchange property
+     * mtom-enabled to the value of this option. The producer copies the property to the CXF request message, and the
+     * consumer copies it to the CXF response message. When dataFormat is RAW, CXF does not write the Camel message body
+     * as an XOP package.
+     */
     public void setMtomEnabled(boolean mtomEnabled) {
         this.mtomEnabled = mtomEnabled;
     }
@@ -1411,6 +1535,11 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return password;
     }
 
+    /**
+     * The password for HTTP Basic authentication. The producer puts it, together with the user name, in the protocol
+     * header Authorization of its HTTP requests. Only used when the username option is set. Not used for reading the
+     * WSDL that wsdlURL points to. The consumer does not use it.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -1419,6 +1548,11 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return username;
     }
 
+    /**
+     * The user name for HTTP Basic authentication. The producer puts it, together with the password, in the protocol
+     * header Authorization of its HTTP requests. Only used when the password option is set. Not used for reading the
+     * WSDL that wsdlURL points to. The consumer does not use it.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -1427,6 +1561,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return wsSecurityUsername;
     }
 
+    /**
+     * The user name of a WS-Security UsernameToken. The producer sends a UsernameToken with this user name in the SOAP
+     * header of its requests. The consumer accepts only this user, with the password of the wsSecurityPassword option,
+     * unless wsSecurityCallbackHandler or wsSecurityCredentials is set. Needs the org.apache.cxf:cxf-rt-ws-security
+     * dependency. Send a UsernameToken with a plain text password over HTTPS only.
+     */
     public void setWsSecurityUsername(String wsSecurityUsername) {
         this.wsSecurityUsername = wsSecurityUsername;
     }
@@ -1435,6 +1575,10 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return wsSecurityPassword;
     }
 
+    /**
+     * The password of a WS-Security UsernameToken. The producer sends it in the UsernameToken, and the consumer
+     * requires it for the user of the wsSecurityUsername option.
+     */
     public void setWsSecurityPassword(String wsSecurityPassword) {
         this.wsSecurityPassword = wsSecurityPassword;
     }
@@ -1443,6 +1587,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return wsSecurityPasswordType;
     }
 
+    /**
+     * The type of the password in a WS-Security UsernameToken: Text for PasswordText, or Digest for PasswordDigest. The
+     * producer sends this type, and the consumer requires it. Not used when the WSDL of the service has a
+     * WS-SecurityPolicy, which then decides the type. Digest is no replacement for HTTPS: it uses SHA-1, and the
+     * consumer needs the plain password.
+     */
     public void setWsSecurityPasswordType(String wsSecurityPasswordType) {
         this.wsSecurityPasswordType = wsSecurityPasswordType;
     }
@@ -1451,6 +1601,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return wsSecurityCallbackHandler;
     }
 
+    /**
+     * To use a custom javax.security.auth.callback.CallbackHandler for the WS-Security UsernameToken. CXF calls it with
+     * an org.apache.wss4j.common.ext.WSPasswordCallback that names the user, and the handler sets the password of that
+     * user. The producer uses it instead of wsSecurityPassword. The consumer uses it to look up the password of any
+     * user, for example from a vault, instead of wsSecurityUsername, wsSecurityPassword and wsSecurityCredentials.
+     */
     public void setWsSecurityCallbackHandler(CallbackHandler wsSecurityCallbackHandler) {
         this.wsSecurityCallbackHandler = wsSecurityCallbackHandler;
     }
@@ -1459,6 +1615,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return wsSecurityCredentials;
     }
 
+    /**
+     * A map of user name to password with the users that the consumer accepts in a WS-Security UsernameToken, as a
+     * reference to a java.util.Map bean, for example #bean:users. Used instead of wsSecurityUsername and
+     * wsSecurityPassword to accept more than one user without Java code. Not used when wsSecurityCallbackHandler is
+     * set. The producer does not use it.
+     */
     public void setWsSecurityCredentials(Map<String, String> wsSecurityCredentials) {
         this.wsSecurityCredentials = wsSecurityCredentials;
     }
@@ -1688,6 +1850,11 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return resolvePropertyPlaceholders(bindingId);
     }
 
+    /**
+     * The id of the CXF binding, which is a namespace URI, for example http://cxf.apache.org/bindings/xformat for the
+     * XML binding without a SOAP envelope. If not set, CXF uses the binding of the wsdl:port. The id
+     * http://schemas.xmlsoap.org/wsdl/soap12/ selects SOAP 1.2 when there is no WSDL.
+     */
     public void setBindingId(String bindingId) {
         this.bindingId = bindingId;
     }
@@ -1700,6 +1867,11 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return skipFaultLogging;
     }
 
+    /**
+     * Whether to skip the log entry that the PhaseInterceptorChain writes when an interceptor throws an exception, for
+     * example the exception of a failed exchange of the consumer. Sets the CXF property
+     * org.apache.cxf.logging.FaultListener to a FaultListener that skips this log entry.
+     */
     public void setSkipFaultLogging(boolean skipFaultLogging) {
         this.skipFaultLogging = skipFaultLogging;
     }
@@ -1708,6 +1880,11 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return muteException;
     }
 
+    /**
+     * Whether to hide the exception of a failed exchange from the client. If true, the fault that the consumer returns
+     * does not contain the class or the message of the exception. This does not apply to a CXF Fault or an exception
+     * with the WebFault annotation, nor to a Camel message body that is a Throwable or a CxfPayload with a soap:Fault.
+     */
     public void setMuteException(boolean muteException) {
         this.muteException = muteException;
     }
@@ -1716,6 +1893,11 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return mergeProtocolHeaders;
     }
 
+    /**
+     * Whether to copy a protocol header to the Camel message as one String instead of a List when it has more than one
+     * value. The values are joined by a comma and a space. This applies to the request that the consumer receives and
+     * to the response that the producer receives. Sets the exchange property CamelCxfProtocolHeadersMerged to true.
+     */
     public void setMergeProtocolHeaders(boolean mergeProtocolHeaders) {
         this.mergeProtocolHeaders = mergeProtocolHeaders;
     }
@@ -1749,6 +1931,11 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return cxfConfigurer;
     }
 
+    /**
+     * To use a custom org.apache.camel.component.cxf.jaxws.CxfConfigurer to configure CXF in Java code. Its configure
+     * method receives the CXF factory bean before the client or server is created, and configureClient and
+     * configureServer receive the created Client or Server.
+     */
     public void setCxfConfigurer(CxfConfigurer configurer) {
         this.cxfConfigurer = configurer;
     }
@@ -1757,6 +1944,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return continuationTimeout;
     }
 
+    /**
+     * The timeout in milliseconds of the CXF continuation that the consumer uses to process the exchange
+     * asynchronously. If it expires before the route has completed, the consumer returns a fault to the client and sets
+     * an ExchangeTimedOutException on the exchange. Use 0 for no timeout. Not used when synchronous is true or when the
+     * consumer gets no continuation from the transport, for example with the JMS transport.
+     */
     public void setContinuationTimeout(long continuationTimeout) {
         this.continuationTimeout = continuationTimeout;
     }
@@ -1765,6 +1958,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return sslContextParameters;
     }
 
+    /**
+     * To use a custom org.apache.camel.support.jsse.SSLContextParameters for the HTTPS requests that the producer
+     * sends. If not set, the component sets it to the global SSL context parameters when it creates the endpoint and
+     * its own useGlobalSslContextParameters option is true. Not used for reading the WSDL that wsdlURL points to. The
+     * consumer does not use it.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -1773,6 +1972,10 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return hostnameVerifier;
     }
 
+    /**
+     * To use a custom javax.net.ssl.HostnameVerifier for the HTTPS requests that the producer sends. Not used for
+     * reading the WSDL that wsdlURL points to. The consumer does not use it.
+     */
     public void setHostnameVerifier(HostnameVerifier hostnameVerifier) {
         this.hostnameVerifier = hostnameVerifier;
     }
@@ -1797,6 +2000,12 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return schemaValidationEnabled;
     }
 
+    /**
+     * Whether to validate the incoming and outgoing SOAP messages of the endpoint against the XML schema of the
+     * service. Sets the CXF property schema-validation-enabled to the value of this option. If not set, CXF validates
+     * only when another setting enables validation, for example the SchemaValidation annotation on serviceClass. When
+     * dataFormat is RAW, CXF does not validate the messages.
+     */
     public void setSchemaValidationEnabled(Boolean schemaValidationEnabled) {
         this.schemaValidationEnabled = schemaValidationEnabled;
     }
