@@ -117,6 +117,11 @@ class XsltBuilderSAXSourceNPETest extends CamelTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() {
+                // Disable stream caching so the SAXSource body reaches XsltBuilder unchanged;
+                // otherwise Camel's stream-caching middleware converts it to SourceCache (StreamSource)
+                // before tryAddEntityResolver() is called, bypassing the SAXSource code path.
+                context.setStreamCaching(false);
+
                 // secureProcessing=false: the SAXSource is NOT wrapped with a restricted reader, so a
                 // reader-less SAXSource reaches tryAddEntityResolver() with getXMLReader() == null.
                 // entityResolver=#resolver exercises the tryAddEntityResolver code path.

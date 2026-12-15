@@ -56,6 +56,15 @@ public class XsltBuilderSAXSourceNPETest extends ContextTestSupport {
               + "<!DOCTYPE root [<!ENTITY ext SYSTEM \"urn:test:entity\">]>"
               + "<root>&ext;</root>";
 
+    /**
+     * XML with a file: entity whose content the entity resolver returns null for. ACCESS_EXTERNAL_DTD="" on the reader
+     * must block the file: fetch when the resolver declines to handle it.
+     */
+    private static final String XML_WITH_FILE_ENTITY
+            = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+              + "<!DOCTYPE root [<!ENTITY ext SYSTEM \"file:///etc/passwd\">]>"
+              + "<root>&ext;</root>";
+
     /** Sentinel value returned by the entity resolver — must appear in the XSLT output. */
     private static final String RESOLVER_CONTENT = "resolver-was-applied";
 
@@ -104,11 +113,39 @@ public class XsltBuilderSAXSourceNPETest extends ContextTestSupport {
                 "Entity resolver content must appear in XSLT output, proving the resolver was applied. Got: " + result);
     }
 
+    /**
+     * Negative test: when the entity resolver returns {@code null} for a {@code file:} entity, the
+     * {@code ACCESS_EXTERNAL_DTD=""} restriction on the XMLReader must block the file: fetch. The transformation must
+     * fail (SAXException wrapped in CamelExecutionException) and the mock must receive zero messages, proving that
+     * entities the resolver declines are not silently fetched from the filesystem.
+     */
+    @Test
+    public void testFileEntityBlockedWhenResolverReturnsNull() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:fileEntityProof");
+        mock.expectedMessageCount(0);
+
+        try {
+            SAXSource saxSource = new SAXSource(
+                    new InputSource(new ByteArrayInputStream(XML_WITH_FILE_ENTITY.getBytes(StandardCharsets.UTF_8))));
+            template.sendBody("direct:fileEntityProof", saxSource);
+        } catch (Exception e) {
+            // Expected: ACCESS_EXTERNAL_DTD="" blocks the file: fetch when the resolver returns null.
+            // CamelExecutionException wraps the SAXException.
+        }
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override
             public void configure() {
+                // Disable stream caching so the SAXSource body reaches XsltBuilder unchanged;
+                // otherwise Camel's stream-caching middleware converts it to SourceCache (StreamSource)
+                // before tryAddEntityResolver() is called, bypassing the SAXSource code path.
+                context.setStreamCaching(false);
+
                 // entityResolver=#resolver exercises the tryAddEntityResolver code path with the plain xslt component
                 from("direct:start")
                         .to("xslt:org/apache/camel/component/xslt/transform.xsl?entityResolver=#resolver")
@@ -118,6 +155,11 @@ public class XsltBuilderSAXSourceNPETest extends ContextTestSupport {
                 from("direct:resolverProof")
                         .to("xslt:xslt/common/copy.xsl?output=string&entityResolver=#proofResolver")
                         .to("mock:resolverProof");
+
+                // Negative test: file: entity with a resolver that returns null — blocked by ACCESS_EXTERNAL_DTD=""
+                from("direct:fileEntityProof")
+                        .to("xslt:xslt/common/copy.xsl?output=string&entityResolver=#proofResolver")
+                        .to("mock:fileEntityProof");
             }
         };
     }
