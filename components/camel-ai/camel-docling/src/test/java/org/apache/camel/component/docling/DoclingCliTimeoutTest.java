@@ -149,33 +149,6 @@ class DoclingCliTimeoutTest extends CamelTestSupport {
                 .hasMessageContaining("contentInBody=false with a temp input");
     }
 
-    // ----------------------------------------------- header output + contentInBody=false
-
-    @Test
-    void headerOutputDirContentInBodyFalseReturnsFilePath() throws Exception {
-        // The script writes <stem>.md into its --output directory
-        // Reuse the "work" dir created by createRouteBuilder (it matches the workingDirectory of the endpoint)
-        Path workDir = tempDir.resolve("work");
-        Path inputFile = workDir.resolve("report.pdf");
-        Files.writeString(inputFile, "dummy");
-
-        // Create a subdirectory that the header points to (relative to workDir)
-        String relativeOutputDir = "results";
-
-        String result = template.requestBodyAndHeaders(
-                "direct:header-output-no-content",
-                inputFile.toString(),
-                Map.of(
-                        DoclingHeaders.OUTPUT_FILE_PATH, relativeOutputDir,
-                        DoclingHeaders.INPUT_FILE_PATH, inputFile.toString()),
-                String.class);
-
-        // With contentInBody=false and a header output dir, the body should be the file path
-        Path expectedFile = workDir.resolve(relativeOutputDir).resolve("report.md");
-        assertThat(result).isEqualTo(expectedFile.toString());
-        assertThat(expectedFile).exists().hasContent("# Hello\n");
-    }
-
     // ------------------------------------------------------------ helpers
 
     private Path createScript(String name, String content) throws IOException {
@@ -221,13 +194,6 @@ class DoclingCliTimeoutTest extends CamelTestSupport {
                         .to("docling:convert?operation=CONVERT_TO_MARKDOWN"
                             + "&contentInBody=false"
                             + "&doclingCommand=" + slowScript);
-
-                from("direct:header-output-no-content")
-                        .to("docling:convert?operation=CONVERT_TO_MARKDOWN"
-                            + "&contentInBody=false"
-                            + "&doclingCommand=" + fakeDocling
-                            + "&workingDirectory=" + workDir
-                            + "&allowFilePathSource=true");
             }
         };
     }

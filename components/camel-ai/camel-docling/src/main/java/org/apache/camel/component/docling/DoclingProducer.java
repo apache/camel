@@ -1945,12 +1945,15 @@ public class DoclingProducer extends DefaultProducer {
 
     private String executeDoclingCommand(String inputPath, String outputFormat, Exchange exchange) throws Exception {
         LOG.debug("DoclingProducer executing Docling command for input: {} with format: {}", inputPath, outputFormat);
-        // Create secure temporary output directory with restrictive permissions
-        Path tempOutputDir = createSecureTempDir();
 
         // Track whether the header specifies an output directory
         String headerOutputPath = exchange.getIn().getHeader(DoclingHeaders.OUTPUT_FILE_PATH, String.class);
         boolean useHeaderOutputDir = headerOutputPath != null;
+
+        // Create a secure temporary output directory only when we actually need one.
+        // When the header provides the output directory, addOutputDirectoryArguments uses that
+        // path directly and the temp directory would remain unused.
+        Path tempOutputDir = useHeaderOutputDir ? null : createSecureTempDir();
 
         try {
             // Fail early for URL inputs when contentInBody=false and no header output directory:
@@ -1981,7 +1984,8 @@ public class DoclingProducer extends DefaultProducer {
             // does not see a stale value.
             exchange.removeProperty(TEMP_INPUT_PROPERTY);
 
-            List<String> command = buildDoclingCommand(inputPath, outputFormat, exchange, tempOutputDir.toString());
+            List<String> command = buildDoclingCommand(inputPath, outputFormat, exchange,
+                    tempOutputDir != null ? tempOutputDir.toString() : "");
 
             LOG.debug("Executing Docling command: {}", command);
 
@@ -2085,8 +2089,10 @@ public class DoclingProducer extends DefaultProducer {
             return result;
 
         } finally {
-            // Always clean up the temporary output directory
-            deleteDirectory(tempOutputDir);
+            // Always clean up the temporary output directory (when one was created)
+            if (tempOutputDir != null) {
+                deleteDirectory(tempOutputDir);
+            }
         }
     }
 

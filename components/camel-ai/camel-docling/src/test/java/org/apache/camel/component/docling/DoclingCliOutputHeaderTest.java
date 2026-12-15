@@ -131,7 +131,7 @@ class DoclingCliOutputHeaderTest extends CamelTestSupport {
     // ------------------------------------------------- temp input tracking
 
     @Test
-    void tempInputPropertyIsSetForStringBody() throws Exception {
+    void stringBodyWithContentInBodyTrueProducesContent() throws Exception {
         Path fakeDocling = createScript("fake-docling3.sh", FAKE_DOCLING_SCRIPT);
 
         context.addRoutes(new RouteBuilder() {
