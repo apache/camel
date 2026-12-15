@@ -41,7 +41,7 @@ public interface TikaComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-tika
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TikaComponentBuilder tika() {
         return new TikaComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface TikaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default TikaComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface TikaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TikaComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

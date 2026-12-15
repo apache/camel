@@ -41,7 +41,7 @@ public interface ConsulComponentBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-consul
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ConsulComponentBuilder consul() {
         return new ConsulComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectTimeout the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder connectTimeout(java.time.Duration connectTimeout) {
             doSetProperty("connectTimeout", connectTimeout);
@@ -79,8 +79,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param key the value to set
-         * @return the dsl builder
+         * &#64;param key the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder key(java.lang.String key) {
             doSetProperty("key", key);
@@ -99,8 +99,8 @@ public interface ConsulComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param pingInstance the value to set
-         * @return the dsl builder
+         * &#64;param pingInstance the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder pingInstance(boolean pingInstance) {
             doSetProperty("pingInstance", pingInstance);
@@ -116,8 +116,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param readTimeout the value to set
-         * @return the dsl builder
+         * &#64;param readTimeout the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder readTimeout(java.time.Duration readTimeout) {
             doSetProperty("readTimeout", readTimeout);
@@ -132,8 +132,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param tags the value to set
-         * @return the dsl builder
+         * &#64;param tags the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder tags(java.lang.String tags) {
             doSetProperty("tags", tags);
@@ -149,8 +149,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param url the value to set
-         * @return the dsl builder
+         * &#64;param url the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder url(java.lang.String url) {
             doSetProperty("url", url);
@@ -170,8 +170,8 @@ public interface ConsulComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param valueAsString the value to set
-         * @return the dsl builder
+         * &#64;param valueAsString the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder valueAsString(boolean valueAsString) {
             doSetProperty("valueAsString", valueAsString);
@@ -186,8 +186,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param writeTimeout the value to set
-         * @return the dsl builder
+         * &#64;param writeTimeout the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder writeTimeout(java.time.Duration writeTimeout) {
             doSetProperty("writeTimeout", writeTimeout);
@@ -214,8 +214,8 @@ public interface ConsulComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -238,8 +238,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param action the value to set
-         * @return the dsl builder
+         * &#64;param action the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder action(java.lang.String action) {
             doSetProperty("action", action);
@@ -263,8 +263,8 @@ public interface ConsulComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -285,8 +285,8 @@ public interface ConsulComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -303,8 +303,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder configuration(org.apache.camel.component.consul.ConsulConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -325,8 +325,8 @@ public interface ConsulComponentBuilderFactory {
          * Default: DEFAULT
          * Group: advanced
          * 
-         * @param consistencyMode the value to set
-         * @return the dsl builder
+         * &#64;param consistencyMode the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder consistencyMode(org.kiwiproject.consul.option.ConsistencyMode consistencyMode) {
             doSetProperty("consistencyMode", consistencyMode);
@@ -344,8 +344,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param consulClient the value to set
-         * @return the dsl builder
+         * &#64;param consulClient the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder consulClient(org.kiwiproject.consul.Consul consulClient) {
             doSetProperty("consulClient", consulClient);
@@ -362,8 +362,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param datacenter the value to set
-         * @return the dsl builder
+         * &#64;param datacenter the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder datacenter(java.lang.String datacenter) {
             doSetProperty("datacenter", datacenter);
@@ -380,8 +380,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param nearNode the value to set
-         * @return the dsl builder
+         * &#64;param nearNode the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder nearNode(java.lang.String nearNode) {
             doSetProperty("nearNode", nearNode);
@@ -397,8 +397,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param nodeMeta the value to set
-         * @return the dsl builder
+         * &#64;param nodeMeta the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder nodeMeta(java.lang.String nodeMeta) {
             doSetProperty("nodeMeta", nodeMeta);
@@ -414,8 +414,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param aclToken the value to set
-         * @return the dsl builder
+         * &#64;param aclToken the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder aclToken(java.lang.String aclToken) {
             doSetProperty("aclToken", aclToken);
@@ -430,8 +430,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -448,8 +448,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -466,8 +466,8 @@ public interface ConsulComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -482,8 +482,8 @@ public interface ConsulComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param userName the value to set
-         * @return the dsl builder
+         * &#64;param userName the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder userName(java.lang.String userName) {
             doSetProperty("userName", userName);
@@ -503,8 +503,8 @@ public interface ConsulComponentBuilderFactory {
          * Default: 10
          * Group: watch
          * 
-         * @param blockSeconds the value to set
-         * @return the dsl builder
+         * &#64;param blockSeconds the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder blockSeconds(java.lang.Integer blockSeconds) {
             doSetProperty("blockSeconds", blockSeconds);
@@ -523,8 +523,8 @@ public interface ConsulComponentBuilderFactory {
          * Default: 0
          * Group: watch
          * 
-         * @param firstIndex the value to set
-         * @return the dsl builder
+         * &#64;param firstIndex the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder firstIndex(java.math.BigInteger firstIndex) {
             doSetProperty("firstIndex", firstIndex);
@@ -542,8 +542,8 @@ public interface ConsulComponentBuilderFactory {
          * Default: false
          * Group: watch
          * 
-         * @param recursive the value to set
-         * @return the dsl builder
+         * &#64;param recursive the value to set
+         * &#64;return the dsl builder
          */
         default ConsulComponentBuilder recursive(boolean recursive) {
             doSetProperty("recursive", recursive);

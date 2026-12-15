@@ -91,6 +91,12 @@ public class StringTemplateEndpoint extends ResourceEndpoint {
         return delimiterStart;
     }
 
+    /**
+     * The character that starts an expression in the template, by default the less-than sign. The producer compiles the
+     * template with an STGroup that has this start delimiter and the delimiterStop character. Set both, for example to
+     * $ and $ to write $body$, when the template text has less-than and greater-than signs of its own, such as XML or
+     * HTML.
+     */
     public void setDelimiterStart(char delimiterStart) {
         this.delimiterStart = delimiterStart;
     }
@@ -99,6 +105,10 @@ public class StringTemplateEndpoint extends ResourceEndpoint {
         return delimiterStop;
     }
 
+    /**
+     * The character that ends an expression in the template, by default the greater-than sign. Used together with
+     * delimiterStart.
+     */
     public void setDelimiterStop(char delimiterStop) {
         this.delimiterStop = delimiterStop;
     }
@@ -107,6 +117,11 @@ public class StringTemplateEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelStringTemplateResourceUri, CamelStringTemplateTemplate and
+     * CamelStringTemplateVariableMap headers. If false, the producer ignores all three headers. Enable it only when the
+     * route sets these headers, not a message sender.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }

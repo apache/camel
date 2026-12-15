@@ -157,6 +157,10 @@ public class VertxHttpConfiguration {
                             + " of PROPAGATE. Not applied when webClientOptions is set.")
     private TracingPolicy tracingPolicy;
 
+    /**
+     * The URI of the HTTP server to call, such as https://example.com/api. Endpoint parameters that are not options of
+     * this component are sent as query parameters.
+     */
     public void setHttpUri(URI httpUri) {
         this.httpUri = httpUri;
     }
@@ -165,10 +169,20 @@ public class VertxHttpConfiguration {
         return httpUri;
     }
 
+    /**
+     * The HTTP method to use. When set, the CamelHttpMethod header cannot override it. When not set, the
+     * CamelHttpMethod header is used, otherwise GET when the URI has a query or the body is null, and POST when there
+     * is a body.
+     */
     public void setHttpMethod(HttpMethod httpMethod) {
         this.httpMethod = httpMethod;
     }
 
+    /**
+     * The HTTP method to use. When set, the CamelHttpMethod header cannot override it. When not set, the
+     * CamelHttpMethod header is used, otherwise GET when the URI has a query or the body is null, and POST when there
+     * is a body.
+     */
     public void setHttpMethod(String httpMethod) {
         this.httpMethod = HttpMethod.valueOf(httpMethod);
     }
@@ -177,6 +191,11 @@ public class VertxHttpConfiguration {
         return httpMethod;
     }
 
+    /**
+     * The timeout in milliseconds of each request: how long to wait for a connection from the client, and how long the
+     * request may receive no data. The request then fails with a java.util.concurrent.TimeoutException. Zero or a
+     * negative value disables the timeout.
+     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -185,6 +204,10 @@ public class VertxHttpConfiguration {
         return timeout;
     }
 
+    /**
+     * The time in milliseconds to wait until a connection is established. Zero means no timeout. Not applied when
+     * webClientOptions is set.
+     */
     public void setConnectTimeout(int connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -193,6 +216,10 @@ public class VertxHttpConfiguration {
         return connectTimeout;
     }
 
+    /**
+     * To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter the message headers sent as HTTP request
+     * headers, and the HTTP response headers set on the message.
+     */
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
     }
@@ -201,6 +228,10 @@ public class VertxHttpConfiguration {
         return headerFilterStrategy;
     }
 
+    /**
+     * A custom VertxHttpBinding that controls how the Camel message is turned into the Vert.x HTTP request, and the
+     * HTTP response into the Camel message. When not set, the binding of the component is used.
+     */
     public void setVertxHttpBinding(VertxHttpBinding vertxHttpBinding) {
         this.vertxHttpBinding = vertxHttpBinding;
     }
@@ -209,6 +240,10 @@ public class VertxHttpConfiguration {
         return vertxHttpBinding;
     }
 
+    /**
+     * Whether to throw a HttpOperationFailedException when the response status code is not in okStatusCodeRange. Set it
+     * to false to get the response of the server whatever the status code.
+     */
     public void setThrowExceptionOnFailure(boolean throwExceptionOnFailure) {
         this.throwExceptionOnFailure = throwExceptionOnFailure;
     }
@@ -217,6 +252,12 @@ public class VertxHttpConfiguration {
         return throwExceptionOnFailure;
     }
 
+    /**
+     * Whether to deserialize a failed response (a status code not in okStatusCodeRange) with the content type
+     * application/x-java-serialized-object, and throw the exception it holds instead of HttpOperationFailedException.
+     * The server must send the exception serialized. Applies only when throwExceptionOnFailure is true. Off by default.
+     * Be aware that this deserializes the data of the response into a Java object, which can be a security risk.
+     */
     public void setTransferException(boolean transferException) {
         this.transferException = transferException;
     }
@@ -229,10 +270,23 @@ public class VertxHttpConfiguration {
         return deserializationFilter;
     }
 
+    /**
+     * Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing Java objects from HTTP
+     * responses with Content-Type application/x-java-serialized-object. This is used when transferException is enabled
+     * (or when allowJavaSerializedObject is enabled on the component) and the remote side returns a serialized payload.
+     * When not set, the filter configured via the JVM system property jdk.serialFilter is used when present; otherwise
+     * a conservative default filter denying java.net. and otherwise allowing java., javax. and org.apache.camel.
+     * packages is applied.
+     */
     public void setDeserializationFilter(String deserializationFilter) {
         this.deserializationFilter = deserializationFilter;
     }
 
+    /**
+     * The status codes which are considered a success response. The values are inclusive. Multiple ranges can be
+     * defined, separated by comma, e.g. 200-204,209,301-304. Each range must be a single number or from-to with the
+     * dash included.
+     */
     public void setOkStatusCodeRange(String okStatusCodeRange) {
         this.okStatusCodeRange = okStatusCodeRange;
     }
@@ -241,6 +295,10 @@ public class VertxHttpConfiguration {
         return okStatusCodeRange;
     }
 
+    /**
+     * Whether to use a Vert.x WebClientSession, which keeps the cookies of the responses and sends them with the next
+     * requests. The cookies are kept in the cookieStore.
+     */
     public void setSessionManagement(boolean sessionManagement) {
         this.sessionManagement = sessionManagement;
     }
@@ -249,6 +307,10 @@ public class VertxHttpConfiguration {
         return sessionManagement;
     }
 
+    /**
+     * A custom CookieStore that holds the cookies when sessionManagement is enabled. When not set, an in-memory
+     * CookieStore is used.
+     */
     public void setCookieStore(CookieStore cookieStore) {
         this.cookieStore = cookieStore;
     }
@@ -257,6 +319,10 @@ public class VertxHttpConfiguration {
         return cookieStore;
     }
 
+    /**
+     * Whether to send an Accept-Encoding header and decompress compressed responses, such as gzip. Not applied when
+     * webClientOptions is set.
+     */
     public void setUseCompression(boolean useCompression) {
         this.useCompression = useCompression;
     }
@@ -269,10 +335,16 @@ public class VertxHttpConfiguration {
         return responsePayloadAsByteArray;
     }
 
+    /**
+     * Whether to set the response body as a byte[]. When false, the body is the io.vertx.core.buffer.Buffer of Vert.x.
+     */
     public void setResponsePayloadAsByteArray(boolean responsePayloadAsByteArray) {
         this.responsePayloadAsByteArray = responsePayloadAsByteArray;
     }
 
+    /**
+     * The user name to use for basic authentication.
+     */
     public void setBasicAuthUsername(String basicAuthUsername) {
         this.basicAuthUsername = basicAuthUsername;
     }
@@ -281,6 +353,9 @@ public class VertxHttpConfiguration {
         return basicAuthUsername;
     }
 
+    /**
+     * The password to use for basic authentication.
+     */
     public void setBasicAuthPassword(String basicAuthPassword) {
         this.basicAuthPassword = basicAuthPassword;
     }
@@ -289,6 +364,9 @@ public class VertxHttpConfiguration {
         return basicAuthPassword;
     }
 
+    /**
+     * The bearer token to use for bearer token authentication.
+     */
     public void setBearerToken(String bearerToken) {
         this.bearerToken = bearerToken;
     }
@@ -297,6 +375,9 @@ public class VertxHttpConfiguration {
         return bearerToken;
     }
 
+    /**
+     * The host name of the proxy server. The proxy options are not applied when webClientOptions is set.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -305,6 +386,9 @@ public class VertxHttpConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The port of the proxy server. Vert.x uses 3128 when a proxy is configured without a port.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -313,6 +397,9 @@ public class VertxHttpConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The proxy server username if authentication is required.
+     */
     public void setProxyUsername(String proxyUsername) {
         this.proxyUsername = proxyUsername;
     }
@@ -321,6 +408,9 @@ public class VertxHttpConfiguration {
         return proxyUsername;
     }
 
+    /**
+     * The proxy server password if authentication is required.
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
@@ -329,6 +419,9 @@ public class VertxHttpConfiguration {
         return proxyPassword;
     }
 
+    /**
+     * The type of the proxy server. Vert.x uses HTTP when not set.
+     */
     public void setProxyType(ProxyType proxyType) {
         this.proxyType = proxyType;
     }
@@ -337,6 +430,10 @@ public class VertxHttpConfiguration {
         return proxyType;
     }
 
+    /**
+     * Custom options of the Vert.x WebClient. When set, the connectTimeout, useCompression, tracingPolicy and proxy
+     * options are not applied: set them on these options instead. When not set, the options of the component are used.
+     */
     public void setWebClientOptions(WebClientOptions webClientOptions) {
         this.webClientOptions = webClientOptions;
     }
@@ -349,6 +446,10 @@ public class VertxHttpConfiguration {
         return sslContextParameters;
     }
 
+    /**
+     * To configure security using SSLContextParameters. Used for https:// addresses only: an http:// address is called
+     * without TLS.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -357,6 +458,11 @@ public class VertxHttpConfiguration {
         return multipartUpload;
     }
 
+    /**
+     * Whether to send a file body (a java.io.File, a java.nio.file.Path or the file of a file based component) as a
+     * multipart/form-data upload with one part, named by multipartUploadName. Other bodies are sent as they are. To
+     * send several parts, set the body to an io.vertx.ext.web.multipart.MultipartForm.
+     */
     public void setMultipartUpload(boolean multipartUpload) {
         this.multipartUpload = multipartUpload;
     }
@@ -365,6 +471,10 @@ public class VertxHttpConfiguration {
         return multipartUploadName;
     }
 
+    /**
+     * The name of the form field of the multipart upload, when multipartUpload is enabled. It is also the file name
+     * when the name of the file is not known.
+     */
     public void setMultipartUploadName(String multipartUploadName) {
         this.multipartUploadName = multipartUploadName;
     }
@@ -373,6 +483,10 @@ public class VertxHttpConfiguration {
         return bridgeEndpoint;
     }
 
+    /**
+     * Whether to ignore the CamelHttpUri header and use the endpoint URI for the HTTP request. You may also set
+     * throwExceptionOnFailure to false to return the error response of the server back to the client.
+     */
     public void setBridgeEndpoint(boolean bridgeEndpoint) {
         this.bridgeEndpoint = bridgeEndpoint;
     }
@@ -381,6 +495,11 @@ public class VertxHttpConfiguration {
         return tracingPolicy;
     }
 
+    /**
+     * The tracing policy used by the HTTP client when integrating with observability frameworks such as OpenTelemetry.
+     * If not specified the HTTP client applies a default tracing policy of PROPAGATE. Not applied when webClientOptions
+     * is set.
+     */
     public void setTracingPolicy(TracingPolicy tracingPolicy) {
         this.tracingPolicy = tracingPolicy;
     }

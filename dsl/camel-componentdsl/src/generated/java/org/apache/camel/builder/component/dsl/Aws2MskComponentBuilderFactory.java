@@ -41,7 +41,7 @@ public interface Aws2MskComponentBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-msk
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2MskComponentBuilder aws2Msk() {
         return new Aws2MskComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface Aws2MskComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder configuration(org.apache.camel.component.aws2.msk.MSK2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -87,8 +87,8 @@ public interface Aws2MskComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -104,8 +104,8 @@ public interface Aws2MskComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder operation(org.apache.camel.component.aws2.msk.MSK2Operations operation) {
             doSetProperty("operation", operation);
@@ -123,8 +123,8 @@ public interface Aws2MskComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -144,8 +144,8 @@ public interface Aws2MskComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -162,8 +162,8 @@ public interface Aws2MskComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -179,8 +179,8 @@ public interface Aws2MskComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -201,8 +201,8 @@ public interface Aws2MskComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -221,8 +221,8 @@ public interface Aws2MskComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param mskClient the value to set
-         * @return the dsl builder
+         * &#64;param mskClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder mskClient(software.amazon.awssdk.services.kafka.KafkaClient mskClient) {
             doSetProperty("mskClient", mskClient);
@@ -239,8 +239,8 @@ public interface Aws2MskComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -259,8 +259,8 @@ public interface Aws2MskComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -276,8 +276,8 @@ public interface Aws2MskComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -292,8 +292,8 @@ public interface Aws2MskComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -312,8 +312,8 @@ public interface Aws2MskComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -330,8 +330,8 @@ public interface Aws2MskComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -348,8 +348,8 @@ public interface Aws2MskComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -366,8 +366,8 @@ public interface Aws2MskComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -384,8 +384,8 @@ public interface Aws2MskComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -404,8 +404,8 @@ public interface Aws2MskComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -425,8 +425,8 @@ public interface Aws2MskComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -445,8 +445,8 @@ public interface Aws2MskComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -465,8 +465,8 @@ public interface Aws2MskComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2MskComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

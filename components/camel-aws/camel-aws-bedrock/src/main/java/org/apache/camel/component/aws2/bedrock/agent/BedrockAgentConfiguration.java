@@ -134,6 +134,11 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return bedrockAgentClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.bedrockagent.BedrockAgentClient. When this option is set or
+     * autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The
+     * Camel endpoint does not close a client that is set or autowired.
+     */
     public void setBedrockAgentClient(BedrockAgentClient bedrockAgentClient) {
         this.bedrockAgentClient = bedrockAgentClient;
     }
@@ -142,6 +147,11 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless
+     * bedrockAgentClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also
+     * required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -150,6 +160,11 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless
+     * bedrockAgentClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also
+     * required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -158,6 +173,11 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -166,6 +186,10 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsBedrockAgentOperation header replaces this option. The
+     * consumer does not use it: it gets the ingestion job of the ingestionJobId option in each poll.
+     */
     public void setOperation(BedrockAgentOperations operation) {
         this.operation = operation;
     }
@@ -174,6 +198,10 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP client of Bedrock Agent uses to connect to the proxy. It is used only when the
+     * proxyHost and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -182,6 +210,10 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP client of Bedrock Agent connects through. The proxy is used only when
+     * the proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -190,6 +222,10 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP client of Bedrock Agent connects through. The proxy is used only when the
+     * proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -198,6 +234,11 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return region;
     }
 
+    /**
+     * The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which is the value of Region.US_EAST_1.id().
+     * If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS_REGION
+     * environment variable.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -206,6 +247,11 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return pojoRequest;
     }
 
+    /**
+     * Whether the body is the request object of the AWS SDK for the operation, a StartIngestionJobRequest,
+     * ListIngestionJobsRequest or GetIngestionJobRequest, which the producer sends as it is. The ID options and headers
+     * are then not used, and a body of another type fails the exchange. The consumer does not use it.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -214,6 +260,10 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client of Bedrock Agent trusts every TLS certificate without checking it. It applies to any
+     * endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -222,6 +272,10 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -230,10 +284,19 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(Boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -246,6 +309,11 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -254,6 +322,11 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -262,6 +335,10 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }
@@ -270,6 +347,10 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return knowledgeBaseId;
     }
 
+    /**
+     * The ID of the knowledge base of the ingestion jobs. The consumer and all the operations need it; the
+     * CamelAwsBedrockAgentKnowledgeBaseId header replaces it for the producer. Not used with pojoRequest.
+     */
     public void setKnowledgeBaseId(String knowledgeBaseId) {
         this.knowledgeBaseId = knowledgeBaseId;
     }
@@ -278,6 +359,11 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return dataSourceId;
     }
 
+    /**
+     * The ID of the data source of the knowledge base, which the ingestion jobs sync. The consumer and all the
+     * operations need it; the CamelAwsBedrockAgentDataSourceId header replaces it for the producer. Not used with
+     * pojoRequest.
+     */
     public void setDataSourceId(String dataSourceId) {
         this.dataSourceId = dataSourceId;
     }
@@ -286,6 +372,11 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
         return ingestionJobId;
     }
 
+    /**
+     * The ID of the ingestion job that the consumer polls and that getIngestionJob gets. The
+     * CamelAwsBedrockAgentIngestionJobId header replaces it for getIngestionJob. startIngestionJob and
+     * listIngestionJobs do not use it.
+     */
     public void setIngestionJobId(String ingestionJobId) {
         this.ingestionJobId = ingestionJobId;
     }

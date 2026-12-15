@@ -183,6 +183,11 @@ public class SpringWebserviceComponent extends DefaultComponent implements SSLCo
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSL context parameters of the CamelContext for each endpoint that the component creates
+     * and that has no sslContextParameters. The producer uses them for the HTTPS requests that it sends, as described
+     * for the sslContextParameters option. The consumer does not use them.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

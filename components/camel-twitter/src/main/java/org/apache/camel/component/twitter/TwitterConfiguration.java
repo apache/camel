@@ -206,6 +206,10 @@ public class TwitterConfiguration {
         return consumerKey;
     }
 
+    /**
+     * The OAuth consumer key (API key) of the Twitter app. It overrides the consumerKey of the component. The four
+     * consumerKey, consumerSecret, accessToken and accessTokenSecret options are required.
+     */
     public void setConsumerKey(String consumerKey) {
         this.consumerKey = consumerKey;
     }
@@ -214,6 +218,9 @@ public class TwitterConfiguration {
         return consumerSecret;
     }
 
+    /**
+     * The OAuth consumer secret (API key secret) of the Twitter app. It overrides the consumerSecret of the component.
+     */
     public void setConsumerSecret(String consumerSecret) {
         this.consumerSecret = consumerSecret;
     }
@@ -222,6 +229,10 @@ public class TwitterConfiguration {
         return accessToken;
     }
 
+    /**
+     * The OAuth access token of the Twitter account that the endpoint acts as. It overrides the accessToken of the
+     * component. The four consumerKey, consumerSecret, accessToken and accessTokenSecret options are required.
+     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -230,6 +241,9 @@ public class TwitterConfiguration {
         return accessTokenSecret;
     }
 
+    /**
+     * The OAuth access token secret that goes with accessToken. It overrides the accessTokenSecret of the component.
+     */
     public void setAccessTokenSecret(String accessTokenSecret) {
         this.accessTokenSecret = accessTokenSecret;
     }
@@ -238,6 +252,11 @@ public class TwitterConfiguration {
         return type;
     }
 
+    /**
+     * How the consumer reads. With polling, each poll of the scheduler (see delay) reads the tweets or direct messages
+     * (sinceId and filterOld say which ones). With direct, the consumer also reads once when it starts, without a since
+     * id, and the scheduler then polls as well, without starting after sinceId. The producer does not use it.
+     */
     public void setType(EndpointType type) {
         this.type = type;
     }
@@ -246,6 +265,9 @@ public class TwitterConfiguration {
         return locations;
     }
 
+    /**
+     * Not used: no twitter-directmessage, twitter-search or twitter-timeline endpoint reads this option.
+     */
     public void setLocations(String locations) {
         this.locations = locations;
     }
@@ -254,6 +276,9 @@ public class TwitterConfiguration {
         return userIds;
     }
 
+    /**
+     * Not used: no twitter-directmessage, twitter-search or twitter-timeline endpoint reads this option.
+     */
     public void setUserIds(String userIds) {
         this.userIds = userIds;
     }
@@ -262,6 +287,13 @@ public class TwitterConfiguration {
         return filterOld;
     }
 
+    /**
+     * Whether to skip what an earlier poll already returned, by keeping the highest id seen (in memory only, starting
+     * from sinceId). A twitter-search consumer sends that id as the since id of the search, so each poll returns newer
+     * tweets only; without it each poll repeats the whole search. A twitter-directmessage consumer drops the direct
+     * messages up to that id. It has no effect on a twitter-timeline consumer, which always polls with the since id of
+     * the newest tweet seen, nor on the twitter-search producer, which always sends the sinceId option.
+     */
     public void setFilterOld(boolean filterOld) {
         this.filterOld = filterOld;
     }
@@ -270,6 +302,14 @@ public class TwitterConfiguration {
         return sinceId;
     }
 
+    /**
+     * The id to start after: only tweets or direct messages with a greater id are read (the since_id of the Twitter
+     * API), for example to resume after a restart. A polling consumer starts from it and then moves on to the newest id
+     * it receives: twitter-search sends it as the since id when filterOld is on, twitter-timeline always sends it (it
+     * must be 1 or more), and twitter-directmessage drops the direct messages up to it when filterOld is on and it is
+     * above 1. The twitter-search producer sends it with every search unless the CamelTwitterSinceId header is set. A
+     * direct consumer does not use it.
+     */
     public void setSinceId(long sinceId) {
         this.sinceId = sinceId;
     }
@@ -278,6 +318,10 @@ public class TwitterConfiguration {
         return lang;
     }
 
+    /**
+     * Restricts the search to tweets in this language, given as an ISO 639-1 code such as en (the lang of the Twitter
+     * search). Only twitter-search uses it; the CamelTwitterSearchLanguage header overrides it for the producer.
+     */
     public void setLang(String lang) {
         this.lang = lang;
     }
@@ -286,6 +330,12 @@ public class TwitterConfiguration {
         return count;
     }
 
+    /**
+     * The number of results to request per call (the count of the Twitter API): the tweets per page of a twitter-search
+     * search, the tweets per poll of a twitter-timeline polling consumer, and the direct messages per request of a
+     * twitter-directmessage consumer. It must be 1 or more. The CamelTwitterCount header overrides it for the
+     * twitter-search producer.
+     */
     public void setCount(Integer count) {
         this.count = count;
     }
@@ -294,6 +344,13 @@ public class TwitterConfiguration {
         return numberOfPages;
     }
 
+    /**
+     * For twitter-search, the number of pages of results to read per poll or per producer call: each further page is
+     * one more search request, and the reading stops early when there is no next page. A twitter-timeline polling
+     * consumer sends it as the page of the timeline request, so it selects which page to read, not how many. The
+     * CamelTwitterNumberOfPages header overrides it for the twitter-search producer. twitter-directmessage does not use
+     * it.
+     */
     public void setNumberOfPages(Integer numberOfPages) {
         this.numberOfPages = numberOfPages;
     }
@@ -302,10 +359,19 @@ public class TwitterConfiguration {
         return sortById;
     }
 
+    /**
+     * Whether a consumer sorts the tweets of each poll by id, so the oldest is routed first. It sorts the tweets of
+     * twitter-search and twitter-timeline consumers; the direct messages of twitter-directmessage keep the order of the
+     * Twitter API, newest first. The twitter-search producer does not sort its list.
+     */
     public void setSortById(boolean sortById) {
         this.sortById = sortById;
     }
 
+    /**
+     * The host name of an HTTP proxy to call the Twitter API through. When set, httpProxyPort must be set too. It
+     * overrides the httpProxyHost of the component.
+     */
     public void setHttpProxyHost(String httpProxyHost) {
         this.httpProxyHost = httpProxyHost;
     }
@@ -314,6 +380,10 @@ public class TwitterConfiguration {
         return httpProxyHost;
     }
 
+    /**
+     * The user name to authenticate on the HTTP proxy with, together with httpProxyPassword. It overrides the
+     * httpProxyUser of the component.
+     */
     public void setHttpProxyUser(String httpProxyUser) {
         this.httpProxyUser = httpProxyUser;
     }
@@ -322,6 +392,9 @@ public class TwitterConfiguration {
         return httpProxyUser;
     }
 
+    /**
+     * The password of httpProxyUser on the HTTP proxy. It overrides the httpProxyPassword of the component.
+     */
     public void setHttpProxyPassword(String httpProxyPassword) {
         this.httpProxyPassword = httpProxyPassword;
     }
@@ -330,6 +403,9 @@ public class TwitterConfiguration {
         return httpProxyPassword;
     }
 
+    /**
+     * The port of the HTTP proxy, required when httpProxyHost is set. It overrides the httpProxyPort of the component.
+     */
     public void setHttpProxyPort(Integer httpProxyPort) {
         this.httpProxyPort = httpProxyPort;
     }
@@ -342,6 +418,11 @@ public class TwitterConfiguration {
         return longitude;
     }
 
+    /**
+     * The longitude, in decimal degrees, of the center of the area of a geographic search. A twitter-search consumer
+     * sends the geocode of the search only when latitude, longitude and radius are all set. The twitter-search producer
+     * and the other schemes do not use it.
+     */
     public void setLongitude(Double longitude) {
         this.longitude = longitude;
     }
@@ -350,6 +431,11 @@ public class TwitterConfiguration {
         return latitude;
     }
 
+    /**
+     * The latitude, in decimal degrees, of the center of the area of a geographic search. A twitter-search consumer
+     * sends the geocode of the search only when latitude, longitude and radius are all set. The twitter-search producer
+     * and the other schemes do not use it.
+     */
     public void setLatitude(Double latitude) {
         this.latitude = latitude;
     }
@@ -358,6 +444,11 @@ public class TwitterConfiguration {
         return radius;
     }
 
+    /**
+     * The radius, in the unit of distanceMetric, of the area of a geographic search around latitude and longitude. A
+     * twitter-search consumer sends the geocode of the search only when latitude, longitude and radius are all set. The
+     * twitter-search producer and the other schemes do not use it.
+     */
     public void setRadius(Double radius) {
         this.radius = radius;
     }
@@ -366,10 +457,18 @@ public class TwitterConfiguration {
         return distanceMetric;
     }
 
+    /**
+     * The unit of radius in a geographic search: km for kilometers or mi for miles. Set it together with radius: the
+     * twitter-search consumer does not apply the default km, and the poll fails when it is not set.
+     */
     public void setDistanceMetric(String distanceMetric) {
         this.distanceMetric = distanceMetric;
     }
 
+    /**
+     * Whether every Twitter API call of the endpoint asks for the extended mode of tweets (tweet_mode=extended), so
+     * that getText() of a tweet returns its full text, also beyond 140 characters, instead of a truncated text.
+     */
     public void setExtendedMode(Boolean extendedMode) {
         this.extendedMode = extendedMode;
     }

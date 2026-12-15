@@ -41,7 +41,7 @@ public interface MongodbGridfsComponentBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-mongodb-gridfs
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MongodbGridfsComponentBuilder mongodbGridfs() {
         return new MongodbGridfsComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface MongodbGridfsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default MongodbGridfsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -97,8 +97,8 @@ public interface MongodbGridfsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MongodbGridfsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -119,8 +119,8 @@ public interface MongodbGridfsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MongodbGridfsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

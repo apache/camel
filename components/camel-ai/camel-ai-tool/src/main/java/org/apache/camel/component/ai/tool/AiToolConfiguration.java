@@ -172,6 +172,12 @@ public class AiToolConfiguration implements Cloneable {
         return tags;
     }
 
+    /**
+     * A comma-separated list of tags to register the tool under. An AI producer (such as openai, langchain4j-agent or
+     * spring-ai-chat) offers the model the tools of the tags in its own tags option, and the MCP server exposes the
+     * tools whose tags match its tag patterns. Without tags, the tool goes into a default pool that is added to every
+     * tag a producer selects, and that the MCP server never exposes.
+     */
     public void setTags(String tags) {
         this.tags = tags;
     }
@@ -180,6 +186,10 @@ public class AiToolConfiguration implements Cloneable {
         return description;
     }
 
+    /**
+     * The description of what the tool does, which the model reads as is to decide when to call the tool, and which MCP
+     * clients see in tools/list. If not set or blank, the tool name is used.
+     */
     public void setDescription(String description) {
         this.description = description;
     }
@@ -188,6 +198,13 @@ public class AiToolConfiguration implements Cloneable {
         return parameters;
     }
 
+    /**
+     * The input parameters of the tool, set as parameter.NAME=TYPE, parameter.NAME.description=TEXT,
+     * parameter.NAME.required=true or false and parameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the JSON
+     * Schema of the tool input. TYPE is string, integer, number or boolean, and string when not set or not known. The
+     * route receives each argument as a header named NAME, and a call without a required argument is refused before the
+     * route runs. Cannot be combined with argSchema.
+     */
     public void setParameters(Map<String, String> parameters) {
         this.parameters = parameters;
     }
@@ -196,6 +213,14 @@ public class AiToolConfiguration implements Cloneable {
         return argSchema;
     }
 
+    /**
+     * The JSON Schema of the tool input, inline or loaded from a resource such as classpath:schema.json or
+     * file:schema.json, for input that the parameter options cannot describe, such as nested objects, arrays and oneOf.
+     * The root must be an object schema with at least one property, and the route receives each top-level argument as a
+     * header. When the schema does not set additionalProperties, Camel adds additionalProperties: false, so a client
+     * that validates the input (such as the MCP server) refuses an undeclared argument. Cannot be combined with the
+     * parameter options.
+     */
     public void setArgSchema(String argSchema) {
         this.argSchema = argSchema;
     }
@@ -204,6 +229,11 @@ public class AiToolConfiguration implements Cloneable {
         return argumentsAsBody;
     }
 
+    /**
+     * Whether the route also receives the arguments of the call as a JSON object in the message body, as a String. The
+     * body holds the same arguments as the headers, so undeclared arguments and names that start with camel are left
+     * out. When false, the route starts without a body.
+     */
     public void setArgumentsAsBody(boolean argumentsAsBody) {
         this.argumentsAsBody = argumentsAsBody;
     }
@@ -212,6 +242,12 @@ public class AiToolConfiguration implements Cloneable {
         return outputParameters;
     }
 
+    /**
+     * The fields of the structured output of the tool, set as outputParameter.NAME=TYPE and
+     * outputParameter.NAME.description=TEXT, from which Camel builds the output JSON Schema that MCP clients see in
+     * tools/list. TYPE is string, integer, number or boolean. When set, the route must reply with a JSON body, which
+     * the MCP server returns as structured content. Cannot be combined with outputSchema.
+     */
     public void setOutputParameters(Map<String, String> outputParameters) {
         this.outputParameters = outputParameters;
     }
@@ -220,6 +256,11 @@ public class AiToolConfiguration implements Cloneable {
         return outputSchema;
     }
 
+    /**
+     * The JSON Schema of the structured output of the tool, inline or loaded from a resource such as
+     * classpath:result.json, which MCP clients see in tools/list. When set, the route must reply with a JSON body,
+     * which the MCP server returns as structured content. Cannot be combined with the outputParameter options.
+     */
     public void setOutputSchema(String outputSchema) {
         this.outputSchema = outputSchema;
     }
@@ -228,6 +269,9 @@ public class AiToolConfiguration implements Cloneable {
         return schemaValidationEnabled;
     }
 
+    /**
+     * Whether to validate tool arguments and structured results against their declared JSON Schemas.
+     */
     public void setSchemaValidationEnabled(Boolean schemaValidationEnabled) {
         this.schemaValidationEnabled = schemaValidationEnabled;
     }
@@ -236,6 +280,10 @@ public class AiToolConfiguration implements Cloneable {
         return title;
     }
 
+    /**
+     * The human-readable title of the tool, which MCP clients can show in tools/list instead of the name. The AI
+     * producers do not send it to the model. If not set, the tool has no title.
+     */
     public void setTitle(String title) {
         this.title = title;
     }
@@ -244,6 +292,10 @@ public class AiToolConfiguration implements Cloneable {
         return readOnlyHint;
     }
 
+    /**
+     * MCP hint that the tool only reads data and does not modify state. Advisory for MCP clients; not enforced by
+     * Camel.
+     */
     public void setReadOnlyHint(Boolean readOnlyHint) {
         this.readOnlyHint = readOnlyHint;
     }
@@ -252,6 +304,10 @@ public class AiToolConfiguration implements Cloneable {
         return destructiveHint;
     }
 
+    /**
+     * MCP hint that the tool may perform destructive or irreversible updates. Advisory for MCP clients; not enforced by
+     * Camel.
+     */
     public void setDestructiveHint(Boolean destructiveHint) {
         this.destructiveHint = destructiveHint;
     }
@@ -260,6 +316,10 @@ public class AiToolConfiguration implements Cloneable {
         return idempotentHint;
     }
 
+    /**
+     * MCP hint that repeating the tool call with the same arguments has no additional effect. Advisory for MCP clients;
+     * not enforced by Camel.
+     */
     public void setIdempotentHint(Boolean idempotentHint) {
         this.idempotentHint = idempotentHint;
     }
@@ -268,6 +328,10 @@ public class AiToolConfiguration implements Cloneable {
         return openWorldHint;
     }
 
+    /**
+     * MCP hint that the tool interacts with external systems outside the application's control. Advisory for MCP
+     * clients; not enforced by Camel.
+     */
     public void setOpenWorldHint(Boolean openWorldHint) {
         this.openWorldHint = openWorldHint;
     }
@@ -276,6 +340,11 @@ public class AiToolConfiguration implements Cloneable {
         return returnDirect;
     }
 
+    /**
+     * Whether the openai producer ends its tool loop with the result of this tool as the reply, without sending the
+     * result back to the model. It does so only when every tool that the model called in that turn sets returnDirect.
+     * The other AI producers ignore it, and some MCP server engines publish it to clients as a tool annotation.
+     */
     public void setReturnDirect(Boolean returnDirect) {
         this.returnDirect = returnDirect;
     }
@@ -284,6 +353,11 @@ public class AiToolConfiguration implements Cloneable {
         return searchable;
     }
 
+    /**
+     * When true, this route tool is eligible for tool search and is omitted from the initial model request while the
+     * producer has tool search enabled. When false, the tool stays directly visible to the model. Searchability is a
+     * visibility policy, not an authorization policy, and has no effect when tool search is disabled.
+     */
     public void setSearchable(boolean searchable) {
         this.searchable = searchable;
     }
@@ -292,6 +366,15 @@ public class AiToolConfiguration implements Cloneable {
         return authorizationPolicy;
     }
 
+    /**
+     * Reference to an org.apache.camel.spi.AuthorizationPolicy used to authorize tool calls before the route runs. Set
+     * it on the component to guard every tool route by construction, or per endpoint to override. The policy authorizes
+     * on trustworthy input only: the tool name comes from the route (never from model output), and the caller identity
+     * is carried as an exchange property set before the agent ran (for example by camel-spiffe or camel-keycloak),
+     * which the model cannot set. Authorize on exchange properties or validated tokens only, never on message headers
+     * (on a tool route the headers carry the model-controlled tool arguments). A denied call surfaces to the model as a
+     * short refusal rather than a stack trace.
+     */
     public void setAuthorizationPolicy(AuthorizationPolicy authorizationPolicy) {
         this.authorizationPolicy = authorizationPolicy;
     }
@@ -300,6 +383,13 @@ public class AiToolConfiguration implements Cloneable {
         return allowedRoles;
     }
 
+    /**
+     * Comma-separated list of the roles a caller needs to call the tool, for example finance,controlling. Any one of
+     * them is enough unless allRolesRequired is set. The roles are checked before the route runs, against the caller's
+     * roles in the exchange property CamelAiToolSecurityPrincipalRoles: a call without that property is refused. A
+     * value that is set but names no role refuses every call. Set it on the component as the default of every tool
+     * route, or per endpoint to replace it.
+     */
     public void setAllowedRoles(String allowedRoles) {
         this.allowedRoles = allowedRoles;
     }
@@ -308,6 +398,10 @@ public class AiToolConfiguration implements Cloneable {
         return allRolesRequired;
     }
 
+    /**
+     * Whether the caller needs all the roles in allowedRoles, rather than any one of them. Has no effect when
+     * allowedRoles is not set.
+     */
     public void setAllRolesRequired(boolean allRolesRequired) {
         this.allRolesRequired = allRolesRequired;
     }

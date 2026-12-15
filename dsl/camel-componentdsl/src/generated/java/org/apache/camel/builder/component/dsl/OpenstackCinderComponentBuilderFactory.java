@@ -39,7 +39,7 @@ public interface OpenstackCinderComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-openstack
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenstackCinderComponentBuilder openstackCinder() {
         return new OpenstackCinderComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface OpenstackCinderComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default OpenstackCinderComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface OpenstackCinderComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OpenstackCinderComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

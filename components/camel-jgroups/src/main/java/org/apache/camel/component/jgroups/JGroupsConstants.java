@@ -20,11 +20,21 @@ import org.apache.camel.spi.Metadata;
 
 public final class JGroupsConstants {
 
+    /**
+     * The {@code org.jgroups.Address} of the JChannel of the endpoint, that is the address of this member in the
+     * cluster. The consumer sets it on each message and each {@code org.jgroups.View} it routes.
+     */
     @Metadata(description = """
             The `org.jgroups.Address` of the JChannel of the endpoint, that is the address of this member in the \
             cluster. The consumer sets it on each message and each `org.jgroups.View` it routes.""",
               javaType = "org.jgroups.Address")
     public static final String HEADER_JGROUPS_CHANNEL_ADDRESS = "CamelJGroupsChannelAddress";
+    /**
+     * *Consumer*: The destination {@code org.jgroups.Address} of the received message ({@code Message.getDest()}): null
+     * for a message sent to the whole cluster, the address of this member for a message sent to it only. *Producer*:
+     * The {@code org.jgroups.Address} of the one member to send the message to; if not set, the message is sent to all
+     * the members of the cluster. A value that is not an {@code org.jgroups.Address} is ignored.
+     */
     @Metadata(description = """
             *Consumer*: The destination `org.jgroups.Address` of the received message (`Message.getDest()`): null for \
             a message sent to the whole cluster, the address of this member for a message sent to it only. \
@@ -32,12 +42,20 @@ public final class JGroupsConstants {
             is sent to all the members of the cluster. A value that is not an `org.jgroups.Address` is ignored.""",
               javaType = "org.jgroups.Address")
     public static final String HEADER_JGROUPS_DEST = "CamelJGroupsDest";
+    /**
+     * *Consumer*: The {@code org.jgroups.Address} of the member that sent the received message ({@code
+     * Message.getSrc()}). *Producer*: The source {@code org.jgroups.Address} to set on the message to send; if not set,
+     * JGroups sets the address of this member.
+     */
     @Metadata(description = """
             *Consumer*: The `org.jgroups.Address` of the member that sent the received message \
             (`Message.getSrc()`). *Producer*: The source `org.jgroups.Address` to set on the message to send; if not \
             set, JGroups sets the address of this member.""",
               javaType = "org.jgroups.Address")
     public static final String HEADER_JGROUPS_SRC = "CamelJGroupsSrc";
+    /**
+     * The original {@code org.jgroups.Message} instance from which the body of the consumed message has been extracted.
+     */
     @Metadata(description = """
             The original `org.jgroups.Message` instance from which the body of the
             consumed message has been extracted.""",

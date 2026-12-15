@@ -71,6 +71,10 @@ public class CosmosDbComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration of the component. Each endpoint that the component creates starts from a copy of it, to which
+     * the options of the endpoint are applied.
+     */
     public void setConfiguration(CosmosDbConfiguration configuration) {
         this.configuration = configuration;
     }

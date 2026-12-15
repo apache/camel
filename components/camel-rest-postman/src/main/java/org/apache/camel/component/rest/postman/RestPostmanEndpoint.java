@@ -598,6 +598,11 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
         return collectionSource;
     }
 
+    /**
+     * The Postman Collection to use. Either a resource URI of a Collection v2.1 JSON document (classpath:, file: or
+     * http:), where a name without a scheme is loaded from the classpath, or the uid of a collection to fetch from the
+     * Postman cloud, which requires postmanApiKey.
+     */
     public void setCollectionSource(String collectionSource) {
         this.collectionSource = collectionSource;
     }
@@ -606,6 +611,12 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
         return requestId;
     }
 
+    /**
+     * The request to invoke: its id in the collection, its slugified name such as getUserById, or its folder qualified
+     * slug such as users/getUserById. A folder slug selects every request in that folder, and leaving it out selects
+     * the whole collection. Append a slash to force a folder match when a request and a folder share a name. A consumer
+     * serves only the selected requests.
+     */
     public void setRequestId(String requestId) {
         this.requestId = requestId;
     }

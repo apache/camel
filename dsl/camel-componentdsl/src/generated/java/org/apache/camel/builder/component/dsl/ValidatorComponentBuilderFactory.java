@@ -41,7 +41,7 @@ public interface ValidatorComponentBuilderFactory {
      * Since: 1.1
      * Maven coordinates: org.apache.camel:camel-validator
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ValidatorComponentBuilder validator() {
         return new ValidatorComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface ValidatorComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ValidatorComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface ValidatorComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ValidatorComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -111,8 +111,8 @@ public interface ValidatorComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param resourceResolverFactory the value to set
-         * @return the dsl builder
+         * &#64;param resourceResolverFactory the value to set
+         * &#64;return the dsl builder
          */
         default ValidatorComponentBuilder resourceResolverFactory(org.apache.camel.component.validator.ValidatorResourceResolverFactory resourceResolverFactory) {
             doSetProperty("resourceResolverFactory", resourceResolverFactory);

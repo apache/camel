@@ -202,9 +202,6 @@ public class ScpConfiguration extends RemoteFileConfiguration {
         this.certFile = certFile;
     }
 
-    /**
-     * @deprecated Use certFile, which loads the certificate in the same way and takes precedence.
-     */
     @Deprecated
     public String getCertUri() {
         return certUri;

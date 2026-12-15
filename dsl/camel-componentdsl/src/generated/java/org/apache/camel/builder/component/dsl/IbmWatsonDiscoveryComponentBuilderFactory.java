@@ -41,7 +41,7 @@ public interface IbmWatsonDiscoveryComponentBuilderFactory {
      * Since: 4.16
      * Maven coordinates: org.apache.camel:camel-ibm-watson-discovery
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmWatsonDiscoveryComponentBuilder ibmWatsonDiscovery() {
         return new IbmWatsonDiscoveryComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface IbmWatsonDiscoveryComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param projectId the value to set
-         * @return the dsl builder
+         * &#64;param projectId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonDiscoveryComponentBuilder projectId(java.lang.String projectId) {
             doSetProperty("projectId", projectId);
@@ -78,8 +78,8 @@ public interface IbmWatsonDiscoveryComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceUrl the value to set
-         * @return the dsl builder
+         * &#64;param serviceUrl the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonDiscoveryComponentBuilder serviceUrl(java.lang.String serviceUrl) {
             doSetProperty("serviceUrl", serviceUrl);
@@ -97,8 +97,8 @@ public interface IbmWatsonDiscoveryComponentBuilderFactory {
          * Default: 2023-03-31
          * Group: common
          * 
-         * @param version the value to set
-         * @return the dsl builder
+         * &#64;param version the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonDiscoveryComponentBuilder version(java.lang.String version) {
             doSetProperty("version", version);
@@ -117,8 +117,8 @@ public interface IbmWatsonDiscoveryComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param collectionId the value to set
-         * @return the dsl builder
+         * &#64;param collectionId the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonDiscoveryComponentBuilder collectionId(java.lang.String collectionId) {
             doSetProperty("collectionId", collectionId);
@@ -135,8 +135,8 @@ public interface IbmWatsonDiscoveryComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonDiscoveryComponentBuilder configuration(org.apache.camel.component.ibm.watson.discovery.WatsonDiscoveryConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -160,8 +160,8 @@ public interface IbmWatsonDiscoveryComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonDiscoveryComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -185,8 +185,8 @@ public interface IbmWatsonDiscoveryComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonDiscoveryComponentBuilder operation(org.apache.camel.component.ibm.watson.discovery.WatsonDiscoveryOperations operation) {
             doSetProperty("operation", operation);
@@ -207,8 +207,8 @@ public interface IbmWatsonDiscoveryComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonDiscoveryComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -224,8 +224,8 @@ public interface IbmWatsonDiscoveryComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default IbmWatsonDiscoveryComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);

@@ -43,7 +43,7 @@ public interface DaprComponentBuilderFactory {
      * Since: 4.12
      * Maven coordinates: org.apache.camel:camel-dapr
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DaprComponentBuilder dapr() {
         return new DaprComponentBuilderImpl();
@@ -66,8 +66,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param client the value to set
-         * @return the dsl builder
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder client(io.dapr.client.DaprClient client) {
             doSetProperty("client", client);
@@ -83,8 +83,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configKeys the value to set
-         * @return the dsl builder
+         * &#64;param configKeys the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder configKeys(java.lang.String configKeys) {
             doSetProperty("configKeys", configKeys);
@@ -101,8 +101,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configStore the value to set
-         * @return the dsl builder
+         * &#64;param configStore the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder configStore(java.lang.String configStore) {
             doSetProperty("configStore", configStore);
@@ -117,8 +117,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder configuration(org.apache.camel.component.dapr.DaprConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -134,8 +134,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param contentType the value to set
-         * @return the dsl builder
+         * &#64;param contentType the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder contentType(java.lang.String contentType) {
             doSetProperty("contentType", contentType);
@@ -152,8 +152,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param previewClient the value to set
-         * @return the dsl builder
+         * &#64;param previewClient the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder previewClient(io.dapr.client.DaprPreviewClient previewClient) {
             doSetProperty("previewClient", previewClient);
@@ -169,8 +169,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param pubSubName the value to set
-         * @return the dsl builder
+         * &#64;param pubSubName the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder pubSubName(java.lang.String pubSubName) {
             doSetProperty("pubSubName", pubSubName);
@@ -186,8 +186,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param topic the value to set
-         * @return the dsl builder
+         * &#64;param topic the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder topic(java.lang.String topic) {
             doSetProperty("topic", topic);
@@ -214,8 +214,8 @@ public interface DaprComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -230,8 +230,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param bindingName the value to set
-         * @return the dsl builder
+         * &#64;param bindingName the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder bindingName(java.lang.String bindingName) {
             doSetProperty("bindingName", bindingName);
@@ -247,8 +247,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param bindingOperation the value to set
-         * @return the dsl builder
+         * &#64;param bindingOperation the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder bindingOperation(java.lang.String bindingOperation) {
             doSetProperty("bindingOperation", bindingOperation);
@@ -266,8 +266,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param concurrency the value to set
-         * @return the dsl builder
+         * &#64;param concurrency the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder concurrency(io.dapr.client.domain.StateOptions.Concurrency concurrency) {
             doSetProperty("concurrency", concurrency);
@@ -284,8 +284,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param consistency the value to set
-         * @return the dsl builder
+         * &#64;param consistency the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder consistency(io.dapr.client.domain.StateOptions.Consistency consistency) {
             doSetProperty("consistency", consistency);
@@ -301,8 +301,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param eTag the value to set
-         * @return the dsl builder
+         * &#64;param eTag the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder eTag(java.lang.String eTag) {
             doSetProperty("eTag", eTag);
@@ -317,8 +317,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param eventName the value to set
-         * @return the dsl builder
+         * &#64;param eventName the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder eventName(java.lang.String eventName) {
             doSetProperty("eventName", eventName);
@@ -333,8 +333,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param expiryInSeconds the value to set
-         * @return the dsl builder
+         * &#64;param expiryInSeconds the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder expiryInSeconds(java.lang.Integer expiryInSeconds) {
             doSetProperty("expiryInSeconds", expiryInSeconds);
@@ -352,8 +352,8 @@ public interface DaprComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param getWorkflowIO the value to set
-         * @return the dsl builder
+         * &#64;param getWorkflowIO the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder getWorkflowIO(boolean getWorkflowIO) {
             doSetProperty("getWorkflowIO", getWorkflowIO);
@@ -374,8 +374,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param httpExtension the value to set
-         * @return the dsl builder
+         * &#64;param httpExtension the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder httpExtension(io.dapr.client.domain.HttpExtension httpExtension) {
             doSetProperty("httpExtension", httpExtension);
@@ -392,8 +392,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param key the value to set
-         * @return the dsl builder
+         * &#64;param key the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder key(java.lang.String key) {
             doSetProperty("key", key);
@@ -417,8 +417,8 @@ public interface DaprComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -437,8 +437,8 @@ public interface DaprComponentBuilderFactory {
          * Default: tryLock
          * Group: producer
          * 
-         * @param lockOperation the value to set
-         * @return the dsl builder
+         * &#64;param lockOperation the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder lockOperation(org.apache.camel.component.dapr.LockOperation lockOperation) {
             doSetProperty("lockOperation", lockOperation);
@@ -453,8 +453,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param lockOwner the value to set
-         * @return the dsl builder
+         * &#64;param lockOwner the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder lockOwner(java.lang.String lockOwner) {
             doSetProperty("lockOwner", lockOwner);
@@ -477,8 +477,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param metadata the value to set
-         * @return the dsl builder
+         * &#64;param metadata the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder metadata(java.util.Map<java.lang.String, java.lang.String> metadata) {
             doSetProperty("metadata", metadata);
@@ -494,8 +494,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param methodToInvoke the value to set
-         * @return the dsl builder
+         * &#64;param methodToInvoke the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder methodToInvoke(java.lang.String methodToInvoke) {
             doSetProperty("methodToInvoke", methodToInvoke);
@@ -510,8 +510,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param reason the value to set
-         * @return the dsl builder
+         * &#64;param reason the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder reason(java.lang.String reason) {
             doSetProperty("reason", reason);
@@ -526,8 +526,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param resourceId the value to set
-         * @return the dsl builder
+         * &#64;param resourceId the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder resourceId(java.lang.String resourceId) {
             doSetProperty("resourceId", resourceId);
@@ -542,8 +542,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param secretStore the value to set
-         * @return the dsl builder
+         * &#64;param secretStore the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder secretStore(java.lang.String secretStore) {
             doSetProperty("secretStore", secretStore);
@@ -559,8 +559,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param serviceToInvoke the value to set
-         * @return the dsl builder
+         * &#64;param serviceToInvoke the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder serviceToInvoke(java.lang.String serviceToInvoke) {
             doSetProperty("serviceToInvoke", serviceToInvoke);
@@ -581,8 +581,8 @@ public interface DaprComponentBuilderFactory {
          * Default: get
          * Group: producer
          * 
-         * @param stateOperation the value to set
-         * @return the dsl builder
+         * &#64;param stateOperation the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder stateOperation(org.apache.camel.component.dapr.StateOperation stateOperation) {
             doSetProperty("stateOperation", stateOperation);
@@ -597,8 +597,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param stateStore the value to set
-         * @return the dsl builder
+         * &#64;param stateStore the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder stateStore(java.lang.String stateStore) {
             doSetProperty("stateStore", stateStore);
@@ -613,8 +613,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param storeName the value to set
-         * @return the dsl builder
+         * &#64;param storeName the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder storeName(java.lang.String storeName) {
             doSetProperty("storeName", storeName);
@@ -630,8 +630,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder timeout(java.time.Duration timeout) {
             doSetProperty("timeout", timeout);
@@ -650,8 +650,8 @@ public interface DaprComponentBuilderFactory {
          * Default: POST
          * Group: producer
          * 
-         * @param verb the value to set
-         * @return the dsl builder
+         * &#64;param verb the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder verb(java.lang.String verb) {
             doSetProperty("verb", verb);
@@ -668,8 +668,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param workflowClass the value to set
-         * @return the dsl builder
+         * &#64;param workflowClass the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder workflowClass(java.lang.String workflowClass) {
             doSetProperty("workflowClass", workflowClass);
@@ -686,8 +686,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param workflowClient the value to set
-         * @return the dsl builder
+         * &#64;param workflowClient the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder workflowClient(io.dapr.workflows.client.DaprWorkflowClient workflowClient) {
             doSetProperty("workflowClient", workflowClient);
@@ -703,8 +703,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param workflowInstanceId the value to set
-         * @return the dsl builder
+         * &#64;param workflowInstanceId the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder workflowInstanceId(java.lang.String workflowInstanceId) {
             doSetProperty("workflowInstanceId", workflowInstanceId);
@@ -725,8 +725,8 @@ public interface DaprComponentBuilderFactory {
          * Default: scheduleNew
          * Group: producer
          * 
-         * @param workflowOperation the value to set
-         * @return the dsl builder
+         * &#64;param workflowOperation the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder workflowOperation(org.apache.camel.component.dapr.WorkflowOperation workflowOperation) {
             doSetProperty("workflowOperation", workflowOperation);
@@ -741,8 +741,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param workflowStartTime the value to set
-         * @return the dsl builder
+         * &#64;param workflowStartTime the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder workflowStartTime(java.time.Instant workflowStartTime) {
             doSetProperty("workflowStartTime", workflowStartTime);
@@ -757,8 +757,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param workflowVersion the value to set
-         * @return the dsl builder
+         * &#64;param workflowVersion the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder workflowVersion(java.lang.String workflowVersion) {
             doSetProperty("workflowVersion", workflowVersion);
@@ -779,8 +779,8 @@ public interface DaprComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -797,8 +797,8 @@ public interface DaprComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -819,8 +819,8 @@ public interface DaprComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param allowSecretStoreAndKeyFromHeaders the value to set
-         * @return the dsl builder
+         * &#64;param allowSecretStoreAndKeyFromHeaders the value to set
+         * &#64;return the dsl builder
          */
         default DaprComponentBuilder allowSecretStoreAndKeyFromHeaders(boolean allowSecretStoreAndKeyFromHeaders) {
             doSetProperty("allowSecretStoreAndKeyFromHeaders", allowSecretStoreAndKeyFromHeaders);

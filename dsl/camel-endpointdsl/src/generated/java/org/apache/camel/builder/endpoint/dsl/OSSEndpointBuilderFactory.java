@@ -60,6 +60,46 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
+         * If true, the content of an object is read into a byte array, which is
+         * the body. If false, the body is the stream of the content of the
+         * object, which is closed when the exchange is done. The option holds
+         * for each consumed object and for the getObject operation. For large
+         * objects, also disable stream caching for the route, or let stream
+         * caching spool to disk, so that an object is not read into memory.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: common
+         * 
+         * @param includeBody the value to set
+         * @return the dsl builder
+         */
+        default OSSEndpointConsumerBuilder includeBody(boolean includeBody) {
+            doSetProperty("includeBody", includeBody);
+            return this;
+        }
+        /**
+         * If true, the content of an object is read into a byte array, which is
+         * the body. If false, the body is the stream of the content of the
+         * object, which is closed when the exchange is done. The option holds
+         * for each consumed object and for the getObject operation. For large
+         * objects, also disable stream caching for the route, or let stream
+         * caching spool to disk, so that an object is not read into memory.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: common
+         * 
+         * @param includeBody the value to set
+         * @return the dsl builder
+         */
+        default OSSEndpointConsumerBuilder includeBody(String includeBody) {
+            doSetProperty("includeBody", includeBody);
+            return this;
+        }
+        /**
          * The prefix of the names of the objects to list, for the consumer and
          * for listObjects. The CamelAlibabaOssPrefix exchange property replaces
          * this option for the producer, and a header of the same name replaces
@@ -125,46 +165,6 @@ public interface OSSEndpointBuilderFactory {
          */
         default OSSEndpointConsumerBuilder deleteAfterRead(String deleteAfterRead) {
             doSetProperty("deleteAfterRead", deleteAfterRead);
-            return this;
-        }
-        /**
-         * If true, the content of each consumed object is read into a byte
-         * array, which is the body. If false, the body is the stream of the
-         * content of the object, which is closed when the exchange is done. For
-         * large objects, also disable stream caching for the route, or let
-         * stream caching spool to disk, so that an object is not read into
-         * memory.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer
-         * 
-         * @param includeBody the value to set
-         * @return the dsl builder
-         */
-        default OSSEndpointConsumerBuilder includeBody(boolean includeBody) {
-            doSetProperty("includeBody", includeBody);
-            return this;
-        }
-        /**
-         * If true, the content of each consumed object is read into a byte
-         * array, which is the body. If false, the body is the stream of the
-         * content of the object, which is closed when the exchange is done. For
-         * large objects, also disable stream caching for the route, or let
-         * stream caching spool to disk, so that an object is not read into
-         * memory.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: consumer
-         * 
-         * @param includeBody the value to set
-         * @return the dsl builder
-         */
-        default OSSEndpointConsumerBuilder includeBody(String includeBody) {
-            doSetProperty("includeBody", includeBody);
             return this;
         }
         /**
@@ -1049,6 +1049,46 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
+         * If true, the content of an object is read into a byte array, which is
+         * the body. If false, the body is the stream of the content of the
+         * object, which is closed when the exchange is done. The option holds
+         * for each consumed object and for the getObject operation. For large
+         * objects, also disable stream caching for the route, or let stream
+         * caching spool to disk, so that an object is not read into memory.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: common
+         * 
+         * @param includeBody the value to set
+         * @return the dsl builder
+         */
+        default OSSEndpointProducerBuilder includeBody(boolean includeBody) {
+            doSetProperty("includeBody", includeBody);
+            return this;
+        }
+        /**
+         * If true, the content of an object is read into a byte array, which is
+         * the body. If false, the body is the stream of the content of the
+         * object, which is closed when the exchange is done. The option holds
+         * for each consumed object and for the getObject operation. For large
+         * objects, also disable stream caching for the route, or let stream
+         * caching spool to disk, so that an object is not read into memory.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: common
+         * 
+         * @param includeBody the value to set
+         * @return the dsl builder
+         */
+        default OSSEndpointProducerBuilder includeBody(String includeBody) {
+            doSetProperty("includeBody", includeBody);
+            return this;
+        }
+        /**
          * The prefix of the names of the objects to list, for the consumer and
          * for listObjects. The CamelAlibabaOssPrefix exchange property replaces
          * this option for the producer, and a header of the same name replaces
@@ -1336,6 +1376,46 @@ public interface OSSEndpointBuilderFactory {
          */
         default OSSEndpointBuilder endpoint(String endpoint) {
             doSetProperty("endpoint", endpoint);
+            return this;
+        }
+        /**
+         * If true, the content of an object is read into a byte array, which is
+         * the body. If false, the body is the stream of the content of the
+         * object, which is closed when the exchange is done. The option holds
+         * for each consumed object and for the getObject operation. For large
+         * objects, also disable stream caching for the route, or let stream
+         * caching spool to disk, so that an object is not read into memory.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: common
+         * 
+         * @param includeBody the value to set
+         * @return the dsl builder
+         */
+        default OSSEndpointBuilder includeBody(boolean includeBody) {
+            doSetProperty("includeBody", includeBody);
+            return this;
+        }
+        /**
+         * If true, the content of an object is read into a byte array, which is
+         * the body. If false, the body is the stream of the content of the
+         * object, which is closed when the exchange is done. The option holds
+         * for each consumed object and for the getObject operation. For large
+         * objects, also disable stream caching for the route, or let stream
+         * caching spool to disk, so that an object is not read into memory.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: common
+         * 
+         * @param includeBody the value to set
+         * @return the dsl builder
+         */
+        default OSSEndpointBuilder includeBody(String includeBody) {
+            doSetProperty("includeBody", includeBody);
             return this;
         }
         /**

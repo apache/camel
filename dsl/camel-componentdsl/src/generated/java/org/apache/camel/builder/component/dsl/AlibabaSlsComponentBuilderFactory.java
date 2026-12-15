@@ -41,7 +41,7 @@ public interface AlibabaSlsComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-alibaba-sls
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AlibabaSlsComponentBuilder alibabaSls() {
         return new AlibabaSlsComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface AlibabaSlsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaSlsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface AlibabaSlsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaSlsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -109,8 +109,8 @@ public interface AlibabaSlsComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaSlsComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -129,8 +129,8 @@ public interface AlibabaSlsComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AlibabaSlsComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);

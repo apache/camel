@@ -69,22 +69,40 @@ public class DebugDevConsole extends AbstractDevConsole {
             @Metadata(description = "The suspended breakpoint messages, as opaque JSON objects enriched with source code and message history (only present when there are any)") List<Map<String, Object>> suspended) {
     }
 
+    /**
+     * The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add or remove
+     * (case insensitive). When set, the command runs and the console returns no state
+     */
     @Metadata(label = "query",
               description = "The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add or remove (case insensitive). When set, the command runs and the console returns no state",
               javaType = "java.lang.String")
     public static final String COMMAND = "command";
+    /**
+     * The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all
+     * breakpoints
+     */
     @Metadata(label = "query",
               description = "The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all breakpoints",
               javaType = "java.lang.String")
     public static final String BREAKPOINT = "breakpoint";
+    /**
+     * For the step command without a breakpoint, in single-step mode: the position in the message history to step
+     * forward to. 0 or unset steps once
+     */
     @Metadata(label = "query",
               description = "For the step command without a breakpoint, in single-step mode: the position in the message history to step forward to. 0 or unset steps once",
               javaType = "java.lang.Integer")
     public static final String POSITION = "position";
+    /**
+     * Number of source code lines around each suspended breakpoint to include; 0 leaves the source code out
+     */
     @Metadata(label = "query",
               description = "Number of source code lines around each suspended breakpoint to include; 0 leaves the source code out",
               javaType = "java.lang.Integer", defaultValue = "5")
     public static final String CODE_LIMIT = "codeLimit";
+    /**
+     * Whether to include the message history of each suspended message
+     */
     @Metadata(label = "query", description = "Whether to include the message history of each suspended message",
               javaType = "java.lang.Boolean",
               defaultValue = "true")

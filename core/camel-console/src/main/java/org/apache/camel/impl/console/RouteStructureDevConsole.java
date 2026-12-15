@@ -85,19 +85,32 @@ public class RouteStructureDevConsole extends AbstractDevConsole {
     public record Response(@Metadata(description = "The routes") List<RouteEntry> routes) {
     }
 
+    /**
+     * Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern
+     * (exact, wildcard such as foo* or regular expression)
+     */
     @Metadata(label = "query",
               description = "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern (exact, wildcard such as foo* or regular expression)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Maximum number of routes to show
+     */
     @Metadata(label = "query", description = "Maximum number of routes to show", javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
+    /**
+     * Whether to dump in brief mode (only overall structure, and no detailed options or expressions)
+     */
     @Metadata(label = "query",
               description = "Whether to dump in brief mode (only overall structure, and no detailed options or expressions)",
               javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String BRIEF = "brief";
 
+    /**
+     * Whether to include metrics such as number of messages processed (from JMX, JSON output only)
+     */
     @Metadata(label = "query",
               description = "Whether to include metrics such as number of messages processed (from JMX, JSON output only)",
               javaType = "java.lang.Boolean", defaultValue = "false")

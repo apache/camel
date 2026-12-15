@@ -113,6 +113,11 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return ecsClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.ecs.EcsClient. When this option is set or autowired, the endpoint
+     * does not build a client from the credentials, proxy, region, overrideEndpoint, uriEndpointOverride and
+     * trustAllCertificates options, and it does not close the client when it stops.
+     */
     public void setEcsClient(EcsClient ecsClient) {
         this.ecsClient = ecsClient;
     }
@@ -121,6 +126,11 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with secretKey. It is required unless ecsClient is set or
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when
+     * useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -129,6 +139,11 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with accessKey. It is required unless ecsClient is
+     * set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when
+     * useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -137,6 +152,10 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example from assuming an IAM role. It is used only when
+     * useSessionCredentials is true, together with accessKey and secretKey.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -145,6 +164,9 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsECSOperation header replaces this option.
+     */
     public void setOperation(ECS2Operations operation) {
         this.operation = operation;
     }
@@ -153,6 +175,10 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
+    /**
+     * The protocol of the proxy through which the ECS client sends its requests. It is used only when proxyHost and
+     * proxyPort are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -161,6 +187,10 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy through which the ECS client sends its requests. The proxy is used only when proxyPort
+     * is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -169,6 +199,10 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy through which the ECS client sends its requests. The proxy is used only when proxyHost is
+     * set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -177,6 +211,11 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
+    /**
+     * The AWS region of the ECS client, as the lowercase region ID, for example eu-west-1 (the value of
+     * Region.EU_WEST_1.id()). If not set, the AWS SDK takes the region from its default region provider chain, such as
+     * the AWS_REGION environment variable.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -185,6 +224,11 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return pojoRequest;
     }
 
+    /**
+     * Whether the producer takes the request from the message body, as the AWS SDK request class of the operation, for
+     * example a ListClustersRequest for listClusters. A body of another type fails. If false, the producer builds the
+     * request from the headers.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -193,6 +237,11 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the ECS client accepts any TLS certificate without validating it, for example the self-signed certificate
+     * of a test endpoint set with uriEndpointOverride. It applies to every request of the client, not only to an
+     * overridden endpoint.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -201,6 +250,10 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
+    /**
+     * Whether the ECS client sends its requests to the URI of the uriEndpointOverride option instead of the AWS
+     * endpoint of the region. It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -209,10 +262,19 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint that the ECS client uses instead of the AWS endpoint of the region, for example
+     * http://localhost:4566 for LocalStack. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether the ECS client loads its credentials with the default credentials provider chain of the AWS SDK: system
+     * properties, environment variables, the profile files, and the credentials of the container or the EC2 instance.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -227,6 +289,10 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether the ECS client loads its credentials from a profile of the AWS config and credentials files, the one of
+     * profileCredentialsName. It is ignored when useDefaultCredentialsProvider is true.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -235,6 +301,11 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return useSessionCredentials;
     }
 
+    /**
+     * Whether the ECS client uses the temporary credentials made of accessKey, secretKey and sessionToken, for example
+     * after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails. It
+     * is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -243,6 +314,10 @@ public class ECS2Configuration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile that useProfileCredentialsProvider loads. If not set, the AWS SDK uses its default
+     * profile: the one of the AWS_PROFILE environment variable, or else default.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

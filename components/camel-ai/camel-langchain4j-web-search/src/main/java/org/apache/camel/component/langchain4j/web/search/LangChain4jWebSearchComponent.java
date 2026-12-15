@@ -27,7 +27,8 @@ import org.apache.camel.support.DefaultComponent;
 @Component(LangChain4jWebSearchEngine.SCHEME)
 public class LangChain4jWebSearchComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The configuration that each endpoint starts from. Options set on the endpoint override "
+                            + "it.")
     private LangChain4jWebSearchConfiguration configuration;
 
     public LangChain4jWebSearchComponent() {

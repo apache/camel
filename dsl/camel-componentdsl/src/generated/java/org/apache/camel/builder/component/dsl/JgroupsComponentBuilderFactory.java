@@ -39,7 +39,7 @@ public interface JgroupsComponentBuilderFactory {
      * Since: 2.13
      * Maven coordinates: org.apache.camel:camel-jgroups
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JgroupsComponentBuilder jgroups() {
         return new JgroupsComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface JgroupsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param channel the value to set
-         * @return the dsl builder
+         * &#64;param channel the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsComponentBuilder channel(org.jgroups.JChannel channel) {
             doSetProperty("channel", channel);
@@ -86,8 +86,8 @@ public interface JgroupsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param channelProperties the value to set
-         * @return the dsl builder
+         * &#64;param channelProperties the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsComponentBuilder channelProperties(java.lang.String channelProperties) {
             doSetProperty("channelProperties", channelProperties);
@@ -114,8 +114,8 @@ public interface JgroupsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -134,8 +134,8 @@ public interface JgroupsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param enableViewMessages the value to set
-         * @return the dsl builder
+         * &#64;param enableViewMessages the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsComponentBuilder enableViewMessages(boolean enableViewMessages) {
             doSetProperty("enableViewMessages", enableViewMessages);
@@ -159,8 +159,8 @@ public interface JgroupsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -181,8 +181,8 @@ public interface JgroupsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -205,8 +205,8 @@ public interface JgroupsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param acceptAllObjects the value to set
-         * @return the dsl builder
+         * &#64;param acceptAllObjects the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsComponentBuilder acceptAllObjects(boolean acceptAllObjects) {
             doSetProperty("acceptAllObjects", acceptAllObjects);
@@ -232,8 +232,8 @@ public interface JgroupsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param deserializationFilter the value to set
-         * @return the dsl builder
+         * &#64;param deserializationFilter the value to set
+         * &#64;return the dsl builder
          */
         default JgroupsComponentBuilder deserializationFilter(java.lang.String deserializationFilter) {
             doSetProperty("deserializationFilter", deserializationFilter);

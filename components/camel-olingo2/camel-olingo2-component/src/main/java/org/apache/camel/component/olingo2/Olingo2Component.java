@@ -107,6 +107,9 @@ public class Olingo2Component extends AbstractApiComponent<Olingo2ApiName, Oling
         return new Olingo2Endpoint(uri, this, apiName, methodName, endpointConfiguration);
     }
 
+    /**
+     * The shared configuration of the endpoints: its options are the defaults of each endpoint of this component.
+     */
     @Override
     public void setConfiguration(Olingo2Configuration configuration) {
         super.setConfiguration(configuration);
@@ -140,6 +143,9 @@ public class Olingo2Component extends AbstractApiComponent<Olingo2ApiName, Oling
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSL context parameters of the CamelContext when sslContextParameters is not set.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

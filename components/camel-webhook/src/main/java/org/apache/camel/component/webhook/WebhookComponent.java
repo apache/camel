@@ -87,6 +87,10 @@ public class WebhookComponent extends DefaultComponent {
         return this.configuration;
     }
 
+    /**
+     * The default webhook options of the endpoints that the component creates. Each endpoint starts with a copy of it,
+     * which the options of the endpoint then change.
+     */
     public void setConfiguration(WebhookConfiguration configuration) {
         this.configuration = configuration;
     }

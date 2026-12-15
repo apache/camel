@@ -254,6 +254,11 @@ public class ApicurioRegistryEndpoint extends ScheduledPollEndpoint implements E
         return registryClient;
     }
 
+    /**
+     * A RegistryClient of the Apicurio Registry Java SDK (REST API v3) to use instead of the one that the endpoint
+     * creates. The options registryUrl, authType, sslContextParameters and the proxy options do not apply to it, and
+     * the endpoint does not close it.
+     */
     public void setRegistryClient(RegistryClient registryClient) {
         this.registryClient = registryClient;
     }

@@ -39,7 +39,7 @@ public interface XjComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-xj
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XjComponentBuilder xj() {
         return new XjComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface XjComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -84,8 +84,8 @@ public interface XjComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -109,8 +109,8 @@ public interface XjComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -131,8 +131,8 @@ public interface XjComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -151,8 +151,8 @@ public interface XjComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param saxonConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param saxonConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder saxonConfiguration(net.sf.saxon.Configuration saxonConfiguration) {
             doSetProperty("saxonConfiguration", saxonConfiguration);
@@ -171,8 +171,8 @@ public interface XjComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param saxonConfigurationProperties the value to set
-         * @return the dsl builder
+         * &#64;param saxonConfigurationProperties the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder saxonConfigurationProperties(java.util.Map<java.lang.String, java.lang.Object> saxonConfigurationProperties) {
             doSetProperty("saxonConfigurationProperties", saxonConfigurationProperties);
@@ -190,8 +190,8 @@ public interface XjComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param saxonExtensionFunctions the value to set
-         * @return the dsl builder
+         * &#64;param saxonExtensionFunctions the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder saxonExtensionFunctions(java.lang.String saxonExtensionFunctions) {
             doSetProperty("saxonExtensionFunctions", saxonExtensionFunctions);
@@ -207,8 +207,8 @@ public interface XjComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param transformerFactoryClass the value to set
-         * @return the dsl builder
+         * &#64;param transformerFactoryClass the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder transformerFactoryClass(java.lang.String transformerFactoryClass) {
             doSetProperty("transformerFactoryClass", transformerFactoryClass);
@@ -226,8 +226,8 @@ public interface XjComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param transformerFactoryConfigurationStrategy the value to set
-         * @return the dsl builder
+         * &#64;param transformerFactoryConfigurationStrategy the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder transformerFactoryConfigurationStrategy(org.apache.camel.component.xslt.TransformerFactoryConfigurationStrategy transformerFactoryConfigurationStrategy) {
             doSetProperty("transformerFactoryConfigurationStrategy", transformerFactoryConfigurationStrategy);
@@ -245,8 +245,8 @@ public interface XjComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param uriResolver the value to set
-         * @return the dsl builder
+         * &#64;param uriResolver the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder uriResolver(javax.xml.transform.URIResolver uriResolver) {
             doSetProperty("uriResolver", uriResolver);
@@ -265,8 +265,8 @@ public interface XjComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param uriResolverFactory the value to set
-         * @return the dsl builder
+         * &#64;param uriResolverFactory the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder uriResolverFactory(org.apache.camel.component.xslt.XsltUriResolverFactory uriResolverFactory) {
             doSetProperty("uriResolverFactory", uriResolverFactory);
@@ -287,8 +287,8 @@ public interface XjComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param xpathTotalOpLimit the value to set
-         * @return the dsl builder
+         * &#64;param xpathTotalOpLimit the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder xpathTotalOpLimit(int xpathTotalOpLimit) {
             doSetProperty("xpathTotalOpLimit", xpathTotalOpLimit);
@@ -313,8 +313,8 @@ public interface XjComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param secureProcessing the value to set
-         * @return the dsl builder
+         * &#64;param secureProcessing the value to set
+         * &#64;return the dsl builder
          */
         default XjComponentBuilder secureProcessing(boolean secureProcessing) {
             doSetProperty("secureProcessing", secureProcessing);

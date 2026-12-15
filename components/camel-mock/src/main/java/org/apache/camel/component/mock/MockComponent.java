@@ -87,6 +87,10 @@ public class MockComponent extends DefaultComponent {
         return log;
     }
 
+    /**
+     * Whether the endpoints of this component log each received message at INFO level, as one line formatted by
+     * exchangeFormatter. The log option of an endpoint overrides it.
+     */
     public void setLog(boolean log) {
         this.log = log;
     }
@@ -95,6 +99,10 @@ public class MockComponent extends DefaultComponent {
         return exchangeFormatter;
     }
 
+    /**
+     * The ExchangeFormatter that formats each received message for the log line of the log option. By default, a
+     * DefaultExchangeFormatter that shows the exchange id, the body type and the body (up to 10000 characters).
+     */
     public void setExchangeFormatter(ExchangeFormatter exchangeFormatter) {
         this.exchangeFormatter = exchangeFormatter;
     }

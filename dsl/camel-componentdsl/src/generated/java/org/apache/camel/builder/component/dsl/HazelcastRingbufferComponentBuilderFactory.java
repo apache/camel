@@ -41,7 +41,7 @@ public interface HazelcastRingbufferComponentBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-hazelcast
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static HazelcastRingbufferComponentBuilder hazelcastRingbuffer() {
         return new HazelcastRingbufferComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface HazelcastRingbufferComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastRingbufferComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface HazelcastRingbufferComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastRingbufferComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -113,8 +113,8 @@ public interface HazelcastRingbufferComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param hazelcastInstance the value to set
-         * @return the dsl builder
+         * &#64;param hazelcastInstance the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastRingbufferComponentBuilder hazelcastInstance(com.hazelcast.core.HazelcastInstance hazelcastInstance) {
             doSetProperty("hazelcastInstance", hazelcastInstance);
@@ -133,8 +133,8 @@ public interface HazelcastRingbufferComponentBuilderFactory {
          * Default: node
          * Group: advanced
          * 
-         * @param hazelcastMode the value to set
-         * @return the dsl builder
+         * &#64;param hazelcastMode the value to set
+         * &#64;return the dsl builder
          */
         default HazelcastRingbufferComponentBuilder hazelcastMode(java.lang.String hazelcastMode) {
             doSetProperty("hazelcastMode", hazelcastMode);

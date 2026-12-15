@@ -41,7 +41,7 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-caffeine
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CaffeineLoadcacheComponentBuilder caffeineLoadcache() {
         return new CaffeineLoadcacheComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param action the value to set
-         * @return the dsl builder
+         * &#64;param action the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder action(java.lang.String action) {
             doSetProperty("action", action);
@@ -83,8 +83,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param createCacheIfNotExist the value to set
-         * @return the dsl builder
+         * &#64;param createCacheIfNotExist the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder createCacheIfNotExist(boolean createCacheIfNotExist) {
             doSetProperty("createCacheIfNotExist", createCacheIfNotExist);
@@ -104,8 +104,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * Default: SIZE_BASED
          * Group: producer
          * 
-         * @param evictionType the value to set
-         * @return the dsl builder
+         * &#64;param evictionType the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder evictionType(org.apache.camel.component.caffeine.EvictionType evictionType) {
             doSetProperty("evictionType", evictionType);
@@ -125,8 +125,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * Default: 300
          * Group: producer
          * 
-         * @param expireAfterAccessTime the value to set
-         * @return the dsl builder
+         * &#64;param expireAfterAccessTime the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder expireAfterAccessTime(int expireAfterAccessTime) {
             doSetProperty("expireAfterAccessTime", expireAfterAccessTime);
@@ -147,8 +147,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * Default: 300
          * Group: producer
          * 
-         * @param expireAfterWriteTime the value to set
-         * @return the dsl builder
+         * &#64;param expireAfterWriteTime the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder expireAfterWriteTime(int expireAfterWriteTime) {
             doSetProperty("expireAfterWriteTime", expireAfterWriteTime);
@@ -165,8 +165,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param initialCapacity the value to set
-         * @return the dsl builder
+         * &#64;param initialCapacity the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder initialCapacity(java.lang.Integer initialCapacity) {
             doSetProperty("initialCapacity", initialCapacity);
@@ -182,8 +182,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param key the value to set
-         * @return the dsl builder
+         * &#64;param key the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder key(java.lang.String key) {
             doSetProperty("key", key);
@@ -207,8 +207,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -228,8 +228,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param maximumSize the value to set
-         * @return the dsl builder
+         * &#64;param maximumSize the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder maximumSize(java.lang.Integer maximumSize) {
             doSetProperty("maximumSize", maximumSize);
@@ -250,8 +250,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -268,8 +268,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param cacheLoader the value to set
-         * @return the dsl builder
+         * &#64;param cacheLoader the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder cacheLoader(com.github.benmanes.caffeine.cache.CacheLoader cacheLoader) {
             doSetProperty("cacheLoader", cacheLoader);
@@ -285,8 +285,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder configuration(org.apache.camel.component.caffeine.CaffeineConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -304,8 +304,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param removalListener the value to set
-         * @return the dsl builder
+         * &#64;param removalListener the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder removalListener(com.github.benmanes.caffeine.cache.RemovalListener removalListener) {
             doSetProperty("removalListener", removalListener);
@@ -322,8 +322,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param statsCounter the value to set
-         * @return the dsl builder
+         * &#64;param statsCounter the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder statsCounter(com.github.benmanes.caffeine.cache.stats.StatsCounter statsCounter) {
             doSetProperty("statsCounter", statsCounter);
@@ -341,8 +341,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param statsEnabled the value to set
-         * @return the dsl builder
+         * &#64;param statsEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder statsEnabled(boolean statsEnabled) {
             doSetProperty("statsEnabled", statsEnabled);
@@ -359,8 +359,8 @@ public interface CaffeineLoadcacheComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param valueType the value to set
-         * @return the dsl builder
+         * &#64;param valueType the value to set
+         * &#64;return the dsl builder
          */
         default CaffeineLoadcacheComponentBuilder valueType(java.lang.String valueType) {
             doSetProperty("valueType", valueType);

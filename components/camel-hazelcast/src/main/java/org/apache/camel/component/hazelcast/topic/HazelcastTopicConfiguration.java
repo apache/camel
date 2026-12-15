@@ -37,6 +37,12 @@ public class HazelcastTopicConfiguration {
         return reliable;
     }
 
+    /**
+     * Whether to use a Hazelcast reliable topic, which keeps the messages in a ringbuffer, instead of a regular topic.
+     * A reliable topic and a regular topic of the same name are separate, so set it the same on the producers and the
+     * consumers. A reliable consumer receives the messages published after it starts; when it falls behind by more than
+     * the ringbuffer holds, it logs a warning about the lost messages and continues.
+     */
     public void setReliable(boolean reliable) {
         this.reliable = reliable;
     }

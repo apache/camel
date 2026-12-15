@@ -136,6 +136,9 @@ public class DataLakeEndpoint extends ScheduledPollEndpoint implements EndpointS
         return configuration;
     }
 
+    /**
+     * configuration object of azure data lake
+     */
     public void setConfiguration(DataLakeConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -144,6 +147,10 @@ public class DataLakeEndpoint extends ScheduledPollEndpoint implements EndpointS
         return dataLakeServiceClient;
     }
 
+    /**
+     * Not used: when the endpoint starts, it replaces this client with the serviceClient option, or with a client that
+     * it creates from the other options. Use serviceClient to set the client.
+     */
     public void setDataLakeServiceClient(DataLakeServiceClient dataLakeServiceClient) {
         this.dataLakeServiceClient = dataLakeServiceClient;
     }

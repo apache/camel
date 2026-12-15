@@ -270,8 +270,11 @@ public final class ConnectorConfigGenerator {
                     field.setLiteralInitializer(fieldConfig.getDefaultValueAsString());
                 }
 
+                // the description of the option is in the annotation, from which the build writes the javadoc of the
+                // setter (CAMEL-28308)
                 final Annotation annotation = field.addAnnotation(UriParam.class)
-                        .setLiteralValue("label", "LABEL_NAME");
+                        .setLiteralValue("label", "LABEL_NAME")
+                        .setStringValue("description", description(fieldName, fieldConfig));
 
                 // especial case for database.server.id, we don't set the default value, we let debezium do that
                 if (fieldConfig.getDefaultValue() != null && !fieldConfig.getRawName().equals("database.server.id")) {
@@ -317,15 +320,7 @@ public final class ConnectorConfigGenerator {
                         .setReturnType(Void.TYPE)
                         .setBody(String.format("this.%1$s = %1$s;", fieldConfig.getFieldName()));
 
-                String description = fieldConfig.getDescription();
-
-                if (description == null || description.isEmpty()) {
-                    description = String.format(
-                            "Description is not available here, please check Debezium website for corresponding key '%s' description.",
-                            fieldName);
-                }
-
-                method.getJavaDoc().setFullText(rewordAngleBrackets(description));
+                method.getJavaDoc().setFullText(description(fieldName, fieldConfig));
 
                 // getters
                 javaClass.addMethod()
@@ -335,6 +330,20 @@ public final class ConnectorConfigGenerator {
                         .setBody(String.format("return %s;", fieldConfig.getFieldName()));
             }
         });
+    }
+
+    /**
+     * The description of an option: the documentation of its Debezium configuration key, with the text between angle
+     * brackets reworded.
+     */
+    private static String description(String fieldName, ConnectorConfigField fieldConfig) {
+        String description = fieldConfig.getDescription();
+        if (description == null || description.isEmpty()) {
+            description = String.format(
+                    "Description is not available here, please check Debezium website for corresponding key '%s' description.",
+                    fieldName);
+        }
+        return rewordAngleBrackets(description);
     }
 
     /**

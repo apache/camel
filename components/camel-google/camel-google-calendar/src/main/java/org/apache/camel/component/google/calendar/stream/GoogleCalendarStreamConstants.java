@@ -23,8 +23,14 @@ import org.apache.camel.spi.Metadata;
  */
 public final class GoogleCalendarStreamConstants {
 
+    /**
+     * The id of the event in the message body.
+     */
     @Metadata(description = "The id of the event in the message body.", javaType = "String")
     public static final String EVENT_ID = "CamelGoogleCalendarEventId";
+    /**
+     * The id of the calendar the event was read from
+     */
     @Metadata(description = "The id of the calendar the event was read from", javaType = "String")
     public static final String CALENDAR_ID = "CamelGoogleCalendarCalendarId";
 

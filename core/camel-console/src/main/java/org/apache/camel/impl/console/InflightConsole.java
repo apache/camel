@@ -31,10 +31,16 @@ import org.apache.camel.util.json.JsonRecordSupport;
             description = "The inflight exchanges, with the route they came from, the route and node they are at, and how long they have been inflight")
 public class InflightConsole extends AbstractDevConsole {
 
+    /**
+     * Only the exchanges that came from the route with this route ID (exact match)
+     */
     @Metadata(label = "query", description = "Only the exchanges that came from the route with this route ID (exact match)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Maximum number of exchanges to return, sorted by exchange ID; unset or 0 returns all
+     */
     @Metadata(label = "query",
               description = "Maximum number of exchanges to return, sorted by exchange ID; unset or 0 returns all",
               javaType = "java.lang.Integer")

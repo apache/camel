@@ -73,36 +73,61 @@ public class SqlQueryDevConsole extends AbstractDevConsole {
             DataSource dataSource, String datasourceName, String status, String message, List<String> availableDataSources) {
     }
 
+    /**
+     * The SQL statement to execute, a query or an update
+     */
     @Metadata(label = "query", description = "The SQL statement to execute, a query or an update",
               javaType = "java.lang.String")
     public static final String SQL = "sql";
 
+    /**
+     * Name of the DataSource bean in the registry (auto-detected if only one exists)
+     */
     @Metadata(label = "query", description = "Name of the DataSource bean in the registry (auto-detected if only one exists)",
               javaType = "java.lang.String")
     public static final String DATASOURCE = "datasource";
 
+    /**
+     * Maximum number of rows to return (0 means no limit)
+     */
     @Metadata(label = "query", description = "Maximum number of rows to return (0 means no limit)",
               defaultValue = "100", javaType = "java.lang.Integer")
     public static final String MAX_ROWS = "maxRows";
 
+    /**
+     * Query timeout in seconds (0 means no limit)
+     */
     @Metadata(label = "query", description = "Query timeout in seconds (0 means no limit)",
               defaultValue = "30", javaType = "java.lang.Integer")
     public static final String QUERY_TIMEOUT = "queryTimeout";
 
+    /**
+     * query (default) to execute the sql option, or update-row to update one row of table by its primary key (JSON
+     * output only)
+     */
     @Metadata(label = "query",
               description = "query (default) to execute the sql option, or update-row to update one row of table by its primary key (JSON output only)",
               defaultValue = "query", javaType = "java.lang.String", enums = "query,update-row")
     public static final String ACTION_TYPE = "actionType";
 
+    /**
+     * The table to update (update-row action)
+     */
     @Metadata(label = "query", description = "The table to update (update-row action)",
               javaType = "java.lang.String")
     public static final String TABLE = "table";
 
+    /**
+     * The primary key of the row to update, as a JSON object of column names and values (update-row action)
+     */
     @Metadata(label = "query",
               description = "The primary key of the row to update, as a JSON object of column names and values (update-row action)",
               javaType = "java.lang.String")
     public static final String PRIMARY_KEY_VALUES = "primaryKeyValues";
 
+    /**
+     * The columns to change, as a JSON object of column names and new values (update-row action)
+     */
     @Metadata(label = "query",
               description = "The columns to change, as a JSON object of column names and new values (update-row action)",
               javaType = "java.lang.String")

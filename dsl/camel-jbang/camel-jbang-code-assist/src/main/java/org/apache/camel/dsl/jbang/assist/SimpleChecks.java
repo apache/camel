@@ -141,9 +141,9 @@ public final class SimpleChecks {
     /**
      * The same inside the function, where it is part of the name: ${variable.lines + 1}; a single name and a space
      * before the operator, as a name such as ${header.x-1} has none, and an expression inside ${...} (a ternary) is
-     * left alone.
+     * left alone. Found anywhere in the text, as in {"orderId": "ORD-100${exchangeProperty.CamelLoopIndex + 1}"}.
      */
-    private static final Pattern SUM_INSIDE = Pattern.compile("^\\s*\\$\\{([^{}\\s]+)\\s+([+-])\\s*(\\d+)\\s*}\\s*$");
+    private static final Pattern SUM_INSIDE = Pattern.compile("\\$\\{([^{}\\s]+)\\s+([+-])\\s*(\\d+)\\s*}");
 
     /**
      * A function and a number with + or - between them, as if simple added them: it has no such operator, so
@@ -153,30 +153,42 @@ public final class SimpleChecks {
      */
     public static String sumAsText(String text) {
         Matcher outside = SUM_OUTSIDE.matcher(text);
-        Matcher inside = outside.matches() ? null : SUM_INSIDE.matcher(text);
-        String function;
-        Matcher m;
-        if (outside.matches()) {
-            m = outside;
-            function = outside.group(1);
-        } else if (inside.matches()) {
-            m = inside;
-            function = "${" + inside.group(1) + "}";
-        } else {
+        if (!outside.matches()) {
+            return sumInsideFunction(text);
+        }
+        String function = outside.group(1);
+        return sumMessage(text.trim(), "text, such as \"0 " + outside.group(2) + " " + outside.group(3) + "\"",
+                function, outside.group(2), outside.group(3), true);
+    }
+
+    /**
+     * A number added or taken away inside a function, anywhere in the text: ${exchangeProperty.CamelLoopIndex + 1}
+     * reads an exchange property of that name, which is not set, so the function is empty. In the local-model benchmark
+     * (qwen4, Dec 2026) 2 failed runs of contracts-soap-client step 1 wrote the order id this way and asked the service
+     * for the order ORD-100. Inside ${...} it is never literal text, so this is checked in every kind of text, log
+     * messages and predicates too. The message, or null.
+     */
+    public static String sumInsideFunction(String text) {
+        Matcher inside = text != null ? SUM_INSIDE.matcher(text) : null;
+        if (inside == null || !inside.find()) {
             return null;
         }
-        String op = m.group(2);
-        String number = m.group(3);
-        String fix = "1".equals(number)
-                ? function + ("+".equals(op) ? "++" : "--") + " (or ${sum(" + function + "," + op.replace("+", "") + number
-                  + ")})"
-                : "${sum(" + function + "," + op.replace("+", "") + number + ")}";
-        return "simple has no " + op + " operator: " + text.trim() + " is "
-               + (outside.matches()
-                       ? "text, such as \"0 " + op + " " + number + "\""
-                       : "a function of that name, not a sum")
-               + ". Write " + fix + ": ++ adds one, -- takes one away, and ${sum(...)} adds its values (a negative one"
-               + " subtracts)";
+        // the whole text is the function: ++ and -- can be written after it; inside other text ${sum(...)} is the
+        // form that is a value wherever it stands
+        boolean whole = inside.start() == text.length() - text.stripLeading().length()
+                && inside.end() == text.stripTrailing().length();
+        return sumMessage(inside.group(), "a function of that name, not a sum", "${" + inside.group(1) + "}",
+                inside.group(2), inside.group(3), whole);
+    }
+
+    private static String sumMessage(
+            String written, String readAs, String function, String op, String number, boolean incrementFirst) {
+        String sum = "${sum(" + function + "," + op.replace("+", "") + number + ")}";
+        String fix = "1".equals(number) && incrementFirst
+                ? function + ("+".equals(op) ? "++" : "--") + " (or " + sum + ")"
+                : sum;
+        return "simple has no " + op + " operator: " + written + " is " + readAs + ". Write " + fix
+               + ": ++ adds one, -- takes one away, and ${sum(...)} adds its values (a negative one subtracts)";
     }
 
     /**
@@ -244,6 +256,11 @@ public final class SimpleChecks {
                 errors.add("Line " + lineNum + ": " + ternary);
             }
             String sum = sumAsText(text);
+            if (sum != null) {
+                errors.add("Line " + lineNum + ": " + sum);
+            }
+        } else if (!syntaxError) {
+            String sum = sumInsideFunction(text);
             if (sum != null) {
                 errors.add("Line " + lineNum + ": " + sum);
             }

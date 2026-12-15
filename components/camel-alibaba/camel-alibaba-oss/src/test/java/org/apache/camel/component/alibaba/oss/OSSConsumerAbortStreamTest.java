@@ -240,10 +240,9 @@ class OSSConsumerAbortStreamTest extends CamelTestSupport {
         addBodyRoute("&repeatCount=1&exceptionHandler=#recordErrors");
 
         RecordingStream stream = closedStream("a.bin");
-        // IOUtils.toByteArray of the SDK wraps the IOException of the read in a RuntimeException
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(
                 () -> assertThat(handled).as("the poll failed with the error of the read")
-                        .containsExactly("java.io.IOException: the read fails"));
+                        .containsExactly("the read fails"));
         assertThat(stream.calls()).as("the consumer aborted the stream and then closed it")
                 .containsExactly("abort", "close");
         assertThat(stream.bytesRead()).as("the consumer did not read the rest of the stream").isEqualTo(1);
@@ -286,7 +285,7 @@ class OSSConsumerAbortStreamTest extends CamelTestSupport {
         RecordingStream stream = closedStream("a.bin");
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(
                 () -> assertThat(handled).as("the poll failed with the error of the read, not of the abort")
-                        .containsExactly("java.io.IOException: the read fails"));
+                        .containsExactly("the read fails"));
         assertThat(stream.calls()).as("the consumer aborted the stream and then closed it, although the abort failed")
                 .containsExactly("abort", "close");
         assertThat(stream.bytesRead()).as("the consumer did not read the rest of the stream").isEqualTo(1);

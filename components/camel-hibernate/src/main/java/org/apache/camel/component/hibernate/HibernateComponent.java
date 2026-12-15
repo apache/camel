@@ -214,6 +214,10 @@ public class HibernateComponent extends DefaultComponent {
         return sessionFactory;
     }
 
+    /**
+     * The Hibernate SessionFactory for all endpoints. If not set, the single SessionFactory in the registry is used,
+     * otherwise the component bootstraps one. The component does not close a SessionFactory that it did not create.
+     */
     public void setSessionFactory(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
         this.sessionFactoryOwned = false;
@@ -223,6 +227,11 @@ public class HibernateComponent extends DefaultComponent {
         return dataSource;
     }
 
+    /**
+     * The DataSource, or the name of a DataSource bean in the registry, that the component uses when it bootstraps the
+     * SessionFactory. If not set, the single DataSource in the registry is used. It is ignored if hibernateProperties
+     * set jakarta.persistence.jtaDataSource or jakarta.persistence.nonJtaDataSource.
+     */
     public void setDataSource(Object dataSource) {
         this.dataSource = dataSource;
     }
@@ -241,6 +250,10 @@ public class HibernateComponent extends DefaultComponent {
         return schemaAction;
     }
 
+    /**
+     * The schema management action (hibernate.hbm2ddl.auto) when the component bootstraps the SessionFactory. The
+     * default none leaves the schema as it is.
+     */
     public void setSchemaAction(String schemaAction) {
         this.schemaAction = schemaAction;
     }
@@ -249,6 +262,10 @@ public class HibernateComponent extends DefaultComponent {
         return hibernateProperties;
     }
 
+    /**
+     * Hibernate configuration properties, such as hibernate.show_sql, that the component passes to Hibernate when it
+     * bootstraps the SessionFactory.
+     */
     public void setHibernateProperties(Map<String, Object> hibernateProperties) {
         this.hibernateProperties = hibernateProperties;
     }

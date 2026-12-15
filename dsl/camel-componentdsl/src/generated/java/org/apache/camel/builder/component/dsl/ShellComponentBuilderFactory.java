@@ -41,7 +41,7 @@ public interface ShellComponentBuilderFactory {
      * Since: 4.21
      * Maven coordinates: org.apache.camel:camel-shell
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ShellComponentBuilder shell() {
         return new ShellComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface ShellComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default ShellComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -94,8 +94,8 @@ public interface ShellComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ShellComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -114,8 +114,8 @@ public interface ShellComponentBuilderFactory {
          * Default: camel-shell-banner.txt
          * Group: advanced
          * 
-         * @param bannerResource the value to set
-         * @return the dsl builder
+         * &#64;param bannerResource the value to set
+         * &#64;return the dsl builder
          */
         default ShellComponentBuilder bannerResource(java.lang.String bannerResource) {
             doSetProperty("bannerResource", bannerResource);
@@ -133,8 +133,8 @@ public interface ShellComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param showBanner the value to set
-         * @return the dsl builder
+         * &#64;param showBanner the value to set
+         * &#64;return the dsl builder
          */
         default ShellComponentBuilder showBanner(boolean showBanner) {
             doSetProperty("showBanner", showBanner);

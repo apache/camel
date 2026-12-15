@@ -79,6 +79,12 @@ public class GoogleBigQueryConfiguration implements Cloneable, GoogleCommonConfi
         return connectionFactory;
     }
 
+    /**
+     * The org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client.
+     * If not set, the connectionFactory of the component is used, and if that is not set either, the endpoint creates
+     * one from the serviceAccountKey and projectId options. With a factory that is set, the rows go to the dataset in
+     * the default project of its client.
+     */
     public void setConnectionFactory(GoogleBigQueryConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
     }
@@ -87,6 +93,11 @@ public class GoogleBigQueryConfiguration implements Cloneable, GoogleCommonConfi
         return useAsInsertId;
     }
 
+    /**
+     * The name of the field of each row whose value is the insert ID of the row, which BigQuery uses to drop duplicate
+     * rows on a best-effort basis. It applies to a Map body and to each Map of a List body. When set, the
+     * CamelGoogleBigQueryInsertId header is not used.
+     */
     public GoogleBigQueryConfiguration setUseAsInsertId(String useAsInsertId) {
         this.useAsInsertId = useAsInsertId;
         return this;
@@ -96,6 +107,10 @@ public class GoogleBigQueryConfiguration implements Cloneable, GoogleCommonConfi
         return projectId;
     }
 
+    /**
+     * The ID of the Google Cloud project of the dataset. The endpoint sets it as the project of the BigQuery client
+     * that it creates.
+     */
     public GoogleBigQueryConfiguration setProjectId(String projectId) {
         this.projectId = projectId;
         return this;
@@ -105,6 +120,9 @@ public class GoogleBigQueryConfiguration implements Cloneable, GoogleCommonConfi
         return datasetId;
     }
 
+    /**
+     * The ID of the BigQuery dataset that holds the table.
+     */
     public GoogleBigQueryConfiguration setDatasetId(String datasetId) {
         this.datasetId = datasetId;
         return this;
@@ -114,6 +132,10 @@ public class GoogleBigQueryConfiguration implements Cloneable, GoogleCommonConfi
         return tableId;
     }
 
+    /**
+     * The ID of the table to insert the rows into. The CamelGoogleBigQueryTableId header replaces it. If neither is
+     * set, the exchange fails.
+     */
     public GoogleBigQueryConfiguration setTableId(String tableId) {
         this.tableId = tableId;
         return this;
@@ -124,6 +146,11 @@ public class GoogleBigQueryConfiguration implements Cloneable, GoogleCommonConfi
         return serviceAccountKey;
     }
 
+    /**
+     * The location of the JSON key file of the service account to authenticate with Google Cloud, such as a classpath:,
+     * file: or https: resource, or base64: followed by the Base64 encoded content of the file. If not set, Application
+     * Default Credentials are used. It is not used when a connectionFactory is set.
+     */
     public GoogleBigQueryConfiguration setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
         return this;

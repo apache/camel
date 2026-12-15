@@ -29,6 +29,7 @@
     <name>Camel :: DNS</name>
     <artifactId>camel-dns</artifactId>
     <description>Camel DNS support</description>
+
     <packaging>jar</packaging>
 
     <dependencies>

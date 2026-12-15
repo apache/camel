@@ -41,6 +41,11 @@ public class A2AComponent extends DefaultComponent implements SSLContextParamete
         return useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the CamelContext SSL configuration for HTTPS card discovery and producer calls when the endpoint
+     * has no sslContextParameters. Global TLS key managers restrict the initial producer destination to host or the
+     * HTTP(S) agentCardSource origin. Enabling followRedirects allows subsequent requests to other HTTPS origins.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

@@ -41,7 +41,7 @@ public interface CamundaComponentBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-camunda
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CamundaComponentBuilder camunda() {
         return new CamundaComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface CamundaComponentBuilderFactory {
          * Default: http://localhost:26500
          * Group: common
          * 
-         * @param grpcAddress the value to set
-         * @return the dsl builder
+         * &#64;param grpcAddress the value to set
+         * &#64;return the dsl builder
          */
         default CamundaComponentBuilder grpcAddress(java.lang.String grpcAddress) {
             doSetProperty("grpcAddress", grpcAddress);
@@ -85,8 +85,8 @@ public interface CamundaComponentBuilderFactory {
          * Default: http://localhost:8080
          * Group: common
          * 
-         * @param restAddress the value to set
-         * @return the dsl builder
+         * &#64;param restAddress the value to set
+         * &#64;return the dsl builder
          */
         default CamundaComponentBuilder restAddress(java.lang.String restAddress) {
             doSetProperty("restAddress", restAddress);
@@ -113,8 +113,8 @@ public interface CamundaComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default CamundaComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -138,8 +138,8 @@ public interface CamundaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default CamundaComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -160,8 +160,8 @@ public interface CamundaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CamundaComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -177,8 +177,8 @@ public interface CamundaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default CamundaComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -192,8 +192,8 @@ public interface CamundaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default CamundaComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -209,8 +209,8 @@ public interface CamundaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clusterId the value to set
-         * @return the dsl builder
+         * &#64;param clusterId the value to set
+         * &#64;return the dsl builder
          */
         default CamundaComponentBuilder clusterId(java.lang.String clusterId) {
             doSetProperty("clusterId", clusterId);
@@ -228,8 +228,8 @@ public interface CamundaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oAuthAPI the value to set
-         * @return the dsl builder
+         * &#64;param oAuthAPI the value to set
+         * &#64;return the dsl builder
          */
         default CamundaComponentBuilder oAuthAPI(java.lang.String oAuthAPI) {
             doSetProperty("oAuthAPI", oAuthAPI);
@@ -246,8 +246,8 @@ public interface CamundaComponentBuilderFactory {
          * Default: bru-2
          * Group: security
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default CamundaComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);

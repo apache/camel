@@ -82,6 +82,10 @@ public class ShellEndpoint extends DefaultEndpoint {
         return prompt;
     }
 
+    /**
+     * The text of the prompt, which the terminal shows followed by '&gt; '; for example shell:myapp shows the prompt
+     * 'myapp&gt; '.
+     */
     public void setPrompt(String prompt) {
         this.prompt = prompt;
     }
@@ -90,6 +94,10 @@ public class ShellEndpoint extends DefaultEndpoint {
         return color;
     }
 
+    /**
+     * The color of the prompt text, which is shown in bold: black, red, green, yellow, blue, magenta, cyan or white.
+     * The name is not case sensitive, and an unknown name falls back to cyan.
+     */
     public void setColor(String color) {
         this.color = color;
     }

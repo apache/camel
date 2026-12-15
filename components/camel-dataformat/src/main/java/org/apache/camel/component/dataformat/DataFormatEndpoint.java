@@ -83,6 +83,12 @@ public class DataFormatEndpoint extends DefaultEndpoint {
         return name;
     }
 
+    /**
+     * The name of the data format, for example jaxb, csv or jackson. The endpoint gets its own instance of the data
+     * format, configured first from the global camel.dataformat properties of this data format and then from the other
+     * URI parameters of the endpoint. If no data format of this name can be created, the DataFormat bean of this name
+     * in the registry is used.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -99,6 +105,10 @@ public class DataFormatEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * Whether the producer marshals the message body into the data format (marshal) or unmarshals the message body from
+     * the data format (unmarshal), as the marshal and unmarshal EIPs do.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }

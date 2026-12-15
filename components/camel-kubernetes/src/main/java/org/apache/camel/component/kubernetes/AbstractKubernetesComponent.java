@@ -54,6 +54,11 @@ public abstract class AbstractKubernetesComponent extends DefaultComponent {
         return kubernetesClient;
     }
 
+    /**
+     * An existing Kubernetes client for the endpoints of this component that do not set their own kubernetesClient
+     * option. The endpoints then do not use the options that configure the client (masterUrl, credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout).
+     */
     public void setKubernetesClient(KubernetesClient kubernetesClient) {
         this.kubernetesClient = kubernetesClient;
     }

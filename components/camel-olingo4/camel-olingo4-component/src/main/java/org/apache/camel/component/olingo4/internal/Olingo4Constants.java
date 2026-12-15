@@ -31,6 +31,10 @@ public interface Olingo4Constants {
     String THREAD_PROFILE_NAME = "CamelOlingo4";
 
     String RESPONSE_HTTP_HEADERS = "responseHttpHeaders";
+    /**
+     * The HTTP headers of the response, as a Map with one value per header name (the last one when a header occurs more
+     * than once).
+     */
     @Metadata(label = "producer",
               description = "The HTTP headers of the response, as a Map with one value per header name (the last one when a header occurs more than once).",
               javaType = "Map<String, String>")

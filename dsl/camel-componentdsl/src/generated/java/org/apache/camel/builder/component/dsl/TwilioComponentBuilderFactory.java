@@ -43,7 +43,7 @@ public interface TwilioComponentBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-twilio
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TwilioComponentBuilder twilio() {
         return new TwilioComponentBuilderImpl();
@@ -74,8 +74,8 @@ public interface TwilioComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default TwilioComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -99,8 +99,8 @@ public interface TwilioComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default TwilioComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -121,8 +121,8 @@ public interface TwilioComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TwilioComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -137,8 +137,8 @@ public interface TwilioComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default TwilioComponentBuilder configuration(org.apache.camel.component.twilio.TwilioConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -155,8 +155,8 @@ public interface TwilioComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param restClient the value to set
-         * @return the dsl builder
+         * &#64;param restClient the value to set
+         * &#64;return the dsl builder
          */
         default TwilioComponentBuilder restClient(com.twilio.http.TwilioRestClient restClient) {
             doSetProperty("restClient", restClient);
@@ -172,8 +172,8 @@ public interface TwilioComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accountSid the value to set
-         * @return the dsl builder
+         * &#64;param accountSid the value to set
+         * &#64;return the dsl builder
          */
         default TwilioComponentBuilder accountSid(java.lang.String accountSid) {
             doSetProperty("accountSid", accountSid);
@@ -188,8 +188,8 @@ public interface TwilioComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default TwilioComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -205,8 +205,8 @@ public interface TwilioComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default TwilioComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

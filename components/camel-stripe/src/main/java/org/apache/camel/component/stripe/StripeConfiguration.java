@@ -43,10 +43,18 @@ public class StripeConfiguration {
         return operation;
     }
 
+    /**
+     * The type of Stripe object to work with, such as customers or paymentIntents. The CamelStripeMethod header selects
+     * what to do with it, by default create.
+     */
     public void setOperation(StripeOperation operation) {
         this.operation = operation;
     }
 
+    /**
+     * The type of Stripe object to work with, such as customers or paymentIntents. The CamelStripeMethod header selects
+     * what to do with it, by default create.
+     */
     public void setOperation(String operation) {
         this.operation = StripeOperation.fromValue(operation);
     }
@@ -55,6 +63,9 @@ public class StripeConfiguration {
         return apiKey;
     }
 
+    /**
+     * The Stripe API key for authentication
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -63,6 +74,9 @@ public class StripeConfiguration {
         return apiBase;
     }
 
+    /**
+     * Override the default Stripe API base URL (for testing purposes)
+     */
     public void setApiBase(String apiBase) {
         this.apiBase = apiBase;
     }

@@ -41,7 +41,7 @@ public interface Pop3ComponentBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-mail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Pop3ComponentBuilder pop3() {
         return new Pop3ComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -94,8 +94,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param closeFolder the value to set
-         * @return the dsl builder
+         * &#64;param closeFolder the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder closeFolder(boolean closeFolder) {
             doSetProperty("closeFolder", closeFolder);
@@ -112,8 +112,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param copyTo the value to set
-         * @return the dsl builder
+         * &#64;param copyTo the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder copyTo(java.lang.String copyTo) {
             doSetProperty("copyTo", copyTo);
@@ -131,8 +131,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param decodeFilename the value to set
-         * @return the dsl builder
+         * &#64;param decodeFilename the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder decodeFilename(boolean decodeFilename) {
             doSetProperty("decodeFilename", decodeFilename);
@@ -153,8 +153,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param delete the value to set
-         * @return the dsl builder
+         * &#64;param delete the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder delete(boolean delete) {
             doSetProperty("delete", delete);
@@ -172,8 +172,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param disconnect the value to set
-         * @return the dsl builder
+         * &#64;param disconnect the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder disconnect(boolean disconnect) {
             doSetProperty("disconnect", disconnect);
@@ -195,8 +195,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param handleFailedMessage the value to set
-         * @return the dsl builder
+         * &#64;param handleFailedMessage the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder handleFailedMessage(boolean handleFailedMessage) {
             doSetProperty("handleFailedMessage", handleFailedMessage);
@@ -214,8 +214,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param mimeDecodeHeaders the value to set
-         * @return the dsl builder
+         * &#64;param mimeDecodeHeaders the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder mimeDecodeHeaders(boolean mimeDecodeHeaders) {
             doSetProperty("mimeDecodeHeaders", mimeDecodeHeaders);
@@ -234,8 +234,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param moveTo the value to set
-         * @return the dsl builder
+         * &#64;param moveTo the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder moveTo(java.lang.String moveTo) {
             doSetProperty("moveTo", moveTo);
@@ -260,8 +260,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param peek the value to set
-         * @return the dsl builder
+         * &#64;param peek the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder peek(boolean peek) {
             doSetProperty("peek", peek);
@@ -283,8 +283,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param skipFailedMessage the value to set
-         * @return the dsl builder
+         * &#64;param skipFailedMessage the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder skipFailedMessage(boolean skipFailedMessage) {
             doSetProperty("skipFailedMessage", skipFailedMessage);
@@ -305,8 +305,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param unseen the value to set
-         * @return the dsl builder
+         * &#64;param unseen the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder unseen(boolean unseen) {
             doSetProperty("unseen", unseen);
@@ -325,8 +325,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param failOnDuplicateFileAttachment the value to set
-         * @return the dsl builder
+         * &#64;param failOnDuplicateFileAttachment the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder failOnDuplicateFileAttachment(boolean failOnDuplicateFileAttachment) {
             doSetProperty("failOnDuplicateFileAttachment", failOnDuplicateFileAttachment);
@@ -346,8 +346,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: -1
          * Group: consumer (advanced)
          * 
-         * @param fetchSize the value to set
-         * @return the dsl builder
+         * &#64;param fetchSize the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder fetchSize(int fetchSize) {
             doSetProperty("fetchSize", fetchSize);
@@ -364,8 +364,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: INBOX
          * Group: consumer (advanced)
          * 
-         * @param folderName the value to set
-         * @return the dsl builder
+         * &#64;param folderName the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder folderName(java.lang.String folderName) {
             doSetProperty("folderName", folderName);
@@ -382,8 +382,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param generateMissingAttachmentNames the value to set
-         * @return the dsl builder
+         * &#64;param generateMissingAttachmentNames the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder generateMissingAttachmentNames(java.lang.String generateMissingAttachmentNames) {
             doSetProperty("generateMissingAttachmentNames", generateMissingAttachmentNames);
@@ -401,8 +401,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param handleDuplicateAttachmentNames the value to set
-         * @return the dsl builder
+         * &#64;param handleDuplicateAttachmentNames the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder handleDuplicateAttachmentNames(java.lang.String handleDuplicateAttachmentNames) {
             doSetProperty("handleDuplicateAttachmentNames", handleDuplicateAttachmentNames);
@@ -424,8 +424,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: true
          * Group: consumer (advanced)
          * 
-         * @param mapMailMessage the value to set
-         * @return the dsl builder
+         * &#64;param mapMailMessage the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder mapMailMessage(boolean mapMailMessage) {
             doSetProperty("mapMailMessage", mapMailMessage);
@@ -441,8 +441,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param bcc the value to set
-         * @return the dsl builder
+         * &#64;param bcc the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder bcc(java.lang.String bcc) {
             doSetProperty("bcc", bcc);
@@ -458,8 +458,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param cc the value to set
-         * @return the dsl builder
+         * &#64;param cc the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder cc(java.lang.String cc) {
             doSetProperty("cc", cc);
@@ -473,11 +473,11 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
-         * Default: camel@localhost
+         * Default: camel&amp;#64;localhost
          * Group: producer
          * 
-         * @param from the value to set
-         * @return the dsl builder
+         * &#64;param from the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder from(java.lang.String from) {
             doSetProperty("from", from);
@@ -501,8 +501,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -518,8 +518,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param replyTo the value to set
-         * @return the dsl builder
+         * &#64;param replyTo the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder replyTo(java.lang.String replyTo) {
             doSetProperty("replyTo", replyTo);
@@ -535,8 +535,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param subject the value to set
-         * @return the dsl builder
+         * &#64;param subject the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder subject(java.lang.String subject) {
             doSetProperty("subject", subject);
@@ -552,8 +552,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param to the value to set
-         * @return the dsl builder
+         * &#64;param to the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder to(java.lang.String to) {
             doSetProperty("to", to);
@@ -571,8 +571,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param useHeaderFrom the value to set
-         * @return the dsl builder
+         * &#64;param useHeaderFrom the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder useHeaderFrom(boolean useHeaderFrom) {
             doSetProperty("useHeaderFrom", useHeaderFrom);
@@ -592,8 +592,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param useHeaderRecipients the value to set
-         * @return the dsl builder
+         * &#64;param useHeaderRecipients the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder useHeaderRecipients(boolean useHeaderRecipients) {
             doSetProperty("useHeaderRecipients", useHeaderRecipients);
@@ -611,8 +611,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param useHeaderReplyTo the value to set
-         * @return the dsl builder
+         * &#64;param useHeaderReplyTo the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder useHeaderReplyTo(boolean useHeaderReplyTo) {
             doSetProperty("useHeaderReplyTo", useHeaderReplyTo);
@@ -630,8 +630,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param useHeaderSubject the value to set
-         * @return the dsl builder
+         * &#64;param useHeaderSubject the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder useHeaderSubject(boolean useHeaderSubject) {
             doSetProperty("useHeaderSubject", useHeaderSubject);
@@ -650,8 +650,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param javaMailSender the value to set
-         * @return the dsl builder
+         * &#64;param javaMailSender the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder javaMailSender(org.apache.camel.component.mail.JavaMailSender javaMailSender) {
             doSetProperty("javaMailSender", javaMailSender);
@@ -670,8 +670,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param additionalJavaMailProperties the value to set
-         * @return the dsl builder
+         * &#64;param additionalJavaMailProperties the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder additionalJavaMailProperties(java.util.Properties additionalJavaMailProperties) {
             doSetProperty("additionalJavaMailProperties", additionalJavaMailProperties);
@@ -691,8 +691,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: CamelMailAlternativeBody
          * Group: advanced
          * 
-         * @param alternativeBodyHeader the value to set
-         * @return the dsl builder
+         * &#64;param alternativeBodyHeader the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder alternativeBodyHeader(java.lang.String alternativeBodyHeader) {
             doSetProperty("alternativeBodyHeader", alternativeBodyHeader);
@@ -709,8 +709,9 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param attachmentsContentTransferEncodingResolver the value to set
-         * @return the dsl builder
+         * &#64;param attachmentsContentTransferEncodingResolver the value to
+         * set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder attachmentsContentTransferEncodingResolver(org.apache.camel.component.mail.AttachmentsContentTransferEncodingResolver attachmentsContentTransferEncodingResolver) {
             doSetProperty("attachmentsContentTransferEncodingResolver", attachmentsContentTransferEncodingResolver);
@@ -728,8 +729,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param authenticator the value to set
-         * @return the dsl builder
+         * &#64;param authenticator the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder authenticator(org.apache.camel.component.mail.MailAuthenticator authenticator) {
             doSetProperty("authenticator", authenticator);
@@ -750,8 +751,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -767,8 +768,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder configuration(org.apache.camel.component.mail.MailConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -789,8 +790,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: 30000
          * Group: advanced
          * 
-         * @param connectionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder connectionTimeout(int connectionTimeout) {
             doSetProperty("connectionTimeout", connectionTimeout);
@@ -810,8 +811,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: text/plain
          * Group: advanced
          * 
-         * @param contentType the value to set
-         * @return the dsl builder
+         * &#64;param contentType the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder contentType(java.lang.String contentType) {
             doSetProperty("contentType", contentType);
@@ -828,8 +829,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param contentTypeResolver the value to set
-         * @return the dsl builder
+         * &#64;param contentTypeResolver the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder contentTypeResolver(org.apache.camel.component.mail.ContentTypeResolver contentTypeResolver) {
             doSetProperty("contentTypeResolver", contentTypeResolver);
@@ -849,8 +850,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param debugMode the value to set
-         * @return the dsl builder
+         * &#64;param debugMode the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder debugMode(boolean debugMode) {
             doSetProperty("debugMode", debugMode);
@@ -868,8 +869,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param ignoreUnsupportedCharset the value to set
-         * @return the dsl builder
+         * &#64;param ignoreUnsupportedCharset the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder ignoreUnsupportedCharset(boolean ignoreUnsupportedCharset) {
             doSetProperty("ignoreUnsupportedCharset", ignoreUnsupportedCharset);
@@ -889,8 +890,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param ignoreUriScheme the value to set
-         * @return the dsl builder
+         * &#64;param ignoreUriScheme the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder ignoreUriScheme(boolean ignoreUriScheme) {
             doSetProperty("ignoreUriScheme", ignoreUriScheme);
@@ -908,8 +909,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param javaMailProperties the value to set
-         * @return the dsl builder
+         * &#64;param javaMailProperties the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder javaMailProperties(java.util.Properties javaMailProperties) {
             doSetProperty("javaMailProperties", javaMailProperties);
@@ -929,8 +930,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: 20
          * Group: advanced
          * 
-         * @param maxMultipartDepth the value to set
-         * @return the dsl builder
+         * &#64;param maxMultipartDepth the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder maxMultipartDepth(int maxMultipartDepth) {
             doSetProperty("maxMultipartDepth", maxMultipartDepth);
@@ -951,8 +952,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param session the value to set
-         * @return the dsl builder
+         * &#64;param session the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder session(jakarta.mail.Session session) {
             doSetProperty("session", session);
@@ -973,8 +974,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param useInlineAttachments the value to set
-         * @return the dsl builder
+         * &#64;param useInlineAttachments the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder useInlineAttachments(boolean useInlineAttachments) {
             doSetProperty("useInlineAttachments", useInlineAttachments);
@@ -993,8 +994,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -1011,8 +1012,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -1031,8 +1032,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -1047,8 +1048,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -1070,8 +1071,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -1087,8 +1088,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -1112,8 +1113,8 @@ public interface Pop3ComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useJavaMailSessionPropertiesFromHeaders the value to set
-         * @return the dsl builder
+         * &#64;param useJavaMailSessionPropertiesFromHeaders the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder useJavaMailSessionPropertiesFromHeaders(boolean useJavaMailSessionPropertiesFromHeaders) {
             doSetProperty("useJavaMailSessionPropertiesFromHeaders", useJavaMailSessionPropertiesFromHeaders);
@@ -1132,8 +1133,8 @@ public interface Pop3ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default Pop3ComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

@@ -39,7 +39,7 @@ public interface GoogleDriveComponentBuilderFactory {
      * Since: 2.14
      * Maven coordinates: org.apache.camel:camel-google-drive
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleDriveComponentBuilder googleDrive() {
         return new GoogleDriveComponentBuilderImpl();
@@ -58,8 +58,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param applicationName the value to set
-         * @return the dsl builder
+         * &#64;param applicationName the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder applicationName(java.lang.String applicationName) {
             doSetProperty("applicationName", applicationName);
@@ -74,8 +74,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -90,8 +90,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder configuration(org.apache.camel.component.google.drive.GoogleDriveConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -106,8 +106,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param delegate the value to set
-         * @return the dsl builder
+         * &#64;param delegate the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder delegate(java.lang.String delegate) {
             doSetProperty("delegate", delegate);
@@ -123,8 +123,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param scopes the value to set
-         * @return the dsl builder
+         * &#64;param scopes the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder scopes(java.lang.String scopes) {
             doSetProperty("scopes", scopes);
@@ -151,8 +151,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -176,8 +176,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -198,8 +198,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -215,8 +215,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param clientFactory the value to set
-         * @return the dsl builder
+         * &#64;param clientFactory the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder clientFactory(org.apache.camel.component.google.drive.GoogleDriveClientFactory clientFactory) {
             doSetProperty("clientFactory", clientFactory);
@@ -231,8 +231,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -247,8 +247,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -264,8 +264,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -280,8 +280,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -297,8 +297,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param refreshToken the value to set
-         * @return the dsl builder
+         * &#64;param refreshToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder refreshToken(java.lang.String refreshToken) {
             doSetProperty("refreshToken", refreshToken);
@@ -316,8 +316,8 @@ public interface GoogleDriveComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serviceAccountKey the value to set
-         * @return the dsl builder
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
          */
         default GoogleDriveComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
             doSetProperty("serviceAccountKey", serviceAccountKey);

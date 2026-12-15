@@ -136,6 +136,16 @@ public class PgVectorEndpoint extends DefaultEndpoint {
         return deleteFilter;
     }
 
+    /**
+     * The SQL predicate of the rows that DELETE_BY_FILTER deletes, as the WHERE clause of its DELETE, such as
+     * metadata::jsonb-&gt;&gt;'source' = ?, with the values of its ? placeholders in the CamelPgVectorFilterParams
+     * header. It is route configuration, which no header can set: DELETE_BY_FILTER fails when it is missing or blank,
+     * and when the CamelPgVectorFilter header is set. In an endpoint uri, write it on one line as RAW(...), which keeps
+     * its spaces, quotes and ? as they are. The other actions do not use it. WARNING: the producer appends the
+     * predicate to the SQL as it is: never build it from the data of a message, such as with toD, and pass such a value
+     * only in the CamelPgVectorFilterParams header, as this could lead to SQL injection and to the deletion of any row
+     * of the table.
+     */
     public void setDeleteFilter(String deleteFilter) {
         this.deleteFilter = deleteFilter;
     }

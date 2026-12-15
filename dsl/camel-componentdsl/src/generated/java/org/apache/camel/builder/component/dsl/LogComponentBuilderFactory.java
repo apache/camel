@@ -41,7 +41,7 @@ public interface LogComponentBuilderFactory {
      * Since: 1.1
      * Maven coordinates: org.apache.camel:camel-log
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LogComponentBuilder log() {
         return new LogComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface LogComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default LogComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface LogComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param sourceLocationLoggerName the value to set
-         * @return the dsl builder
+         * &#64;param sourceLocationLoggerName the value to set
+         * &#64;return the dsl builder
          */
         default LogComponentBuilder sourceLocationLoggerName(boolean sourceLocationLoggerName) {
             doSetProperty("sourceLocationLoggerName", sourceLocationLoggerName);
@@ -111,8 +111,8 @@ public interface LogComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default LogComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -131,8 +131,8 @@ public interface LogComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param exchangeFormatter the value to set
-         * @return the dsl builder
+         * &#64;param exchangeFormatter the value to set
+         * &#64;return the dsl builder
          */
         default LogComponentBuilder exchangeFormatter(org.apache.camel.spi.ExchangeFormatter exchangeFormatter) {
             doSetProperty("exchangeFormatter", exchangeFormatter);

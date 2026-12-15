@@ -131,6 +131,11 @@ public class NettyEndpoint extends DefaultEndpoint implements AsyncEndpoint, End
         return bootstrapConfiguration;
     }
 
+    /**
+     * A NettyServerBootstrapConfiguration bean, given as a reference in the endpoint URI, whose properties are copied
+     * into the configuration of the endpoint when the endpoint is created. Not used when set on the endpoint after it
+     * is created.
+     */
     public void setBootstrapConfiguration(NettyServerBootstrapConfiguration bootstrapConfiguration) {
         this.bootstrapConfiguration = bootstrapConfiguration;
     }

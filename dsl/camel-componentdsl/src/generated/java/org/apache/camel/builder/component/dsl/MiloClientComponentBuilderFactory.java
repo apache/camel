@@ -41,7 +41,7 @@ public interface MiloClientComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-milo
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MiloClientComponentBuilder miloClient() {
         return new MiloClientComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -80,8 +80,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder configuration(org.apache.camel.component.milo.client.MiloClientConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -97,8 +97,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param discoveryEndpointSuffix the value to set
-         * @return the dsl builder
+         * &#64;param discoveryEndpointSuffix the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder discoveryEndpointSuffix(java.lang.String discoveryEndpointSuffix) {
             doSetProperty("discoveryEndpointSuffix", discoveryEndpointSuffix);
@@ -114,8 +114,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param discoveryEndpointUri the value to set
-         * @return the dsl builder
+         * &#64;param discoveryEndpointUri the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder discoveryEndpointUri(java.lang.String discoveryEndpointUri) {
             doSetProperty("discoveryEndpointUri", discoveryEndpointUri);
@@ -142,8 +142,8 @@ public interface MiloClientComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -167,8 +167,8 @@ public interface MiloClientComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -189,8 +189,8 @@ public interface MiloClientComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -209,8 +209,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param allowedSecurityPolicies the value to set
-         * @return the dsl builder
+         * &#64;param allowedSecurityPolicies the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder allowedSecurityPolicies(java.lang.String allowedSecurityPolicies) {
             doSetProperty("allowedSecurityPolicies", allowedSecurityPolicies);
@@ -227,8 +227,8 @@ public interface MiloClientComponentBuilderFactory {
          * Default: Apache Camel adapter for Eclipse Milo
          * Group: client
          * 
-         * @param applicationName the value to set
-         * @return the dsl builder
+         * &#64;param applicationName the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder applicationName(java.lang.String applicationName) {
             doSetProperty("applicationName", applicationName);
@@ -246,8 +246,8 @@ public interface MiloClientComponentBuilderFactory {
          * Default: http://camel.apache.org/EclipseMilo/Client
          * Group: client
          * 
-         * @param applicationUri the value to set
-         * @return the dsl builder
+         * &#64;param applicationUri the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder applicationUri(java.lang.String applicationUri) {
             doSetProperty("applicationUri", applicationUri);
@@ -263,8 +263,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param channelLifetime the value to set
-         * @return the dsl builder
+         * &#64;param channelLifetime the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder channelLifetime(java.lang.Long channelLifetime) {
             doSetProperty("channelLifetime", channelLifetime);
@@ -279,8 +279,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param keyAlias the value to set
-         * @return the dsl builder
+         * &#64;param keyAlias the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder keyAlias(java.lang.String keyAlias) {
             doSetProperty("keyAlias", keyAlias);
@@ -294,8 +294,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param keyPassword the value to set
-         * @return the dsl builder
+         * &#64;param keyPassword the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder keyPassword(java.lang.String keyPassword) {
             doSetProperty("keyPassword", keyPassword);
@@ -309,8 +309,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param keyStorePassword the value to set
-         * @return the dsl builder
+         * &#64;param keyStorePassword the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder keyStorePassword(java.lang.String keyStorePassword) {
             doSetProperty("keyStorePassword", keyStorePassword);
@@ -325,8 +325,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param keyStoreType the value to set
-         * @return the dsl builder
+         * &#64;param keyStoreType the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder keyStoreType(java.lang.String keyStoreType) {
             doSetProperty("keyStoreType", keyStoreType);
@@ -342,8 +342,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param keyStoreUrl the value to set
-         * @return the dsl builder
+         * &#64;param keyStoreUrl the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder keyStoreUrl(java.lang.String keyStoreUrl) {
             doSetProperty("keyStoreUrl", keyStoreUrl);
@@ -359,8 +359,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param maxPendingPublishRequests the value to set
-         * @return the dsl builder
+         * &#64;param maxPendingPublishRequests the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder maxPendingPublishRequests(java.lang.Long maxPendingPublishRequests) {
             doSetProperty("maxPendingPublishRequests", maxPendingPublishRequests);
@@ -376,8 +376,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param maxResponseMessageSize the value to set
-         * @return the dsl builder
+         * &#64;param maxResponseMessageSize the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder maxResponseMessageSize(java.lang.Long maxResponseMessageSize) {
             doSetProperty("maxResponseMessageSize", maxResponseMessageSize);
@@ -398,8 +398,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param miloClientConnectionManager the value to set
-         * @return the dsl builder
+         * &#64;param miloClientConnectionManager the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder miloClientConnectionManager(org.apache.camel.component.milo.client.MiloClientConnectionManager miloClientConnectionManager) {
             doSetProperty("miloClientConnectionManager", miloClientConnectionManager);
@@ -417,8 +417,8 @@ public interface MiloClientComponentBuilderFactory {
          * Default: false
          * Group: client
          * 
-         * @param overrideHost the value to set
-         * @return the dsl builder
+         * &#64;param overrideHost the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder overrideHost(boolean overrideHost) {
             doSetProperty("overrideHost", overrideHost);
@@ -436,8 +436,8 @@ public interface MiloClientComponentBuilderFactory {
          * Default: false
          * Group: client
          * 
-         * @param overridePort the value to set
-         * @return the dsl builder
+         * &#64;param overridePort the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder overridePort(boolean overridePort) {
             doSetProperty("overridePort", overridePort);
@@ -454,8 +454,8 @@ public interface MiloClientComponentBuilderFactory {
          * Default: http://camel.apache.org/EclipseMilo
          * Group: client
          * 
-         * @param productUri the value to set
-         * @return the dsl builder
+         * &#64;param productUri the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder productUri(java.lang.String productUri) {
             doSetProperty("productUri", productUri);
@@ -474,8 +474,8 @@ public interface MiloClientComponentBuilderFactory {
          * Default: 10000
          * Group: client
          * 
-         * @param reconnectTimeout the value to set
-         * @return the dsl builder
+         * &#64;param reconnectTimeout the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder reconnectTimeout(long reconnectTimeout) {
             doSetProperty("reconnectTimeout", reconnectTimeout);
@@ -494,8 +494,8 @@ public interface MiloClientComponentBuilderFactory {
          * Default: 1_000.0
          * Group: client
          * 
-         * @param requestedPublishingInterval the value to set
-         * @return the dsl builder
+         * &#64;param requestedPublishingInterval the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder requestedPublishingInterval(java.lang.Double requestedPublishingInterval) {
             doSetProperty("requestedPublishingInterval", requestedPublishingInterval);
@@ -510,8 +510,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param requestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder requestTimeout(java.lang.Long requestTimeout) {
             doSetProperty("requestTimeout", requestTimeout);
@@ -526,8 +526,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param sessionName the value to set
-         * @return the dsl builder
+         * &#64;param sessionName the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder sessionName(java.lang.String sessionName) {
             doSetProperty("sessionName", sessionName);
@@ -543,8 +543,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: client
          * 
-         * @param sessionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param sessionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder sessionTimeout(java.lang.Long sessionTimeout) {
             doSetProperty("sessionTimeout", sessionTimeout);
@@ -562,8 +562,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param certificateValidator the value to set
-         * @return the dsl builder
+         * &#64;param certificateValidator the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder certificateValidator(org.eclipse.milo.opcua.stack.core.security.CertificateValidator certificateValidator) {
             doSetProperty("certificateValidator", certificateValidator);
@@ -573,14 +573,14 @@ public interface MiloClientComponentBuilderFactory {
         /**
          * The password for authentication. Use this instead of embedding
          * credentials in the endpoint URI when the password contains special
-         * characters (such as ?, /, , &amp;).
+         * characters (such as ?, /, &#64;, &amp;).
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -599,8 +599,8 @@ public interface MiloClientComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -625,8 +625,8 @@ public interface MiloClientComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param trustListDirectory the value to set
-         * @return the dsl builder
+         * &#64;param trustListDirectory the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder trustListDirectory(java.lang.String trustListDirectory) {
             doSetProperty("trustListDirectory", trustListDirectory);
@@ -636,14 +636,14 @@ public interface MiloClientComponentBuilderFactory {
         /**
          * The username for authentication. Use this instead of embedding
          * credentials in the endpoint URI when the username contains special
-         * characters (such as ?, /, , &amp;).
+         * characters (such as ?, /, &#64;, &amp;).
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default MiloClientComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

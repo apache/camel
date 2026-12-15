@@ -421,7 +421,10 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to perform.
+         * The operation to perform. You can configure a default operation on
+         * the component level, or the operation as part of the endpoint. With
+         * allowOperationHeader enabled, a message header with the key
+         * CamelKeycloakOperation overrides it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.keycloak.KeycloakOperations</code>
@@ -437,7 +440,10 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to perform.
+         * The operation to perform. You can configure a default operation on
+         * the component level, or the operation as part of the endpoint. With
+         * allowOperationHeader enabled, a message header with the key
+         * CamelKeycloakOperation overrides it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.keycloak.KeycloakOperations</code>
@@ -1759,7 +1765,10 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to perform.
+         * The operation to perform. You can configure a default operation on
+         * the component level, or the operation as part of the endpoint. With
+         * allowOperationHeader enabled, a message header with the key
+         * CamelKeycloakOperation overrides it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.keycloak.KeycloakOperations</code>
@@ -1775,7 +1784,10 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to perform.
+         * The operation to perform. You can configure a default operation on
+         * the component level, or the operation as part of the endpoint. With
+         * allowOperationHeader enabled, a message header with the key
+         * CamelKeycloakOperation overrides it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.keycloak.KeycloakOperations</code>
@@ -2477,7 +2489,10 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to perform.
+         * The operation to perform. You can configure a default operation on
+         * the component level, or the operation as part of the endpoint. With
+         * allowOperationHeader enabled, a message header with the key
+         * CamelKeycloakOperation overrides it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.keycloak.KeycloakOperations</code>
@@ -2493,7 +2508,10 @@ public interface KeycloakEndpointBuilderFactory {
             return this;
         }
         /**
-         * The operation to perform.
+         * The operation to perform. You can configure a default operation on
+         * the component level, or the operation as part of the endpoint. With
+         * allowOperationHeader enabled, a message header with the key
+         * CamelKeycloakOperation overrides it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.keycloak.KeycloakOperations</code>

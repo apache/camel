@@ -51,6 +51,9 @@ public class LangChain4jChatComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration shared by the endpoints. Each endpoint starts from a copy of it.
+     */
     public void setConfiguration(LangChain4jChatConfiguration configuration) {
         this.configuration = configuration;
     }

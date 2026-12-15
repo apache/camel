@@ -40,7 +40,7 @@ public interface IbmSecretsManagerComponentBuilderFactory {
      * Since: 4.11
      * Maven coordinates: org.apache.camel:camel-ibm-secrets-manager
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IbmSecretsManagerComponentBuilder ibmSecretsManager() {
         return new IbmSecretsManagerComponentBuilderImpl();
@@ -68,8 +68,8 @@ public interface IbmSecretsManagerComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default IbmSecretsManagerComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -90,8 +90,8 @@ public interface IbmSecretsManagerComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IbmSecretsManagerComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

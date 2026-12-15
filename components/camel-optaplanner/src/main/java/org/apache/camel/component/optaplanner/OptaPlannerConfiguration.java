@@ -67,6 +67,13 @@ public class OptaPlannerConfiguration {
         return configFile;
     }
 
+    /**
+     * The classpath resource of the OptaPlanner solver config XML file (without a leading slash), for example
+     * org/foo/solverConfig.xml. When no SolverManager is given with the solverManager option or the
+     * CamelOptaPlannerSolverManager header, the endpoint creates a SolverManager from it once, on first use, and closes
+     * it when the endpoint stops. The solver config should set a termination, as the exchange waits until solving ends.
+     * Defaults to the path of the endpoint.
+     */
     public void setConfigFile(String configFile) {
         this.configFile = configFile;
     }
@@ -79,10 +86,17 @@ public class OptaPlannerConfiguration {
         return problemName;
     }
 
+    /**
+     * A name of the endpoint. The component also takes this value as the default of the configFile option, so without
+     * the configFile option the path is read as the classpath resource of the solver config.
+     */
     public void setProblemName(String problemName) {
         this.problemName = problemName;
     }
 
+    /**
+     * Not in use: the producer solves with a SolverManager, which builds a new Solver for each problem.
+     */
     public void setSolverId(String solverId) {
         this.solverId = solverId;
     }
@@ -91,6 +105,10 @@ public class OptaPlannerConfiguration {
         return threadPoolSize;
     }
 
+    /**
+     * The number of threads of the thread pool that the producer creates when async is true. Each async exchange holds
+     * a thread until its problem is solved.
+     */
     public void setThreadPoolSize(int threadPoolSize) {
         this.threadPoolSize = threadPoolSize;
     }
@@ -99,6 +117,11 @@ public class OptaPlannerConfiguration {
         return async;
     }
 
+    /**
+     * Whether to wait for the final best solution on a thread of the producer's thread pool instead of the calling
+     * thread, so the calling thread is released and the exchange continues once solving ends. The SolverManager solves
+     * on its own threads in both cases. The CamelOptaPlannerIsAsync header overrides it per exchange.
+     */
     public void setAsync(boolean async) {
         this.async = async;
     }
@@ -107,6 +130,12 @@ public class OptaPlannerConfiguration {
         return problemId;
     }
 
+    /**
+     * The problem id that the producer passes to the SolverManager to solve the problem or to add a ProblemChange to
+     * it, and of which the consumer receives the best solution events. A SolverManager solves only one problem per
+     * problem id at a time: solving a problem while another one with the same problem id is still being solved fails,
+     * and a ProblemChange fails when no problem with this problem id is being solved.
+     */
     public void setProblemId(long problemId) {
         this.problemId = problemId;
     }
@@ -115,6 +144,10 @@ public class OptaPlannerConfiguration {
         return solverManager;
     }
 
+    /**
+     * The SolverManager to solve the problems with. When set, the CamelOptaPlannerSolverManager header and the
+     * configFile option are not used.
+     */
     public void setSolverManager(SolverManager solverManager) {
         this.solverManager = solverManager;
     }

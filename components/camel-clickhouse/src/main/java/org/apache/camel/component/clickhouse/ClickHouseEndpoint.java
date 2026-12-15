@@ -217,6 +217,10 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return database;
     }
 
+    /**
+     * The ClickHouse database that inserts and queries run in. A table may also be given in the path, as
+     * database.table.
+     */
     public void setDatabase(String database) {
         this.database = database;
     }
@@ -225,6 +229,10 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return table;
     }
 
+    /**
+     * The table that an insert writes to. Can also be given in the path as database.table, or per message with the
+     * CamelClickHouseTable header when allowDatabaseAndTableFromHeaders is enabled. Not used by query and ping.
+     */
     public void setTable(String table) {
         this.table = table;
     }
@@ -233,6 +241,11 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return serverUrl;
     }
 
+    /**
+     * The URL of the ClickHouse HTTP interface, with scheme and port, such as http://localhost:8123 (the port is
+     * required). Required unless a shared client is set on the component (or autowired from the registry), which is
+     * then used instead.
+     */
     public void setServerUrl(String serverUrl) {
         this.serverUrl = serverUrl;
     }
@@ -241,6 +254,10 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return username;
     }
 
+    /**
+     * The name of the ClickHouse user. The client sends it with the password in HTTP basic authentication on each
+     * request. Not used when a shared client is set on the component.
+     */
     public void setUsername(String username) {
         this.username = username;
     }
@@ -249,6 +266,9 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return password;
     }
 
+    /**
+     * The password of the ClickHouse user. Empty when not set. Not used when a shared client is set on the component.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -257,6 +277,12 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return ssl;
     }
 
+    /**
+     * Whether to connect over HTTPS: the http:// scheme of serverUrl (or a URL without scheme) is changed to https://,
+     * but the port is not, so serverUrl must give the HTTPS port of the server (such as 8443). A serverUrl that starts
+     * with https:// uses HTTPS also when this option is false. The client checks the server certificate and host name
+     * against the default trust store of the JVM. Not used when a shared client is set on the component.
+     */
     public void setSsl(boolean ssl) {
         this.ssl = ssl;
     }
@@ -265,6 +291,10 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation to perform: insert writes the message body to the table, query runs the SQL statement of the
+     * message body and returns its result, and ping checks that the server answers.
+     */
     public void setOperation(ClickHouseOperation operation) {
         this.operation = operation;
     }
@@ -273,6 +303,12 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return format;
     }
 
+    /**
+     * The ClickHouse data format of the data that an insert sends and of the result of a query, such as JSONEachRow,
+     * CSV, TSV, RowBinary or Parquet. The value is the name of a constant of the ClickHouseFormat enum of the client,
+     * and is case-sensitive. Not used when the body of an insert is a List, as the client then sends the objects as
+     * RowBinary.
+     */
     public void setFormat(String format) {
         this.format = format;
     }
@@ -281,6 +317,11 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return batchSize;
     }
 
+    /**
+     * The client-side batch size for insert operations when the message body is a List. When greater than 0, the list
+     * is split into batches of this size and each batch is sent as a separate insert. A value of 0 (default) inserts
+     * the whole list in a single call.
+     */
     public void setBatchSize(int batchSize) {
         this.batchSize = batchSize;
     }
@@ -289,6 +330,10 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return asyncInsert;
     }
 
+    /**
+     * Whether an insert uses the asynchronous inserts of ClickHouse (the async_insert setting): the server buffers the
+     * data and writes it to the table later, together with the data of other inserts.
+     */
     public void setAsyncInsert(boolean asyncInsert) {
         this.asyncInsert = asyncInsert;
     }
@@ -297,6 +342,11 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return waitForAsyncInsert;
     }
 
+    /**
+     * When asyncInsert is enabled, whether the server answers the insert only after the buffered data is written to the
+     * table (the wait_for_async_insert setting). When false, the server answers as soon as the data is buffered, and
+     * does not report an error that happens when the data is written later.
+     */
     public void setWaitForAsyncInsert(boolean waitForAsyncInsert) {
         this.waitForAsyncInsert = waitForAsyncInsert;
     }
@@ -305,6 +355,11 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return compression;
     }
 
+    /**
+     * Whether the client compresses the body of each request it sends (the data of an insert, the SQL of a query) in
+     * the ClickHouse compressed block format, with ZSTD, the default compression method of the client. Not used when a
+     * shared client is set on the component.
+     */
     public void setCompression(boolean compression) {
         this.compression = compression;
     }
@@ -313,6 +368,11 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
         return allowDatabaseAndTableFromHeaders;
     }
 
+    /**
+     * Whether to allow overriding the database and the table of the endpoint with the CamelClickHouseDatabase and
+     * CamelClickHouseTable headers. Disabled by default; enable it only when the header source is trusted, since it
+     * lets a message choose the database that an insert or a query runs in and the table that an insert writes to.
+     */
     public void setAllowDatabaseAndTableFromHeaders(boolean allowDatabaseAndTableFromHeaders) {
         this.allowDatabaseAndTableFromHeaders = allowDatabaseAndTableFromHeaders;
     }

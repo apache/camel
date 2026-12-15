@@ -149,6 +149,11 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it,
+     * unless amazonDDBClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -157,6 +162,11 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it,
+     * unless amazonDDBClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -165,6 +175,11 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -173,6 +188,11 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return amazonDDBClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.dynamodb.DynamoDbClient, which is autowired when the registry has
+     * a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates
+     * options are not used. The endpoint does not close a client that is set or autowired.
+     */
     public void setAmazonDDBClient(DynamoDbClient amazonDDBClient) {
         this.amazonDDBClient = amazonDDBClient;
     }
@@ -181,6 +201,11 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return tableName;
     }
 
+    /**
+     * The name of the DynamoDB table that the operations work on. The CamelAwsDdbTableName header replaces it for a
+     * message. The endpoint checks, and if needed creates, this table when it starts (see enabledInitialDescribeTable).
+     * The batch, transaction and PartiQL operations name their tables in their own headers and do not use it.
+     */
     public void setTableName(String tableName) {
         this.tableName = tableName;
     }
@@ -189,6 +214,9 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return operation;
     }
 
+    /**
+     * The operation to perform. The CamelAwsDdbOperation header replaces it for a message.
+     */
     public void setOperation(Ddb2Operations operation) {
         this.operation = operation;
     }
@@ -197,6 +225,12 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return consistentRead;
     }
 
+    /**
+     * Whether GetItem, Query, Scan and ExecuteStatement use strongly consistent reads (ConsistentRead) instead of the
+     * eventually consistent reads that DynamoDB uses by default. A strongly consistent read uses twice the read
+     * capacity, and DynamoDB rejects it on a global secondary index. The CamelAwsDdbConsistentRead header replaces this
+     * option.
+     */
     public void setConsistentRead(boolean consistentRead) {
         this.consistentRead = consistentRead;
     }
@@ -205,6 +239,11 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return readCapacity;
     }
 
+    /**
+     * The read capacity units (ReadCapacityUnits) of the provisioned throughput: of the table that the endpoint creates
+     * when it starts, and of the UpdateTable operation, where the CamelAwsDdbReadCapacity header replaces it. DynamoDB
+     * rejects both requests when the read or the write capacity is missing.
+     */
     public void setReadCapacity(Long readCapacity) {
         this.readCapacity = readCapacity;
     }
@@ -213,6 +252,11 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return writeCapacity;
     }
 
+    /**
+     * The write capacity units (WriteCapacityUnits) of the provisioned throughput: of the table that the endpoint
+     * creates when it starts, and of the UpdateTable operation, where the CamelAwsDdbWriteCapacity header replaces it.
+     * DynamoDB rejects both requests when the read or the write capacity is missing.
+     */
     public void setWriteCapacity(Long writeCapacity) {
         this.writeCapacity = writeCapacity;
     }
@@ -221,6 +265,10 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return keyAttributeName;
     }
 
+    /**
+     * The name of the key attribute of the table that the endpoint creates when it starts, if the table does not exist
+     * (see enabledInitialDescribeTable). It is not used for a table that exists.
+     */
     public void setKeyAttributeName(String keyAttributeName) {
         this.keyAttributeName = keyAttributeName;
     }
@@ -229,6 +277,11 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return keyAttributeType;
     }
 
+    /**
+     * The key type (KeyType) of the key attribute of the table that the endpoint creates when it starts: HASH for a
+     * partition key. This attribute is the only key of the table, so it must be HASH. It is not used for a table that
+     * exists.
+     */
     public void setKeyAttributeType(String keyAttributeType) {
         this.keyAttributeType = keyAttributeType;
     }
@@ -237,6 +290,10 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP client of Amazon DynamoDB uses to connect to the proxy. It is used only when the
+     * proxyHost and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -245,6 +302,10 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP client of Amazon DynamoDB connects through. The proxy is used only when
+     * the proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -253,6 +314,10 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP client of Amazon DynamoDB connects through. The proxy is used only when the
+     * proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -261,6 +326,10 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
+    /**
+     * The AWS region of Amazon DynamoDB, as a region ID such as eu-west-1, which is the value of Region.EU_WEST_1.id().
+     * If not set, the default region provider chain of the AWS SDK is used.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -269,6 +338,10 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client of Amazon DynamoDB trusts every TLS certificate without checking it. It applies to any
+     * endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -277,6 +350,10 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -285,6 +362,10 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
@@ -293,10 +374,19 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return keyScalarType;
     }
 
+    /**
+     * The data type (ScalarAttributeType) of the key attribute of the table that the endpoint creates when it starts: S
+     * for String, N for Number or B for Binary. It is not used for a table that exists.
+     */
     public void setKeyScalarType(String keyScalarType) {
         this.keyScalarType = keyScalarType;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(Boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -309,6 +399,12 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return enabledInitialDescribeTable;
     }
 
+    /**
+     * Whether the endpoint calls DescribeTable on its table when it starts, and waits until the table is ACTIVE, for at
+     * most 5 minutes. If the table does not exist, the endpoint creates it with the keyAttributeName, keyAttributeType,
+     * keyScalarType, readCapacity and writeCapacity options, and waits until it is ACTIVE. If false, the endpoint
+     * starts without calling DynamoDB.
+     */
     public void setEnabledInitialDescribeTable(boolean enabledInitialDescribeTable) {
         this.enabledInitialDescribeTable = enabledInitialDescribeTable;
     }
@@ -317,6 +413,11 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -325,6 +426,11 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -333,6 +439,10 @@ public class Ddb2Configuration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

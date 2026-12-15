@@ -41,7 +41,7 @@ public interface Aws2SqsComponentBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-sqs
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2SqsComponentBuilder aws2Sqs() {
         return new Aws2SqsComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: amazonaws.com
          * Group: common
          * 
-         * @param amazonAWSHost the value to set
-         * @return the dsl builder
+         * &#64;param amazonAWSHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder amazonAWSHost(java.lang.String amazonAWSHost) {
             doSetProperty("amazonAWSHost", amazonAWSHost);
@@ -91,8 +91,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param autoCreateQueue the value to set
-         * @return the dsl builder
+         * &#64;param autoCreateQueue the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder autoCreateQueue(boolean autoCreateQueue) {
             doSetProperty("autoCreateQueue", autoCreateQueue);
@@ -109,8 +109,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder configuration(org.apache.camel.component.aws2.sqs.Sqs2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -128,8 +128,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -148,8 +148,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: https
          * Group: common
          * 
-         * @param protocol the value to set
-         * @return the dsl builder
+         * &#64;param protocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder protocol(java.lang.String protocol) {
             doSetProperty("protocol", protocol);
@@ -167,8 +167,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param queueOwnerAWSAccountId the value to set
-         * @return the dsl builder
+         * &#64;param queueOwnerAWSAccountId the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder queueOwnerAWSAccountId(java.lang.String queueOwnerAWSAccountId) {
             doSetProperty("queueOwnerAWSAccountId", queueOwnerAWSAccountId);
@@ -186,8 +186,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -203,8 +203,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -223,8 +223,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param attributeNames the value to set
-         * @return the dsl builder
+         * &#64;param attributeNames the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder attributeNames(java.lang.String attributeNames) {
             doSetProperty("attributeNames", attributeNames);
@@ -251,8 +251,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -270,8 +270,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: 1
          * Group: consumer
          * 
-         * @param concurrentConsumers the value to set
-         * @return the dsl builder
+         * &#64;param concurrentConsumers the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder concurrentConsumers(int concurrentConsumers) {
             doSetProperty("concurrentConsumers", concurrentConsumers);
@@ -290,8 +290,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: 50
          * Group: consumer
          * 
-         * @param concurrentRequestLimit the value to set
-         * @return the dsl builder
+         * &#64;param concurrentRequestLimit the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder concurrentRequestLimit(int concurrentRequestLimit) {
             doSetProperty("concurrentRequestLimit", concurrentRequestLimit);
@@ -308,8 +308,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param defaultVisibilityTimeout the value to set
-         * @return the dsl builder
+         * &#64;param defaultVisibilityTimeout the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder defaultVisibilityTimeout(java.lang.Integer defaultVisibilityTimeout) {
             doSetProperty("defaultVisibilityTimeout", defaultVisibilityTimeout);
@@ -328,8 +328,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param deleteAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param deleteAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder deleteAfterRead(boolean deleteAfterRead) {
             doSetProperty("deleteAfterRead", deleteAfterRead);
@@ -349,8 +349,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param deleteIfFiltered the value to set
-         * @return the dsl builder
+         * &#64;param deleteIfFiltered the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder deleteIfFiltered(boolean deleteIfFiltered) {
             doSetProperty("deleteIfFiltered", deleteIfFiltered);
@@ -372,8 +372,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param extendMessageVisibility the value to set
-         * @return the dsl builder
+         * &#64;param extendMessageVisibility the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder extendMessageVisibility(boolean extendMessageVisibility) {
             doSetProperty("extendMessageVisibility", extendMessageVisibility);
@@ -392,8 +392,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param kmsDataKeyReusePeriodSeconds the value to set
-         * @return the dsl builder
+         * &#64;param kmsDataKeyReusePeriodSeconds the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder kmsDataKeyReusePeriodSeconds(java.lang.Integer kmsDataKeyReusePeriodSeconds) {
             doSetProperty("kmsDataKeyReusePeriodSeconds", kmsDataKeyReusePeriodSeconds);
@@ -411,8 +411,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param kmsMasterKeyId the value to set
-         * @return the dsl builder
+         * &#64;param kmsMasterKeyId the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder kmsMasterKeyId(java.lang.String kmsMasterKeyId) {
             doSetProperty("kmsMasterKeyId", kmsMasterKeyId);
@@ -432,8 +432,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param messageAttributeNames the value to set
-         * @return the dsl builder
+         * &#64;param messageAttributeNames the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder messageAttributeNames(java.lang.String messageAttributeNames) {
             doSetProperty("messageAttributeNames", messageAttributeNames);
@@ -453,8 +453,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param serverSideEncryptionEnabled the value to set
-         * @return the dsl builder
+         * &#64;param serverSideEncryptionEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder serverSideEncryptionEnabled(boolean serverSideEncryptionEnabled) {
             doSetProperty("serverSideEncryptionEnabled", serverSideEncryptionEnabled);
@@ -474,8 +474,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param sortAttributeName the value to set
-         * @return the dsl builder
+         * &#64;param sortAttributeName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder sortAttributeName(java.lang.String sortAttributeName) {
             doSetProperty("sortAttributeName", sortAttributeName);
@@ -494,8 +494,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param visibilityTimeout the value to set
-         * @return the dsl builder
+         * &#64;param visibilityTimeout the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder visibilityTimeout(java.lang.Integer visibilityTimeout) {
             doSetProperty("visibilityTimeout", visibilityTimeout);
@@ -512,8 +512,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param waitTimeSeconds the value to set
-         * @return the dsl builder
+         * &#64;param waitTimeSeconds the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder waitTimeSeconds(java.lang.Integer waitTimeSeconds) {
             doSetProperty("waitTimeSeconds", waitTimeSeconds);
@@ -531,8 +531,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: ,
          * Group: producer
          * 
-         * @param batchSeparator the value to set
-         * @return the dsl builder
+         * &#64;param batchSeparator the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder batchSeparator(java.lang.String batchSeparator) {
             doSetProperty("batchSeparator", batchSeparator);
@@ -551,8 +551,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param delaySeconds the value to set
-         * @return the dsl builder
+         * &#64;param delaySeconds the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder delaySeconds(java.lang.Integer delaySeconds) {
             doSetProperty("delaySeconds", delaySeconds);
@@ -576,8 +576,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -600,8 +600,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: useExchangeId
          * Group: producer
          * 
-         * @param messageDeduplicationIdStrategy the value to set
-         * @return the dsl builder
+         * &#64;param messageDeduplicationIdStrategy the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder messageDeduplicationIdStrategy(java.lang.String messageDeduplicationIdStrategy) {
             doSetProperty("messageDeduplicationIdStrategy", messageDeduplicationIdStrategy);
@@ -620,8 +620,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param messageGroupIdStrategy the value to set
-         * @return the dsl builder
+         * &#64;param messageGroupIdStrategy the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder messageGroupIdStrategy(java.lang.String messageGroupIdStrategy) {
             doSetProperty("messageGroupIdStrategy", messageGroupIdStrategy);
@@ -642,8 +642,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: WARN
          * Group: producer
          * 
-         * @param messageHeaderExceededLimit the value to set
-         * @return the dsl builder
+         * &#64;param messageHeaderExceededLimit the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder messageHeaderExceededLimit(java.lang.String messageHeaderExceededLimit) {
             doSetProperty("messageHeaderExceededLimit", messageHeaderExceededLimit);
@@ -660,8 +660,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder operation(org.apache.camel.component.aws2.sqs.Sqs2Operations operation) {
             doSetProperty("operation", operation);
@@ -680,8 +680,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param amazonSQSClient the value to set
-         * @return the dsl builder
+         * &#64;param amazonSQSClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder amazonSQSClient(software.amazon.awssdk.services.sqs.SqsClient amazonSQSClient) {
             doSetProperty("amazonSQSClient", amazonSQSClient);
@@ -702,8 +702,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -722,8 +722,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param delayQueue the value to set
-         * @return the dsl builder
+         * &#64;param delayQueue the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder delayQueue(boolean delayQueue) {
             doSetProperty("delayQueue", delayQueue);
@@ -740,8 +740,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -760,8 +760,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -777,8 +777,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -793,8 +793,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -813,8 +813,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -831,8 +831,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: queue
          * 
-         * @param maximumMessageSize the value to set
-         * @return the dsl builder
+         * &#64;param maximumMessageSize the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder maximumMessageSize(java.lang.Integer maximumMessageSize) {
             doSetProperty("maximumMessageSize", maximumMessageSize);
@@ -849,8 +849,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: queue
          * 
-         * @param messageRetentionPeriod the value to set
-         * @return the dsl builder
+         * &#64;param messageRetentionPeriod the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder messageRetentionPeriod(java.lang.Integer messageRetentionPeriod) {
             doSetProperty("messageRetentionPeriod", messageRetentionPeriod);
@@ -871,8 +871,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: queue
          * 
-         * @param policy the value to set
-         * @return the dsl builder
+         * &#64;param policy the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder policy(java.lang.String policy) {
             doSetProperty("policy", policy);
@@ -890,8 +890,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: queue
          * 
-         * @param queueUrl the value to set
-         * @return the dsl builder
+         * &#64;param queueUrl the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder queueUrl(java.lang.String queueUrl) {
             doSetProperty("queueUrl", queueUrl);
@@ -908,8 +908,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: queue
          * 
-         * @param receiveMessageWaitTimeSeconds the value to set
-         * @return the dsl builder
+         * &#64;param receiveMessageWaitTimeSeconds the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder receiveMessageWaitTimeSeconds(java.lang.Integer receiveMessageWaitTimeSeconds) {
             doSetProperty("receiveMessageWaitTimeSeconds", receiveMessageWaitTimeSeconds);
@@ -920,14 +920,14 @@ public interface Aws2SqsComponentBuilderFactory {
          * The RedrivePolicy attribute of the queue, a JSON object with the
          * deadLetterTargetArn of the dead-letter queue and the maxReceiveCount
          * after which Amazon SQS moves a message to it, for example
-         * {deadLetterTargetArn:arn:aws:sqs:us-east-1:123456789012:dlq,maxReceiveCount:5}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.
+         * {&quot;deadLetterTargetArn&quot;:&quot;arn:aws:sqs:us-east-1:123456789012:dlq&quot;,&quot;maxReceiveCount&quot;:&quot;5&quot;}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Group: queue
          * 
-         * @param redrivePolicy the value to set
-         * @return the dsl builder
+         * &#64;param redrivePolicy the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder redrivePolicy(java.lang.String redrivePolicy) {
             doSetProperty("redrivePolicy", redrivePolicy);
@@ -944,8 +944,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -962,8 +962,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -980,8 +980,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -998,8 +998,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -1018,8 +1018,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -1039,8 +1039,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -1059,8 +1059,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -1079,8 +1079,8 @@ public interface Aws2SqsComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2SqsComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

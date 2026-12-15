@@ -41,7 +41,7 @@ public interface PlatformHttpComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-platform-http
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PlatformHttpComponentBuilder platformHttp() {
         return new PlatformHttpComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface PlatformHttpComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default PlatformHttpComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -94,8 +94,8 @@ public interface PlatformHttpComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param handleWriteResponseError the value to set
-         * @return the dsl builder
+         * &#64;param handleWriteResponseError the value to set
+         * &#64;return the dsl builder
          */
         default PlatformHttpComponentBuilder handleWriteResponseError(boolean handleWriteResponseError) {
             doSetProperty("handleWriteResponseError", handleWriteResponseError);
@@ -113,8 +113,8 @@ public interface PlatformHttpComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param requestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param requestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default PlatformHttpComponentBuilder requestTimeout(long requestTimeout) {
             doSetProperty("requestTimeout", requestTimeout);
@@ -137,8 +137,8 @@ public interface PlatformHttpComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param serverRequestValidation the value to set
-         * @return the dsl builder
+         * &#64;param serverRequestValidation the value to set
+         * &#64;return the dsl builder
          */
         default PlatformHttpComponentBuilder serverRequestValidation(boolean serverRequestValidation) {
             doSetProperty("serverRequestValidation", serverRequestValidation);
@@ -161,8 +161,8 @@ public interface PlatformHttpComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param synchronous the value to set
-         * @return the dsl builder
+         * &#64;param synchronous the value to set
+         * &#64;return the dsl builder
          */
         default PlatformHttpComponentBuilder synchronous(boolean synchronous) {
             doSetProperty("synchronous", synchronous);
@@ -183,8 +183,8 @@ public interface PlatformHttpComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PlatformHttpComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -202,8 +202,8 @@ public interface PlatformHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param engine the value to set
-         * @return the dsl builder
+         * &#64;param engine the value to set
+         * &#64;return the dsl builder
          */
         default PlatformHttpComponentBuilder engine(org.apache.camel.component.platform.http.spi.PlatformHttpEngine engine) {
             doSetProperty("engine", engine);
@@ -220,8 +220,8 @@ public interface PlatformHttpComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default PlatformHttpComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);

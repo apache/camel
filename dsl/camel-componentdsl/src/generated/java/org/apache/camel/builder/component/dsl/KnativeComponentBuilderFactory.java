@@ -41,7 +41,7 @@ public interface KnativeComponentBuilderFactory {
      * Since: 3.15
      * Maven coordinates: org.apache.camel:camel-knative
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KnativeComponentBuilder knative() {
         return new KnativeComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param ceOverride the value to set
-         * @return the dsl builder
+         * &#64;param ceOverride the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder ceOverride(java.util.Map<java.lang.String, java.lang.String> ceOverride) {
             doSetProperty("ceOverride", ceOverride);
@@ -85,8 +85,8 @@ public interface KnativeComponentBuilderFactory {
          * Default: 1.0
          * Group: common
          * 
-         * @param cloudEventsSpecVersion the value to set
-         * @return the dsl builder
+         * &#64;param cloudEventsSpecVersion the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder cloudEventsSpecVersion(java.lang.String cloudEventsSpecVersion) {
             doSetProperty("cloudEventsSpecVersion", cloudEventsSpecVersion);
@@ -106,8 +106,8 @@ public interface KnativeComponentBuilderFactory {
          * Default: org.apache.camel.event
          * Group: common
          * 
-         * @param cloudEventsType the value to set
-         * @return the dsl builder
+         * &#64;param cloudEventsType the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder cloudEventsType(java.lang.String cloudEventsType) {
             doSetProperty("cloudEventsType", cloudEventsType);
@@ -123,8 +123,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder configuration(org.apache.camel.component.knative.KnativeConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -142,8 +142,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param consumerFactory the value to set
-         * @return the dsl builder
+         * &#64;param consumerFactory the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder consumerFactory(org.apache.camel.component.knative.spi.KnativeConsumerFactory consumerFactory) {
             doSetProperty("consumerFactory", consumerFactory);
@@ -165,8 +165,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param environment the value to set
-         * @return the dsl builder
+         * &#64;param environment the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder environment(org.apache.camel.component.knative.spi.KnativeEnvironment environment) {
             doSetProperty("environment", environment);
@@ -188,8 +188,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param environmentPath the value to set
-         * @return the dsl builder
+         * &#64;param environmentPath the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder environmentPath(java.lang.String environmentPath) {
             doSetProperty("environmentPath", environmentPath);
@@ -212,8 +212,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param filters the value to set
-         * @return the dsl builder
+         * &#64;param filters the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder filters(java.util.Map<java.lang.String, java.lang.String> filters) {
             doSetProperty("filters", filters);
@@ -231,8 +231,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param producerFactory the value to set
-         * @return the dsl builder
+         * &#64;param producerFactory the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder producerFactory(org.apache.camel.component.knative.spi.KnativeProducerFactory producerFactory) {
             doSetProperty("producerFactory", producerFactory);
@@ -255,8 +255,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sinkBinding the value to set
-         * @return the dsl builder
+         * &#64;param sinkBinding the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder sinkBinding(org.apache.camel.component.knative.spi.KnativeSinkBinding sinkBinding) {
             doSetProperty("sinkBinding", sinkBinding);
@@ -275,8 +275,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param transportOptions the value to set
-         * @return the dsl builder
+         * &#64;param transportOptions the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder transportOptions(java.util.Map<java.lang.String, java.lang.Object> transportOptions) {
             doSetProperty("transportOptions", transportOptions);
@@ -293,8 +293,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param typeId the value to set
-         * @return the dsl builder
+         * &#64;param typeId the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder typeId(java.lang.String typeId) {
             doSetProperty("typeId", typeId);
@@ -321,8 +321,8 @@ public interface KnativeComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -342,8 +342,8 @@ public interface KnativeComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param muteException the value to set
-         * @return the dsl builder
+         * &#64;param muteException the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder muteException(boolean muteException) {
             doSetProperty("muteException", muteException);
@@ -367,8 +367,8 @@ public interface KnativeComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param replyWithCloudEvent the value to set
-         * @return the dsl builder
+         * &#64;param replyWithCloudEvent the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder replyWithCloudEvent(boolean replyWithCloudEvent) {
             doSetProperty("replyWithCloudEvent", replyWithCloudEvent);
@@ -396,8 +396,8 @@ public interface KnativeComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param synchronous the value to set
-         * @return the dsl builder
+         * &#64;param synchronous the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder synchronous(boolean synchronous) {
             doSetProperty("synchronous", synchronous);
@@ -417,8 +417,8 @@ public interface KnativeComponentBuilderFactory {
          * Default: true
          * Group: consumer (advanced)
          * 
-         * @param reply the value to set
-         * @return the dsl builder
+         * &#64;param reply the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder reply(java.lang.Boolean reply) {
             doSetProperty("reply", reply);
@@ -442,8 +442,8 @@ public interface KnativeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -460,8 +460,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param apiVersion the value to set
-         * @return the dsl builder
+         * &#64;param apiVersion the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder apiVersion(java.lang.String apiVersion) {
             doSetProperty("apiVersion", apiVersion);
@@ -482,8 +482,8 @@ public interface KnativeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -500,8 +500,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param kind the value to set
-         * @return the dsl builder
+         * &#64;param kind the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder kind(java.lang.String kind) {
             doSetProperty("kind", kind);
@@ -519,8 +519,8 @@ public interface KnativeComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param name the value to set
-         * @return the dsl builder
+         * &#64;param name the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder name(java.lang.String name) {
             doSetProperty("name", name);
@@ -537,8 +537,8 @@ public interface KnativeComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -557,8 +557,8 @@ public interface KnativeComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KnativeComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);

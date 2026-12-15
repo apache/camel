@@ -41,7 +41,7 @@ public interface DjlComponentBuilderFactory {
      * Since: 3.3
      * Maven coordinates: org.apache.camel:camel-djl
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DjlComponentBuilder djl() {
         return new DjlComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface DjlComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DjlComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface DjlComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DjlComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

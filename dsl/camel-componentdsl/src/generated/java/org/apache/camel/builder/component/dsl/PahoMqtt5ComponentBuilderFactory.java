@@ -41,7 +41,7 @@ public interface PahoMqtt5ComponentBuilderFactory {
      * Since: 3.8
      * Maven coordinates: org.apache.camel:camel-paho-mqtt5
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static PahoMqtt5ComponentBuilder pahoMqtt5() {
         return new PahoMqtt5ComponentBuilderImpl();
@@ -66,8 +66,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param automaticReconnect the value to set
-         * @return the dsl builder
+         * &#64;param automaticReconnect the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder automaticReconnect(boolean automaticReconnect) {
             doSetProperty("automaticReconnect", automaticReconnect);
@@ -88,8 +88,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: tcp://localhost:1883
          * Group: common
          * 
-         * @param brokerUrl the value to set
-         * @return the dsl builder
+         * &#64;param brokerUrl the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder brokerUrl(java.lang.String brokerUrl) {
             doSetProperty("brokerUrl", brokerUrl);
@@ -116,8 +116,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param cleanStart the value to set
-         * @return the dsl builder
+         * &#64;param cleanStart the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder cleanStart(boolean cleanStart) {
             doSetProperty("cleanStart", cleanStart);
@@ -138,8 +138,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -155,8 +155,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder configuration(org.apache.camel.component.paho.mqtt5.PahoMqtt5Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -175,8 +175,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: 30
          * Group: common
          * 
-         * @param connectionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder connectionTimeout(int connectionTimeout) {
             doSetProperty("connectionTimeout", connectionTimeout);
@@ -193,8 +193,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param filePersistenceDirectory the value to set
-         * @return the dsl builder
+         * &#64;param filePersistenceDirectory the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder filePersistenceDirectory(java.lang.String filePersistenceDirectory) {
             doSetProperty("filePersistenceDirectory", filePersistenceDirectory);
@@ -216,8 +216,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: 60
          * Group: common
          * 
-         * @param keepAliveInterval the value to set
-         * @return the dsl builder
+         * &#64;param keepAliveInterval the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder keepAliveInterval(int keepAliveInterval) {
             doSetProperty("keepAliveInterval", keepAliveInterval);
@@ -238,8 +238,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: 128000
          * Group: common
          * 
-         * @param maxReconnectDelay the value to set
-         * @return the dsl builder
+         * &#64;param maxReconnectDelay the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder maxReconnectDelay(int maxReconnectDelay) {
             doSetProperty("maxReconnectDelay", maxReconnectDelay);
@@ -262,8 +262,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: MEMORY
          * Group: common
          * 
-         * @param persistence the value to set
-         * @return the dsl builder
+         * &#64;param persistence the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder persistence(org.apache.camel.component.paho.mqtt5.PahoMqtt5Persistence persistence) {
             doSetProperty("persistence", persistence);
@@ -283,8 +283,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: 2
          * Group: common
          * 
-         * @param qos the value to set
-         * @return the dsl builder
+         * &#64;param qos the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder qos(int qos) {
             doSetProperty("qos", qos);
@@ -305,8 +305,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: 65535
          * Group: common
          * 
-         * @param receiveMaximum the value to set
-         * @return the dsl builder
+         * &#64;param receiveMaximum the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder receiveMaximum(int receiveMaximum) {
             doSetProperty("receiveMaximum", receiveMaximum);
@@ -325,8 +325,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param retained the value to set
-         * @return the dsl builder
+         * &#64;param retained the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder retained(boolean retained) {
             doSetProperty("retained", retained);
@@ -346,8 +346,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serverURIs the value to set
-         * @return the dsl builder
+         * &#64;param serverURIs the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder serverURIs(java.lang.String serverURIs) {
             doSetProperty("serverURIs", serverURIs);
@@ -371,8 +371,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: -1
          * Group: common
          * 
-         * @param sessionExpiryInterval the value to set
-         * @return the dsl builder
+         * &#64;param sessionExpiryInterval the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder sessionExpiryInterval(long sessionExpiryInterval) {
             doSetProperty("sessionExpiryInterval", sessionExpiryInterval);
@@ -393,8 +393,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param willMqttProperties the value to set
-         * @return the dsl builder
+         * &#64;param willMqttProperties the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder willMqttProperties(org.eclipse.paho.mqttv5.common.packet.MqttProperties willMqttProperties) {
             doSetProperty("willMqttProperties", willMqttProperties);
@@ -410,8 +410,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param willPayload the value to set
-         * @return the dsl builder
+         * &#64;param willPayload the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder willPayload(java.lang.String willPayload) {
             doSetProperty("willPayload", willPayload);
@@ -428,8 +428,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: 1
          * Group: common
          * 
-         * @param willQos the value to set
-         * @return the dsl builder
+         * &#64;param willQos the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder willQos(int willQos) {
             doSetProperty("willQos", willQos);
@@ -445,8 +445,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param willRetained the value to set
-         * @return the dsl builder
+         * &#64;param willRetained the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder willRetained(boolean willRetained) {
             doSetProperty("willRetained", willRetained);
@@ -464,8 +464,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param willTopic the value to set
-         * @return the dsl builder
+         * &#64;param willTopic the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder willTopic(java.lang.String willTopic) {
             doSetProperty("willTopic", willTopic);
@@ -492,8 +492,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -521,8 +521,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param manualAcksEnabled the value to set
-         * @return the dsl builder
+         * &#64;param manualAcksEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder manualAcksEnabled(boolean manualAcksEnabled) {
             doSetProperty("manualAcksEnabled", manualAcksEnabled);
@@ -546,8 +546,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -568,8 +568,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -591,8 +591,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param client the value to set
-         * @return the dsl builder
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder client(org.eclipse.paho.mqttv5.client.MqttClient client) {
             doSetProperty("client", client);
@@ -609,8 +609,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param customWebSocketHeaders the value to set
-         * @return the dsl builder
+         * &#64;param customWebSocketHeaders the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder customWebSocketHeaders(java.util.Map<java.lang.String, java.lang.String> customWebSocketHeaders) {
             doSetProperty("customWebSocketHeaders", customWebSocketHeaders);
@@ -628,8 +628,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: 1
          * Group: advanced
          * 
-         * @param executorServiceTimeout the value to set
-         * @return the dsl builder
+         * &#64;param executorServiceTimeout the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder executorServiceTimeout(int executorServiceTimeout) {
             doSetProperty("executorServiceTimeout", executorServiceTimeout);
@@ -648,8 +648,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param httpsHostnameVerificationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param httpsHostnameVerificationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder httpsHostnameVerificationEnabled(boolean httpsHostnameVerificationEnabled) {
             doSetProperty("httpsHostnameVerificationEnabled", httpsHostnameVerificationEnabled);
@@ -664,8 +664,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -684,8 +684,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param socketFactory the value to set
-         * @return the dsl builder
+         * &#64;param socketFactory the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder socketFactory(javax.net.SocketFactory socketFactory) {
             doSetProperty("socketFactory", socketFactory);
@@ -711,8 +711,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslClientProps the value to set
-         * @return the dsl builder
+         * &#64;param sslClientProps the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder sslClientProps(java.util.Properties sslClientProps) {
             doSetProperty("sslClientProps", sslClientProps);
@@ -732,8 +732,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslHostnameVerifier the value to set
-         * @return the dsl builder
+         * &#64;param sslHostnameVerifier the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder sslHostnameVerifier(javax.net.ssl.HostnameVerifier sslHostnameVerifier) {
             doSetProperty("sslHostnameVerifier", sslHostnameVerifier);
@@ -747,8 +747,8 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param userName the value to set
-         * @return the dsl builder
+         * &#64;param userName the value to set
+         * &#64;return the dsl builder
          */
         default PahoMqtt5ComponentBuilder userName(java.lang.String userName) {
             doSetProperty("userName", userName);

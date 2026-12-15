@@ -269,6 +269,11 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
         return endpoint;
     }
 
+    /**
+     * The host and port of a local Pub/Sub emulator, such as localhost:8085. When set, the endpoints of the component
+     * connect to the emulator over a plain-text gRPC connection instead of to Google Cloud. Usually set together with
+     * authenticate=false.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -277,6 +282,10 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
         return publisherCacheSize;
     }
 
+    /**
+     * The maximum number of producers to cache. This could be increased if you have producers for lots of different
+     * topics.
+     */
     public void setPublisherCacheSize(int publisherCacheSize) {
         this.publisherCacheSize = publisherCacheSize;
     }
@@ -285,6 +294,9 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
         return publisherCacheTimeout;
     }
 
+    /**
+     * How many milliseconds each producer stays alive in the cache.
+     */
     public void setPublisherCacheTimeout(int publisherCacheTimeout) {
         this.publisherCacheTimeout = publisherCacheTimeout;
     }
@@ -293,6 +305,9 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
         return publisherTerminationTimeout;
     }
 
+    /**
+     * How many milliseconds a producer is allowed to take to terminate.
+     */
     public void setPublisherTerminationTimeout(int publisherTerminationTimeout) {
         this.publisherTerminationTimeout = publisherTerminationTimeout;
     }
@@ -301,6 +316,10 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
         return authenticate;
     }
 
+    /**
+     * Whether to send credentials to Pub/Sub. Set it to false to connect without credentials, as the Pub/Sub emulator
+     * expects. The endpoints use this value unless they set their own.
+     */
     public void setAuthenticate(boolean authenticate) {
         this.authenticate = authenticate;
     }
@@ -309,6 +328,12 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
         return serviceAccountKey;
     }
 
+    /**
+     * The service account key (JSON key file) to use as credentials for the publisher and the subscriber. It is loaded
+     * from the classpath by default, but you can prefix it with classpath:, file:, or http: to load the resource from
+     * different systems. When not set, the Application Default Credentials are used. The endpoints use this value
+     * unless they set their own.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -317,6 +342,11 @@ public class GooglePubsubComponent extends HeaderFilterStrategyComponent {
         return synchronousPullRetryableCodes;
     }
 
+    /**
+     * A comma-separated list of status codes (names of com.google.api.gax.rpc.StatusCode.Code, such as
+     * DEADLINE_EXCEEDED) that the pull requests of synchronousPull also retry. The Pub/Sub client library already
+     * retries UNKNOWN, ABORTED, UNAVAILABLE and INTERNAL.
+     */
     public void setSynchronousPullRetryableCodes(String synchronousPullRetryableCodes) {
         this.parsedSynchronousPullRetryableCodes = parseSynchronousPullRetryableCodes(synchronousPullRetryableCodes);
         this.synchronousPullRetryableCodes = synchronousPullRetryableCodes;

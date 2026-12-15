@@ -80,7 +80,7 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
     private String signatureHeaderName;
     @UriParam(description = "The alias of the keystore entry: the sign operation signs with its private key, and the verify"
                             + " operation verifies with its certificate. If not set and the keystore holds exactly one entry,"
-                            + " that entry is used.")
+                            + " that entry is used. The CamelSignatureKeyStoreAlias header overrides it.")
     private String alias;
     @UriParam(description = "The password of the private key entry in the keystore, which the sign operation needs to read the"
                             + " key. It is not the password of the keystore itself.",
@@ -114,7 +114,8 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
     private String secureRandomName;
     @UriParam(description = "Whether to remove the headers whose names start with CamelSignature or CamelDigitalSignature"
                             + " after the operation succeeds. The sign operation removes them before it sets the signature"
-                            + " header, and the verify operation also removes the signature header when its name matches.",
+                            + " header, and the verify operation also removes the signature header when its name matches."
+                            + " When disabled, headers such as CamelSignatureKeyStorePassword stay on the message.",
               label = "advanced", defaultValue = "true")
     private boolean clearHeaders = true;
 
@@ -147,37 +148,39 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         return name;
     }
 
+    /**
+     * A name of your choice that tells the endpoints apart, as in crypto:sign:name. The component does not use it.
+     */
     public void setName(String name) {
         this.name = name;
     }
 
-    /**
-     * Gets the JCE name of the Algorithm that should be used for the signer.
-     */
     public String getAlgorithm() {
         return algorithm;
     }
 
+    /**
+     * The standard name of the signature algorithm of the Java Cryptography Architecture, for example SHA256withRSA or
+     * SHA256withECDSA. It must match the type of the key, and the sign and verify endpoints must use the same
+     * algorithm.
+     */
     public void setAlgorithm(String algorithm) {
         this.algorithm = algorithm;
     }
 
-    /**
-     * Gets the alias used to query the KeyStore for keys and {@link java.security.cert.Certificate Certificates} to be
-     * used in signing and verifying exchanges. This value can be provided at runtime via the message header
-     * {@link org.apache.camel.component.crypto.DigitalSignatureConstants#KEYSTORE_ALIAS}
-     */
     public String getAlias() {
         return alias;
     }
 
+    /**
+     * The alias of the keystore entry: the sign operation signs with its private key, and the verify operation verifies
+     * with its certificate. If not set and the keystore holds exactly one entry, that entry is used. The
+     * CamelSignatureKeyStoreAlias header overrides it.
+     */
     public void setAlias(String alias) {
         this.alias = alias;
     }
 
-    /**
-     * Get the PrivateKey that should be used to sign the exchange
-     */
     public PrivateKey getPrivateKey() {
         return getPrivateKey(alias, password.toCharArray());
     }
@@ -211,6 +214,10 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         return pk;
     }
 
+    /**
+     * The private key that the sign operation signs with. A private key found in the keystore under the alias is used
+     * instead. The verify operation does not use it.
+     */
     public void setPrivateKey(PrivateKey privateKey) {
         this.privateKey = privateKey;
     }
@@ -219,6 +226,10 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         return privateKeyName;
     }
 
+    /**
+     * The name of a java.security.PrivateKey bean in the registry to use as the privateKey option. A name with no such
+     * bean is ignored.
+     */
     public void setPrivateKeyName(String privateKeyName) {
         if (context != null && privateKeyName != null) {
             PrivateKey pk = context.getRegistry().lookupByNameAndType(privateKeyName, PrivateKey.class);
@@ -231,6 +242,10 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         }
     }
 
+    /**
+     * The public key that the verify operation checks the signature with, when neither the keystore nor the certificate
+     * option gives a certificate. The sign operation does not use it.
+     */
     public void setPublicKey(PublicKey publicKey) {
         this.publicKey = publicKey;
     }
@@ -239,6 +254,10 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         return publicKeyName;
     }
 
+    /**
+     * The name of a java.security.PublicKey bean in the registry to use as the publicKey option. A name with no such
+     * bean is ignored.
+     */
     public void setPublicKeyName(String publicKeyName) {
         if (context != null && publicKeyName != null) {
             PublicKey pk = context.getRegistry().lookupByNameAndType(publicKeyName, PublicKey.class);
@@ -251,9 +270,6 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         }
     }
 
-    /**
-     * get the PublicKey that should be used to verify the signature in the exchange.
-     */
     public PublicKey getPublicKey() {
         return publicKey;
     }
@@ -276,13 +292,14 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         return cert;
     }
 
-    /**
-     * Get the explicitly configured {@link Certificate} that should be used to verify the signature in the exchange.
-     */
     public Certificate getCertificate() {
         return certificate;
     }
 
+    /**
+     * The certificate whose public key the verify operation checks the signature with. A certificate found in the
+     * keystore under the alias is used instead, and this option is used instead of the publicKey option.
+     */
     public void setCertificate(Certificate certificate) {
         this.certificate = certificate;
     }
@@ -291,6 +308,10 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         return certificateName;
     }
 
+    /**
+     * The name of a java.security.cert.Certificate bean in the registry to use as the certificate option. A name with
+     * no such bean is ignored.
+     */
     public void setCertificateName(String certificateName) {
         if (context != null && certificateName != null) {
             Certificate certificate = context.getRegistry().lookupByNameAndType(certificateName, Certificate.class);
@@ -303,16 +324,15 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         }
     }
 
-    /**
-     * Gets the KeyStore that can contain keys and Certificates for use in signing and verifying exchanges. A
-     * {@link KeyStore} is typically used with an alias, either one supplied in the Route definition or dynamically via
-     * the message header "CamelSignatureKeyStoreAlias". If no alias is supplied and there is only a single entry in the
-     * Keystore, then this single entry will be used.
-     */
     public KeyStore getKeystore() {
         return keystore;
     }
 
+    /**
+     * The keystore that holds the private key for the sign operation and the certificate for the verify operation. The
+     * alias option selects the entry, or the only entry is used when the keystore holds exactly one. An entry found in
+     * the keystore is used instead of the privateKey, certificate and publicKey options.
+     */
     public void setKeystore(KeyStore keystore) {
         this.keystore = keystore;
     }
@@ -321,6 +341,10 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         return keystoreName;
     }
 
+    /**
+     * The name of a java.security.KeyStore bean in the registry to use as the keystore option. A name with no such bean
+     * is ignored.
+     */
     public void setKeystoreName(String keystoreName) {
         if (context != null && keystoreName != null) {
             KeyStore keystore = context.getRegistry().lookupByNameAndType(keystoreName, KeyStore.class);
@@ -333,13 +357,14 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         }
     }
 
-    /**
-     * Gets the password used to access an aliased {@link PrivateKey} in the KeyStore.
-     */
     public String getPassword() {
         return password;
     }
 
+    /**
+     * The password of the private key entry in the keystore, which the sign operation needs to read the key. It is not
+     * the password of the keystore itself.
+     */
     public void setPassword(String password) {
         this.password = password;
     }
@@ -348,6 +373,10 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         return keyStoreParameters;
     }
 
+    /**
+     * The KeyStoreParameters (resource, type, password and provider of the keystore) that create the keystore of the
+     * keystore option. The keystore is loaded when this option is set.
+     */
     public void setKeyStoreParameters(KeyStoreParameters keyStoreParameters) {
         this.keyStoreParameters = keyStoreParameters;
         if (keyStoreParameters != null) {
@@ -359,9 +388,6 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         }
     }
 
-    /**
-     * Get the SecureRandom used to initialize the Signature service
-     */
     public SecureRandom getSecureRandom() {
         return secureRandom;
     }
@@ -370,6 +396,10 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         return secureRandomName;
     }
 
+    /**
+     * The name of a java.security.SecureRandom bean in the registry to use as the secureRandom option. A name with no
+     * such bean is ignored.
+     */
     public void setSecureRandomName(String randomName) {
         if (context != null && randomName != null) {
             SecureRandom random = context.getRegistry().lookupByNameAndType(randomName, SecureRandom.class);
@@ -382,70 +412,79 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
         }
     }
 
+    /**
+     * The java.security.SecureRandom that the sign operation passes to Signature.initSign. If not set, the signature
+     * provider uses its own source of randomness.
+     */
     public void setSecureRandom(SecureRandom secureRandom) {
         this.secureRandom = secureRandom;
     }
 
-    /**
-     * Get the size of the buffer used to read in the Exchange payload data.
-     */
     public Integer getBufferSize() {
         return bufferSize;
     }
 
+    /**
+     * The size in bytes of the buffer that reads the message body into the signature. It must be at least 1.
+     */
     public void setBufferSize(Integer bufferSize) {
         this.bufferSize = bufferSize;
     }
 
-    /**
-     * Get the id of the security provider that provides the configured {@link Signature} algorithm.
-     */
     public String getProvider() {
         return provider;
     }
 
+    /**
+     * The name of the security provider that provides the signature algorithm, for example BC for Bouncy Castle. The
+     * provider must be installed. If not set, the first installed provider that supports the algorithm is used.
+     */
     public void setProvider(String provider) {
         this.provider = provider;
     }
 
-    /**
-     * Get the name of the message header that should be used to store the base64 encoded signature. This defaults to
-     * 'CamelDigitalSignature'
-     */
     public String getSignatureHeaderName() {
         return signatureHeaderName != null ? signatureHeaderName : DigitalSignatureConstants.SIGNATURE;
     }
 
+    /**
+     * The name of the header in which the sign operation stores the Base64 encoded signature, and from which the verify
+     * operation reads it. If not set, CamelDigitalSignature is used.
+     */
     public void setSignatureHeaderName(String signatureHeaderName) {
         this.signatureHeaderName = signatureHeaderName;
     }
 
-    /**
-     * Determines if the Signature specific headers be cleared after signing and verification. Defaults to true, and
-     * should only be made otherwise at your extreme peril as vital private information such as Keys and passwords may
-     * escape if unset.
-     *
-     * @return true if the Signature headers should be unset, false otherwise
-     */
     public boolean isClearHeaders() {
         return clearHeaders;
     }
 
+    /**
+     * Whether to remove the headers whose names start with CamelSignature or CamelDigitalSignature after the operation
+     * succeeds. The sign operation removes them before it sets the signature header, and the verify operation also
+     * removes the signature header when its name matches. When disabled, headers such as CamelSignatureKeyStorePassword
+     * stay on the message.
+     */
     public void setClearHeaders(boolean clearHeaders) {
         this.clearHeaders = clearHeaders;
     }
 
+    /**
+     * The operation: sign creates a signature of the message body, and verify checks the signature of the message body.
+     * It is the part of the URI after crypto:, as in crypto:sign:name.
+     */
     public void setCryptoOperation(String operation) {
         this.cryptoOperation = CryptoOperation.valueOf(operation);
     }
 
+    /**
+     * The operation: sign creates a signature of the message body, and verify checks the signature of the message body.
+     * It is the part of the URI after crypto:, as in crypto:sign:name.
+     */
     public void setCryptoOperation(CryptoOperation operation) {
         this.cryptoOperation = operation;
     }
 
-    /**
-     * Gets the Crypto operation that was supplied in the crypto scheme in the endpoint uri
-     */
     public CryptoOperation getCryptoOperation() {
         return cryptoOperation;
     }

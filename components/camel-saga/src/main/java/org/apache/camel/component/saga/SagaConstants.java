@@ -21,6 +21,10 @@ import org.apache.camel.spi.Metadata;
 
 public final class SagaConstants {
 
+    /**
+     * The id of the saga, which the Saga EIP sets on the message. The producer reads it only when the exchange is not
+     * bound to a saga and the saga service carries the id in this header, as the LRA saga service does.
+     */
     @Metadata(description = "The id of the saga, which the Saga EIP sets on the message. The producer reads it only when the"
                             + " exchange is not bound to a saga and the saga service carries the id in this header, as the"
                             + " LRA saga service does.",

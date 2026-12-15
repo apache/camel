@@ -26,22 +26,43 @@ public final class CinderConstants extends OpenstackConstants {
     public static final String SNAPSHOTS = "snapshots";
 
     //volumes
+    /**
+     * The size of the volume in GiB.
+     */
     @Metadata(label = "volume", description = "The size of the volume in GiB.", javaType = "Integer")
     public static final String SIZE = "CamelOpenstackCinderSize";
+    /**
+     * The name or ID of the volume type.
+     */
     @Metadata(label = "volume", description = "The name or ID of the volume type.", javaType = "String")
     public static final String VOLUME_TYPE = "CamelOpenstackCinderVolumeType";
+    /**
+     * The ID of the image to create the volume from.
+     */
     @Metadata(label = "volume", description = "The ID of the image to create the volume from.", javaType = "String")
     public static final String IMAGE_REF = "CamelOpenstackCinderImageRef";
+    /**
+     * The ID of the snapshot, such as the snapshot to create the volume from.
+     */
     @Metadata(label = "volume", description = "The ID of the snapshot, such as the snapshot to create the volume from.",
               javaType = "String")
     public static final String SNAPSHOT_ID = "CamelOpenstackCinderSnapshotId";
+    /**
+     * Whether the volume is bootable.
+     */
     @Metadata(label = "volume", description = "Whether the volume is bootable.", javaType = "Boolean")
     public static final String IS_BOOTABLE = "CamelOpenstackCinderIsBootable";
 
     //volumeSnapshots
+    /**
+     * The ID of the volume, such as the volume to take the snapshot of.
+     */
     @Metadata(label = "snapshot", description = "The ID of the volume, such as the volume to take the snapshot of.",
               javaType = "String")
     public static final String VOLUME_ID = "CamelOpenstackCinderVolumeId";
+    /**
+     * Whether to take the snapshot even when the volume is attached to a server.
+     */
     @Metadata(label = "snapshot", description = "Whether to take the snapshot even when the volume is attached to a server.",
               javaType = "Boolean")
     public static final String FORCE = "CamelOpenstackCinderForce";

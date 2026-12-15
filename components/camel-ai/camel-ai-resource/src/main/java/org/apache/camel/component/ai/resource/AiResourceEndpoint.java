@@ -100,6 +100,9 @@ public class AiResourceEndpoint extends DefaultEndpoint {
         return configuration;
     }
 
+    /**
+     * Resource configuration including the resource uri, tags, description and MIME type.
+     */
     public void setConfiguration(AiResourceConfiguration configuration) {
         this.configuration = configuration;
     }

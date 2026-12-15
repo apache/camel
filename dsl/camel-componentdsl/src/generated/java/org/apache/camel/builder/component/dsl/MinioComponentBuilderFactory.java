@@ -41,7 +41,7 @@ public interface MinioComponentBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-minio
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MinioComponentBuilder minio() {
         return new MinioComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface MinioComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param autoCreateBucket the value to set
-         * @return the dsl builder
+         * &#64;param autoCreateBucket the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder autoCreateBucket(boolean autoCreateBucket) {
             doSetProperty("autoCreateBucket", autoCreateBucket);
@@ -81,8 +81,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder configuration(org.apache.camel.component.minio.MinioConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -99,8 +99,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param endpoint the value to set
-         * @return the dsl builder
+         * &#64;param endpoint the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder endpoint(java.lang.String endpoint) {
             doSetProperty("endpoint", endpoint);
@@ -116,8 +116,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param minioClient the value to set
-         * @return the dsl builder
+         * &#64;param minioClient the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder minioClient(io.minio.MinioClient minioClient) {
             doSetProperty("minioClient", minioClient);
@@ -135,8 +135,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param objectLock the value to set
-         * @return the dsl builder
+         * &#64;param objectLock the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder objectLock(boolean objectLock) {
             doSetProperty("objectLock", objectLock);
@@ -151,8 +151,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param policy the value to set
-         * @return the dsl builder
+         * &#64;param policy the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder policy(java.lang.String policy) {
             doSetProperty("policy", policy);
@@ -169,8 +169,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -186,8 +186,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -206,8 +206,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param secure the value to set
-         * @return the dsl builder
+         * &#64;param secure the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder secure(boolean secure) {
             doSetProperty("secure", secure);
@@ -226,8 +226,8 @@ public interface MinioComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param autoCloseBody the value to set
-         * @return the dsl builder
+         * &#64;param autoCloseBody the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder autoCloseBody(boolean autoCloseBody) {
             doSetProperty("autoCloseBody", autoCloseBody);
@@ -254,8 +254,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -274,8 +274,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bypassGovernanceMode the value to set
-         * @return the dsl builder
+         * &#64;param bypassGovernanceMode the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder bypassGovernanceMode(boolean bypassGovernanceMode) {
             doSetProperty("bypassGovernanceMode", bypassGovernanceMode);
@@ -295,8 +295,8 @@ public interface MinioComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param deleteAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param deleteAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder deleteAfterRead(boolean deleteAfterRead) {
             doSetProperty("deleteAfterRead", deleteAfterRead);
@@ -312,8 +312,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param delimiter the value to set
-         * @return the dsl builder
+         * &#64;param delimiter the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder delimiter(java.lang.String delimiter) {
             doSetProperty("delimiter", delimiter);
@@ -329,8 +329,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationBucketName the value to set
-         * @return the dsl builder
+         * &#64;param destinationBucketName the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder destinationBucketName(java.lang.String destinationBucketName) {
             doSetProperty("destinationBucketName", destinationBucketName);
@@ -347,8 +347,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationObjectName the value to set
-         * @return the dsl builder
+         * &#64;param destinationObjectName the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder destinationObjectName(java.lang.String destinationObjectName) {
             doSetProperty("destinationObjectName", destinationObjectName);
@@ -366,8 +366,8 @@ public interface MinioComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param includeBody the value to set
-         * @return the dsl builder
+         * &#64;param includeBody the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder includeBody(boolean includeBody) {
             doSetProperty("includeBody", includeBody);
@@ -384,8 +384,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param includeFolders the value to set
-         * @return the dsl builder
+         * &#64;param includeFolders the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder includeFolders(boolean includeFolders) {
             doSetProperty("includeFolders", includeFolders);
@@ -404,8 +404,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param includeUserMetadata the value to set
-         * @return the dsl builder
+         * &#64;param includeUserMetadata the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder includeUserMetadata(boolean includeUserMetadata) {
             doSetProperty("includeUserMetadata", includeUserMetadata);
@@ -423,8 +423,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param includeVersions the value to set
-         * @return the dsl builder
+         * &#64;param includeVersions the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder includeVersions(boolean includeVersions) {
             doSetProperty("includeVersions", includeVersions);
@@ -440,8 +440,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param length the value to set
-         * @return the dsl builder
+         * &#64;param length the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder length(long length) {
             doSetProperty("length", length);
@@ -457,8 +457,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param matchETag the value to set
-         * @return the dsl builder
+         * &#64;param matchETag the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder matchETag(java.lang.String matchETag) {
             doSetProperty("matchETag", matchETag);
@@ -476,8 +476,8 @@ public interface MinioComponentBuilderFactory {
          * Default: 60
          * Group: consumer
          * 
-         * @param maxConnections the value to set
-         * @return the dsl builder
+         * &#64;param maxConnections the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder maxConnections(int maxConnections) {
             doSetProperty("maxConnections", maxConnections);
@@ -495,8 +495,8 @@ public interface MinioComponentBuilderFactory {
          * Default: 10
          * Group: consumer
          * 
-         * @param maxMessagesPerPoll the value to set
-         * @return the dsl builder
+         * &#64;param maxMessagesPerPoll the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder maxMessagesPerPoll(int maxMessagesPerPoll) {
             doSetProperty("maxMessagesPerPoll", maxMessagesPerPoll);
@@ -513,8 +513,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param modifiedSince the value to set
-         * @return the dsl builder
+         * &#64;param modifiedSince the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder modifiedSince(java.time.ZonedDateTime modifiedSince) {
             doSetProperty("modifiedSince", modifiedSince);
@@ -532,8 +532,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param moveAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param moveAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder moveAfterRead(boolean moveAfterRead) {
             doSetProperty("moveAfterRead", moveAfterRead);
@@ -549,8 +549,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param notMatchETag the value to set
-         * @return the dsl builder
+         * &#64;param notMatchETag the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder notMatchETag(java.lang.String notMatchETag) {
             doSetProperty("notMatchETag", notMatchETag);
@@ -566,8 +566,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param objectName the value to set
-         * @return the dsl builder
+         * &#64;param objectName the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder objectName(java.lang.String objectName) {
             doSetProperty("objectName", objectName);
@@ -583,8 +583,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offset the value to set
-         * @return the dsl builder
+         * &#64;param offset the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder offset(long offset) {
             doSetProperty("offset", offset);
@@ -598,8 +598,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param prefix the value to set
-         * @return the dsl builder
+         * &#64;param prefix the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder prefix(java.lang.String prefix) {
             doSetProperty("prefix", prefix);
@@ -617,8 +617,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param recursive the value to set
-         * @return the dsl builder
+         * &#64;param recursive the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder recursive(boolean recursive) {
             doSetProperty("recursive", recursive);
@@ -634,8 +634,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param startAfter the value to set
-         * @return the dsl builder
+         * &#64;param startAfter the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder startAfter(java.lang.String startAfter) {
             doSetProperty("startAfter", startAfter);
@@ -652,8 +652,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param unModifiedSince the value to set
-         * @return the dsl builder
+         * &#64;param unModifiedSince the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder unModifiedSince(java.time.ZonedDateTime unModifiedSince) {
             doSetProperty("unModifiedSince", unModifiedSince);
@@ -670,8 +670,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param useVersion1 the value to set
-         * @return the dsl builder
+         * &#64;param useVersion1 the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder useVersion1(boolean useVersion1) {
             doSetProperty("useVersion1", useVersion1);
@@ -687,8 +687,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param versionId the value to set
-         * @return the dsl builder
+         * &#64;param versionId the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder versionId(java.lang.String versionId) {
             doSetProperty("versionId", versionId);
@@ -706,8 +706,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param deleteAfterWrite the value to set
-         * @return the dsl builder
+         * &#64;param deleteAfterWrite the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder deleteAfterWrite(boolean deleteAfterWrite) {
             doSetProperty("deleteAfterWrite", deleteAfterWrite);
@@ -723,8 +723,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keyName the value to set
-         * @return the dsl builder
+         * &#64;param keyName the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder keyName(java.lang.String keyName) {
             doSetProperty("keyName", keyName);
@@ -748,8 +748,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -766,8 +766,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder operation(org.apache.camel.component.minio.MinioOperations operation) {
             doSetProperty("operation", operation);
@@ -786,8 +786,8 @@ public interface MinioComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -803,8 +803,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param storageClass the value to set
-         * @return the dsl builder
+         * &#64;param storageClass the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder storageClass(java.lang.String storageClass) {
             doSetProperty("storageClass", storageClass);
@@ -825,8 +825,8 @@ public interface MinioComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -842,8 +842,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param customHttpClient the value to set
-         * @return the dsl builder
+         * &#64;param customHttpClient the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder customHttpClient(okhttp3.OkHttpClient customHttpClient) {
             doSetProperty("customHttpClient", customHttpClient);
@@ -860,8 +860,8 @@ public interface MinioComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -880,8 +880,8 @@ public interface MinioComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -897,8 +897,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -914,8 +914,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -934,8 +934,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serverSideEncryption the value to set
-         * @return the dsl builder
+         * &#64;param serverSideEncryption the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder serverSideEncryption(io.minio.ServerSideEncryption serverSideEncryption) {
             doSetProperty("serverSideEncryption", serverSideEncryption);
@@ -955,8 +955,8 @@ public interface MinioComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serverSideEncryptionCustomerKey the value to set
-         * @return the dsl builder
+         * &#64;param serverSideEncryptionCustomerKey the value to set
+         * &#64;return the dsl builder
          */
         default MinioComponentBuilder serverSideEncryptionCustomerKey(io.minio.ServerSideEncryption.CustomerKey serverSideEncryptionCustomerKey) {
             doSetProperty("serverSideEncryptionCustomerKey", serverSideEncryptionCustomerKey);

@@ -279,6 +279,9 @@ public class A2AConfiguration {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelA2AOperation header replaces it for a message.
+     */
     public void setOperation(A2AOperations operation) {
         this.operation = operation;
     }
@@ -287,6 +290,12 @@ public class A2AConfiguration {
         return protocolBinding;
     }
 
+    /**
+     * The A2A protocol binding. HTTP+JSON is the REST binding, with a path per operation such as /message:send, and
+     * JSONRPC posts JSON-RPC 2.0 requests to the base path. The consumer serves only this binding, and the producer
+     * calls the URL that the agent card gives for this binding. The aliases rest and jsonrpc are also accepted, in any
+     * case.
+     */
     public void setProtocolBinding(String protocolBinding) {
         this.protocolBinding = normalizeProtocolBinding(protocolBinding);
     }
@@ -310,6 +319,11 @@ public class A2AConfiguration {
         return host;
     }
 
+    /**
+     * The host of the remote agent that the producer calls, in place of the URL of the agent card and of
+     * agentCardSource, for example for tests. Without an http:// or https:// prefix, https is used. The port and
+     * basePath options are added to it. The consumer does not use it.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -318,6 +332,10 @@ public class A2AConfiguration {
         return port;
     }
 
+    /**
+     * The port of the remote agent that the producer calls. Only used with the host option. The consumer does not use
+     * it.
+     */
     public void setPort(Integer port) {
         this.port = port;
     }
@@ -326,6 +344,11 @@ public class A2AConfiguration {
         return basePath;
     }
 
+    /**
+     * The path prefix of the HTTP routes of the consumer, also of the path of its agent card, for example
+     * /agents/weather. The producer adds it to the URL of the remote agent only when the host option is set. A missing
+     * leading slash is added and a trailing slash removed.
+     */
     public void setBasePath(String basePath) {
         this.basePath = normalizeBasePath(basePath);
     }
@@ -348,6 +371,10 @@ public class A2AConfiguration {
         return name;
     }
 
+    /**
+     * The name of the agent, which replaces the name of the agent card from agentCardSource and agentCard. If no card
+     * gives a name, a plain name in agentCardSource is used, and the endpoint fails to start without a name.
+     */
     public void setName(String name) {
         this.name = name;
     }
@@ -356,6 +383,10 @@ public class A2AConfiguration {
         return description;
     }
 
+    /**
+     * The description of the agent, which replaces the description of the agent card from agentCardSource and
+     * agentCard. If the card declares no skills, it is also the description of the default skill of the card.
+     */
     public void setDescription(String description) {
         this.description = description;
     }
@@ -364,6 +395,10 @@ public class A2AConfiguration {
         return version;
     }
 
+    /**
+     * The version of the agent, which replaces the version of the agent card from agentCardSource and agentCard. If no
+     * card gives a version, 1.0 is used.
+     */
     public void setVersion(String version) {
         this.version = version;
     }
@@ -372,6 +407,11 @@ public class A2AConfiguration {
         return agentCard;
     }
 
+    /**
+     * An agent card, usually a reference to an org.apache.camel.component.a2a.model.AgentCard bean in the registry. The
+     * fields that it sets replace those of the card from agentCardSource, and the name, description and version options
+     * replace its fields in turn.
+     */
     public void setAgentCard(AgentCard agentCard) {
         this.agentCard = agentCard;
     }
@@ -380,6 +420,13 @@ public class A2AConfiguration {
         return oauthProfile;
     }
 
+    /**
+     * The name of a camel-oauth profile, for the security schemes of type oauth2, openIdConnect and http in the agent
+     * card. The producer gets an access token with the OAuth 2.0 client credentials grant, from the client-id,
+     * client-secret and token-endpoint properties of the profile under camel.oauth, and sends it as a bearer token. The
+     * consumer validates the bearer token of each request with this profile when validateAuth is true. Requires
+     * camel-oauth, or for the consumer another OAuthTokenValidationFactory.
+     */
     public void setOauthProfile(String oauthProfile) {
         this.oauthProfile = oauthProfile;
     }
@@ -388,6 +435,11 @@ public class A2AConfiguration {
         return apiKey;
     }
 
+    /**
+     * The API key, for the security schemes of type apiKey in the agent card. The producer sends it in the header,
+     * query parameter or cookie that the scheme names, with the Bearer prefix in the Authorization header. The consumer
+     * compares the key of each request with it when validateAuth is true.
+     */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
@@ -396,6 +448,10 @@ public class A2AConfiguration {
         return apiKeyHeader;
     }
 
+    /**
+     * The name of the header, query parameter or cookie that holds the API key, for a security scheme of type apiKey in
+     * the agent card that gives no name.
+     */
     public void setApiKeyHeader(String apiKeyHeader) {
         this.apiKeyHeader = apiKeyHeader;
     }
@@ -404,6 +460,12 @@ public class A2AConfiguration {
         return sslContextParameters;
     }
 
+    /**
+     * SSL configuration for HTTPS card discovery on producers and consumers, and for producer calls. Configure key
+     * managers with a client key for mutual TLS. Any configured TLS key managers restrict the initial producer
+     * destination to host or the HTTP(S) agentCardSource origin. Enabling followRedirects allows subsequent requests to
+     * other HTTPS origins.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -412,6 +474,12 @@ public class A2AConfiguration {
         return bearerToken;
     }
 
+    /**
+     * The bearer token, for the security schemes of type http in the agent card. The producer sends it in the
+     * Authorization header when oauthProfile is not set: it does not replace the token of oauthProfile when that token
+     * cannot be obtained. The consumer compares the bearer token of each request with it, also for the oauth2 and
+     * openIdConnect schemes, when validateAuth is true and oauthProfile is not set.
+     */
     public void setBearerToken(String bearerToken) {
         this.bearerToken = bearerToken;
     }
@@ -420,6 +488,12 @@ public class A2AConfiguration {
         return validateAuth;
     }
 
+    /**
+     * Whether the consumer checks the credentials of each request, except the request for the agent card, against the
+     * security requirements of its agent card, with the apiKey, bearerToken or oauthProfile option. If true, the card
+     * must declare securitySchemes, or every request is rejected. If false, the consumer accepts requests without
+     * credentials. The producer does not use it.
+     */
     public void setValidateAuth(boolean validateAuth) {
         this.validateAuth = validateAuth;
     }
@@ -428,6 +502,10 @@ public class A2AConfiguration {
         return maxTaskHistory;
     }
 
+    /**
+     * Maximum number of recent client and agent messages the consumer retains per task. Set to zero to disable task
+     * history.
+     */
     public void setMaxTaskHistory(int maxTaskHistory) {
         this.maxTaskHistory = maxTaskHistory;
     }
@@ -436,6 +514,11 @@ public class A2AConfiguration {
         return completedTaskTtl;
     }
 
+    /**
+     * The time in milliseconds that the in-memory task store of the consumer keeps a task after it reached a final
+     * state: completed, failed, canceled or rejected. Not used when the registry holds an A2ATaskStore, which the
+     * endpoint then uses as its task store.
+     */
     public void setCompletedTaskTtl(long completedTaskTtl) {
         this.completedTaskTtl = completedTaskTtl;
     }
@@ -444,6 +527,12 @@ public class A2AConfiguration {
         return returnImmediately;
     }
 
+    /**
+     * Whether the consumer answers SendMessage at once with a task in state TASK_STATE_SUBMITTED and runs the route in
+     * the background, so that the client polls the task with GetTask. The returnImmediately and blocking fields of the
+     * configuration of the request take precedence. It does not apply to SendStreamingMessage, which streams the
+     * updates of the task. The producer does not use it.
+     */
     public void setReturnImmediately(boolean returnImmediately) {
         this.returnImmediately = returnImmediately;
     }
@@ -452,6 +541,12 @@ public class A2AConfiguration {
         return historyLength;
     }
 
+    /**
+     * The maximum number of the latest messages of the task history that the remote agent returns, for the producer
+     * operation TASK_GET, and of the history of each task for TASK_LIST. The CamelA2AHistoryLength header (TASK_GET)
+     * and the CamelA2AListHistoryLength header (TASK_LIST) replace it for a message. If not set, the producer sends no
+     * history length, and the remote agent decides. The consumer does not use it.
+     */
     public void setHistoryLength(Integer historyLength) {
         this.historyLength = historyLength;
     }
@@ -460,6 +555,12 @@ public class A2AConfiguration {
         return asyncTimeout;
     }
 
+    /**
+     * The timeout in milliseconds of the route that the consumer runs in the background, for SendMessage with
+     * returnImmediately and for SendStreamingMessage: the consumer then cancels it and marks the task as failed. The
+     * producer uses it as the timeout of the response to its MESSAGE_STREAM and TASK_SUBSCRIBE requests, and a fixed
+     * timeout of 60 seconds for the other operations. Use 0 for no timeout.
+     */
     public void setAsyncTimeout(long asyncTimeout) {
         this.asyncTimeout = asyncTimeout;
     }
@@ -468,6 +569,11 @@ public class A2AConfiguration {
         return maxPayloadSize;
     }
 
+    /**
+     * The maximum size in bytes of a request body that the consumer reads, and of a response body or a single
+     * server-sent event that the producer reads. The consumer rejects a larger request, and the producer fails the
+     * exchange. The agent card has its own limit of 1 MB.
+     */
     public void setMaxPayloadSize(long maxPayloadSize) {
         this.maxPayloadSize = maxPayloadSize;
     }
@@ -476,6 +582,11 @@ public class A2AConfiguration {
         return followRedirects;
     }
 
+    /**
+     * Whether the producer follows HTTP redirects of the remote agent. Disabled by default, as a redirect to another
+     * host would also receive the credentials of the producer. The download of the agent card and the push
+     * notifications of the consumer never follow redirects.
+     */
     public void setFollowRedirects(boolean followRedirects) {
         this.followRedirects = followRedirects;
     }
@@ -484,6 +595,11 @@ public class A2AConfiguration {
         return connectTimeout;
     }
 
+    /**
+     * The connect timeout in milliseconds of the HTTP connections of the endpoint: the requests of the producer, the
+     * push notifications that the consumer sends, and the download of the agent card from an HTTP URL when the endpoint
+     * starts. It is also the timeout of the whole download of the agent card.
+     */
     public void setConnectTimeout(long connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -492,6 +608,11 @@ public class A2AConfiguration {
         return pushRetryAttempts;
     }
 
+    /**
+     * The number of times that the consumer retries a push notification after a network error or a webhook response
+     * with a status other than 2xx and 4xx. A 4xx status is not retried, and 410 Gone also removes the push
+     * notification config. Between 0 and 30, where 0 sends each notification once.
+     */
     public void setPushRetryAttempts(int pushRetryAttempts) {
         this.pushRetryAttempts = pushRetryAttempts;
     }
@@ -500,6 +621,10 @@ public class A2AConfiguration {
         return pushRetryBackoffMs;
     }
 
+    /**
+     * The delay in milliseconds before the first retry of a push notification, doubled for each further retry and
+     * capped at one hour. At most 3600000, and greater than 0 when pushRetryAttempts is greater than 0.
+     */
     public void setPushRetryBackoffMs(long pushRetryBackoffMs) {
         this.pushRetryBackoffMs = pushRetryBackoffMs;
     }
@@ -508,6 +633,11 @@ public class A2AConfiguration {
         return maxConcurrentTasks;
     }
 
+    /**
+     * The maximum number of SendMessage and SendStreamingMessage requests that the consumer processes at the same time.
+     * A request beyond the limit is rejected with a ServerBusyError, which is HTTP status 429 with protocolBinding
+     * HTTP+JSON, unless it can wait in the queue of taskQueueSize. Use 0 for no limit.
+     */
     public void setMaxConcurrentTasks(int maxConcurrentTasks) {
         this.maxConcurrentTasks = maxConcurrentTasks;
     }
@@ -516,6 +646,11 @@ public class A2AConfiguration {
         return taskQueueSize;
     }
 
+    /**
+     * The number of SendMessage requests with returnImmediately that can wait in a queue, as tasks in state
+     * TASK_STATE_SUBMITTED, while maxConcurrentTasks requests are in progress. Only used when maxConcurrentTasks is
+     * greater than 0. Use 0 for no queue, so that these requests are rejected at once.
+     */
     public void setTaskQueueSize(int taskQueueSize) {
         this.taskQueueSize = taskQueueSize;
     }
@@ -524,6 +659,12 @@ public class A2AConfiguration {
         return httpServerComponent;
     }
 
+    /**
+     * The name of the Camel component that serves the HTTP routes of the consumer, which must implement
+     * RestConsumerFactory, for example platform-http, undertow or jetty. If not set, the consumer uses the component of
+     * the REST configuration (camel.rest.component), else platform-http, else the only RestConsumerFactory among the
+     * components or in the registry.
+     */
     public void setHttpServerComponent(String httpServerComponent) {
         this.httpServerComponent = httpServerComponent;
     }
@@ -532,6 +673,11 @@ public class A2AConfiguration {
         return allowLocalWebhookUrls;
     }
 
+    /**
+     * Whether the consumer accepts push notification webhook URLs whose host resolves to a loopback address, such as
+     * localhost or 127.0.0.1, also with http. By default these URLs are rejected, like the URLs to private, link-local
+     * and other non-public addresses, which this option does not allow. For local development only.
+     */
     public void setAllowLocalWebhookUrls(boolean allowLocalWebhookUrls) {
         this.allowLocalWebhookUrls = allowLocalWebhookUrls;
     }
@@ -540,6 +686,11 @@ public class A2AConfiguration {
         return sseHeartbeatInterval;
     }
 
+    /**
+     * The interval in milliseconds at which the consumer writes a heartbeat comment line (:) to a server-sent event
+     * stream that has no event to send, so that proxies do not close the idle connection. Used for SendStreamingMessage
+     * and SubscribeToTask.
+     */
     public void setSseHeartbeatInterval(long sseHeartbeatInterval) {
         this.sseHeartbeatInterval = sseHeartbeatInterval;
     }
@@ -548,6 +699,11 @@ public class A2AConfiguration {
         return sseQueueCapacity;
     }
 
+    /**
+     * The number of server-sent events that the consumer buffers per stream for a slow client, at least 2. When the
+     * buffer is full, the consumer drops a new event and logs a warning, but for the final events of the stream it
+     * drops older events instead.
+     */
     public void setSseQueueCapacity(int sseQueueCapacity) {
         this.sseQueueCapacity = sseQueueCapacity;
     }
@@ -556,6 +712,11 @@ public class A2AConfiguration {
         return streamingReadTimeout;
     }
 
+    /**
+     * The time in milliseconds that the producer waits for the next line of a server-sent event stream, for
+     * MESSAGE_STREAM and TASK_SUBSCRIBE, before it closes the stream with an error. The heartbeat comments of the
+     * remote agent count as lines. Use 0 for no timeout.
+     */
     public void setStreamingReadTimeout(long streamingReadTimeout) {
         this.streamingReadTimeout = streamingReadTimeout;
     }
@@ -564,6 +725,14 @@ public class A2AConfiguration {
         return dataFormat;
     }
 
+    /**
+     * The form of the message body. PAYLOAD: the text of the message parts, one per line, where a Task of the producer
+     * gives the parts of the last message of its history. POJO: the model object, which is the Message of the request
+     * on the consumer and the Task or the Message of the response on the producer. RAW: JSON text, which is the Message
+     * of the request on the consumer and the response as received on the producer (an InputStream of the events for
+     * MESSAGE_STREAM and TASK_SUBSCRIBE), where the producer sets no A2A header but CamelA2AMethod. The reply of the
+     * consumer does not depend on it.
+     */
     public void setDataFormat(A2ADataFormat dataFormat) {
         this.dataFormat = dataFormat;
     }

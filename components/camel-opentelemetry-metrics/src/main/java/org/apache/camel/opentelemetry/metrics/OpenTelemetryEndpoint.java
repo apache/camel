@@ -152,6 +152,10 @@ public class OpenTelemetryEndpoint extends DefaultEndpoint {
         return metricsDescription;
     }
 
+    /**
+     * The description of the instrument. Can be a Simple expression. It is set when the instrument of a metric name is
+     * created, on the first message for that name.
+     */
     public void setMetricsDescription(String metricsDescription) {
         this.metricsDescription = metricsDescription;
     }
@@ -160,6 +164,10 @@ public class OpenTelemetryEndpoint extends DefaultEndpoint {
         return attributes;
     }
 
+    /**
+     * The attributes to record with each measurement, as attributes.key=value. Both keys and values can be Simple
+     * expressions. The attribute camelContext, with the name of the CamelContext, is always added.
+     */
     public void setAttributes(Map<String, String> attributes) {
         this.attributes = attributes;
     }
@@ -168,6 +176,10 @@ public class OpenTelemetryEndpoint extends DefaultEndpoint {
         return action;
     }
 
+    /**
+     * The timer action: start stores the start time on the exchange, stop records the time since start. Only used with
+     * the timer type. Can be a Simple expression. If not set, the timer is not updated.
+     */
     public void setAction(String action) {
         this.action = action;
     }
@@ -176,6 +188,10 @@ public class OpenTelemetryEndpoint extends DefaultEndpoint {
         return unit;
     }
 
+    /**
+     * The time unit of the durations that the timer records, also set in lower case (such as milliseconds) as the unit
+     * of the instrument. Only used with the timer type, by the stop action. Durations are truncated to whole units.
+     */
     public void setUnit(TimeUnit timeUnit) {
         this.unit = timeUnit;
     }
@@ -184,6 +200,11 @@ public class OpenTelemetryEndpoint extends DefaultEndpoint {
         return value;
     }
 
+    /**
+     * The value to record in the distribution summary. Only used with the summary type. Can be a Simple expression,
+     * which must give a whole number. If not set, nothing is recorded. If set but it does not give a number, the
+     * exchange fails.
+     */
     public void setValue(String value) {
         this.value = value;
     }
@@ -192,6 +213,11 @@ public class OpenTelemetryEndpoint extends DefaultEndpoint {
         return increment;
     }
 
+    /**
+     * The amount to add to the counter. Only used with the counter type. Can be a Simple expression, which must give a
+     * whole number. If neither increment nor decrement is set, the counter is incremented by 1. If both are set, only
+     * the increment is applied.
+     */
     public void setIncrement(String increment) {
         this.increment = increment;
     }
@@ -200,6 +226,10 @@ public class OpenTelemetryEndpoint extends DefaultEndpoint {
         return decrement;
     }
 
+    /**
+     * The amount to subtract from the counter. Only used with the counter type. Can be a Simple expression, which must
+     * give a whole number. Ignored when an increment is set.
+     */
     public void setDecrement(String decrement) {
         this.decrement = decrement;
     }

@@ -39,7 +39,7 @@ public interface Aws2DdbComponentBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-aws2-ddb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2DdbComponentBuilder aws2Ddb() {
         return new Aws2DdbComponentBuilderImpl();
@@ -58,8 +58,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder configuration(org.apache.camel.component.aws2.ddb.Ddb2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -80,8 +80,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param consistentRead the value to set
-         * @return the dsl builder
+         * &#64;param consistentRead the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder consistentRead(boolean consistentRead) {
             doSetProperty("consistentRead", consistentRead);
@@ -102,8 +102,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param enabledInitialDescribeTable the value to set
-         * @return the dsl builder
+         * &#64;param enabledInitialDescribeTable the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder enabledInitialDescribeTable(boolean enabledInitialDescribeTable) {
             doSetProperty("enabledInitialDescribeTable", enabledInitialDescribeTable);
@@ -119,8 +119,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keyAttributeName the value to set
-         * @return the dsl builder
+         * &#64;param keyAttributeName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder keyAttributeName(java.lang.String keyAttributeName) {
             doSetProperty("keyAttributeName", keyAttributeName);
@@ -137,8 +137,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keyAttributeType the value to set
-         * @return the dsl builder
+         * &#64;param keyAttributeType the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder keyAttributeType(java.lang.String keyAttributeType) {
             doSetProperty("keyAttributeType", keyAttributeType);
@@ -154,8 +154,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keyScalarType the value to set
-         * @return the dsl builder
+         * &#64;param keyScalarType the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder keyScalarType(java.lang.String keyScalarType) {
             doSetProperty("keyScalarType", keyScalarType);
@@ -179,8 +179,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -198,8 +198,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: PutItem
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder operation(org.apache.camel.component.aws2.ddb.Ddb2Operations operation) {
             doSetProperty("operation", operation);
@@ -217,8 +217,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -236,8 +236,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param readCapacity the value to set
-         * @return the dsl builder
+         * &#64;param readCapacity the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder readCapacity(java.lang.Long readCapacity) {
             doSetProperty("readCapacity", readCapacity);
@@ -253,8 +253,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -270,8 +270,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -289,8 +289,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param writeCapacity the value to set
-         * @return the dsl builder
+         * &#64;param writeCapacity the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder writeCapacity(java.lang.Long writeCapacity) {
             doSetProperty("writeCapacity", writeCapacity);
@@ -310,8 +310,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param amazonDDBClient the value to set
-         * @return the dsl builder
+         * &#64;param amazonDDBClient the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder amazonDDBClient(software.amazon.awssdk.services.dynamodb.DynamoDbClient amazonDDBClient) {
             doSetProperty("amazonDDBClient", amazonDDBClient);
@@ -332,8 +332,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -350,8 +350,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -370,8 +370,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -387,8 +387,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -404,8 +404,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -424,8 +424,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -442,8 +442,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -460,8 +460,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -478,8 +478,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -496,8 +496,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -516,8 +516,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -537,8 +537,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -557,8 +557,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -577,8 +577,8 @@ public interface Aws2DdbComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2DdbComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

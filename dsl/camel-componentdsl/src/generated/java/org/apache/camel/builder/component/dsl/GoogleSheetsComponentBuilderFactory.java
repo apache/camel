@@ -39,7 +39,7 @@ public interface GoogleSheetsComponentBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-google-sheets
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleSheetsComponentBuilder googleSheets() {
         return new GoogleSheetsComponentBuilderImpl();
@@ -58,8 +58,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param applicationName the value to set
-         * @return the dsl builder
+         * &#64;param applicationName the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder applicationName(java.lang.String applicationName) {
             doSetProperty("applicationName", applicationName);
@@ -76,8 +76,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -93,8 +93,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder configuration(org.apache.camel.component.google.sheets.GoogleSheetsConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -109,8 +109,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param delegate the value to set
-         * @return the dsl builder
+         * &#64;param delegate the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder delegate(java.lang.String delegate) {
             doSetProperty("delegate", delegate);
@@ -129,8 +129,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param scopes the value to set
-         * @return the dsl builder
+         * &#64;param scopes the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder scopes(java.lang.String scopes) {
             doSetProperty("scopes", scopes);
@@ -157,8 +157,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -177,8 +177,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param splitResult the value to set
-         * @return the dsl builder
+         * &#64;param splitResult the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder splitResult(boolean splitResult) {
             doSetProperty("splitResult", splitResult);
@@ -202,8 +202,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -224,8 +224,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -241,8 +241,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param clientFactory the value to set
-         * @return the dsl builder
+         * &#64;param clientFactory the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder clientFactory(org.apache.camel.component.google.sheets.GoogleSheetsClientFactory clientFactory) {
             doSetProperty("clientFactory", clientFactory);
@@ -258,8 +258,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -274,8 +274,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -291,8 +291,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param refreshToken the value to set
-         * @return the dsl builder
+         * &#64;param refreshToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder refreshToken(java.lang.String refreshToken) {
             doSetProperty("refreshToken", refreshToken);
@@ -308,8 +308,8 @@ public interface GoogleSheetsComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serviceAccountKey the value to set
-         * @return the dsl builder
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
          */
         default GoogleSheetsComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
             doSetProperty("serviceAccountKey", serviceAccountKey);

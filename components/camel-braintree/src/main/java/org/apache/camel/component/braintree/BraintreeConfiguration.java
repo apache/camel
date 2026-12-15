@@ -104,6 +104,10 @@ public class BraintreeConfiguration {
         return apiName;
     }
 
+    /**
+     * The Braintree API to use, such as transaction, customer or paymentMethod. Each API is a gateway of the Braintree
+     * Java SDK, for example transaction is the TransactionGateway.
+     */
     public void setApiName(BraintreeApiName apiName) {
         this.apiName = apiName;
     }
@@ -112,6 +116,9 @@ public class BraintreeConfiguration {
         return methodName;
     }
 
+    /**
+     * The method of the selected API to call, such as sale or find for the transaction API.
+     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -120,6 +127,11 @@ public class BraintreeConfiguration {
         return environment;
     }
 
+    /**
+     * The Braintree environment to connect to: sandbox for testing or production (development is for Braintree internal
+     * development). Not case-sensitive. Required unless accessToken is set; with an access token the environment is
+     * taken from the token.
+     */
     public void setEnvironment(String environment) {
         this.environment = environment;
     }
@@ -128,6 +140,10 @@ public class BraintreeConfiguration {
         return merchantId;
     }
 
+    /**
+     * The merchant ID of the Braintree account, used together with publicKey and privateKey. Required unless
+     * accessToken is set.
+     */
     public void setMerchantId(String merchantId) {
         this.merchantId = merchantId;
     }
@@ -136,6 +152,10 @@ public class BraintreeConfiguration {
         return publicKey;
     }
 
+    /**
+     * The public key of the Braintree API key, used together with merchantId and privateKey. Required unless
+     * accessToken is set.
+     */
     public void setPublicKey(String publicKey) {
         this.publicKey = publicKey;
     }
@@ -144,6 +164,10 @@ public class BraintreeConfiguration {
         return privateKey;
     }
 
+    /**
+     * The private key of the Braintree API key, used together with merchantId and publicKey. Required unless
+     * accessToken is set.
+     */
     public void setPrivateKey(String privateKey) {
         this.privateKey = privateKey;
     }
@@ -152,6 +176,10 @@ public class BraintreeConfiguration {
         return accessToken;
     }
 
+    /**
+     * The OAuth access token that a merchant granted to process transactions on its behalf. When set, it is used
+     * instead of merchantId, publicKey and privateKey, and the environment and merchant ID are taken from the token.
+     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -160,6 +188,9 @@ public class BraintreeConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host name of the HTTP proxy to use for the calls to Braintree. Used only when proxyPort is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -168,6 +199,9 @@ public class BraintreeConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the HTTP proxy to use for the calls to Braintree. Used only when proxyHost is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -176,6 +210,12 @@ public class BraintreeConfiguration {
         return httpLogLevel;
     }
 
+    /**
+     * The java.util.logging level of the logger of the HTTP calls to Braintree. At INFO the Braintree SDK logs the
+     * method and URL of each call, at FINE also the status code and the request and response bodies, with the CVV and
+     * the middle digits of card numbers masked. When not set, the level is not changed (the SDK sets its Braintree
+     * logger to INFO).
+     */
     public void setHttpLogLevel(String httpLogLevel) {
         this.httpLogLevel = httpLogLevel;
     }
@@ -184,6 +224,11 @@ public class BraintreeConfiguration {
         return httpLogName;
     }
 
+    /**
+     * The name of the java.util.logging logger for the HTTP calls to Braintree. Braintree is the logger of the
+     * Braintree SDK. The SDK keeps one logger for all gateways in the JVM, so the gateway created last decides which
+     * logger is used.
+     */
     public void setHttpLogName(String httpLogName) {
         this.httpLogName = httpLogName;
     }
@@ -192,6 +237,11 @@ public class BraintreeConfiguration {
         return httpReadTimeout;
     }
 
+    /**
+     * Whether to add a handler to the logger of the HTTP calls that forwards its records to SLF4J. Set it to false when
+     * a java.util.logging to SLF4J bridge is already installed, otherwise each record is logged twice. The handlers
+     * that were on the logger are always removed.
+     */
     public void setLogHandlerEnabled(boolean logHandlerEnabled) {
         this.logHandlerEnabled = logHandlerEnabled;
     }
@@ -200,6 +250,10 @@ public class BraintreeConfiguration {
         return logHandlerEnabled;
     }
 
+    /**
+     * The read timeout of the HTTP calls to Braintree, in milliseconds. When not set or 0, the Braintree SDK uses 60000
+     * (60 seconds).
+     */
     public void setHttpReadTimeout(Integer httpReadTimeout) {
         this.httpReadTimeout = httpReadTimeout;
     }

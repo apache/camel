@@ -232,6 +232,12 @@ public class CamelEventEndpoint extends DefaultEndpoint {
         return events;
     }
 
+    /**
+     * A comma-separated list of the event types to consume, as names of the CamelEvent.Type enum, ignoring case, for
+     * example RouteStarted,ExchangeFailed. A name that ends with * matches every type that starts with the text before
+     * it: Route* matches RouteStarted and also RoutesStarted, and * matches all types. An unknown name fails the
+     * creation of the endpoint.
+     */
     public void setEvents(String events) {
         this.events = events;
     }
@@ -240,6 +246,11 @@ public class CamelEventEndpoint extends DefaultEndpoint {
         return include;
     }
 
+    /**
+     * A comma-separated list of route IDs. The consumer drops a route event of another route, and an exchange event of
+     * an exchange that another route created. Events without a route, such as CamelContext and service events, are
+     * always consumed.
+     */
     public void setInclude(String include) {
         this.include = include;
     }
@@ -248,6 +259,11 @@ public class CamelEventEndpoint extends DefaultEndpoint {
         return exclude;
     }
 
+    /**
+     * A comma-separated list of route IDs. The consumer drops a route event of one of these routes, and an exchange
+     * event of an exchange that one of these routes created. It applies after the include option, and does not affect
+     * events without a route.
+     */
     public void setExclude(String exclude) {
         this.exclude = exclude;
     }
@@ -256,6 +272,11 @@ public class CamelEventEndpoint extends DefaultEndpoint {
         return customEventClass;
     }
 
+    /**
+     * The fully qualified name of an event class. The consumer drops an event that is not an instance of this class, in
+     * addition to the event types of the path. Use it with the Custom event type to consume only your own events of
+     * this class.
+     */
     public void setCustomEventClass(String customEventClass) {
         this.customEventClass = customEventClass;
     }
@@ -264,6 +285,10 @@ public class CamelEventEndpoint extends DefaultEndpoint {
         return async;
     }
 
+    /**
+     * Whether to put the events in a bounded queue that a pool of threads routes, so the thread that fires an event
+     * does not wait for the route. If false, the event is routed on the thread that fires it.
+     */
     public void setAsync(boolean async) {
         this.async = async;
     }
@@ -272,6 +297,9 @@ public class CamelEventEndpoint extends DefaultEndpoint {
         return asyncPoolSize;
     }
 
+    /**
+     * The number of threads that take the events from the queue and route them. Only used when async is true.
+     */
     public void setAsyncPoolSize(int asyncPoolSize) {
         this.asyncPoolSize = asyncPoolSize;
     }
@@ -280,6 +308,10 @@ public class CamelEventEndpoint extends DefaultEndpoint {
         return asyncQueueSize;
     }
 
+    /**
+     * The capacity of the bounded event queue used when async is enabled. When the queue is full, the backpressure
+     * policy determines the behavior. Only used when the async option is enabled.
+     */
     public void setAsyncQueueSize(int asyncQueueSize) {
         this.asyncQueueSize = asyncQueueSize;
     }
@@ -288,6 +320,12 @@ public class CamelEventEndpoint extends DefaultEndpoint {
         return backpressurePolicy;
     }
 
+    /**
+     * What happens to an event when the async queue is full. Block makes the thread that fires the event wait for
+     * space, Drop discards the event with a DEBUG log, and Fail discards the event and passes an IllegalStateException
+     * to the exception handler of the consumer, which logs it at WARN by default, or with bridgeErrorHandler=true hands
+     * it to the error handler of the route.
+     */
     public void setBackpressurePolicy(BackpressurePolicy backpressurePolicy) {
         this.backpressurePolicy = backpressurePolicy;
     }
@@ -296,6 +334,11 @@ public class CamelEventEndpoint extends DefaultEndpoint {
         return batchSize;
     }
 
+    /**
+     * The number of events to collect into one exchange, whose body is a java.util.List of the events. A batch is sent
+     * when it is full, and every batchTimeout with the events collected so far. With 0 or 1, each event is its own
+     * exchange, with the event as the body.
+     */
     public void setBatchSize(int batchSize) {
         this.batchSize = batchSize;
     }
@@ -304,6 +347,10 @@ public class CamelEventEndpoint extends DefaultEndpoint {
         return batchTimeout;
     }
 
+    /**
+     * The interval in milliseconds at which a timer sends the events collected so far, even if the batch is not full.
+     * Only used when batchSize is greater than 1.
+     */
     public void setBatchTimeout(long batchTimeout) {
         this.batchTimeout = batchTimeout;
     }

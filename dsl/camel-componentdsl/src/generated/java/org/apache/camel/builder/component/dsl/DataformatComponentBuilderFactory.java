@@ -41,7 +41,7 @@ public interface DataformatComponentBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-dataformat
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DataformatComponentBuilder dataformat() {
         return new DataformatComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface DataformatComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DataformatComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface DataformatComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DataformatComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

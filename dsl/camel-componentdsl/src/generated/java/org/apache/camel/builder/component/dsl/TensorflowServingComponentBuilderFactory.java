@@ -41,7 +41,7 @@ public interface TensorflowServingComponentBuilderFactory {
      * Since: 4.10
      * Maven coordinates: org.apache.camel:camel-tensorflow-serving
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TensorflowServingComponentBuilder tensorflowServing() {
         return new TensorflowServingComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface TensorflowServingComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default TensorflowServingComponentBuilder configuration(org.apache.camel.component.tensorflow.serving.TensorFlowServingConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -80,8 +80,8 @@ public interface TensorflowServingComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param modelName the value to set
-         * @return the dsl builder
+         * &#64;param modelName the value to set
+         * &#64;return the dsl builder
          */
         default TensorflowServingComponentBuilder modelName(java.lang.String modelName) {
             doSetProperty("modelName", modelName);
@@ -99,8 +99,8 @@ public interface TensorflowServingComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param modelVersion the value to set
-         * @return the dsl builder
+         * &#64;param modelVersion the value to set
+         * &#64;return the dsl builder
          */
         default TensorflowServingComponentBuilder modelVersion(java.lang.Long modelVersion) {
             doSetProperty("modelVersion", modelVersion);
@@ -117,8 +117,8 @@ public interface TensorflowServingComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param modelVersionLabel the value to set
-         * @return the dsl builder
+         * &#64;param modelVersionLabel the value to set
+         * &#64;return the dsl builder
          */
         default TensorflowServingComponentBuilder modelVersionLabel(java.lang.String modelVersionLabel) {
             doSetProperty("modelVersionLabel", modelVersionLabel);
@@ -135,8 +135,8 @@ public interface TensorflowServingComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param signatureName the value to set
-         * @return the dsl builder
+         * &#64;param signatureName the value to set
+         * &#64;return the dsl builder
          */
         default TensorflowServingComponentBuilder signatureName(java.lang.String signatureName) {
             doSetProperty("signatureName", signatureName);
@@ -155,8 +155,8 @@ public interface TensorflowServingComponentBuilderFactory {
          * Default: localhost:8500
          * Group: common
          * 
-         * @param target the value to set
-         * @return the dsl builder
+         * &#64;param target the value to set
+         * &#64;return the dsl builder
          */
         default TensorflowServingComponentBuilder target(java.lang.String target) {
             doSetProperty("target", target);
@@ -180,8 +180,8 @@ public interface TensorflowServingComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default TensorflowServingComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -202,8 +202,8 @@ public interface TensorflowServingComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TensorflowServingComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -218,8 +218,8 @@ public interface TensorflowServingComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param rpcDeadline the value to set
-         * @return the dsl builder
+         * &#64;param rpcDeadline the value to set
+         * &#64;return the dsl builder
          */
         default TensorflowServingComponentBuilder rpcDeadline(long rpcDeadline) {
             doSetProperty("rpcDeadline", rpcDeadline);
@@ -237,8 +237,8 @@ public interface TensorflowServingComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param credentials the value to set
-         * @return the dsl builder
+         * &#64;param credentials the value to set
+         * &#64;return the dsl builder
          */
         default TensorflowServingComponentBuilder credentials(io.grpc.ChannelCredentials credentials) {
             doSetProperty("credentials", credentials);

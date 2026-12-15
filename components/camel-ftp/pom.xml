@@ -32,7 +32,6 @@
     <description>Camel FTP support</description>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <camel.failsafe.parallel>true</camel.failsafe.parallel>
     </properties>
 

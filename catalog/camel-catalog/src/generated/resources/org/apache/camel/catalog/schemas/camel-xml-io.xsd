@@ -6370,7 +6370,7 @@ The correlation expression to use to calculate the correlation key.
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-The distribution ratio is a delimited String consisting of integer weights separated by delimiters for example 2,3,5.
+The distribution ratio is a delimited String consisting of integer weights separated by delimiters for example "2,3,5".
 The distributionRatio must match the number of endpoints and/or processors specified in the load balancer list.
 ]]>
             </xs:documentation>
@@ -6783,7 +6783,7 @@ Class name of the java type to use when unmarshalling.
             <xs:documentation xml:lang="en">
 <![CDATA[
 When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use
-JSON views to accomplish this. This option is to refer to the class which has JsonView annotations.
+JSON views to accomplish this. This option is to refer to the class which has @JsonView annotations.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -8065,7 +8065,7 @@ Whether to pretty print output nicely formatted. Default value: true
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to enable attribute mapping. When enabled, keys that start with _ or character will be mapped to an XML
+Whether to enable attribute mapping. When enabled, keys that start with _ or @ character will be mapped to an XML
 attribute, and vice versa. Default value: true
 ]]>
             </xs:documentation>
@@ -8224,7 +8224,7 @@ desired. Default value: false
             <xs:documentation xml:lang="en">
 <![CDATA[
 When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use
-JSON views to accomplish this. This option is to refer to the class which has JsonView annotations.
+JSON views to accomplish this. This option is to refer to the class which has @JsonView annotations.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -8461,7 +8461,7 @@ To overrule and use a specific encoding.
             <xs:documentation xml:lang="en">
 <![CDATA[
 To omit the XML declaration when marshalling, by setting the JAXB_FRAGMENT property on the JAXB marshaller. To marshal
-or unmarshal only part of the tree, or classes without the XmlRootElement annotation, use partClass and partNamespace
+or unmarshal only part of the tree, or classes without the @XmlRootElement annotation, use partClass and partNamespace
 instead. Default value: false
 ]]>
             </xs:documentation>
@@ -8645,7 +8645,7 @@ Class name of the java type to use when unmarshalling.
             <xs:documentation xml:lang="en">
 <![CDATA[
 When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use
-JSON views to accomplish this. This option is to refer to the class which has JsonView annotations.
+JSON views to accomplish this. This option is to refer to the class which has @JsonView annotations.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -9323,7 +9323,7 @@ Class name of the java type to use when unmarshalling.
             <xs:documentation xml:lang="en">
 <![CDATA[
 When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson you can use
-JSON views to accomplish this. This option is to refer to the class which has JsonView annotations.
+JSON views to accomplish this. This option is to refer to the class which has @JsonView annotations.
 ]]>
             </xs:documentation>
           </xs:annotation>

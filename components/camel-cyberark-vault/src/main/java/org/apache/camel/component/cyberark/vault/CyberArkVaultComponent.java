@@ -74,6 +74,9 @@ public class CyberArkVaultComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of the component share: each endpoint starts from a copy of it.
+     */
     public void setConfiguration(CyberArkVaultConfiguration configuration) {
         this.configuration = configuration;
     }

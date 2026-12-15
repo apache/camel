@@ -140,6 +140,10 @@ public class DataSetTestEndpoint extends MockEndpoint {
         return timeout;
     }
 
+    /**
+     * The time in milliseconds to wait for the next message when polling the expected bodies on startup: the polling
+     * stops when no message arrives within this time.
+     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
@@ -148,6 +152,10 @@ public class DataSetTestEndpoint extends MockEndpoint {
         return anyOrder;
     }
 
+    /**
+     * Whether the messages can arrive in any order. By default, they must arrive in the order in which the expected
+     * bodies were polled.
+     */
     public void setAnyOrder(boolean anyOrder) {
         this.anyOrder = anyOrder;
     }
@@ -156,6 +164,10 @@ public class DataSetTestEndpoint extends MockEndpoint {
         return split;
     }
 
+    /**
+     * Whether to split each polled body into several expected bodies by the delimiter option (by default, one expected
+     * body per line), for example to load a file in which each line is an expected message.
+     */
     public void setSplit(boolean split) {
         this.split = split;
     }
@@ -164,6 +176,11 @@ public class DataSetTestEndpoint extends MockEndpoint {
         return delimiter;
     }
 
+    /**
+     * The regular expression that splits the polled bodies when split is enabled. The default splits at each line break
+     * (a newline or carriage return), and empty parts are skipped. Only a body that is a String or a file (read as
+     * text) is split by it; a collection or array body is split into its elements.
+     */
     public void setDelimiter(String delimiter) {
         this.delimiter = delimiter;
     }

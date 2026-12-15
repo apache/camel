@@ -86,6 +86,11 @@ public class GoogleBigQuerySQLConfiguration implements Cloneable {
         return connectionFactory;
     }
 
+    /**
+     * The org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client.
+     * If not set, the connectionFactory of the component is used, and if that is not set either, the endpoint creates
+     * one from the serviceAccountKey and projectId options.
+     */
     public void setConnectionFactory(GoogleBigQueryConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
     }
@@ -94,6 +99,12 @@ public class GoogleBigQuerySQLConfiguration implements Cloneable {
         return queryString;
     }
 
+    /**
+     * The GoogleSQL (standard SQL) query or statement to run, or a resource with the query, such as
+     * classpath:query.sql, loaded when the producer starts. A named query parameter takes its value from the entry of
+     * that name of a Map body, else from the header of that name, and a ${name} placeholder is replaced by the text of
+     * the header or exchange property of that name.
+     */
     public GoogleBigQuerySQLConfiguration setQueryString(String queryString) {
         this.queryString = queryString;
         return this;
@@ -103,6 +114,10 @@ public class GoogleBigQuerySQLConfiguration implements Cloneable {
         return projectId;
     }
 
+    /**
+     * The ID of the Google Cloud project that runs the query jobs. The endpoint also sets it as the project of the
+     * BigQuery client that it creates.
+     */
     public GoogleBigQuerySQLConfiguration setProjectId(String projectId) {
         this.projectId = projectId;
         return this;
@@ -112,6 +127,11 @@ public class GoogleBigQuerySQLConfiguration implements Cloneable {
         return serviceAccountKey;
     }
 
+    /**
+     * The location of the JSON key file of the service account to authenticate with Google Cloud, such as a classpath:,
+     * file: or https: resource, or base64: followed by the Base64 encoded content of the file. If not set, Application
+     * Default Credentials are used. It is not used when a connectionFactory is set.
+     */
     public GoogleBigQuerySQLConfiguration setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
         return this;
@@ -121,6 +141,10 @@ public class GoogleBigQuerySQLConfiguration implements Cloneable {
         return pageToken;
     }
 
+    /**
+     * The token of the page of SELECT results to return, from the CamelGoogleBigQueryNextPageToken header of a previous
+     * call. If not set, the first page is returned. The CamelGoogleBigQueryPageToken header replaces it.
+     */
     public GoogleBigQuerySQLConfiguration setPageToken(String pageToken) {
         this.pageToken = pageToken;
         return this;
@@ -130,6 +154,9 @@ public class GoogleBigQuerySQLConfiguration implements Cloneable {
         return pageSize;
     }
 
+    /**
+     * The maximum number of rows in a page of SELECT results. With 0 or less, BigQuery chooses the page size.
+     */
     public GoogleBigQuerySQLConfiguration setPageSize(long pageSize) {
         this.pageSize = pageSize;
         return this;
@@ -139,6 +166,11 @@ public class GoogleBigQuerySQLConfiguration implements Cloneable {
         return outputType;
     }
 
+    /**
+     * How the producer returns the rows of a SELECT. SELECT_LIST returns one page as a List of Maps, with the
+     * CamelGoogleBigQueryNextPageToken and CamelGoogleBigQueryJobId headers. STREAM_LIST returns an Iterator of Maps
+     * that fetches all the pages while it is read, and sets no header.
+     */
     public GoogleBigQuerySQLConfiguration setOutputType(OutputType outputType) {
         this.outputType = outputType;
         return this;

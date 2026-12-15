@@ -41,7 +41,7 @@ public interface LuceneComponentBuilderFactory {
      * Since: 2.2
      * Maven coordinates: org.apache.camel:camel-lucene
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static LuceneComponentBuilder lucene() {
         return new LuceneComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface LuceneComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param analyzer the value to set
-         * @return the dsl builder
+         * &#64;param analyzer the value to set
+         * &#64;return the dsl builder
          */
         default LuceneComponentBuilder analyzer(org.apache.lucene.analysis.Analyzer analyzer) {
             doSetProperty("analyzer", analyzer);
@@ -86,8 +86,8 @@ public interface LuceneComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param indexDir the value to set
-         * @return the dsl builder
+         * &#64;param indexDir the value to set
+         * &#64;return the dsl builder
          */
         default LuceneComponentBuilder indexDir(java.io.File indexDir) {
             doSetProperty("indexDir", indexDir);
@@ -111,8 +111,8 @@ public interface LuceneComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default LuceneComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -130,8 +130,8 @@ public interface LuceneComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param maxHits the value to set
-         * @return the dsl builder
+         * &#64;param maxHits the value to set
+         * &#64;return the dsl builder
          */
         default LuceneComponentBuilder maxHits(int maxHits) {
             doSetProperty("maxHits", maxHits);
@@ -152,8 +152,8 @@ public interface LuceneComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param srcDir the value to set
-         * @return the dsl builder
+         * &#64;param srcDir the value to set
+         * &#64;return the dsl builder
          */
         default LuceneComponentBuilder srcDir(java.io.File srcDir) {
             doSetProperty("srcDir", srcDir);
@@ -174,8 +174,8 @@ public interface LuceneComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default LuceneComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -192,8 +192,8 @@ public interface LuceneComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param config the value to set
-         * @return the dsl builder
+         * &#64;param config the value to set
+         * &#64;return the dsl builder
          */
         default LuceneComponentBuilder config(org.apache.camel.component.lucene.LuceneConfiguration config) {
             doSetProperty("config", config);

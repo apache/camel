@@ -174,6 +174,10 @@ public class AlibabaOtsEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAlibabaOtsOperation header replaces this option for a request
+     * that the producer sends. If that header is not set, an exchange property of the same name replaces this option.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -182,6 +186,10 @@ public class AlibabaOtsEndpoint extends DefaultEndpoint {
         return endpoint;
     }
 
+    /**
+     * The endpoint of the Tablestore instance, which starts with http:// or https://, for example
+     * https://my-instance.cn-hangzhou.ots.aliyuncs.com. Not used when the otsClient option is set or autowired.
+     */
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
     }
@@ -190,6 +198,9 @@ public class AlibabaOtsEndpoint extends DefaultEndpoint {
         return instanceName;
     }
 
+    /**
+     * The name of the Tablestore instance. Not used when the otsClient option is set or autowired.
+     */
     public void setInstanceName(String instanceName) {
         this.instanceName = instanceName;
     }
@@ -198,6 +209,11 @@ public class AlibabaOtsEndpoint extends DefaultEndpoint {
         return accessKey;
     }
 
+    /**
+     * The AccessKey ID of the AccessKey pair for the requests that the producer sends to Tablestore. If not set, the
+     * accessKey of the serviceKeys option is used, and one of the two is required. Not used when the otsClient option
+     * is set or autowired.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -206,6 +222,11 @@ public class AlibabaOtsEndpoint extends DefaultEndpoint {
         return secretKey;
     }
 
+    /**
+     * The AccessKey secret of the AccessKey pair for the requests that the producer sends to Tablestore. If not set,
+     * the secretKey of the serviceKeys option is used, and one of the two is required. Not used when the otsClient
+     * option is set or autowired.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -214,6 +235,11 @@ public class AlibabaOtsEndpoint extends DefaultEndpoint {
         return serviceKeys;
     }
 
+    /**
+     * The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey is the
+     * AccessKey ID and its secretKey is the AccessKey secret. Each of the two is used when the option of the same name
+     * is not set. Not used when the otsClient option is set or autowired.
+     */
     public void setServiceKeys(ServiceKeys serviceKeys) {
         this.serviceKeys = serviceKeys;
     }
@@ -222,6 +248,13 @@ public class AlibabaOtsEndpoint extends DefaultEndpoint {
         return otsClient;
     }
 
+    /**
+     * To use a custom com.alicloud.openservices.tablestore.SyncClient. The producer sends its requests with this
+     * client, and the endpoint, instanceName, accessKey, secretKey and serviceKeys options are not used. The Camel
+     * endpoint does not shut down a client that is set or autowired. If no client is set or autowired, the Camel
+     * endpoint creates a SyncClient from these options. It creates this client when the producer processes its first
+     * message, and shuts it down when the Camel endpoint stops.
+     */
     public void setOtsClient(SyncClient otsClient) {
         lock.lock();
         try {

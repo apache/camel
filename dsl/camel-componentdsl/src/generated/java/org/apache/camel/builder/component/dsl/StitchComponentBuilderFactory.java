@@ -41,7 +41,7 @@ public interface StitchComponentBuilderFactory {
      * Since: 3.8
      * Maven coordinates: org.apache.camel:camel-stitch
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static StitchComponentBuilder stitch() {
         return new StitchComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface StitchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default StitchComponentBuilder configuration(org.apache.camel.component.stitch.StitchConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -81,8 +81,8 @@ public interface StitchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keyNames the value to set
-         * @return the dsl builder
+         * &#64;param keyNames the value to set
+         * &#64;return the dsl builder
          */
         default StitchComponentBuilder keyNames(java.lang.String keyNames) {
             doSetProperty("keyNames", keyNames);
@@ -106,8 +106,8 @@ public interface StitchComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default StitchComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -126,8 +126,8 @@ public interface StitchComponentBuilderFactory {
          * Default: EUROPE
          * Group: producer
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default StitchComponentBuilder region(org.apache.camel.component.stitch.client.StitchRegion region) {
             doSetProperty("region", region);
@@ -145,8 +145,8 @@ public interface StitchComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param stitchSchema the value to set
-         * @return the dsl builder
+         * &#64;param stitchSchema the value to set
+         * &#64;return the dsl builder
          */
         default StitchComponentBuilder stitchSchema(org.apache.camel.component.stitch.client.models.StitchSchema stitchSchema) {
             doSetProperty("stitchSchema", stitchSchema);
@@ -164,8 +164,8 @@ public interface StitchComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param connectionProvider the value to set
-         * @return the dsl builder
+         * &#64;param connectionProvider the value to set
+         * &#64;return the dsl builder
          */
         default StitchComponentBuilder connectionProvider(reactor.netty.resources.ConnectionProvider connectionProvider) {
             doSetProperty("connectionProvider", connectionProvider);
@@ -183,8 +183,8 @@ public interface StitchComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param httpClient the value to set
-         * @return the dsl builder
+         * &#64;param httpClient the value to set
+         * &#64;return the dsl builder
          */
         default StitchComponentBuilder httpClient(reactor.netty.http.client.HttpClient httpClient) {
             doSetProperty("httpClient", httpClient);
@@ -205,8 +205,8 @@ public interface StitchComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default StitchComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -225,8 +225,8 @@ public interface StitchComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param stitchClient the value to set
-         * @return the dsl builder
+         * &#64;param stitchClient the value to set
+         * &#64;return the dsl builder
          */
         default StitchComponentBuilder stitchClient(org.apache.camel.component.stitch.client.StitchClient stitchClient) {
             doSetProperty("stitchClient", stitchClient);
@@ -241,8 +241,8 @@ public interface StitchComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param token the value to set
-         * @return the dsl builder
+         * &#64;param token the value to set
+         * &#64;return the dsl builder
          */
         default StitchComponentBuilder token(java.lang.String token) {
             doSetProperty("token", token);

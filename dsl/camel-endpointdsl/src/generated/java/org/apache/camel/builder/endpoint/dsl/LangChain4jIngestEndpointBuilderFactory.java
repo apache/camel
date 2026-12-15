@@ -740,7 +740,8 @@ public interface LangChain4jIngestEndpointBuilderFactory {
          * The stable document id of the ingested payload, read when the
          * documentIdHeader endpoint option does not name another header. The
          * CamelLangChain4jIngestDocumentId exchange property, when set, takes
-         * precedence over any header.
+         * precedence over any header. An exchange without an id fails, as
+         * update and delete are built on it.
          * 
          * The option is a: {@code String} type.
          * 

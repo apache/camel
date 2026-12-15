@@ -1256,7 +1256,7 @@ public interface SpringAiChatEndpointBuilderFactory {
         /**
          * Spring AI ToolCallbacks to offer to the model as tools, next to the
          * ai-tool routes of tags; a route tool with the same name takes
-         * precedence. For the Tool methods of a bean, use
+         * precedence. For the &#64;Tool methods of a bean, use
          * List.of(MethodToolCallbackProvider.builder().toolObjects(bean).build().getToolCallbacks()).
          * 
          * The option is a:
@@ -1274,7 +1274,7 @@ public interface SpringAiChatEndpointBuilderFactory {
         /**
          * Spring AI ToolCallbacks to offer to the model as tools, next to the
          * ai-tool routes of tags; a route tool with the same name takes
-         * precedence. For the Tool methods of a bean, use
+         * precedence. For the &#64;Tool methods of a bean, use
          * List.of(MethodToolCallbackProvider.builder().toolObjects(bean).build().getToolCallbacks()).
          * 
          * The option will be converted to a
@@ -1291,9 +1291,9 @@ public interface SpringAiChatEndpointBuilderFactory {
         }
         /**
          * Values for the Spring AI ToolContext that a tool receives when the
-         * model calls it, such as a Tool method with a ToolContext parameter.
-         * The entries of the CamelSpringAiChatToolContext header are added to
-         * them and take precedence.
+         * model calls it, such as a &#64;Tool method with a ToolContext
+         * parameter. The entries of the CamelSpringAiChatToolContext header are
+         * added to them and take precedence.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1309,9 +1309,9 @@ public interface SpringAiChatEndpointBuilderFactory {
         }
         /**
          * Values for the Spring AI ToolContext that a tool receives when the
-         * model calls it, such as a Tool method with a ToolContext parameter.
-         * The entries of the CamelSpringAiChatToolContext header are added to
-         * them and take precedence.
+         * model calls it, such as a &#64;Tool method with a ToolContext
+         * parameter. The entries of the CamelSpringAiChatToolContext header are
+         * added to them and take precedence.
          * 
          * The option will be converted to a
          * <code>java.util.Map&lt;java.lang.String, java.lang.Object&gt;</code>

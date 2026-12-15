@@ -130,6 +130,10 @@ public class Plc4XEndpoint extends DefaultEndpoint implements EndpointServiceLoc
         return period;
     }
 
+    /**
+     * The delay in milliseconds between two reads of the trigger. It is required, and must be positive, when a trigger
+     * is set, and it is not used without a trigger.
+     */
     public void setPeriod(int period) {
         this.period = period;
     }
@@ -142,10 +146,21 @@ public class Plc4XEndpoint extends DefaultEndpoint implements EndpointServiceLoc
         return trigger;
     }
 
+    /**
+     * The PLC4X tag address of a Boolean tag that triggers the reading of the tags, such as coil:1 for Modbus. The
+     * consumer reads the trigger together with the tags every period milliseconds, and sends one message on each rising
+     * edge of the trigger: from false, or from no value read yet, to true. Without a trigger, the consumer reads the
+     * tags once, shortly after it starts. The polling consumer does not use it.
+     */
     public void setTrigger(String trigger) {
         this.trigger = trigger;
     }
 
+    /**
+     * Whether to open a new connection to the PLC before a read or write request, when the connection is lost or could
+     * not be opened when starting. When false, a lost connection stops the endpoint and the later requests fail, and a
+     * connection that could not be opened when starting is not tried again.
+     */
     public void setAutoReconnect(boolean autoReconnect) {
         this.autoReconnect = autoReconnect;
     }
@@ -370,6 +385,11 @@ public class Plc4XEndpoint extends DefaultEndpoint implements EndpointServiceLoc
         return driver;
     }
 
+    /**
+     * The PLC4X connection string of the PLC, such as s7://192.168.0.10 or modbus-tcp://192.168.0.10:502. Its scheme is
+     * the code of the PLC4X driver that connects to the PLC, whose jar must be on the classpath. The query parameters
+     * that are not options of this endpoint are passed to the driver as its configuration parameters.
+     */
     public void setDriver(String driver) {
         this.driver = driver;
     }
@@ -378,6 +398,11 @@ public class Plc4XEndpoint extends DefaultEndpoint implements EndpointServiceLoc
         return tags;
     }
 
+    /**
+     * The tags to read, as tag names to PLC4X tag addresses, such as tag.counter=holding-register:2:INT for Modbus. The
+     * syntax of a tag address depends on the driver. The tags are read in one read request, and the body is a Map of
+     * the tag names to the values read. The producer does not use them: it writes the tags in the message body.
+     */
     public void setTags(Map<String, String> tags) {
         this.tags = tags;
     }

@@ -530,7 +530,8 @@ public interface AWS2S3EndpointBuilderFactory {
          * default. The consumer gets each object right before routing its
          * exchange, so it does not hold a connection for every object of a
          * poll. To use another pool size, set the amazonS3Client option to an
-         * S3 client built with an HTTP client of that size.
+         * S3 client built with an HTTP client of that size. Deprecation note:
+         * This option has no effect and will be removed in a future release.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -552,7 +553,8 @@ public interface AWS2S3EndpointBuilderFactory {
          * default. The consumer gets each object right before routing its
          * exchange, so it does not hold a connection for every object of a
          * poll. To use another pool size, set the amazonS3Client option to an
-         * S3 client built with an HTTP client of that size.
+         * S3 client built with an HTTP client of that size. Deprecation note:
+         * This option has no effect and will be removed in a future release.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1316,8 +1318,9 @@ public interface AWS2S3EndpointBuilderFactory {
          * The access key ID of the AWS credentials, used together with the
          * secretKey option. The endpoint requires it, unless amazonS3Client is
          * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
-         * or useSessionCredentials is true. It is also required when
-         * useSessionCredentials is true.
+         * or useSessionCredentials is true. Session credentials
+         * (useSessionCredentials) use it too, together with the sessionToken
+         * option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1351,8 +1354,9 @@ public interface AWS2S3EndpointBuilderFactory {
          * The secret access key of the AWS credentials, used together with the
          * accessKey option. The endpoint requires it, unless amazonS3Client is
          * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
-         * or useSessionCredentials is true. It is also required when
-         * useSessionCredentials is true.
+         * or useSessionCredentials is true. Session credentials
+         * (useSessionCredentials) use it too, together with the sessionToken
+         * option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2885,8 +2889,9 @@ public interface AWS2S3EndpointBuilderFactory {
          * The access key ID of the AWS credentials, used together with the
          * secretKey option. The endpoint requires it, unless amazonS3Client is
          * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
-         * or useSessionCredentials is true. It is also required when
-         * useSessionCredentials is true.
+         * or useSessionCredentials is true. Session credentials
+         * (useSessionCredentials) use it too, together with the sessionToken
+         * option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2920,8 +2925,9 @@ public interface AWS2S3EndpointBuilderFactory {
          * The secret access key of the AWS credentials, used together with the
          * accessKey option. The endpoint requires it, unless amazonS3Client is
          * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
-         * or useSessionCredentials is true. It is also required when
-         * useSessionCredentials is true.
+         * or useSessionCredentials is true. Session credentials
+         * (useSessionCredentials) use it too, together with the sessionToken
+         * option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3833,8 +3839,9 @@ public interface AWS2S3EndpointBuilderFactory {
          * The access key ID of the AWS credentials, used together with the
          * secretKey option. The endpoint requires it, unless amazonS3Client is
          * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
-         * or useSessionCredentials is true. It is also required when
-         * useSessionCredentials is true.
+         * or useSessionCredentials is true. Session credentials
+         * (useSessionCredentials) use it too, together with the sessionToken
+         * option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3868,8 +3875,9 @@ public interface AWS2S3EndpointBuilderFactory {
          * The secret access key of the AWS credentials, used together with the
          * accessKey option. The endpoint requires it, unless amazonS3Client is
          * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
-         * or useSessionCredentials is true. It is also required when
-         * useSessionCredentials is true.
+         * or useSessionCredentials is true. Session credentials
+         * (useSessionCredentials) use it too, together with the sessionToken
+         * option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

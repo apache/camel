@@ -41,7 +41,7 @@ public interface MybatisBeanComponentBuilderFactory {
      * Since: 2.22
      * Maven coordinates: org.apache.camel:camel-mybatis
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MybatisBeanComponentBuilder mybatisBean() {
         return new MybatisBeanComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface MybatisBeanComponentBuilderFactory {
          * Default: SqlMapConfig.xml
          * Group: producer
          * 
-         * @param configurationUri the value to set
-         * @return the dsl builder
+         * &#64;param configurationUri the value to set
+         * &#64;return the dsl builder
          */
         default MybatisBeanComponentBuilder configurationUri(java.lang.String configurationUri) {
             doSetProperty("configurationUri", configurationUri);
@@ -92,8 +92,8 @@ public interface MybatisBeanComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MybatisBeanComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -114,8 +114,8 @@ public interface MybatisBeanComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MybatisBeanComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -134,8 +134,8 @@ public interface MybatisBeanComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param sqlSessionFactory the value to set
-         * @return the dsl builder
+         * &#64;param sqlSessionFactory the value to set
+         * &#64;return the dsl builder
          */
         default MybatisBeanComponentBuilder sqlSessionFactory(org.apache.ibatis.session.SqlSessionFactory sqlSessionFactory) {
             doSetProperty("sqlSessionFactory", sqlSessionFactory);
@@ -152,8 +152,8 @@ public interface MybatisBeanComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MybatisBeanComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -172,8 +172,8 @@ public interface MybatisBeanComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MybatisBeanComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);

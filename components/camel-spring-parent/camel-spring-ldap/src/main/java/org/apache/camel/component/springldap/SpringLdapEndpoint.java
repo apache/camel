@@ -122,6 +122,10 @@ public class SpringLdapEndpoint extends DefaultEndpoint {
         return templateName;
     }
 
+    /**
+     * The name of the Spring LDAP LdapTemplate bean in the registry that performs the operations. The context source of
+     * this template sets the LDAP URL, the credentials and, optionally, the base DN.
+     */
     public void setTemplateName(String templateName) {
         this.templateName = templateName;
     }
@@ -130,6 +134,15 @@ public class SpringLdapEndpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The LDAP operation to perform with the Map in the message body: search (the body becomes the List of the
+     * Attributes of the entries that match filter, searched from dn with the scope option), bind (creates the entry dn
+     * with the Attributes in attributes), unbind (deletes the entry dn, which must have no children), authenticate
+     * (finds the single entry below dn that matches filter and binds as it with password; no entry, several entries or
+     * a wrong password fail), modify_attributes (applies the ModificationItem array in modificationItems to the entry
+     * dn) or function_driven (calls the BiFunction in function with the LdapTemplate and the value of request, and the
+     * body becomes its result).
+     */
     public void setOperation(LdapOperation operation) {
         this.operation = operation;
     }
@@ -138,6 +151,12 @@ public class SpringLdapEndpoint extends DefaultEndpoint {
         return scope;
     }
 
+    /**
+     * The search scope (SearchControls) of the search operation: object searches only the entry dn itself, onelevel the
+     * direct children of dn, and subtree dn and all the entries below it. Only the search operation uses it;
+     * authenticate uses the default search scope of the LdapTemplate. The value is case-sensitive, and any other value
+     * searches the subtree.
+     */
     public void setScope(String scope) {
         this.scope = scope;
     }

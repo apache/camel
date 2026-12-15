@@ -75,6 +75,10 @@ public class FileWatchComponent extends DefaultComponent {
         return concurrentConsumers;
     }
 
+    /**
+     * The number of threads that take the events from the queue and route them. Increase it when the route is slower
+     * than the events arrive. With more than one thread, the events can be routed in another order than they occurred.
+     */
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -83,6 +87,10 @@ public class FileWatchComponent extends DefaultComponent {
         return queueSize;
     }
 
+    /**
+     * The maximum number of events in the queue between the pollThreads threads and the concurrentConsumers threads.
+     * When the queue is full, new events are dropped and a warning is logged once. A value of 0 or less means no limit.
+     */
     public void setQueueSize(int queueSize) {
         this.queueSize = queueSize;
     }
@@ -91,6 +99,14 @@ public class FileWatchComponent extends DefaultComponent {
         return pollThreads;
     }
 
+    /**
+     * The number of threads that read the events from the watch service of the directory and put them in the queue.
+     * Increase it when the log warns that an OVERFLOW occurred, which means that the file system dropped events. All
+     * the threads read the same watch service, and each one registers the watched directories again when the consumer
+     * starts (and hashes their files again when useFileHashing is enabled), so on a large tree a higher value makes the
+     * start slower. More threads can only help when the events come from several directories at the same time, as the
+     * events of one directory are read by one thread at a time.
+     */
     public void setPollThreads(int pollThreads) {
         this.pollThreads = pollThreads;
     }
@@ -99,6 +115,12 @@ public class FileWatchComponent extends DefaultComponent {
         return fileHasher;
     }
 
+    /**
+     * The io.methvin.watcher.hashing.FileHasher that hashes each file to drop duplicate events, such as a MODIFY event
+     * of a file whose hash did not change. The default #murmur3FFileHasher hashes the content, and so reads every file
+     * in the directory tree in full when the consumer starts; #lastModifiedTimeFileHasher uses the last modified time
+     * instead, which suits large files. Not used when useFileHashing is false.
+     */
     public void setFileHasher(FileHasher fileHasher) {
         this.fileHasher = fileHasher;
     }
@@ -107,6 +129,10 @@ public class FileWatchComponent extends DefaultComponent {
         return useFileHashing;
     }
 
+    /**
+     * Whether to hash the files with the fileHasher to drop duplicate events, as some platforms and JDKs report a
+     * change more than once. If false, no file is hashed, and the route can receive the same event more than once.
+     */
     public void setUseFileHashing(boolean useFileHashing) {
         this.useFileHashing = useFileHashing;
     }

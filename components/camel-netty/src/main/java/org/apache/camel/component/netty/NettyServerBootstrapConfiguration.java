@@ -279,6 +279,9 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return protocol;
     }
 
+    /**
+     * The transport protocol: tcp or udp.
+     */
     public void setProtocol(String protocol) {
         this.protocol = protocol;
     }
@@ -287,6 +290,11 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return host;
     }
 
+    /**
+     * The host name or IP address. For the consumer it is the local address to bind to, such as localhost, or 0.0.0.0
+     * for all network interfaces; a UDP consumer joins the multicast group when it is a multicast address. For the
+     * producer, and for a consumer in clientMode, it is the remote host to connect to.
+     */
     public void setHost(String host) {
         this.host = host;
     }
@@ -295,6 +303,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return port;
     }
 
+    /**
+     * The port number: the local port the consumer listens on, or the remote port that the producer (and a consumer in
+     * clientMode) connects to.
+     */
     public void setPort(int port) {
         this.port = port;
     }
@@ -303,6 +315,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return broadcast;
     }
 
+    /**
+     * Whether to set the SO_BROADCAST socket option on UDP channels, which allows sending datagrams to a broadcast
+     * address. Multicast does not need it: a UDP consumer whose host is a multicast address joins that group.
+     */
     public void setBroadcast(boolean broadcast) {
         this.broadcast = broadcast;
     }
@@ -311,6 +327,9 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return sendBufferSize;
     }
 
+    /**
+     * The size in bytes of the socket send buffer (SO_SNDBUF). Only used for UDP.
+     */
     public void setSendBufferSize(int sendBufferSize) {
         this.sendBufferSize = sendBufferSize;
     }
@@ -319,6 +338,9 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return receiveBufferSize;
     }
 
+    /**
+     * The size in bytes of the socket receive buffer (SO_RCVBUF). Only used for UDP.
+     */
     public void setReceiveBufferSize(int receiveBufferSize) {
         this.receiveBufferSize = receiveBufferSize;
     }
@@ -327,6 +349,11 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return receiveBufferSizePredictor;
     }
 
+    /**
+     * The size in bytes of the buffer that a UDP consumer allocates for each read (a Netty FixedRecvByteBufAllocator),
+     * which is the largest datagram it receives in full. When not set, Netty's default of 2048 bytes applies. Only used
+     * by the UDP consumer.
+     */
     public void setReceiveBufferSizePredictor(int receiveBufferSizePredictor) {
         this.receiveBufferSizePredictor = receiveBufferSizePredictor;
     }
@@ -335,6 +362,11 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return workerCount;
     }
 
+    /**
+     * The number of threads of the worker EventLoopGroup, which does the I/O of the channels. When 0 (not set), Netty's
+     * default applies: twice the number of CPU cores, or the value of the io.netty.eventLoopThreads system property.
+     * Not used when workerGroup is set.
+     */
     public void setWorkerCount(int workerCount) {
         this.workerCount = workerCount;
     }
@@ -343,6 +375,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return bossCount;
     }
 
+    /**
+     * The number of threads of the boss EventLoopGroup, which accepts the connections of a TCP server. Not used when
+     * bossGroup is set.
+     */
     public void setBossCount(int bossCount) {
         this.bossCount = bossCount;
     }
@@ -351,6 +387,11 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return keepAlive;
     }
 
+    /**
+     * Whether to set the SO_KEEPALIVE socket option on TCP connections (the connections of the producer, and the ones a
+     * TCP server accepts), so the operating system sends keep-alive probes on an idle connection and notices a peer
+     * that is gone. netty-http also uses it as the default of the Connection header (keep-alive or close).
+     */
     public void setKeepAlive(boolean keepAlive) {
         this.keepAlive = keepAlive;
     }
@@ -359,6 +400,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return tcpNoDelay;
     }
 
+    /**
+     * Whether to set the TCP_NODELAY socket option on TCP connections, which turns off Nagle's algorithm so small
+     * writes are sent at once instead of being combined.
+     */
     public void setTcpNoDelay(boolean tcpNoDelay) {
         this.tcpNoDelay = tcpNoDelay;
     }
@@ -367,6 +412,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return reuseAddress;
     }
 
+    /**
+     * Whether to set the SO_REUSEADDR socket option, which allows binding to a local address and port that a previous
+     * socket still holds (such as a connection in TIME_WAIT), for example when a server restarts.
+     */
     public void setReuseAddress(boolean reuseAddress) {
         this.reuseAddress = reuseAddress;
     }
@@ -375,6 +424,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return connectTimeout;
     }
 
+    /**
+     * The time in milliseconds to wait for a TCP connection to the remote server to be established (the Netty
+     * CONNECT_TIMEOUT_MILLIS option), used by the producer and by a consumer in clientMode. 0 means no timeout.
+     */
     public void setConnectTimeout(int connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -383,6 +436,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return backlog;
     }
 
+    /**
+     * The maximum number of incoming connections that wait to be accepted by the TCP server (SO_BACKLOG). The operating
+     * system may limit it. When 0 (not set), Netty uses the SOMAXCONN value of the operating system.
+     */
     public void setBacklog(int backlog) {
         this.backlog = backlog;
     }
@@ -391,6 +448,9 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return ssl;
     }
 
+    /**
+     * Whether to use SSL/TLS on the connections of this endpoint.
+     */
     public void setSsl(boolean ssl) {
         this.ssl = ssl;
     }
@@ -412,6 +472,9 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return sslHandler;
     }
 
+    /**
+     * A custom Netty SslHandler to use when ssl is true, instead of the one that Camel creates.
+     */
     public void setSslHandler(SslHandler sslHandler) {
         this.sslHandler = sslHandler;
     }
@@ -420,6 +483,9 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return sslContextParameters;
     }
 
+    /**
+     * The SSLContextParameters that configure SSL/TLS when ssl is true.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -439,6 +505,11 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return keyStoreResource;
     }
 
+    /**
+     * The keystore with the key and certificate of this endpoint, used when ssl is true and sslContextParameters is not
+     * set. Is loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the
+     * resource from different systems.
+     */
     public void setKeyStoreResource(String keyStoreResource) {
         this.keyStoreResource = keyStoreResource;
     }
@@ -447,6 +518,11 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return trustStoreResource;
     }
 
+    /**
+     * The truststore with the certificates that this endpoint trusts, used when ssl is true and sslContextParameters is
+     * not set. Is loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the
+     * resource from different systems.
+     */
     public void setTrustStoreResource(String trustStoreResource) {
         this.trustStoreResource = trustStoreResource;
     }
@@ -455,6 +531,9 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return keyStoreFormat;
     }
 
+    /**
+     * The type of the keystore and the truststore, such as JKS or PKCS12. Defaults to JKS if not set.
+     */
     public void setKeyStoreFormat(String keyStoreFormat) {
         this.keyStoreFormat = keyStoreFormat;
     }
@@ -463,6 +542,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return securityProvider;
     }
 
+    /**
+     * The algorithm of the KeyManagerFactory and the TrustManagerFactory, such as SunX509 or PKIX. Defaults to SunX509
+     * if not set.
+     */
     public void setSecurityProvider(String securityProvider) {
         this.securityProvider = securityProvider;
     }
@@ -482,6 +565,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return serverInitializerFactory;
     }
 
+    /**
+     * A custom ServerInitializerFactory that builds the channel pipeline (handlers, encoders and decoders) of the
+     * consumer, instead of the default one. Not used by netty-http.
+     */
     public void setServerInitializerFactory(ServerInitializerFactory serverInitializerFactory) {
         this.serverInitializerFactory = serverInitializerFactory;
     }
@@ -490,6 +577,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return nettyServerBootstrapFactory;
     }
 
+    /**
+     * A custom NettyServerBootstrapFactory that the consumer starts instead of creating its own server bootstrap. The
+     * consumer does not initialize it, and serverInitializerFactory is then not used. Not used by netty-http.
+     */
     public void setNettyServerBootstrapFactory(NettyServerBootstrapFactory nettyServerBootstrapFactory) {
         this.nettyServerBootstrapFactory = nettyServerBootstrapFactory;
     }
@@ -498,6 +589,13 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return options;
     }
 
+    /**
+     * Additional Netty channel options, each set with the option. prefix and the name of a Netty ChannelOption
+     * constant, for example option.SO_LINGER=5. Only channel options with a boolean or integer value (such as
+     * SO_LINGER, SO_TIMEOUT, IP_TOS, IP_MULTICAST_TTL or WRITE_SPIN_COUNT) are recognized; other names are ignored. The
+     * producer sets them on the channels it opens (it skips the child. options). The consumer passes the values to
+     * Netty as text, which Netty rejects for these options, so the consumer fails to start.
+     */
     public void setOptions(Map<String, Object> options) {
         this.options = options;
     }
@@ -506,6 +604,11 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return nativeTransport;
     }
 
+    /**
+     * Whether to use a Netty native transport (epoll on Linux, kqueue on macOS and BSD) instead of NIO. The
+     * netty-transport-native-epoll or netty-transport-native-kqueue JAR for the operating system must be on the
+     * classpath; the endpoint fails to start when neither transport is available.
+     */
     public void setNativeTransport(boolean nativeTransport) {
         this.nativeTransport = nativeTransport;
     }
@@ -514,6 +617,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return bossGroup;
     }
 
+    /**
+     * An explicit EventLoopGroup to use as the boss group of a TCP server, which accepts the connections, for example
+     * to share it among several consumers. When not set, each consumer creates its own with bossCount threads.
+     */
     public void setBossGroup(EventLoopGroup bossGroup) {
         this.bossGroup = bossGroup;
     }
@@ -522,6 +629,11 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return workerGroup;
     }
 
+    /**
+     * An explicit EventLoopGroup to use as the worker group, which does the I/O of the channels, for example to share
+     * it among several consumers and producers. When not set, each consumer and producer creates its own with
+     * workerCount threads.
+     */
     public void setWorkerGroup(EventLoopGroup workerGroup) {
         this.workerGroup = workerGroup;
     }
@@ -530,6 +642,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return channelGroup;
     }
 
+    /**
+     * An explicit Netty ChannelGroup in which a TCP server (consumer) or the producer keeps its open channels, and
+     * closes them when it stops. When not set, each creates its own.
+     */
     public void setChannelGroup(ChannelGroup channelGroup) {
         this.channelGroup = channelGroup;
     }
@@ -538,6 +654,11 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return networkInterface;
     }
 
+    /**
+     * The name of the network interface (such as eth0) for UDP multicast: a UDP consumer whose host is a multicast
+     * address joins the group on it (lo when not set), and the producer sends multicast datagrams through it
+     * (IP_MULTICAST_IF).
+     */
     public void setNetworkInterface(String networkInterface) {
         this.networkInterface = networkInterface;
     }
@@ -546,6 +667,9 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return enabledProtocols;
     }
 
+    /**
+     * The SSL/TLS protocols to enable, as a comma-separated list. Not used when sslContextParameters is set.
+     */
     public void setEnabledProtocols(String enabledProtocols) {
         this.enabledProtocols = enabledProtocols;
     }
@@ -554,6 +678,11 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return reconnect;
     }
 
+    /**
+     * Whether a consumer in clientMode connects again when the connection is closed or cannot be made. If the first
+     * connection fails, the consumer then starts without a connection and keeps trying; when false, the consumer fails
+     * to start.
+     */
     public void setReconnect(boolean reconnect) {
         this.reconnect = reconnect;
     }
@@ -562,6 +691,9 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return reconnectInterval;
     }
 
+    /**
+     * The time in milliseconds that a consumer in clientMode waits before each attempt to connect again.
+     */
     public void setReconnectInterval(int reconnectInterval) {
         this.reconnectInterval = reconnectInterval;
     }
@@ -570,6 +702,11 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return unixDomainSocketPath;
     }
 
+    /**
+     * The path of a Unix domain socket that the TCP server (consumer) or the producer uses instead of a TCP socket.
+     * Host and port are still required, but are not used. Requires nativeTransport=true, and is not used with
+     * clientMode or UDP.
+     */
     public void setUnixDomainSocketPath(String unixDomainSocketPath) {
         this.unixDomainSocketPath = unixDomainSocketPath;
     }
@@ -578,6 +715,10 @@ public class NettyServerBootstrapConfiguration implements Cloneable {
         return shutdownTimeout;
     }
 
+    /**
+     * The maximum time in milliseconds that a stopping TCP consumer waits for its channels to close and for each of its
+     * thread pools to shut down. It continues after that time without waiting further.
+     */
     public void setShutdownTimeout(int shutdownTimeout) {
         this.shutdownTimeout = shutdownTimeout;
     }

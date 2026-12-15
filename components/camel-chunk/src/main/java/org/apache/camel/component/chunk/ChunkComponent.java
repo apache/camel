@@ -32,7 +32,10 @@ public class ChunkComponent extends DefaultComponent {
                             + " the CamelChunkTemplate header instead of the resourceUri. If false, the producer ignores both"
                             + " headers. Enable it only when the route sets these headers, not a message sender.")
     private boolean allowTemplateFromHeader;
-    @Metadata
+    @Metadata(description = "Sets whether the context map should allow access to all details. By default only the "
+                            + "message body and headers can be accessed. This option can be enabled for full access "
+                            + "to the current Exchange and CamelContext. Doing so imposes a potential security risk as "
+                            + "this opens access to the full power of CamelContext API.")
     private boolean allowContextMapAll;
 
     public ChunkComponent() {
@@ -52,6 +55,11 @@ public class ChunkComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer uses the template of the CamelChunkResourceUri header or the template text of the
+     * CamelChunkTemplate header instead of the resourceUri. If false, the producer ignores both headers. Enable it only
+     * when the route sets these headers, not a message sender.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -62,8 +70,8 @@ public class ChunkComponent extends DefaultComponent {
 
     /**
      * Sets whether the context map should allow access to all details. By default only the message body and headers can
-     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose
-     * a potential security risk as this opens access to the full power of CamelContext API.
+     * be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so
+     * imposes a potential security risk as this opens access to the full power of CamelContext API.
      */
     public void setAllowContextMapAll(boolean allowContextMapAll) {
         this.allowContextMapAll = allowContextMapAll;

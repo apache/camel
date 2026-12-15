@@ -41,7 +41,7 @@ public interface ServletComponentBuilderFactory {
      * Since: 2.0
      * Maven coordinates: org.apache.camel:camel-servlet
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ServletComponentBuilder servlet() {
         return new ServletComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface ServletComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -92,8 +92,8 @@ public interface ServletComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param muteException the value to set
-         * @return the dsl builder
+         * &#64;param muteException the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder muteException(boolean muteException) {
             doSetProperty("muteException", muteException);
@@ -112,8 +112,8 @@ public interface ServletComponentBuilderFactory {
          * Default: CamelServlet
          * Group: consumer
          * 
-         * @param servletName the value to set
-         * @return the dsl builder
+         * &#64;param servletName the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder servletName(java.lang.String servletName) {
             doSetProperty("servletName", servletName);
@@ -126,8 +126,8 @@ public interface ServletComponentBuilderFactory {
          * attachments on the Camel message, keyed by the part (form field) name
          * and with the part headers as attachment headers. The parts are read
          * with HttpServletRequest.getParts(), which the Servlet API allows only
-         * for a servlet with a multipart configuration (MultipartConfig, or
-         * multipart-config in web.xml), so configure one for the
+         * for a servlet with a multipart configuration (&#64;MultipartConfig,
+         * or multipart-config in web.xml), so configure one for the
          * CamelHttpTransportServlet. Enabling it turns on disableStreamCache;
          * an explicit disableStreamCache=false fails the endpoint creation.
          * This is the default of the endpoints, also of the Rest DSL consumers.
@@ -137,8 +137,8 @@ public interface ServletComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param attachmentMultipartBinding the value to set
-         * @return the dsl builder
+         * &#64;param attachmentMultipartBinding the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder attachmentMultipartBinding(boolean attachmentMultipartBinding) {
             doSetProperty("attachmentMultipartBinding", attachmentMultipartBinding);
@@ -158,8 +158,8 @@ public interface ServletComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param fileNameExtWhitelist the value to set
-         * @return the dsl builder
+         * &#64;param fileNameExtWhitelist the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder fileNameExtWhitelist(java.lang.String fileNameExtWhitelist) {
             doSetProperty("fileNameExtWhitelist", fileNameExtWhitelist);
@@ -178,8 +178,8 @@ public interface ServletComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param httpRegistry the value to set
-         * @return the dsl builder
+         * &#64;param httpRegistry the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder httpRegistry(org.apache.camel.http.common.HttpRegistry httpRegistry) {
             doSetProperty("httpRegistry", httpRegistry);
@@ -202,8 +202,8 @@ public interface ServletComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param allowJavaSerializedObject the value to set
-         * @return the dsl builder
+         * &#64;param allowJavaSerializedObject the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder allowJavaSerializedObject(boolean allowJavaSerializedObject) {
             doSetProperty("allowJavaSerializedObject", allowJavaSerializedObject);
@@ -224,8 +224,8 @@ public interface ServletComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -244,8 +244,8 @@ public interface ServletComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpBinding the value to set
-         * @return the dsl builder
+         * &#64;param httpBinding the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder httpBinding(org.apache.camel.http.common.HttpBinding httpBinding) {
             doSetProperty("httpBinding", httpBinding);
@@ -265,8 +265,8 @@ public interface ServletComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param httpConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder httpConfiguration(org.apache.camel.http.common.HttpConfiguration httpConfiguration) {
             doSetProperty("httpConfiguration", httpConfiguration);
@@ -283,8 +283,8 @@ public interface ServletComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -304,8 +304,8 @@ public interface ServletComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param deserializationFilter the value to set
-         * @return the dsl builder
+         * &#64;param deserializationFilter the value to set
+         * &#64;return the dsl builder
          */
         default ServletComponentBuilder deserializationFilter(java.lang.String deserializationFilter) {
             doSetProperty("deserializationFilter", deserializationFilter);

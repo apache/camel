@@ -110,6 +110,10 @@ public class InfinispanEmbeddedComponent extends InfinispanComponent {
         return manager;
     }
 
+    /**
+     * The configuration of the component, which each endpoint copies and then changes with its own options. The cache
+     * manager of the component uses only this configuration.
+     */
     public void setConfiguration(InfinispanEmbeddedConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -227,6 +227,10 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return entityClassName;
     }
 
+    /**
+     * The fully qualified class name of the Hibernate entity. It is the result type of the selection query and the
+     * entity type of the natural-id lookup. The mutation query and the stateless operations do not use it.
+     */
     public void setEntityClassName(String entityClassName) {
         this.entityClassName = entityClassName;
     }
@@ -258,6 +262,11 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return selectionQuery;
     }
 
+    /**
+     * The HQL selection query, for example from MyEntity where status = :status. The consumer runs it on each poll and
+     * routes one message per entity. The producer sets the result list as the body, and binds the named parameters from
+     * the CamelHibernateParameters header.
+     */
     public void setSelectionQuery(String selectionQuery) {
         this.selectionQuery = selectionQuery;
     }
@@ -266,6 +275,10 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return mutationQuery;
     }
 
+    /**
+     * The HQL update, delete or insert statement that the producer executes. The named parameters are bound from the
+     * CamelHibernateParameters header, and the body is set to the number of affected rows.
+     */
     public void setMutationQuery(String mutationQuery) {
         this.mutationQuery = mutationQuery;
     }
@@ -274,6 +287,10 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return readOnly;
     }
 
+    /**
+     * Whether to run the selection query read-only, so that Hibernate does not track changes of the loaded entities.
+     * The session that the component opens is read-only by default too. Other operations are not affected.
+     */
     public void setReadOnly(boolean readOnly) {
         this.readOnly = readOnly;
     }
@@ -282,6 +299,11 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return naturalIdParameters;
     }
 
+    /**
+     * The values of the natural-id attributes for a lookup by natural id, keyed by attribute name, for example
+     * naturalId.email=${header.email}. String values are evaluated as Simple expressions. Entries of the
+     * CamelHibernateParameters header are added and replace values of the same name.
+     */
     public void setNaturalIdParameters(Map<String, Object> naturalIdParameters) {
         this.naturalIdParameters = naturalIdParameters;
     }
@@ -290,6 +312,11 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return filters;
     }
 
+    /**
+     * The Hibernate filters to enable on the session, with their parameter values, for example
+     * filter.tenantFilter.tenantId=tenant-a. Values from the URI are strings; a #bean reference passes another type.
+     * The stateless operations do not use filters.
+     */
     public void setFilters(Map<String, Map<String, Object>> filters) {
         this.filters = filters;
     }
@@ -298,6 +325,10 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return tenantIdentifier;
     }
 
+    /**
+     * The tenant identifier of the Hibernate sessions that the consumer and the producer open, for a multi-tenant
+     * SessionFactory. If not set, the session uses no tenant identifier.
+     */
     public void setTenantIdentifier(String tenantIdentifier) {
         this.tenantIdentifier = tenantIdentifier;
     }
@@ -306,6 +337,10 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return statelessOperation;
     }
 
+    /**
+     * Insert or upsert the entity of the message body with a Hibernate StatelessSession, in its own transaction. The
+     * body is left unchanged.
+     */
     public void setStatelessOperation(StatelessOperation statelessOperation) {
         this.statelessOperation = statelessOperation;
     }
@@ -314,6 +349,11 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return streaming;
     }
 
+    /**
+     * Whether the producer sets the result of the selection query as a java.util.stream.Stream instead of a List. A
+     * session that the producer opens stays open until the stream is closed or the exchange completes. The producer
+     * fails in a transacted exchange.
+     */
     public void setStreaming(boolean streaming) {
         this.streaming = streaming;
     }
@@ -322,6 +362,11 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return skipLocked;
     }
 
+    /**
+     * Whether the consumer locks the selected rows with a pessimistic write lock and skips rows that another
+     * transaction has locked (SKIP LOCKED), so that several consumers can poll the same table. The database and its
+     * Hibernate dialect must support it.
+     */
     public void setSkipLocked(boolean skipLocked) {
         this.skipLocked = skipLocked;
     }
@@ -330,6 +375,9 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return maximumResults;
     }
 
+    /**
+     * The maximum number of entities that the consumer selects in one poll. The default 0 means no limit.
+     */
     public void setMaximumResults(int maximumResults) {
         this.maximumResults = maximumResults;
     }
@@ -338,6 +386,11 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         return consumeDelete;
     }
 
+    /**
+     * Whether the consumer deletes each entity after it is processed successfully. The deletes are committed with the
+     * poll transaction. If false, the selection query must exclude processed entities, otherwise they are consumed
+     * again in the next poll.
+     */
     public void setConsumeDelete(boolean consumeDelete) {
         this.consumeDelete = consumeDelete;
     }

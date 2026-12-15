@@ -39,7 +39,7 @@ public interface VertxComponentBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-vertx
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static VertxComponentBuilder vertx() {
         return new VertxComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface VertxComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param host the value to set
-         * @return the dsl builder
+         * &#64;param host the value to set
+         * &#64;return the dsl builder
          */
         default VertxComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
@@ -84,8 +84,8 @@ public interface VertxComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param port the value to set
-         * @return the dsl builder
+         * &#64;param port the value to set
+         * &#64;return the dsl builder
          */
         default VertxComponentBuilder port(int port) {
             doSetProperty("port", port);
@@ -104,8 +104,8 @@ public interface VertxComponentBuilderFactory {
          * Default: 60
          * Group: common
          * 
-         * @param timeout the value to set
-         * @return the dsl builder
+         * &#64;param timeout the value to set
+         * &#64;return the dsl builder
          */
         default VertxComponentBuilder timeout(int timeout) {
             doSetProperty("timeout", timeout);
@@ -124,8 +124,8 @@ public interface VertxComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param vertx the value to set
-         * @return the dsl builder
+         * &#64;param vertx the value to set
+         * &#64;return the dsl builder
          */
         default VertxComponentBuilder vertx(io.vertx.core.Vertx vertx) {
             doSetProperty("vertx", vertx);
@@ -143,8 +143,8 @@ public interface VertxComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param vertxOptions the value to set
-         * @return the dsl builder
+         * &#64;param vertxOptions the value to set
+         * &#64;return the dsl builder
          */
         default VertxComponentBuilder vertxOptions(io.vertx.core.VertxOptions vertxOptions) {
             doSetProperty("vertxOptions", vertxOptions);
@@ -171,8 +171,8 @@ public interface VertxComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default VertxComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -196,8 +196,8 @@ public interface VertxComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default VertxComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -218,8 +218,8 @@ public interface VertxComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default VertxComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -239,8 +239,8 @@ public interface VertxComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param vertxFactory the value to set
-         * @return the dsl builder
+         * &#64;param vertxFactory the value to set
+         * &#64;return the dsl builder
          */
         default VertxComponentBuilder vertxFactory(io.vertx.core.VertxBuilder vertxFactory) {
             doSetProperty("vertxFactory", vertxFactory);

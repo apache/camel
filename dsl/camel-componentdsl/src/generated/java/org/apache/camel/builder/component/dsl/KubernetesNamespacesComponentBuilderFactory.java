@@ -41,7 +41,7 @@ public interface KubernetesNamespacesComponentBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-kubernetes
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KubernetesNamespacesComponentBuilder kubernetesNamespaces() {
         return new KubernetesNamespacesComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface KubernetesNamespacesComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param kubernetesClient the value to set
-         * @return the dsl builder
+         * &#64;param kubernetesClient the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesNamespacesComponentBuilder kubernetesClient(io.fabric8.kubernetes.client.KubernetesClient kubernetesClient) {
             doSetProperty("kubernetesClient", kubernetesClient);
@@ -92,8 +92,8 @@ public interface KubernetesNamespacesComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesNamespacesComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -117,8 +117,8 @@ public interface KubernetesNamespacesComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesNamespacesComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -139,8 +139,8 @@ public interface KubernetesNamespacesComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KubernetesNamespacesComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

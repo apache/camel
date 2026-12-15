@@ -133,6 +133,10 @@ public class IgniteMessagingEndpoint extends AbstractIgniteEndpoint {
         return topic;
     }
 
+    /**
+     * The Ignite topic to send messages to, or to receive messages from. The CamelIgniteMessagingTopic header overrides
+     * it for the producer.
+     */
     public void setTopic(String topic) {
         this.topic = topic;
     }
@@ -141,6 +145,11 @@ public class IgniteMessagingEndpoint extends AbstractIgniteEndpoint {
         return clusterGroupExpression;
     }
 
+    /**
+     * A ClusterGroupExpression that returns the ClusterGroup whose nodes the producer sends the messages to
+     * (Ignite.message(ClusterGroup)). By default all nodes of the cluster. The consumer listens on the local node
+     * (IgniteMessaging.localListen), and receives the messages of the topic from any node.
+     */
     public void setClusterGroupExpression(ClusterGroupExpression clusterGroupExpression) {
         this.clusterGroupExpression = clusterGroupExpression;
     }
@@ -149,6 +158,11 @@ public class IgniteMessagingEndpoint extends AbstractIgniteEndpoint {
         return timeout;
     }
 
+    /**
+     * For the ORDERED send mode, how long in milliseconds a message that arrives out of order waits for the messages
+     * ordered ahead of it; when it expires, the missing messages are skipped. 0 uses the networkTimeout of the
+     * IgniteConfiguration. Required with ORDERED, not used with UNORDERED.
+     */
     public void setTimeout(Long timeout) {
         this.timeout = timeout;
     }
@@ -157,6 +171,11 @@ public class IgniteMessagingEndpoint extends AbstractIgniteEndpoint {
         return sendMode;
     }
 
+    /**
+     * How the producer sends: UNORDERED with IgniteMessaging.send, or ORDERED with IgniteMessaging.sendOrdered, which
+     * delivers the messages of the topic in the order they were sent and needs the timeout option. Ignite does not
+     * allow ordered and unordered messages on the same topic.
+     */
     public void setSendMode(IgniteMessagingSendMode sendMode) {
         this.sendMode = sendMode;
     }

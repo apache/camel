@@ -103,15 +103,27 @@ public class ProcessorDevConsole extends AbstractDevConsole {
             @Metadata(description = "The processors (only present when no action was requested)") List<ProcessorEntry> processors) {
     }
 
+    /**
+     * Filters the processors by processor ID, route ID or source location, as an exact name, a wildcard pattern ending
+     * with *, or a regular expression (case insensitive). With an action: a comma separated list of patterns matched
+     * against the processor ID or route ID, and unset acts on all processors
+     */
     @Metadata(label = "query",
               description = "Filters the processors by processor ID, route ID or source location, as an exact name, a wildcard pattern ending with *, or a regular expression (case insensitive). With an action: a comma separated list of patterns matched against the processor ID or route ID, and unset acts on all processors",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Maximum number of processors to return; unset returns all
+     */
     @Metadata(label = "query", description = "Maximum number of processors to return; unset returns all",
               javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
+    /**
+     * The action to run on the processors that match the filter: start, stop, enable or disable. When set, the action
+     * runs and no processors are returned
+     */
     @Metadata(label = "query",
               description = "The action to run on the processors that match the filter: start, stop, enable or disable. When set, the action runs and no processors are returned",
               javaType = "java.lang.String", enums = "start,stop,enable,disable")

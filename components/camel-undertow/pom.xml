@@ -32,7 +32,6 @@
     <name>Camel :: Undertow</name>
 
     <properties>
-        <camel.option.docs.strict>true</camel.option.docs.strict>
         <camel.surefire.fork.additional-vmargs>-Dio.undertow.client.https.disableEndpointIdentification=true</camel.surefire.fork.additional-vmargs>
     </properties>
 

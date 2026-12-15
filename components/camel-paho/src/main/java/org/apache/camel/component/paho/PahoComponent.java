@@ -69,6 +69,10 @@ public class PahoComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration that each endpoint copies its options from. The options of the endpoint URI override the
+     * copied values.
+     */
     public void setConfiguration(PahoConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -77,6 +81,12 @@ public class PahoComponent extends DefaultComponent {
         return client;
     }
 
+    /**
+     * A shared org.eclipse.paho.client.mqttv3.MqttClient, already connected, that the consumers and producers of all
+     * endpoints use instead of creating their own clients. Camel does not connect, disconnect or close this client, and
+     * does not apply the connection options to it, such as brokerUrl, clientId, persistence, keepAliveInterval,
+     * automaticReconnect, the will and the security options.
+     */
     public void setClient(MqttClient client) {
         this.client = client;
     }

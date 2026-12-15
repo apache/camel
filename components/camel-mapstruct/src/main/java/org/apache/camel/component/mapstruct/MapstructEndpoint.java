@@ -82,6 +82,11 @@ public class MapstructEndpoint extends DefaultEndpoint {
         return className;
     }
 
+    /**
+     * The fully qualified class name of the type to convert the message body to. The class is loaded when the endpoint
+     * is created. The body is converted with the Camel type converters, which include a converter for each mapping
+     * method of the MapStruct mappers that the component found; a body that already is of this type is left as it is.
+     */
     public void setClassName(String className) {
         this.className = className;
     }
@@ -90,6 +95,11 @@ public class MapstructEndpoint extends DefaultEndpoint {
         return mandatory;
     }
 
+    /**
+     * Whether the message body must be converted. When true, a body that no type converter can convert to the className
+     * type fails the exchange with an InvalidPayloadException. When false, such a body is replaced with null. A null
+     * body is never converted.
+     */
     public void setMandatory(boolean mandatory) {
         this.mandatory = mandatory;
     }

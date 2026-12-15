@@ -23,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 import org.aesh.command.CommandDefinition;
@@ -31,17 +32,21 @@ import org.apache.camel.dsl.jbang.core.commands.CamelCommand;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
+import org.apache.camel.dsl.jbang.run.common.VersionHelper;
 import org.apache.camel.main.download.DownloadException;
 import org.apache.camel.main.download.MavenDependencyDownloader;
 
 /**
- * Command to update a Camel project to a specified version. This command supports updating projects for different
- * runtimes such as Camel Main, Spring Boot, and Quarkus. It uses Maven and OpenRewrite to apply the necessary updates.
+ * Command to update a Camel project to a version, by default the Camel version of the Camel CLI. This command supports
+ * updating projects for different runtimes such as Camel Main, Spring Boot, and Quarkus. It uses Maven and OpenRewrite
+ * to apply the necessary updates: the recipes of a release of the Camel upgrade recipes, or the LTS recipe of a later
+ * release for a patch release of an LTS line. A project is not downgraded.
  */
 @CommandDefinition(name = "run", description = "Update Camel project", generateHelp = true, sortOptions = true,
                    footer = {
                            "Examples:",
-                           "  camel update run" })
+                           "  camel update run",
+                           "  camel update run 4.18.6 --runtime=spring-boot --dry-run" })
 public class UpdateRun extends CamelCommand {
 
     @Mixin
@@ -53,22 +58,45 @@ public class UpdateRun extends CamelCommand {
     /**
      * Executes the update command for a Camel project. This method determines the appropriate Maven command based on
      * the runtime type (Camel Main, Spring Boot, or Quarkus) and executes it to update the project to the specified
-     * version.
+     * version, or to the Camel version of the Camel CLI (Camel Main and Spring Boot). The update fails when the project
+     * uses a newer Camel version.
      *
      * @return           the exit code of the update process (0 for success, -1 for failure)
      * @throws Exception if an error occurs during the update process
      */
     @Override
     public Integer doCall() throws Exception {
-        if (!Files.isRegularFile(projectDir.resolve("pom.xml"))) {
+        boolean defaultVersion = updateMixin.version == null || updateMixin.version.isBlank();
+        if (defaultVersion) {
+            updateMixin.version = defaultVersion();
+        }
+
+        Path pom = projectDir.resolve("pom.xml");
+        if (!Files.isRegularFile(pom)) {
             printer().printErr("No Maven project found in the current directory: run camel update run in the directory "
                                + "with the pom.xml of the project to update");
             return CliExitCode.FILE_NOT_FOUND;
         }
 
+        // the recipes set the Camel version, also to an older one; LATEST and RELEASE are checked once resolved
+        boolean selector = CamelUpdate.isVersionSelector(updateMixin.version);
+        if (updateMixin.runtime != RuntimeType.quarkus && !selector
+                && downgrades(pom, updateMixin.version, defaultVersion ? ", the version of this Camel CLI" : "")) {
+            return CliExitCode.FAILURE;
+        }
+        if (defaultVersion) {
+            printer().println("Updating to Camel " + updateMixin.version + ", the version of this Camel CLI");
+        }
+
         List<String> command = new ArrayList<>();
         try (MavenDependencyDownloader downloader = createDownloader()) {
             downloader.setRepositories(updateMixin.mavenResolver.repos());
+            if (updateMixin.runtime != RuntimeType.quarkus) {
+                // --download and --fresh are for the update of Camel Main and Spring Boot: the Quarkus update looks up
+                // the Camel Quarkus versions as before
+                downloader.setDownload(updateMixin.mavenResolver.download());
+                downloader.setFresh(updateMixin.mavenResolver.fresh());
+            }
             downloader.start();
 
             Update update = null;
@@ -78,23 +106,89 @@ public class UpdateRun extends CamelCommand {
 
                     command = update.command();
                 } else {
-                    update = new CamelUpdate(updateMixin, downloader);
+                    CamelUpdate camelUpdate = new CamelUpdate(updateMixin, downloader);
+                    update = camelUpdate;
 
-                    command = update.command();
+                    ResolvedRecipes resolved = camelUpdate.resolve();
+                    if (selector) {
+                        // the version of the recipes that LATEST or RELEASE resolved to
+                        String coordinates = resolved.recipeArtifactCoordinates();
+                        String recipesVersion = coordinates.substring(coordinates.lastIndexOf(':') + 1);
+                        if (downgrades(pom, recipesVersion, " (" + updateMixin.version + ")")) {
+                            return CliExitCode.FAILURE;
+                        }
+                    }
+                    command = camelUpdate.command(resolved);
                 }
             } catch (CamelUpdateException ex) {
                 printer().printErr(ex.getMessage());
 
                 return CliExitCode.FAILURE;
             } catch (DownloadException e) {
-                printer().printErr("Cannot download what the update to Camel " + updateMixin.version + " needs: "
-                                   + e.getMessage());
+                // not the message of the exception, which lists the repository URLs: they can have credentials
+                List<String> unreachable = RecipesReleases.unreachableRepositories(e);
+                printer().printErr("Cannot download what the update to Camel " + updateMixin.version + " needs"
+                                   + (unreachable.isEmpty()
+                                           ? ""
+                                           : " (these Maven repositories cannot be reached: "
+                                             + String.join(", ", unreachable) + ")"));
 
                 return CliExitCode.FAILURE;
             }
         }
 
         return executeCommand(command);
+    }
+
+    /**
+     * The version to update to when none is given: the Camel version of the Camel CLI, which must be a release.
+     */
+    private String defaultVersion() {
+        if (updateMixin.runtime == RuntimeType.quarkus) {
+            throw CliException.usage("The version to update to is required with --runtime=quarkus, such as camel update"
+                                     + " run 4.18.0 --runtime=quarkus (camel update list shows the versions)");
+        }
+        String version = cliCamelVersion();
+        if (version == null || version.isBlank()) {
+            throw CliException.usage("Cannot determine the Camel version of this Camel CLI: give the version to update"
+                                     + " to, such as camel update run 4.18.0 (camel update list shows the versions)");
+        }
+        if (version.contains("SNAPSHOT")) {
+            throw CliException.usage("This Camel CLI is " + version + ", not a release: give the version to update to,"
+                                     + " such as camel update run 4.18.0 (camel update list shows the versions)");
+        }
+        return version.trim();
+    }
+
+    /**
+     * Whether the project uses a newer Camel version than the version to update to, which the recipes would downgrade
+     * it to: then the update fails.
+     *
+     * @param pom     the pom.xml of the project
+     * @param version the version to update to
+     * @param what    what the version is, such as {@code , the version of this Camel CLI}, or empty
+     */
+    private boolean downgrades(Path pom, String version, String what) {
+        Optional<ProjectCamelVersion.Found> current = ProjectCamelVersion.detect(pom);
+        if (current.isPresent() && current.get().isNewerThan(version)) {
+            ProjectCamelVersion.Found found = current.get();
+            printer().printErr("The project uses Camel " + found.describe() + " (" + found.where() + "), which "
+                               + (found.range() != null ? "allows versions newer" : "is newer") + " than " + version + what
+                               + ": camel update run does not downgrade a project. "
+                               + (found.unbounded()
+                                       ? "Give the project a Camel version, or a version range with an upper bound, first."
+                                       : "Give a version that is not older than " + found.version()
+                                         + " (camel update list shows them)."));
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * The Camel version of the Camel CLI, or null when it cannot be determined.
+     */
+    protected String cliCamelVersion() {
+        return VersionHelper.extractCamelVersion();
     }
 
     /**

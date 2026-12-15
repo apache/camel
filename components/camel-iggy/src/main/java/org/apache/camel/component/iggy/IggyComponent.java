@@ -27,7 +27,8 @@ import org.apache.camel.support.DefaultComponent;
 @Component("iggy")
 public class IggyComponent extends DefaultComponent implements SSLContextParametersAware {
 
-    @Metadata
+    @Metadata(description = "Allows to pre-configure the Iggy component with common options that the endpoints will "
+                            + "reuse.")
     private IggyConfiguration configuration = new IggyConfiguration();
 
     @Metadata(label = "security", defaultValue = "false",

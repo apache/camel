@@ -82,6 +82,12 @@ public class DirectComponent extends DefaultComponent {
         return block;
     }
 
+    /**
+     * The default of the block option of the endpoints: whether the producer waits, for up to the time set by timeout,
+     * when no consumer is active on the endpoint, because no route consumes from it, or its route is not started yet,
+     * or is suspended or stopped. The producer waits on the caller thread, and calls the route as soon as it starts or
+     * resumes. When disabled, the producer does not wait, and failIfNoConsumers decides what happens.
+     */
     public void setBlock(boolean block) {
         this.block = block;
     }
@@ -90,6 +96,12 @@ public class DirectComponent extends DefaultComponent {
         return timeout;
     }
 
+    /**
+     * The default of the timeout option of the endpoints: the time in milliseconds that the producer waits for an
+     * active consumer when block is enabled. When it expires and there is still no consumer, failIfNoConsumers decides
+     * whether the exchange fails or the message is dropped. Zero or a negative value means that the producer does not
+     * wait.
+     */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }

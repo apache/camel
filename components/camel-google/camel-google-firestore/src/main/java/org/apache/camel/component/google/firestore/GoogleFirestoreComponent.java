@@ -61,6 +61,10 @@ public class GoogleFirestoreComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that each endpoint of this component starts from. The options of the endpoint URI override its
+     * values.
+     */
     public void setConfiguration(GoogleFirestoreConfiguration configuration) {
         this.configuration = configuration;
     }

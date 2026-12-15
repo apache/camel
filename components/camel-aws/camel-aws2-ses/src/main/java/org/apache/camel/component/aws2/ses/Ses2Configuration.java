@@ -140,6 +140,11 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it,
+     * unless amazonSESClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -148,6 +153,11 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return amazonSESClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.ses.SesClient, which is autowired when the registry has a single
+     * one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options
+     * are not used. The endpoint does not close a client that is set or autowired.
+     */
     public void setAmazonSESClient(SesClient amazonSESClient) {
         this.amazonSESClient = amazonSESClient;
     }
@@ -156,6 +166,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return from;
     }
 
+    /**
+     * The email address of the sender, which is the source of the mail. Amazon SES sends only from a verified identity:
+     * the address itself or its domain must be verified. The CamelAwsSesFrom header replaces it.
+     */
     public void setFrom(String from) {
         this.from = from;
     }
@@ -164,6 +178,12 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return to;
     }
 
+    /**
+     * The email addresses of the To recipients, as a comma-separated list. The CamelAwsSesTo header replaces this
+     * option. For a raw mail, the addresses of the to, cc and bcc options are the recipients that Amazon SES sends the
+     * mail to, and the To, Cc and Bcc headers of the mail stay as they are. When none is set, Amazon SES sends a raw
+     * mail to the recipients in its To, Cc and Bcc headers.
+     */
     public void setTo(String to) {
         this.to = to;
     }
@@ -172,6 +192,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return cc;
     }
 
+    /**
+     * The email addresses of the Cc (carbon copy) recipients, as a comma-separated list. The CamelAwsSesCc header
+     * replaces this option. For a raw mail, see the to option.
+     */
     public void setCc(String cc) {
         this.cc = cc;
     }
@@ -180,6 +204,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return bcc;
     }
 
+    /**
+     * The email addresses of the Bcc (blind carbon copy) recipients, as a comma-separated list. The CamelAwsSesBcc
+     * header replaces this option. For a raw mail, see the to option.
+     */
     public void setBcc(String bcc) {
         this.bcc = bcc;
     }
@@ -188,6 +216,11 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it,
+     * unless amazonSESClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
+     * also required when useSessionCredentials is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -196,6 +229,11 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -204,6 +242,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return subject;
     }
 
+    /**
+     * The subject of the mail. The CamelAwsSesSubject header replaces this option. Amazon SES requires a subject,
+     * unless the body is a raw mail, which has its own subject and does not use this option.
+     */
     public void setSubject(String subject) {
         this.subject = subject;
     }
@@ -212,6 +254,11 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return returnPath;
     }
 
+    /**
+     * The email address that Amazon SES forwards bounces and complaints to when email feedback forwarding is enabled.
+     * The address itself or its domain must be verified in Amazon SES. The CamelAwsSesReturnPath header replaces this
+     * option. It is not used for a raw mail.
+     */
     public void setReturnPath(String returnPath) {
         this.returnPath = returnPath;
     }
@@ -220,6 +267,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return replyToAddresses;
     }
 
+    /**
+     * The reply-to email addresses of the mail, as a comma-separated list. The CamelAwsSesReplyToAddresses header
+     * replaces this option. It is not used for a raw mail.
+     */
     public void setReplyToAddresses(String replyToAddresses) {
         this.replyToAddresses = replyToAddresses;
     }
@@ -228,6 +279,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP client of Amazon SES uses to connect to the proxy. It is used only when the proxyHost
+     * and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -236,6 +291,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP client of Amazon SES connects through. The proxy is used only when the
+     * proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -244,6 +303,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP client of Amazon SES connects through. The proxy is used only when the
+     * proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -252,6 +315,11 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return region;
     }
 
+    /**
+     * The AWS region of Amazon SES, as a region ID such as eu-west-1, which is the value of Region.EU_WEST_1.id(). If
+     * not set, the default region provider chain of the AWS SDK is used. The sender identity must be verified in this
+     * region.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -260,6 +328,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client of Amazon SES trusts every TLS certificate without checking it. It applies to any
+     * endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -268,6 +340,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -276,10 +352,19 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -288,6 +373,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return configurationSet;
     }
 
+    /**
+     * The name of the configuration set of Amazon SES to send the mail with, for example to publish its sending events.
+     * The CamelAwsSesConfigurationSet header replaces this option. It is used for a raw mail too.
+     */
     public void setConfigurationSet(String configurationSet) {
         this.configurationSet = configurationSet;
     }
@@ -301,6 +390,11 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -309,6 +403,11 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -317,6 +416,10 @@ public class Ses2Configuration implements Cloneable, AwsCommonConfiguration {
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

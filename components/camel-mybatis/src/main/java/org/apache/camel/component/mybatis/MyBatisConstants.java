@@ -27,6 +27,12 @@ public final class MyBatisConstants {
     public static final String SCHEME_MYBATIS_BEAN = "mybatis-bean";
     public static final String SCHEME_MYBATIS = "mybatis";
 
+    /**
+     * The result that the producer sets: the row or the List of rows of a select, the count of rows of an insert,
+     * update or delete (of the last run for a List), or for mybatis-bean what the method returns. A generated key is
+     * not in it: MyBatis sets that key on the parameter object. With outputHeader, the result is in that header
+     * instead.
+     */
     @Metadata(label = "producer",
               description = "The result that the producer sets: the row or the List of rows of a select, the count of"
                             + " rows of an insert, update or delete (of the last run for a List), or for mybatis-bean what"
@@ -34,6 +40,10 @@ public final class MyBatisConstants {
                             + " object. With outputHeader, the result is in that header instead.",
               javaType = "Object")
     public static final String MYBATIS_RESULT = "CamelMyBatisResult";
+    /**
+     * The ID of the mapped statement that ran, from the statement option, for example insertAccount. The consumer and
+     * the producer set it.
+     */
     @Metadata(description = "The ID of the mapped statement that ran, from the statement option, for example insertAccount."
                             + " The consumer and the producer set it.",
               javaType = "String", applicableFor = SCHEME_MYBATIS)

@@ -39,7 +39,7 @@ public interface CyberarkVaultComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-cyberark-vault
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static CyberarkVaultComponentBuilder cyberarkVault() {
         return new CyberarkVaultComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param account the value to set
-         * @return the dsl builder
+         * &#64;param account the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder account(java.lang.String account) {
             doSetProperty("account", account);
@@ -76,8 +76,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder configuration(org.apache.camel.component.cyberark.vault.CyberArkVaultConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -94,8 +94,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param conjurClient the value to set
-         * @return the dsl builder
+         * &#64;param conjurClient the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder conjurClient(org.apache.camel.component.cyberark.vault.client.ConjurClient conjurClient) {
             doSetProperty("conjurClient", conjurClient);
@@ -119,8 +119,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -141,8 +141,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * Default: getSecret
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder operation(org.apache.camel.component.cyberark.vault.CyberArkVaultOperations operation) {
             doSetProperty("operation", operation);
@@ -159,8 +159,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param secretId the value to set
-         * @return the dsl builder
+         * &#64;param secretId the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder secretId(java.lang.String secretId) {
             doSetProperty("secretId", secretId);
@@ -177,8 +177,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param url the value to set
-         * @return the dsl builder
+         * &#64;param url the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder url(java.lang.String url) {
             doSetProperty("url", url);
@@ -199,8 +199,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -216,8 +216,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiKey the value to set
-         * @return the dsl builder
+         * &#64;param apiKey the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder apiKey(java.lang.String apiKey) {
             doSetProperty("apiKey", apiKey);
@@ -235,8 +235,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param authToken the value to set
-         * @return the dsl builder
+         * &#64;param authToken the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder authToken(java.lang.String authToken) {
             doSetProperty("authToken", authToken);
@@ -256,8 +256,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param certificatePath the value to set
-         * @return the dsl builder
+         * &#64;param certificatePath the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder certificatePath(java.lang.String certificatePath) {
             doSetProperty("certificatePath", certificatePath);
@@ -273,8 +273,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -290,8 +290,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);
@@ -309,8 +309,8 @@ public interface CyberarkVaultComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param verifySsl the value to set
-         * @return the dsl builder
+         * &#64;param verifySsl the value to set
+         * &#64;return the dsl builder
          */
         default CyberarkVaultComponentBuilder verifySsl(boolean verifySsl) {
             doSetProperty("verifySsl", verifySsl);

@@ -41,7 +41,7 @@ public interface MongodbComponentBuilderFactory {
      * Since: 2.19
      * Maven coordinates: org.apache.camel:camel-mongodb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static MongodbComponentBuilder mongodb() {
         return new MongodbComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface MongodbComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param mongoConnection the value to set
-         * @return the dsl builder
+         * &#64;param mongoConnection the value to set
+         * &#64;return the dsl builder
          */
         default MongodbComponentBuilder mongoConnection(com.mongodb.client.MongoClient mongoConnection) {
             doSetProperty("mongoConnection", mongoConnection);
@@ -90,8 +90,8 @@ public interface MongodbComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default MongodbComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -115,8 +115,8 @@ public interface MongodbComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default MongodbComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -137,8 +137,8 @@ public interface MongodbComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default MongodbComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -154,8 +154,8 @@ public interface MongodbComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default MongodbComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

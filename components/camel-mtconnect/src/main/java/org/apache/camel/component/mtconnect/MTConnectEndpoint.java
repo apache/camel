@@ -199,6 +199,11 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return device;
     }
 
+    /**
+     * The device name or uuid the probe, current, sample and assets requests are limited to: the first three add it to
+     * the request path, the assets request sends it as the device parameter. Without it the requests cover every device
+     * the agent serves.
+     */
     public void setDevice(String device) {
         this.device = device;
     }
@@ -207,6 +212,12 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return streaming;
     }
 
+    /**
+     * Whether the consumer reads the agent's streaming sample request. When false, it polls the agent on Camel's
+     * scheduler with one step per poll: the probe, the current, the assets read or one sample request from the next
+     * sequence, for agents behind a proxy or firewall that cuts long-lived responses; the scheduler options such as
+     * delay, initialDelay and greedy apply only then, and the delay is also the wait after a failure.
+     */
     public void setStreaming(boolean streaming) {
         this.streaming = streaming;
     }
@@ -215,6 +226,12 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return assets;
     }
 
+    /**
+     * Whether the consumer also sends asset messages: every asset the agent holds, removed ones included and up to the
+     * asset buffer size from the probe, after the current values and after each resynchronisation or agent restart, and
+     * the asset of each AssetChanged or AssetRemoved observation. The body is the asset element as a standalone XML
+     * document.
+     */
     public void setAssets(boolean assets) {
         this.assets = assets;
     }
@@ -223,6 +240,10 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return interval;
     }
 
+    /**
+     * Streaming only: the interval parameter of the streaming sample request, the minimum time in milliseconds between
+     * two parts of the agent's sample stream; 0 asks the agent to send the changes as fast as it can.
+     */
     public void setInterval(long interval) {
         this.interval = interval;
     }
@@ -231,6 +252,11 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return heartbeat;
     }
 
+    /**
+     * Streaming only: the heartbeat parameter of the streaming sample request, the time in milliseconds after which the
+     * agent sends a part without observations when nothing changed. A stream without a part for two heartbeats counts
+     * as a failure.
+     */
     public void setHeartbeat(long heartbeat) {
         this.heartbeat = heartbeat;
     }
@@ -239,6 +265,11 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return count;
     }
 
+    /**
+     * The maximum number of observations in one part of the consumer's stream, in each sample request of the polling
+     * consumer and in the producer's sample reply, lowered to the agent's buffer size from the probe; also the maximum
+     * number of assets in the producer's assets reply.
+     */
     public void setCount(int count) {
         this.count = count;
     }
@@ -247,6 +278,9 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return connectTimeout;
     }
 
+    /**
+     * The time in milliseconds to establish the connection to the agent.
+     */
     public void setConnectTimeout(long connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -255,6 +289,11 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return readTimeout;
     }
 
+    /**
+     * The time in milliseconds within which the agent's response headers must arrive after a request, and the longest
+     * silence while the rest of a document arrives. The parts of the streaming consumer's sample stream are bounded by
+     * two heartbeats instead.
+     */
     public void setReadTimeout(long readTimeout) {
         this.readTimeout = readTimeout;
     }
@@ -263,6 +302,10 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return reconnectDelay;
     }
 
+    /**
+     * Streaming only: the time in milliseconds to wait after a failed request, a failed or ended stream or an agent
+     * error before the next attempt.
+     */
     public void setReconnectDelay(long reconnectDelay) {
         this.reconnectDelay = reconnectDelay;
     }
@@ -271,6 +314,11 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return path;
     }
 
+    /**
+     * An XPath filter the agent applies to the current and sample requests, sent unchanged as their path parameter,
+     * such as //Axes//Linear to receive the linear axes only. With it, the Bad messages of a consumer outage cover only
+     * the data items the consumer received.
+     */
     public void setPath(String path) {
         this.path = path;
     }
@@ -279,6 +327,11 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return sslContextParameters;
     }
 
+    /**
+     * The TLS configuration for an https agent, such as a trust store with a private certificate authority. Without it,
+     * and without the global SSL context parameters (useGlobalSslContextParameters on the component), the default trust
+     * store of the JVM applies.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -287,6 +340,13 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return operation;
     }
 
+    /**
+     * The request the producer sends. probe sets the agent's MTConnectDevices document as a String body; current (the
+     * latest observations) and sample (a range of observations) set a List of maps, one per observation, with the
+     * header names without the CamelMTConnect prefix and the value under value; assets sets the agent's MTConnectAssets
+     * document as a String body, of the assets that the CamelMTConnectAssetId header names when it is set. The
+     * CamelMTConnectOperation header overrides it; with neither, the exchange fails.
+     */
     public void setOperation(MTConnectOperation operation) {
         this.operation = operation;
     }
@@ -295,6 +355,10 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return at;
     }
 
+    /**
+     * The sequence at which the current request reads the values, one the agent still buffers. Without it the agent
+     * answers with its latest values.
+     */
     public void setAt(Long at) {
         this.at = at;
     }
@@ -303,6 +367,9 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return from;
     }
 
+    /**
+     * The first sequence of the sample request. Without it the agent starts at the oldest sequence it buffers.
+     */
     public void setFrom(Long from) {
         this.from = from;
     }
@@ -311,6 +378,9 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return to;
     }
 
+    /**
+     * The last sequence the sample request includes.
+     */
     public void setTo(Long to) {
         this.to = to;
     }
@@ -319,6 +389,10 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return assetType;
     }
 
+    /**
+     * The asset type to read, such as CuttingTool or File: the standard's type parameter of the assets request, for the
+     * producer's assets operation and the consumer's asset messages. Without it assets of every type are read.
+     */
     public void setAssetType(String assetType) {
         this.assetType = assetType;
     }
@@ -327,6 +401,9 @@ public class MTConnectEndpoint extends ScheduledPollEndpoint {
         return removed;
     }
 
+    /**
+     * Whether the assets request also reads assets the agent marked removed.
+     */
     public void setRemoved(boolean removed) {
         this.removed = removed;
     }

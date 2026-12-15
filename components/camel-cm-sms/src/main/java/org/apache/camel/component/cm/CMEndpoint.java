@@ -136,6 +136,10 @@ public class CMEndpoint extends DefaultEndpoint implements EndpointServiceLocati
         return host;
     }
 
+    /**
+     * The host name and path of the CM.com SMS gateway, without a scheme, such as sgw01.cm.nl/gateway.ashx. The
+     * component prepends https:// and sends each message with an HTTP POST to this URL.
+     */
     public void setHost(final String host) {
         this.host = host;
     }

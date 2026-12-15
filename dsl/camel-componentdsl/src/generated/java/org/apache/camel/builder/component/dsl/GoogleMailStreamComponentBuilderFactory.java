@@ -41,7 +41,7 @@ public interface GoogleMailStreamComponentBuilderFactory {
      * Since: 2.22
      * Maven coordinates: org.apache.camel:camel-google-mail
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleMailStreamComponentBuilder googleMailStream() {
         return new GoogleMailStreamComponentBuilderImpl();
@@ -60,8 +60,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param applicationName the value to set
-         * @return the dsl builder
+         * &#64;param applicationName the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder applicationName(java.lang.String applicationName) {
             doSetProperty("applicationName", applicationName);
@@ -88,8 +88,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -103,8 +103,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -119,8 +119,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param delegate the value to set
-         * @return the dsl builder
+         * &#64;param delegate the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder delegate(java.lang.String delegate) {
             doSetProperty("delegate", delegate);
@@ -137,8 +137,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param labels the value to set
-         * @return the dsl builder
+         * &#64;param labels the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder labels(java.lang.String labels) {
             doSetProperty("labels", labels);
@@ -156,8 +156,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param markAsRead the value to set
-         * @return the dsl builder
+         * &#64;param markAsRead the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder markAsRead(boolean markAsRead) {
             doSetProperty("markAsRead", markAsRead);
@@ -174,8 +174,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * Default: 10
          * Group: consumer
          * 
-         * @param maxResults the value to set
-         * @return the dsl builder
+         * &#64;param maxResults the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder maxResults(long maxResults) {
             doSetProperty("maxResults", maxResults);
@@ -193,8 +193,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * Default: is:unread
          * Group: consumer
          * 
-         * @param query the value to set
-         * @return the dsl builder
+         * &#64;param query the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder query(java.lang.String query) {
             doSetProperty("query", query);
@@ -214,8 +214,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param raw the value to set
-         * @return the dsl builder
+         * &#64;param raw the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder raw(boolean raw) {
             doSetProperty("raw", raw);
@@ -233,8 +233,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param scopes the value to set
-         * @return the dsl builder
+         * &#64;param scopes the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder scopes(java.lang.String scopes) {
             doSetProperty("scopes", scopes);
@@ -255,8 +255,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -272,8 +272,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param clientFactory the value to set
-         * @return the dsl builder
+         * &#64;param clientFactory the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder clientFactory(org.apache.camel.component.google.mail.GoogleMailClientFactory clientFactory) {
             doSetProperty("clientFactory", clientFactory);
@@ -289,8 +289,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder configuration(org.apache.camel.component.google.mail.stream.GoogleMailStreamConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -307,8 +307,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -327,8 +327,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -343,8 +343,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -358,8 +358,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -375,8 +375,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param refreshToken the value to set
-         * @return the dsl builder
+         * &#64;param refreshToken the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder refreshToken(java.lang.String refreshToken) {
             doSetProperty("refreshToken", refreshToken);
@@ -392,8 +392,8 @@ public interface GoogleMailStreamComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param serviceAccountKey the value to set
-         * @return the dsl builder
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
          */
         default GoogleMailStreamComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
             doSetProperty("serviceAccountKey", serviceAccountKey);

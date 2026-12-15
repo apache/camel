@@ -28,6 +28,7 @@
     <artifactId>camel-typesafe-ai</artifactId>
     <name>Camel :: AI :: TypeSafe AI</name>
     <description>Evaluate text and structured state with the TypeSafe AI decision API</description>
+
     <dependencies>
         <dependency>
             <groupId>org.apache.camel</groupId>

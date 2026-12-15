@@ -41,7 +41,7 @@ public interface OpenfgaComponentBuilderFactory {
      * Since: 4.23
      * Maven coordinates: org.apache.camel:camel-openfga
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static OpenfgaComponentBuilder openfga() {
         return new OpenfgaComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: http://localhost:8080
          * Group: common
          * 
-         * @param apiUrl the value to set
-         * @return the dsl builder
+         * &#64;param apiUrl the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder apiUrl(java.lang.String apiUrl) {
             doSetProperty("apiUrl", apiUrl);
@@ -85,8 +85,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param authorizationModelId the value to set
-         * @return the dsl builder
+         * &#64;param authorizationModelId the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder authorizationModelId(java.lang.String authorizationModelId) {
             doSetProperty("authorizationModelId", authorizationModelId);
@@ -107,8 +107,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: client
          * Group: common
          * 
-         * @param batchCheckMode the value to set
-         * @return the dsl builder
+         * &#64;param batchCheckMode the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder batchCheckMode(org.apache.camel.component.openfga.OpenFgaBatchCheckMode batchCheckMode) {
             doSetProperty("batchCheckMode", batchCheckMode);
@@ -129,8 +129,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param conditionContext the value to set
-         * @return the dsl builder
+         * &#64;param conditionContext the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder conditionContext(java.util.Map<java.lang.String, java.lang.Object> conditionContext) {
             doSetProperty("conditionContext", conditionContext);
@@ -145,8 +145,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder configuration(org.apache.camel.component.openfga.OpenFgaConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -165,8 +165,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param consistency the value to set
-         * @return the dsl builder
+         * &#64;param consistency the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder consistency(java.lang.String consistency) {
             doSetProperty("consistency", consistency);
@@ -189,8 +189,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param contextualTuples the value to set
-         * @return the dsl builder
+         * &#64;param contextualTuples the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder contextualTuples(java.lang.String contextualTuples) {
             doSetProperty("contextualTuples", contextualTuples);
@@ -208,8 +208,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param continuationToken the value to set
-         * @return the dsl builder
+         * &#64;param continuationToken the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder continuationToken(java.lang.String continuationToken) {
             doSetProperty("continuationToken", continuationToken);
@@ -230,8 +230,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param object the value to set
-         * @return the dsl builder
+         * &#64;param object the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder object(java.lang.String object) {
             doSetProperty("object", object);
@@ -251,8 +251,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: error
          * Group: common
          * 
-         * @param onDuplicate the value to set
-         * @return the dsl builder
+         * &#64;param onDuplicate the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder onDuplicate(org.apache.camel.component.openfga.OpenFgaWriteConflictMode onDuplicate) {
             doSetProperty("onDuplicate", onDuplicate);
@@ -271,8 +271,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: error
          * Group: common
          * 
-         * @param onMissing the value to set
-         * @return the dsl builder
+         * &#64;param onMissing the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder onMissing(org.apache.camel.component.openfga.OpenFgaWriteConflictMode onMissing) {
             doSetProperty("onMissing", onMissing);
@@ -288,8 +288,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param pageSize the value to set
-         * @return the dsl builder
+         * &#64;param pageSize the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder pageSize(java.lang.Integer pageSize) {
             doSetProperty("pageSize", pageSize);
@@ -309,8 +309,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param relation the value to set
-         * @return the dsl builder
+         * &#64;param relation the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder relation(java.lang.String relation) {
             doSetProperty("relation", relation);
@@ -326,8 +326,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param relations the value to set
-         * @return the dsl builder
+         * &#64;param relations the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder relations(java.lang.String relations) {
             doSetProperty("relations", relations);
@@ -345,8 +345,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param startTime the value to set
-         * @return the dsl builder
+         * &#64;param startTime the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder startTime(java.lang.String startTime) {
             doSetProperty("startTime", startTime);
@@ -363,8 +363,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param storeId the value to set
-         * @return the dsl builder
+         * &#64;param storeId the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder storeId(java.lang.String storeId) {
             doSetProperty("storeId", storeId);
@@ -381,8 +381,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param type the value to set
-         * @return the dsl builder
+         * &#64;param type the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder type(java.lang.String type) {
             doSetProperty("type", type);
@@ -407,8 +407,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param user the value to set
-         * @return the dsl builder
+         * &#64;param user the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder user(java.lang.String user) {
             doSetProperty("user", user);
@@ -426,8 +426,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param userFilters the value to set
-         * @return the dsl builder
+         * &#64;param userFilters the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder userFilters(java.lang.String userFilters) {
             doSetProperty("userFilters", userFilters);
@@ -454,8 +454,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -472,8 +472,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param checkpointKey the value to set
-         * @return the dsl builder
+         * &#64;param checkpointKey the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder checkpointKey(java.lang.String checkpointKey) {
             doSetProperty("checkpointKey", checkpointKey);
@@ -493,8 +493,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param checkpointRepository the value to set
-         * @return the dsl builder
+         * &#64;param checkpointRepository the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder checkpointRepository(org.apache.camel.spi.StateRepository<java.lang.String, java.lang.String> checkpointRepository) {
             doSetProperty("checkpointRepository", checkpointRepository);
@@ -511,8 +511,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: 30000
          * Group: consumer (advanced)
          * 
-         * @param changePollTimeout the value to set
-         * @return the dsl builder
+         * &#64;param changePollTimeout the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder changePollTimeout(long changePollTimeout) {
             doSetProperty("changePollTimeout", changePollTimeout);
@@ -536,8 +536,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -555,8 +555,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param asyncProcessing the value to set
-         * @return the dsl builder
+         * &#64;param asyncProcessing the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder asyncProcessing(boolean asyncProcessing) {
             doSetProperty("asyncProcessing", asyncProcessing);
@@ -575,8 +575,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param streamingClient the value to set
-         * @return the dsl builder
+         * &#64;param streamingClient the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder streamingClient(org.apache.camel.component.openfga.OpenFgaStreamingClient streamingClient) {
             doSetProperty("streamingClient", streamingClient);
@@ -594,8 +594,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: 65536
          * Group: producer (advanced)
          * 
-         * @param streamMaxLineLength the value to set
-         * @return the dsl builder
+         * &#64;param streamMaxLineLength the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder streamMaxLineLength(int streamMaxLineLength) {
             doSetProperty("streamMaxLineLength", streamMaxLineLength);
@@ -613,8 +613,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: 10000
          * Group: producer (advanced)
          * 
-         * @param streamMaxResults the value to set
-         * @return the dsl builder
+         * &#64;param streamMaxResults the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder streamMaxResults(int streamMaxResults) {
             doSetProperty("streamMaxResults", streamMaxResults);
@@ -635,8 +635,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -654,8 +654,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: 10000
          * Group: advanced
          * 
-         * @param connectTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectTimeout the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder connectTimeout(long connectTimeout) {
             doSetProperty("connectTimeout", connectTimeout);
@@ -674,8 +674,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: 50
          * Group: advanced
          * 
-         * @param maxBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param maxBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder maxBatchSize(int maxBatchSize) {
             doSetProperty("maxBatchSize", maxBatchSize);
@@ -693,8 +693,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: 10
          * Group: advanced
          * 
-         * @param maxParallelRequests the value to set
-         * @return the dsl builder
+         * &#64;param maxParallelRequests the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder maxParallelRequests(int maxParallelRequests) {
             doSetProperty("maxParallelRequests", maxParallelRequests);
@@ -712,8 +712,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: 3
          * Group: advanced
          * 
-         * @param maxRetries the value to set
-         * @return the dsl builder
+         * &#64;param maxRetries the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder maxRetries(int maxRetries) {
             doSetProperty("maxRetries", maxRetries);
@@ -736,8 +736,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param openFgaClient the value to set
-         * @return the dsl builder
+         * &#64;param openFgaClient the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder openFgaClient(dev.openfga.sdk.api.client.OpenFgaClient openFgaClient) {
             doSetProperty("openFgaClient", openFgaClient);
@@ -756,8 +756,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: 10000
          * Group: advanced
          * 
-         * @param readTimeout the value to set
-         * @return the dsl builder
+         * &#64;param readTimeout the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder readTimeout(long readTimeout) {
             doSetProperty("readTimeout", readTimeout);
@@ -774,8 +774,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -794,8 +794,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -810,8 +810,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiAudience the value to set
-         * @return the dsl builder
+         * &#64;param apiAudience the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder apiAudience(java.lang.String apiAudience) {
             doSetProperty("apiAudience", apiAudience);
@@ -827,8 +827,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiToken the value to set
-         * @return the dsl builder
+         * &#64;param apiToken the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder apiToken(java.lang.String apiToken) {
             doSetProperty("apiToken", apiToken);
@@ -845,8 +845,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiTokenIssuer the value to set
-         * @return the dsl builder
+         * &#64;param apiTokenIssuer the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder apiTokenIssuer(java.lang.String apiTokenIssuer) {
             doSetProperty("apiTokenIssuer", apiTokenIssuer);
@@ -863,8 +863,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -878,8 +878,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -901,8 +901,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param failOpen the value to set
-         * @return the dsl builder
+         * &#64;param failOpen the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder failOpen(boolean failOpen) {
             doSetProperty("failOpen", failOpen);
@@ -916,8 +916,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param scopes the value to set
-         * @return the dsl builder
+         * &#64;param scopes the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder scopes(java.lang.String scopes) {
             doSetProperty("scopes", scopes);
@@ -936,8 +936,8 @@ public interface OpenfgaComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -953,8 +953,8 @@ public interface OpenfgaComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default OpenfgaComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

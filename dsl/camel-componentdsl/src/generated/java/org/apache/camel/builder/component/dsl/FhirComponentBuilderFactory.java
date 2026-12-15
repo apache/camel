@@ -42,7 +42,7 @@ public interface FhirComponentBuilderFactory {
      * Since: 2.23
      * Maven coordinates: org.apache.camel:camel-fhir
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static FhirComponentBuilder fhir() {
         return new FhirComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param encoding the value to set
-         * @return the dsl builder
+         * &#64;param encoding the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder encoding(java.lang.String encoding) {
             doSetProperty("encoding", encoding);
@@ -82,8 +82,8 @@ public interface FhirComponentBuilderFactory {
          * Default: R4
          * Group: common
          * 
-         * @param fhirVersion the value to set
-         * @return the dsl builder
+         * &#64;param fhirVersion the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder fhirVersion(java.lang.String fhirVersion) {
             doSetProperty("fhirVersion", fhirVersion);
@@ -100,8 +100,8 @@ public interface FhirComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param log the value to set
-         * @return the dsl builder
+         * &#64;param log the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder log(boolean log) {
             doSetProperty("log", log);
@@ -118,8 +118,8 @@ public interface FhirComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param prettyPrint the value to set
-         * @return the dsl builder
+         * &#64;param prettyPrint the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder prettyPrint(boolean prettyPrint) {
             doSetProperty("prettyPrint", prettyPrint);
@@ -134,8 +134,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serverUrl the value to set
-         * @return the dsl builder
+         * &#64;param serverUrl the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder serverUrl(java.lang.String serverUrl) {
             doSetProperty("serverUrl", serverUrl);
@@ -162,8 +162,8 @@ public interface FhirComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -187,8 +187,8 @@ public interface FhirComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -209,8 +209,8 @@ public interface FhirComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -228,8 +228,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param client the value to set
-         * @return the dsl builder
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder client(ca.uhn.fhir.rest.client.api.IGenericClient client) {
             doSetProperty("client", client);
@@ -246,8 +246,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param clientFactory the value to set
-         * @return the dsl builder
+         * &#64;param clientFactory the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder clientFactory(ca.uhn.fhir.rest.client.api.IRestfulClientFactory clientFactory) {
             doSetProperty("clientFactory", clientFactory);
@@ -264,8 +264,8 @@ public interface FhirComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param compress the value to set
-         * @return the dsl builder
+         * &#64;param compress the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder compress(boolean compress) {
             doSetProperty("compress", compress);
@@ -281,8 +281,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder configuration(org.apache.camel.component.fhir.FhirConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -299,8 +299,8 @@ public interface FhirComponentBuilderFactory {
          * Default: 10000
          * Group: advanced
          * 
-         * @param connectionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param connectionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder connectionTimeout(java.lang.Integer connectionTimeout) {
             doSetProperty("connectionTimeout", connectionTimeout);
@@ -318,8 +318,8 @@ public interface FhirComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param deferModelScanning the value to set
-         * @return the dsl builder
+         * &#64;param deferModelScanning the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder deferModelScanning(boolean deferModelScanning) {
             doSetProperty("deferModelScanning", deferModelScanning);
@@ -338,8 +338,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param fhirContext the value to set
-         * @return the dsl builder
+         * &#64;param fhirContext the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder fhirContext(ca.uhn.fhir.context.FhirContext fhirContext) {
             doSetProperty("fhirContext", fhirContext);
@@ -357,8 +357,8 @@ public interface FhirComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param forceConformanceCheck the value to set
-         * @return the dsl builder
+         * &#64;param forceConformanceCheck the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder forceConformanceCheck(boolean forceConformanceCheck) {
             doSetProperty("forceConformanceCheck", forceConformanceCheck);
@@ -373,8 +373,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param sessionCookie the value to set
-         * @return the dsl builder
+         * &#64;param sessionCookie the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder sessionCookie(java.lang.String sessionCookie) {
             doSetProperty("sessionCookie", sessionCookie);
@@ -391,8 +391,8 @@ public interface FhirComponentBuilderFactory {
          * Default: 10000
          * Group: advanced
          * 
-         * @param socketTimeout the value to set
-         * @return the dsl builder
+         * &#64;param socketTimeout the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder socketTimeout(java.lang.Integer socketTimeout) {
             doSetProperty("socketTimeout", socketTimeout);
@@ -410,8 +410,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param summary the value to set
-         * @return the dsl builder
+         * &#64;param summary the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder summary(java.lang.String summary) {
             doSetProperty("summary", summary);
@@ -429,8 +429,8 @@ public interface FhirComponentBuilderFactory {
          * Default: ONCE
          * Group: advanced
          * 
-         * @param validationMode the value to set
-         * @return the dsl builder
+         * &#64;param validationMode the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder validationMode(java.lang.String validationMode) {
             doSetProperty("validationMode", validationMode);
@@ -445,8 +445,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -461,8 +461,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPassword the value to set
-         * @return the dsl builder
+         * &#64;param proxyPassword the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder proxyPassword(java.lang.String proxyPassword) {
             doSetProperty("proxyPassword", proxyPassword);
@@ -477,8 +477,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -492,8 +492,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyUser the value to set
-         * @return the dsl builder
+         * &#64;param proxyUser the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder proxyUser(java.lang.String proxyUser) {
             doSetProperty("proxyUser", proxyUser);
@@ -508,8 +508,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -524,8 +524,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -540,8 +540,8 @@ public interface FhirComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default FhirComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

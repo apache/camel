@@ -481,6 +481,9 @@ public class DoclingConfiguration implements Cloneable {
         return operation;
     }
 
+    /**
+     * The operation to perform. The CamelDoclingOperation header overrides it per message.
+     */
     public void setOperation(DoclingOperations operation) {
         this.operation = operation;
     }
@@ -489,6 +492,10 @@ public class DoclingConfiguration implements Cloneable {
         return doclingCommand;
     }
 
+    /**
+     * The docling CLI command to run: a name found on the PATH, or the path of the executable. Not used with
+     * useDoclingServe.
+     */
     public void setDoclingCommand(String doclingCommand) {
         this.doclingCommand = doclingCommand;
     }
@@ -497,6 +504,10 @@ public class DoclingConfiguration implements Cloneable {
         return workingDirectory;
     }
 
+    /**
+     * Working directory of the docling CLI process. When not set, the process runs in the working directory of the JVM.
+     * Not used with useDoclingServe.
+     */
     public void setWorkingDirectory(String workingDirectory) {
         this.workingDirectory = workingDirectory;
     }
@@ -505,6 +516,11 @@ public class DoclingConfiguration implements Cloneable {
         return enableOCR;
     }
 
+    /**
+     * Whether to run OCR on the bitmap content of the documents, such as scanned pages. When false, the docling CLI
+     * gets --no-ocr and docling-serve gets do_ocr=false. When true, the docling CLI runs OCR, and docling-serve uses
+     * doOcr, ocrLanguage or its own default. The CamelDoclingEnableOCR header overrides it per message.
+     */
     public void setEnableOCR(boolean enableOCR) {
         this.enableOCR = enableOCR;
     }
@@ -513,6 +529,11 @@ public class DoclingConfiguration implements Cloneable {
         return ocrLanguage;
     }
 
+    /**
+     * Language code for OCR processing. With the docling CLI, en is used when it is not set. With docling-serve,
+     * setting it turns OCR on (do_ocr=true) unless enableOCR or doOcr is false, and when it is not set the server uses
+     * its own default languages.
+     */
     public void setOcrLanguage(String ocrLanguage) {
         this.ocrLanguage = ocrLanguage;
     }
@@ -521,6 +542,11 @@ public class DoclingConfiguration implements Cloneable {
         return outputFormat;
     }
 
+    /**
+     * Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The
+     * html_split_page value is rejected, as docling-serve does not return the split pages; use html instead. doclang is
+     * DocLang, the native format of Granite-Docling v2. An unknown value, such as a typo, is rejected as well
+     */
     public void setOutputFormat(String outputFormat) {
         this.outputFormat = outputFormat;
     }
@@ -529,6 +555,11 @@ public class DoclingConfiguration implements Cloneable {
         return processTimeout;
     }
 
+    /**
+     * Timeout in milliseconds. With the docling CLI, the time to wait for the process to exit before it is killed. With
+     * docling-serve, the read timeout of each HTTP request, which also bounds a sync conversion; it must be greater
+     * than 0.
+     */
     public void setProcessTimeout(long processTimeout) {
         this.processTimeout = processTimeout;
     }
@@ -537,6 +568,11 @@ public class DoclingConfiguration implements Cloneable {
         return includeLayoutInfo;
     }
 
+    /**
+     * Whether to pass --show-layout to the docling CLI, which draws the bounding boxes of the items on the page images.
+     * The docling CLI applies it only to the html_split_page output, which this component does not request. Not used
+     * with useDoclingServe.
+     */
     public void setIncludeLayoutInfo(boolean includeLayoutInfo) {
         this.includeLayoutInfo = includeLayoutInfo;
     }
@@ -545,6 +581,9 @@ public class DoclingConfiguration implements Cloneable {
         return maxFileSize;
     }
 
+    /**
+     * Maximum file size in bytes for processing
+     */
     public void setMaxFileSize(long maxFileSize) {
         this.maxFileSize = maxFileSize;
     }
@@ -553,6 +592,11 @@ public class DoclingConfiguration implements Cloneable {
         return allowUrlSource;
     }
 
+    /**
+     * Whether a String message body that starts with http:// or https:// is interpreted as a remote URL for Docling to
+     * fetch. When disabled, such a body is rejected instead of being fetched. This does not affect the
+     * CamelDoclingInputFilePath header, nor bodies of any other type.
+     */
     public void setAllowUrlSource(boolean allowUrlSource) {
         this.allowUrlSource = allowUrlSource;
     }
@@ -561,6 +605,11 @@ public class DoclingConfiguration implements Cloneable {
         return allowFilePathSource;
     }
 
+    /**
+     * Whether a String message body that starts with / or contains \ is interpreted as a local filesystem path to read.
+     * When disabled, such a body is rejected instead of being read. This does not affect the CamelDoclingInputFilePath
+     * header, nor File, byte[] or explicit path collection bodies used by the batch operations.
+     */
     public void setAllowFilePathSource(boolean allowFilePathSource) {
         this.allowFilePathSource = allowFilePathSource;
     }
@@ -569,6 +618,11 @@ public class DoclingConfiguration implements Cloneable {
         return inputBaseDirectory;
     }
 
+    /**
+     * When set, every local input file path must resolve inside this directory once normalized. Applies to the
+     * CamelDoclingInputFilePath header, to file path message bodies, and to the paths used by the batch operations.
+     * When empty, no directory restriction is applied.
+     */
     public void setInputBaseDirectory(String inputBaseDirectory) {
         this.inputBaseDirectory = inputBaseDirectory;
     }
@@ -577,6 +631,12 @@ public class DoclingConfiguration implements Cloneable {
         return outputBaseDirectory;
     }
 
+    /**
+     * When set, the output directory passed to the docling CLI must resolve inside this directory once normalized.
+     * Applies to the CamelDoclingOutputFilePath header. The check is lexical and does not resolve symbolic links,
+     * matching inputBaseDirectory. When empty, the header value must be a relative path that does not leave the working
+     * directory once normalized; set this option to use absolute output directories.
+     */
     public void setOutputBaseDirectory(String outputBaseDirectory) {
         this.outputBaseDirectory = outputBaseDirectory;
     }
@@ -585,6 +645,12 @@ public class DoclingConfiguration implements Cloneable {
         return contentInBody;
     }
 
+    /**
+     * With the docling CLI, whether the message body is the content of the output file, which is then deleted. When
+     * false, the body is the path of the output file, which is moved to the directory of the input file. With the
+     * chunking operations, whether the body is the List of chunks instead of the ChunkDocumentResponse. The other
+     * docling-serve operations always return the content.
+     */
     public void setContentInBody(boolean contentInBody) {
         this.contentInBody = contentInBody;
     }
@@ -593,6 +659,10 @@ public class DoclingConfiguration implements Cloneable {
         return useDoclingServe;
     }
 
+    /**
+     * Whether to call the docling-serve API at doclingServeUrl instead of running the docling CLI. The async, batch and
+     * chunking operations require it.
+     */
     public void setUseDoclingServe(boolean useDoclingServe) {
         this.useDoclingServe = useDoclingServe;
     }
@@ -601,6 +671,9 @@ public class DoclingConfiguration implements Cloneable {
         return doclingServeUrl;
     }
 
+    /**
+     * Base URL of the docling-serve API, used with useDoclingServe.
+     */
     public void setDoclingServeUrl(String doclingServeUrl) {
         this.doclingServeUrl = doclingServeUrl;
     }
@@ -609,6 +682,10 @@ public class DoclingConfiguration implements Cloneable {
         return authenticationToken;
     }
 
+    /**
+     * The token sent to docling-serve: in the Authorization header as a Bearer token with authenticationScheme BEARER,
+     * or in the X-Api-Key header with API_KEY. It is not sent with NONE.
+     */
     public void setAuthenticationToken(String authenticationToken) {
         this.authenticationToken = authenticationToken;
     }
@@ -617,6 +694,11 @@ public class DoclingConfiguration implements Cloneable {
         return oauthProfile;
     }
 
+    /**
+     * OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token
+     * is acquired from the configured identity provider for each request and sent to docling-serve in the Authorization
+     * header as a Bearer token, whatever authenticationScheme is. Requires camel-oauth on the classpath.
+     */
     public void setOauthProfile(String oauthProfile) {
         this.oauthProfile = oauthProfile;
     }
@@ -625,15 +707,14 @@ public class DoclingConfiguration implements Cloneable {
         return authenticationScheme;
     }
 
+    /**
+     * How authenticationToken is sent to docling-serve: BEARER in the Authorization header, API_KEY in the X-Api-Key
+     * header, or NONE to send no token.
+     */
     public void setAuthenticationScheme(AuthenticationScheme authenticationScheme) {
         this.authenticationScheme = authenticationScheme;
     }
 
-    /**
-     * Header name for API key authentication
-     *
-     * @deprecated not used: the docling-serve client always sends the API key in the {@code X-Api-Key} header
-     */
     @Deprecated
     public String getApiKeyHeader() {
         return apiKeyHeader;
@@ -653,6 +734,12 @@ public class DoclingConfiguration implements Cloneable {
         return useAsyncMode;
     }
 
+    /**
+     * Whether the conversions use the async API of docling-serve: the task is submitted, its status is polled every
+     * asyncPollInterval, and the producer waits for the result up to asyncTimeout. Applies to the conversion and batch
+     * operations, not to EXTRACT_METADATA and the chunking operations. The CamelDoclingUseAsyncMode header overrides it
+     * per message.
+     */
     public void setUseAsyncMode(boolean useAsyncMode) {
         this.useAsyncMode = useAsyncMode;
     }
@@ -661,6 +748,10 @@ public class DoclingConfiguration implements Cloneable {
         return asyncPollInterval;
     }
 
+    /**
+     * Interval in milliseconds between the status polls of an async docling-serve task, with useAsyncMode and
+     * SUBMIT_ASYNC_CONVERSION. It must be greater than 0.
+     */
     public void setAsyncPollInterval(long asyncPollInterval) {
         this.asyncPollInterval = asyncPollInterval;
     }
@@ -669,6 +760,10 @@ public class DoclingConfiguration implements Cloneable {
         return asyncTimeout;
     }
 
+    /**
+     * Maximum time in milliseconds for an async docling-serve task to complete, with useAsyncMode and
+     * SUBMIT_ASYNC_CONVERSION. A task that takes longer fails. It must be greater than 0.
+     */
     public void setAsyncTimeout(long asyncTimeout) {
         this.asyncTimeout = asyncTimeout;
     }
@@ -677,6 +772,11 @@ public class DoclingConfiguration implements Cloneable {
         return batchSize;
     }
 
+    /**
+     * Number of documents to submit per sub-batch. Documents are partitioned into sub-batches of this size and each
+     * sub-batch is processed before starting the next one. Within each sub-batch, up to batchParallelism threads are
+     * used concurrently. This controls memory usage and back-pressure when processing large document sets.
+     */
     public void setBatchSize(int batchSize) {
         this.batchSize = batchSize;
     }
@@ -685,6 +785,10 @@ public class DoclingConfiguration implements Cloneable {
         return batchTimeout;
     }
 
+    /**
+     * Maximum time in milliseconds for the whole batch, across all its sub-batches. When it is exceeded, the pending
+     * documents are cancelled and the exchange fails. The CamelDoclingBatchTimeout header overrides it per message.
+     */
     public void setBatchTimeout(long batchTimeout) {
         this.batchTimeout = batchTimeout;
     }
@@ -693,6 +797,10 @@ public class DoclingConfiguration implements Cloneable {
         return batchParallelism;
     }
 
+    /**
+     * Number of threads that convert the documents of a batch in parallel. The CamelDoclingBatchParallelism header
+     * overrides it per message.
+     */
     public void setBatchParallelism(int batchParallelism) {
         this.batchParallelism = batchParallelism;
     }
@@ -701,6 +809,11 @@ public class DoclingConfiguration implements Cloneable {
         return batchFailOnFirstError;
     }
 
+    /**
+     * Whether the batch stops at the first failed document: the documents not started yet are skipped and the exchange
+     * fails. When false, all documents are converted and the failures are in the results. The
+     * CamelDoclingBatchFailOnFirstError header overrides it per message.
+     */
     public void setBatchFailOnFirstError(boolean batchFailOnFirstError) {
         this.batchFailOnFirstError = batchFailOnFirstError;
     }
@@ -709,6 +822,11 @@ public class DoclingConfiguration implements Cloneable {
         return splitBatchResults;
     }
 
+    /**
+     * Whether the body of a batch operation is a List of BatchConversionResult, one per document, to use with the Split
+     * EIP, instead of a single BatchProcessingResults. The CamelDoclingBatchSplitResults header overrides it per
+     * message.
+     */
     public void setSplitBatchResults(boolean splitBatchResults) {
         this.splitBatchResults = splitBatchResults;
     }
@@ -717,6 +835,9 @@ public class DoclingConfiguration implements Cloneable {
         return includeMetadataInHeaders;
     }
 
+    /**
+     * Whether EXTRACT_METADATA also sets the extracted fields as CamelDoclingMetadata headers.
+     */
     public void setIncludeMetadataInHeaders(boolean includeMetadataInHeaders) {
         this.includeMetadataInHeaders = includeMetadataInHeaders;
     }
@@ -725,6 +846,10 @@ public class DoclingConfiguration implements Cloneable {
         return includeRawMetadata;
     }
 
+    /**
+     * Whether EXTRACT_METADATA also returns the whole Docling document as a Map, in the rawMetadata of the
+     * DocumentMetadata and, with includeMetadataInHeaders, in the CamelDoclingMetadataRaw header.
+     */
     public void setIncludeRawMetadata(boolean includeRawMetadata) {
         this.includeRawMetadata = includeRawMetadata;
     }
@@ -733,6 +858,10 @@ public class DoclingConfiguration implements Cloneable {
         return doOcr;
     }
 
+    /**
+     * The do_ocr value sent to docling-serve. When not set, false is sent if enableOCR is false, true if ocrLanguage is
+     * set, and otherwise nothing, so the server default applies. Used by the docling-serve conversions only.
+     */
     public void setDoOcr(Boolean doOcr) {
         this.doOcr = doOcr;
     }
@@ -741,23 +870,22 @@ public class DoclingConfiguration implements Cloneable {
         return forceOcr;
     }
 
+    /**
+     * Whether docling-serve replaces the existing text of the documents with the text from OCR (force_ocr). When not
+     * set, the server default applies. Used by the docling-serve conversions only.
+     */
     public void setForceOcr(Boolean forceOcr) {
         this.forceOcr = forceOcr;
     }
 
-    /**
-     * The OCR engine of docling-serve
-     *
-     * @deprecated docling-serve deprecates {@code ocr_engine} in favour of {@code ocr_preset}: use
-     *             {@link #getOcrPreset()}
-     */
     @Deprecated
     public String getOcrEngine() {
         return ocrEngine;
     }
 
     /**
-     * The OCR engine of docling-serve
+     * The OCR engine of docling-serve (ocr_engine). When not set, the server default applies. Used by the docling-serve
+     * conversions only.
      *
      * @deprecated docling-serve deprecates {@code ocr_engine} in favour of {@code ocr_preset}: use
      *             {@link #setOcrPreset(String)}
@@ -771,6 +899,13 @@ public class DoclingConfiguration implements Cloneable {
         return ocrPreset;
     }
 
+    /**
+     * The OCR preset of docling-serve (ocr_preset): an OCR engine such as auto, easyocr, rapidocr, tesserocr, tesseract
+     * or ocrmac, or a custom OCR preset of the server (docling-serve 1.37.0 or later). Unlike the other presets, there
+     * is no built-in default preset: docling-serve rejects default unless a custom OCR preset has that name. It
+     * replaces ocrEngine, and wins over it when both are set. When not set, the server default applies. Used by the
+     * docling-serve conversions only.
+     */
     public void setOcrPreset(String ocrPreset) {
         this.ocrPreset = ocrPreset;
     }
@@ -779,6 +914,10 @@ public class DoclingConfiguration implements Cloneable {
         return pdfBackend;
     }
 
+    /**
+     * The backend docling-serve uses to parse PDF files. When not set, the server default applies. Used by the
+     * docling-serve conversions only.
+     */
     public void setPdfBackend(String pdfBackend) {
         this.pdfBackend = pdfBackend;
     }
@@ -787,6 +926,10 @@ public class DoclingConfiguration implements Cloneable {
         return tableMode;
     }
 
+    /**
+     * The mode of the TableFormer model that recognizes the table structure: ACCURATE or FAST. When not set, the server
+     * default applies. Used by the docling-serve conversions only.
+     */
     public void setTableMode(String tableMode) {
         this.tableMode = tableMode;
     }
@@ -795,6 +938,11 @@ public class DoclingConfiguration implements Cloneable {
         return tableCellMatching;
     }
 
+    /**
+     * Whether docling-serve matches the predicted table cells back to the cells of the PDF. When false, the table
+     * structure model defines the text cells. When not set, the server default applies. Used by the docling-serve
+     * conversions only.
+     */
     public void setTableCellMatching(Boolean tableCellMatching) {
         this.tableCellMatching = tableCellMatching;
     }
@@ -803,6 +951,11 @@ public class DoclingConfiguration implements Cloneable {
         return doTableStructure;
     }
 
+    /**
+     * Whether docling-serve extracts the structure of the tables. When not set, the server default applies, except
+     * EXTRACT_STRUCTURED_DATA and BATCH_EXTRACT_STRUCTURED_DATA, which send true. Used by the docling-serve conversions
+     * only.
+     */
     public void setDoTableStructure(Boolean doTableStructure) {
         this.doTableStructure = doTableStructure;
     }
@@ -811,6 +964,12 @@ public class DoclingConfiguration implements Cloneable {
         return tableStructurePreset;
     }
 
+    /**
+     * The preset of the table structure model of docling-serve (table_structure_preset), such as
+     * tableformer_v1_accurate, tableformer_v1_fast, tableformer_v2, or default for the default preset of the server.
+     * The server must allow the preset. When set, docling-serve ignores tableMode and tableCellMatching. When not set,
+     * the server default applies. Used by the docling-serve conversions only.
+     */
     public void setTableStructurePreset(String tableStructurePreset) {
         this.tableStructurePreset = tableStructurePreset;
     }
@@ -819,6 +978,11 @@ public class DoclingConfiguration implements Cloneable {
         return layoutPreset;
     }
 
+    /**
+     * The preset of the layout model of docling-serve (layout_preset): default for the default preset of the server, or
+     * another preset that the server allows. When not set, the server default applies. Used by the docling-serve
+     * conversions only.
+     */
     public void setLayoutPreset(String layoutPreset) {
         this.layoutPreset = layoutPreset;
     }
@@ -827,6 +991,11 @@ public class DoclingConfiguration implements Cloneable {
         return doPdfHeadingHierarchy;
     }
 
+    /**
+     * Whether docling-serve infers the levels of the section headers of PDF and image documents from the bookmarks, the
+     * numbering and the font style of the headings (do_pdf_heading_hierarchy), with the default settings of the server.
+     * When false, every heading has level 1. Standard pipeline only. Used by the docling-serve conversions only.
+     */
     public void setDoPdfHeadingHierarchy(boolean doPdfHeadingHierarchy) {
         this.doPdfHeadingHierarchy = doPdfHeadingHierarchy;
     }
@@ -835,6 +1004,10 @@ public class DoclingConfiguration implements Cloneable {
         return pipeline;
     }
 
+    /**
+     * The pipeline docling-serve uses to process the documents: STANDARD, VLM (vision-language model) or ASR (speech
+     * recognition for audio). When not set, the server default applies. Used by the docling-serve conversions only.
+     */
     public void setPipeline(String pipeline) {
         this.pipeline = pipeline;
     }
@@ -843,6 +1016,13 @@ public class DoclingConfiguration implements Cloneable {
         return vlmPipelinePreset;
     }
 
+    /**
+     * The preset of the VLM pipeline of docling-serve (vlm_pipeline_preset), sent as it is: default for the default
+     * preset of the server (Granite-Docling v2 granite_docling_v2_500m since docling-serve 1.41.0), or the ID of a
+     * preset such as granite_docling_v2_2b. The server must allow the preset. When not set, docling-serve runs the VLM
+     * pipeline with the legacy Granite-Docling model, not with its default preset. Used by the docling-serve
+     * conversions only.
+     */
     public void setVlmPipelinePreset(String vlmPipelinePreset) {
         this.vlmPipelinePreset = vlmPipelinePreset;
     }
@@ -851,6 +1031,10 @@ public class DoclingConfiguration implements Cloneable {
         return doCodeEnrichment;
     }
 
+    /**
+     * Whether docling-serve runs the code enrichment model on the code blocks. When not set, the server default
+     * applies. Used by the docling-serve conversions only.
+     */
     public void setDoCodeEnrichment(Boolean doCodeEnrichment) {
         this.doCodeEnrichment = doCodeEnrichment;
     }
@@ -859,6 +1043,10 @@ public class DoclingConfiguration implements Cloneable {
         return doFormulaEnrichment;
     }
 
+    /**
+     * Whether docling-serve recognizes the formulas and returns them as LaTeX. When not set, the server default
+     * applies. Used by the docling-serve conversions only.
+     */
     public void setDoFormulaEnrichment(Boolean doFormulaEnrichment) {
         this.doFormulaEnrichment = doFormulaEnrichment;
     }
@@ -867,6 +1055,11 @@ public class DoclingConfiguration implements Cloneable {
         return codeFormulaPreset;
     }
 
+    /**
+     * The preset of the model of docling-serve that recognizes code and formulas (code_formula_preset), with
+     * doCodeEnrichment or doFormulaEnrichment: default for the default preset of the server, or another preset that the
+     * server allows. When not set, the server default applies. Used by the docling-serve conversions only.
+     */
     public void setCodeFormulaPreset(String codeFormulaPreset) {
         this.codeFormulaPreset = codeFormulaPreset;
     }
@@ -875,6 +1068,10 @@ public class DoclingConfiguration implements Cloneable {
         return doPictureClassification;
     }
 
+    /**
+     * Whether docling-serve classifies the pictures of the documents. When not set, the server default applies. Used by
+     * the docling-serve conversions only.
+     */
     public void setDoPictureClassification(Boolean doPictureClassification) {
         this.doPictureClassification = doPictureClassification;
     }
@@ -883,6 +1080,11 @@ public class DoclingConfiguration implements Cloneable {
         return pictureClassificationPreset;
     }
 
+    /**
+     * The preset of the picture classification model of docling-serve (picture_classification_preset), with
+     * doPictureClassification: default for the default preset of the server, or another preset that the server allows.
+     * When not set, the server default applies. Used by the docling-serve conversions only.
+     */
     public void setPictureClassificationPreset(String pictureClassificationPreset) {
         this.pictureClassificationPreset = pictureClassificationPreset;
     }
@@ -891,6 +1093,10 @@ public class DoclingConfiguration implements Cloneable {
         return doPictureDescription;
     }
 
+    /**
+     * Whether docling-serve describes the pictures of the documents with a vision-language model. When not set, the
+     * server default applies. Used by the docling-serve conversions only.
+     */
     public void setDoPictureDescription(Boolean doPictureDescription) {
         this.doPictureDescription = doPictureDescription;
     }
@@ -899,6 +1105,12 @@ public class DoclingConfiguration implements Cloneable {
         return pictureDescriptionPreset;
     }
 
+    /**
+     * The preset of the vision-language model that describes the pictures in docling-serve
+     * (picture_description_preset), with doPictureDescription, such as smolvlm or granite_vision, or default for the
+     * default preset of the server. The server must allow the preset. When not set, the server default applies. Used by
+     * the docling-serve conversions only.
+     */
     public void setPictureDescriptionPreset(String pictureDescriptionPreset) {
         this.pictureDescriptionPreset = pictureDescriptionPreset;
     }
@@ -907,6 +1119,11 @@ public class DoclingConfiguration implements Cloneable {
         return doChartExtraction;
     }
 
+    /**
+     * Whether docling-serve extracts the data of the bar, pie and line charts with a vision-language model
+     * (do_chart_extraction). When not set, the server default (false) applies. Used by the docling-serve conversions
+     * only.
+     */
     public void setDoChartExtraction(Boolean doChartExtraction) {
         this.doChartExtraction = doChartExtraction;
     }
@@ -915,6 +1132,11 @@ public class DoclingConfiguration implements Cloneable {
         return chartExtractionPreset;
     }
 
+    /**
+     * The preset of the chart extraction model of docling-serve (chart_extraction_preset), with doChartExtraction, such
+     * as granite_vision_v4, or default for the default preset of the server. The server must allow the preset. When not
+     * set, the server default applies. Used by the docling-serve conversions only.
+     */
     public void setChartExtractionPreset(String chartExtractionPreset) {
         this.chartExtractionPreset = chartExtractionPreset;
     }
@@ -923,6 +1145,10 @@ public class DoclingConfiguration implements Cloneable {
         return includeImages;
     }
 
+    /**
+     * Whether docling-serve extracts the images of the documents. When not set, the server default applies. Used by the
+     * docling-serve conversions only.
+     */
     public void setIncludeImages(Boolean includeImages) {
         this.includeImages = includeImages;
     }
@@ -931,6 +1157,11 @@ public class DoclingConfiguration implements Cloneable {
         return includePageImages;
     }
 
+    /**
+     * Whether docling-serve generates an image of each whole page and includes it in the output (include_page_images),
+     * independently of includeImages, which covers the pictures only. When not set, the server default (false) applies.
+     * Used by the docling-serve conversions only.
+     */
     public void setIncludePageImages(Boolean includePageImages) {
         this.includePageImages = includePageImages;
     }
@@ -939,6 +1170,10 @@ public class DoclingConfiguration implements Cloneable {
         return imageExportMode;
     }
 
+    /**
+     * How docling-serve puts the images in the Markdown, HTML or JSON output: EMBEDDED, PLACEHOLDER or REFERENCED. When
+     * not set, the server default applies. Used by the docling-serve conversions only.
+     */
     public void setImageExportMode(String imageExportMode) {
         this.imageExportMode = imageExportMode;
     }
@@ -947,6 +1182,10 @@ public class DoclingConfiguration implements Cloneable {
         return abortOnError;
     }
 
+    /**
+     * Whether docling-serve aborts the conversion on the first error. When not set, the server default applies. Used by
+     * the docling-serve conversions only.
+     */
     public void setAbortOnError(Boolean abortOnError) {
         this.abortOnError = abortOnError;
     }
@@ -955,6 +1194,10 @@ public class DoclingConfiguration implements Cloneable {
         return documentTimeout;
     }
 
+    /**
+     * Timeout in seconds for docling-serve to process each document. When not set, the server default applies. Used by
+     * the docling-serve conversions only.
+     */
     public void setDocumentTimeout(Long documentTimeout) {
         this.documentTimeout = documentTimeout;
     }
@@ -963,6 +1206,14 @@ public class DoclingConfiguration implements Cloneable {
         return failOnPartialSuccess;
     }
 
+    /**
+     * Whether a document that docling-serve converted only in part (status partial_success), for example because the
+     * documentTimeout ran out, fails like a document that it could not convert. When false, the content that was
+     * converted is returned, and the CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers tell that it is
+     * partial. docling-serve chunks only the documents that it converted completely, so the chunking operations return
+     * no chunks for such a document. Used with docling-serve by the conversion, chunking and batch operations, by
+     * CHECK_CONVERSION_STATUS and by the consumer.
+     */
     public void setFailOnPartialSuccess(boolean failOnPartialSuccess) {
         this.failOnPartialSuccess = failOnPartialSuccess;
     }
@@ -971,6 +1222,10 @@ public class DoclingConfiguration implements Cloneable {
         return imagesScale;
     }
 
+    /**
+     * Scale factor of the images that docling-serve exports. When not set, the server default applies. Used by the
+     * docling-serve conversions only.
+     */
     public void setImagesScale(Double imagesScale) {
         this.imagesScale = imagesScale;
     }
@@ -979,6 +1234,10 @@ public class DoclingConfiguration implements Cloneable {
         return mdPageBreakPlaceholder;
     }
 
+    /**
+     * Text that docling-serve puts between the pages of the Markdown output. Used by the docling-serve conversions
+     * only.
+     */
     public void setMdPageBreakPlaceholder(String mdPageBreakPlaceholder) {
         this.mdPageBreakPlaceholder = mdPageBreakPlaceholder;
     }
@@ -987,6 +1246,11 @@ public class DoclingConfiguration implements Cloneable {
         return mdCompactTables;
     }
 
+    /**
+     * Whether the tables of the Markdown output of docling-serve are compact, without padding in the columns
+     * (md_compact_tables), which suits large tables and further processing. When not set, the server default (false)
+     * applies. Used by the docling-serve conversions only.
+     */
     public void setMdCompactTables(Boolean mdCompactTables) {
         this.mdCompactTables = mdCompactTables;
     }
@@ -995,6 +1259,10 @@ public class DoclingConfiguration implements Cloneable {
         return pageRange;
     }
 
+    /**
+     * The pages that docling-serve converts (page_range): FIRST-LAST, such as 2-5, or a single page. The first page is
+     * 1. When not set, all the pages are converted. Used by the docling-serve conversions only.
+     */
     public void setPageRange(String pageRange) {
         this.pageRange = pageRange;
     }
@@ -1003,6 +1271,10 @@ public class DoclingConfiguration implements Cloneable {
         return chunkingTokenizer;
     }
 
+    /**
+     * Hugging Face model whose tokenizer CHUNK_HYBRID uses to count tokens. When not set, the server uses
+     * sentence-transformers/all-MiniLM-L6-v2. The CamelDoclingChunkingTokenizer header overrides it per message.
+     */
     public void setChunkingTokenizer(String chunkingTokenizer) {
         this.chunkingTokenizer = chunkingTokenizer;
     }
@@ -1011,6 +1283,10 @@ public class DoclingConfiguration implements Cloneable {
         return chunkingMaxTokens;
     }
 
+    /**
+     * Maximum number of tokens per chunk of CHUNK_HYBRID. When not set, the server takes it from the tokenizer. The
+     * CamelDoclingChunkingMaxTokens header overrides it per message.
+     */
     public void setChunkingMaxTokens(Integer chunkingMaxTokens) {
         this.chunkingMaxTokens = chunkingMaxTokens;
     }
@@ -1019,6 +1295,10 @@ public class DoclingConfiguration implements Cloneable {
         return chunkingMergePeers;
     }
 
+    /**
+     * Whether CHUNK_HYBRID merges undersized successive chunks that have the same headings. When not set, nothing is
+     * sent and the server default (true) applies. The CamelDoclingChunkingMergePeers header overrides it per message.
+     */
     public void setChunkingMergePeers(Boolean chunkingMergePeers) {
         this.chunkingMergePeers = chunkingMergePeers;
     }
@@ -1027,6 +1307,10 @@ public class DoclingConfiguration implements Cloneable {
         return chunkingIncludeRawText;
     }
 
+    /**
+     * Whether each chunk of the chunking operations also holds raw_text, the text without the context of its headings,
+     * besides text.
+     */
     public void setChunkingIncludeRawText(Boolean chunkingIncludeRawText) {
         this.chunkingIncludeRawText = chunkingIncludeRawText;
     }
@@ -1035,6 +1319,9 @@ public class DoclingConfiguration implements Cloneable {
         return chunkingUseMarkdownTables;
     }
 
+    /**
+     * Whether the chunking operations serialize the tables in Markdown instead of as triplets.
+     */
     public void setChunkingUseMarkdownTables(Boolean chunkingUseMarkdownTables) {
         this.chunkingUseMarkdownTables = chunkingUseMarkdownTables;
     }
@@ -1043,6 +1330,10 @@ public class DoclingConfiguration implements Cloneable {
         return asyncTaskTtl;
     }
 
+    /**
+     * Time in milliseconds that a task of SUBMIT_ASYNC_CONVERSION is kept in memory. A task that is older is cancelled
+     * and removed, and can no longer be checked or consumed. Only the value of the component configuration is used.
+     */
     public void setAsyncTaskTtl(long asyncTaskTtl) {
         this.asyncTaskTtl = asyncTaskTtl;
     }

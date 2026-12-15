@@ -33,17 +33,32 @@ public class OpenstackConstants {
     public static final String SCHEME_NOVA = "openstack-nova";
     public static final String SCHEME_SWIFT = "openstack-swift";
 
+    /**
+     * The operation to perform.
+     */
     @Metadata(description = "The operation to perform.", javaType = "String")
     public static final String OPERATION = "CamelOpenstackOperation";
+    /**
+     * The ID of the resource to act on.
+     */
     @Metadata(description = "The ID of the resource to act on.", javaType = "String")
     public static final String ID = "CamelOpenstackId";
+    /**
+     * The name of the resource, such as the volume, image or server to create, or the key pair or container to act on.
+     */
     @Metadata(description = "The name of the resource, such as the volume, image or server to create, or the key pair or"
                             + " container to act on.",
               javaType = "String")
     public static final String NAME = "CamelOpenstackName";
+    /**
+     * The description of the volume or snapshot.
+     */
     @Metadata(description = "The description of the volume or snapshot.", javaType = "String",
               applicableFor = { SCHEME_CINDER })
     public static final String DESCRIPTION = "CamelOpenstackDescription";
+    /**
+     * Free-form key/value properties to set on the image.
+     */
     @Metadata(description = "Free-form key/value properties to set on the image.", javaType = "Map<String, String>",
               applicableFor = SCHEME_GLANCE)
     public static final String PROPERTIES = "CamelOpenstackProperties";

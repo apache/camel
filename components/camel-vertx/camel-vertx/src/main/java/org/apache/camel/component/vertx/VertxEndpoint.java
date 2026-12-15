@@ -139,6 +139,11 @@ public class VertxEndpoint extends DefaultEndpoint implements AsyncEndpoint, Mul
         return address;
     }
 
+    /**
+     * The address on the Vert.x event bus. The producer sends, publishes or requests messages to it, and the consumer
+     * registers a message consumer on it, which receives the messages that are sent, published or requested to the
+     * address.
+     */
     public void setAddress(String address) {
         this.address = address;
     }
@@ -151,6 +156,12 @@ public class VertxEndpoint extends DefaultEndpoint implements AsyncEndpoint, Mul
         return pubSub;
     }
 
+    /**
+     * Whether the producer publishes the message to all the consumers registered on the address (EventBus.publish),
+     * instead of sending it to one of them (EventBus.send). Only applies to an InOnly exchange: an InOut exchange is
+     * always sent as a request (EventBus.request) to one consumer, and waits for its reply for at most 30 seconds (the
+     * default timeout of the Vert.x DeliveryOptions).
+     */
     public void setPubSub(Boolean pubSub) {
         this.pubSub = pubSub;
     }

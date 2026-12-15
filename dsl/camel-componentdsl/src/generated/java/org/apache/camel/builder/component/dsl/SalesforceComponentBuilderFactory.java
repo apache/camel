@@ -42,7 +42,7 @@ public interface SalesforceComponentBuilderFactory {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-salesforce
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SalesforceComponentBuilder salesforce() {
         return new SalesforceComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: GET
          * Group: common
          * 
-         * @param apexMethod the value to set
-         * @return the dsl builder
+         * &#64;param apexMethod the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder apexMethod(java.lang.String apexMethod) {
             doSetProperty("apexMethod", apexMethod);
@@ -84,8 +84,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param apexQueryParams the value to set
-         * @return the dsl builder
+         * &#64;param apexQueryParams the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder apexQueryParams(java.util.Map<java.lang.String, java.lang.Object> apexQueryParams) {
             doSetProperty("apexQueryParams", apexQueryParams);
@@ -104,8 +104,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 56.0
          * Group: common
          * 
-         * @param apiVersion the value to set
-         * @return the dsl builder
+         * &#64;param apiVersion the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder apiVersion(java.lang.String apiVersion) {
             doSetProperty("apiVersion", apiVersion);
@@ -126,8 +126,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 1000
          * Group: common
          * 
-         * @param backoffIncrement the value to set
-         * @return the dsl builder
+         * &#64;param backoffIncrement the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder backoffIncrement(long backoffIncrement) {
             doSetProperty("backoffIncrement", backoffIncrement);
@@ -143,8 +143,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param batchId the value to set
-         * @return the dsl builder
+         * &#64;param batchId the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder batchId(java.lang.String batchId) {
             doSetProperty("batchId", batchId);
@@ -163,8 +163,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param contentType the value to set
-         * @return the dsl builder
+         * &#64;param contentType the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder contentType(org.apache.camel.component.salesforce.api.dto.bulk.ContentType contentType) {
             doSetProperty("contentType", contentType);
@@ -182,8 +182,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: -1
          * Group: common
          * 
-         * @param defaultReplayId the value to set
-         * @return the dsl builder
+         * &#64;param defaultReplayId the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder defaultReplayId(java.lang.Long defaultReplayId) {
             doSetProperty("defaultReplayId", defaultReplayId);
@@ -201,8 +201,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: -1
          * Group: common
          * 
-         * @param fallBackReplayId the value to set
-         * @return the dsl builder
+         * &#64;param fallBackReplayId the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder fallBackReplayId(java.lang.Long fallBackReplayId) {
             doSetProperty("fallBackReplayId", fallBackReplayId);
@@ -219,8 +219,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param format the value to set
-         * @return the dsl builder
+         * &#64;param format the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder format(org.apache.camel.component.salesforce.internal.PayloadFormat format) {
             doSetProperty("format", format);
@@ -238,8 +238,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param httpClient the value to set
-         * @return the dsl builder
+         * &#64;param httpClient the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpClient(org.apache.camel.component.salesforce.SalesforceHttpClient httpClient) {
             doSetProperty("httpClient", httpClient);
@@ -256,8 +256,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 60000
          * Group: common
          * 
-         * @param httpClientConnectionTimeout the value to set
-         * @return the dsl builder
+         * &#64;param httpClientConnectionTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpClientConnectionTimeout(long httpClientConnectionTimeout) {
             doSetProperty("httpClientConnectionTimeout", httpClientConnectionTimeout);
@@ -277,8 +277,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 10000
          * Group: common
          * 
-         * @param httpClientIdleTimeout the value to set
-         * @return the dsl builder
+         * &#64;param httpClientIdleTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpClientIdleTimeout(long httpClientIdleTimeout) {
             doSetProperty("httpClientIdleTimeout", httpClientIdleTimeout);
@@ -294,8 +294,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param httpMaxContentLength the value to set
-         * @return the dsl builder
+         * &#64;param httpMaxContentLength the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpMaxContentLength(java.lang.Integer httpMaxContentLength) {
             doSetProperty("httpMaxContentLength", httpMaxContentLength);
@@ -314,8 +314,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 8192
          * Group: common
          * 
-         * @param httpRequestBufferSize the value to set
-         * @return the dsl builder
+         * &#64;param httpRequestBufferSize the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpRequestBufferSize(java.lang.Integer httpRequestBufferSize) {
             doSetProperty("httpRequestBufferSize", httpRequestBufferSize);
@@ -334,8 +334,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 60000
          * Group: common
          * 
-         * @param httpRequestTimeout the value to set
-         * @return the dsl builder
+         * &#64;param httpRequestTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpRequestTimeout(long httpRequestTimeout) {
             doSetProperty("httpRequestTimeout", httpRequestTimeout);
@@ -353,8 +353,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param includeDetails the value to set
-         * @return the dsl builder
+         * &#64;param includeDetails the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder includeDetails(java.lang.Boolean includeDetails) {
             doSetProperty("includeDetails", includeDetails);
@@ -372,8 +372,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param initialReplayIdMap the value to set
-         * @return the dsl builder
+         * &#64;param initialReplayIdMap the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder initialReplayIdMap(java.util.Map<java.lang.String, java.lang.Long> initialReplayIdMap) {
             doSetProperty("initialReplayIdMap", initialReplayIdMap);
@@ -389,8 +389,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param instanceId the value to set
-         * @return the dsl builder
+         * &#64;param instanceId the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder instanceId(java.lang.String instanceId) {
             doSetProperty("instanceId", instanceId);
@@ -408,8 +408,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param jobId the value to set
-         * @return the dsl builder
+         * &#64;param jobId the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder jobId(java.lang.String jobId) {
             doSetProperty("jobId", jobId);
@@ -425,8 +425,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param limit the value to set
-         * @return the dsl builder
+         * &#64;param limit the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder limit(java.lang.Integer limit) {
             doSetProperty("limit", limit);
@@ -444,8 +444,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param locator the value to set
-         * @return the dsl builder
+         * &#64;param locator the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder locator(java.lang.String locator) {
             doSetProperty("locator", locator);
@@ -466,8 +466,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 30000
          * Group: common
          * 
-         * @param maxBackoff the value to set
-         * @return the dsl builder
+         * &#64;param maxBackoff the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder maxBackoff(long maxBackoff) {
             doSetProperty("maxBackoff", maxBackoff);
@@ -485,8 +485,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param maxRecords the value to set
-         * @return the dsl builder
+         * &#64;param maxRecords the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder maxRecords(java.lang.Integer maxRecords) {
             doSetProperty("maxRecords", maxRecords);
@@ -506,8 +506,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: EXCEPTION
          * Group: common
          * 
-         * @param notFoundBehaviour the value to set
-         * @return the dsl builder
+         * &#64;param notFoundBehaviour the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder notFoundBehaviour(org.apache.camel.component.salesforce.NotFoundBehaviour notFoundBehaviour) {
             doSetProperty("notFoundBehaviour", notFoundBehaviour);
@@ -525,8 +525,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param notifyForFields the value to set
-         * @return the dsl builder
+         * &#64;param notifyForFields the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder notifyForFields(org.apache.camel.component.salesforce.internal.dto.NotifyForFieldsEnum notifyForFields) {
             doSetProperty("notifyForFields", notifyForFields);
@@ -544,8 +544,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param notifyForOperationCreate the value to set
-         * @return the dsl builder
+         * &#64;param notifyForOperationCreate the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder notifyForOperationCreate(java.lang.Boolean notifyForOperationCreate) {
             doSetProperty("notifyForOperationCreate", notifyForOperationCreate);
@@ -563,8 +563,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param notifyForOperationDelete the value to set
-         * @return the dsl builder
+         * &#64;param notifyForOperationDelete the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder notifyForOperationDelete(java.lang.Boolean notifyForOperationDelete) {
             doSetProperty("notifyForOperationDelete", notifyForOperationDelete);
@@ -582,8 +582,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param notifyForOperations the value to set
-         * @return the dsl builder
+         * &#64;param notifyForOperations the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder notifyForOperations(org.apache.camel.component.salesforce.internal.dto.NotifyForOperationsEnum notifyForOperations) {
             doSetProperty("notifyForOperations", notifyForOperations);
@@ -601,8 +601,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param notifyForOperationUndelete the value to set
-         * @return the dsl builder
+         * &#64;param notifyForOperationUndelete the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder notifyForOperationUndelete(java.lang.Boolean notifyForOperationUndelete) {
             doSetProperty("notifyForOperationUndelete", notifyForOperationUndelete);
@@ -620,8 +620,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param notifyForOperationUpdate the value to set
-         * @return the dsl builder
+         * &#64;param notifyForOperationUpdate the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder notifyForOperationUpdate(java.lang.Boolean notifyForOperationUpdate) {
             doSetProperty("notifyForOperationUpdate", notifyForOperationUpdate);
@@ -638,8 +638,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param objectMapper the value to set
-         * @return the dsl builder
+         * &#64;param objectMapper the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder objectMapper(tools.jackson.databind.ObjectMapper objectMapper) {
             doSetProperty("objectMapper", objectMapper);
@@ -656,8 +656,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param packages the value to set
-         * @return the dsl builder
+         * &#64;param packages the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder packages(java.lang.String packages) {
             doSetProperty("packages", packages);
@@ -677,8 +677,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param pkChunking the value to set
-         * @return the dsl builder
+         * &#64;param pkChunking the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder pkChunking(java.lang.Boolean pkChunking) {
             doSetProperty("pkChunking", pkChunking);
@@ -694,8 +694,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param pkChunkingChunkSize the value to set
-         * @return the dsl builder
+         * &#64;param pkChunkingChunkSize the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder pkChunkingChunkSize(java.lang.Integer pkChunkingChunkSize) {
             doSetProperty("pkChunkingChunkSize", pkChunkingChunkSize);
@@ -712,8 +712,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param pkChunkingParent the value to set
-         * @return the dsl builder
+         * &#64;param pkChunkingParent the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder pkChunkingParent(java.lang.String pkChunkingParent) {
             doSetProperty("pkChunkingParent", pkChunkingParent);
@@ -730,8 +730,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param pkChunkingStartRow the value to set
-         * @return the dsl builder
+         * &#64;param pkChunkingStartRow the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder pkChunkingStartRow(java.lang.String pkChunkingStartRow) {
             doSetProperty("pkChunkingStartRow", pkChunkingStartRow);
@@ -748,8 +748,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param queryLocator the value to set
-         * @return the dsl builder
+         * &#64;param queryLocator the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder queryLocator(java.lang.String queryLocator) {
             doSetProperty("queryLocator", queryLocator);
@@ -769,8 +769,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param rawPayload the value to set
-         * @return the dsl builder
+         * &#64;param rawPayload the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder rawPayload(boolean rawPayload) {
             doSetProperty("rawPayload", rawPayload);
@@ -788,8 +788,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param reportId the value to set
-         * @return the dsl builder
+         * &#64;param reportId the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder reportId(java.lang.String reportId) {
             doSetProperty("reportId", reportId);
@@ -807,8 +807,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param reportMetadata the value to set
-         * @return the dsl builder
+         * &#64;param reportMetadata the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder reportMetadata(org.apache.camel.component.salesforce.api.dto.analytics.reports.ReportMetadata reportMetadata) {
             doSetProperty("reportMetadata", reportMetadata);
@@ -824,8 +824,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param resultId the value to set
-         * @return the dsl builder
+         * &#64;param resultId the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder resultId(java.lang.String resultId) {
             doSetProperty("resultId", resultId);
@@ -841,8 +841,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sObjectBlobFieldName the value to set
-         * @return the dsl builder
+         * &#64;param sObjectBlobFieldName the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder sObjectBlobFieldName(java.lang.String sObjectBlobFieldName) {
             doSetProperty("sObjectBlobFieldName", sObjectBlobFieldName);
@@ -863,8 +863,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sObjectClass the value to set
-         * @return the dsl builder
+         * &#64;param sObjectClass the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder sObjectClass(java.lang.String sObjectClass) {
             doSetProperty("sObjectClass", sObjectClass);
@@ -881,8 +881,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sObjectFields the value to set
-         * @return the dsl builder
+         * &#64;param sObjectFields the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder sObjectFields(java.lang.String sObjectFields) {
             doSetProperty("sObjectFields", sObjectFields);
@@ -899,8 +899,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sObjectId the value to set
-         * @return the dsl builder
+         * &#64;param sObjectId the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder sObjectId(java.lang.String sObjectId) {
             doSetProperty("sObjectId", sObjectId);
@@ -917,8 +917,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sObjectIdName the value to set
-         * @return the dsl builder
+         * &#64;param sObjectIdName the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder sObjectIdName(java.lang.String sObjectIdName) {
             doSetProperty("sObjectIdName", sObjectIdName);
@@ -936,8 +936,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sObjectIdValue the value to set
-         * @return the dsl builder
+         * &#64;param sObjectIdValue the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder sObjectIdValue(java.lang.String sObjectIdValue) {
             doSetProperty("sObjectIdValue", sObjectIdValue);
@@ -958,8 +958,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sObjectName the value to set
-         * @return the dsl builder
+         * &#64;param sObjectName the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder sObjectName(java.lang.String sObjectName) {
             doSetProperty("sObjectName", sObjectName);
@@ -977,8 +977,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sObjectQuery the value to set
-         * @return the dsl builder
+         * &#64;param sObjectQuery the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder sObjectQuery(java.lang.String sObjectQuery) {
             doSetProperty("sObjectQuery", sObjectQuery);
@@ -993,8 +993,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param sObjectSearch the value to set
-         * @return the dsl builder
+         * &#64;param sObjectSearch the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder sObjectSearch(java.lang.String sObjectSearch) {
             doSetProperty("sObjectSearch", sObjectSearch);
@@ -1014,8 +1014,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param streamQueryResult the value to set
-         * @return the dsl builder
+         * &#64;param streamQueryResult the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder streamQueryResult(java.lang.Boolean streamQueryResult) {
             doSetProperty("streamQueryResult", streamQueryResult);
@@ -1034,8 +1034,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param updateTopic the value to set
-         * @return the dsl builder
+         * &#64;param updateTopic the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder updateTopic(boolean updateTopic) {
             doSetProperty("updateTopic", updateTopic);
@@ -1052,8 +1052,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common (advanced)
          * 
-         * @param config the value to set
-         * @return the dsl builder
+         * &#64;param config the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder config(org.apache.camel.component.salesforce.SalesforceEndpointConfig config) {
             doSetProperty("config", config);
@@ -1073,8 +1073,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common (advanced)
          * 
-         * @param httpClientProperties the value to set
-         * @return the dsl builder
+         * &#64;param httpClientProperties the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpClientProperties(java.util.Map<java.lang.String, java.lang.Object> httpClientProperties) {
             doSetProperty("httpClientProperties", httpClientProperties);
@@ -1091,8 +1091,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: common (advanced)
          * 
-         * @param longPollingTransportProperties the value to set
-         * @return the dsl builder
+         * &#64;param longPollingTransportProperties the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder longPollingTransportProperties(java.util.Map<java.lang.String, java.lang.Object> longPollingTransportProperties) {
             doSetProperty("longPollingTransportProperties", longPollingTransportProperties);
@@ -1111,8 +1111,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 20
          * Group: common (advanced)
          * 
-         * @param workerPoolMaxSize the value to set
-         * @return the dsl builder
+         * &#64;param workerPoolMaxSize the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder workerPoolMaxSize(int workerPoolMaxSize) {
             doSetProperty("workerPoolMaxSize", workerPoolMaxSize);
@@ -1131,8 +1131,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 10
          * Group: common (advanced)
          * 
-         * @param workerPoolSize the value to set
-         * @return the dsl builder
+         * &#64;param workerPoolSize the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder workerPoolSize(int workerPoolSize) {
             doSetProperty("workerPoolSize", workerPoolSize);
@@ -1159,8 +1159,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -1181,8 +1181,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param fallbackToLatestReplayId the value to set
-         * @return the dsl builder
+         * &#64;param fallbackToLatestReplayId the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder fallbackToLatestReplayId(boolean fallbackToLatestReplayId) {
             doSetProperty("fallbackToLatestReplayId", fallbackToLatestReplayId);
@@ -1200,8 +1200,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 100
          * Group: consumer
          * 
-         * @param pubSubBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param pubSubBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder pubSubBatchSize(int pubSubBatchSize) {
             doSetProperty("pubSubBatchSize", pubSubBatchSize);
@@ -1224,8 +1224,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: AVRO
          * Group: consumer
          * 
-         * @param pubSubDeserializeType the value to set
-         * @return the dsl builder
+         * &#64;param pubSubDeserializeType the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder pubSubDeserializeType(org.apache.camel.component.salesforce.PubSubDeserializeType pubSubDeserializeType) {
             doSetProperty("pubSubDeserializeType", pubSubDeserializeType);
@@ -1241,8 +1241,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param pubSubPojoClass the value to set
-         * @return the dsl builder
+         * &#64;param pubSubPojoClass the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder pubSubPojoClass(java.lang.String pubSubPojoClass) {
             doSetProperty("pubSubPojoClass", pubSubPojoClass);
@@ -1263,8 +1263,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: LATEST
          * Group: consumer
          * 
-         * @param replayPreset the value to set
-         * @return the dsl builder
+         * &#64;param replayPreset the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder replayPreset(com.salesforce.eventbus.protobuf.ReplayPreset replayPreset) {
             doSetProperty("replayPreset", replayPreset);
@@ -1285,8 +1285,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: consumer (advanced)
          * 
-         * @param consumerWorkerPoolEnabled the value to set
-         * @return the dsl builder
+         * &#64;param consumerWorkerPoolEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder consumerWorkerPoolEnabled(boolean consumerWorkerPoolEnabled) {
             doSetProperty("consumerWorkerPoolEnabled", consumerWorkerPoolEnabled);
@@ -1304,8 +1304,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: consumer (advanced)
          * 
-         * @param consumerWorkerPoolExecutorService the value to set
-         * @return the dsl builder
+         * &#64;param consumerWorkerPoolExecutorService the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder consumerWorkerPoolExecutorService(java.util.concurrent.ExecutorService consumerWorkerPoolExecutorService) {
             doSetProperty("consumerWorkerPoolExecutorService", consumerWorkerPoolExecutorService);
@@ -1323,8 +1323,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 20
          * Group: consumer (advanced)
          * 
-         * @param consumerWorkerPoolMaxSize the value to set
-         * @return the dsl builder
+         * &#64;param consumerWorkerPoolMaxSize the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder consumerWorkerPoolMaxSize(int consumerWorkerPoolMaxSize) {
             doSetProperty("consumerWorkerPoolMaxSize", consumerWorkerPoolMaxSize);
@@ -1342,8 +1342,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 10
          * Group: consumer (advanced)
          * 
-         * @param consumerWorkerPoolSize the value to set
-         * @return the dsl builder
+         * &#64;param consumerWorkerPoolSize the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder consumerWorkerPoolSize(int consumerWorkerPoolSize) {
             doSetProperty("consumerWorkerPoolSize", consumerWorkerPoolSize);
@@ -1361,8 +1361,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 30
          * Group: consumer (advanced)
          * 
-         * @param initialReplyIdTimeout the value to set
-         * @return the dsl builder
+         * &#64;param initialReplyIdTimeout the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder initialReplyIdTimeout(int initialReplyIdTimeout) {
             doSetProperty("initialReplyIdTimeout", initialReplyIdTimeout);
@@ -1384,8 +1384,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allOrNone the value to set
-         * @return the dsl builder
+         * &#64;param allOrNone the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder allOrNone(boolean allOrNone) {
             doSetProperty("allOrNone", allOrNone);
@@ -1404,8 +1404,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param apexUrl the value to set
-         * @return the dsl builder
+         * &#64;param apexUrl the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder apexUrl(java.lang.String apexUrl) {
             doSetProperty("apexUrl", apexUrl);
@@ -1424,8 +1424,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param approval the value to set
-         * @return the dsl builder
+         * &#64;param approval the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder approval(org.apache.camel.component.salesforce.api.dto.approval.ApprovalRequest approval) {
             doSetProperty("approval", approval);
@@ -1441,8 +1441,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param compositeMethod the value to set
-         * @return the dsl builder
+         * &#64;param compositeMethod the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder compositeMethod(java.lang.String compositeMethod) {
             doSetProperty("compositeMethod", compositeMethod);
@@ -1458,8 +1458,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param eventName the value to set
-         * @return the dsl builder
+         * &#64;param eventName the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder eventName(java.lang.String eventName) {
             doSetProperty("eventName", eventName);
@@ -1479,8 +1479,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param eventSchemaFormat the value to set
-         * @return the dsl builder
+         * &#64;param eventSchemaFormat the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder eventSchemaFormat(org.apache.camel.component.salesforce.internal.dto.EventSchemaFormatEnum eventSchemaFormat) {
             doSetProperty("eventSchemaFormat", eventSchemaFormat);
@@ -1496,8 +1496,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param eventSchemaId the value to set
-         * @return the dsl builder
+         * &#64;param eventSchemaId the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder eventSchemaId(java.lang.String eventSchemaId) {
             doSetProperty("eventSchemaId", eventSchemaId);
@@ -1521,8 +1521,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -1537,8 +1537,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param rawHttpHeaders the value to set
-         * @return the dsl builder
+         * &#64;param rawHttpHeaders the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder rawHttpHeaders(java.lang.String rawHttpHeaders) {
             doSetProperty("rawHttpHeaders", rawHttpHeaders);
@@ -1553,8 +1553,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param rawMethod the value to set
-         * @return the dsl builder
+         * &#64;param rawMethod the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder rawMethod(java.lang.String rawMethod) {
             doSetProperty("rawMethod", rawMethod);
@@ -1570,8 +1570,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param rawPath the value to set
-         * @return the dsl builder
+         * &#64;param rawPath the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder rawPath(java.lang.String rawPath) {
             doSetProperty("rawPath", rawPath);
@@ -1588,8 +1588,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param rawQueryParameters the value to set
-         * @return the dsl builder
+         * &#64;param rawQueryParameters the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder rawQueryParameters(java.lang.String rawQueryParameters) {
             doSetProperty("rawQueryParameters", rawQueryParameters);
@@ -1610,8 +1610,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -1628,8 +1628,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyExcludedAddresses the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyExcludedAddresses the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpProxyExcludedAddresses(java.util.Set<java.lang.String> httpProxyExcludedAddresses) {
             doSetProperty("httpProxyExcludedAddresses", httpProxyExcludedAddresses);
@@ -1645,8 +1645,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyHost the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyHost the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpProxyHost(java.lang.String httpProxyHost) {
             doSetProperty("httpProxyHost", httpProxyHost);
@@ -1663,8 +1663,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyIncludedAddresses the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyIncludedAddresses the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpProxyIncludedAddresses(java.util.Set<java.lang.String> httpProxyIncludedAddresses) {
             doSetProperty("httpProxyIncludedAddresses", httpProxyIncludedAddresses);
@@ -1679,8 +1679,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyPort the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyPort the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpProxyPort(java.lang.Integer httpProxyPort) {
             doSetProperty("httpProxyPort", httpProxyPort);
@@ -1696,8 +1696,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: proxy
          * 
-         * @param httpProxySocks4 the value to set
-         * @return the dsl builder
+         * &#64;param httpProxySocks4 the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpProxySocks4(boolean httpProxySocks4) {
             doSetProperty("httpProxySocks4", httpProxySocks4);
@@ -1717,8 +1717,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: true
          * Group: proxy
          * 
-         * @param pubsubAllowUseSystemProxy the value to set
-         * @return the dsl builder
+         * &#64;param pubsubAllowUseSystemProxy the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder pubsubAllowUseSystemProxy(boolean pubsubAllowUseSystemProxy) {
             doSetProperty("pubsubAllowUseSystemProxy", pubsubAllowUseSystemProxy);
@@ -1739,8 +1739,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param authenticationType the value to set
-         * @return the dsl builder
+         * &#64;param authenticationType the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder authenticationType(org.apache.camel.component.salesforce.AuthenticationType authenticationType) {
             doSetProperty("authenticationType", authenticationType);
@@ -1756,8 +1756,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientId the value to set
-         * @return the dsl builder
+         * &#64;param clientId the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder clientId(java.lang.String clientId) {
             doSetProperty("clientId", clientId);
@@ -1774,8 +1774,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param clientSecret the value to set
-         * @return the dsl builder
+         * &#64;param clientSecret the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder clientSecret(java.lang.String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
@@ -1793,8 +1793,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param httpProxyAuthUri the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyAuthUri the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpProxyAuthUri(java.lang.String httpProxyAuthUri) {
             doSetProperty("httpProxyAuthUri", httpProxyAuthUri);
@@ -1809,8 +1809,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param httpProxyPassword the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyPassword the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpProxyPassword(java.lang.String httpProxyPassword) {
             doSetProperty("httpProxyPassword", httpProxyPassword);
@@ -1828,8 +1828,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param httpProxyRealm the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyRealm the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpProxyRealm(java.lang.String httpProxyRealm) {
             doSetProperty("httpProxyRealm", httpProxyRealm);
@@ -1847,8 +1847,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param httpProxySecure the value to set
-         * @return the dsl builder
+         * &#64;param httpProxySecure the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpProxySecure(boolean httpProxySecure) {
             doSetProperty("httpProxySecure", httpProxySecure);
@@ -1865,8 +1865,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param httpProxyUseDigestAuth the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyUseDigestAuth the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpProxyUseDigestAuth(boolean httpProxyUseDigestAuth) {
             doSetProperty("httpProxyUseDigestAuth", httpProxyUseDigestAuth);
@@ -1882,8 +1882,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param httpProxyUsername the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyUsername the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder httpProxyUsername(java.lang.String httpProxyUsername) {
             doSetProperty("httpProxyUsername", httpProxyUsername);
@@ -1900,8 +1900,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param instanceUrl the value to set
-         * @return the dsl builder
+         * &#64;param instanceUrl the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder instanceUrl(java.lang.String instanceUrl) {
             doSetProperty("instanceUrl", instanceUrl);
@@ -1919,8 +1919,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param jwtAudience the value to set
-         * @return the dsl builder
+         * &#64;param jwtAudience the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder jwtAudience(java.lang.String jwtAudience) {
             doSetProperty("jwtAudience", jwtAudience);
@@ -1939,8 +1939,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param keystore the value to set
-         * @return the dsl builder
+         * &#64;param keystore the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder keystore(org.apache.camel.support.jsse.KeyStoreParameters keystore) {
             doSetProperty("keystore", keystore);
@@ -1959,8 +1959,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param lazyLogin the value to set
-         * @return the dsl builder
+         * &#64;param lazyLogin the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder lazyLogin(boolean lazyLogin) {
             doSetProperty("lazyLogin", lazyLogin);
@@ -1979,8 +1979,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param loginConfig the value to set
-         * @return the dsl builder
+         * &#64;param loginConfig the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder loginConfig(org.apache.camel.component.salesforce.SalesforceLoginConfig loginConfig) {
             doSetProperty("loginConfig", loginConfig);
@@ -2001,8 +2001,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: https://login.salesforce.com
          * Group: security
          * 
-         * @param loginUrl the value to set
-         * @return the dsl builder
+         * &#64;param loginUrl the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder loginUrl(java.lang.String loginUrl) {
             doSetProperty("loginUrl", loginUrl);
@@ -2020,8 +2020,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -2039,8 +2039,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: api.pubsub.salesforce.com
          * Group: security
          * 
-         * @param pubSubHost the value to set
-         * @return the dsl builder
+         * &#64;param pubSubHost the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder pubSubHost(java.lang.String pubSubHost) {
             doSetProperty("pubSubHost", pubSubHost);
@@ -2057,8 +2057,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: 7443
          * Group: security
          * 
-         * @param pubSubPort the value to set
-         * @return the dsl builder
+         * &#64;param pubSubPort the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder pubSubPort(int pubSubPort) {
             doSetProperty("pubSubPort", pubSubPort);
@@ -2078,8 +2078,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param refreshToken the value to set
-         * @return the dsl builder
+         * &#64;param refreshToken the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder refreshToken(java.lang.String refreshToken) {
             doSetProperty("refreshToken", refreshToken);
@@ -2099,8 +2099,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -2118,8 +2118,8 @@ public interface SalesforceComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -2135,8 +2135,8 @@ public interface SalesforceComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param userName the value to set
-         * @return the dsl builder
+         * &#64;param userName the value to set
+         * &#64;return the dsl builder
          */
         default SalesforceComponentBuilder userName(java.lang.String userName) {
             doSetProperty("userName", userName);

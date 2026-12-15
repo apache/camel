@@ -1,0 +1,33 @@
+{
+  "transformer": {
+    "kind": "transformer",
+    "name": "elasticsearch:application-json",
+    "title": "Elasticsearch (Application Json)",
+    "description": "Transforms Elasticsearch response payloads to JSON",
+    "deprecated": false,
+    "javaType": "org.apache.camel.component.es.transform.ElasticsearchJsonDataTypeTransformer",
+    "groupId": "org.apache.camel",
+    "artifactId": "camel-elasticsearch",
+    "version": "4.25.0-SNAPSHOT"
+  },
+  "bodyTypes": {
+    "transformerIn": {
+      "carriers": [
+        "text",
+        "bytes",
+        "list",
+        "pojo"
+      ],
+      "description": "A JsonpSerializable object, a List or Iterable of JsonpSerializable objects, a String or a byte array"
+    },
+    "transformerOut": {
+      "carriers": [
+        "text"
+      ],
+      "javaType": "java.lang.String",
+      "format": "json",
+      "description": "JSON as a String, with the Content-Type application\/json"
+    }
+  }
+}
+

@@ -70,6 +70,10 @@ public class ThriftComponent extends DefaultComponent implements SSLContextParam
         return useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether an endpoint with negotiationType SSL and no sslParameters uses the global SSL context parameters of the
+     * CamelContext.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

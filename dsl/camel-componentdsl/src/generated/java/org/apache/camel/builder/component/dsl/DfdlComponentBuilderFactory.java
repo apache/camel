@@ -41,7 +41,7 @@ public interface DfdlComponentBuilderFactory {
      * Since: 4.11
      * Maven coordinates: org.apache.camel:camel-dfdl
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DfdlComponentBuilder dfdl() {
         return new DfdlComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface DfdlComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default DfdlComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface DfdlComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DfdlComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

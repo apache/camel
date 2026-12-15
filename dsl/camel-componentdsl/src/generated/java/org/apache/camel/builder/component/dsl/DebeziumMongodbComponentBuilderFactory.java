@@ -41,7 +41,7 @@ public interface DebeziumMongodbComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-debezium-mongodb
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static DebeziumMongodbComponentBuilder debeziumMongodb() {
         return new DebeziumMongodbComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param additionalProperties the value to set
-         * @return the dsl builder
+         * &#64;param additionalProperties the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder additionalProperties(java.util.Map<java.lang.String, java.lang.Object> additionalProperties) {
             doSetProperty("additionalProperties", additionalProperties);
@@ -92,8 +92,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -110,8 +110,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder configuration(org.apache.camel.component.debezium.mongodb.configuration.MongoDbConnectorEmbeddedDebeziumConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -130,8 +130,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalKeyConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalKeyConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder internalKeyConverter(java.lang.String internalKeyConverter) {
             doSetProperty("internalKeyConverter", internalKeyConverter);
@@ -150,8 +150,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: org.apache.kafka.connect.json.JsonConverter
          * Group: consumer
          * 
-         * @param internalValueConverter the value to set
-         * @return the dsl builder
+         * &#64;param internalValueConverter the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder internalValueConverter(java.lang.String internalValueConverter) {
             doSetProperty("internalValueConverter", internalValueConverter);
@@ -168,8 +168,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetCommitPolicy the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitPolicy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder offsetCommitPolicy(java.lang.String offsetCommitPolicy) {
             doSetProperty("offsetCommitPolicy", offsetCommitPolicy);
@@ -188,8 +188,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 5000
          * Group: consumer
          * 
-         * @param offsetCommitTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetCommitTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder offsetCommitTimeoutMs(long offsetCommitTimeoutMs) {
             doSetProperty("offsetCommitTimeoutMs", offsetCommitTimeoutMs);
@@ -207,8 +207,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 60000
          * Group: consumer
          * 
-         * @param offsetFlushIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param offsetFlushIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder offsetFlushIntervalMs(long offsetFlushIntervalMs) {
             doSetProperty("offsetFlushIntervalMs", offsetFlushIntervalMs);
@@ -229,8 +229,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: org.apache.kafka.connect.storage.FileOffsetBackingStore
          * Group: consumer
          * 
-         * @param offsetStorage the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorage the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder offsetStorage(java.lang.String offsetStorage) {
             doSetProperty("offsetStorage", offsetStorage);
@@ -247,8 +247,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageFileName the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageFileName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder offsetStorageFileName(java.lang.String offsetStorageFileName) {
             doSetProperty("offsetStorageFileName", offsetStorageFileName);
@@ -264,8 +264,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStoragePartitions the value to set
-         * @return the dsl builder
+         * &#64;param offsetStoragePartitions the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder offsetStoragePartitions(int offsetStoragePartitions) {
             doSetProperty("offsetStoragePartitions", offsetStoragePartitions);
@@ -281,8 +281,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageReplicationFactor the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageReplicationFactor the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder offsetStorageReplicationFactor(int offsetStorageReplicationFactor) {
             doSetProperty("offsetStorageReplicationFactor", offsetStorageReplicationFactor);
@@ -299,8 +299,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param offsetStorageTopic the value to set
-         * @return the dsl builder
+         * &#64;param offsetStorageTopic the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder offsetStorageTopic(java.lang.String offsetStorageTopic) {
             doSetProperty("offsetStorageTopic", offsetStorageTopic);
@@ -321,8 +321,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -343,8 +343,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: bytes
          * Group: mongodb
          * 
-         * @param binaryHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param binaryHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder binaryHandlingMode(java.lang.String binaryHandlingMode) {
             doSetProperty("binaryHandlingMode", binaryHandlingMode);
@@ -364,8 +364,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: change_streams_update_full
          * Group: mongodb
          * 
-         * @param captureMode the value to set
-         * @return the dsl builder
+         * &#64;param captureMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder captureMode(java.lang.String captureMode) {
             doSetProperty("captureMode", captureMode);
@@ -385,8 +385,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: deployment
          * Group: mongodb
          * 
-         * @param captureScope the value to set
-         * @return the dsl builder
+         * &#64;param captureScope the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder captureScope(java.lang.String captureScope) {
             doSetProperty("captureScope", captureScope);
@@ -402,8 +402,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param captureTarget the value to set
-         * @return the dsl builder
+         * &#64;param captureTarget the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder captureTarget(java.lang.String captureTarget) {
             doSetProperty("captureTarget", captureTarget);
@@ -418,8 +418,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param collectionExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param collectionExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder collectionExcludeList(java.lang.String collectionExcludeList) {
             doSetProperty("collectionExcludeList", collectionExcludeList);
@@ -434,8 +434,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param collectionIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param collectionIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder collectionIncludeList(java.lang.String collectionIncludeList) {
             doSetProperty("collectionIncludeList", collectionIncludeList);
@@ -452,8 +452,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 1m
          * Group: mongodb
          * 
-         * @param connectionValidationTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param connectionValidationTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder connectionValidationTimeoutMs(long connectionValidationTimeoutMs) {
             doSetProperty("connectionValidationTimeoutMs", connectionValidationTimeoutMs);
@@ -470,8 +470,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param converters the value to set
-         * @return the dsl builder
+         * &#64;param converters the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder converters(java.lang.String converters) {
             doSetProperty("converters", converters);
@@ -486,8 +486,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param cursorMaxAwaitTimeMs the value to set
-         * @return the dsl builder
+         * &#64;param cursorMaxAwaitTimeMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder cursorMaxAwaitTimeMs(int cursorMaxAwaitTimeMs) {
             doSetProperty("cursorMaxAwaitTimeMs", cursorMaxAwaitTimeMs);
@@ -503,8 +503,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param customMetricTags the value to set
-         * @return the dsl builder
+         * &#64;param customMetricTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder customMetricTags(java.lang.String customMetricTags) {
             doSetProperty("customMetricTags", customMetricTags);
@@ -523,8 +523,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
          * Group: mongodb
          * 
-         * @param customSanitizePattern the value to set
-         * @return the dsl builder
+         * &#64;param customSanitizePattern the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder customSanitizePattern(java.lang.String customSanitizePattern) {
             doSetProperty("customSanitizePattern", customSanitizePattern);
@@ -539,8 +539,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param databaseExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder databaseExcludeList(java.lang.String databaseExcludeList) {
             doSetProperty("databaseExcludeList", databaseExcludeList);
@@ -555,8 +555,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param databaseIncludeList the value to set
-         * @return the dsl builder
+         * &#64;param databaseIncludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder databaseIncludeList(java.lang.String databaseIncludeList) {
             doSetProperty("databaseIncludeList", databaseIncludeList);
@@ -573,8 +573,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: -1
          * Group: mongodb
          * 
-         * @param errorsMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param errorsMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder errorsMaxRetries(int errorsMaxRetries) {
             doSetProperty("errorsMaxRetries", errorsMaxRetries);
@@ -597,8 +597,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: warn
          * Group: mongodb
          * 
-         * @param eventConvertingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventConvertingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder eventConvertingFailureHandlingMode(java.lang.String eventConvertingFailureHandlingMode) {
             doSetProperty("eventConvertingFailureHandlingMode", eventConvertingFailureHandlingMode);
@@ -619,8 +619,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: fail
          * Group: mongodb
          * 
-         * @param eventProcessingFailureHandlingMode the value to set
-         * @return the dsl builder
+         * &#64;param eventProcessingFailureHandlingMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder eventProcessingFailureHandlingMode(java.lang.String eventProcessingFailureHandlingMode) {
             doSetProperty("eventProcessingFailureHandlingMode", eventProcessingFailureHandlingMode);
@@ -637,8 +637,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 4s
          * Group: mongodb
          * 
-         * @param executorShutdownTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param executorShutdownTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder executorShutdownTimeoutMs(long executorShutdownTimeoutMs) {
             doSetProperty("executorShutdownTimeoutMs", executorShutdownTimeoutMs);
@@ -656,8 +656,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: true
          * Group: mongodb
          * 
-         * @param extendedHeadersEnabled the value to set
-         * @return the dsl builder
+         * &#64;param extendedHeadersEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder extendedHeadersEnabled(boolean extendedHeadersEnabled) {
             doSetProperty("extendedHeadersEnabled", extendedHeadersEnabled);
@@ -672,8 +672,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param fieldExcludeList the value to set
-         * @return the dsl builder
+         * &#64;param fieldExcludeList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder fieldExcludeList(java.lang.String fieldExcludeList) {
             doSetProperty("fieldExcludeList", fieldExcludeList);
@@ -695,8 +695,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: none
          * Group: mongodb
          * 
-         * @param fieldNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param fieldNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder fieldNameAdjustmentMode(java.lang.String fieldNameAdjustmentMode) {
             doSetProperty("fieldNameAdjustmentMode", fieldNameAdjustmentMode);
@@ -713,8 +713,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param fieldRenames the value to set
-         * @return the dsl builder
+         * &#64;param fieldRenames the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder fieldRenames(java.lang.String fieldRenames) {
             doSetProperty("fieldRenames", fieldRenames);
@@ -732,8 +732,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: warn
          * Group: mongodb
          * 
-         * @param guardrailCollectionsLimitAction the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsLimitAction the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder guardrailCollectionsLimitAction(java.lang.String guardrailCollectionsLimitAction) {
             doSetProperty("guardrailCollectionsLimitAction", guardrailCollectionsLimitAction);
@@ -750,8 +750,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param guardrailCollectionsMax the value to set
-         * @return the dsl builder
+         * &#64;param guardrailCollectionsMax the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder guardrailCollectionsMax(int guardrailCollectionsMax) {
             doSetProperty("guardrailCollectionsMax", guardrailCollectionsMax);
@@ -769,8 +769,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 0ms
          * Group: mongodb
          * 
-         * @param heartbeatIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder heartbeatIntervalMs(int heartbeatIntervalMs) {
             doSetProperty("heartbeatIntervalMs", heartbeatIntervalMs);
@@ -787,8 +787,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: __debezium-heartbeat
          * Group: mongodb
          * 
-         * @param heartbeatTopicsPrefix the value to set
-         * @return the dsl builder
+         * &#64;param heartbeatTopicsPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder heartbeatTopicsPrefix(java.lang.String heartbeatTopicsPrefix) {
             doSetProperty("heartbeatTopicsPrefix", heartbeatTopicsPrefix);
@@ -811,8 +811,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param incrementalSnapshotAllowSchemaChanges the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotAllowSchemaChanges the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder incrementalSnapshotAllowSchemaChanges(boolean incrementalSnapshotAllowSchemaChanges) {
             doSetProperty("incrementalSnapshotAllowSchemaChanges", incrementalSnapshotAllowSchemaChanges);
@@ -829,8 +829,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 1024
          * Group: mongodb
          * 
-         * @param incrementalSnapshotChunkSize the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotChunkSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder incrementalSnapshotChunkSize(int incrementalSnapshotChunkSize) {
             doSetProperty("incrementalSnapshotChunkSize", incrementalSnapshotChunkSize);
@@ -850,8 +850,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: INSERT_INSERT
          * Group: mongodb
          * 
-         * @param incrementalSnapshotWatermarkingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param incrementalSnapshotWatermarkingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder incrementalSnapshotWatermarkingStrategy(java.lang.String incrementalSnapshotWatermarkingStrategy) {
             doSetProperty("incrementalSnapshotWatermarkingStrategy", incrementalSnapshotWatermarkingStrategy);
@@ -873,8 +873,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: legacy
          * Group: mongodb
          * 
-         * @param jsonSerializationMode the value to set
-         * @return the dsl builder
+         * &#64;param jsonSerializationMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder jsonSerializationMode(java.lang.String jsonSerializationMode) {
             doSetProperty("jsonSerializationMode", jsonSerializationMode);
@@ -893,8 +893,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param legacySnapshotMaxThreads the value to set
-         * @return the dsl builder
+         * &#64;param legacySnapshotMaxThreads the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder legacySnapshotMaxThreads(boolean legacySnapshotMaxThreads) {
             doSetProperty("legacySnapshotMaxThreads", legacySnapshotMaxThreads);
@@ -910,8 +910,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 2048
          * Group: mongodb
          * 
-         * @param maxBatchSize the value to set
-         * @return the dsl builder
+         * &#64;param maxBatchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder maxBatchSize(int maxBatchSize) {
             doSetProperty("maxBatchSize", maxBatchSize);
@@ -929,8 +929,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 8192
          * Group: mongodb
          * 
-         * @param maxQueueSize the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder maxQueueSize(int maxQueueSize) {
             doSetProperty("maxQueueSize", maxQueueSize);
@@ -946,8 +946,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param maxQueueSizeInBytes the value to set
-         * @return the dsl builder
+         * &#64;param maxQueueSizeInBytes the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder maxQueueSizeInBytes(long maxQueueSizeInBytes) {
             doSetProperty("maxQueueSizeInBytes", maxQueueSizeInBytes);
@@ -963,8 +963,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: admin
          * Group: mongodb
          * 
-         * @param mongodbAuthsource the value to set
-         * @return the dsl builder
+         * &#64;param mongodbAuthsource the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder mongodbAuthsource(java.lang.String mongodbAuthsource) {
             doSetProperty("mongodbAuthsource", mongodbAuthsource);
@@ -978,8 +978,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param mongodbConnectionString the value to set
-         * @return the dsl builder
+         * &#64;param mongodbConnectionString the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder mongodbConnectionString(java.lang.String mongodbConnectionString) {
             doSetProperty("mongodbConnectionString", mongodbConnectionString);
@@ -996,8 +996,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 10s
          * Group: mongodb
          * 
-         * @param mongodbConnectTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param mongodbConnectTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder mongodbConnectTimeoutMs(int mongodbConnectTimeoutMs) {
             doSetProperty("mongodbConnectTimeoutMs", mongodbConnectTimeoutMs);
@@ -1014,8 +1014,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 10s
          * Group: mongodb
          * 
-         * @param mongodbHeartbeatFrequencyMs the value to set
-         * @return the dsl builder
+         * &#64;param mongodbHeartbeatFrequencyMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder mongodbHeartbeatFrequencyMs(int mongodbHeartbeatFrequencyMs) {
             doSetProperty("mongodbHeartbeatFrequencyMs", mongodbHeartbeatFrequencyMs);
@@ -1029,8 +1029,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param mongodbPassword the value to set
-         * @return the dsl builder
+         * &#64;param mongodbPassword the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder mongodbPassword(java.lang.String mongodbPassword) {
             doSetProperty("mongodbPassword", mongodbPassword);
@@ -1047,8 +1047,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 30s
          * Group: mongodb
          * 
-         * @param mongodbPollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param mongodbPollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder mongodbPollIntervalMs(long mongodbPollIntervalMs) {
             doSetProperty("mongodbPollIntervalMs", mongodbPollIntervalMs);
@@ -1065,8 +1065,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 30s
          * Group: mongodb
          * 
-         * @param mongodbServerSelectionTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param mongodbServerSelectionTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder mongodbServerSelectionTimeoutMs(int mongodbServerSelectionTimeoutMs) {
             doSetProperty("mongodbServerSelectionTimeoutMs", mongodbServerSelectionTimeoutMs);
@@ -1082,8 +1082,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 0ms
          * Group: mongodb
          * 
-         * @param mongodbSocketTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param mongodbSocketTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder mongodbSocketTimeoutMs(int mongodbSocketTimeoutMs) {
             doSetProperty("mongodbSocketTimeoutMs", mongodbSocketTimeoutMs);
@@ -1099,8 +1099,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param mongodbSslEnabled the value to set
-         * @return the dsl builder
+         * &#64;param mongodbSslEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder mongodbSslEnabled(boolean mongodbSslEnabled) {
             doSetProperty("mongodbSslEnabled", mongodbSslEnabled);
@@ -1117,8 +1117,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param mongodbSslInvalidHostnameAllowed the value to set
-         * @return the dsl builder
+         * &#64;param mongodbSslInvalidHostnameAllowed the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder mongodbSslInvalidHostnameAllowed(boolean mongodbSslInvalidHostnameAllowed) {
             doSetProperty("mongodbSslInvalidHostnameAllowed", mongodbSslInvalidHostnameAllowed);
@@ -1132,8 +1132,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param mongodbUser the value to set
-         * @return the dsl builder
+         * &#64;param mongodbUser the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder mongodbUser(java.lang.String mongodbUser) {
             doSetProperty("mongodbUser", mongodbUser);
@@ -1147,8 +1147,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param notificationEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param notificationEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder notificationEnabledChannels(java.lang.String notificationEnabledChannels) {
             doSetProperty("notificationEnabledChannels", notificationEnabledChannels);
@@ -1166,8 +1166,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param notificationHttpAllowPrivateNetworks the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpAllowPrivateNetworks the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder notificationHttpAllowPrivateNetworks(boolean notificationHttpAllowPrivateNetworks) {
             doSetProperty("notificationHttpAllowPrivateNetworks", notificationHttpAllowPrivateNetworks);
@@ -1185,8 +1185,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 2
          * Group: mongodb
          * 
-         * @param notificationHttpRetries the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder notificationHttpRetries(int notificationHttpRetries) {
             doSetProperty("notificationHttpRetries", notificationHttpRetries);
@@ -1203,8 +1203,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 5s
          * Group: mongodb
          * 
-         * @param notificationHttpTimeoutMs the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpTimeoutMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder notificationHttpTimeoutMs(int notificationHttpTimeoutMs) {
             doSetProperty("notificationHttpTimeoutMs", notificationHttpTimeoutMs);
@@ -1219,8 +1219,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param notificationHttpUrl the value to set
-         * @return the dsl builder
+         * &#64;param notificationHttpUrl the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder notificationHttpUrl(java.lang.String notificationHttpUrl) {
             doSetProperty("notificationHttpUrl", notificationHttpUrl);
@@ -1235,8 +1235,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param notificationSinkTopicName the value to set
-         * @return the dsl builder
+         * &#64;param notificationSinkTopicName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder notificationSinkTopicName(java.lang.String notificationSinkTopicName) {
             doSetProperty("notificationSinkTopicName", notificationSinkTopicName);
@@ -1253,8 +1253,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: ./openlineage.yml
          * Group: mongodb
          * 
-         * @param openlineageIntegrationConfigFilePath the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationConfigFilePath the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder openlineageIntegrationConfigFilePath(java.lang.String openlineageIntegrationConfigFilePath) {
             doSetProperty("openlineageIntegrationConfigFilePath", openlineageIntegrationConfigFilePath);
@@ -1268,9 +1268,9 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param openlineageIntegrationDatasetKafkaBootstrapServers the value
-         * to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationDatasetKafkaBootstrapServers the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder openlineageIntegrationDatasetKafkaBootstrapServers(java.lang.String openlineageIntegrationDatasetKafkaBootstrapServers) {
             doSetProperty("openlineageIntegrationDatasetKafkaBootstrapServers", openlineageIntegrationDatasetKafkaBootstrapServers);
@@ -1287,8 +1287,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param openlineageIntegrationEnabled the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder openlineageIntegrationEnabled(boolean openlineageIntegrationEnabled) {
             doSetProperty("openlineageIntegrationEnabled", openlineageIntegrationEnabled);
@@ -1304,8 +1304,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: Debezium change data capture job
          * Group: mongodb
          * 
-         * @param openlineageIntegrationJobDescription the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobDescription the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder openlineageIntegrationJobDescription(java.lang.String openlineageIntegrationJobDescription) {
             doSetProperty("openlineageIntegrationJobDescription", openlineageIntegrationJobDescription);
@@ -1319,8 +1319,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param openlineageIntegrationJobNamespace the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobNamespace the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder openlineageIntegrationJobNamespace(java.lang.String openlineageIntegrationJobNamespace) {
             doSetProperty("openlineageIntegrationJobNamespace", openlineageIntegrationJobNamespace);
@@ -1335,8 +1335,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param openlineageIntegrationJobOwners the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobOwners the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder openlineageIntegrationJobOwners(java.lang.String openlineageIntegrationJobOwners) {
             doSetProperty("openlineageIntegrationJobOwners", openlineageIntegrationJobOwners);
@@ -1351,8 +1351,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param openlineageIntegrationJobTags the value to set
-         * @return the dsl builder
+         * &#64;param openlineageIntegrationJobTags the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder openlineageIntegrationJobTags(java.lang.String openlineageIntegrationJobTags) {
             doSetProperty("openlineageIntegrationJobTags", openlineageIntegrationJobTags);
@@ -1370,8 +1370,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 500ms
          * Group: mongodb
          * 
-         * @param pollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param pollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder pollIntervalMs(long pollIntervalMs) {
             doSetProperty("pollIntervalMs", pollIntervalMs);
@@ -1387,8 +1387,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param postProcessors the value to set
-         * @return the dsl builder
+         * &#64;param postProcessors the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder postProcessors(java.lang.String postProcessors) {
             doSetProperty("postProcessors", postProcessors);
@@ -1404,8 +1404,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param provideTransactionMetadata the value to set
-         * @return the dsl builder
+         * &#64;param provideTransactionMetadata the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder provideTransactionMetadata(boolean provideTransactionMetadata) {
             doSetProperty("provideTransactionMetadata", provideTransactionMetadata);
@@ -1420,8 +1420,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param queryFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param queryFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder queryFetchSize(int queryFetchSize) {
             doSetProperty("queryFetchSize", queryFetchSize);
@@ -1438,8 +1438,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 10s
          * Group: mongodb
          * 
-         * @param retriableRestartConnectorWaitMs the value to set
-         * @return the dsl builder
+         * &#64;param retriableRestartConnectorWaitMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder retriableRestartConnectorWaitMs(long retriableRestartConnectorWaitMs) {
             doSetProperty("retriableRestartConnectorWaitMs", retriableRestartConnectorWaitMs);
@@ -1454,8 +1454,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param schemaHistoryInternalFileFilename the value to set
-         * @return the dsl builder
+         * &#64;param schemaHistoryInternalFileFilename the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder schemaHistoryInternalFileFilename(java.lang.String schemaHistoryInternalFileFilename) {
             doSetProperty("schemaHistoryInternalFileFilename", schemaHistoryInternalFileFilename);
@@ -1477,8 +1477,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: none
          * Group: mongodb
          * 
-         * @param schemaNameAdjustmentMode the value to set
-         * @return the dsl builder
+         * &#64;param schemaNameAdjustmentMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder schemaNameAdjustmentMode(java.lang.String schemaNameAdjustmentMode) {
             doSetProperty("schemaNameAdjustmentMode", schemaNameAdjustmentMode);
@@ -1495,8 +1495,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param signalDataCollection the value to set
-         * @return the dsl builder
+         * &#64;param signalDataCollection the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder signalDataCollection(java.lang.String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
@@ -1513,8 +1513,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 10s
          * Group: mongodb
          * 
-         * @param signalEmitFailureBackoffMs the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureBackoffMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder signalEmitFailureBackoffMs(long signalEmitFailureBackoffMs) {
             doSetProperty("signalEmitFailureBackoffMs", signalEmitFailureBackoffMs);
@@ -1530,8 +1530,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param signalEmitFailureMaxRetries the value to set
-         * @return the dsl builder
+         * &#64;param signalEmitFailureMaxRetries the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder signalEmitFailureMaxRetries(int signalEmitFailureMaxRetries) {
             doSetProperty("signalEmitFailureMaxRetries", signalEmitFailureMaxRetries);
@@ -1548,8 +1548,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: source
          * Group: mongodb
          * 
-         * @param signalEnabledChannels the value to set
-         * @return the dsl builder
+         * &#64;param signalEnabledChannels the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder signalEnabledChannels(java.lang.String signalEnabledChannels) {
             doSetProperty("signalEnabledChannels", signalEnabledChannels);
@@ -1566,8 +1566,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 5s
          * Group: mongodb
          * 
-         * @param signalPollIntervalMs the value to set
-         * @return the dsl builder
+         * &#64;param signalPollIntervalMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder signalPollIntervalMs(long signalPollIntervalMs) {
             doSetProperty("signalPollIntervalMs", signalPollIntervalMs);
@@ -1587,8 +1587,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param skipMessagesWithoutChange the value to set
-         * @return the dsl builder
+         * &#64;param skipMessagesWithoutChange the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder skipMessagesWithoutChange(boolean skipMessagesWithoutChange) {
             doSetProperty("skipMessagesWithoutChange", skipMessagesWithoutChange);
@@ -1607,8 +1607,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: t
          * Group: mongodb
          * 
-         * @param skippedOperations the value to set
-         * @return the dsl builder
+         * &#64;param skippedOperations the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder skippedOperations(java.lang.String skippedOperations) {
             doSetProperty("skippedOperations", skippedOperations);
@@ -1626,8 +1626,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param snapshotCollectionFilterOverrides the value to set
-         * @return the dsl builder
+         * &#64;param snapshotCollectionFilterOverrides the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotCollectionFilterOverrides(java.lang.String snapshotCollectionFilterOverrides) {
             doSetProperty("snapshotCollectionFilterOverrides", snapshotCollectionFilterOverrides);
@@ -1644,8 +1644,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 0ms
          * Group: mongodb
          * 
-         * @param snapshotDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param snapshotDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotDelayMs(long snapshotDelayMs) {
             doSetProperty("snapshotDelayMs", snapshotDelayMs);
@@ -1660,8 +1660,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param snapshotFetchSize the value to set
-         * @return the dsl builder
+         * &#64;param snapshotFetchSize the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotFetchSize(int snapshotFetchSize) {
             doSetProperty("snapshotFetchSize", snapshotFetchSize);
@@ -1676,8 +1676,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param snapshotIncludeCollectionList the value to set
-         * @return the dsl builder
+         * &#64;param snapshotIncludeCollectionList the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotIncludeCollectionList(java.lang.String snapshotIncludeCollectionList) {
             doSetProperty("snapshotIncludeCollectionList", snapshotIncludeCollectionList);
@@ -1694,8 +1694,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 1
          * Group: mongodb
          * 
-         * @param snapshotMaxThreads the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMaxThreads the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotMaxThreads(int snapshotMaxThreads) {
             doSetProperty("snapshotMaxThreads", snapshotMaxThreads);
@@ -1716,8 +1716,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 1
          * Group: mongodb
          * 
-         * @param snapshotMaxThreadsMultiplier the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMaxThreadsMultiplier the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotMaxThreadsMultiplier(int snapshotMaxThreadsMultiplier) {
             doSetProperty("snapshotMaxThreadsMultiplier", snapshotMaxThreadsMultiplier);
@@ -1740,8 +1740,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: initial
          * Group: mongodb
          * 
-         * @param snapshotMode the value to set
-         * @return the dsl builder
+         * &#64;param snapshotMode the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotMode(java.lang.String snapshotMode) {
             doSetProperty("snapshotMode", snapshotMode);
@@ -1758,8 +1758,9 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param snapshotModeConfigurationBasedSnapshotData the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotData the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotModeConfigurationBasedSnapshotData(boolean snapshotModeConfigurationBasedSnapshotData) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotData", snapshotModeConfigurationBasedSnapshotData);
@@ -1777,9 +1778,9 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnDataError the value to
-         * set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnDataError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotModeConfigurationBasedSnapshotOnDataError(boolean snapshotModeConfigurationBasedSnapshotOnDataError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnDataError", snapshotModeConfigurationBasedSnapshotOnDataError);
@@ -1797,9 +1798,9 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param snapshotModeConfigurationBasedSnapshotOnSchemaError the value
-         * to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotOnSchemaError the
+         * value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotModeConfigurationBasedSnapshotOnSchemaError(boolean snapshotModeConfigurationBasedSnapshotOnSchemaError) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotOnSchemaError", snapshotModeConfigurationBasedSnapshotOnSchemaError);
@@ -1816,8 +1817,9 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param snapshotModeConfigurationBasedSnapshotSchema the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedSnapshotSchema the value to
+         * set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotModeConfigurationBasedSnapshotSchema(boolean snapshotModeConfigurationBasedSnapshotSchema) {
             doSetProperty("snapshotModeConfigurationBasedSnapshotSchema", snapshotModeConfigurationBasedSnapshotSchema);
@@ -1835,8 +1837,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param snapshotModeConfigurationBasedStartStream the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeConfigurationBasedStartStream the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotModeConfigurationBasedStartStream(boolean snapshotModeConfigurationBasedStartStream) {
             doSetProperty("snapshotModeConfigurationBasedStartStream", snapshotModeConfigurationBasedStartStream);
@@ -1854,8 +1856,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param snapshotModeCustomName the value to set
-         * @return the dsl builder
+         * &#64;param snapshotModeCustomName the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder snapshotModeCustomName(java.lang.String snapshotModeCustomName) {
             doSetProperty("snapshotModeCustomName", snapshotModeCustomName);
@@ -1872,8 +1874,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: io.debezium.connector.mongodb.MongoDbSourceInfoStructMaker
          * Group: mongodb
          * 
-         * @param sourceinfoStructMaker the value to set
-         * @return the dsl builder
+         * &#64;param sourceinfoStructMaker the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder sourceinfoStructMaker(java.lang.String sourceinfoStructMaker) {
             doSetProperty("sourceinfoStructMaker", sourceinfoStructMaker);
@@ -1891,8 +1893,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: true
          * Group: mongodb
          * 
-         * @param statisticsMetricsEnabled the value to set
-         * @return the dsl builder
+         * &#64;param statisticsMetricsEnabled the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder statisticsMetricsEnabled(boolean statisticsMetricsEnabled) {
             doSetProperty("statisticsMetricsEnabled", statisticsMetricsEnabled);
@@ -1909,8 +1911,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: 0ms
          * Group: mongodb
          * 
-         * @param streamingDelayMs the value to set
-         * @return the dsl builder
+         * &#64;param streamingDelayMs the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder streamingDelayMs(long streamingDelayMs) {
             doSetProperty("streamingDelayMs", streamingDelayMs);
@@ -1930,8 +1932,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: false
          * Group: mongodb
          * 
-         * @param tombstonesOnDelete the value to set
-         * @return the dsl builder
+         * &#64;param tombstonesOnDelete the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder tombstonesOnDelete(boolean tombstonesOnDelete) {
             doSetProperty("tombstonesOnDelete", tombstonesOnDelete);
@@ -1949,8 +1951,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * Default: io.debezium.schema.SchemaTopicNamingStrategy
          * Group: mongodb
          * 
-         * @param topicNamingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param topicNamingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder topicNamingStrategy(java.lang.String topicNamingStrategy) {
             doSetProperty("topicNamingStrategy", topicNamingStrategy);
@@ -1969,8 +1971,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * 
          * Group: mongodb
          * 
-         * @param topicPrefix the value to set
-         * @return the dsl builder
+         * &#64;param topicPrefix the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder topicPrefix(java.lang.String topicPrefix) {
             doSetProperty("topicPrefix", topicPrefix);
@@ -1987,8 +1989,8 @@ public interface DebeziumMongodbComponentBuilderFactory {
          * io.debezium.pipeline.txmetadata.DefaultTransactionMetadataFactory
          * Group: mongodb
          * 
-         * @param transactionMetadataFactory the value to set
-         * @return the dsl builder
+         * &#64;param transactionMetadataFactory the value to set
+         * &#64;return the dsl builder
          */
         default DebeziumMongodbComponentBuilder transactionMetadataFactory(java.lang.String transactionMetadataFactory) {
             doSetProperty("transactionMetadataFactory", transactionMetadataFactory);

@@ -24,27 +24,29 @@ import org.apache.camel.spi.Metadata;
  */
 public final class LangChain4jIngestHeaders {
 
+    // The name follows the Camel + ComponentName + Feature convention of design/headers.adoc. The
+    // camel-quarkus-langchain4j-ingest extension, whose engine this component originates from, released the header as
+    // CamelIngestDocumentId (Camel Quarkus 3.39.0); that compatibility is honoured downstream: the extension sets the
+    // documentIdHeader endpoint option to its legacy name when it delegates here. The same release also stamped the
+    // segment metadata as camel_quarkus_pipeline and camel_quarkus_document_id, where this component writes
+    // LangChain4jIngest#METADATA_PIPELINE and LangChain4jIngest#METADATA_DOCUMENT_ID: recorded here so the whole
+    // compatibility story lives in one place.
     /**
-     * The stable document id, when the {@code documentIdHeader} endpoint option does not name another header. Identity
-     * is what update and delete semantics are built on, so a generated fallback would silently break replacement — an
-     * absent id fails the exchange instead.
-     *
-     * <p>
-     * The name follows the {@code Camel + ComponentName + Feature} convention of {@code design/headers.adoc}. The
-     * camel-quarkus-langchain4j-ingest extension, whose engine this component originates from, released the header as
-     * {@code CamelIngestDocumentId} (Camel Quarkus 3.39.0); that compatibility is honoured downstream — the extension
-     * sets the {@code documentIdHeader} endpoint option to its legacy name when it delegates here. The same release
-     * also stamped the segment metadata as {@code camel_quarkus_pipeline} and {@code camel_quarkus_document_id}, where
-     * this component writes {@link LangChain4jIngest#METADATA_PIPELINE} and
-     * {@link LangChain4jIngest#METADATA_DOCUMENT_ID} — recorded here so the whole compatibility story lives in one
-     * place.
+     * The stable document id of the ingested payload, read when the documentIdHeader endpoint option does not name
+     * another header. The CamelLangChain4jIngestDocumentId exchange property, when set, takes precedence over any
+     * header. An exchange without an id fails, as update and delete are built on it.
      */
     @Metadata(description = "The stable document id of the ingested payload, read when the documentIdHeader endpoint"
                             + " option does not name another header. The CamelLangChain4jIngestDocumentId exchange"
-                            + " property, when set, takes precedence over any header.",
+                            + " property, when set, takes precedence over any header. An exchange without an id fails,"
+                            + " as update and delete are built on it.",
               javaType = "String")
     public static final String DOCUMENT_ID = "CamelLangChain4jIngestDocumentId";
 
+    /**
+     * The size of the file in bytes, as a file consumer sets it. With modality=media and a maxDocumentSize, a larger
+     * file is refused before its body is read.
+     */
     @Metadata(label = "producer",
               description = "The size of the file in bytes, as a file consumer sets it. With modality=media and a"
                             + " maxDocumentSize, a larger file is refused before its body is read.",

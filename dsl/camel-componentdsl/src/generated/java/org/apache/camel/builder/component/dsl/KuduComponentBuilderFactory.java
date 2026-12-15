@@ -41,7 +41,7 @@ public interface KuduComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-kudu
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static KuduComponentBuilder kudu() {
         return new KuduComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface KuduComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default KuduComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface KuduComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default KuduComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -110,8 +110,8 @@ public interface KuduComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param kuduClient the value to set
-         * @return the dsl builder
+         * &#64;param kuduClient the value to set
+         * &#64;return the dsl builder
          */
         default KuduComponentBuilder kuduClient(org.apache.kudu.client.KuduClient kuduClient) {
             doSetProperty("kuduClient", kuduClient);

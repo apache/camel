@@ -227,6 +227,10 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return transform;
     }
 
+    /**
+     * Whether the result of the script replaces the message body. When false, the script is still evaluated, but its
+     * result is discarded and the message body is unchanged.
+     */
     public void setTransform(boolean transform) {
         this.transform = transform;
     }
@@ -235,14 +239,33 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return binary;
     }
 
+    /**
+     * Whether the content of the resource is binary data instead of a script. When true, the content is not evaluated,
+     * and the result is the content as a java.io.InputStream. Applies only when the script is loaded from a resource
+     * (with the resource: prefix, a scheme such as classpath: or file:, or #name). An inline script, or a script in the
+     * CamelLanguageScript header, is evaluated as usual.
+     */
     public void setBinary(boolean binary) {
         this.binary = binary;
     }
 
+    /**
+     * The name of the language that evaluates the script, such as simple, groovy, jsonpath or xpath. The language is
+     * resolved by this name when the endpoint is created, so the JAR of the language (for example camel-groovy) must be
+     * on the classpath.
+     */
     public void setLanguageName(String languageName) {
         this.languageName = languageName;
     }
 
+    /**
+     * The script, given in the URI after the language name, which is URL decoded as UTF-8. With the resource: prefix it
+     * is instead the URI of a resource that holds the script, for example resource:classpath:script.txt or
+     * resource:file:script.txt (a resource without a scheme is loaded from the classpath). The content of such a
+     * resource is read once and kept in memory when contentCache is enabled, and the script option takes precedence
+     * over it. Without the prefix, a script that starts with classpath:, file:, http:, https:, ref: or bean: is loaded
+     * from that resource, and #name looks it up in the Registry, on every message unless cacheScript is enabled.
+     */
     @Override
     public void setResourceUri(String resourceUri) {
         super.setResourceUri(resourceUri);
@@ -253,6 +276,12 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return super.getResourceUri();
     }
 
+    /**
+     * The script to evaluate, as an alternative to giving it in the URI after the language name. It takes precedence
+     * over a resource given with the resource: prefix. A script that starts with classpath:, file:, http:, https:, ref:
+     * or bean: is loaded from that resource, and #name looks it up in the Registry, on every message unless cacheScript
+     * is enabled.
+     */
     public void setScript(String script) {
         this.script = script;
     }
@@ -273,6 +302,14 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return cacheScript;
     }
 
+    /**
+     * Whether to compile the script once and reuse the compiled expression for every message, instead of compiling it
+     * for each message. An inline script, or a script loaded from classpath:, file:, http:, https:, ref: or bean:
+     * (which is then loaded only once), is compiled before the first message. A script from a resource with the
+     * resource: prefix is compiled at the first message, and is kept only while contentCache is enabled. Reusing the
+     * expression can carry state of the language from one exchange to the next. A script in the CamelLanguageScript
+     * header is never cached.
+     */
     public void setCacheScript(boolean cacheScript) {
         this.cacheScript = cacheScript;
     }
@@ -281,6 +318,14 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the script can be given in the CamelLanguageScript message header. The header, when present, takes
+     * precedence over the script of the endpoint, is used for that message only, and is removed after use. It holds an
+     * org.apache.camel.Expression or the script text; text that starts with resource:, classpath:, file:, http:,
+     * https:, ref: or bean: is loaded from that resource, and #name looks it up in the Registry. Enable this only when
+     * the header cannot come from an untrusted sender, as the sender can then run any script of the language and load
+     * any resource.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -289,6 +334,10 @@ public class LanguageEndpoint extends ResourceEndpoint {
         return resultType;
     }
 
+    /**
+     * The fully qualified class name of the type of the result, such as java.lang.String. The language is given this
+     * type when it compiles the script, and the result is converted to it. Binary content is not converted.
+     */
     public void setResultType(String resultType) {
         this.resultType = resultType;
     }

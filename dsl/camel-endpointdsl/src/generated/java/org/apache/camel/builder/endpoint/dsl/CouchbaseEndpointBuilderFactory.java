@@ -204,7 +204,8 @@ public interface CouchbaseEndpointBuilderFactory {
         /**
          * The name of the design document that holds the view, with
          * useView=true. Deprecated: use SQL++ queries, such as with the
-         * statement option, instead.
+         * statement option, instead. Deprecation note: Use SQL++ queries, such
+         * as with the statement option, instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -446,7 +447,8 @@ public interface CouchbaseEndpointBuilderFactory {
         /**
          * The name of the view in the design document, with useView=true.
          * Deprecated: use SQL++ queries, such as with the statement option,
-         * instead.
+         * instead. Deprecation note: Use SQL++ queries, such as with the
+         * statement option, instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2109,8 +2111,8 @@ public interface CouchbaseEndpointBuilderFactory {
 
         /**
          * The key of the view row, as text: a key that is not a string, such as
-         * the compound key [2024, orders], as its JSON text. Only with
-         * useView=true.
+         * the compound key [2024, &quot;orders&quot;], as its JSON text. Only
+         * with useView=true.
          * 
          * The option is a: {@code String} type.
          * 

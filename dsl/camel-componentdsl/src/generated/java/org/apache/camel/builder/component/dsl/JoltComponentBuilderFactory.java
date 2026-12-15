@@ -39,7 +39,7 @@ public interface JoltComponentBuilderFactory {
      * Since: 2.16
      * Maven coordinates: org.apache.camel:camel-jolt
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JoltComponentBuilder jolt() {
         return new JoltComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface JoltComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default JoltComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -83,8 +83,8 @@ public interface JoltComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default JoltComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -108,8 +108,8 @@ public interface JoltComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JoltComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -130,8 +130,8 @@ public interface JoltComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JoltComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -151,8 +151,8 @@ public interface JoltComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param transform the value to set
-         * @return the dsl builder
+         * &#64;param transform the value to set
+         * &#64;return the dsl builder
          */
         default JoltComponentBuilder transform(io.joltcommunity.jolt.Transform transform) {
             doSetProperty("transform", transform);

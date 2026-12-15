@@ -31,7 +31,7 @@ import org.apache.camel.util.ObjectHelper;
 @Component("aws2-athena")
 public class Athena2Component extends HealthCheckComponent {
 
-    @Metadata
+    @Metadata(description = "The component configuration.")
     private Athena2Configuration configuration = new Athena2Configuration();
 
     public Athena2Component() {

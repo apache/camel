@@ -91,11 +91,19 @@ public class TopDevConsole extends AbstractDevConsole {
             @Metadata(description = "The processors of the routes the path names, slowest first (only present when the path names a route)") List<ProcessorEntry> processors) {
     }
 
+    /**
+     * Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern,
+     * or, with a route in the path, the processors whose id or source location matches it (exact, wildcard such as foo*
+     * or regular expression)
+     */
     @Metadata(label = "query",
               description = "Only include the routes whose route id, endpoint URI, source location or source file name matches this pattern, or, with a route in the path, the processors whose id or source location matches it (exact, wildcard such as foo* or regular expression)",
               javaType = "java.lang.String")
     public static final String FILTER = "filter";
 
+    /**
+     * Maximum number of routes, or processors, to show
+     */
     @Metadata(label = "query", description = "Maximum number of routes, or processors, to show",
               javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";

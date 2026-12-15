@@ -31,9 +31,6 @@
     <name>Camel :: Cometd</name>
     <description>Camel Cometd support based on Jetty</description>
 
-    <properties>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.apache.camel</groupId>

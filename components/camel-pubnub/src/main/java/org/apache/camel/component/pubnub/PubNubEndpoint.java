@@ -31,6 +31,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.util.ObjectHelper;
 
 /**
  * Send and receive messages over PubNub channels.
@@ -61,8 +62,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                                 + " other operations do not read the body"),
            producerOut = @BodyType(value = Carrier.UNCHANGED,
                                    byOption = {
-                                           @BodyType.When(option = "operation", value = "GETHISTORY",
-                                                          carriers = { Carrier.LIST, Carrier.UNCHANGED }),
+                                           @BodyType.When(option = "operation", value = "GETHISTORY", carriers = Carrier.POJO,
+                                                          javaType = "com.pubnub.api.models.consumer.history.PNFetchMessagesResult"),
                                            @BodyType.When(option = "operation", value = "GETSTATE", carriers = Carrier.POJO,
                                                           javaType = "com.pubnub.api.models.consumer.presence.PNGetStateResult"),
                                            @BodyType.When(option = "operation", value = "HERENOW", carriers = Carrier.POJO,
@@ -70,9 +71,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                            @BodyType.When(option = "operation", value = "SETSTATE", carriers = Carrier.POJO,
                                                           javaType = "com.pubnub.api.models.consumer.presence.PNSetStateResult") },
                                    description = "PUBLISH and FIRE leave the body unchanged, with the timetoken in the"
-                                                 + " CamelPubNubTimeToken header. GETHISTORY gives a List of"
-                                                 + " PNHistoryItemResult; GETSTATE, HERENOW and SETSTATE the result object"
-                                                 + " of the PubNub client"))
+                                                 + " CamelPubNubTimeToken header. GETHISTORY, GETSTATE, HERENOW and"
+                                                 + " SETSTATE give the result object of the PubNub client"))
 public class PubNubEndpoint extends DefaultEndpoint {
 
     @UriParam(label = "advanced",
@@ -111,6 +111,10 @@ public class PubNubEndpoint extends DefaultEndpoint {
         return pubnub;
     }
 
+    /**
+     * A PubNub client to use instead of creating one. When set, the publishKey, subscribeKey, secretKey, authKey and
+     * secure options are not used, and the endpoint does not destroy the client when it stops.
+     */
     public void setPubnub(PubNub pubnub) {
         this.pubnub = pubnub;
     }
@@ -135,6 +139,8 @@ public class PubNubEndpoint extends DefaultEndpoint {
     }
 
     private PubNub getInstance() throws PubNubException {
+        ObjectHelper.notNullOrEmpty(configuration.getUuid(), "uuid");
+        ObjectHelper.notNullOrEmpty(configuration.getSubscribeKey(), "subscribeKey");
         PNConfiguration.Builder builder
                 = PNConfiguration.builder(new UserId(configuration.getUuid()), configuration.getSubscribeKey())
                         .secure(configuration.isSecure());

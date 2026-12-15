@@ -325,6 +325,14 @@ public class A2AEndpoint extends DefaultEndpoint {
         return agentCardSource;
     }
 
+    /**
+     * Where the agent card comes from: a JSON file on the classpath (classpath:) or in the file system (file:), an
+     * http:// or https:// URL that the endpoint downloads the card from when it starts, or a plain name, which is the
+     * agent name when no card gives one. A URL that does not end with .json gets the path /.well-known/agent-card.json.
+     * The consumer serves the card as its own. The producer calls the URL that the card gives for protocolBinding, or
+     * this URL without the well-known path when the card gives none or when apiKey, bearerToken, oauthProfile or TLS
+     * key managers are configured.
+     */
     public void setAgentCardSource(String agentCardSource) {
         this.agentCardSource = agentCardSource;
     }

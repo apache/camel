@@ -39,7 +39,7 @@ public interface SpringAiImageComponentBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-spring-ai-image
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static SpringAiImageComponentBuilder springAiImage() {
         return new SpringAiImageComponentBuilderImpl();
@@ -59,8 +59,8 @@ public interface SpringAiImageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiImageComponentBuilder configuration(org.apache.camel.component.springai.image.SpringAiImageConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -76,8 +76,8 @@ public interface SpringAiImageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param height the value to set
-         * @return the dsl builder
+         * &#64;param height the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiImageComponentBuilder height(java.lang.Integer height) {
             doSetProperty("height", height);
@@ -95,8 +95,8 @@ public interface SpringAiImageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param imageModel the value to set
-         * @return the dsl builder
+         * &#64;param imageModel the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiImageComponentBuilder imageModel(org.springframework.ai.image.ImageModel imageModel) {
             doSetProperty("imageModel", imageModel);
@@ -120,8 +120,8 @@ public interface SpringAiImageComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiImageComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -137,8 +137,8 @@ public interface SpringAiImageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param model the value to set
-         * @return the dsl builder
+         * &#64;param model the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiImageComponentBuilder model(java.lang.String model) {
             doSetProperty("model", model);
@@ -154,8 +154,8 @@ public interface SpringAiImageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param n the value to set
-         * @return the dsl builder
+         * &#64;param n the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiImageComponentBuilder n(java.lang.Integer n) {
             doSetProperty("n", n);
@@ -173,8 +173,8 @@ public interface SpringAiImageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param responseFormat the value to set
-         * @return the dsl builder
+         * &#64;param responseFormat the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiImageComponentBuilder responseFormat(java.lang.String responseFormat) {
             doSetProperty("responseFormat", responseFormat);
@@ -190,8 +190,8 @@ public interface SpringAiImageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param style the value to set
-         * @return the dsl builder
+         * &#64;param style the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiImageComponentBuilder style(java.lang.String style) {
             doSetProperty("style", style);
@@ -207,8 +207,8 @@ public interface SpringAiImageComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param width the value to set
-         * @return the dsl builder
+         * &#64;param width the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiImageComponentBuilder width(java.lang.Integer width) {
             doSetProperty("width", width);
@@ -229,8 +229,8 @@ public interface SpringAiImageComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default SpringAiImageComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

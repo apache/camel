@@ -78,6 +78,10 @@ public class LangChain4jEmbeddingStoreComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the component. Each endpoint starts from a copy of it and then applies its own
+     * options.
+     */
     public void setConfiguration(LangChain4jEmbeddingStoreConfiguration configuration) {
         this.configuration = configuration;
     }

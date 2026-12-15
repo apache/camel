@@ -21,6 +21,13 @@ import org.apache.camel.spi.Metadata;
 
 public final class LanguageConstants {
 
+    /**
+     * The script to evaluate for this message, as the script text or an org.apache.camel.Expression. Read only when
+     * allowTemplateFromHeader is enabled. It takes precedence over the script of the endpoint, is never cached as the
+     * script of the endpoint (also with cacheScript=true), and the header is removed after use. Text that starts with
+     * resource:, classpath:, file:, http:, https:, ref: or bean: is loaded from that resource, and #name looks it up in
+     * the Registry.
+     */
     @Metadata(description = "The script to evaluate for this message, as the script text or an"
                             + " org.apache.camel.Expression. Read only when allowTemplateFromHeader is enabled. It takes"
                             + " precedence over the script of the endpoint, is never cached as the script of the endpoint"

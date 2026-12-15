@@ -59,6 +59,10 @@ public class KinesisFirehose2Component extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the
+     * options of the endpoint replace its values.
+     */
     public void setConfiguration(KinesisFirehose2Configuration configuration) {
         this.configuration = configuration;
     }

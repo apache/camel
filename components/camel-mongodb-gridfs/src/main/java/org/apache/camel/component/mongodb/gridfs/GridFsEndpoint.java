@@ -221,6 +221,10 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return connectionBean;
     }
 
+    /**
+     * The name of the com.mongodb.client.MongoClient bean in the registry that connects to MongoDB. The endpoint closes
+     * this client when it shuts down.
+     */
     public void setConnectionBean(String connectionBean) {
         this.connectionBean = connectionBean;
     }
@@ -246,6 +250,10 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return database;
     }
 
+    /**
+     * The name of the MongoDB database that holds the GridFS bucket, and the collection of the persistent timestamp of
+     * the consumer.
+     */
     public void setDatabase(String database) {
         this.database = database;
     }
@@ -254,6 +262,10 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return bucket;
     }
 
+    /**
+     * The name of the GridFS bucket. GridFS stores the files of the bucket in the two collections named after it with
+     * the suffixes .files and .chunks, such as fs.files and fs.chunks.
+     */
     public void setBucket(String bucket) {
         this.bucket = bucket;
     }
@@ -262,6 +274,10 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return query;
     }
 
+    /**
+     * A query document in JSON that the consumer combines with the query of the queryStrategy option, to route only the
+     * matching files. Its fields are those of the document of a file in the bucket, such as filename or metadata.type.
+     */
     public void setQuery(String query) {
         this.query = query;
     }
@@ -270,6 +286,9 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return delay;
     }
 
+    /**
+     * The time in milliseconds from the end of one poll to the start of the next poll.
+     */
     public void setDelay(long delay) {
         this.delay = delay;
     }
@@ -278,14 +297,29 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return initialDelay;
     }
 
+    /**
+     * The time in milliseconds from the start of the consumer to its first poll.
+     */
     public void setInitialDelay(long initialDelay) {
         this.initialDelay = initialDelay;
     }
 
+    /**
+     * How the consumer finds the new files. TimeStamp routes the files uploaded after the consumer started or after the
+     * last file it routed, and PersistentTimestamp stores that timestamp in MongoDB, so that it survives a restart.
+     * FileAttribute routes the files that do not have the field of the fileAttributeName option, and the strategies
+     * ending in AndFileAttribute require both.
+     */
     public void setQueryStrategy(String s) {
         queryStrategy = QueryStrategy.valueOf(s);
     }
 
+    /**
+     * How the consumer finds the new files. TimeStamp routes the files uploaded after the consumer started or after the
+     * last file it routed, and PersistentTimestamp stores that timestamp in MongoDB, so that it survives a restart.
+     * FileAttribute routes the files that do not have the field of the fileAttributeName option, and the strategies
+     * ending in AndFileAttribute require both.
+     */
     public void setQueryStrategy(QueryStrategy queryStrategy) {
         this.queryStrategy = queryStrategy;
     }
@@ -294,6 +328,10 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return queryStrategy;
     }
 
+    /**
+     * The name of the collection in the database that stores the timestamp of the PersistentTimestamp and
+     * PersistentTimestampAndFileAttribute strategies.
+     */
     public void setPersistentTSCollection(String s) {
         persistentTSCollection = s;
     }
@@ -302,6 +340,10 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return persistentTSCollection;
     }
 
+    /**
+     * The value of the id field of the document that stores the timestamp in the collection of the
+     * persistentTSCollection option. Consumers that keep separate timestamps need different values.
+     */
     public void setPersistentTSObject(String id) {
         persistentTSObject = id;
     }
@@ -310,6 +352,11 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return persistentTSObject;
     }
 
+    /**
+     * The name of the field that the strategies with a file attribute set in the document of a file: processing while
+     * the file is routed, and done after it. The consumer removes the field when the exchange fails, so that the next
+     * poll offers the file again.
+     */
     public void setFileAttributeName(String f) {
         fileAttributeName = f;
     }
@@ -318,10 +365,18 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return fileAttributeName;
     }
 
+    /**
+     * The write concern for the writes of the endpoint, as the name of a constant of com.mongodb.WriteConcern. If not
+     * set, the write concern of the MongoClient is used.
+     */
     public void setWriteConcern(String writeConcern) {
         this.writeConcern = WriteConcern.valueOf(writeConcern);
     }
 
+    /**
+     * The write concern for the writes of the endpoint, as the name of a constant of com.mongodb.WriteConcern. If not
+     * set, the write concern of the MongoClient is used.
+     */
     public void setWriteConcern(WriteConcern writeConcern) {
         this.writeConcern = writeConcern;
     }
@@ -330,10 +385,18 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return writeConcern;
     }
 
+    /**
+     * The read preference for the reads of the endpoint, as a name that com.mongodb.ReadPreference.valueOf(String)
+     * accepts, such as primary, secondary or nearest. If not set, the read preference of the MongoClient is used.
+     */
     public void setReadPreference(String readPreference) {
         this.readPreference = ReadPreference.valueOf(readPreference);
     }
 
+    /**
+     * The read preference for the reads of the endpoint, as a name that com.mongodb.ReadPreference.valueOf(String)
+     * accepts, such as primary, secondary or nearest. If not set, the read preference of the MongoClient is used.
+     */
     public void setReadPreference(ReadPreference readPreference) {
         this.readPreference = readPreference;
     }
@@ -342,6 +405,10 @@ public class GridFsEndpoint extends DefaultEndpoint {
         return readPreference;
     }
 
+    /**
+     * The operation that the producer performs: create (the default), remove, findOne, listAll or count. If this option
+     * is not set, the CamelGridFsOperation header chooses the operation; the header does not replace this option.
+     */
     public void setOperation(String operation) {
         this.operation = operation;
     }

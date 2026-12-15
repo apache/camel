@@ -92,7 +92,8 @@ public class JsltEndpoint extends ResourceEndpoint {
                             + " CamelJsltResourceUri header can name any resource, such as a file or an http URL. Enable it"
                             + " only when the route sets these headers, not a message sender.")
     private boolean allowTemplateFromHeader;
-    @UriParam(defaultValue = "false", label = "common")
+    @UriParam(defaultValue = "false", label = "common",
+              description = "If true, JSON in output message is pretty printed.")
     private boolean prettyPrint;
     @UriParam(defaultValue = "false",
               description = "Whether to read the floating-point numbers of the input JSON as BigDecimal instead of Double"
@@ -299,13 +300,13 @@ public class JsltEndpoint extends ResourceEndpoint {
         return mapNode;
     }
 
-    /**
-     * If true, JSON in output message is pretty printed.
-     */
     public boolean isPrettyPrint() {
         return prettyPrint;
     }
 
+    /**
+     * If true, JSON in output message is pretty printed.
+     */
     public void setPrettyPrint(boolean prettyPrint) {
         this.prettyPrint = prettyPrint;
     }
@@ -314,6 +315,12 @@ public class JsltEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelJsltString and CamelJsltResourceUri headers. If false, the producer ignores
+     * both headers. A JSLT expression from a header can do all that JSLT allows, such as calling the configured
+     * functions and importing modules from the classpath, and the CamelJsltResourceUri header can name any resource,
+     * such as a file or an http URL. Enable it only when the route sets these headers, not a message sender.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -322,6 +329,12 @@ public class JsltEndpoint extends ResourceEndpoint {
         return mapBigDecimalAsFloats;
     }
 
+    /**
+     * Whether to read the floating-point numbers of the input JSON as BigDecimal instead of Double (the Jackson
+     * DeserializationFeature USE_BIG_DECIMAL_FOR_FLOATS), so that the numbers the JSLT expression copies unchanged keep
+     * their exact decimal value. The arithmetic operators of JSLT still compute with double. If an objectMapper is
+     * configured, the feature is enabled on that ObjectMapper.
+     */
     public void setMapBigDecimalAsFloats(boolean mapBigDecimalAsFloats) {
         this.mapBigDecimalAsFloats = mapBigDecimalAsFloats;
     }
@@ -330,6 +343,11 @@ public class JsltEndpoint extends ResourceEndpoint {
         return objectMapper;
     }
 
+    /**
+     * The Jackson ObjectMapper that parses the message body into the input JSON of the JSLT expression. It is not used
+     * for the headers, variables or the result. If not set, a new ObjectMapper with the default settings is used for
+     * each message.
+     */
     public void setObjectMapper(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }

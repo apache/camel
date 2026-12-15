@@ -41,7 +41,7 @@ public interface GoogleVertexaiComponentBuilderFactory {
      * Since: 4.17
      * Maven coordinates: org.apache.camel:camel-google-vertexai
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleVertexaiComponentBuilder googleVertexai() {
         return new GoogleVertexaiComponentBuilderImpl();
@@ -66,8 +66,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param serviceAccountKey the value to set
-         * @return the dsl builder
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
             doSetProperty("serviceAccountKey", serviceAccountKey);
@@ -86,8 +86,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: vertex-2023-10-16
          * Group: producer
          * 
-         * @param anthropicVersion the value to set
-         * @return the dsl builder
+         * &#64;param anthropicVersion the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder anthropicVersion(java.lang.String anthropicVersion) {
             doSetProperty("anthropicVersion", anthropicVersion);
@@ -108,8 +108,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: 1
          * Group: producer
          * 
-         * @param candidateCount the value to set
-         * @return the dsl builder
+         * &#64;param candidateCount the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder candidateCount(java.lang.Integer candidateCount) {
             doSetProperty("candidateCount", candidateCount);
@@ -124,8 +124,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder configuration(org.apache.camel.component.google.vertexai.GoogleVertexAIConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -146,8 +146,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param jsonMode the value to set
-         * @return the dsl builder
+         * &#64;param jsonMode the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder jsonMode(boolean jsonMode) {
             doSetProperty("jsonMode", jsonMode);
@@ -171,8 +171,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -193,8 +193,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: 1024
          * Group: producer
          * 
-         * @param maxOutputTokens the value to set
-         * @return the dsl builder
+         * &#64;param maxOutputTokens the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder maxOutputTokens(java.lang.Integer maxOutputTokens) {
             doSetProperty("maxOutputTokens", maxOutputTokens);
@@ -214,8 +214,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder operation(org.apache.camel.component.google.vertexai.GoogleVertexAIOperations operation) {
             doSetProperty("operation", operation);
@@ -232,8 +232,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param publisher the value to set
-         * @return the dsl builder
+         * &#64;param publisher the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder publisher(java.lang.String publisher) {
             doSetProperty("publisher", publisher);
@@ -252,8 +252,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: complete
          * Group: producer
          * 
-         * @param streamOutputMode the value to set
-         * @return the dsl builder
+         * &#64;param streamOutputMode the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder streamOutputMode(java.lang.String streamOutputMode) {
             doSetProperty("streamOutputMode", streamOutputMode);
@@ -277,8 +277,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: 0.7
          * Group: producer
          * 
-         * @param temperature the value to set
-         * @return the dsl builder
+         * &#64;param temperature the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder temperature(java.lang.Float temperature) {
             doSetProperty("temperature", temperature);
@@ -301,8 +301,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: 40
          * Group: producer
          * 
-         * @param topK the value to set
-         * @return the dsl builder
+         * &#64;param topK the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder topK(java.lang.Integer topK) {
             doSetProperty("topK", topK);
@@ -325,8 +325,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: 0.95
          * Group: producer
          * 
-         * @param topP the value to set
-         * @return the dsl builder
+         * &#64;param topP the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder topP(java.lang.Float topP) {
             doSetProperty("topP", topP);
@@ -347,8 +347,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -365,8 +365,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param client the value to set
-         * @return the dsl builder
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder client(com.google.genai.Client client) {
             doSetProperty("client", client);
@@ -384,8 +384,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param predictionServiceClient the value to set
-         * @return the dsl builder
+         * &#64;param predictionServiceClient the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder predictionServiceClient(com.google.cloud.aiplatform.v1.PredictionServiceClient predictionServiceClient) {
             doSetProperty("predictionServiceClient", predictionServiceClient);
@@ -402,8 +402,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -422,8 +422,8 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleVertexaiComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);

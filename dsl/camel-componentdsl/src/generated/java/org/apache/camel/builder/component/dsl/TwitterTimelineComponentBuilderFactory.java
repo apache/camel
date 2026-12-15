@@ -41,7 +41,7 @@ public interface TwitterTimelineComponentBuilderFactory {
      * Since: 2.10
      * Maven coordinates: org.apache.camel:camel-twitter
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TwitterTimelineComponentBuilder twitterTimeline() {
         return new TwitterTimelineComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -97,8 +97,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -119,8 +119,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -137,8 +137,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -157,8 +157,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -174,8 +174,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyHost the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyHost the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder httpProxyHost(java.lang.String httpProxyHost) {
             doSetProperty("httpProxyHost", httpProxyHost);
@@ -190,8 +190,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyPassword the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyPassword the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder httpProxyPassword(java.lang.String httpProxyPassword) {
             doSetProperty("httpProxyPassword", httpProxyPassword);
@@ -206,8 +206,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyPort the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyPort the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder httpProxyPort(int httpProxyPort) {
             doSetProperty("httpProxyPort", httpProxyPort);
@@ -223,8 +223,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param httpProxyUser the value to set
-         * @return the dsl builder
+         * &#64;param httpProxyUser the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder httpProxyUser(java.lang.String httpProxyUser) {
             doSetProperty("httpProxyUser", httpProxyUser);
@@ -239,8 +239,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessToken the value to set
-         * @return the dsl builder
+         * &#64;param accessToken the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder accessToken(java.lang.String accessToken) {
             doSetProperty("accessToken", accessToken);
@@ -255,8 +255,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param accessTokenSecret the value to set
-         * @return the dsl builder
+         * &#64;param accessTokenSecret the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder accessTokenSecret(java.lang.String accessTokenSecret) {
             doSetProperty("accessTokenSecret", accessTokenSecret);
@@ -273,8 +273,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param consumerKey the value to set
-         * @return the dsl builder
+         * &#64;param consumerKey the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder consumerKey(java.lang.String consumerKey) {
             doSetProperty("consumerKey", consumerKey);
@@ -289,8 +289,8 @@ public interface TwitterTimelineComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param consumerSecret the value to set
-         * @return the dsl builder
+         * &#64;param consumerSecret the value to set
+         * &#64;return the dsl builder
          */
         default TwitterTimelineComponentBuilder consumerSecret(java.lang.String consumerSecret) {
             doSetProperty("consumerSecret", consumerSecret);

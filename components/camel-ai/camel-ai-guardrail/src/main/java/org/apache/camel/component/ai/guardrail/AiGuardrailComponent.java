@@ -34,7 +34,11 @@ import static org.apache.camel.component.ai.guardrail.AiGuardrail.SCHEME;
 public class AiGuardrailComponent extends DefaultComponent {
 
     @Metadata(description = "The configuration that every endpoint starts from. The endpoint copies it, and the"
-                            + " options of the endpoint URI replace its values.")
+                            + " options of the endpoint URI replace its values. Setting it merges: the options already set"
+                            + " on the component, and a configuration set before, win over the values of the given"
+                            + " configuration, so the result does not depend on the order they are bound in (such as from"
+                            + " camel.component.ai-guardrail.* properties). The given configuration is copied, so a shared"
+                            + " bean is never modified.")
     private AiGuardrailConfiguration configuration;
 
     public AiGuardrailComponent() {
@@ -71,10 +75,11 @@ public class AiGuardrailComponent extends DefaultComponent {
     }
 
     /**
-     * Sets the component configuration. It merges, it does not replace: the options already set on the component, and a
-     * configuration set before, win over the values of the given configuration (the first bean wins, as in
-     * camel-ai-tool), so the result does not depend on the order they are bound in. The given configuration is copied,
-     * so a shared bean is never modified. A {@code null} configuration changes nothing.
+     * The configuration that every endpoint starts from. The endpoint copies it, and the options of the endpoint URI
+     * replace its values. Setting it merges: the options already set on the component, and a configuration set before,
+     * win over the values of the given configuration, so the result does not depend on the order they are bound in
+     * (such as from camel.component.ai-guardrail.* properties). The given configuration is copied, so a shared bean is
+     * never modified.
      */
     public void setConfiguration(AiGuardrailConfiguration configuration) {
         if (configuration == null) {

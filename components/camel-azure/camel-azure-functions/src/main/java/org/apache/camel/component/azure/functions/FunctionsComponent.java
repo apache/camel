@@ -31,7 +31,7 @@ import org.apache.camel.util.ObjectHelper;
 @Component("azure-functions")
 public class FunctionsComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The component configuration")
     private FunctionsConfiguration configuration = new FunctionsConfiguration();
 
     public FunctionsComponent() {

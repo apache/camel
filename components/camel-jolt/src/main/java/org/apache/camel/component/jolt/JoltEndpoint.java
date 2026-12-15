@@ -181,6 +181,11 @@ public class JoltEndpoint extends ResourceEndpoint {
         return outputType;
     }
 
+    /**
+     * Whether the producer sets the body to the result of the transform as it is or to its JSON text. With Hydrated,
+     * the body is the result as it is, which is a Map for a JSON object and a List for a JSON array. With JsonString,
+     * the body is the result written as a JSON String.
+     */
     public void setOutputType(JoltInputOutputType outputType) {
         this.outputType = outputType;
     }
@@ -189,6 +194,12 @@ public class JoltEndpoint extends ResourceEndpoint {
         return inputType;
     }
 
+    /**
+     * Whether the producer parses the body as JSON or uses it as it is. With Hydrated, a body that is JSON text (its
+     * first non-whitespace character is { or [), bytes, a stream or a file is parsed as JSON, and any other body, such
+     * as a Map or a List, is used as it is. With JsonString, the body is always parsed as JSON. With both types, a
+     * Jackson JsonNode body is converted to a Map or a List.
+     */
     public void setInputType(JoltInputOutputType inputType) {
         this.inputType = inputType;
     }
@@ -197,6 +208,12 @@ public class JoltEndpoint extends ResourceEndpoint {
         return transformDsl;
     }
 
+    /**
+     * The JOLT transform that the producer builds from the spec of resourceUri. Chainr: the spec is a JSON array of
+     * operations, each with an operation name (such as shift, default, remove, sort, cardinality or
+     * modify-overwrite-beta) and its spec. Shiftr, Defaultr and Removr: the spec of that one operation. Sortr: sorts
+     * the keys of the JSON objects and reads no spec. Not used when the transform option of the component is set.
+     */
     public void setTransformDsl(JoltTransformType transformType) {
         this.transformDsl = transformType;
     }
@@ -205,6 +222,10 @@ public class JoltEndpoint extends ResourceEndpoint {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelJoltResourceUri and CamelJoltContext headers. If false, the producer ignores
+     * both headers. Enable it only when the headers come from a trusted source.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }

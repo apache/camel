@@ -41,7 +41,7 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
      * Since: 2.13
      * Maven coordinates: org.apache.camel:camel-infinispan-embedded
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static InfinispanEmbeddedComponentBuilder infinispanEmbedded() {
         return new InfinispanEmbeddedComponentBuilderImpl();
@@ -62,8 +62,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder configuration(org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -84,8 +84,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param queryBuilder the value to set
-         * @return the dsl builder
+         * &#64;param queryBuilder the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder queryBuilder(org.apache.camel.component.infinispan.InfinispanQueryBuilder queryBuilder) {
             doSetProperty("queryBuilder", queryBuilder);
@@ -112,8 +112,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -134,8 +134,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param clusteredListener the value to set
-         * @return the dsl builder
+         * &#64;param clusteredListener the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder clusteredListener(boolean clusteredListener) {
             doSetProperty("clusteredListener", clusteredListener);
@@ -144,15 +144,15 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
     
         /**
          * To use a custom listener, a subclass of
-         * org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener annotated with the Infinispan Listener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes, sync and clusteredListener options are not used then. Not used when queryBuilder is set.
+         * org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener annotated with the Infinispan &#64;Listener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes, sync and clusteredListener options are not used then. Not used when queryBuilder is set.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener&lt;/code&gt; type.
          * 
          * Group: consumer
          * 
-         * @param customListener the value to set
-         * @return the dsl builder
+         * &#64;param customListener the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder customListener(org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener customListener) {
             doSetProperty("customListener", customListener);
@@ -174,8 +174,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param eventTypes the value to set
-         * @return the dsl builder
+         * &#64;param eventTypes the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder eventTypes(java.lang.String eventTypes) {
             doSetProperty("eventTypes", eventTypes);
@@ -194,8 +194,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param sync the value to set
-         * @return the dsl builder
+         * &#64;param sync the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder sync(boolean sync) {
             doSetProperty("sync", sync);
@@ -211,8 +211,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param defaultValue the value to set
-         * @return the dsl builder
+         * &#64;param defaultValue the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder defaultValue(java.lang.Object defaultValue) {
             doSetProperty("defaultValue", defaultValue);
@@ -228,8 +228,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param key the value to set
-         * @return the dsl builder
+         * &#64;param key the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder key(java.lang.Object key) {
             doSetProperty("key", key);
@@ -253,8 +253,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -271,8 +271,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param oldValue the value to set
-         * @return the dsl builder
+         * &#64;param oldValue the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder oldValue(java.lang.Object oldValue) {
             doSetProperty("oldValue", oldValue);
@@ -290,8 +290,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * Default: PUT
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder operation(org.apache.camel.component.infinispan.InfinispanOperation operation) {
             doSetProperty("operation", operation);
@@ -309,8 +309,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param value the value to set
-         * @return the dsl builder
+         * &#64;param value the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder value(java.lang.Object value) {
             doSetProperty("value", value);
@@ -331,8 +331,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -353,8 +353,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param cacheContainer the value to set
-         * @return the dsl builder
+         * &#64;param cacheContainer the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder cacheContainer(org.infinispan.manager.EmbeddedCacheManager cacheContainer) {
             doSetProperty("cacheContainer", cacheContainer);
@@ -374,8 +374,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param cacheContainerConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param cacheContainerConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder cacheContainerConfiguration(org.infinispan.configuration.cache.Configuration cacheContainerConfiguration) {
             doSetProperty("cacheContainerConfiguration", cacheContainerConfiguration);
@@ -397,8 +397,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configurationUri the value to set
-         * @return the dsl builder
+         * &#64;param configurationUri the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder configurationUri(java.lang.String configurationUri) {
             doSetProperty("configurationUri", configurationUri);
@@ -416,8 +416,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param flags the value to set
-         * @return the dsl builder
+         * &#64;param flags the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder flags(java.lang.String flags) {
             doSetProperty("flags", flags);
@@ -435,8 +435,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param remappingFunction the value to set
-         * @return the dsl builder
+         * &#64;param remappingFunction the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder remappingFunction(java.util.function.BiFunction remappingFunction) {
             doSetProperty("remappingFunction", remappingFunction);
@@ -453,8 +453,8 @@ public interface InfinispanEmbeddedComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param resultHeader the value to set
-         * @return the dsl builder
+         * &#64;param resultHeader the value to set
+         * &#64;return the dsl builder
          */
         default InfinispanEmbeddedComponentBuilder resultHeader(java.lang.String resultHeader) {
             doSetProperty("resultHeader", resultHeader);

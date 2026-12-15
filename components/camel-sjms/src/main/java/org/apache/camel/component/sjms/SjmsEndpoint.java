@@ -638,6 +638,12 @@ public class SjmsEndpoint extends DefaultEndpoint
         return preserveMessageQos;
     }
 
+    /**
+     * Whether the producer takes the delivery mode, priority and expiration of each message from its JMSDeliveryMode,
+     * JMSPriority and JMSExpiration headers (JMSExpiration is the time in millis since the epoch at which the message
+     * expires). A missing header falls back to the deliveryMode (or deliveryPersistent), priority and timeToLive of the
+     * endpoint. Also keeps the JMSReplyTo of a message that is sent without expecting a reply (InOnly).
+     */
     public void setPreserveMessageQos(boolean preserveMessageQos) {
         this.preserveMessageQos = preserveMessageQos;
     }
@@ -671,6 +677,9 @@ public class SjmsEndpoint extends DefaultEndpoint
         return getComponent().getAsyncStartStopExecutorService();
     }
 
+    /**
+     * The name of the JMS queue or topic to send to or receive from. It is a queue unless destinationType is topic.
+     */
     public void setDestinationName(String destinationName) {
         this.destinationName = destinationName;
     }
@@ -687,6 +696,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return headerFilterStrategy;
     }
 
+    /**
+     * A custom HeaderFilterStrategy that decides which Camel headers are sent as JMS properties, and which JMS
+     * properties of a received message become Camel headers. It replaces the default strategy, so
+     * includeAllJMSXProperties is then not used.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy strategy) {
         this.headerFilterStrategy = strategy;
@@ -696,6 +710,13 @@ public class SjmsEndpoint extends DefaultEndpoint
         return includeAllJMSXProperties;
     }
 
+    /**
+     * Whether to also send the JMSX headers of the Camel message that the JMS provider sets itself (JMSXUserID,
+     * JMSXAppID, JMSXDeliveryCount, JMSXProducerTXID, JMSXConsumerTXID, JMSXRcvTimestamp, JMSXRecvTimestamp and
+     * JMSXState) as JMS properties of the messages that the producer sends (and of the replies of the consumer). By
+     * default they are not sent. The headers of a received message are not affected. Not used when headerFilterStrategy
+     * is set.
+     */
     public void setIncludeAllJMSXProperties(boolean includeAllJMSXProperties) {
         this.includeAllJMSXProperties = includeAllJMSXProperties;
     }
@@ -704,6 +725,14 @@ public class SjmsEndpoint extends DefaultEndpoint
         return acknowledgementMode;
     }
 
+    /**
+     * The acknowledge mode of the JMS sessions of the consumer, and of a producer that sends without expecting a reply
+     * (InOnly). AUTO_ACKNOWLEDGE: the session acknowledges each message, also when its exchange failed.
+     * CLIENT_ACKNOWLEDGE: Camel acknowledges the message after its exchange has been routed, or recovers the session
+     * when the exchange failed, so the message is delivered again. DUPS_OK_ACKNOWLEDGE: the session acknowledges
+     * lazily, so a message may be delivered twice. For a transacted session use transacted=true, which sets
+     * SESSION_TRANSACTED. A request/reply (InOut) producer and its reply consumer always use AUTO_ACKNOWLEDGE.
+     */
     public void setAcknowledgementMode(SessionAcknowledgementType acknowledgementMode) {
         this.acknowledgementMode = acknowledgementMode;
     }
@@ -716,6 +745,13 @@ public class SjmsEndpoint extends DefaultEndpoint
         return concurrentConsumers;
     }
 
+    /**
+     * The number of JMS sessions, each with its own MessageConsumer, that the consumer opens on its JMS connection to
+     * receive and route messages in parallel. Fixed when the consumer starts. With batching, each session collects its
+     * own batches. On a topic, use more than 1 only with a shared subscription (sjms2), as each MessageConsumer of a
+     * subscription that is not shared receives every message. A request/reply producer uses replyToConcurrentConsumers
+     * for its replies.
+     */
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
     }
@@ -724,6 +760,10 @@ public class SjmsEndpoint extends DefaultEndpoint
         return replyToConcurrentConsumers;
     }
 
+    /**
+     * The number of JMS sessions, each with its own MessageConsumer, that a request/reply (InOut) producer uses to
+     * receive the replies from its reply queue.
+     */
     public void setReplyToConcurrentConsumers(int replyToConcurrentConsumers) {
         this.replyToConcurrentConsumers = replyToConcurrentConsumers;
     }
@@ -732,6 +772,12 @@ public class SjmsEndpoint extends DefaultEndpoint
         return explicitQosEnabled;
     }
 
+    /**
+     * Whether the producer sends each message with the deliveryMode (or deliveryPersistent), priority and timeToLive of
+     * the endpoint, instead of the defaults of the JMS provider. Setting one of those options turns this option on,
+     * unless it is set to false. preserveMessageQos, by contrast, takes these values from the headers of each message.
+     * Also keeps the JMSReplyTo of a message that is sent without expecting a reply (InOnly).
+     */
     public void setExplicitQosEnabled(Boolean explicitQosEnabled) {
         this.explicitQosEnabled = explicitQosEnabled;
     }
@@ -744,6 +790,10 @@ public class SjmsEndpoint extends DefaultEndpoint
         return priority;
     }
 
+    /**
+     * The JMS priority of the messages that the producer sends, from 1 to 9, where 9 is the highest (the JMS default is
+     * 4). Setting it turns explicitQosEnabled on, unless that is set to false.
+     */
     public void setPriority(int priority) {
         this.priority = priority;
         configuredQoS();
@@ -753,6 +803,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return deliveryPersistent;
     }
 
+    /**
+     * Whether the producer sends messages with the PERSISTENT delivery mode (true) or the NON_PERSISTENT one (false).
+     * deliveryMode takes precedence. Also used for the replies that the consumer sends. Setting it turns
+     * explicitQosEnabled on, unless that is set to false.
+     */
     public void setDeliveryPersistent(boolean deliveryPersistent) {
         this.deliveryPersistent = deliveryPersistent;
         configuredQoS();
@@ -762,6 +817,12 @@ public class SjmsEndpoint extends DefaultEndpoint
         return disableReplyTo;
     }
 
+    /**
+     * Whether to ignore reply-to. The consumer sends no reply, neither to the JMSReplyTo of a received message nor to
+     * replyTo. The producer sends an exchange that expects a reply (InOut) as a one-way message, without JMSReplyTo,
+     * and does not wait for a reply. Use it when another system sends the reply, or to move messages from one broker to
+     * another.
+     */
     public void setDisableReplyTo(boolean disableReplyTo) {
         this.disableReplyTo = disableReplyTo;
     }
@@ -770,6 +831,12 @@ public class SjmsEndpoint extends DefaultEndpoint
         return replyToOverride;
     }
 
+    /**
+     * The destination to set as JMSReplyTo of the messages that the producer sends, instead of the queue that Camel
+     * receives the replies on (InOut), or the JMSReplyTo header (InOnly). A queue: or topic: prefix selects the type of
+     * destination; without a prefix it is that of the endpoint. For request/reply, Camel still waits for the reply on
+     * its own reply queue, so use it when another system forwards the reply to that queue.
+     */
     public void setReplyToOverride(String replyToOverride) {
         this.replyToOverride = replyToOverride;
     }
@@ -778,6 +845,9 @@ public class SjmsEndpoint extends DefaultEndpoint
         return replyToDeliveryPersistent;
     }
 
+    /**
+     * Not used: the replies that the consumer sends get the delivery mode of deliveryPersistent and deliveryMode.
+     */
     public void setReplyToDeliveryPersistent(boolean replyToDeliveryPersistent) {
         this.replyToDeliveryPersistent = replyToDeliveryPersistent;
     }
@@ -790,10 +860,20 @@ public class SjmsEndpoint extends DefaultEndpoint
         return eagerLoadingOfProperties;
     }
 
+    /**
+     * Whether the consumer reads the body and the JMS properties of each message when it receives it, instead of when
+     * the route first uses them. This costs time when the route does not use them, but finds a message that cannot be
+     * read before it is routed (see eagerPoisonBody).
+     */
     public void setEagerLoadingOfProperties(boolean eagerLoadingOfProperties) {
         this.eagerLoadingOfProperties = eagerLoadingOfProperties;
     }
 
+    /**
+     * With eagerLoadingOfProperties, the body to give the exchange of a message whose body or JMS properties cannot be
+     * read (a poison message), so the route can still handle it; the exception is set on the exchange. A Simple
+     * expression. Set to false to turn this off, so such a message fails.
+     */
     public void setEagerPoisonBody(String eagerPoisonBody) {
         this.eagerPoisonBody = eagerPoisonBody;
     }
@@ -802,6 +882,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return deliveryMode;
     }
 
+    /**
+     * The JMS delivery mode of the messages that the producer sends: 1 (NON_PERSISTENT) or 2 (PERSISTENT), as defined
+     * by jakarta.jms.DeliveryMode. Takes precedence over deliveryPersistent, and is also used for the replies that the
+     * consumer sends. Setting it turns explicitQosEnabled on, unless that is set to false.
+     */
     public void setDeliveryMode(Integer deliveryMode) {
         this.deliveryMode = deliveryMode;
         configuredQoS();
@@ -811,6 +896,12 @@ public class SjmsEndpoint extends DefaultEndpoint
         return timeToLive;
     }
 
+    /**
+     * The time to live in millis of the messages that the producer sends: the JMS provider discards a message that is
+     * not delivered within this time. -1 (the default) or 0 means that the messages do not expire. For request/reply
+     * (InOut) it takes precedence over requestTimeout as the time to live of the request. Also used for the replies
+     * that the consumer sends. Setting it turns explicitQosEnabled on, unless that is set to false.
+     */
     public void setTimeToLive(long timeToLive) {
         this.timeToLive = timeToLive;
         configuredQoS();
@@ -820,6 +911,12 @@ public class SjmsEndpoint extends DefaultEndpoint
         return clientId;
     }
 
+    /**
+     * The JMS client ID that the consumer sets on its JMS connection (Connection.setClientID). The JMS provider allows
+     * a client ID on one connection at a time, so each consumer endpoint needs its own (the sessions of
+     * concurrentConsumers share the connection). A durable topic subscription that is not shared needs it. A
+     * request/reply producer sets it, with the suffix .CamelReplyManager, on the connection of its reply consumer.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -828,6 +925,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return durableSubscriptionName;
     }
 
+    /**
+     * The name of the durable subscription that the consumer creates on the topic, so the JMS provider keeps its
+     * messages while the consumer is offline. A durable subscription that is not shared is identified by this name
+     * together with the clientId, so clientId must be set too. Not used for a queue.
+     */
     public void setDurableSubscriptionName(String durableSubscriptionName) {
         this.durableSubscriptionName = durableSubscriptionName;
     }
@@ -836,6 +938,12 @@ public class SjmsEndpoint extends DefaultEndpoint
         return requestTimeout;
     }
 
+    /**
+     * The time in millis that a request/reply (InOut) producer waits for the reply; the exchange then fails with an
+     * ExchangeTimedOutException. The CamelJmsRequestTimeout header overrides it per message. It is also the time to
+     * live of the request message, unless timeToLive is set or disableTimeToLive is enabled. The component option
+     * requestTimeoutCheckerInterval sets how often the timeouts are checked.
+     */
     public void setRequestTimeout(long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -844,6 +952,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return messageSelector;
     }
 
+    /**
+     * A JMS message selector, a condition in SQL-92 syntax on the JMS headers and properties of a message (such as
+     * JMSPriority &gt; 4 AND region = 'EU'), that selects the messages the consumer receives. Also used when pollEnrich
+     * or a ConsumerTemplate receives from the endpoint. Not used for the replies of request/reply.
+     */
     public void setMessageSelector(String messageSelector) {
         this.messageSelector = messageSelector;
     }
@@ -852,6 +965,13 @@ public class SjmsEndpoint extends DefaultEndpoint
         return transacted;
     }
 
+    /**
+     * Whether the consumer and the producer use a transacted JMS session (a local transaction), which sets
+     * acknowledgementMode to SESSION_TRANSACTED. The consumer commits the session after the exchange has been routed,
+     * or rolls it back when the exchange failed, so the JMS provider delivers the message again. The producer commits
+     * or rolls back its session when the exchange completes. A producer cannot be both transacted and InOut, and a
+     * transacted consumer always routes synchronously.
+     */
     public void setTransacted(boolean transacted) {
         if (transacted) {
             setAcknowledgementMode(SessionAcknowledgementType.SESSION_TRANSACTED);
@@ -863,6 +983,13 @@ public class SjmsEndpoint extends DefaultEndpoint
         return replyTo;
     }
 
+    /**
+     * The name of a queue for the replies of request/reply. On the producer, Camel sets it as the JMSReplyTo of each
+     * request and receives the replies from it, instead of from a temporary queue. Only this producer should consume
+     * from the queue (see replyToType), so give each producer its own queue. Setting it makes the endpoint use the
+     * InOut exchange pattern. On the consumer, Camel sends the reply of every received message to this destination,
+     * instead of to the JMSReplyTo of the message.
+     */
     public void setReplyTo(String replyTo) {
         this.replyTo = replyTo;
         setExchangePattern(ExchangePattern.InOut);
@@ -872,6 +999,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return replyToType;
     }
 
+    /**
+     * The kind of queue that a request/reply (InOut) producer receives its replies on: Temporary, a temporary queue
+     * that the producer creates, or Exclusive, the queue named by replyTo, which only this producer consumes from. The
+     * kind follows from replyTo: without replyTo a temporary queue is used, and Temporary together with replyTo fails.
+     */
     public void setReplyToType(ReplyToType replyToType) {
         this.replyToType = replyToType;
     }
@@ -880,14 +1012,27 @@ public class SjmsEndpoint extends DefaultEndpoint
         return testConnectionOnStartup;
     }
 
+    /**
+     * Whether the consumer and the producer open (and close) a JMS connection when they start, so that Camel fails to
+     * start when the JMS broker cannot be reached, instead of starting with a consumer or producer that fails later.
+     */
     public void setTestConnectionOnStartup(boolean testConnectionOnStartup) {
         this.testConnectionOnStartup = testConnectionOnStartup;
     }
 
+    /**
+     * Whether the consumer starts its listener container (its JMS connection, sessions and MessageConsumers) on a
+     * separate thread, so the route starts without waiting for the JMS broker. If the listener container fails to
+     * start, the error is logged at WARN level, and the consumer receives no messages until the route is restarted.
+     */
     public void setAsyncStartListener(boolean asyncStartListener) {
         this.asyncStartListener = asyncStartListener;
     }
 
+    /**
+     * Whether the consumer stops its listener container (its JMS connection, sessions and MessageConsumers) on a
+     * separate thread, so stopping the route does not wait for it.
+     */
     public void setAsyncStopListener(boolean asyncStopListener) {
         this.asyncStopListener = asyncStopListener;
     }
@@ -904,6 +1049,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return autoStartup;
     }
 
+    /**
+     * Whether the consumer starts its listener container (its JMS connection, sessions and MessageConsumers) when the
+     * consumer starts. When false, the consumer receives no messages until the listener container is started from Java
+     * with SjmsConsumer.startListenerContainer().
+     */
     public void setAutoStartup(boolean autoStartup) {
         this.autoStartup = autoStartup;
     }
@@ -912,6 +1062,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return destinationCreationStrategy;
     }
 
+    /**
+     * A custom DestinationCreationStrategy that creates the jakarta.jms.Destination for a destination name, and the
+     * temporary queue for the replies of request/reply. The default calls Session.createQueue, Session.createTopic or
+     * Session.createTemporaryQueue.
+     */
     public void setDestinationCreationStrategy(DestinationCreationStrategy destinationCreationStrategy) {
         this.destinationCreationStrategy = destinationCreationStrategy;
     }
@@ -920,6 +1075,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return replyToSameDestinationAllowed;
     }
 
+    /**
+     * Whether the consumer may send a reply to the destination it consumes from, when the JMSReplyTo of a message is
+     * its JMSDestination. By default no reply is sent then, to avoid an endless loop of the consumer receiving its own
+     * replies.
+     */
     public void setReplyToSameDestinationAllowed(boolean replyToSameDestinationAllowed) {
         this.replyToSameDestinationAllowed = replyToSameDestinationAllowed;
     }
@@ -928,6 +1088,10 @@ public class SjmsEndpoint extends DefaultEndpoint
         return allowNullBody;
     }
 
+    /**
+     * Whether the producer may send a message with a null body, as a JMS message without a body. When false, a null
+     * body fails with a JMSException.
+     */
     public void setAllowNullBody(boolean allowNullBody) {
         this.allowNullBody = allowNullBody;
     }
@@ -936,6 +1100,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return mapJmsMessage;
     }
 
+    /**
+     * Whether Camel maps the body of a received JMS message to a Java type: a TextMessage to a String, a BytesMessage
+     * to a byte array, a MapMessage to a Map, a StreamMessage to an InputStream, and an ObjectMessage (with
+     * objectMessageEnabled) to its object. When false, the body is the jakarta.jms.Message itself.
+     */
     public void setMapJmsMessage(boolean mapJmsMessage) {
         this.mapJmsMessage = mapJmsMessage;
     }
@@ -945,13 +1114,13 @@ public class SjmsEndpoint extends DefaultEndpoint
     }
 
     /**
-     * Sets an {@link java.io.ObjectInputFilter} pattern (same syntax as {@code jdk.serialFilter}) applied as a
-     * defense-in-depth check on the class of the body returned by {@link jakarta.jms.ObjectMessage#getObject()}. The
-     * pattern is evaluated after the JMS provider has deserialized the payload, so this option alone does not prevent
-     * gadget-chain execution that happens inside the provider's {@code ObjectInputStream}; to block such attacks, also
-     * configure the JMS provider's own deserialization filter and/or the JVM-wide {@code -Djdk.serialFilter}. When this
-     * option is not set and no JVM-wide filter is configured, a conservative default filter denying {@code java.net.**}
-     * and otherwise allowing {@code java.**}, {@code javax.**} and {@code org.apache.camel.**} is applied.
+     * Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied as a defense-in-depth check on the class of
+     * the body returned by jakarta.jms.ObjectMessage.getObject(). The pattern is evaluated after the JMS provider has
+     * deserialized the payload, so this option alone does not prevent gadget-chain execution that happens inside the
+     * provider's ObjectInputStream; to block such attacks, also configure the JMS provider's own deserialization filter
+     * and/or the JVM-wide -Djdk.serialFilter. When this option is not set and no JVM-wide filter is configured, a
+     * conservative default filter denying java.net.** and otherwise allowing java.**, javax.** and org.apache.camel.**
+     * is applied.
      */
     public void setDeserializationFilter(String deserializationFilter) {
         this.deserializationFilter = deserializationFilter;
@@ -976,6 +1145,10 @@ public class SjmsEndpoint extends DefaultEndpoint
         return messageCreatedStrategy;
     }
 
+    /**
+     * A MessageCreatedStrategy that Camel calls each time it creates a jakarta.jms.Message to send (also for the
+     * replies of the consumer), to change the message before it is sent.
+     */
     public void setMessageCreatedStrategy(MessageCreatedStrategy messageCreatedStrategy) {
         this.messageCreatedStrategy = messageCreatedStrategy;
     }
@@ -984,6 +1157,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return jmsKeyFormatStrategy;
     }
 
+    /**
+     * The strategy that encodes the names of Camel headers into names that JMS allows for message properties when
+     * sending, and decodes them when receiving. The default replaces a dot with _DOT_ and a hyphen with _HYPHEN_, and
+     * back. Refer to a custom org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the # notation.
+     */
     public void setJmsKeyFormatStrategy(JmsKeyFormatStrategy jmsKeyFormatStrategy) {
         this.jmsKeyFormatStrategy = jmsKeyFormatStrategy;
     }
@@ -992,6 +1170,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return connectionFactory;
     }
 
+    /**
+     * The JMS ConnectionFactory that creates the JMS connections; set it on the component or on the endpoint. The
+     * producer opens and closes a connection for each message it sends, so use a pooling ConnectionFactory for
+     * producers.
+     */
     public void setConnectionFactory(ConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
     }
@@ -1000,6 +1183,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return exceptionListener;
     }
 
+    /**
+     * A jakarta.jms.ExceptionListener that the consumer (and the reply consumer of a request/reply producer) notifies
+     * when its JMS connection fails, or when a JMSException occurs while it handles a message. The consumer reconnects
+     * by itself (see recoveryInterval).
+     */
     public void setExceptionListener(ExceptionListener exceptionListener) {
         this.exceptionListener = exceptionListener;
     }
@@ -1016,6 +1204,13 @@ public class SjmsEndpoint extends DefaultEndpoint
         return transferException;
     }
 
+    /**
+     * For request/reply (InOut): whether the consumer sends the exception of a failed exchange back as the reply, in a
+     * JMS ObjectMessage, and the producer, when it receives such a reply, sets the exception on its exchange, so the
+     * caller fails with it. The exception must be Serializable, and both sides need objectMessageEnabled. Without it, a
+     * failed exchange gets no reply, and the caller fails when its requestTimeout has passed. Java serialization
+     * couples the producer and the consumer to the same exception classes.
+     */
     public void setTransferException(boolean transferException) {
         this.transferException = transferException;
     }
@@ -1024,6 +1219,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return disableTimeToLive;
     }
 
+    /**
+     * For request/reply (InOut): whether to send the request without the time to live that Camel otherwise sets from
+     * requestTimeout, so that the request does not expire on the broker when the clocks of the sender and the receiver
+     * differ. A timeToLive that is set still applies.
+     */
     public void setDisableTimeToLive(boolean disableTimeToLive) {
         this.disableTimeToLive = disableTimeToLive;
     }
@@ -1032,6 +1232,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return recoveryInterval;
     }
 
+    /**
+     * The time in millis between the attempts of the consumer (and of the reply consumer of a request/reply producer)
+     * to reconnect after its JMS connection failed. The first attempt is made 1 second after the failure, and the
+     * attempts go on until one succeeds or the consumer stops.
+     */
     public void setRecoveryInterval(long recoveryInterval) {
         this.recoveryInterval = recoveryInterval;
     }
@@ -1040,6 +1245,12 @@ public class SjmsEndpoint extends DefaultEndpoint
         return asyncConsumer;
     }
 
+    /**
+     * Whether the consumer lets the asynchronous routing engine continue an exchange, and receives the next message
+     * before that exchange is done. A message may then be acknowledged before its exchange is done, and messages may be
+     * processed out of order. By default each exchange is routed fully before the next message is received. Not used
+     * when transacted or synchronous is enabled.
+     */
     public void setAsyncConsumer(boolean asyncConsumer) {
         this.asyncConsumer = asyncConsumer;
     }
@@ -1048,6 +1259,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return synchronous;
     }
 
+    /**
+     * Whether to process strictly synchronously: the producer completes each send, and waits for the reply of
+     * request/reply, on the calling thread, and the consumer routes each exchange fully before it receives the next
+     * message, even with asyncConsumer.
+     */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;
     }
@@ -1056,6 +1272,11 @@ public class SjmsEndpoint extends DefaultEndpoint
         return jmsMessageType;
     }
 
+    /**
+     * The type of JMS message to send, instead of the type that Camel chooses from the body: Bytes, Map, Object, Stream
+     * or Text. Camel converts the body to what the message type needs. Object needs objectMessageEnabled. Also used for
+     * the replies that the consumer sends.
+     */
     public void setJmsMessageType(JmsMessageType jmsMessageType) {
         if (jmsMessageType == JmsMessageType.Blob && !supportBlobMessage()) {
             throw new IllegalArgumentException("BlobMessage is not supported by this implementation");
@@ -1063,6 +1284,10 @@ public class SjmsEndpoint extends DefaultEndpoint
         this.jmsMessageType = jmsMessageType;
     }
 
+    /**
+     * Enable batch consuming. The route receives one Exchange per batch, whose body is a list of Exchange objects, one
+     * for each JMS message, instead of one Exchange per message.
+     */
     public void setBatching(boolean batching) {
         this.batching = batching;
     }
@@ -1071,6 +1296,9 @@ public class SjmsEndpoint extends DefaultEndpoint
         return this.batching;
     }
 
+    /**
+     * Maximum number of messages per batch.
+     */
     public void setBatchSize(int batchSize) {
         this.batchSize = batchSize;
     }
@@ -1079,6 +1307,12 @@ public class SjmsEndpoint extends DefaultEndpoint
         return batchSize;
     }
 
+    /**
+     * Time in millis, measured from the first message received into a new batch, after which the batch is dispatched
+     * even if batchSize has not been reached, comparable to the Aggregator EIP's completionInterval. Default is 1000
+     * ms, that is 1 second. Set to 0 to disable the interval, so a batch is only dispatched when batchSize is reached
+     * (not recommended).
+     */
     public void setBatchInterval(long batchInterval) {
         this.batchInterval = batchInterval;
     }

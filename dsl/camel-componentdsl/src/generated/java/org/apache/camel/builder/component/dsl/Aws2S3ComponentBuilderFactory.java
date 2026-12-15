@@ -39,7 +39,7 @@ public interface Aws2S3ComponentBuilderFactory {
      * Since: 3.2
      * Maven coordinates: org.apache.camel:camel-aws2-s3
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Aws2S3ComponentBuilder aws2S3() {
         return new Aws2S3ComponentBuilderImpl();
@@ -63,8 +63,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param autoCreateBucket the value to set
-         * @return the dsl builder
+         * &#64;param autoCreateBucket the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder autoCreateBucket(boolean autoCreateBucket) {
             doSetProperty("autoCreateBucket", autoCreateBucket);
@@ -79,8 +79,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder configuration(org.apache.camel.component.aws2.s3.AWS2S3Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -99,8 +99,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param delimiter the value to set
-         * @return the dsl builder
+         * &#64;param delimiter the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder delimiter(java.lang.String delimiter) {
             doSetProperty("delimiter", delimiter);
@@ -121,8 +121,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param forcePathStyle the value to set
-         * @return the dsl builder
+         * &#64;param forcePathStyle the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder forcePathStyle(boolean forcePathStyle) {
             doSetProperty("forcePathStyle", forcePathStyle);
@@ -142,8 +142,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param ignoreBody the value to set
-         * @return the dsl builder
+         * &#64;param ignoreBody the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder ignoreBody(boolean ignoreBody) {
             doSetProperty("ignoreBody", ignoreBody);
@@ -161,8 +161,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param overrideEndpoint the value to set
-         * @return the dsl builder
+         * &#64;param overrideEndpoint the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder overrideEndpoint(boolean overrideEndpoint) {
             doSetProperty("overrideEndpoint", overrideEndpoint);
@@ -182,8 +182,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param pojoRequest the value to set
-         * @return the dsl builder
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder pojoRequest(boolean pojoRequest) {
             doSetProperty("pojoRequest", pojoRequest);
@@ -200,8 +200,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param policy the value to set
-         * @return the dsl builder
+         * &#64;param policy the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder policy(java.lang.String policy) {
             doSetProperty("policy", policy);
@@ -218,8 +218,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param prefix the value to set
-         * @return the dsl builder
+         * &#64;param prefix the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder prefix(java.lang.String prefix) {
             doSetProperty("prefix", prefix);
@@ -237,8 +237,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param region the value to set
-         * @return the dsl builder
+         * &#64;param region the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder region(java.lang.String region) {
             doSetProperty("region", region);
@@ -255,8 +255,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param uriEndpointOverride the value to set
-         * @return the dsl builder
+         * &#64;param uriEndpointOverride the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
@@ -271,8 +271,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: common (advanced)
          * 
-         * @param customerAlgorithm the value to set
-         * @return the dsl builder
+         * &#64;param customerAlgorithm the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder customerAlgorithm(java.lang.String customerAlgorithm) {
             doSetProperty("customerAlgorithm", customerAlgorithm);
@@ -289,8 +289,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: common (advanced)
          * 
-         * @param customerKeyId the value to set
-         * @return the dsl builder
+         * &#64;param customerKeyId the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder customerKeyId(java.lang.String customerKeyId) {
             doSetProperty("customerKeyId", customerKeyId);
@@ -306,8 +306,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: common (advanced)
          * 
-         * @param customerKeyMD5 the value to set
-         * @return the dsl builder
+         * &#64;param customerKeyMD5 the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder customerKeyMD5(java.lang.String customerKeyMD5) {
             doSetProperty("customerKeyMD5", customerKeyMD5);
@@ -332,8 +332,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: common (advanced)
          * 
-         * @param useCustomerKey the value to set
-         * @return the dsl builder
+         * &#64;param useCustomerKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder useCustomerKey(boolean useCustomerKey) {
             doSetProperty("useCustomerKey", useCustomerKey);
@@ -360,8 +360,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -383,8 +383,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param deleteAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param deleteAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder deleteAfterRead(boolean deleteAfterRead) {
             doSetProperty("deleteAfterRead", deleteAfterRead);
@@ -400,8 +400,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationBucket the value to set
-         * @return the dsl builder
+         * &#64;param destinationBucket the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder destinationBucket(java.lang.String destinationBucket) {
             doSetProperty("destinationBucket", destinationBucket);
@@ -417,8 +417,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationBucketPrefix the value to set
-         * @return the dsl builder
+         * &#64;param destinationBucketPrefix the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder destinationBucketPrefix(java.lang.String destinationBucketPrefix) {
             doSetProperty("destinationBucketPrefix", destinationBucketPrefix);
@@ -435,8 +435,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param destinationBucketSuffix the value to set
-         * @return the dsl builder
+         * &#64;param destinationBucketSuffix the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder destinationBucketSuffix(java.lang.String destinationBucketSuffix) {
             doSetProperty("destinationBucketSuffix", destinationBucketSuffix);
@@ -454,8 +454,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param doneFileName the value to set
-         * @return the dsl builder
+         * &#64;param doneFileName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder doneFileName(java.lang.String doneFileName) {
             doSetProperty("doneFileName", doneFileName);
@@ -472,8 +472,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param fileName the value to set
-         * @return the dsl builder
+         * &#64;param fileName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder fileName(java.lang.String fileName) {
             doSetProperty("fileName", fileName);
@@ -495,8 +495,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param includeBody the value to set
-         * @return the dsl builder
+         * &#64;param includeBody the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder includeBody(boolean includeBody) {
             doSetProperty("includeBody", includeBody);
@@ -515,8 +515,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: true
          * Group: consumer
          * 
-         * @param includeFolders the value to set
-         * @return the dsl builder
+         * &#64;param includeFolders the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder includeFolders(boolean includeFolders) {
             doSetProperty("includeFolders", includeFolders);
@@ -537,8 +537,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param moveAfterRead the value to set
-         * @return the dsl builder
+         * &#64;param moveAfterRead the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder moveAfterRead(boolean moveAfterRead) {
             doSetProperty("moveAfterRead", moveAfterRead);
@@ -560,8 +560,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param removePrefixOnMove the value to set
-         * @return the dsl builder
+         * &#64;param removePrefixOnMove the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder removePrefixOnMove(boolean removePrefixOnMove) {
             doSetProperty("removePrefixOnMove", removePrefixOnMove);
@@ -582,8 +582,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: true
          * Group: consumer (advanced)
          * 
-         * @param autocloseBody the value to set
-         * @return the dsl builder
+         * &#64;param autocloseBody the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder autocloseBody(boolean autocloseBody) {
             doSetProperty("autocloseBody", autocloseBody);
@@ -601,8 +601,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: 10
          * Group: producer
          * 
-         * @param batchMessageNumber the value to set
-         * @return the dsl builder
+         * &#64;param batchMessageNumber the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder batchMessageNumber(int batchMessageNumber) {
             doSetProperty("batchMessageNumber", batchMessageNumber);
@@ -621,8 +621,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: 1000000
          * Group: producer
          * 
-         * @param batchSize the value to set
-         * @return the dsl builder
+         * &#64;param batchSize the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder batchSize(int batchSize) {
             doSetProperty("batchSize", batchSize);
@@ -641,8 +641,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: 1000000
          * Group: producer
          * 
-         * @param bufferSize the value to set
-         * @return the dsl builder
+         * &#64;param bufferSize the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder bufferSize(int bufferSize) {
             doSetProperty("bufferSize", bufferSize);
@@ -661,8 +661,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param deleteAfterWrite the value to set
-         * @return the dsl builder
+         * &#64;param deleteAfterWrite the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder deleteAfterWrite(boolean deleteAfterWrite) {
             doSetProperty("deleteAfterWrite", deleteAfterWrite);
@@ -681,8 +681,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param keyName the value to set
-         * @return the dsl builder
+         * &#64;param keyName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder keyName(java.lang.String keyName) {
             doSetProperty("keyName", keyName);
@@ -706,8 +706,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -729,8 +729,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param multiPartUpload the value to set
-         * @return the dsl builder
+         * &#64;param multiPartUpload the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder multiPartUpload(boolean multiPartUpload) {
             doSetProperty("multiPartUpload", multiPartUpload);
@@ -752,8 +752,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: progressive
          * Group: producer
          * 
-         * @param namingStrategy the value to set
-         * @return the dsl builder
+         * &#64;param namingStrategy the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder namingStrategy(org.apache.camel.component.aws2.s3.stream.AWSS3NamingStrategyEnum namingStrategy) {
             doSetProperty("namingStrategy", namingStrategy);
@@ -772,8 +772,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param operation the value to set
-         * @return the dsl builder
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder operation(org.apache.camel.component.aws2.s3.AWS2S3Operations operation) {
             doSetProperty("operation", operation);
@@ -793,8 +793,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: 26214400
          * Group: producer
          * 
-         * @param partSize the value to set
-         * @return the dsl builder
+         * &#64;param partSize the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder partSize(long partSize) {
             doSetProperty("partSize", partSize);
@@ -816,8 +816,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: override
          * Group: producer
          * 
-         * @param restartingPolicy the value to set
-         * @return the dsl builder
+         * &#64;param restartingPolicy the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder restartingPolicy(org.apache.camel.component.aws2.s3.stream.AWSS3RestartingPolicyEnum restartingPolicy) {
             doSetProperty("restartingPolicy", restartingPolicy);
@@ -835,8 +835,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param storageClass the value to set
-         * @return the dsl builder
+         * &#64;param storageClass the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder storageClass(java.lang.String storageClass) {
             doSetProperty("storageClass", storageClass);
@@ -859,8 +859,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param streamingUploadMode the value to set
-         * @return the dsl builder
+         * &#64;param streamingUploadMode the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder streamingUploadMode(boolean streamingUploadMode) {
             doSetProperty("streamingUploadMode", streamingUploadMode);
@@ -878,8 +878,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param streamingUploadTimeout the value to set
-         * @return the dsl builder
+         * &#64;param streamingUploadTimeout the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder streamingUploadTimeout(long streamingUploadTimeout) {
             doSetProperty("streamingUploadTimeout", streamingUploadTimeout);
@@ -900,8 +900,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param timestampGroupingEnabled the value to set
-         * @return the dsl builder
+         * &#64;param timestampGroupingEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder timestampGroupingEnabled(boolean timestampGroupingEnabled) {
             doSetProperty("timestampGroupingEnabled", timestampGroupingEnabled);
@@ -920,8 +920,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: CamelMessageTimestamp
          * Group: producer
          * 
-         * @param timestampHeaderName the value to set
-         * @return the dsl builder
+         * &#64;param timestampHeaderName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder timestampHeaderName(java.lang.String timestampHeaderName) {
             doSetProperty("timestampHeaderName", timestampHeaderName);
@@ -940,8 +940,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: 300000
          * Group: producer
          * 
-         * @param timestampWindowSizeMillis the value to set
-         * @return the dsl builder
+         * &#64;param timestampWindowSizeMillis the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder timestampWindowSizeMillis(long timestampWindowSizeMillis) {
             doSetProperty("timestampWindowSizeMillis", timestampWindowSizeMillis);
@@ -956,8 +956,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: producer (advanced)
          * 
-         * @param awsKMSKeyId the value to set
-         * @return the dsl builder
+         * &#64;param awsKMSKeyId the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder awsKMSKeyId(java.lang.String awsKMSKeyId) {
             doSetProperty("awsKMSKeyId", awsKMSKeyId);
@@ -977,8 +977,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param conditionalWritesEnabled the value to set
-         * @return the dsl builder
+         * &#64;param conditionalWritesEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder conditionalWritesEnabled(boolean conditionalWritesEnabled) {
             doSetProperty("conditionalWritesEnabled", conditionalWritesEnabled);
@@ -999,8 +999,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param useAwsKMS the value to set
-         * @return the dsl builder
+         * &#64;param useAwsKMS the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder useAwsKMS(boolean useAwsKMS) {
             doSetProperty("useAwsKMS", useAwsKMS);
@@ -1019,8 +1019,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: producer (advanced)
          * 
-         * @param useSSES3 the value to set
-         * @return the dsl builder
+         * &#64;param useSSES3 the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder useSSES3(boolean useSSES3) {
             doSetProperty("useSSES3", useSSES3);
@@ -1041,8 +1041,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param amazonS3Client the value to set
-         * @return the dsl builder
+         * &#64;param amazonS3Client the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder amazonS3Client(software.amazon.awssdk.services.s3.S3Client amazonS3Client) {
             doSetProperty("amazonS3Client", amazonS3Client);
@@ -1063,8 +1063,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param amazonS3Presigner the value to set
-         * @return the dsl builder
+         * &#64;param amazonS3Presigner the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder amazonS3Presigner(software.amazon.awssdk.services.s3.presigner.S3Presigner amazonS3Presigner) {
             doSetProperty("amazonS3Presigner", amazonS3Presigner);
@@ -1085,8 +1085,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -1103,8 +1103,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckConsumerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckConsumerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
@@ -1123,8 +1123,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: true
          * Group: health
          * 
-         * @param healthCheckProducerEnabled the value to set
-         * @return the dsl builder
+         * &#64;param healthCheckProducerEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
@@ -1139,8 +1139,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -1155,8 +1155,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -1174,8 +1174,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: HTTPS
          * Group: proxy
          * 
-         * @param proxyProtocol the value to set
-         * @return the dsl builder
+         * &#64;param proxyProtocol the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder proxyProtocol(software.amazon.awssdk.core.Protocol proxyProtocol) {
             doSetProperty("proxyProtocol", proxyProtocol);
@@ -1186,15 +1186,16 @@ public interface Aws2S3ComponentBuilderFactory {
          * The access key ID of the AWS credentials, used together with the
          * secretKey option. The endpoint requires it, unless amazonS3Client is
          * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
-         * or useSessionCredentials is true. It is also required when
-         * useSessionCredentials is true.
+         * or useSessionCredentials is true. Session credentials
+         * (useSessionCredentials) use it too, together with the sessionToken
+         * option.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Group: security
          * 
-         * @param accessKey the value to set
-         * @return the dsl builder
+         * &#64;param accessKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder accessKey(java.lang.String accessKey) {
             doSetProperty("accessKey", accessKey);
@@ -1211,8 +1212,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param profileCredentialsName the value to set
-         * @return the dsl builder
+         * &#64;param profileCredentialsName the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder profileCredentialsName(java.lang.String profileCredentialsName) {
             doSetProperty("profileCredentialsName", profileCredentialsName);
@@ -1223,15 +1224,16 @@ public interface Aws2S3ComponentBuilderFactory {
          * The secret access key of the AWS credentials, used together with the
          * accessKey option. The endpoint requires it, unless amazonS3Client is
          * set or useDefaultCredentialsProvider, useProfileCredentialsProvider
-         * or useSessionCredentials is true. It is also required when
-         * useSessionCredentials is true.
+         * or useSessionCredentials is true. Session credentials
+         * (useSessionCredentials) use it too, together with the sessionToken
+         * option.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Group: security
          * 
-         * @param secretKey the value to set
-         * @return the dsl builder
+         * &#64;param secretKey the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder secretKey(java.lang.String secretKey) {
             doSetProperty("secretKey", secretKey);
@@ -1248,8 +1250,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sessionToken the value to set
-         * @return the dsl builder
+         * &#64;param sessionToken the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder sessionToken(java.lang.String sessionToken) {
             doSetProperty("sessionToken", sessionToken);
@@ -1267,8 +1269,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param trustAllCertificates the value to set
-         * @return the dsl builder
+         * &#64;param trustAllCertificates the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder trustAllCertificates(boolean trustAllCertificates) {
             doSetProperty("trustAllCertificates", trustAllCertificates);
@@ -1288,8 +1290,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useDefaultCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder useDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
             doSetProperty("useDefaultCredentialsProvider", useDefaultCredentialsProvider);
@@ -1308,8 +1310,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useProfileCredentialsProvider the value to set
-         * @return the dsl builder
+         * &#64;param useProfileCredentialsProvider the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder useProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
             doSetProperty("useProfileCredentialsProvider", useProfileCredentialsProvider);
@@ -1328,8 +1330,8 @@ public interface Aws2S3ComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useSessionCredentials the value to set
-         * @return the dsl builder
+         * &#64;param useSessionCredentials the value to set
+         * &#64;return the dsl builder
          */
         default Aws2S3ComponentBuilder useSessionCredentials(boolean useSessionCredentials) {
             doSetProperty("useSessionCredentials", useSessionCredentials);

@@ -122,9 +122,10 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
     protected File resourcesOutputDir;
     /**
      * Whether the build fails when an option or header takes its description from Javadoc instead of the description of
-     * its annotation (CAMEL-28308). A module turns this on once all its descriptions are in the annotations.
+     * its annotation (CAMEL-28308). On by default, as the annotation is the only source of the description: the build
+     * writes the Javadoc of the setters and header constants from it.
      */
-    @Parameter(property = OptionDocsReport.STRICT_PROPERTY, defaultValue = "false")
+    @Parameter(property = OptionDocsReport.STRICT_PROPERTY, defaultValue = "true")
     protected boolean optionDocsStrict;
     /**
      * Whether to list each option and header that takes its description from Javadoc, and those whose annotation and
@@ -182,7 +183,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
         if (optionDocsJavadoc || optionDocsStrict) {
             addModuleOptionJavadoc();
-            writeJavadoc(optionJavadoc, this::findJavaSourceFile);
+            writeJavadoc(optionJavadoc, this::findJavaSourceFile, optionDocsStrict);
         }
     }
 

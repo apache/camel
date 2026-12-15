@@ -61,11 +61,18 @@ public class TraceDevConsole extends AbstractDevConsole {
               description = "Maximum number of the latest traced messages the console keeps for dumping (between 50 and 1000)")
     private int capacity = 100;
 
+    /**
+     * Set to true to enable the tracer, or false to disable it (ignored when dump is true)
+     */
     @Metadata(label = "query",
               description = "Set to true to enable the tracer, or false to disable it (ignored when dump is true)",
               javaType = "java.lang.String", enums = "true,false")
     public static final String ENABLED = "enabled";
 
+    /**
+     * Set to true to return the traced messages instead of the tracer status (the console keeps the latest messages, up
+     * to its capacity)
+     */
     @Metadata(label = "query",
               description = "Set to true to return the traced messages instead of the tracer status (the console keeps the latest messages, up to its capacity)",
               javaType = "java.lang.String", enums = "true,false")

@@ -71,6 +71,13 @@ public class StringTemplateComponent extends DefaultComponent {
         return contentCache;
     }
 
+    /**
+     * Whether the endpoints of the component cache their template, unless the contentCache option of the endpoint says
+     * otherwise. The producer then reads the template of resourceUri once and keeps its text, so it does not see
+     * changes to the resource until the cache is cleared, for example with the clearContentCache JMX operation of the
+     * endpoint. If false, the producer reads the resource on each exchange. The template text is compiled into an ST on
+     * each exchange in both cases.
+     */
     public void setContentCache(boolean contentCache) {
         this.contentCache = contentCache;
     }
@@ -79,6 +86,11 @@ public class StringTemplateComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelStringTemplateResourceUri, CamelStringTemplateTemplate and
+     * CamelStringTemplateVariableMap headers. If false, the producer ignores all three headers. Enable it only when the
+     * route sets these headers, not a message sender. The default for the endpoints of the component.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -87,6 +99,13 @@ public class StringTemplateComponent extends DefaultComponent {
         return allowContextMapAll;
     }
 
+    /**
+     * Whether the attributes that the producer adds to the template from the exchange also include exchange, in,
+     * request, out, response, exchangeProperty, exchangeProperties and camelContext. If false, the template gets only
+     * the body, header, headers, variable, variables and exception attributes. Enabling it lets the template read the
+     * properties (getters and public fields) of the whole Exchange and CamelContext. The default for the endpoints of
+     * the component.
+     */
     public void setAllowContextMapAll(boolean allowContextMapAll) {
         this.allowContextMapAll = allowContextMapAll;
     }

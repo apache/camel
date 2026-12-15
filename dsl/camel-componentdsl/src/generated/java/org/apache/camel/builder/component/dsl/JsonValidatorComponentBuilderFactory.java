@@ -41,7 +41,7 @@ public interface JsonValidatorComponentBuilderFactory {
      * Since: 2.20
      * Maven coordinates: org.apache.camel:camel-json-validator
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JsonValidatorComponentBuilder jsonValidator() {
         return new JsonValidatorComponentBuilderImpl();
@@ -64,8 +64,8 @@ public interface JsonValidatorComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default JsonValidatorComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -89,8 +89,8 @@ public interface JsonValidatorComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JsonValidatorComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -110,8 +110,8 @@ public interface JsonValidatorComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param useDefaultObjectMapper the value to set
-         * @return the dsl builder
+         * &#64;param useDefaultObjectMapper the value to set
+         * &#64;return the dsl builder
          */
         default JsonValidatorComponentBuilder useDefaultObjectMapper(boolean useDefaultObjectMapper) {
             doSetProperty("useDefaultObjectMapper", useDefaultObjectMapper);
@@ -132,8 +132,8 @@ public interface JsonValidatorComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JsonValidatorComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -150,8 +150,8 @@ public interface JsonValidatorComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param objectMapper the value to set
-         * @return the dsl builder
+         * &#64;param objectMapper the value to set
+         * &#64;return the dsl builder
          */
         default JsonValidatorComponentBuilder objectMapper(java.lang.String objectMapper) {
             doSetProperty("objectMapper", objectMapper);

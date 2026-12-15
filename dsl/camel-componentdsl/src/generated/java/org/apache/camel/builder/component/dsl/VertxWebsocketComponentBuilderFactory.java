@@ -41,7 +41,7 @@ public interface VertxWebsocketComponentBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-vertx-websocket
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static VertxWebsocketComponentBuilder vertxWebsocket() {
         return new VertxWebsocketComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -91,8 +91,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param synchronous the value to set
-         * @return the dsl builder
+         * &#64;param synchronous the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder synchronous(boolean synchronous) {
             doSetProperty("synchronous", synchronous);
@@ -116,8 +116,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -136,8 +136,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param allowOriginHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowOriginHeader the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder allowOriginHeader(boolean allowOriginHeader) {
             doSetProperty("allowOriginHeader", allowOriginHeader);
@@ -158,8 +158,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -177,8 +177,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * Default: 0.0.0.0
          * Group: advanced
          * 
-         * @param defaultHost the value to set
-         * @return the dsl builder
+         * &#64;param defaultHost the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder defaultHost(java.lang.String defaultHost) {
             doSetProperty("defaultHost", defaultHost);
@@ -195,8 +195,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param defaultPort the value to set
-         * @return the dsl builder
+         * &#64;param defaultPort the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder defaultPort(int defaultPort) {
             doSetProperty("defaultPort", defaultPort);
@@ -212,8 +212,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param originHeaderUrl the value to set
-         * @return the dsl builder
+         * &#64;param originHeaderUrl the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder originHeaderUrl(java.lang.String originHeaderUrl) {
             doSetProperty("originHeaderUrl", originHeaderUrl);
@@ -232,8 +232,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param router the value to set
-         * @return the dsl builder
+         * &#64;param router the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder router(io.vertx.ext.web.Router router) {
             doSetProperty("router", router);
@@ -250,8 +250,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param vertx the value to set
-         * @return the dsl builder
+         * &#64;param vertx the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder vertx(io.vertx.core.Vertx vertx) {
             doSetProperty("vertx", vertx);
@@ -268,8 +268,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param vertxOptions the value to set
-         * @return the dsl builder
+         * &#64;param vertxOptions the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder vertxOptions(io.vertx.core.VertxOptions vertxOptions) {
             doSetProperty("vertxOptions", vertxOptions);
@@ -287,8 +287,8 @@ public interface VertxWebsocketComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default VertxWebsocketComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

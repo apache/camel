@@ -39,7 +39,7 @@ public interface JsltComponentBuilderFactory {
      * Since: 3.1
      * Maven coordinates: org.apache.camel:camel-jslt
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JsltComponentBuilder jslt() {
         return new JsltComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface JsltComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default JsltComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -82,8 +82,8 @@ public interface JsltComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default JsltComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -107,8 +107,8 @@ public interface JsltComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default JsltComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -129,8 +129,8 @@ public interface JsltComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JsltComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -147,8 +147,8 @@ public interface JsltComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param functions the value to set
-         * @return the dsl builder
+         * &#64;param functions the value to set
+         * &#64;return the dsl builder
          */
         default JsltComponentBuilder functions(java.util.Collection<com.schibsted.spt.data.jslt.Function> functions) {
             doSetProperty("functions", functions);
@@ -166,8 +166,8 @@ public interface JsltComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param objectFilter the value to set
-         * @return the dsl builder
+         * &#64;param objectFilter the value to set
+         * &#64;return the dsl builder
          */
         default JsltComponentBuilder objectFilter(com.schibsted.spt.data.jslt.filters.JsonFilter objectFilter) {
             doSetProperty("objectFilter", objectFilter);

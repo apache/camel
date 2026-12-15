@@ -48,6 +48,10 @@ public class WatsonLanguageComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The configuration shared by the endpoints. Each endpoint starts from a copy of it, and its endpoint options
+     * replace single values.
+     */
     public void setConfiguration(WatsonLanguageConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -41,7 +41,7 @@ public interface ServicenowComponentBuilderFactory {
      * Since: 2.18
      * Maven coordinates: org.apache.camel:camel-servicenow
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static ServicenowComponentBuilder servicenow() {
         return new ServicenowComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder configuration(org.apache.camel.component.servicenow.ServiceNowConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -81,8 +81,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param display the value to set
-         * @return the dsl builder
+         * &#64;param display the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder display(java.lang.String display) {
             doSetProperty("display", display);
@@ -100,8 +100,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param displayValue the value to set
-         * @return the dsl builder
+         * &#64;param displayValue the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder displayValue(java.lang.String displayValue) {
             doSetProperty("displayValue", displayValue);
@@ -119,8 +119,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param excludeReferenceLink the value to set
-         * @return the dsl builder
+         * &#64;param excludeReferenceLink the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder excludeReferenceLink(java.lang.Boolean excludeReferenceLink) {
             doSetProperty("excludeReferenceLink", excludeReferenceLink);
@@ -136,8 +136,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param favorites the value to set
-         * @return the dsl builder
+         * &#64;param favorites the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder favorites(java.lang.Boolean favorites) {
             doSetProperty("favorites", favorites);
@@ -156,8 +156,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param includeAggregates the value to set
-         * @return the dsl builder
+         * &#64;param includeAggregates the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder includeAggregates(java.lang.Boolean includeAggregates) {
             doSetProperty("includeAggregates", includeAggregates);
@@ -177,8 +177,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param includeAvailableAggregates the value to set
-         * @return the dsl builder
+         * &#64;param includeAvailableAggregates the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder includeAvailableAggregates(java.lang.Boolean includeAvailableAggregates) {
             doSetProperty("includeAvailableAggregates", includeAvailableAggregates);
@@ -197,8 +197,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param includeAvailableBreakdowns the value to set
-         * @return the dsl builder
+         * &#64;param includeAvailableBreakdowns the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder includeAvailableBreakdowns(java.lang.Boolean includeAvailableBreakdowns) {
             doSetProperty("includeAvailableBreakdowns", includeAvailableBreakdowns);
@@ -216,8 +216,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param includeScoreNotes the value to set
-         * @return the dsl builder
+         * &#64;param includeScoreNotes the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder includeScoreNotes(java.lang.Boolean includeScoreNotes) {
             doSetProperty("includeScoreNotes", includeScoreNotes);
@@ -235,8 +235,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param includeScores the value to set
-         * @return the dsl builder
+         * &#64;param includeScores the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder includeScores(java.lang.Boolean includeScores) {
             doSetProperty("includeScores", includeScores);
@@ -255,8 +255,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param inputDisplayValue the value to set
-         * @return the dsl builder
+         * &#64;param inputDisplayValue the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder inputDisplayValue(java.lang.Boolean inputDisplayValue) {
             doSetProperty("inputDisplayValue", inputDisplayValue);
@@ -272,8 +272,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param key the value to set
-         * @return the dsl builder
+         * &#64;param key the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder key(java.lang.Boolean key) {
             doSetProperty("key", key);
@@ -297,8 +297,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -317,8 +317,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param models the value to set
-         * @return the dsl builder
+         * &#64;param models the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder models(java.util.Map<java.lang.String, java.lang.Class<java.lang.Object>> models) {
             doSetProperty("models", models);
@@ -336,8 +336,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: 10
          * Group: producer
          * 
-         * @param perPage the value to set
-         * @return the dsl builder
+         * &#64;param perPage the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder perPage(java.lang.Integer perPage) {
             doSetProperty("perPage", perPage);
@@ -356,8 +356,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: HELSINKI
          * Group: producer
          * 
-         * @param release the value to set
-         * @return the dsl builder
+         * &#64;param release the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder release(org.apache.camel.component.servicenow.ServiceNowRelease release) {
             doSetProperty("release", release);
@@ -377,8 +377,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param requestModels the value to set
-         * @return the dsl builder
+         * &#64;param requestModels the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder requestModels(java.util.Map<java.lang.String, java.lang.Class<java.lang.Object>> requestModels) {
             doSetProperty("requestModels", requestModels);
@@ -396,8 +396,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param resource the value to set
-         * @return the dsl builder
+         * &#64;param resource the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder resource(java.lang.String resource) {
             doSetProperty("resource", resource);
@@ -416,8 +416,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param responseModels the value to set
-         * @return the dsl builder
+         * &#64;param responseModels the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder responseModels(java.util.Map<java.lang.String, java.lang.Class<java.lang.Object>> responseModels) {
             doSetProperty("responseModels", responseModels);
@@ -433,8 +433,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param sortBy the value to set
-         * @return the dsl builder
+         * &#64;param sortBy the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder sortBy(java.lang.String sortBy) {
             doSetProperty("sortBy", sortBy);
@@ -450,8 +450,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param sortDir the value to set
-         * @return the dsl builder
+         * &#64;param sortDir the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder sortDir(java.lang.String sortDir) {
             doSetProperty("sortDir", sortDir);
@@ -470,8 +470,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param suppressAutoSysField the value to set
-         * @return the dsl builder
+         * &#64;param suppressAutoSysField the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder suppressAutoSysField(java.lang.Boolean suppressAutoSysField) {
             doSetProperty("suppressAutoSysField", suppressAutoSysField);
@@ -491,8 +491,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param suppressPaginationHeader the value to set
-         * @return the dsl builder
+         * &#64;param suppressPaginationHeader the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder suppressPaginationHeader(java.lang.Boolean suppressPaginationHeader) {
             doSetProperty("suppressPaginationHeader", suppressPaginationHeader);
@@ -509,8 +509,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param table the value to set
-         * @return the dsl builder
+         * &#64;param table the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder table(java.lang.String table) {
             doSetProperty("table", table);
@@ -526,8 +526,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param target the value to set
-         * @return the dsl builder
+         * &#64;param target the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder target(java.lang.Boolean target) {
             doSetProperty("target", target);
@@ -544,8 +544,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: producer
          * 
-         * @param topLevelOnly the value to set
-         * @return the dsl builder
+         * &#64;param topLevelOnly the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder topLevelOnly(java.lang.Boolean topLevelOnly) {
             doSetProperty("topLevelOnly", topLevelOnly);
@@ -562,8 +562,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param apiVersion the value to set
-         * @return the dsl builder
+         * &#64;param apiVersion the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder apiVersion(java.lang.String apiVersion) {
             doSetProperty("apiVersion", apiVersion);
@@ -584,8 +584,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -603,8 +603,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: yyyy-MM-dd
          * Group: advanced
          * 
-         * @param dateFormat the value to set
-         * @return the dsl builder
+         * &#64;param dateFormat the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder dateFormat(java.lang.String dateFormat) {
             doSetProperty("dateFormat", dateFormat);
@@ -622,8 +622,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: yyyy-MM-dd HH:mm:ss
          * Group: advanced
          * 
-         * @param dateTimeFormat the value to set
-         * @return the dsl builder
+         * &#64;param dateTimeFormat the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder dateTimeFormat(java.lang.String dateTimeFormat) {
             doSetProperty("dateTimeFormat", dateTimeFormat);
@@ -641,8 +641,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param httpClientPolicy the value to set
-         * @return the dsl builder
+         * &#64;param httpClientPolicy the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder httpClientPolicy(org.apache.cxf.transports.http.configuration.HTTPClientPolicy httpClientPolicy) {
             doSetProperty("httpClientPolicy", httpClientPolicy);
@@ -657,8 +657,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param instanceName the value to set
-         * @return the dsl builder
+         * &#64;param instanceName the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder instanceName(java.lang.String instanceName) {
             doSetProperty("instanceName", instanceName);
@@ -676,8 +676,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param mapper the value to set
-         * @return the dsl builder
+         * &#64;param mapper the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder mapper(tools.jackson.databind.ObjectMapper mapper) {
             doSetProperty("mapper", mapper);
@@ -695,8 +695,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param proxyAuthorizationPolicy the value to set
-         * @return the dsl builder
+         * &#64;param proxyAuthorizationPolicy the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder proxyAuthorizationPolicy(org.apache.cxf.configuration.security.ProxyAuthorizationPolicy proxyAuthorizationPolicy) {
             doSetProperty("proxyAuthorizationPolicy", proxyAuthorizationPolicy);
@@ -715,8 +715,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param retrieveTargetRecordOnImport the value to set
-         * @return the dsl builder
+         * &#64;param retrieveTargetRecordOnImport the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder retrieveTargetRecordOnImport(java.lang.Boolean retrieveTargetRecordOnImport) {
             doSetProperty("retrieveTargetRecordOnImport", retrieveTargetRecordOnImport);
@@ -734,8 +734,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: HH:mm:ss
          * Group: advanced
          * 
-         * @param timeFormat the value to set
-         * @return the dsl builder
+         * &#64;param timeFormat the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder timeFormat(java.lang.String timeFormat) {
             doSetProperty("timeFormat", timeFormat);
@@ -750,8 +750,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -765,8 +765,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -781,8 +781,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param apiUrl the value to set
-         * @return the dsl builder
+         * &#64;param apiUrl the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder apiUrl(java.lang.String apiUrl) {
             doSetProperty("apiUrl", apiUrl);
@@ -799,8 +799,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthClientId the value to set
-         * @return the dsl builder
+         * &#64;param oauthClientId the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder oauthClientId(java.lang.String oauthClientId) {
             doSetProperty("oauthClientId", oauthClientId);
@@ -815,8 +815,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthClientSecret the value to set
-         * @return the dsl builder
+         * &#64;param oauthClientSecret the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder oauthClientSecret(java.lang.String oauthClientSecret) {
             doSetProperty("oauthClientSecret", oauthClientSecret);
@@ -831,8 +831,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param oauthTokenUrl the value to set
-         * @return the dsl builder
+         * &#64;param oauthTokenUrl the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder oauthTokenUrl(java.lang.String oauthTokenUrl) {
             doSetProperty("oauthTokenUrl", oauthTokenUrl);
@@ -846,8 +846,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -862,8 +862,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param proxyPassword the value to set
-         * @return the dsl builder
+         * &#64;param proxyPassword the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder proxyPassword(java.lang.String proxyPassword) {
             doSetProperty("proxyPassword", proxyPassword);
@@ -879,8 +879,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param proxyUserName the value to set
-         * @return the dsl builder
+         * &#64;param proxyUserName the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder proxyUserName(java.lang.String proxyUserName) {
             doSetProperty("proxyUserName", proxyUserName);
@@ -897,8 +897,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -915,8 +915,8 @@ public interface ServicenowComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);
@@ -932,8 +932,8 @@ public interface ServicenowComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param userName the value to set
-         * @return the dsl builder
+         * &#64;param userName the value to set
+         * &#64;return the dsl builder
          */
         default ServicenowComponentBuilder userName(java.lang.String userName) {
             doSetProperty("userName", userName);

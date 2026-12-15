@@ -41,7 +41,7 @@ public interface AiPromptComponentBuilderFactory {
      * Since: 4.24
      * Maven coordinates: org.apache.camel:camel-ai-prompt
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static AiPromptComponentBuilder aiPrompt() {
         return new AiPromptComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface AiPromptComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param arguments the value to set
-         * @return the dsl builder
+         * &#64;param arguments the value to set
+         * &#64;return the dsl builder
          */
         default AiPromptComponentBuilder arguments(java.util.Map<java.lang.String, java.lang.String> arguments) {
             doSetProperty("arguments", arguments);
@@ -95,8 +95,8 @@ public interface AiPromptComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default AiPromptComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -112,8 +112,8 @@ public interface AiPromptComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default AiPromptComponentBuilder configuration(org.apache.camel.component.ai.prompt.AiPromptConfiguration configuration) {
             doSetProperty("configuration", configuration);
@@ -129,8 +129,8 @@ public interface AiPromptComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param description the value to set
-         * @return the dsl builder
+         * &#64;param description the value to set
+         * &#64;return the dsl builder
          */
         default AiPromptComponentBuilder description(java.lang.String description) {
             doSetProperty("description", description);
@@ -147,8 +147,8 @@ public interface AiPromptComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param tags the value to set
-         * @return the dsl builder
+         * &#64;param tags the value to set
+         * &#64;return the dsl builder
          */
         default AiPromptComponentBuilder tags(java.lang.String tags) {
             doSetProperty("tags", tags);
@@ -164,8 +164,8 @@ public interface AiPromptComponentBuilderFactory {
          * 
          * Group: consumer
          * 
-         * @param title the value to set
-         * @return the dsl builder
+         * &#64;param title the value to set
+         * &#64;return the dsl builder
          */
         default AiPromptComponentBuilder title(java.lang.String title) {
             doSetProperty("title", title);
@@ -186,8 +186,8 @@ public interface AiPromptComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default AiPromptComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

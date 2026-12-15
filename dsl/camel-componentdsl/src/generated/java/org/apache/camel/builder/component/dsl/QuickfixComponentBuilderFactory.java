@@ -41,7 +41,7 @@ public interface QuickfixComponentBuilderFactory {
      * Since: 2.1
      * Maven coordinates: org.apache.camel:camel-quickfix
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static QuickfixComponentBuilder quickfix() {
         return new QuickfixComponentBuilderImpl();
@@ -66,8 +66,8 @@ public interface QuickfixComponentBuilderFactory {
          * Default: true
          * Group: common
          * 
-         * @param eagerStopEngines the value to set
-         * @return the dsl builder
+         * &#64;param eagerStopEngines the value to set
+         * &#64;return the dsl builder
          */
         default QuickfixComponentBuilder eagerStopEngines(boolean eagerStopEngines) {
             doSetProperty("eagerStopEngines", eagerStopEngines);
@@ -87,8 +87,8 @@ public interface QuickfixComponentBuilderFactory {
          * Default: false
          * Group: common
          * 
-         * @param lazyCreateEngines the value to set
-         * @return the dsl builder
+         * &#64;param lazyCreateEngines the value to set
+         * &#64;return the dsl builder
          */
         default QuickfixComponentBuilder lazyCreateEngines(boolean lazyCreateEngines) {
             doSetProperty("lazyCreateEngines", lazyCreateEngines);
@@ -115,8 +115,8 @@ public interface QuickfixComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default QuickfixComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -140,8 +140,8 @@ public interface QuickfixComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default QuickfixComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -162,8 +162,8 @@ public interface QuickfixComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default QuickfixComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -183,8 +183,8 @@ public interface QuickfixComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param logFactory the value to set
-         * @return the dsl builder
+         * &#64;param logFactory the value to set
+         * &#64;return the dsl builder
          */
         default QuickfixComponentBuilder logFactory(quickfix.LogFactory logFactory) {
             doSetProperty("logFactory", logFactory);
@@ -202,8 +202,8 @@ public interface QuickfixComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messageFactory the value to set
-         * @return the dsl builder
+         * &#64;param messageFactory the value to set
+         * &#64;return the dsl builder
          */
         default QuickfixComponentBuilder messageFactory(quickfix.MessageFactory messageFactory) {
             doSetProperty("messageFactory", messageFactory);
@@ -223,8 +223,8 @@ public interface QuickfixComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param messageStoreFactory the value to set
-         * @return the dsl builder
+         * &#64;param messageStoreFactory the value to set
+         * &#64;return the dsl builder
          */
         default QuickfixComponentBuilder messageStoreFactory(quickfix.MessageStoreFactory messageStoreFactory) {
             doSetProperty("messageStoreFactory", messageStoreFactory);

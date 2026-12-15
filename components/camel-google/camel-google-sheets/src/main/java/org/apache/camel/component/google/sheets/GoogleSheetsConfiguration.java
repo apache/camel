@@ -81,6 +81,10 @@ public class GoogleSheetsConfiguration extends AbstractApiConfiguration implemen
         return apiName;
     }
 
+    /**
+     * The API to use: spreadsheets works on the spreadsheet itself (such as create, get and batchUpdate), data reads
+     * and writes the cell values of a spreadsheet.
+     */
     public void setApiName(GoogleSheetsApiName apiName) {
         this.apiName = apiName;
     }
@@ -89,6 +93,9 @@ public class GoogleSheetsConfiguration extends AbstractApiConfiguration implemen
         return methodName;
     }
 
+    /**
+     * The method of the API to call, such as get, update or append. Each API has its own methods.
+     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -98,6 +105,11 @@ public class GoogleSheetsConfiguration extends AbstractApiConfiguration implemen
         return clientId;
     }
 
+    /**
+     * The OAuth 2.0 client ID of the application. When clientId and clientSecret are both set, the client uses OAuth
+     * 2.0 with accessToken and refreshToken; otherwise it uses serviceAccountKey, or the Application Default
+     * Credentials when that is not set either.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -107,6 +119,9 @@ public class GoogleSheetsConfiguration extends AbstractApiConfiguration implemen
         return clientSecret;
     }
 
+    /**
+     * The OAuth 2.0 client secret of the application, used together with clientId.
+     */
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
     }
@@ -116,6 +131,10 @@ public class GoogleSheetsConfiguration extends AbstractApiConfiguration implemen
         return accessToken;
     }
 
+    /**
+     * The OAuth 2.0 access token, used with clientId and clientSecret. An access token typically expires after an hour,
+     * so set refreshToken for long-running use.
+     */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
     }
@@ -125,6 +144,10 @@ public class GoogleSheetsConfiguration extends AbstractApiConfiguration implemen
         return refreshToken;
     }
 
+    /**
+     * The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token whenever the
+     * current one expires. Needed when the application runs for a long time.
+     */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
@@ -133,6 +156,10 @@ public class GoogleSheetsConfiguration extends AbstractApiConfiguration implemen
         return applicationName;
     }
 
+    /**
+     * The application name that the client sends in the User-Agent header of each request, such as
+     * camel-google-sheets/1.0.
+     */
     public void setApplicationName(String applicationName) {
         this.applicationName = applicationName;
     }
@@ -150,6 +177,12 @@ public class GoogleSheetsConfiguration extends AbstractApiConfiguration implemen
         }
     }
 
+    /**
+     * The OAuth 2.0 scopes to request, separated by commas, such as https://www.googleapis.com/auth/spreadsheets (see
+     * SheetsScopes). They apply to serviceAccountKey and to the Application Default Credentials; with clientId and
+     * clientSecret the scopes are those granted with the refresh token, and this option is not used. No scopes are
+     * requested by default.
+     */
     public void setScopes(String scopes) {
         this.scopes = scopes;
     }
@@ -159,6 +192,10 @@ public class GoogleSheetsConfiguration extends AbstractApiConfiguration implemen
         return serviceAccountKey;
     }
 
+    /**
+     * The JSON key file of a service account, used when clientId and clientSecret are not set. It is loaded from the
+     * classpath by default; use a prefix such as file: for another location.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -168,6 +205,10 @@ public class GoogleSheetsConfiguration extends AbstractApiConfiguration implemen
         return delegate;
     }
 
+    /**
+     * The email address of the user that the service account impersonates, with domain-wide delegation. Used only with
+     * serviceAccountKey.
+     */
     public void setDelegate(String delegate) {
         this.delegate = delegate;
     }

@@ -7373,7 +7373,7 @@ Usage: camel update run [-h] [--camel-artifact=<camel-artifact>]
                          [--quarkus-maven-plugin-group-id=<quarkus-maven-plugin-group-id>]
                          [--quarkus-maven-plugin-version=<quarkus-maven-plugin-version>]
                          [--repo=<repo>] [--runtime=<runtime>]
-                         [--upgrade-timeout=<upgrade-timeout>] <version>
+                         [--upgrade-timeout=<upgrade-timeout>] [<version>]
 
 Options:
       --camel-artifact, --camelArtifact=<camel-artifact>
@@ -7404,9 +7404,10 @@ Options:
                             Default: false
   -h, --help                Display this help and exit
       --open-rewrite-version, --openRewriteVersion=<open-rewrite-version>
-                            The version of OpenRewrite to use during the update
-                            process.
-                            Default: 6.0.4
+                            The version of the OpenRewrite Maven plugin
+                            (rewrite-maven-plugin) that runs the recipes. By
+                            default, the version the recipes declare, or for
+                            older recipes a version known to run them.
       --quarkus-ext-registry=<quarkus-ext-registry>
                             The base URI of Quarkus Extension Registry. The
                             default is https://registry.quarkus.io unless
@@ -7430,10 +7431,15 @@ Options:
                             upgrade process
                             Default: 240
   <version>                 The version to which the Camel project should be
-                            updated.
+                            updated: a release of the Camel upgrade recipes, or
+                            a patch release of an LTS line that their LTS
+                            recipes update to (camel update list shows them).
+                            The default is the Camel version of the Camel CLI;
+                            required with --runtime=quarkus.
 
 Examples:
   camel update run
+  camel update run 4.18.6 --runtime=spring-boot --dry-run
 
 == camel version --help
 Manage Camel versions (use version --help to see sub commands)

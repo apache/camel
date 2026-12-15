@@ -39,7 +39,7 @@ public interface TimerComponentBuilderFactory {
      * Since: 1.0
      * Maven coordinates: org.apache.camel:camel-timer
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static TimerComponentBuilder timer() {
         return new TimerComponentBuilderImpl();
@@ -70,8 +70,8 @@ public interface TimerComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default TimerComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -91,8 +91,8 @@ public interface TimerComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param includeMetadata the value to set
-         * @return the dsl builder
+         * &#64;param includeMetadata the value to set
+         * &#64;return the dsl builder
          */
         default TimerComponentBuilder includeMetadata(boolean includeMetadata) {
             doSetProperty("includeMetadata", includeMetadata);
@@ -113,8 +113,8 @@ public interface TimerComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default TimerComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

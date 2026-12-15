@@ -122,6 +122,10 @@ public abstract class AbstractTwitterEndpoint extends DefaultPollingEndpoint imp
         return getProperties().getType();
     }
 
+    /**
+     * Milliseconds between two polls of the consumer, or in the unit of the timeUnit option. The Twitter endpoints
+     * default to 30 seconds.
+     */
     @Override
     public void setDelay(long delay) {
         super.setDelay(delay);

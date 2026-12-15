@@ -43,27 +43,46 @@ public class ErrorRegistryConsole extends AbstractDevConsole {
             @Metadata(description = "The captured errors that match the filters, most recent first; their fields depend on the error message implementation") List<Map<String, Object>> errors) {
     }
 
+    /**
+     * Only the errors of the route with this route ID
+     */
     @Metadata(label = "query", description = "Only the errors of the route with this route ID", javaType = "java.lang.String")
     public static final String ROUTE_ID = "routeId";
 
+    /**
+     * Maximum number of errors to return; unset or 0 returns all
+     */
     @Metadata(label = "query", description = "Maximum number of errors to return; unset or 0 returns all",
               javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";
 
+    /**
+     * Whether to include the stack trace of each exception
+     */
     @Metadata(label = "query", description = "Whether to include the stack trace of each exception",
               javaType = "java.lang.Boolean",
               defaultValue = "false")
     public static final String STACK_TRACE = "stackTrace";
 
+    /**
+     * Only the errors whose exception class name contains this text (case insensitive)
+     */
     @Metadata(label = "query", description = "Only the errors whose exception class name contains this text (case insensitive)",
               javaType = "java.lang.String")
     public static final String EXCEPTION = "exception";
 
+    /**
+     * Only the errors captured within this time before now, as a duration such as 60s, 5m or 1h (a plain number is
+     * milliseconds)
+     */
     @Metadata(label = "query",
               description = "Only the errors captured within this time before now, as a duration such as 60s, 5m or 1h (a plain number is milliseconds)",
               javaType = "java.lang.String")
     public static final String AGO = "ago";
 
+    /**
+     * Only the errors that an error handler handled (true) or that failed the exchange (false)
+     */
     @Metadata(label = "query",
               description = "Only the errors that an error handler handled (true) or that failed the exchange (false)",
               javaType = "java.lang.Boolean")

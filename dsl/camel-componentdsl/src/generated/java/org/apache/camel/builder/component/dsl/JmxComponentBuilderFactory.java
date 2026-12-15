@@ -41,7 +41,7 @@ public interface JmxComponentBuilderFactory {
      * Since: 2.6
      * Maven coordinates: org.apache.camel:camel-jmx
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static JmxComponentBuilder jmx() {
         return new JmxComponentBuilderImpl();
@@ -72,8 +72,8 @@ public interface JmxComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default JmxComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -94,8 +94,8 @@ public interface JmxComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default JmxComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

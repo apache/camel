@@ -57,6 +57,10 @@ public class StitchComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints. Each endpoint gets a copy, and the options and the table name of the
+     * endpoint URI override its values.
+     */
     public void setConfiguration(StitchConfiguration configuration) {
         this.configuration = configuration;
     }

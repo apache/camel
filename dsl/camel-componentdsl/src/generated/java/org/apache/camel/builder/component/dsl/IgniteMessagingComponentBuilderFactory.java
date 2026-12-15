@@ -39,7 +39,7 @@ public interface IgniteMessagingComponentBuilderFactory {
      * Since: 2.17
      * Maven coordinates: org.apache.camel:camel-ignite
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static IgniteMessagingComponentBuilder igniteMessaging() {
         return new IgniteMessagingComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface IgniteMessagingComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param configurationResource the value to set
-         * @return the dsl builder
+         * &#64;param configurationResource the value to set
+         * &#64;return the dsl builder
          */
         default IgniteMessagingComponentBuilder configurationResource(java.lang.Object configurationResource) {
             doSetProperty("configurationResource", configurationResource);
@@ -79,8 +79,8 @@ public interface IgniteMessagingComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param ignite the value to set
-         * @return the dsl builder
+         * &#64;param ignite the value to set
+         * &#64;return the dsl builder
          */
         default IgniteMessagingComponentBuilder ignite(org.apache.ignite.Ignite ignite) {
             doSetProperty("ignite", ignite);
@@ -97,8 +97,8 @@ public interface IgniteMessagingComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param igniteConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param igniteConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default IgniteMessagingComponentBuilder igniteConfiguration(org.apache.ignite.configuration.IgniteConfiguration igniteConfiguration) {
             doSetProperty("igniteConfiguration", igniteConfiguration);
@@ -125,8 +125,8 @@ public interface IgniteMessagingComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default IgniteMessagingComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -150,8 +150,8 @@ public interface IgniteMessagingComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default IgniteMessagingComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -172,8 +172,8 @@ public interface IgniteMessagingComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default IgniteMessagingComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

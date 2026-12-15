@@ -122,6 +122,11 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return ssmClient;
     }
 
+    /**
+     * To use a custom software.amazon.awssdk.services.ssm.SsmClient. When this option is set or autowired, the
+     * credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client.
+     * The Camel endpoint does not close a client that is set or autowired.
+     */
     public void setSsmClient(SsmClient ssmClient) {
         this.ssmClient = ssmClient;
     }
@@ -130,6 +135,12 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return accessKey;
     }
 
+    /**
+     * The access key ID of the AWS credentials, used together with the secretKey option. It is not used when
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true. Creating the endpoint fails when neither
+     * accessKey and secretKey, nor the ssmClient option, nor one of the useDefaultCredentialsProvider,
+     * useProfileCredentialsProvider and useSessionCredentials options is set.
+     */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
     }
@@ -138,6 +149,10 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return secretKey;
     }
 
+    /**
+     * The secret access key of the AWS credentials, used together with the accessKey option. It is not used when
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;
     }
@@ -146,6 +161,10 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return sessionToken;
     }
 
+    /**
+     * The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when
+     * useSessionCredentials is true, together with the accessKey and secretKey options.
+     */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
     }
@@ -154,6 +173,9 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return operation;
     }
 
+    /**
+     * The operation that the producer performs. The CamelAwsParameterStoreOperation header replaces this option.
+     */
     public void setOperation(ParameterStoreOperations operation) {
         this.operation = operation;
     }
@@ -162,6 +184,10 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return proxyProtocol;
     }
 
+    /**
+     * The protocol that the HTTP client of the SSM client uses to connect to the proxy. It is used only when the
+     * proxyHost and proxyPort options are set.
+     */
     public void setProxyProtocol(Protocol proxyProtocol) {
         this.proxyProtocol = proxyProtocol;
     }
@@ -170,6 +196,10 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return proxyHost;
     }
 
+    /**
+     * The host name of the proxy that the HTTP client of the SSM client connects through. The proxy is used only when
+     * the proxyPort option is set too.
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
@@ -178,6 +208,10 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return proxyPort;
     }
 
+    /**
+     * The port of the proxy that the HTTP client of the SSM client connects through. The proxy is used only when the
+     * proxyHost option is set too.
+     */
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
     }
@@ -186,6 +220,11 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return region;
     }
 
+    /**
+     * The AWS region of Parameter Store, as a region ID such as eu-west-1, which is the value of Region.EU_WEST_1.id().
+     * Parameters are stored per region. If not set, the AWS SDK takes the region from its default region provider
+     * chain, for example the AWS_REGION environment variable.
+     */
     public void setRegion(String region) {
         this.region = region;
     }
@@ -194,6 +233,12 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return pojoRequest;
     }
 
+    /**
+     * Whether the body is the request object of the AWS SDK for the operation, such as a GetParameterRequest or a
+     * PutParameterRequest, which the producer sends as it is. The headers that give the input of the operation, such as
+     * CamelAwsParameterStoreName, are then not used, and a body of another type fails the exchange. Use it for request
+     * fields that have no header, such as the nextToken to read the next page of a result.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }
@@ -202,6 +247,10 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return trustAllCertificates;
     }
 
+    /**
+     * Whether the HTTP client of the SSM client trusts every TLS certificate without checking it. It applies to any
+     * endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.
+     */
     public void setTrustAllCertificates(boolean trustAllCertificates) {
         this.trustAllCertificates = trustAllCertificates;
     }
@@ -210,6 +259,10 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return overrideEndpoint;
     }
 
+    /**
+     * Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
+     */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
     }
@@ -218,10 +271,19 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return uriEndpointOverride;
     }
 
+    /**
+     * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
+     * local emulator. It is used only when overrideEndpoint is true.
+     */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
     }
 
+    /**
+     * Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system
+     * properties, environment variables, the shared credentials and config files, and the container or instance role.
+     * It takes precedence over the other credentials options.
+     */
     public void setUseDefaultCredentialsProvider(boolean useDefaultCredentialsProvider) {
         this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
     }
@@ -234,6 +296,11 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return useProfileCredentialsProvider;
     }
 
+    /**
+     * Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the
+     * profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence
+     * over the session and static credentials.
+     */
     public void setUseProfileCredentialsProvider(boolean useProfileCredentialsProvider) {
         this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
@@ -242,6 +309,11 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return useSessionCredentials;
     }
 
+    /**
+     * Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those
+     * of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true.
+     */
     public void setUseSessionCredentials(boolean useSessionCredentials) {
         this.useSessionCredentials = useSessionCredentials;
     }
@@ -250,6 +322,10 @@ public class ParameterStoreConfiguration implements Cloneable, AwsCommonConfigur
         return profileCredentialsName;
     }
 
+    /**
+     * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
+     * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
+     */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
     }

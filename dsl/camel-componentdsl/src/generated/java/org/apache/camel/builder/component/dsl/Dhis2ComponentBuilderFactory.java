@@ -41,7 +41,7 @@ public interface Dhis2ComponentBuilderFactory {
      * Since: 4.0
      * Maven coordinates: org.apache.camel:camel-dhis2
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Dhis2ComponentBuilder dhis2() {
         return new Dhis2ComponentBuilderImpl();
@@ -61,8 +61,8 @@ public interface Dhis2ComponentBuilderFactory {
          * 
          * Group: common
          * 
-         * @param baseApiUrl the value to set
-         * @return the dsl builder
+         * &#64;param baseApiUrl the value to set
+         * &#64;return the dsl builder
          */
         default Dhis2ComponentBuilder baseApiUrl(java.lang.String baseApiUrl) {
             doSetProperty("baseApiUrl", baseApiUrl);
@@ -89,8 +89,8 @@ public interface Dhis2ComponentBuilderFactory {
          * Default: false
          * Group: consumer
          * 
-         * @param bridgeErrorHandler the value to set
-         * @return the dsl builder
+         * &#64;param bridgeErrorHandler the value to set
+         * &#64;return the dsl builder
          */
         default Dhis2ComponentBuilder bridgeErrorHandler(boolean bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
@@ -114,8 +114,8 @@ public interface Dhis2ComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Dhis2ComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -136,8 +136,8 @@ public interface Dhis2ComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Dhis2ComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -155,8 +155,8 @@ public interface Dhis2ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param client the value to set
-         * @return the dsl builder
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
          */
         default Dhis2ComponentBuilder client(org.hisp.dhis.integration.sdk.api.Dhis2Client client) {
             doSetProperty("client", client);
@@ -172,8 +172,8 @@ public interface Dhis2ComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param configuration the value to set
-         * @return the dsl builder
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
          */
         default Dhis2ComponentBuilder configuration(org.apache.camel.component.dhis2.Dhis2Configuration configuration) {
             doSetProperty("configuration", configuration);
@@ -188,8 +188,8 @@ public interface Dhis2ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param password the value to set
-         * @return the dsl builder
+         * &#64;param password the value to set
+         * &#64;return the dsl builder
          */
         default Dhis2ComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
@@ -205,8 +205,8 @@ public interface Dhis2ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param personalAccessToken the value to set
-         * @return the dsl builder
+         * &#64;param personalAccessToken the value to set
+         * &#64;return the dsl builder
          */
         default Dhis2ComponentBuilder personalAccessToken(java.lang.String personalAccessToken) {
             doSetProperty("personalAccessToken", personalAccessToken);
@@ -222,8 +222,8 @@ public interface Dhis2ComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param username the value to set
-         * @return the dsl builder
+         * &#64;param username the value to set
+         * &#64;return the dsl builder
          */
         default Dhis2ComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);

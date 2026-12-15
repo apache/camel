@@ -41,7 +41,7 @@ public interface XchangeComponentBuilderFactory {
      * Since: 2.21
      * Maven coordinates: org.apache.camel:camel-xchange
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XchangeComponentBuilder xchange() {
         return new XchangeComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface XchangeComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default XchangeComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface XchangeComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default XchangeComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

@@ -251,6 +251,12 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return splitRows;
     }
 
+    /**
+     * Whether to send each parsed row to the consumer as a separate message, with a DataSet of that one row in the body
+     * (it converts to a Map) and the index of the row, starting at 0, in the CamelFlatpackCounter header. If false, the
+     * consumer gets one message with the whole DataSet (it converts to a List of Maps), and the header holds the number
+     * of rows. Header and trailer records are rows too.
+     */
     public void setSplitRows(boolean splitRows) {
         this.splitRows = splitRows;
     }
@@ -259,10 +265,24 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return this.allowShortLines;
     }
 
+    /**
+     * Whether a line that is shorter than the mapping defines is padded instead of being a parse error: a fixed-length
+     * line is padded with spaces to the record length, and a delimited line gets empty values for the missing columns.
+     * On a parse error the producer fails with a FlatpackException before it sends any row. Enabling it also sets
+     * ignoreParseWarnings of the FlatPack parser, so a delimited line with an odd number of text qualifiers is then
+     * left out without failing.
+     */
     public void setAllowShortLines(boolean allowShortLines) {
         this.allowShortLines = allowShortLines;
     }
 
+    /**
+     * Whether a line that is longer than the mapping defines is truncated instead of being a parse error: a
+     * fixed-length line is cut to the record length, and the extra columns of a delimited line are dropped. On a parse
+     * error the producer fails with a FlatpackException before it sends any row. Enabling it also sets
+     * ignoreParseWarnings of the FlatPack parser, so a delimited line with an odd number of text qualifiers is then
+     * left out without failing.
+     */
     public void setIgnoreExtraColumns(boolean ignoreExtraColumns) {
         this.ignoreExtraColumns = ignoreExtraColumns;
     }
@@ -275,10 +295,21 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return type;
     }
 
+    /**
+     * The FlatPack parser to use: fixed for fixed-length records, where the PZMAP mapping file gives the length of each
+     * column, or delim for delimited records, such as CSV. It is the first part of the path, such as
+     * flatpack:fixed:people.pzmap.xml. A path that starts with neither fixed: nor delim:, such as flatpack:foo, is a
+     * delimited endpoint without a mapping file, where foo is only a name.
+     */
     public void setType(FlatpackType type) {
         this.type = type;
     }
 
+    /**
+     * The PZMAP mapping file (FlatPack XML) that defines the records and columns, read again for every message. It is
+     * loaded as a Camel resource: from the classpath by default, or with a prefix such as file: or http:. Required for
+     * fixed. For delim it can be left out, and the first line of the data then gives the column names.
+     */
     public void setResourceUri(String resourceUri) {
         this.resourceUri = resourceUri;
     }
@@ -287,6 +318,9 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return delimiter;
     }
 
+    /**
+     * The character between the columns of a delimited record, such as a comma or a semicolon. Not used for fixed.
+     */
     public void setDelimiter(char delimiter) {
         this.delimiter = delimiter;
     }
@@ -295,6 +329,10 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return textQualifier;
     }
 
+    /**
+     * The text qualifier: the character around a delimited value that contains the delimiter, a line break or the
+     * qualifier itself (written twice). The default is the double quote. Not used for fixed.
+     */
     public void setTextQualifier(char textQualifier) {
         this.textQualifier = textQualifier;
     }
@@ -303,6 +341,11 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
         return ignoreFirstRecord;
     }
 
+    /**
+     * Whether to skip the first line of delimited data, such as a line of column names, when a PZMAP mapping file
+     * defines the columns. Without a mapping file the first line always gives the column names, and this option is not
+     * used. Not used for fixed.
+     */
     public void setIgnoreFirstRecord(boolean ignoreFirstRecord) {
         this.ignoreFirstRecord = ignoreFirstRecord;
     }

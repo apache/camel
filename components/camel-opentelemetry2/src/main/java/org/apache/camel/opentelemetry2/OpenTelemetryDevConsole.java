@@ -35,10 +35,16 @@ import org.apache.camel.util.json.JsonRecordSupport;
             description = "Lists the OpenTelemetry spans kept in memory in the dev profile, or their count and capacity")
 public class OpenTelemetryDevConsole extends AbstractDevConsole {
 
+    /**
+     * Whether to list the latest finished spans instead of the span count and capacity
+     */
     @Metadata(label = "query", description = "Whether to list the latest finished spans instead of the span count and capacity",
               javaType = "java.lang.Boolean", defaultValue = "false")
     public static final String DUMP = "dump";
 
+    /**
+     * The maximum number of spans to list, the latest ones
+     */
     @Metadata(label = "query", description = "The maximum number of spans to list, the latest ones", defaultValue = "100",
               javaType = "java.lang.Integer")
     public static final String LIMIT = "limit";

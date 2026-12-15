@@ -146,6 +146,7 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
                             + " acceptable.")
     private CharsetErrorAction charsetErrorAction = CharsetErrorAction.REPORT;
     @Deprecated
+    @Metadata(deprecationNote = "This option has had no effect since Camel 2.20 and will be removed in a future release.")
     @UriParam(label = "producer,advanced", defaultValue = "false",
               description = "Has no effect: the producer does not force (sync) the written data to the storage device."
                             + " Deprecated, to be removed in a future release.")
@@ -453,9 +454,6 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
         this.directoryMustExist = directoryMustExist;
     }
 
-    /**
-     * @deprecated This option has had no effect since Camel 2.20 and will be removed in a future release.
-     */
     @Deprecated
     public boolean isForceWrites() {
         return forceWrites;

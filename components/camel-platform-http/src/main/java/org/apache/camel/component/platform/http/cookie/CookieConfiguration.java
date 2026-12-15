@@ -71,6 +71,10 @@ public class CookieConfiguration {
         this.cookieSameSite = cookieSameSite;
     }
 
+    /**
+     * The Path attribute of the cookies that the route adds with the cookie handler: the browser sends such a cookie
+     * only with requests to this path or a path below it.
+     */
     public void setCookiePath(String cookiePath) {
         this.cookiePath = cookiePath;
     }
@@ -79,6 +83,11 @@ public class CookieConfiguration {
         return cookiePath;
     }
 
+    /**
+     * The Domain attribute of the cookies that the route adds with the cookie handler: the browser sends such a cookie
+     * to this domain and its subdomains. When not set, the cookie has no Domain attribute, and the browser sends it
+     * only to the host that set it.
+     */
     public void setCookieDomain(String cookieDomain) {
         this.cookieDomain = cookieDomain;
     }
@@ -87,6 +96,11 @@ public class CookieConfiguration {
         return cookieDomain;
     }
 
+    /**
+     * The Max-Age attribute of the cookies that the route adds with the cookie handler: the number of seconds that the
+     * browser keeps the cookie; 0 or a negative value expires it at once. When not set, the cookie is a session cookie,
+     * which the browser removes when it closes.
+     */
     public void setCookieMaxAge(Long cookieMaxAge) {
         this.cookieMaxAge = cookieMaxAge;
     }
@@ -95,6 +109,10 @@ public class CookieConfiguration {
         return cookieMaxAge;
     }
 
+    /**
+     * Whether the cookies that the route adds with the cookie handler have the Secure attribute, so that the browser
+     * sends them only over HTTPS.
+     */
     public void setCookieSecure(boolean cookieSecure) {
         this.cookieSecure = cookieSecure;
     }
@@ -103,6 +121,10 @@ public class CookieConfiguration {
         return cookieSecure;
     }
 
+    /**
+     * Whether the cookies that the route adds with the cookie handler have the HttpOnly attribute, so that scripts in
+     * the browser (such as JavaScript document.cookie) cannot read them.
+     */
     public void setCookieHttpOnly(boolean cookieHttpOnly) {
         this.cookieHttpOnly = cookieHttpOnly;
     }
@@ -111,6 +133,12 @@ public class CookieConfiguration {
         return cookieHttpOnly;
     }
 
+    /**
+     * The SameSite attribute of the cookies that the route adds with the cookie handler: STRICT sends such a cookie
+     * only with requests from the same site, LAX also when the user navigates to the site from another site (such as
+     * following a link), and NONE with all cross-site requests (browsers accept NONE only together with
+     * cookieSecure=true).
+     */
     public void setCookieSameSite(CookieSameSite cookieSameSite) {
         this.cookieSameSite = cookieSameSite;
     }

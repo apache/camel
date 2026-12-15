@@ -39,7 +39,7 @@ public interface VertxHttpComponentBuilderFactory {
      * Since: 3.5
      * Maven coordinates: org.apache.camel:camel-vertx-http
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static VertxHttpComponentBuilder vertxHttp() {
         return new VertxHttpComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface VertxHttpComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -86,8 +86,8 @@ public interface VertxHttpComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param responsePayloadAsByteArray the value to set
-         * @return the dsl builder
+         * &#64;param responsePayloadAsByteArray the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder responsePayloadAsByteArray(boolean responsePayloadAsByteArray) {
             doSetProperty("responsePayloadAsByteArray", responsePayloadAsByteArray);
@@ -108,8 +108,8 @@ public interface VertxHttpComponentBuilderFactory {
          * Default: false
          * Group: advanced
          * 
-         * @param allowJavaSerializedObject the value to set
-         * @return the dsl builder
+         * &#64;param allowJavaSerializedObject the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder allowJavaSerializedObject(boolean allowJavaSerializedObject) {
             doSetProperty("allowJavaSerializedObject", allowJavaSerializedObject);
@@ -130,8 +130,8 @@ public interface VertxHttpComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -150,8 +150,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param tracingPolicy the value to set
-         * @return the dsl builder
+         * &#64;param tracingPolicy the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder tracingPolicy(io.vertx.core.tracing.TracingPolicy tracingPolicy) {
             doSetProperty("tracingPolicy", tracingPolicy);
@@ -167,8 +167,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param vertx the value to set
-         * @return the dsl builder
+         * &#64;param vertx the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder vertx(io.vertx.core.Vertx vertx) {
             doSetProperty("vertx", vertx);
@@ -185,8 +185,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param vertxHttpBinding the value to set
-         * @return the dsl builder
+         * &#64;param vertxHttpBinding the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder vertxHttpBinding(org.apache.camel.component.vertx.http.VertxHttpBinding vertxHttpBinding) {
             doSetProperty("vertxHttpBinding", vertxHttpBinding);
@@ -202,8 +202,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param vertxOptions the value to set
-         * @return the dsl builder
+         * &#64;param vertxOptions the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder vertxOptions(io.vertx.core.VertxOptions vertxOptions) {
             doSetProperty("vertxOptions", vertxOptions);
@@ -222,8 +222,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param webClientOptions the value to set
-         * @return the dsl builder
+         * &#64;param webClientOptions the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder webClientOptions(io.vertx.ext.web.client.WebClientOptions webClientOptions) {
             doSetProperty("webClientOptions", webClientOptions);
@@ -240,8 +240,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: filter
          * 
-         * @param headerFilterStrategy the value to set
-         * @return the dsl builder
+         * &#64;param headerFilterStrategy the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
             doSetProperty("headerFilterStrategy", headerFilterStrategy);
@@ -257,8 +257,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
+         * &#64;param proxyHost the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder proxyHost(java.lang.String proxyHost) {
             doSetProperty("proxyHost", proxyHost);
@@ -272,8 +272,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPassword the value to set
-         * @return the dsl builder
+         * &#64;param proxyPassword the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder proxyPassword(java.lang.String proxyPassword) {
             doSetProperty("proxyPassword", proxyPassword);
@@ -288,8 +288,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
+         * &#64;param proxyPort the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder proxyPort(java.lang.Integer proxyPort) {
             doSetProperty("proxyPort", proxyPort);
@@ -305,8 +305,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyType the value to set
-         * @return the dsl builder
+         * &#64;param proxyType the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder proxyType(io.vertx.core.net.ProxyType proxyType) {
             doSetProperty("proxyType", proxyType);
@@ -320,8 +320,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: proxy
          * 
-         * @param proxyUsername the value to set
-         * @return the dsl builder
+         * &#64;param proxyUsername the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder proxyUsername(java.lang.String proxyUsername) {
             doSetProperty("proxyUsername", proxyUsername);
@@ -336,8 +336,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param basicAuthPassword the value to set
-         * @return the dsl builder
+         * &#64;param basicAuthPassword the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder basicAuthPassword(java.lang.String basicAuthPassword) {
             doSetProperty("basicAuthPassword", basicAuthPassword);
@@ -352,8 +352,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param basicAuthUsername the value to set
-         * @return the dsl builder
+         * &#64;param basicAuthUsername the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder basicAuthUsername(java.lang.String basicAuthUsername) {
             doSetProperty("basicAuthUsername", basicAuthUsername);
@@ -368,8 +368,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param bearerToken the value to set
-         * @return the dsl builder
+         * &#64;param bearerToken the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder bearerToken(java.lang.String bearerToken) {
             doSetProperty("bearerToken", bearerToken);
@@ -385,8 +385,8 @@ public interface VertxHttpComponentBuilderFactory {
          * 
          * Group: security
          * 
-         * @param sslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param sslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder sslContextParameters(org.apache.camel.support.jsse.SSLContextParameters sslContextParameters) {
             doSetProperty("sslContextParameters", sslContextParameters);
@@ -403,8 +403,8 @@ public interface VertxHttpComponentBuilderFactory {
          * Default: false
          * Group: security
          * 
-         * @param useGlobalSslContextParameters the value to set
-         * @return the dsl builder
+         * &#64;param useGlobalSslContextParameters the value to set
+         * &#64;return the dsl builder
          */
         default VertxHttpComponentBuilder useGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
             doSetProperty("useGlobalSslContextParameters", useGlobalSslContextParameters);

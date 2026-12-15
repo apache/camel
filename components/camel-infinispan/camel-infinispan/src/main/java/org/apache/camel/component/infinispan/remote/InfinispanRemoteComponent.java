@@ -48,6 +48,9 @@ public class InfinispanRemoteComponent extends InfinispanComponent {
         return endpoint;
     }
 
+    /**
+     * The configuration of the component, which each endpoint copies and then changes with its own options.
+     */
     public void setConfiguration(InfinispanRemoteConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -41,7 +41,7 @@ public interface XsltSaxonComponentBuilderFactory {
      * Since: 3.0
      * Maven coordinates: org.apache.camel:camel-xslt-saxon
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static XsltSaxonComponentBuilder xsltSaxon() {
         return new XsltSaxonComponentBuilderImpl();
@@ -65,8 +65,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param allowTemplateFromHeader the value to set
-         * @return the dsl builder
+         * &#64;param allowTemplateFromHeader the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder allowTemplateFromHeader(boolean allowTemplateFromHeader) {
             doSetProperty("allowTemplateFromHeader", allowTemplateFromHeader);
@@ -86,8 +86,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * Default: true
          * Group: producer
          * 
-         * @param contentCache the value to set
-         * @return the dsl builder
+         * &#64;param contentCache the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder contentCache(boolean contentCache) {
             doSetProperty("contentCache", contentCache);
@@ -111,8 +111,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -133,8 +133,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
@@ -153,8 +153,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param saxonConfiguration the value to set
-         * @return the dsl builder
+         * &#64;param saxonConfiguration the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder saxonConfiguration(net.sf.saxon.Configuration saxonConfiguration) {
             doSetProperty("saxonConfiguration", saxonConfiguration);
@@ -173,8 +173,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param saxonConfigurationProperties the value to set
-         * @return the dsl builder
+         * &#64;param saxonConfigurationProperties the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder saxonConfigurationProperties(java.util.Map<java.lang.String, java.lang.Object> saxonConfigurationProperties) {
             doSetProperty("saxonConfigurationProperties", saxonConfigurationProperties);
@@ -192,8 +192,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param saxonExtensionFunctions the value to set
-         * @return the dsl builder
+         * &#64;param saxonExtensionFunctions the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder saxonExtensionFunctions(java.lang.String saxonExtensionFunctions) {
             doSetProperty("saxonExtensionFunctions", saxonExtensionFunctions);
@@ -209,8 +209,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param transformerFactoryClass the value to set
-         * @return the dsl builder
+         * &#64;param transformerFactoryClass the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder transformerFactoryClass(java.lang.String transformerFactoryClass) {
             doSetProperty("transformerFactoryClass", transformerFactoryClass);
@@ -228,8 +228,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param transformerFactoryConfigurationStrategy the value to set
-         * @return the dsl builder
+         * &#64;param transformerFactoryConfigurationStrategy the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder transformerFactoryConfigurationStrategy(org.apache.camel.component.xslt.TransformerFactoryConfigurationStrategy transformerFactoryConfigurationStrategy) {
             doSetProperty("transformerFactoryConfigurationStrategy", transformerFactoryConfigurationStrategy);
@@ -247,8 +247,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param uriResolver the value to set
-         * @return the dsl builder
+         * &#64;param uriResolver the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder uriResolver(javax.xml.transform.URIResolver uriResolver) {
             doSetProperty("uriResolver", uriResolver);
@@ -267,8 +267,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param uriResolverFactory the value to set
-         * @return the dsl builder
+         * &#64;param uriResolverFactory the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder uriResolverFactory(org.apache.camel.component.xslt.XsltUriResolverFactory uriResolverFactory) {
             doSetProperty("uriResolverFactory", uriResolverFactory);
@@ -289,8 +289,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * 
          * Group: advanced
          * 
-         * @param xpathTotalOpLimit the value to set
-         * @return the dsl builder
+         * &#64;param xpathTotalOpLimit the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder xpathTotalOpLimit(int xpathTotalOpLimit) {
             doSetProperty("xpathTotalOpLimit", xpathTotalOpLimit);
@@ -315,8 +315,8 @@ public interface XsltSaxonComponentBuilderFactory {
          * Default: true
          * Group: security
          * 
-         * @param secureProcessing the value to set
-         * @return the dsl builder
+         * &#64;param secureProcessing the value to set
+         * &#64;return the dsl builder
          */
         default XsltSaxonComponentBuilder secureProcessing(boolean secureProcessing) {
             doSetProperty("secureProcessing", secureProcessing);

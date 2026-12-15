@@ -45,6 +45,10 @@ public class JooqComponent extends HealthCheckComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the endpoints. Each endpoint starts from a copy of it, and the options in the
+     * endpoint URI override the copied values.
+     */
     public void setConfiguration(JooqConfiguration jooqConfiguration) {
         this.configuration = jooqConfiguration;
     }

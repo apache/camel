@@ -41,7 +41,7 @@ public interface GoogleTextToSpeechComponentBuilderFactory {
      * Since: 4.19
      * Maven coordinates: org.apache.camel:camel-google-text-to-speech
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static GoogleTextToSpeechComponentBuilder googleTextToSpeech() {
         return new GoogleTextToSpeechComponentBuilderImpl();
@@ -69,8 +69,8 @@ public interface GoogleTextToSpeechComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default GoogleTextToSpeechComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -91,8 +91,8 @@ public interface GoogleTextToSpeechComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default GoogleTextToSpeechComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);

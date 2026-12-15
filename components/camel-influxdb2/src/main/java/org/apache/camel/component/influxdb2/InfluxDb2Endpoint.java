@@ -139,6 +139,10 @@ public class InfluxDb2Endpoint extends DefaultEndpoint {
         return connectionBean;
     }
 
+    /**
+     * The name of the com.influxdb.client.InfluxDBClient bean to look up in the registry. It is not looked up when the
+     * component has a client, set with its influxDBClient option or autowired.
+     */
     public void setConnectionBean(String connectionBean) {
         this.connectionBean = connectionBean;
     }
@@ -147,6 +151,12 @@ public class InfluxDb2Endpoint extends DefaultEndpoint {
         return org;
     }
 
+    /**
+     * The name of the organization to write to. The CamelInfluxDB2Org header replaces this option for a write, so the
+     * option can be left out when autoCreateOrg and autoCreateBucket are false. The autoCreateOrg and autoCreateBucket
+     * options use this organization when the endpoint starts: with autoCreateOrg, or with autoCreateBucket and a bucket
+     * that does not exist yet, the endpoint fails to start without it. Not used by the PING operation.
+     */
     public void setOrg(String org) {
         this.org = org;
     }
@@ -155,20 +165,23 @@ public class InfluxDb2Endpoint extends DefaultEndpoint {
         return bucket;
     }
 
+    /**
+     * The name of the bucket to write to. The CamelInfluxDB2Bucket header replaces this option for a write, so the
+     * option can be left out when autoCreateBucket is false. The autoCreateBucket option uses this bucket when the
+     * endpoint starts, and the endpoint fails to start without it. Not used by the PING operation.
+     */
     public void setBucket(String bucket) {
         this.bucket = bucket;
     }
 
-    /**
-     * @deprecated Never read by the component: the InfluxDB 2.x write API has no retention policy, retention is a
-     *             property of the bucket
-     */
     @Deprecated
     public String getRetentionPolicy() {
         return retentionPolicy;
     }
 
     /**
+     * The name of a retention policy, which InfluxDB 1.x has and InfluxDB 2.x does not.
+     *
      * @deprecated Never read by the component: the InfluxDB 2.x write API has no retention policy, retention is a
      *             property of the bucket
      */
@@ -181,6 +194,10 @@ public class InfluxDb2Endpoint extends DefaultEndpoint {
         return operation;
     }
 
+    /**
+     * The operation of the producer. INSERT writes the body to the bucket. PING calls the ping endpoint of InfluxDB and
+     * sets the body to a Boolean: true when InfluxDB answered with success, false otherwise.
+     */
     public void setOperation(Operation operation) {
         this.operation = operation;
     }
@@ -189,6 +206,10 @@ public class InfluxDb2Endpoint extends DefaultEndpoint {
         return autoCreateOrg;
     }
 
+    /**
+     * Whether the endpoint looks up the organization of the org option when it starts, and creates it when it does not
+     * exist. An organization that the CamelInfluxDB2Org header names is not created. Not used by the PING operation.
+     */
     public void setAutoCreateOrg(boolean autoCreateOrg) {
         this.autoCreateOrg = autoCreateOrg;
     }
@@ -197,6 +218,12 @@ public class InfluxDb2Endpoint extends DefaultEndpoint {
         return autoCreateBucket;
     }
 
+    /**
+     * Whether the endpoint looks up the bucket of the bucket option when it starts, and creates it in the organization
+     * of the org option when it does not exist. If autoCreateOrg is false and that organization does not exist, the
+     * endpoint fails to start. A bucket that the CamelInfluxDB2Bucket header names is not created. Not used by the PING
+     * operation.
+     */
     public void setAutoCreateBucket(boolean autoCreateBucket) {
         this.autoCreateBucket = autoCreateBucket;
     }
@@ -213,6 +240,11 @@ public class InfluxDb2Endpoint extends DefaultEndpoint {
         return writePrecision;
     }
 
+    /**
+     * The precision of the timestamps in a Measurement, Record, Measurements or Records body. It does not apply to a
+     * Point, a Map or a Points body, as the client writes each Point with its own precision (ns unless set with
+     * Point.time). The CamelInfluxDB2WritePrecision header replaces this option.
+     */
     public void setWritePrecision(WritePrecision writePrecision) {
         this.writePrecision = writePrecision;
     }
