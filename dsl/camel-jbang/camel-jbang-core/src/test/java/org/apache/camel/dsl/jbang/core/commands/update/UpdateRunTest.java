@@ -127,6 +127,17 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    void theActiveRecipesOfTheRecipesToRun() throws Exception {
+        recipes("camel-upgrade-recipes", "4.25.0", "6.47.0", "4.4.yaml",
+                "org.apache.camel.upgrade.camel44.CamelMigrationRecipe",
+                "latest.yaml", "org.apache.camel.upgrade.CamelMigrationRecipe");
+        UpdateRun run = command("4.25.0");
+
+        assertThat(new CamelUpdate(run.updateMixin, downloader()).activeRecipes())
+                .containsExactly("org.apache.camel.upgrade.CamelMigrationRecipe");
+    }
+
+    @Test
     void theCompatiblePluginVersionIsTheOneOfTheVersionOfTheJar() throws Exception {
         recipes("camel-upgrade-recipes", "4.23.0", null, "latest.yaml", "org.apache.camel.upgrade.CamelMigrationRecipe");
         resolvedVersions.put("LATEST", "4.23.0");
@@ -302,7 +313,9 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
 
         assertThat(printer.getOutput()).contains(
                 "Cannot download the Camel upgrade recipes org.apache.camel.upgrade:camel-upgrade-recipes:4.25.0, which the "
-                                                 + "Camel Spring Boot upgrade recipes need: Cannot resolve dependencies in");
+                                                 + "Camel Spring Boot upgrade recipes need");
+        // the repository URLs can have credentials
+        assertThat(printer.getOutput()).doesNotContain("secret");
         assertThat(command).isNull();
     }
 
@@ -394,7 +407,7 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
             public MavenArtifact downloadArtifact(String groupId, String artifactId, String version) {
                 downloaded.add(artifactId + ":" + version);
                 if ((artifactId + ":" + version).equals(unresolvable)) {
-                    throw new DownloadException("Cannot resolve dependencies in https://repo1.maven.org/maven2");
+                    throw new DownloadException("Cannot resolve dependencies in https://user:secret@repo.example.com/maven2");
                 }
                 version = resolvedVersions.getOrDefault(version, version);
                 Path jar = artifacts.get(artifactId + ":" + version);

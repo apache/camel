@@ -114,10 +114,10 @@ public final class CamelUpdate implements Update {
             try {
                 camelRecipes = downloadRecipes(CAMEL_RECIPES_ARTIFACT_ID, recipesVersion);
             } catch (DownloadException e) {
+                // not the message of the exception, which lists the repository URLs
                 throw new CamelUpdateException(
                         "Cannot download the Camel upgrade recipes " + RECIPES_GROUP_ID + ":" + CAMEL_RECIPES_ARTIFACT_ID
-                                               + ":" + recipesVersion + ", which the Camel Spring Boot upgrade recipes need: "
-                                               + e.getMessage(),
+                                               + ":" + recipesVersion + ", which the Camel Spring Boot upgrade recipes need",
                         e);
             }
             declared = declaredRewriteMavenPluginVersion(camelRecipes.getFile().toPath());
@@ -169,6 +169,13 @@ public final class CamelUpdate implements Update {
                     "Cannot find the Camel upgrade recipes " + RECIPES_GROUP_ID + ":" + artifactId + ":" + version);
         }
         return mavenArtifact;
+    }
+
+    /**
+     * Downloads the jar containing the recipes and extracts the names of the recipes to be used in the maven command.
+     */
+    public List<String> activeRecipes() throws CamelUpdateException {
+        return activeRecipes(downloadRecipes(getArtifactCoordinates(), updateMixin.version).getFile().toPath());
     }
 
     /**
