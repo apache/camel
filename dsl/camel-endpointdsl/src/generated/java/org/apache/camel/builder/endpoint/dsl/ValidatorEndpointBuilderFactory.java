@@ -47,12 +47,8 @@ public interface ValidatorEndpointBuilderFactory {
 
         /**
          * Whether to fail with a NoXmlBodyValidationException when the message
-         * body is null. When false, a null body is not validated and the
-         * message passes. The option also decides what happens to a body (or,
-         * with headerName, a header) that cannot be converted to a
-         * javax.xml.transform.Source: when true, it fails with an
-         * ExpectedBodyTypeException; when false, it is validated as an empty
-         * document and passes.
+         * body is null. When false, a null body is not validated and the message
+         * passes. Not used when headerName is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -68,12 +64,8 @@ public interface ValidatorEndpointBuilderFactory {
         }
         /**
          * Whether to fail with a NoXmlBodyValidationException when the message
-         * body is null. When false, a null body is not validated and the
-         * message passes. The option also decides what happens to a body (or,
-         * with headerName, a header) that cannot be converted to a
-         * javax.xml.transform.Source: when true, it fails with an
-         * ExpectedBodyTypeException; when false, it is validated as an empty
-         * document and passes.
+         * body is null. When false, a null body is not validated and the message
+         * passes. Not used when headerName is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -90,7 +82,10 @@ public interface ValidatorEndpointBuilderFactory {
         /**
          * Whether to fail with a NoXmlHeaderValidationException when headerName
          * is set and the header is missing or null. When false, the message
-         * passes without validation. Not used when headerName is not set.
+         * passes without validation. When the header value is present but cannot
+         * be converted to a javax.xml.transform.Source, the same rule applies:
+         * when true it fails with an ExpectedBodyTypeException; when false the
+         * message passes. Not used when headerName is not set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -107,7 +102,10 @@ public interface ValidatorEndpointBuilderFactory {
         /**
          * Whether to fail with a NoXmlHeaderValidationException when headerName
          * is set and the header is missing or null. When false, the message
-         * passes without validation. Not used when headerName is not set.
+         * passes without validation. When the header value is present but cannot
+         * be converted to a javax.xml.transform.Source, the same rule applies:
+         * when true it fails with an ExpectedBodyTypeException; when false the
+         * message passes. Not used when headerName is not set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
