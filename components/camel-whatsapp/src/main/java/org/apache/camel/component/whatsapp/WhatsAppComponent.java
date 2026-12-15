@@ -96,6 +96,9 @@ public class WhatsAppComponent extends DefaultComponent {
         return phoneNumberId;
     }
 
+    /**
+     * The ID of the WhatsApp business phone number.
+     */
     @Deprecated
     @Metadata(deprecationNote = "Not used: the phone number ID is taken from the endpoint URI, as the phoneNumberId path"
                                 + " parameter.")
@@ -107,6 +110,10 @@ public class WhatsAppComponent extends DefaultComponent {
         return authorizationToken;
     }
 
+    /**
+     * The access token from the Meta for Developers app dashboard, sent as a Bearer token with every request to the
+     * WhatsApp Cloud API. Used by the endpoints that do not set their own authorizationToken.
+     */
     public void setAuthorizationToken(String authorizationToken) {
         this.authorizationToken = authorizationToken;
     }
@@ -115,6 +122,11 @@ public class WhatsAppComponent extends DefaultComponent {
         return client;
     }
 
+    /**
+     * A custom java.net.http.HttpClient that the endpoints use to call the WhatsApp Cloud API, unless an endpoint sets
+     * its own httpClient. If not set, each endpoint creates an HttpClient that prefers HTTP/2 and has a connect timeout
+     * of 10 seconds.
+     */
     public void setClient(HttpClient client) {
         this.client = client;
     }
@@ -123,6 +135,11 @@ public class WhatsAppComponent extends DefaultComponent {
         return baseUri;
     }
 
+    /**
+     * The base URI of the Graph API, for example to test the component against a mock WhatsApp API. The requests go to
+     * baseUri/apiVersion/phoneNumberId/messages, and media uploads to .../media. Used by the endpoints that do not set
+     * their own baseUri.
+     */
     public void setBaseUri(String baseUri) {
         this.baseUri = baseUri;
     }
@@ -131,6 +148,10 @@ public class WhatsAppComponent extends DefaultComponent {
         return apiVersion;
     }
 
+    /**
+     * The version of the Graph API, put in the request URI after baseUri, for example v27.0. Used by the endpoints that
+     * do not set their own apiVersion.
+     */
     public void setApiVersion(String apiVersion) {
         this.apiVersion = apiVersion;
     }
@@ -139,6 +160,11 @@ public class WhatsAppComponent extends DefaultComponent {
         return webhookVerifyToken;
     }
 
+    /**
+     * The verify token that is set for the webhook in the Meta for Developers app dashboard. In webhook mode, WhatsApp
+     * sends it as hub.verify_token in its verification request, and the hub.challenge is returned only when it matches.
+     * Used by the endpoints that do not set their own webhookVerifyToken.
+     */
     public void setWebhookVerifyToken(String webhookVerifyToken) {
         this.webhookVerifyToken = webhookVerifyToken;
     }

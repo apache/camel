@@ -100,6 +100,9 @@ public class AiGuardrailEndpoint extends DefaultEndpoint {
         return configuration;
     }
 
+    /**
+     * The configuration of the guardrail: type, tags, order and the bounds of its calls.
+     */
     public void setConfiguration(AiGuardrailConfiguration configuration) {
         this.configuration = configuration;
     }

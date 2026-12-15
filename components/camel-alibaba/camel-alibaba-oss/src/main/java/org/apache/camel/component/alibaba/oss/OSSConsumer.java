@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.alibaba.oss;
 
-import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -32,16 +31,13 @@ import com.aliyun.sdk.service.oss2.models.GetObjectResult;
 import com.aliyun.sdk.service.oss2.models.ListObjectsV2Request;
 import com.aliyun.sdk.service.oss2.models.ListObjectsV2Result;
 import com.aliyun.sdk.service.oss2.models.ObjectSummary;
-import com.aliyun.sdk.service.oss2.utils.IOUtils;
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Processor;
 import org.apache.camel.spi.Synchronization;
 import org.apache.camel.support.ScheduledBatchPollingConsumer;
-import org.apache.camel.support.SynchronizationAdapter;
 import org.apache.camel.util.CastUtils;
-import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -264,23 +260,7 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
                     .build());
 
             if (endpoint.isIncludeBody()) {
-                byte[] body;
-                InputStream stream = result.body();
-                try {
-                    body = IOUtils.toByteArray(stream);
-                } catch (Exception | Error e) {
-                    // the read failed part way, also with an Error such as an OutOfMemoryError for an object that does
-                    // not fit in memory: abort the stream before the close, as the close of the HTTP client reads the
-                    // rest of the object
-                    abortAndClose(key, result, stream);
-                    throw e;
-                }
-                // a successful read reached the end of the stream, so the close returns the connection to the pool,
-                // without an abort
-                if (stream != null) {
-                    stream.close();
-                }
-
+                byte[] body = OSSUtils.readContent(key, result);
                 Exchange exchange = createExchange(true);
                 OSSUtils.mapOssObject(exchange, bucketName, key, result, body);
                 return exchange;
@@ -303,38 +283,15 @@ public class OSSConsumer extends ScheduledBatchPollingConsumer {
      * the creation of the exchange fails with a RuntimeException or an Error.
      */
     private Exchange createStreamExchange(String bucketName, String key, GetObjectResult result) {
-        InputStream stream = result.body();
+        Exchange exchange;
         try {
-            Exchange exchange = createExchange(true);
-            OSSUtils.mapOssObject(exchange, bucketName, key, result, stream);
-            exchange.getExchangeExtension().addOnCompletion(new SynchronizationAdapter() {
-                @Override
-                public void onDone(Exchange exchange) {
-                    abortAndClose(key, result, stream);
-                }
-            });
-            return exchange;
+            exchange = createExchange(true);
         } catch (RuntimeException | Error e) {
-            abortAndClose(key, result, stream);
+            OSSUtils.abortAndClose(key, result, result.body());
             throw e;
         }
-    }
-
-    /**
-     * Aborts the stream of an object, and then closes it, also when the abort fails. The SDK drops the connection of a
-     * stream that the consumer aborts before the end of the stream. So the SDK does not read the rest of the object.
-     * With the default HTTP client of the SDK, this needs alibabacloud-oss-v2 0.6.2 or later. An older version reads
-     * the rest of the object on the abort. abort() does nothing to the stream of a small object, which the SDK reads
-     * into memory.
-     */
-    private static void abortAndClose(String key, GetObjectResult result, InputStream stream) {
-        try {
-            result.abort();
-        } catch (RuntimeException e) {
-            LOG.debug("Cannot abort the stream of object {}. Reason: {}", key, e.getMessage(), e);
-        } finally {
-            IOHelper.close(stream);
-        }
+        OSSUtils.mapOssObjectAsStream(exchange, bucketName, key, result);
+        return exchange;
     }
 
     private static boolean isNotFound(Exception e) {

@@ -222,6 +222,14 @@ class IdempotentConsumerModelTest {
         assertThat(result.limitations()).containsExactly("the route: 5 repositories may be persistent or in memory"
                                                          + " (keys0, keys1, keys2, keys3, keys4), more than the 4 whose"
                                                          + " combinations the check runs");
+        // no step is outside its model: the routes as a whole are
+        assertThat(result.explanation()).isEqualTo("the routes as a whole are outside the model");
+        assertThat(TextReport.render(VerifyIntegration.of(VerifyRoute.of(new FileConsumerModel("in"), steps)),
+                Bounds.of(F1))).contains("not checked: the routes as a whole are outside the model (see Limits)")
+                .doesNotContain("a step is outside its model");
+        // a limitation of a step still says so
+        Result step = Verifier.check(route(new IdempotentConsumerModel("${header.orderId}", KEYS, API)), Bounds.of(F1));
+        assertThat(step.explanation()).isEqualTo("a step is outside its model");
     }
 
     @Test

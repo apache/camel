@@ -181,6 +181,10 @@ public class AWS2S3VectorsEndpoint extends ScheduledPollEndpoint implements Endp
         return vectorBucketName;
     }
 
+    /**
+     * The name of the vector bucket that the consumer and the producer operations use, except listVectorBuckets. The
+     * CamelAwsS3VectorsVectorBucketName header replaces it for one message of the producer.
+     */
     public void setVectorBucketName(String vectorBucketName) {
         this.vectorBucketName = vectorBucketName;
     }

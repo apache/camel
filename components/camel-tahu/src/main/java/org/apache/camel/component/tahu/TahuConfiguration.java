@@ -58,11 +58,13 @@ public class TahuConfiguration implements Cloneable {
     @Metadata(applicableFor = { TahuConstants.EDGE_NODE_SCHEME, TahuConstants.HOST_APP_SCHEME })
     private boolean checkClientIdLength = false;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "Username for MQTT server authentication")
     @Metadata(applicableFor = { TahuConstants.EDGE_NODE_SCHEME, TahuConstants.HOST_APP_SCHEME })
     private String username;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "Password for MQTT server authentication")
     @Metadata(applicableFor = { TahuConstants.EDGE_NODE_SCHEME, TahuConstants.HOST_APP_SCHEME })
     private String password;
 
@@ -72,7 +74,8 @@ public class TahuConfiguration implements Cloneable {
     @Metadata(applicableFor = { TahuConstants.EDGE_NODE_SCHEME, TahuConstants.HOST_APP_SCHEME })
     private long rebirthDebounceDelay = 5000L;
 
-    @UriParam(label = "common", defaultValue = "30")
+    @UriParam(label = "common", defaultValue = "30",
+              description = "MQTT connection keep alive timeout, in seconds")
     @Metadata(applicableFor = { TahuConstants.EDGE_NODE_SCHEME, TahuConstants.HOST_APP_SCHEME })
     private int keepAliveTimeout = 30;
 
@@ -87,6 +90,12 @@ public class TahuConfiguration implements Cloneable {
         return servers;
     }
 
+    /**
+     * The MQTT servers, as a comma-separated list of definitions with the syntax
+     * name:[clientId:](tcp|ssl)://host[:port], for example Mqtt:tcp://localhost:1883. The clientId of a definition
+     * replaces the clientId option for that server. A tahu-edge Device endpoint does not use it, as its Edge Node
+     * endpoint connects to the servers.
+     */
     public void setServers(String servers) {
         this.servers = servers;
     }
@@ -133,6 +142,10 @@ public class TahuConfiguration implements Cloneable {
         return clientId;
     }
 
+    /**
+     * The MQTT client ID for each server whose definition in the servers option has no client ID. If neither is set, a
+     * random client ID that starts with Camel is generated for the server.
+     */
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -141,6 +154,10 @@ public class TahuConfiguration implements Cloneable {
         return checkClientIdLength;
     }
 
+    /**
+     * Whether to fail when an MQTT client ID is longer than 23 characters, the limit of MQTT 3.1.1. A generated client
+     * ID is always shorter.
+     */
     public void setCheckClientIdLength(boolean checkClientIdLength) {
         this.checkClientIdLength = checkClientIdLength;
     }
@@ -175,6 +192,10 @@ public class TahuConfiguration implements Cloneable {
         return rebirthDebounceDelay;
     }
 
+    /**
+     * The time in milliseconds after a birth or rebirth during which the Edge Node ignores further rebirth requests.
+     * Only an Edge Node endpoint of tahu-edge uses it, tahu-host does not.
+     */
     public void setRebirthDebounceDelay(long rebirthDebounceDelay) {
         this.rebirthDebounceDelay = rebirthDebounceDelay;
     }
@@ -197,7 +218,9 @@ public class TahuConfiguration implements Cloneable {
     }
 
     /**
-     * SSL configuration for MQTT server connections
+     * Not supported: Eclipse Tahu creates its MQTT clients without these TLS settings, so the endpoint fails to start
+     * when this option is set. An ssl:// server is checked with the default trust store of the JVM, which the
+     * javax.net.ssl.* system properties configure.
      *
      * @param sslContextParameters
      */

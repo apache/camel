@@ -27,7 +27,7 @@ import org.apache.camel.util.ObjectHelper;
 
 @Component("aws2-s3-vectors")
 public class AWS2S3VectorsComponent extends HealthCheckComponent {
-    @Metadata
+    @Metadata(description = "The component configuration")
     private AWS2S3VectorsConfiguration configuration = new AWS2S3VectorsConfiguration();
 
     public AWS2S3VectorsComponent() {

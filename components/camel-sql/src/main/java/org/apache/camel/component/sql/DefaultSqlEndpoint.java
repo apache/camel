@@ -132,9 +132,9 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
                             + " evaluated as Simple expressions.")
     private boolean allowQueryFromHeader;
     @UriParam(label = "advanced",
-              description = "If enabled then the populateStatement method from org.apache.camel.component.sql.SqlPrepareStatementStrategy is always invoked, "
-                            + "also if there is no expected parameters to be prepared. When this is false then the populateStatement is only invoked if there is 1"
-                            + " or more expected parameters to be set; for example this avoids reading the message body/headers for SQL queries with no parameters.")
+              description = "If enabled, then the populateStatement method from org.apache.camel.component.sql.SqlPrepareStatementStrategy is always invoked, "
+                            + "also if there are no expected parameters to be prepared. When this is false, then the populateStatement is only invoked if there are one"
+                            + " or more expected parameters to be set; for example, this avoids reading the message body/headers for SQL queries with no parameters.")
     private boolean alwaysPopulateStatement;
     @UriParam(defaultValue = ",",
               description = "The character that splits a String message body into the values of the positional parameters,"
@@ -228,6 +228,11 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return transacted;
     }
 
+    /**
+     * Whether a failed row ends the poll: when the exchange of a row fails, or is marked rollback only, the consumer
+     * does not run onConsumeFailed, does not route the remaining rows, and the poll fails with the exception, so
+     * onConsumeBatchComplete does not run either. Use it with a transacted route.
+     */
     public void setTransacted(boolean transacted) {
         this.transacted = transacted;
     }
@@ -236,6 +241,12 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return batch;
     }
 
+    /**
+     * Whether to run the query once for each item of the message body (or of the CamelSqlParameters header with
+     * useMessageBodyForSql), as one JDBC batch (PreparedStatement.addBatch and executeBatch). The body is a List, an
+     * Iterator or an array with the parameters of each item; a single Map is one item. The body is not changed, and the
+     * CamelSqlUpdateCount header holds the sum of the update counts.
+     */
     public void setBatch(boolean batch) {
         this.batch = batch;
     }
@@ -244,6 +255,11 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of rows that a poll reads. When set, it is set as the maxRows of the JdbcTemplate
+     * (Statement.setMaxRows), so the database returns at most this many rows, and it replaces template.maxRows. 0 (the
+     * default) means no limit, other than template.maxRows.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -252,6 +268,11 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return fetchSize;
     }
 
+    /**
+     * The number of rows that the JDBC driver fetches from the database at a time when more rows are needed
+     * (Statement.setFetchSize). It is a hint that the driver may ignore: a higher value reads a large result faster at
+     * the cost of memory. 0 (the default) does not set it, so the driver default applies.
+     */
     public void setFetchSize(int fetchSize) {
         this.fetchSize = fetchSize;
     }
@@ -260,6 +281,10 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return processingStrategy;
     }
 
+    /**
+     * A custom org.apache.camel.component.sql.SqlProcessingStrategy that runs the onConsume, onConsumeFailed and
+     * onConsumeBatchComplete queries after the consumer has processed a row or all the rows of a poll.
+     */
     public void setProcessingStrategy(SqlProcessingStrategy processingStrategy) {
         this.processingStrategy = processingStrategy;
     }
@@ -268,6 +293,10 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return prepareStatementStrategy;
     }
 
+    /**
+     * A custom org.apache.camel.component.sql.SqlPrepareStatementStrategy that prepares the query (its named
+     * parameters) and sets the parameter values on the PreparedStatement.
+     */
     public void setPrepareStatementStrategy(SqlPrepareStatementStrategy prepareStatementStrategy) {
         this.prepareStatementStrategy = prepareStatementStrategy;
     }
@@ -276,6 +305,11 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return onConsume;
     }
 
+    /**
+     * A query to run after the exchange of a row was processed successfully, for example to mark the row as processed.
+     * Its named parameters take their values from the columns of the row, then from the headers and variables of the
+     * exchange.
+     */
     public void setOnConsume(String onConsume) {
         this.onConsume = onConsume;
     }
@@ -284,6 +318,11 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return onConsumeFailed;
     }
 
+    /**
+     * A query to run after the exchange of a row failed or was marked rollback only, for example to mark the row as
+     * failed. Its named parameters take their values from the columns of the row, then from the headers and variables
+     * of the exchange.
+     */
     public void setOnConsumeFailed(String onConsumeFailed) {
         this.onConsumeFailed = onConsumeFailed;
     }
@@ -292,6 +331,12 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return onConsumeBatchComplete;
     }
 
+    /**
+     * A query to run once after all the rows of a poll were processed, for example to update them in bulk. The query
+     * cannot have parameters. It does not run when the poll ended before all the rows were routed, or when the exchange
+     * of a row failed or was marked rollback only, as it cannot tell the rows apart: the next poll consumes the failed
+     * rows again.
+     */
     public void setOnConsumeBatchComplete(String onConsumeBatchComplete) {
         this.onConsumeBatchComplete = onConsumeBatchComplete;
     }
@@ -300,6 +345,10 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return allowNamedParameters;
     }
 
+    /**
+     * Whether to support named parameters in the queries: :#name, :#${expression} and :#in:name. When false, the query
+     * is used as it is, with positional parameters only.
+     */
     public void setAllowNamedParameters(boolean allowNamedParameters) {
         this.allowNamedParameters = allowNamedParameters;
     }
@@ -309,8 +358,9 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
     }
 
     /**
-     * Whether to allow overriding the endpoint-configured SQL query with the {@code CamelSqlQuery} header. Disabled by
-     * default.
+     * Whether to allow overriding the endpoint-configured SQL query with the CamelSqlQuery header. Disabled by default;
+     * enable it only when the header source is trusted, since it lets a message choose the executed SQL, and the
+     * expression parameters in it (:#${...}) are evaluated as Simple expressions.
      */
     public void setAllowQueryFromHeader(boolean allowQueryFromHeader) {
         this.allowQueryFromHeader = allowQueryFromHeader;
@@ -334,6 +384,11 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return separator;
     }
 
+    /**
+     * The character that splits a String message body into the values of the positional parameters, when the query has
+     * more than one of them; quoted values are kept together. Named parameters do not use it, and the values of an IN
+     * list are always split on comma.
+     */
     public void setSeparator(char separator) {
         this.separator = separator;
     }
@@ -342,6 +397,14 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return outputType;
     }
 
+    /**
+     * How the rows of a select are returned. SelectList: a List of Maps of the column names and their values (or of
+     * outputClass objects). SelectOne: a single row, as the value of its column when the query has one column (for
+     * example a Long for select count(*)), as a Map of the column names and their values otherwise, or as an
+     * outputClass object; null when there is no row, and an SQLDataException when there is more than one. StreamList:
+     * an Iterator (ResultSetIterator) that reads the rows from the open ResultSet as it is iterated; it has no size and
+     * can only be read once, so use it with the Splitter EIP in streaming mode.
+     */
     public void setOutputType(SqlOutputType outputType) {
         this.outputType = outputType;
     }
@@ -350,6 +413,11 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return outputClass;
     }
 
+    /**
+     * The fully qualified name of a class to map each row to instead of a Map, with any outputType. By default,
+     * Spring's BeanPropertyRowMapper creates it with its no-argument constructor and sets the properties that match the
+     * column names, ignoring case and underscores (first_name sets firstName).
+     */
     public void setOutputClass(String outputClass) {
         this.outputClass = outputClass;
     }
@@ -358,6 +426,11 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return parametersCount;
     }
 
+    /**
+     * The number of parameters of the query, to use instead of asking the JDBC driver
+     * (ParameterMetaData.getParameterCount); set it when the driver does not return the right count. 0 (the default)
+     * asks the driver. Not used for the onConsume queries.
+     */
     public void setParametersCount(int parametersCount) {
         this.parametersCount = parametersCount;
     }
@@ -366,6 +439,10 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return noop;
     }
 
+    /**
+     * Whether the producer leaves the message body unchanged instead of setting the result of the query in it. The
+     * headers, such as CamelSqlRowCount, are still set. Has no effect when outputHeader is set.
+     */
     public void setNoop(boolean noop) {
         this.noop = noop;
     }
@@ -374,6 +451,10 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return outputHeader;
     }
 
+    /**
+     * The name of a header to store the result in instead of the message body. The producer then does not change the
+     * body; the consumer puts each row (or the List of rows) in this header and leaves the body empty.
+     */
     public void setOutputHeader(String outputHeader) {
         this.outputHeader = outputHeader;
     }
@@ -382,6 +463,13 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return useMessageBodyForSql;
     }
 
+    /**
+     * Whether the producer runs the SQL in the message body instead of the query of the endpoint. The placeholder is
+     * not replaced in it, so use ? for a parameter and :?name for a named one; the parameter values are taken from the
+     * CamelSqlParameters header instead of the body. The expression parameters in it (:?${...} and :?in:${...}) are
+     * evaluated as Simple expressions, so enable it only when the message body is trusted, since it lets a message
+     * choose the executed SQL.
+     */
     public void setUseMessageBodyForSql(boolean useMessageBodyForSql) {
         this.useMessageBodyForSql = useMessageBodyForSql;
     }
@@ -390,6 +478,9 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return dataSource;
     }
 
+    /**
+     * The DataSource to use to connect to the database. It takes precedence over the DataSource of the component.
+     */
     public void setDataSource(DataSource dataSource) {
         this.dataSource = dataSource;
     }
@@ -398,6 +489,10 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return useIterator;
     }
 
+    /**
+     * Whether the consumer routes each row as its own exchange (true), or all the rows of a poll as one exchange with a
+     * List body (false). Only applies to outputType=SelectList.
+     */
     public void setUseIterator(boolean useIterator) {
         this.useIterator = useIterator;
     }
@@ -406,6 +501,10 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return routeEmptyResultSet;
     }
 
+    /**
+     * Whether the consumer routes an exchange with an empty List body when a poll finds no rows. Only applies with
+     * useIterator=false and outputType=SelectList.
+     */
     public void setRouteEmptyResultSet(boolean routeEmptyResultSet) {
         this.routeEmptyResultSet = routeEmptyResultSet;
     }
@@ -414,6 +513,10 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return expectedUpdateCount;
     }
 
+    /**
+     * The update count that the onConsume or onConsumeFailed query must return; another count fails the query with an
+     * SQLException, handled as breakBatchOnConsumeFail says. -1 (the default) does not check it.
+     */
     public void setExpectedUpdateCount(int expectedUpdateCount) {
         this.expectedUpdateCount = expectedUpdateCount;
     }
@@ -422,6 +525,11 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return breakBatchOnConsumeFail;
     }
 
+    /**
+     * Whether a failure of the onConsume, onConsumeFailed or onConsumeBatchComplete query (or an unexpected update
+     * count) ends the poll: the remaining rows are not routed and the poll fails. When false, the exception handler of
+     * the consumer handles the failure and the next row is processed.
+     */
     public void setBreakBatchOnConsumeFail(boolean breakBatchOnConsumeFail) {
         this.breakBatchOnConsumeFail = breakBatchOnConsumeFail;
     }
@@ -430,6 +538,10 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return placeholder;
     }
 
+    /**
+     * The character that is replaced with ? in the SQL queries, as ? starts the options of the URI. It is a regular
+     * expression for String.replaceAll, and the SQL is not parsed, so it is also replaced inside quoted strings.
+     */
     public void setPlaceholder(String placeholder) {
         this.placeholder = placeholder;
     }
@@ -438,6 +550,11 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return usePlaceholder;
     }
 
+    /**
+     * Whether to replace the placeholder with ? in the queries: the query of the endpoint (also when it is loaded from
+     * a resource, such as file: or classpath:), the onConsume, onConsumeFailed and onConsumeBatchComplete queries, and
+     * the CamelSqlQuery header.
+     */
     public void setUsePlaceholder(boolean usePlaceholder) {
         this.usePlaceholder = usePlaceholder;
     }
@@ -446,6 +563,10 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return templateOptions;
     }
 
+    /**
+     * Properties of the Spring JdbcTemplate that runs the queries, such as template.maxRows, template.queryTimeout (in
+     * seconds) and template.fetchSize.
+     */
     public void setTemplateOptions(Map<String, Object> templateOptions) {
         this.templateOptions = templateOptions;
     }
@@ -454,6 +575,10 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
         return rowMapperFactory;
     }
 
+    /**
+     * A custom RowMapperFactory that creates the Spring RowMapper of the rows. By default, a ColumnMapRowMapper (a Map
+     * of the column names and their values), or a BeanPropertyRowMapper with outputClass.
+     */
     public void setRowMapperFactory(RowMapperFactory rowMapperFactory) {
         this.rowMapperFactory = rowMapperFactory;
     }

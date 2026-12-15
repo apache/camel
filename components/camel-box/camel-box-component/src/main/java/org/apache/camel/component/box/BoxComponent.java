@@ -29,7 +29,7 @@ import org.apache.camel.support.component.AbstractApiComponent;
 @Component("box")
 public class BoxComponent extends AbstractApiComponent<BoxApiName, BoxConfiguration, BoxApiCollection> {
 
-    @Metadata
+    @Metadata(description = "To use the shared configuration")
     BoxConfiguration configuration; // needed for documentation generation
 
     @Metadata(label = "advanced")
@@ -56,9 +56,6 @@ public class BoxComponent extends AbstractApiComponent<BoxApiName, BoxConfigurat
         super.setConfiguration(configuration);
     }
 
-    /**
-     * To use the shared configuration
-     */
     @Override
     public BoxConfiguration getConfiguration() {
         return super.getConfiguration();

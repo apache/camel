@@ -159,6 +159,10 @@ public class MiloBrowseEndpoint extends DefaultEndpoint {
         this.connectionManager.releaseConnection(connection);
     }
 
+    /**
+     * The node ID of the node to browse from, for example ns=2;s=folder. The CamelMiloNodeIds header replaces this
+     * option. The default is the Root folder, i=84.
+     */
     public void setNode(final String node) {
         this.node = node;
     }
@@ -187,6 +191,11 @@ public class MiloBrowseEndpoint extends DefaultEndpoint {
         return includeSubTypes;
     }
 
+    /**
+     * Whether to follow the references of all subtypes of the References reference type. If false, only references of
+     * the abstract References type itself are returned, which are usually none. A recursive browse always includes the
+     * subtypes.
+     */
     public void setIncludeSubTypes(boolean includeSubTypes) {
         this.includeSubTypes = includeSubTypes;
     }
@@ -195,6 +204,11 @@ public class MiloBrowseEndpoint extends DefaultEndpoint {
         return nodeClasses;
     }
 
+    /**
+     * A comma-separated list of the node classes of the nodes to return, as names of
+     * org.eclipse.milo.opcua.stack.core.types.enumerated.NodeClass: Object, Variable, Method, ObjectType, VariableType,
+     * ReferenceType, DataType and View.
+     */
     public void setNodeClasses(String nodeClasses) {
         this.nodeClasses = nodeClasses;
         final String[] nodeClassArray = nodeClasses.split(",");
@@ -214,6 +228,9 @@ public class MiloBrowseEndpoint extends DefaultEndpoint {
         return nodeClassMask;
     }
 
+    /**
+     * The direction of the references to follow: Forward, Inverse or Both.
+     */
     public void setDirection(BrowseDirection direction) {
         this.direction = direction;
     }
@@ -222,6 +239,10 @@ public class MiloBrowseEndpoint extends DefaultEndpoint {
         return recursive;
     }
 
+    /**
+     * Whether to browse the nodes that are found again, down to the level of the depth option. A recursive browse
+     * always includes the subtypes of the reference type, whatever includeSubTypes says.
+     */
     public void setRecursive(boolean recursive) {
         this.recursive = recursive;
     }
@@ -230,6 +251,10 @@ public class MiloBrowseEndpoint extends DefaultEndpoint {
         return depth;
     }
 
+    /**
+     * The number of levels that a recursive browse goes down, where the nodes to browse from are level 1. Only used
+     * when recursive is true.
+     */
     public void setDepth(int depth) {
         this.depth = depth;
     }
@@ -238,6 +263,10 @@ public class MiloBrowseEndpoint extends DefaultEndpoint {
         return filter;
     }
 
+    /**
+     * A regular expression that the node ID of a found node, in its parseable form such as ns=2;s=item, must match to
+     * be in the result and to be browsed further. If not set, all nodes are kept.
+     */
     public void setFilter(String filter) {
         this.filter = filter;
     }
@@ -246,6 +275,10 @@ public class MiloBrowseEndpoint extends DefaultEndpoint {
         return maxNodeIdsPerRequest;
     }
 
+    /**
+     * The maximum number of nodes that one Browse request asks for, when a recursive browse goes down to the next
+     * level.
+     */
     public void setMaxNodeIdsPerRequest(int maxNodeIdsPerRequest) {
         this.maxNodeIdsPerRequest = maxNodeIdsPerRequest;
     }

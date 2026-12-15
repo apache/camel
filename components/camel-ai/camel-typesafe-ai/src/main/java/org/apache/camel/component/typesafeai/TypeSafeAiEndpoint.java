@@ -156,6 +156,11 @@ public class TypeSafeAiEndpoint extends DefaultEndpoint {
         return name;
     }
 
+    /**
+     * A name that identifies the endpoint; it is not sent to the service. Each endpoint has its own HTTP client and
+     * maxConcurrentRequests limit, and the typesafe-ai language uses typesafe-ai:default unless it selects another
+     * endpoint.
+     */
     public void setName(String name) {
         this.name = name;
     }

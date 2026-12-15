@@ -29,27 +29,47 @@ public class DnsConstants {
     @Deprecated
     public static final String OPERATION_WIKIPEDIA = DnsType.wikipedia.name();
 
+    /**
+     * The DNS class to query, as a dnsjava DClass mnemonic such as IN (the default), CH or HS. The lookup operation
+     * fails on an unknown class, while dig uses IN instead.
+     */
     @Metadata(label = "lookup dig",
               description = "The DNS class to query, as a dnsjava DClass mnemonic such as IN (the default), CH"
                             + " or HS. The lookup operation fails on an unknown class, while dig uses"
                             + " IN instead.",
               javaType = "String")
     public static final String DNS_CLASS = "CamelDnsClass";
+    /**
+     * The domain name to query. For lookup, a name without a trailing dot can also be tried with the search domains of
+     * the system, while dig always queries the name as an absolute name.
+     */
     @Metadata(label = "lookup dig",
               description = "The domain name to query. For lookup, a name without a trailing dot can also be tried"
                             + " with the search domains of the system, while dig always queries the"
                             + " name as an absolute name.",
               javaType = "String", required = true)
     public static final String DNS_NAME = "CamelDnsName";
+    /**
+     * The host name to resolve to an IP address, with the resolver of the JVM (InetAddress.getByName). An IP address
+     * literal is returned as is.
+     */
     @Metadata(label = "ip", description = "The host name to resolve to an IP address, with the resolver of the JVM"
                                           + " (InetAddress.getByName). An IP address literal is returned as is.",
               javaType = "String", required = true)
     public static final String DNS_DOMAIN = "CamelDnsDomain";
+    /**
+     * The host name or IP address of the DNS server to send the query to, on port 53. If not set, the first DNS server
+     * configured in the operating system is used.
+     */
     @Metadata(label = "dig", description = "The host name or IP address of the DNS server to send the query to, on port 53."
                                            + " If not set, the first DNS server configured in the operating system is"
                                            + " used.",
               javaType = "String")
     public static final String DNS_SERVER = "CamelDnsServer";
+    /**
+     * The record type to query, as a dnsjava Type mnemonic such as A (the default), AAAA, MX or TXT. The lookup
+     * operation fails on an unknown type, while dig uses A instead.
+     */
     @Metadata(label = "lookup dig",
               description = "The record type to query, as a dnsjava Type mnemonic such as A (the default), AAAA,"
                             + " MX or TXT. The lookup operation fails on an unknown type, while dig"
@@ -57,6 +77,8 @@ public class DnsConstants {
               javaType = "String")
     public static final String DNS_TYPE = "CamelDnsType";
     /**
+     * The search term, sent as a TXT query for the term followed by .wp.dg.cx.
+     *
      * @deprecated the Wikipedia over DNS service is no longer available
      */
     @Deprecated

@@ -224,6 +224,8 @@ public interface ElasticsearchEndpointBuilderFactory {
         /**
          * Deprecated: this option has no effect. It was used by the old
          * low-level REST client and is ignored by the current client.
+         * Deprecation note: This option has no effect and is ignored by the
+         * current client.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -241,6 +243,8 @@ public interface ElasticsearchEndpointBuilderFactory {
         /**
          * Deprecated: this option has no effect. It was used by the old
          * low-level REST client and is ignored by the current client.
+         * Deprecation note: This option has no effect and is ignored by the
+         * current client.
          * 
          * The option will be converted to a <code>int</code> type.
          * 

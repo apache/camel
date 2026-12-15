@@ -356,6 +356,26 @@ class AggregatorModelTest {
     }
 
     @Test
+    void tellsAFileReadAgainIntoAPersistentGroupThatHoldsIt() {
+        VerifyIntegration routes = VerifyIntegration.of(VerifyRoute.of(new FileConsumerModel("in"),
+                new AggregatorModel("constant(true)", API).option("completionSize", "2")
+                        .repository(Repository.persistent("groups"))));
+        Result result = Verifier.check(routes, Bounds.of(F1).withStops(0).withFailedCalls(0));
+
+        // the crash comes before the call: the group that survived it gets f1 again, and the API gets it twice in one
+        // call
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.FAILED);
+        List<String> story = result.story(Property.NO_DUPLICATE_EFFECT);
+        assertThat(String.join(" ", story).replaceAll(" +", " "))
+                .contains("2. The JVM crashes. f1 stays in the inbox.")
+                .endsWith("So the API gets f1 twice, in one call with the group of f1 and f1.");
+        assertThat(result.explanation()).isEqualTo(
+                "a crash after a file is added to the persistent group and before the exchange of the file completes"
+                                                   + " lets the file be read again into the group, so the API gets it"
+                                                   + " twice in one call");
+    }
+
+    @Test
     void readsItsDurationsAsCamelDoes() {
         assertThat(aggregator().option("completionInterval", "5s").interval()).isTrue();
         assertThat(aggregator().option("completionTimeout", "1m30s").timeout()).isTrue();

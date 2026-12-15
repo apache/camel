@@ -100,6 +100,9 @@ public class SpringAiChatEndpoint extends DefaultEndpoint implements EndpointSer
         return chatId;
     }
 
+    /**
+     * A name for the endpoint, which can be any text. It does not change what the endpoint does.
+     */
     public void setChatId(String chatId) {
         this.chatId = chatId;
     }

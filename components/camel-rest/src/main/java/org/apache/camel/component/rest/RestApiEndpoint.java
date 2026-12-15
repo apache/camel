@@ -103,6 +103,10 @@ public class RestApiEndpoint extends DefaultEndpoint {
         return path;
     }
 
+    /**
+     * The path that serves the API document, such as api-doc. The Rest DSL sets it from the apiContextPath of the rest
+     * configuration. The document is JSON, or YAML when the path ends with .yaml or the Accept header asks for YAML.
+     */
     public void setPath(String path) {
         this.path = path;
     }
@@ -111,6 +115,12 @@ public class RestApiEndpoint extends DefaultEndpoint {
         return consumerComponentName;
     }
 
+    /**
+     * The name of the Camel component that serves the API document, such as platform-http, servlet or jetty. If not
+     * set, the component of the rest configuration is used. If that is not set either, the consumer takes the first
+     * component of the CamelContext that is a RestApiConsumerFactory, then a single RestApiConsumerFactory in the
+     * registry, then platform-http, servlet, jetty, undertow or netty-http, whichever is on the classpath.
+     */
     public void setConsumerComponentName(String consumerComponentName) {
         this.consumerComponentName = consumerComponentName;
     }
@@ -119,6 +129,11 @@ public class RestApiEndpoint extends DefaultEndpoint {
         return apiComponentName;
     }
 
+    /**
+     * The name of the module that creates the API document, such as openapi (camel-openapi-java). If not set, the
+     * apiComponent of the rest configuration is used, or else openapi. A single RestApiProcessorFactory in the registry
+     * is used in its place.
+     */
     public void setApiComponentName(String apiComponentName) {
         this.apiComponentName = apiComponentName;
     }

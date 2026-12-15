@@ -25,18 +25,31 @@ public final class MiloConstants {
     public static final String SCHEME_CLIENT = "milo-client";
     public static final String SCHEME_SERVER = "milo-server";
 
+    /**
+     * A List of node IDs. The milo-client producer reads the values of these nodes instead of writing the body. The
+     * milo-browse producer browses from these nodes instead of the node option, and sets the header to the List of the
+     * node IDs that it found.
+     */
     @Metadata(label = "producer",
               description = "A List of node IDs. The milo-client producer reads the values of these nodes instead of"
                             + " writing the body. The milo-browse producer browses from these nodes instead of the node"
                             + " option, and sets the header to the List of the node IDs that it found.",
               javaType = "List")
     public static final String HEADER_NODE_IDS = "CamelMiloNodeIds";
+    /**
+     * Whether the producer waits for the outcome of a write or method call, and sets it as the body. It replaces the
+     * defaultAwaitWrites option. Reads always wait.
+     */
     @Metadata(label = "producer",
               description = "Whether the producer waits for the outcome of a write or method call, and sets it as"
                             + " the body. It replaces the defaultAwaitWrites option. Reads always wait.",
               javaType = "Boolean",
               applicableFor = SCHEME_CLIENT)
     public static final String HEADER_AWAIT = "CamelMiloAwait";
+    /**
+     * The node ID of the value, as configured in the node or nodes option. Not to be confused with CamelMiloNodeIds,
+     * the list of nodes that the producer reads.
+     */
     @Metadata(label = "consumer",
               description = "The node ID of the value, as configured in the node or nodes option. Not to be confused with"
                             + " CamelMiloNodeIds, the list of nodes that the producer reads.",

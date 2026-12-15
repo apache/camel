@@ -31,6 +31,10 @@
     <name>Camel :: Avro RPC</name>
     <description>Camel Avro  RPC component</description>
 
+    <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.apache.camel</groupId>

@@ -111,6 +111,36 @@ class TimelineRecorderTest {
     }
 
     @Test
+    void anExchangeRecoveredInTheSecondAfterItsCountersWereSampledIsNotCountedAsCompletedToo() {
+        recorder.sample(T, orders(0, 0, 0, 0));
+        recorder.exchangeCreated("A", "orders", T + 10);
+        recorder.redelivery("A", "orders", T + 100);
+        // the counters of the route already have the exchange when the second is closed ...
+        recorder.sample(T + 1000, orders(1, 0, 0, 50));
+        // ... but its completed event comes in the next second
+        recorder.exchangeDone("A", "orders", "direct:orders", T + 1100, 50, false, false, null, null, null, false);
+        recorder.sample(T + 2000, orders(1, 0, 0, 50));
+
+        assertThat(orders(second(T)).completed).isZero();
+        assertThat(orders(second(T)).recovered).isZero();
+        assertThat(orders(second(T) + 1).completed).isZero();
+        assertThat(orders(second(T) + 1).recovered).isEqualTo(1);
+    }
+
+    @Test
+    void anExchangeRecoveredInASecondThatWasClosedAlreadyIsNotCountedAsCompletedToo() {
+        recorder.sample(T, orders(0, 0, 0, 0));
+        recorder.exchangeCreated("A", "orders", T + 10);
+        recorder.redelivery("A", "orders", T + 100);
+        recorder.sample(T + 1000, orders(1, 0, 0, 50));
+        // the event is of the second that was closed, but the notifier got it after the sampler
+        recorder.exchangeDone("A", "orders", "direct:orders", T + 900, 50, false, false, null, null, null, false);
+
+        assertThat(orders(second(T)).completed).isZero();
+        assertThat(orders(second(T)).recovered).isEqualTo(1);
+    }
+
+    @Test
     void aRecoveredExchangeIsKeptWithTheFailureItWasRedeliveredFor() {
         recorder.exchangeCreated("A", "orders", T + 10);
         recorder.redelivery("A", "stock", T + 100, "Connection refused");

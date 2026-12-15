@@ -127,6 +127,10 @@ public class RssEndpoint extends FeedEndpoint implements EndpointServiceLocation
         return connectTimeout;
     }
 
+    /**
+     * The timeout in milliseconds to connect to the server of the feed. 0 or less uses the default of the JVM, which is
+     * no timeout unless the sun.net.client.defaultConnectTimeout system property is set.
+     */
     public void setConnectTimeout(int connectTimeout) {
         this.connectTimeout = connectTimeout;
     }
@@ -135,6 +139,10 @@ public class RssEndpoint extends FeedEndpoint implements EndpointServiceLocation
         return readTimeout;
     }
 
+    /**
+     * The timeout in milliseconds to wait for data from the server of the feed once connected. 0 or less uses the
+     * default of the JVM, which is no timeout unless the sun.net.client.defaultReadTimeout system property is set.
+     */
     public void setReadTimeout(int readTimeout) {
         this.readTimeout = readTimeout;
     }

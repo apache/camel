@@ -70,6 +70,12 @@ public class NettyComponent extends DefaultComponent implements SSLContextParame
         return maximumPoolSize;
     }
 
+    /**
+     * The number of threads of the EventExecutorGroup that the consumers of this component use to route the messages
+     * (see usingExecutorService). The group has at least one thread more than the Netty default event loop size (twice
+     * the number of CPU cores, or the io.netty.eventLoopThreads system property), so a smaller value has no effect. Not
+     * used when executorService is set.
+     */
     public void setMaximumPoolSize(int maximumPoolSize) {
         this.maximumPoolSize = maximumPoolSize;
     }
@@ -118,10 +124,18 @@ public class NettyComponent extends DefaultComponent implements SSLContextParame
         return configuration;
     }
 
+    /**
+     * The configuration with the default settings of the endpoints that this component creates; each endpoint gets a
+     * copy of it.
+     */
     public void setConfiguration(NettyConfiguration configuration) {
         this.configuration = configuration;
     }
 
+    /**
+     * A custom Netty EventExecutorGroup that the consumers of this component use to route the messages when
+     * usingExecutorService is true, instead of the one that the component creates.
+     */
     public void setExecutorService(EventExecutorGroup executorService) {
         this.executorService = executorService;
     }

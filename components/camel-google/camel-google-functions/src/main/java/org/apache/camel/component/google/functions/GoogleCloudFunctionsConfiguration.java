@@ -80,6 +80,11 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
         return functionName;
     }
 
+    /**
+     * The name of the function, without the projects/{project}/locations/{location}/functions/ prefix. The producer
+     * builds the full name from it and the project and location options. Not used by listFunctions and
+     * generateUploadUrl, and not used when pojoRequest=true.
+     */
     public void setFunctionName(String functionName) {
         this.functionName = functionName;
     }
@@ -89,6 +94,12 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
         return serviceAccountKey;
     }
 
+    /**
+     * The service account key file (JSON) used to create the CloudFunctionsServiceClient. It is loaded as a resource
+     * with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When
+     * not set, the Application Default Credentials are used, for example from the GOOGLE_APPLICATION_CREDENTIALS
+     * environment variable. Not used when the client option is set.
+     */
     public void setServiceAccountKey(String serviceAccountKey) {
         this.serviceAccountKey = serviceAccountKey;
     }
@@ -97,6 +108,10 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
         return project;
     }
 
+    /**
+     * The ID of the Google Cloud project that holds the functions. Every operation needs it, unless pojoRequest=true,
+     * where the request object names the project.
+     */
     public void setProject(String project) {
         this.project = project;
     }
@@ -105,6 +120,10 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
         return location;
     }
 
+    /**
+     * The region of the functions, for example us-central1. Every operation needs it, unless pojoRequest=true, where
+     * the request object names the location.
+     */
     public void setLocation(String location) {
         this.location = location;
     }
@@ -113,6 +132,11 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
         return operation;
     }
 
+    /**
+     * The operation that the producer performs with the Cloud Functions v1 API. When not set, callFunction is used,
+     * which Google allows only for limited traffic, such as tests. The CamelGoogleCloudFunctionsOperation header
+     * overrides this option. updateFunction works only with pojoRequest=true.
+     */
     public void setOperation(GoogleCloudFunctionsOperations operation) {
         this.operation = operation;
     }
@@ -121,6 +145,11 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
         return client;
     }
 
+    /**
+     * The CloudFunctionsServiceClient to use for the calls. When not set, a single CloudFunctionsServiceClient in the
+     * registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default
+     * Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint.
+     */
     public void setClient(CloudFunctionsServiceClient client) {
         this.client = client;
     }
@@ -129,6 +158,12 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
         return pojoRequest;
     }
 
+    /**
+     * Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is:
+     * a ListFunctionsRequest, a CloudFunctionName for getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest,
+     * a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The
+     * project, location and functionName options and the createFunction headers are then not used.
+     */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
     }

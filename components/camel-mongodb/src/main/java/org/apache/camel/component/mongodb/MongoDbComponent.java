@@ -39,7 +39,10 @@ public class MongoDbComponent extends DefaultComponent implements SSLContextPara
                     MongoDbOperation.update,
                     MongoDbOperation.remove));
 
-    @Metadata(autowired = true)
+    @Metadata(autowired = true,
+              description = "Shared client used for connection. All endpoints generated from the component will "
+                            + "share this connection client, except the endpoints that set hosts or "
+                            + "connectionUriString, which create their own client.")
     private MongoClient mongoConnection;
     @Metadata(label = "security", defaultValue = "false",
               description = "Enable usage of global SSL context parameters.")
@@ -64,9 +67,6 @@ public class MongoDbComponent extends DefaultComponent implements SSLContextPara
         return endpoint;
     }
 
-    /**
-     * Get the connection bean client used for connection.
-     */
     public MongoClient getMongoConnection() {
         return mongoConnection;
     }

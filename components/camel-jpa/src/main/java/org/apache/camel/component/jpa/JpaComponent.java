@@ -60,7 +60,8 @@ public class JpaComponent extends HealthCheckComponent {
                             + "EntityManager. In most cases set joinTransaction to false with it, as it is not an "
                             + "EXTENDED EntityManager.")
     private boolean sharedEntityManager;
-    @Metadata
+    @Metadata(description = "Maps an alias to a JPA entity class. The alias can then be used in the endpoint URI "
+                            + "(instead of the fully qualified class name).")
     private Map<String, Class<?>> aliases = new HashMap<>();
 
     public JpaComponent() {
@@ -73,6 +74,10 @@ public class JpaComponent extends HealthCheckComponent {
         return entityManagerFactory;
     }
 
+    /**
+     * The EntityManagerFactory that the endpoints use. If not set, each endpoint creates its own EntityManagerFactory
+     * from its persistenceUnit, so configuring one is strongly recommended.
+     */
     public void setEntityManagerFactory(EntityManagerFactory entityManagerFactory) {
         this.entityManagerFactory = entityManagerFactory;
     }
@@ -81,6 +86,10 @@ public class JpaComponent extends HealthCheckComponent {
         return transactionStrategy;
     }
 
+    /**
+     * The TransactionStrategy that runs the operations in a transaction. If not set, the single TransactionStrategy in
+     * the registry is used (when autowiring is enabled), otherwise a Spring based DefaultTransactionStrategy.
+     */
     public void setTransactionStrategy(TransactionStrategy transactionStrategy) {
         this.transactionStrategy = transactionStrategy;
     }
@@ -89,6 +98,11 @@ public class JpaComponent extends HealthCheckComponent {
         return joinTransaction;
     }
 
+    /**
+     * Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation.
+     * Turn it off if this does not work with your JPA provider, for example with a RESOURCE_LOCAL persistence unit.
+     * This sets the default of all endpoints.
+     */
     public void setJoinTransaction(boolean joinTransaction) {
         this.joinTransaction = joinTransaction;
     }
@@ -97,6 +111,11 @@ public class JpaComponent extends HealthCheckComponent {
         return sharedEntityManager;
     }
 
+    /**
+     * Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the EntityManager of the
+     * current Spring-managed transaction, instead of creating an EntityManager. In most cases set joinTransaction to
+     * false with it, as it is not an EXTENDED EntityManager.
+     */
     public void setSharedEntityManager(boolean sharedEntityManager) {
         this.sharedEntityManager = sharedEntityManager;
     }

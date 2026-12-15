@@ -63,11 +63,13 @@ public class KafkaComponent extends AbstractKafkaComponent {
                             + "must be thread-safe.")
     private PollExceptionStrategyFactory pollExceptionStrategyFactory;
     @Deprecated
-    @Metadata(label = "consumer,advanced",
+    @Metadata(deprecationNote = "Use createConsumerBackoffMaxAttempts instead. Since Camel 4.22, the consumer creation and subscription are handled by a single reconnection task that uses the createConsumerBackoff* options.",
+              label = "consumer,advanced",
               description = "Deprecated: this option has no effect. Use createConsumerBackoffMaxAttempts instead.")
     private int subscribeConsumerBackoffMaxAttempts;
     @Deprecated
-    @Metadata(label = "consumer,advanced", defaultValue = "5000",
+    @Metadata(deprecationNote = "Use createConsumerBackoffInterval instead. Since Camel 4.22, the consumer creation and subscription are handled by a single reconnection task that uses the createConsumerBackoff* options.",
+              label = "consumer,advanced", defaultValue = "5000",
               description = "Deprecated: this option has no effect. Use createConsumerBackoffInterval instead.")
     private long subscribeConsumerBackoffInterval = 5000;
     @Metadata(label = "consumer,advanced",
@@ -173,11 +175,6 @@ public class KafkaComponent extends AbstractKafkaComponent {
         this.pollExceptionStrategyFactory = pollExceptionStrategyFactory;
     }
 
-    /**
-     * @deprecated Use {@link #getCreateConsumerBackoffMaxAttempts()} instead. Since Camel 4.22, the consumer creation
-     *             and subscription are handled by a single reconnection task that uses the createConsumerBackoff*
-     *             options.
-     */
     @Deprecated
     public int getSubscribeConsumerBackoffMaxAttempts() {
         return subscribeConsumerBackoffMaxAttempts;
@@ -195,10 +192,6 @@ public class KafkaComponent extends AbstractKafkaComponent {
         this.subscribeConsumerBackoffMaxAttempts = subscribeConsumerBackoffMaxAttempts;
     }
 
-    /**
-     * @deprecated Use {@link #getCreateConsumerBackoffInterval()} instead. Since Camel 4.22, the consumer creation and
-     *             subscription are handled by a single reconnection task that uses the createConsumerBackoff* options.
-     */
     @Deprecated
     public long getSubscribeConsumerBackoffInterval() {
         return subscribeConsumerBackoffInterval;

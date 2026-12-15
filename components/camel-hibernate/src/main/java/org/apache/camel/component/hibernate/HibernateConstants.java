@@ -20,6 +20,11 @@ import org.apache.camel.spi.Metadata;
 
 public final class HibernateConstants {
 
+    /**
+     * The named parameters, as a Map, that the producer binds to the selection or mutation query. For a natural-id
+     * lookup the entries are added to the naturalId values and replace those of the same name. The values are not
+     * evaluated as expressions.
+     */
     @Metadata(description = "The named parameters, as a Map, that the producer binds to the selection or mutation query. For"
                             + " a natural-id lookup the entries are added to the naturalId values and replace those of the"
                             + " same name. The values are not evaluated as expressions.",

@@ -37,6 +37,10 @@ public class Web3jComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration that the endpoints of this component start from. Each endpoint uses a copy, and the options set
+     * on the endpoint override it.
+     */
     public void setConfiguration(Web3jConfiguration configuration) {
         this.configuration = configuration;
     }

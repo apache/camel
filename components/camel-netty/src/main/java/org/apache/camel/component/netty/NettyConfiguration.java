@@ -415,6 +415,11 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return requestTimeout;
     }
 
+    /**
+     * The time in milliseconds that the producer waits for the reply of the remote server. It uses Netty's
+     * ReadTimeoutHandler: the exchange fails with a ReadTimeoutException when no data is read on the channel within
+     * this time. 0 (the default) means no timeout. The CamelNettyRequestTimeout header overrides it per message.
+     */
     public void setRequestTimeout(long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -423,6 +428,11 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return sync;
     }
 
+    /**
+     * Whether the endpoint uses request-reply (true) or one-way (false). With true the producer waits for the reply of
+     * the remote server, and the consumer writes the result of the route back as the reply. With false the producer
+     * does not wait for a reply, and the consumer sends none.
+     */
     public void setSync(boolean sync) {
         this.sync = sync;
     }
@@ -431,6 +441,11 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return textline;
     }
 
+    /**
+     * Whether to use the text line codec when no encoders and decoders are set: each message is a line of text that
+     * ends with the delimiter, and the body is converted to a String before it is sent. When false, the default codec
+     * is a String codec without framing, so over TCP each read from the socket becomes one message.
+     */
     public void setTextline(boolean textline) {
         this.textline = textline;
     }
@@ -439,6 +454,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return decoderMaxLineLength;
     }
 
+    /**
+     * The maximum length in bytes of a line that the textline codec decodes. A longer line is dropped and fails with a
+     * Netty TooLongFrameException.
+     */
     public void setDecoderMaxLineLength(int decoderMaxLineLength) {
         this.decoderMaxLineLength = decoderMaxLineLength;
     }
@@ -447,6 +466,9 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return delimiter;
     }
 
+    /**
+     * The delimiter of the textline codec: LINE (a line break, LF or CR LF) or NULL (a null byte).
+     */
     public void setDelimiter(TextLineDelimiter delimiter) {
         this.delimiter = delimiter;
     }
@@ -466,6 +488,11 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return encoding;
     }
 
+    /**
+     * The charset (such as UTF-8 or ISO-8859-1) of the String codec that Camel installs (the textline codec or the
+     * default String codec). UTF-8 when not set. When set, it is also set as the charset of the exchanges (the
+     * CamelCharsetName exchange property).
+     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }
@@ -478,13 +505,17 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         this.decodersList = decoders;
     }
 
+    /**
+     * The decoders (Netty ChannelHandler) to add to the channel pipeline, as a comma-separated list of references to
+     * beans in the registry, each prefixed with #.
+     */
     public void setDecoders(List<ChannelHandler> decoders) {
         this.decodersList = decoders;
     }
 
     /**
-     * A list of decoders to be used. You can use a String which have values separated by comma, and have the values be
-     * looked up in the Registry. Just remember to prefix the value with # so Camel knows it should lookup.
+     * The decoders (Netty ChannelHandler) to add to the channel pipeline, as a comma-separated list of references to
+     * beans in the registry, each prefixed with #.
      */
     public void setDecoders(String decoders) {
         this.decoders = decoders;
@@ -510,13 +541,17 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         this.encodersList = encoders;
     }
 
+    /**
+     * The encoders (Netty ChannelHandler) to add to the channel pipeline, as a comma-separated list of references to
+     * beans in the registry, each prefixed with #.
+     */
     public void setEncoders(List<ChannelHandler> encoders) {
         this.encodersList = encoders;
     }
 
     /**
-     * A list of encoders to be used. You can use a String which have values separated by comma, and have the values be
-     * looked up in the Registry. Just remember to prefix the value with # so Camel knows it should lookup.
+     * The encoders (Netty ChannelHandler) to add to the channel pipeline, as a comma-separated list of references to
+     * beans in the registry, each prefixed with #.
      */
     public void setEncoders(String encoders) {
         this.encoders = encoders;
@@ -548,6 +583,11 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return disconnect;
     }
 
+    /**
+     * Whether to close the channel after use: the producer closes it when the reply is received (or when the request is
+     * written, if sync is false), and the consumer closes it after it writes the reply. The
+     * CamelNettyCloseChannelWhenComplete header overrides it per message.
+     */
     public void setDisconnect(boolean disconnect) {
         this.disconnect = disconnect;
     }
@@ -556,6 +596,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return lazyChannelCreation;
     }
 
+    /**
+     * Whether the producer opens its first connection when the first message is sent (true), or when it starts (false).
+     * With false, the producer fails to start when the remote server cannot be reached.
+     */
     public void setLazyChannelCreation(boolean lazyChannelCreation) {
         this.lazyChannelCreation = lazyChannelCreation;
     }
@@ -594,6 +638,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return disconnectOnNoReply;
     }
 
+    /**
+     * Whether the consumer closes the channel when sync is true and there is no reply to write back (the body is null),
+     * so the client does not wait for a reply.
+     */
     public void setDisconnectOnNoReply(boolean disconnectOnNoReply) {
         this.disconnectOnNoReply = disconnectOnNoReply;
     }
@@ -615,8 +663,8 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
     }
 
     /**
-     * If sync is enabled this option dictates NettyConsumer which logging level to use when logging a there is no reply
-     * to send back.
+     * The logging level to use when there is nothing to send: on the consumer (if sync is enabled) when there is no
+     * reply to send back, and on the producer when the message has no body.
      */
     public void setNoReplyLogLevel(LoggingLevel noReplyLogLevel) {
         this.noReplyLogLevel = noReplyLogLevel;
@@ -626,6 +674,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return serverExceptionCaughtLogLevel;
     }
 
+    /**
+     * The logging level at which the consumer logs the exceptions it catches, other than a
+     * java.nio.channels.ClosedChannelException (see serverClosedChannelExceptionCaughtLogLevel).
+     */
     public void setServerExceptionCaughtLogLevel(LoggingLevel serverExceptionCaughtLogLevel) {
         this.serverExceptionCaughtLogLevel = serverExceptionCaughtLogLevel;
     }
@@ -647,6 +699,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return allowDefaultCodec;
     }
 
+    /**
+     * Whether to install the default codec (a String codec, or the textline or UDP byte array codec) when no encoders
+     * and decoders are set. When false, no codec is installed and the messages are Netty ByteBuf.
+     */
     public void setAllowDefaultCodec(boolean allowDefaultCodec) {
         this.allowDefaultCodec = allowDefaultCodec;
     }
@@ -655,6 +711,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return clientInitializerFactory;
     }
 
+    /**
+     * A custom ClientInitializerFactory that builds the channel pipeline (handlers, encoders and decoders) of the
+     * producer, instead of the default one.
+     */
     public void setClientInitializerFactory(ClientInitializerFactory clientInitializerFactory) {
         this.clientInitializerFactory = clientInitializerFactory;
     }
@@ -663,6 +723,11 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return usingExecutorService;
     }
 
+    /**
+     * Whether the consumer routes the messages on the threads of the EventExecutorGroup of the component (see
+     * maximumPoolSize and executorService), which keeps the messages of a channel in order and keeps the Netty event
+     * loop free when the route blocks. When false, the messages are routed on the Netty worker (event loop) threads.
+     */
     public void setUsingExecutorService(boolean usingExecutorService) {
         this.usingExecutorService = usingExecutorService;
     }
@@ -671,6 +736,12 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolMaxTotal;
     }
 
+    /**
+     * The maximum number of channels (connections) in the producer pool, in use or idle. A negative value means no
+     * limit. Do not set it too low (such as 1): the pool needs room for a new channel, for example when a retry
+     * happens, and with producerPoolBlockWhenExhausted=true (the default) the producer then waits for a free channel,
+     * which can make the application hang.
+     */
     public void setProducerPoolMaxTotal(int producerPoolMaxTotal) {
         this.producerPoolMaxTotal = producerPoolMaxTotal;
     }
@@ -679,6 +750,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolMinIdle;
     }
 
+    /**
+     * The minimum number of idle channels that the producer pool keeps: every 30 seconds, the pool opens new
+     * connections to the remote server to keep this many. 0 keeps none.
+     */
     public void setProducerPoolMinIdle(int producerPoolMinIdle) {
         this.producerPoolMinIdle = producerPoolMinIdle;
     }
@@ -687,6 +762,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolMaxIdle;
     }
 
+    /**
+     * The maximum number of idle channels that the producer pool keeps; a channel given back to a full pool is closed.
+     * A negative value means no limit.
+     */
     public void setProducerPoolMaxIdle(int producerPoolMaxIdle) {
         this.producerPoolMaxIdle = producerPoolMaxIdle;
     }
@@ -695,6 +774,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolMinEvictableIdle;
     }
 
+    /**
+     * The time in milliseconds that a channel must be idle in the producer pool before the pool closes it (the pool
+     * checks every 30 seconds). 0 or a negative value keeps idle channels open.
+     */
     public void setProducerPoolMinEvictableIdle(long producerPoolMinEvictableIdle) {
         this.producerPoolMinEvictableIdle = producerPoolMinEvictableIdle;
     }
@@ -703,6 +786,11 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolMaxWait;
     }
 
+    /**
+     * The maximum time in milliseconds that the producer waits for a free channel when the producer pool is exhausted
+     * and producerPoolBlockWhenExhausted is true; it then fails with a NoSuchElementException. A negative value waits
+     * forever, and 0 fails at once.
+     */
     public void setProducerPoolMaxWait(long producerPoolMaxWait) {
         this.producerPoolMaxWait = producerPoolMaxWait;
     }
@@ -711,6 +799,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolBlockWhenExhausted;
     }
 
+    /**
+     * Whether the producer waits for a free channel when the producer pool has producerPoolMaxTotal channels in use
+     * (true), or fails at once with a NoSuchElementException (false). producerPoolMaxWait sets how long it waits.
+     */
     public void setProducerPoolBlockWhenExhausted(boolean producerPoolBlockWhenExhausted) {
         this.producerPoolBlockWhenExhausted = producerPoolBlockWhenExhausted;
     }
@@ -719,6 +811,12 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return producerPoolEnabled;
     }
 
+    /**
+     * Whether the producer uses a pool of channels, one channel for each request in flight (true), or a single shared
+     * channel for all requests (false). With a shared channel and request-reply, the replies can come back out of
+     * order: you then need a correlationManager that matches each reply to its request by a correlation id in both
+     * messages.
+     */
     public void setProducerPoolEnabled(boolean producerPoolEnabled) {
         this.producerPoolEnabled = producerPoolEnabled;
     }
@@ -727,6 +825,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return udpConnectionlessSending;
     }
 
+    /**
+     * Whether the UDP producer sends from an unconnected channel (fire and forget). A channel connected to the remote
+     * host and port (false) gets a PortUnreachableException when nothing listens on the remote port.
+     */
     public void setUdpConnectionlessSending(boolean udpConnectionlessSending) {
         this.udpConnectionlessSending = udpConnectionlessSending;
     }
@@ -735,6 +837,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return clientMode;
     }
 
+    /**
+     * Whether the consumer connects to the remote host and port as a TCP client, instead of listening as a server, and
+     * receives the messages that the remote server sends on that connection. Only used for TCP.
+     */
     public void setClientMode(boolean clientMode) {
         this.clientMode = clientMode;
     }
@@ -743,6 +849,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return useByteBuf;
     }
 
+    /**
+     * Whether to convert the message body to a Netty ByteBuf (with the type converters) before writing it: the request
+     * of the producer, and the reply of the consumer. The exchange fails when the body cannot be converted.
+     */
     public void setUseByteBuf(boolean useByteBuf) {
         this.useByteBuf = useByteBuf;
     }
@@ -751,6 +861,10 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return udpByteArrayCodec;
     }
 
+    /**
+     * Whether the default codec of a UDP endpoint sends and receives the datagram content as a byte array instead of a
+     * String. Only used for UDP, when textline is false and no encoders and decoders are set.
+     */
     public void setUdpByteArrayCodec(boolean udpByteArrayCodec) {
         this.udpByteArrayCodec = udpByteArrayCodec;
     }
@@ -759,6 +873,13 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return reuseChannel;
     }
 
+    /**
+     * Whether to use the same channel (connection) for the whole processing of an exchange. The producer keeps the
+     * channel in the CamelNettyChannel exchange property and uses it again when the same exchange is sent again, for
+     * example to call a server several times in one route. The channel goes back to the producer pool when the exchange
+     * is done, or is closed if disconnect is true. The consumer stores the channel of the received message in the same
+     * exchange property.
+     */
     public void setReuseChannel(boolean reuseChannel) {
         this.reuseChannel = reuseChannel;
     }
@@ -767,6 +888,11 @@ public class NettyConfiguration extends NettyServerBootstrapConfiguration implem
         return correlationManager;
     }
 
+    /**
+     * A custom NettyCamelStateCorrelationManager that matches each reply to its request, needed to send several
+     * requests concurrently over one channel (producerPoolEnabled=false): the requests and replies must carry a
+     * correlation id. Extending TimeoutCorrelationManagerSupport adds the handling of timeouts.
+     */
     public void setCorrelationManager(NettyCamelStateCorrelationManager correlationManager) {
         this.correlationManager = correlationManager;
     }

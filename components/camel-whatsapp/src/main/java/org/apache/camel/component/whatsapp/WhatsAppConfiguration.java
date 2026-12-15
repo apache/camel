@@ -86,6 +86,11 @@ public class WhatsAppConfiguration {
         return authorizationToken;
     }
 
+    /**
+     * The access token from the Meta for Developers app dashboard, sent as a Bearer token with every request to the
+     * WhatsApp Cloud API. If not set, the authorizationToken of the component is used; creating the endpoint fails when
+     * neither is set.
+     */
     public void setAuthorizationToken(String authorizationToken) {
         this.authorizationToken = authorizationToken;
     }
@@ -94,6 +99,10 @@ public class WhatsAppConfiguration {
         return apiVersion;
     }
 
+    /**
+     * The version of the Graph API, put in the request URI after baseUri, for example v27.0. If not set, the apiVersion
+     * of the component is used (v27.0 by default).
+     */
     public void setApiVersion(String apiVersion) {
         this.apiVersion = apiVersion;
     }
@@ -102,6 +111,11 @@ public class WhatsAppConfiguration {
         return requestTimeout;
     }
 
+    /**
+     * The time in milliseconds to wait for the response headers of the WhatsApp Cloud API to a request. When it
+     * expires, the exchange fails with a java.net.http.HttpTimeoutException. 0 or less waits without a timeout. The
+     * connect timeout is set on the httpClient.
+     */
     public void setRequestTimeout(long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -110,6 +124,10 @@ public class WhatsAppConfiguration {
         return phoneNumberId;
     }
 
+    /**
+     * The ID of the WhatsApp business phone number (not the phone number itself), from the Meta for Developers app
+     * dashboard. The messages are sent from this number, and the media are uploaded for it.
+     */
     public void setPhoneNumberId(String phoneNumberId) {
         this.phoneNumberId = phoneNumberId;
     }
@@ -118,6 +136,10 @@ public class WhatsAppConfiguration {
         return baseUri;
     }
 
+    /**
+     * The base URI of the Graph API, for example to test the component against a mock WhatsApp API. If not set, the
+     * baseUri of the component is used (https://graph.facebook.com by default).
+     */
     public void setBaseUri(String baseUri) {
         this.baseUri = baseUri;
     }
@@ -126,6 +148,11 @@ public class WhatsAppConfiguration {
         return webhookVerifyToken;
     }
 
+    /**
+     * The verify token that is set for the webhook in the Meta for Developers app dashboard. In webhook mode, WhatsApp
+     * sends it as hub.verify_token in its verification request, and the hub.challenge is returned only when it matches.
+     * If not set, the webhookVerifyToken of the component is used.
+     */
     public void setWebhookVerifyToken(String webhookVerifyToken) {
         this.webhookVerifyToken = webhookVerifyToken;
     }
@@ -134,6 +161,11 @@ public class WhatsAppConfiguration {
         return webhookPath;
     }
 
+    /**
+     * In webhook mode, the path at which the webhook receives the requests of WhatsApp. It replaces the webhookPath of
+     * the webhook endpoint; a leading slash is added when missing, and the webhookBasePath of the webhook endpoint,
+     * when set, is put in front of it.
+     */
     public void setWebhookPath(String webhookPath) {
         this.webhookPath = webhookPath;
     }
@@ -142,6 +174,11 @@ public class WhatsAppConfiguration {
         return webhookSecret;
     }
 
+    /**
+     * The app secret used to verify the X-Hub-Signature-256 signature of inbound webhook event payloads (from the
+     * Meta/WhatsApp app dashboard). An event callback with a missing or invalid signature is rejected with HTTP 403.
+     * Required in webhook mode, unless webhookVerification is false.
+     */
     public void setWebhookSecret(String webhookSecret) {
         this.webhookSecret = webhookSecret;
     }
@@ -150,6 +187,11 @@ public class WhatsAppConfiguration {
         return webhookVerification;
     }
 
+    /**
+     * Whether, in webhook mode, the X-Hub-Signature-256 signature of every event callback is verified with
+     * webhookSecret. When true, the webhook route fails to start without webhookSecret. Set it to false to accept event
+     * callbacks without verifying their signature, for example in development.
+     */
     public void setWebhookVerification(boolean webhookVerification) {
         this.webhookVerification = webhookVerification;
     }

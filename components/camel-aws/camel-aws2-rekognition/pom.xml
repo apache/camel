@@ -33,6 +33,7 @@
     <description>Analyze images using Amazon Rekognition service</description>
 
     <properties>
+        <camel.option.docs.strict>true</camel.option.docs.strict>
         <camel.surefire.forkTimeout>1200</camel.surefire.forkTimeout>
         <camel.surefire.fork.additional-vmargs>-Xmx2G</camel.surefire.fork.additional-vmargs>
     </properties>

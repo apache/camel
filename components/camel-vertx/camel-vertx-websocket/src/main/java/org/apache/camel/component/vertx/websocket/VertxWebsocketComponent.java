@@ -292,6 +292,10 @@ public class VertxWebsocketComponent extends DefaultComponent implements SSLCont
         return vertx;
     }
 
+    /**
+     * To use an existing Vert.x instance instead of creating a new one. If not set, the component uses the Vertx bean
+     * of the registry when there is exactly one, and otherwise creates its own instance, which it closes when it stops.
+     */
     public void setVertx(Vertx vertx) {
         this.vertx = vertx;
     }
@@ -300,6 +304,10 @@ public class VertxWebsocketComponent extends DefaultComponent implements SSLCont
         return vertxOptions;
     }
 
+    /**
+     * The VertxOptions of the Vert.x instance that the component creates. Not used when the component uses an existing
+     * Vert.x instance, from the vertx option or a Vertx bean of the registry.
+     */
     public void setVertxOptions(VertxOptions vertxOptions) {
         this.vertxOptions = vertxOptions;
     }
@@ -308,6 +316,11 @@ public class VertxWebsocketComponent extends DefaultComponent implements SSLCont
         return router;
     }
 
+    /**
+     * The Vert.x Router that the HTTP servers of the server consumers use, unless the router option of the endpoint is
+     * set. The one router serves the HTTP servers of all hosts and ports. If not set, the Router bean of the registry
+     * is used when there is exactly one, and otherwise each HTTP server gets a new router.
+     */
     public void setRouter(Router router) {
         this.router = router;
     }
@@ -317,6 +330,10 @@ public class VertxWebsocketComponent extends DefaultComponent implements SSLCont
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSL context parameters of the CamelContext for each endpoint that the component creates
+     * and that has no sslContextParameters. See the sslContextParameters endpoint option.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -330,6 +347,10 @@ public class VertxWebsocketComponent extends DefaultComponent implements SSLCont
         return allowOriginHeader;
     }
 
+    /**
+     * Whether the producer and a consumer with consumeAsClient=true add an Origin header to the WebSocket handshake
+     * request, as the default for the endpoints of this component. See the allowOriginHeader endpoint option.
+     */
     public void setAllowOriginHeader(boolean allowOriginHeader) {
         this.allowOriginHeader = allowOriginHeader;
     }
@@ -338,6 +359,10 @@ public class VertxWebsocketComponent extends DefaultComponent implements SSLCont
         return originHeaderUrl;
     }
 
+    /**
+     * The value of the Origin header of the WebSocket handshake request, as the default for the endpoints of this
+     * component. See the originHeaderUrl endpoint option.
+     */
     public void setOriginHeaderUrl(String originHeaderUrl) {
         this.originHeaderUrl = originHeaderUrl;
     }
@@ -347,6 +372,10 @@ public class VertxWebsocketComponent extends DefaultComponent implements SSLCont
         return new VertxWebsocketHost(getCamelContext(), hostConfiguration, hostKey);
     }
 
+    /**
+     * The host of an endpoint whose URI has no host, such as vertx-websocket:/chat. The default 0.0.0.0 makes the
+     * server consumer bind to all network interfaces.
+     */
     public void setDefaultHost(String defaultHost) {
         this.defaultHost = defaultHost;
     }
@@ -355,6 +384,11 @@ public class VertxWebsocketComponent extends DefaultComponent implements SSLCont
         return this.defaultHost;
     }
 
+    /**
+     * The port of an endpoint whose URI has no port. With the default 0, the server consumer binds to a free port that
+     * the operating system picks, and the producer and a consumer with consumeAsClient=true connect to port 80, or to
+     * port 443 with TLS.
+     */
     public void setDefaultPort(int defaultPort) {
         this.defaultPort = defaultPort;
     }
@@ -368,7 +402,8 @@ public class VertxWebsocketComponent extends DefaultComponent implements SSLCont
     }
 
     /**
-     * Whether the consumers route each message synchronously, as the default for the endpoints of this component.
+     * Whether the consumers route each message synchronously, as the default for the endpoints of this component. See
+     * the synchronous endpoint option.
      */
     public void setSynchronous(boolean synchronous) {
         this.synchronous = synchronous;

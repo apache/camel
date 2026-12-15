@@ -84,6 +84,10 @@ public class JsltComponent extends DefaultComponent {
         return functions;
     }
 
+    /**
+     * Custom JSLT functions, implementations of the JSLT Function interface, that the JSLT expressions of all endpoints
+     * of this component can call.
+     */
     public void setFunctions(Collection<Function> functions) {
         this.functions = functions;
     }
@@ -92,6 +96,12 @@ public class JsltComponent extends DefaultComponent {
         return allowTemplateFromHeader;
     }
 
+    /**
+     * Whether the producer reads the CamelJsltString and CamelJsltResourceUri headers. If false, the producer ignores
+     * both headers. A JSLT expression from a header can do all that JSLT allows, such as calling the configured
+     * functions and importing modules from the classpath, and the CamelJsltResourceUri header can name any resource,
+     * such as a file or an http URL. Enable it only when the route sets these headers, not a message sender.
+     */
     public void setAllowTemplateFromHeader(boolean allowTemplateFromHeader) {
         this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
@@ -100,6 +110,11 @@ public class JsltComponent extends DefaultComponent {
         return objectFilter;
     }
 
+    /**
+     * The JSLT JsonFilter that decides which key/value pairs the object constructors of the JSLT expression keep in the
+     * output. If not set, the DefaultJsonFilter of JSLT is used, which leaves out the pairs whose value is null, an
+     * empty object or an empty array.
+     */
     public void setObjectFilter(JsonFilter objectFilter) {
         this.objectFilter = objectFilter;
     }

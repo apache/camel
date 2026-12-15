@@ -51,6 +51,9 @@ public class Neo4jComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The shared configuration of the component. Each endpoint starts from a copy of it
+     */
     public void setConfiguration(Neo4jConfiguration configuration) {
         this.configuration = configuration;
     }

@@ -3350,6 +3350,8 @@ public interface FileEndpointBuilderFactory {
         /**
          * Has no effect: the producer does not force (sync) the written data to
          * the storage device. Deprecated, to be removed in a future release.
+         * Deprecation note: This option has had no effect since Camel 2.20 and
+         * will be removed in a future release.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3367,6 +3369,8 @@ public interface FileEndpointBuilderFactory {
         /**
          * Has no effect: the producer does not force (sync) the written data to
          * the storage device. Deprecated, to be removed in a future release.
+         * Deprecation note: This option has had no effect since Camel 2.20 and
+         * will be removed in a future release.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

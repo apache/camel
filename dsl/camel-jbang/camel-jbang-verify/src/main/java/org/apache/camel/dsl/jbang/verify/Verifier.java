@@ -61,7 +61,7 @@ public final class Verifier {
             String rule = "the route: " + either.size() + " repositories may be persistent or in memory ("
                           + String.join(", ", either) + "), more than the " + MAX_EITHER
                           + " whose combinations the check runs";
-            return new Result(program, List.of(rule), null, bounds.stateLimit());
+            return Result.notChecked(program, rule, bounds.stateLimit());
         }
         Result persistent = check(integration, bounds, replace, Set.of());
         if (either.isEmpty() || !persistent.limitations().isEmpty()) {

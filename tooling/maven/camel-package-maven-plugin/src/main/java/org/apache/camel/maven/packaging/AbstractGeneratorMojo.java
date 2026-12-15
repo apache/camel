@@ -116,9 +116,12 @@ public abstract class AbstractGeneratorMojo extends AbstractMojo {
 
     /**
      * Writes the descriptions of the options into the Javadoc of their members (CAMEL-28308).
+     *
+     * @param strict whether a getter that keeps its Javadoc for the text of its {@code @deprecated} tag fails the
+     *               build, as the text belongs in the {@code deprecationNote} of the option
      */
-    protected void writeJavadoc(OptionJavadocWriter writer, Function<String, Path> sourceFile)
-            throws MojoExecutionException {
+    protected void writeJavadoc(OptionJavadocWriter writer, Function<String, Path> sourceFile, boolean strict)
+            throws MojoExecutionException, MojoFailureException {
         try {
             List<Path> changed = writer.write(sourceFile);
             for (Path file : changed) {
@@ -132,6 +135,17 @@ public abstract class AbstractGeneratorMojo extends AbstractMojo {
             }
         } catch (IOException e) {
             throw new MojoExecutionException("Error writing the Javadoc of the options", e);
+        }
+        List<String> deprecated = writer.deprecatedWithoutNote();
+        if (!deprecated.isEmpty()) {
+            String message = "The getters of options keep their Javadoc, as the text of their @deprecated tag is not in"
+                             + " the deprecationNote of the option. Move it into @Metadata(deprecationNote = \"...\") of"
+                             + " the field (" + OptionDocsReport.STRICT_PROPERTY + ", CAMEL-28308):\n  "
+                             + String.join("\n  ", deprecated);
+            if (strict) {
+                throw new MojoFailureException(message);
+            }
+            getLog().warn(message);
         }
     }
 

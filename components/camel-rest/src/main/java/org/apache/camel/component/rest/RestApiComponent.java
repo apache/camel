@@ -59,6 +59,11 @@ public class RestApiComponent extends DefaultComponent {
         return consumerComponentName;
     }
 
+    /**
+     * The name of the Camel component that serves the API documents, such as platform-http, servlet or jetty. The
+     * consumerComponentName option of an endpoint replaces it. If neither is set, the component of the rest
+     * configuration is used.
+     */
     public void setConsumerComponentName(String consumerComponentName) {
         this.consumerComponentName = consumerComponentName;
     }

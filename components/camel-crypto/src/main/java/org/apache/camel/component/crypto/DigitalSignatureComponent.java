@@ -66,6 +66,10 @@ public class DigitalSignatureComponent extends DefaultComponent {
         return configuration;
     }
 
+    /**
+     * The configuration with the default options of all endpoints. Each endpoint gets a copy of it, and the options of
+     * the endpoint change only that copy.
+     */
     public void setConfiguration(DigitalSignatureConfiguration configuration) {
         this.configuration = configuration;
     }

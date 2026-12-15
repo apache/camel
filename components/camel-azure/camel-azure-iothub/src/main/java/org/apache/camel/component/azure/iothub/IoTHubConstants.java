@@ -25,12 +25,18 @@ public final class IoTHubConstants {
 
     private static final String HEADER_PREFIX = "CamelAzureIoTHub";
 
+    /**
+     * The ID of the device that sends the message. It replaces the deviceId of the endpoint, unless it is empty.
+     */
     @Metadata(label = "producer",
               description = "The ID of the device that sends the message. It replaces the deviceId of the endpoint, unless it"
                             + " is empty.",
               javaType = "String")
     public static final String DEVICE_ID = HEADER_PREFIX + "DeviceId";
 
+    /**
+     * The connection string of the device. It replaces the connectionString option, unless it is empty.
+     */
     @Metadata(label = "producer",
               description = "The connection string of the device. It replaces the connectionString option, unless it is"
                             + " empty.",
@@ -38,11 +44,19 @@ public final class IoTHubConstants {
               secret = true)
     public static final String CONNECTION_STRING = HEADER_PREFIX + "ConnectionString";
 
+    /**
+     * What the producer sends for this message. It replaces the deliveryMode option.
+     */
     @Metadata(label = "producer",
               description = "What the producer sends for this message. It replaces the deliveryMode option.",
               javaType = "org.apache.camel.component.azure.iothub.IoTHubDeliveryMode")
     public static final String DELIVERY_MODE = HEADER_PREFIX + "DeliveryMode";
 
+    /**
+     * The reported properties to set on the device twin, as a java.util.Map with String keys. TWIN uses it instead of a
+     * Map body, and BOTH requires it. The producer sends only the properties whose value differs from the current
+     * reported properties.
+     */
     @Metadata(label = "producer",
               description = "The reported properties to set on the device twin, as a java.util.Map with String keys. TWIN"
                             + " uses it instead of a Map body, and BOTH requires it. The producer sends only the properties"
