@@ -181,7 +181,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         executeUriEndpoint();
         optionDocs.complete(getLog(), optionDocsStrict, optionDocsReport);
         if (optionDocsJavadoc || optionDocsStrict) {
-            addUriParamJavadoc();
+            addModuleOptionJavadoc();
             writeJavadoc(optionJavadoc, this::findJavaSourceFile);
         }
     }
@@ -2116,10 +2116,18 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
     }
 
     /**
-     * The options of the classes of this module that no endpoint of this module has, such as the common endpoint
-     * options in camel-support, also get their Javadoc from the annotation.
+     * The options and headers of the classes of this module that no endpoint of this module has also get their Javadoc
+     * from the annotation. These are the common endpoint options in camel-support, and the classes of a module that
+     * other modules share, such as camel-kafka-common: the build of a component cannot write the sources of another
+     * module. They are:
+     * <ul>
+     * <li>the setters of the {@code @UriParam} and {@code @UriPath} fields</li>
+     * <li>the setters of the {@code @Metadata} fields of a component, which are the options of the component</li>
+     * <li>the {@code @Metadata} constants of type String, which are the headers</li>
+     * </ul>
+     * In strict mode an option field with Javadoc fails the build, as it does for the options of an endpoint.
      */
-    private void addUriParamJavadoc() throws MojoExecutionException {
+    void addModuleOptionJavadoc() throws MojoExecutionException {
         for (DotName annotation : List.of(DotName.createSimple(UriParam.class.getName()),
                 DotName.createSimple(UriPath.class.getName()))) {
             for (AnnotationInstance ai : getIndex().getAnnotations(annotation)) {
@@ -2129,18 +2137,56 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                 FieldInfo fi = ai.target().asField();
                 String className = fi.declaringClass().name().toString();
                 String description = ai.value("description") != null ? ai.value("description").asString() : null;
-                if (Strings.isNullOrEmpty(description)) {
-                    try {
-                        Metadata md = loadClass(className).getDeclaredField(fi.name()).getAnnotation(Metadata.class);
-                        description = md != null ? md.description() : null;
-                    } catch (NoSuchFieldException e) {
-                        // ignore
-                    }
+                Field field = declaredField(className, fi.name());
+                if (Strings.isNullOrEmpty(description) && field != null) {
+                    Metadata md = field.getAnnotation(Metadata.class);
+                    description = md != null ? md.description() : null;
                 }
-                optionJavadoc.add(className, OptionJavadocWriter.Kind.SETTER,
-                        "set" + Character.toUpperCase(fi.name().charAt(0)) + fi.name().substring(1), description, true);
+                optionJavadoc.add(className, OptionJavadocWriter.Kind.SETTER, setterName(fi.name()), description, true);
+                if (optionDocsStrict && field != null && hasFieldJavaDoc(field, field.getDeclaringClass())) {
+                    optionDocs.fieldJavadoc(className, fi.name());
+                }
             }
         }
+        Class<?> component;
+        try {
+            component = loadClass("org.apache.camel.Component");
+        } catch (NoClassDefFoundError e) {
+            // a module without camel-api has no component
+            component = null;
+        }
+        for (AnnotationInstance ai : getIndex().getAnnotations(DotName.createSimple(Metadata.class.getName()))) {
+            if (ai.target().kind() != AnnotationTarget.Kind.FIELD) {
+                continue;
+            }
+            FieldInfo fi = ai.target().asField();
+            String description = ai.value("description") != null ? ai.value("description").asString() : null;
+            boolean skip = ai.value("skip") != null && ai.value("skip").asBoolean();
+            if (Strings.isNullOrEmpty(description) || skip
+                    || fi.hasAnnotation(UriParam.class) || fi.hasAnnotation(UriPath.class)) {
+                continue;
+            }
+            String className = fi.declaringClass().name().toString();
+            if (Modifier.isStatic(fi.flags())) {
+                if (Modifier.isFinal(fi.flags()) && "java.lang.String".equals(fi.type().name().toString())) {
+                    optionJavadoc.add(className, OptionJavadocWriter.Kind.FIELD, fi.name(), description, true);
+                }
+            } else if (component != null && component.isAssignableFrom(loadClass(className))) {
+                optionJavadoc.add(className, OptionJavadocWriter.Kind.SETTER, setterName(fi.name()), description, true);
+            }
+        }
+    }
+
+    private Field declaredField(String className, String name) {
+        try {
+            return loadClass(className).getDeclaredField(name);
+        } catch (NoSuchFieldException e) {
+            return null;
+        }
+    }
+
+    private static String setterName(String fieldName) {
+        return "set" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
     }
 
     private Path findJavaSourceFile(String className) {

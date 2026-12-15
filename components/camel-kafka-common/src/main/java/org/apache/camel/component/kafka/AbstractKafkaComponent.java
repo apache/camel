@@ -144,6 +144,10 @@ public abstract class AbstractKafkaComponent extends HealthCheckComponent
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSL context parameters of the CamelContext when the endpoint has no
+     * sslContextParameters.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -153,6 +157,11 @@ public abstract class AbstractKafkaComponent extends HealthCheckComponent
         return pollExceptionStrategy;
     }
 
+    /**
+     * A custom PollExceptionStrategy that decides how the consumer handles an exception thrown while polling records,
+     * instead of pollOnError. One instance is shared by all consumer threads; pollExceptionStrategyFactory takes
+     * precedence. Only used by the kafka component.
+     */
     public void setPollExceptionStrategy(PollExceptionStrategy pollExceptionStrategy) {
         this.pollExceptionStrategy = pollExceptionStrategy;
     }
@@ -161,6 +170,13 @@ public abstract class AbstractKafkaComponent extends HealthCheckComponent
         return createConsumerBackoffMaxAttempts;
     }
 
+    /**
+     * The maximum number of attempts to create and subscribe the Kafka consumer of a consumer thread (also when it is
+     * created again after a reconnect), after which Camel gives up and terminates that consumer thread. Creating the
+     * consumer fails both for temporary causes, such as a broker host name that cannot be resolved yet, and for lasting
+     * ones, such as an invalid configuration, and the Kafka client does not tell them apart. 0 (the default) or a
+     * negative value retries forever. To try again after Camel gave up, restart the route.
+     */
     public void setCreateConsumerBackoffMaxAttempts(int createConsumerBackoffMaxAttempts) {
         this.createConsumerBackoffMaxAttempts = createConsumerBackoffMaxAttempts;
     }
@@ -169,6 +185,10 @@ public abstract class AbstractKafkaComponent extends HealthCheckComponent
         return createConsumerBackoffInterval;
     }
 
+    /**
+     * The delay in milliseconds between two attempts to create the Kafka consumer (see
+     * createConsumerBackoffMaxAttempts).
+     */
     public void setCreateConsumerBackoffInterval(long createConsumerBackoffInterval) {
         this.createConsumerBackoffInterval = createConsumerBackoffInterval;
     }
