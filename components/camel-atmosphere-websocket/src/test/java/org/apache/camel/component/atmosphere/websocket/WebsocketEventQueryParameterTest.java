@@ -86,7 +86,7 @@ public class WebsocketEventQueryParameterTest extends WebsocketCamelRouterWithIn
         awaitEvents(mock, 1);
 
         try (HttpClient client = HttpClient.newHttpClient()) {
-            HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + PORT + "/events?client=other"))
+            HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/events?client=other"))
                     .build();
             client.send(request, HttpResponse.BodyHandlers.ofString());
         }
@@ -112,8 +112,8 @@ public class WebsocketEventQueryParameterTest extends WebsocketCamelRouterWithIn
         client.close();
     }
 
-    private static WebsocketTestClient connect(String query) {
-        WebsocketTestClient client = new WebsocketTestClient("ws://localhost:" + PORT + "/events" + query);
+    private WebsocketTestClient connect(String query) {
+        WebsocketTestClient client = new WebsocketTestClient("ws://localhost:" + port + "/events" + query);
         client.connect();
         return client;
     }
