@@ -396,7 +396,10 @@ public final class ExpressionEvaluator {
      * Says that a value is null, and why it may be. An answer that leaves out null fields (the MCP server does) has no
      * result then, which a model read as a form that works: it wrote ${header.offset ?:0} into its SQL, which reads a
      * header named 'offset ?:0' (CAMEL-26401). An elvis operator inside ${...} that the Camel of the evaluation does
-     * not read as one is the note, also when the value is not null or the evaluation failed.
+     * not read as one is the note, also when the value is not null or the evaluation failed. So is a number added
+     * inside ${...}: for ${exchangeProperty.CamelLoopIndex + 1001} the note said the property is not set, and the model
+     * wrote the expression into its route, where the property is set and the function is still empty (local-model
+     * benchmark, qwen4, Dec 2026, contracts-soap-client step 1).
      */
     static void addNullAndElvisNotes(ToolContext ctx, JsonObject result, Request r) {
         boolean isNull = "ok".equals(result.getString("status")) && result.get("result") == null;
@@ -405,8 +408,9 @@ public final class ExpressionEvaluator {
             result.put("nullResult", true);
         }
         String elvis = elvisNote(ctx, r.language(), r.expression());
-        String note
-                = elvis != null ? elvis : isNull ? nullNote(r.language(), r.expression(), r.headers(), r.variables()) : null;
+        String sum = "simple".equals(r.language()) && r.expression() != null ? SimpleChecks.sumAsText(r.expression()) : null;
+        String note = sum != null ? sum
+                : elvis != null ? elvis : isNull ? nullNote(r.language(), r.expression(), r.headers(), r.variables()) : null;
         if (note != null) {
             result.put("note", result.containsKey("note") ? result.getString("note") + "; " + note : note);
         }
