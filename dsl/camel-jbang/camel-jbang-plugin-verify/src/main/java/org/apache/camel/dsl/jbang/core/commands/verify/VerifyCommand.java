@@ -18,6 +18,8 @@ package org.apache.camel.dsl.jbang.core.commands.verify;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystemLoopException;
 import java.nio.file.FileVisitOption;
 import java.nio.file.FileVisitResult;
@@ -190,8 +192,12 @@ public class VerifyCommand extends CamelCommand {
                 try {
                     content = Files.readString(source.path());
                 } catch (IOException e) {
+                    String why = e instanceof CharacterCodingException ? NOT_UTF_8 : CANNOT_READ;
+                    if (givenByName(source.path())) {
+                        throw CliException.failure("Cannot read " + source.name() + ": " + why);
+                    }
                     // a file of a directory given that cannot be read (no access, or not UTF-8)
-                    reader.notRead(source.name(), CANNOT_READ);
+                    reader.notRead(source.name(), why);
                     continue;
                 }
                 if (reader.add(source.name(), content, javaSources.computeIfAbsent(dir, RouteAssist::javaSources))) {
@@ -554,6 +560,8 @@ public class VerifyCommand extends CamelCommand {
     private static final Set<String> BUILD_DIRS = Set.of("target", "build", "out", "node_modules", "bin");
     private static final List<String> BUILD_FILES = List.of("pom.xml", "build.gradle", "build.gradle.kts");
     private static final String CANNOT_READ = "a file or directory that cannot be read";
+    private static final String NOT_UTF_8 = "a file that is not UTF-8, which verify does not read";
+    private static final String LOOP = "a link to a directory that holds it (a loop), which verify does not follow";
     /** The configuration files of the logging frameworks, by their exact names, which do not change the routes. */
     private static final Set<String> LOGGING_CONFIG = Set.of(
             "log4j2.properties", "log4j2.xml", "log4j2.yaml", "log4j2.yml", "log4j2.json", "log4j2-test.properties",
@@ -570,10 +578,23 @@ public class VerifyCommand extends CamelCommand {
      */
     static List<Path> walk(Path dir, Map<String, String> unreadable) throws IOException {
         List<Path> files = new ArrayList<>();
+        Path root = real(dir);
         Files.walkFileTree(dir, EnumSet.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path d, BasicFileAttributes attrs) {
-                return !d.equals(dir) && skipped(dir, d) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
+                if (d.equals(dir)) {
+                    return FileVisitResult.CONTINUE;
+                }
+                if (skipped(dir, d)) {
+                    return FileVisitResult.SKIP_SUBTREE;
+                }
+                // a link to the directory given or to a directory that holds it (up -> .., a link to the home
+                // directory) would walk the projects next to it: a loop, as the walk below it already sees
+                if (Files.isSymbolicLink(d) && root.startsWith(real(d))) {
+                    unreadable(d, LOOP);
+                    return FileVisitResult.SKIP_SUBTREE;
+                }
+                return FileVisitResult.CONTINUE;
             }
 
             @Override
@@ -597,9 +618,7 @@ public class VerifyCommand extends CamelCommand {
                 if (f.equals(dir)) {
                     throw e;
                 }
-                unreadable(f, e instanceof FileSystemLoopException
-                        ? "a link to a directory that holds it (a loop), which verify does not follow"
-                        : CANNOT_READ);
+                unreadable(f, e instanceof FileSystemLoopException ? LOOP : CANNOT_READ);
                 return FileVisitResult.CONTINUE;
             }
 
@@ -717,7 +736,8 @@ public class VerifyCommand extends CamelCommand {
         List<Path> loaded = new ArrayList<>();
         for (Path f : files) {
             Properties props = new Properties();
-            try (Reader r = Files.newBufferedReader(f)) {
+            // in ISO-8859-1, as Properties.load(InputStream) of the runtime reads it
+            try (Reader r = Files.newBufferedReader(f, StandardCharsets.ISO_8859_1)) {
                 props.load(r);
             } catch (IOException e) {
                 if (given.contains(f)) {
@@ -740,6 +760,17 @@ public class VerifyCommand extends CamelCommand {
             }
         }
         return new Values(values, loaded, ignored);
+    }
+
+    /** Whether a file is one of the files given by name, not found in a directory given. */
+    private boolean givenByName(Path file) {
+        for (String f : files) {
+            Path p = Path.of(f);
+            if (Files.isRegularFile(p) && p.toAbsolutePath().normalize().equals(file)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

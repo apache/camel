@@ -98,10 +98,12 @@ JBang folder, they are read),
 `src/test`, hidden directories and files, and the configuration of the logging frameworks by its usual names
 (`log4j2.properties`, `log4j2.xml`, `log4j2-test.xml`, `log4j.properties`, `logback.xml`, `logback-test.xml`,
 `logback-spring.xml`, `logging.properties` and the like). Symbolic links are followed, and a file reached by two paths
-is read once. A loop of links, a link to nothing, or a directory or a Java, XML, YAML or properties file that cannot be
-opened is a limit. A file is named by its path relative to the directory given, so two files of the same name in
-different packages are both read. What verify does not read, and what may change the routes, is listed under
-*Not checked*, and is a limit of every route, as it may hold a route configuration or configure a component that the routes of all files use:
+is read once. A loop of links (also a link to the directory given or to one that holds it, so the projects next to it
+are not walked), a link to nothing, or a directory or a Java, XML, YAML or properties file that cannot be opened, or a
+route file that is not UTF-8, is a limit. A file is named by its path relative to the directory given, so two files of
+the same name in different packages are both read. What verify does not read, and what may change the routes, is
+listed under *Not checked*, and is a limit of every route, as it may hold a route configuration or configure a component
+that the routes of all files use:
 
 * every YAML file, as YAML routes are not read yet. Only the `application.yaml` (or `application-dev.yml` and the
   like) of a runtime is left out, when it has no `camel` keys; Camel settings in YAML are not read, so give them in a
@@ -200,7 +202,7 @@ These are limits for now, so the routes they apply to are not checked:
   (`from("kamelet:source")`). A `mock` endpoint only keeps the messages of a test, so it is a local step;
 * a component the catalog does not know (such as `vm`, which Camel no longer has, or a component of the project), as a
   send or as the input of a route, as verify does not know whether it is a remote send;
-* an endpoint whose scheme is not a literal, such as `to("{{target}}")` with a placeholder that does not resolve, or
+* an endpoint whose scheme is not a literal, such as `+to("{{target}}")+` with a placeholder that does not resolve, or
   `toD("${header.scheme}:api")`, as the scheme decides the model;
 * an option of a file, seda or direct endpoint that its model does not read, other than those that only choose which
   files are read and when (`include`, `delay`, `recursive` and the like), and an option of these components in the
@@ -270,8 +272,8 @@ not a proof for more messages or more faults.
 Placeholders such as `{{csv.location}}`, `{{key:default}}` and `{{?key}}` are resolved from `application.properties`
 next to the first route file, and from `src/main/resources/application.properties` of a project when the project, its
 `src` or `src/main` directory, or a file below `src/main` is given (as the runtime reads it from the classpath), then
-from the files of `--properties`, then from `--prop`. The same properties give the
-options of the components that verify reads (`camel.component.seda.queueSize`,
+from the files of `--properties`, then from `--prop`. Properties files are read in ISO-8859-1, as the runtime reads
+them. The same properties give the options of the components that verify reads (`camel.component.seda.queueSize`,
 `camel.component.http.throwExceptionOnFailure`). Any other properties file in the directories given is a limit of every
 route, as a runtime may read it. The configuration of a logging framework (`log4j2.properties`, `logging.properties`)
 is not read, even with `--properties` (the output says so, under *Not read*), as it does not change the routes:

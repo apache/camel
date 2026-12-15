@@ -17,6 +17,7 @@
 package org.apache.camel.dsl.jbang.core.commands.verify;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -375,6 +376,8 @@ class VerifyCommandTest {
         route(elsewhere, "from(\"file:linked\").to(\"http:api\");");
         Path shared = Files.createDirectories(dir.resolve("shared"));
         route(shared, "from(\"file:shared\").to(\"http:api\");");
+        Path other = Files.createDirectories(dir.resolve("other"));
+        route(other, "from(\"file:other\").to(\"http:api\");");
         Path app = Files.createDirectories(dir.resolve("app"));
         // a link to a file is read as the file, a link to a directory as the directory, and a file reached by two
         // paths once
@@ -391,17 +394,23 @@ class VerifyCommandTest {
         assertThat(printer.getOutput().split("Route    file:linked ->", -1)).hasSize(2);
 
         // a loop of links and a link to nothing are not read, which is a limit, not silent
+        // a link to a directory that holds the one given (up -> ..) is a loop too, and does not walk the projects next to
+        // it, while a link to one next to it (more -> ../shared) is followed
         link(app.resolve("loop"), Path.of("."));
+        link(app.resolve("up"), Path.of(".."));
         link(app.resolve("Gone.java"), Path.of("Missing.java"));
         link(app.resolve("README.md"), Path.of("MISSING.md"));
         assertThat(verify(app.toString())).isZero();
         assertThat(printer.getOutput())
                 .contains("loop: a link to a directory that holds it (a loop), which verify does not follow")
+                .contains("up: a link to a directory that holds it (a loop), which verify does not follow")
+                .contains("file:shared ->").doesNotContain("file:other")
                 .contains("Gone.java: a link to a file or directory that does not exist, which verify does not read")
                 .doesNotContain("README.md");
 
         // a route file without read access is a limit too, as a directory without it is
         Files.delete(app.resolve("loop"));
+        Files.delete(app.resolve("up"));
         Files.delete(app.resolve("Gone.java"));
         Path locked = Files.createDirectories(app.resolve("locked"));
         Path file = locked.resolve("L.java");
@@ -414,6 +423,23 @@ class VerifyCommandTest {
         } finally {
             file.toFile().setReadable(true, false);
         }
+    }
+
+    @Test
+    void propertiesAreReadInLatin1AndARouteFileThatIsNotUtf8IsNotRead(@TempDir Path dir) throws Exception {
+        // application.properties in ISO-8859-1, as the runtime reads it: caf\u00e9 is one byte, not UTF-8
+        Files.writeString(dir.resolve("application.properties"), "in=caf\u00e9\n", StandardCharsets.ISO_8859_1);
+        String routes = route(dir, "from(\"file:{{in}}\").to(\"http:api\");");
+        assertThat(verify(routes)).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("Route    file:caf\u00e9 -> http:api").doesNotContain("Limits");
+
+        // a route file that is not UTF-8: a limit when found in a directory, a failure when given by name
+        Path other = dir.resolve("Other.java");
+        Files.writeString(other, "// caf\u00e9\npublic class Other {\n}\n", StandardCharsets.ISO_8859_1);
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("Other.java: a file that is not UTF-8, which verify does not read");
+        assertThatThrownBy(() -> verify(other.toString())).isInstanceOf(CliException.class)
+                .hasMessageContaining("Cannot read Other.java: a file that is not UTF-8");
     }
 
     private static boolean link(Path link, Path target) {
