@@ -29,6 +29,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.junit.jupiter.api.Test;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
@@ -54,10 +55,12 @@ public class PubNubOperationsTest extends PubNubTestBase {
 
     @Test
     public void testGetHistory() {
-        stubFor(get(urlPathEqualTo("/v3/history/sub-key/mySubscribeKey/channel/myChannel")).willReturn(aResponse()
-                .withBody("{\"status\" : 200, \"error\" : false, \"error_message\" : \"\", \"channels\" : "
-                          + "{\"myChannel\" : [{\"message\" : {\"a\" : 11, \"b\" : 22}, \"timetoken\" : \"1111\"}, "
-                          + "{\"message\" : {\"a\" : 33, \"b\" : 44}, \"timetoken\" : \"2222\"}]}}")));
+        stubFor(get(urlPathEqualTo("/v3/history/sub-key/mySubscribeKey/channel/myChannel"))
+                .withQueryParam("max", equalTo("100"))
+                .willReturn(aResponse()
+                        .withBody("{\"status\" : 200, \"error\" : false, \"error_message\" : \"\", \"channels\" : "
+                                  + "{\"myChannel\" : [{\"message\" : {\"a\" : 11, \"b\" : 22}, \"timetoken\" : \"1111\"}, "
+                                  + "{\"message\" : {\"a\" : 33, \"b\" : 44}, \"timetoken\" : \"2222\"}]}}")));
 
         Map<String, Object> headers = new HashMap<>();
         headers.put(PubNubConstants.OPERATION, "GETHISTORY");
