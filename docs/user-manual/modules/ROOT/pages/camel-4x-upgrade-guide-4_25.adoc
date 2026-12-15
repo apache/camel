@@ -579,7 +579,9 @@ the blocking query returns.
 The `datacenter` option was previously ignored. It is now passed to all Consul operations: session
 creation, session renewal, session destruction, lock acquisition, lock release, and the blocking watch
 query. If you set `datacenter`, those operations now target the specified datacenter instead of the
-agent's default datacenter.
+agent's default datacenter. Because Consul sessions are local to a datacenter, `datacenter` must name
+the same datacenter as the Consul agent's node; setting it to a remote datacenter will cause session
+creation to fail.
 
 === camel-spring-jdbc - the connection of a Spring transaction is left to the transaction manager
 

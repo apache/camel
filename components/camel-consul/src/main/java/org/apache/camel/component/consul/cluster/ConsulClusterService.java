@@ -48,7 +48,9 @@ public final class ConsulClusterService extends AbstractCamelClusterService<Cons
     @Metadata(description = "The datacenter passed to all Consul operations: the blocking watch query that watches"
                             + " the lock key, session operations (createSession, renewSession, destroySession),"
                             + " and key-value operations (acquireLock, releaseLock). When not set, the datacenter"
-                            + " of the Consul agent is used.")
+                            + " of the Consul agent is used. Consul sessions are local to a datacenter, so this"
+                            + " option must name the same datacenter as the Consul agent's node. Setting it to a"
+                            + " remote datacenter will cause session creation to fail.")
     private String datacenter;
     @Metadata(label = "security", description = "The SSL configuration of the HTTPS connection to the Consul agent.")
     private SSLContextParameters sslContextParameters;

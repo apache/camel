@@ -607,6 +607,10 @@ class ConsulClusterViewRecoveryTest {
                             && po.getDc().map("dc2"::equals).orElse(false)));
             // verify destroySession was called with the datacenter on shutdown
             verify(localSession, timeout(5000).atLeastOnce()).destroySession(anyString(), eq("dc2"));
+            // verify lockHolder() went through getValue with the datacenter (not the no-dc getSession path):
+            // setMaster(false) fires a leadership event that calls currentLeader() -> getLeader() -> lockHolder()
+            verify(localKv, timeout(5000).atLeastOnce()).getValue(eq(PATH),
+                    argThat((QueryOptions qo) -> qo.getDatacenter().equals(Optional.of("dc2"))));
         } finally {
             otherContext.stop();
         }
