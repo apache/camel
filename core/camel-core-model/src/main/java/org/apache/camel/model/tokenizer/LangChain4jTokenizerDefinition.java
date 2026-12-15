@@ -30,10 +30,13 @@ import org.apache.camel.util.StringHelper;
 
 /**
  * Camel AI: Tokenizer.
+ *
+ * @deprecated use the Chunk EIP: {@code chunk(chunker()...)} of camel-langchain4j-chunker
  */
 @Metadata(firstVersion = "4.8.0", label = "eip,transformation,ai", title = "LangChain4J Tokenizer")
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "langChain4jTokenizerImplementation")
+@Deprecated(since = "4.25.0")
 public class LangChain4jTokenizerDefinition extends TokenizerImplementationDefinition {
 
     @XmlAttribute(required = true)

@@ -48,6 +48,7 @@ public final class MojoHelper {
                         dir.resolve("camel-semantic-typesafe-ai"), dir.resolve("camel-semantic-wolf-defender"),
                         dir.resolve("camel-typesafe-ai"),
                         dir.resolve("camel-langchain4j-agent"), dir.resolve("camel-langchain4j-chat"),
+                        dir.resolve("camel-langchain4j-chunker"),
                         dir.resolve("camel-langchain4j-embeddings"), dir.resolve("camel-langchain4j-embeddingstore"),
                         dir.resolve("camel-langchain4j-ingest"),
                         dir.resolve("camel-langchain4j-tokenizer"), dir.resolve("camel-langchain4j-tools"),

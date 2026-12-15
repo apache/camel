@@ -163,6 +163,13 @@
         "description" : "Routes messages to different steps based on a series of conditions (predicates), similar to if-elseif-else in Java. Each condition is evaluated in order until one matches.",
         "label" : "eip,routing"
       }, {
+        "name" : "chunker",
+        "type" : "object",
+        "ref" : "chunker",
+        "title" : "Chunk",
+        "description" : "Chunks a text or a document (such as a PDF or an Office file) into an ordered list of segments of bounded size, for embedding and retrieval-augmented generation (RAG), with the document splitters of LangChain4j",
+        "label" : "eip,transformation,ai"
+      }, {
         "name" : "circuitBreaker",
         "type" : "object",
         "ref" : "circuitBreaker",
@@ -553,7 +560,8 @@
         "ref" : "tokenizer",
         "title" : "Specialized tokenizer for AI applications",
         "description" : "Tokenizes the message body for AI processing, splitting text into chunks suitable for embedding or LLM input",
-        "label" : "eip,transformation,ai"
+        "label" : "eip,transformation,ai",
+        "deprecated" : true
       }, {
         "name" : "transacted",
         "type" : "object",
@@ -1741,6 +1749,77 @@
         "index" : 6,
         "group" : "advanced",
         "label" : "advanced"
+      } ]
+    },
+    "chunker" : {
+      "title" : "Chunk",
+      "description" : "Chunks a text or a document (such as a PDF or an Office file) into an ordered list of segments of bounded size, for embedding and retrieval-augmented generation (RAG), with the document splitters of LangChain4j",
+      "label" : "eip,transformation,ai",
+      "aliases" : [ "chunking", "text-splitter", "document-splitter" ],
+      "input" : true,
+      "isListItem" : true,
+      "children" : [ {
+        "name" : "id",
+        "type" : "string",
+        "description" : "The id of this node",
+        "title" : "Id",
+        "displayName" : "Id",
+        "kind" : "attribute",
+        "index" : 0,
+        "group" : "common"
+      }, {
+        "name" : "note",
+        "type" : "string",
+        "description" : "The note for this node",
+        "title" : "Note",
+        "displayName" : "Note",
+        "kind" : "attribute",
+        "index" : 1,
+        "group" : "common"
+      }, {
+        "name" : "description",
+        "type" : "string",
+        "description" : "The description for this node",
+        "title" : "Description",
+        "displayName" : "Description",
+        "kind" : "attribute",
+        "index" : 2,
+        "group" : "common"
+      }, {
+        "name" : "disabled",
+        "type" : "boolean",
+        "description" : "Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime.",
+        "title" : "Disabled",
+        "default" : "false",
+        "displayName" : "Disabled",
+        "kind" : "attribute",
+        "index" : 3,
+        "group" : "advanced",
+        "label" : "advanced"
+      }, {
+        "name" : "character",
+        "type" : "object",
+        "ref" : "characterSplitter"
+      }, {
+        "name" : "line",
+        "type" : "object",
+        "ref" : "lineSplitter"
+      }, {
+        "name" : "paragraph",
+        "type" : "object",
+        "ref" : "paragraphSplitter"
+      }, {
+        "name" : "recursive",
+        "type" : "object",
+        "ref" : "recursiveSplitter"
+      }, {
+        "name" : "sentence",
+        "type" : "object",
+        "ref" : "sentenceSplitter"
+      }, {
+        "name" : "word",
+        "type" : "object",
+        "ref" : "wordSplitter"
       } ]
     },
     "circuitBreaker" : {
@@ -9238,6 +9317,7 @@
     "tokenizer" : {
       "title" : "Specialized tokenizer for AI applications",
       "description" : "Tokenizes the message body for AI processing, splitting text into chunks suitable for embedding or LLM input",
+      "deprecated" : true,
       "label" : "eip,transformation,ai",
       "input" : true,
       "isListItem" : true,
@@ -10282,6 +10362,234 @@
       }, {
         "name" : "trustStorePassword",
         "type" : "string"
+      } ]
+    },
+    "characterSplitter" : {
+      "title" : "Character Splitter",
+      "description" : "Splits text into characters and fits as many characters as possible into a segment",
+      "children" : [ {
+        "name" : "maxOverlap",
+        "type" : "number",
+        "description" : "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.",
+        "title" : "Max Overlap",
+        "default" : "0"
+      }, {
+        "name" : "maxSegmentSize",
+        "type" : "number",
+        "description" : "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.",
+        "title" : "Max Segment Size",
+        "required" : true
+      }, {
+        "name" : "modelName",
+        "type" : "string",
+        "description" : "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.",
+        "title" : "Model Name"
+      }, {
+        "name" : "parser",
+        "type" : "string",
+        "description" : "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.",
+        "title" : "Parser"
+      }, {
+        "name" : "textSegments",
+        "type" : "boolean",
+        "description" : "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.",
+        "title" : "Text Segments",
+        "default" : "false"
+      }, {
+        "name" : "tokenCountEstimator",
+        "type" : "string",
+        "description" : "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.",
+        "title" : "Token Count Estimator"
+      } ]
+    },
+    "lineSplitter" : {
+      "title" : "Line Splitter",
+      "description" : "Splits text at line breaks and fits as many lines as possible into a segment; a line that is too long is split by sentences",
+      "children" : [ {
+        "name" : "maxOverlap",
+        "type" : "number",
+        "description" : "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.",
+        "title" : "Max Overlap",
+        "default" : "0"
+      }, {
+        "name" : "maxSegmentSize",
+        "type" : "number",
+        "description" : "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.",
+        "title" : "Max Segment Size",
+        "required" : true
+      }, {
+        "name" : "modelName",
+        "type" : "string",
+        "description" : "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.",
+        "title" : "Model Name"
+      }, {
+        "name" : "parser",
+        "type" : "string",
+        "description" : "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.",
+        "title" : "Parser"
+      }, {
+        "name" : "textSegments",
+        "type" : "boolean",
+        "description" : "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.",
+        "title" : "Text Segments",
+        "default" : "false"
+      }, {
+        "name" : "tokenCountEstimator",
+        "type" : "string",
+        "description" : "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.",
+        "title" : "Token Count Estimator"
+      } ]
+    },
+    "paragraphSplitter" : {
+      "title" : "Paragraph Splitter",
+      "description" : "Splits text at blank lines and fits as many paragraphs as possible into a segment; a paragraph that is too long is split by sentences",
+      "children" : [ {
+        "name" : "maxOverlap",
+        "type" : "number",
+        "description" : "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.",
+        "title" : "Max Overlap",
+        "default" : "0"
+      }, {
+        "name" : "maxSegmentSize",
+        "type" : "number",
+        "description" : "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.",
+        "title" : "Max Segment Size",
+        "required" : true
+      }, {
+        "name" : "modelName",
+        "type" : "string",
+        "description" : "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.",
+        "title" : "Model Name"
+      }, {
+        "name" : "parser",
+        "type" : "string",
+        "description" : "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.",
+        "title" : "Parser"
+      }, {
+        "name" : "textSegments",
+        "type" : "boolean",
+        "description" : "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.",
+        "title" : "Text Segments",
+        "default" : "false"
+      }, {
+        "name" : "tokenCountEstimator",
+        "type" : "string",
+        "description" : "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.",
+        "title" : "Token Count Estimator"
+      } ]
+    },
+    "recursiveSplitter" : {
+      "title" : "Recursive Splitter",
+      "description" : "Splits text by paragraphs first and fits as many as possible into a segment; a paragraph that is too long is split by lines, then sentences, words and characters, as LangChain4j's recommended splitter for generic text does",
+      "children" : [ {
+        "name" : "maxOverlap",
+        "type" : "number",
+        "description" : "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.",
+        "title" : "Max Overlap",
+        "default" : "0"
+      }, {
+        "name" : "maxSegmentSize",
+        "type" : "number",
+        "description" : "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.",
+        "title" : "Max Segment Size",
+        "required" : true
+      }, {
+        "name" : "modelName",
+        "type" : "string",
+        "description" : "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.",
+        "title" : "Model Name"
+      }, {
+        "name" : "parser",
+        "type" : "string",
+        "description" : "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.",
+        "title" : "Parser"
+      }, {
+        "name" : "textSegments",
+        "type" : "boolean",
+        "description" : "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.",
+        "title" : "Text Segments",
+        "default" : "false"
+      }, {
+        "name" : "tokenCountEstimator",
+        "type" : "string",
+        "description" : "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.",
+        "title" : "Token Count Estimator"
+      } ]
+    },
+    "sentenceSplitter" : {
+      "title" : "Sentence Splitter",
+      "description" : "Splits text into sentences and fits as many sentences as possible into a segment; a sentence that is too long is split by words",
+      "children" : [ {
+        "name" : "maxOverlap",
+        "type" : "number",
+        "description" : "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.",
+        "title" : "Max Overlap",
+        "default" : "0"
+      }, {
+        "name" : "maxSegmentSize",
+        "type" : "number",
+        "description" : "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.",
+        "title" : "Max Segment Size",
+        "required" : true
+      }, {
+        "name" : "modelName",
+        "type" : "string",
+        "description" : "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.",
+        "title" : "Model Name"
+      }, {
+        "name" : "parser",
+        "type" : "string",
+        "description" : "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.",
+        "title" : "Parser"
+      }, {
+        "name" : "textSegments",
+        "type" : "boolean",
+        "description" : "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.",
+        "title" : "Text Segments",
+        "default" : "false"
+      }, {
+        "name" : "tokenCountEstimator",
+        "type" : "string",
+        "description" : "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.",
+        "title" : "Token Count Estimator"
+      } ]
+    },
+    "wordSplitter" : {
+      "title" : "Word Splitter",
+      "description" : "Splits text at whitespace and fits as many words as possible into a segment; a word that is too long is split by characters",
+      "children" : [ {
+        "name" : "maxOverlap",
+        "type" : "number",
+        "description" : "The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than maxSegmentSize.",
+        "title" : "Max Overlap",
+        "default" : "0"
+      }, {
+        "name" : "maxSegmentSize",
+        "type" : "number",
+        "description" : "The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.",
+        "title" : "Max Segment Size",
+        "required" : true
+      }, {
+        "name" : "modelName",
+        "type" : "string",
+        "description" : "The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.",
+        "title" : "Model Name"
+      }, {
+        "name" : "parser",
+        "type" : "string",
+        "description" : "Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox (PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the body is read as text.",
+        "title" : "Parser"
+      }, {
+        "name" : "textSegments",
+        "type" : "boolean",
+        "description" : "Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the segment, instead of a List of String.",
+        "title" : "Text Segments",
+        "default" : "false"
+      }, {
+        "name" : "tokenCountEstimator",
+        "type" : "string",
+        "description" : "Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.",
+        "title" : "Token Count Estimator"
       } ]
     },
     "batchResequencerConfig" : {
@@ -19757,6 +20065,7 @@
     "langChain4jCharacterTokenizer" : {
       "title" : "LangChain4J Tokenizer with character splitter",
       "description" : "Splits text into chunks by character count, using LangChain4j's character tokenizer for AI text processing",
+      "deprecated" : true,
       "label" : "eip,transformation,ai",
       "children" : [ {
         "name" : "id",
@@ -19812,6 +20121,7 @@
     "langChain4jLineTokenizer" : {
       "title" : "LangChain4J Tokenizer with line splitter",
       "description" : "Splits text into chunks line by line, using LangChain4j's line tokenizer for AI text processing",
+      "deprecated" : true,
       "label" : "eip,transformation,ai",
       "children" : [ {
         "name" : "id",
@@ -19867,6 +20177,7 @@
     "langChain4jParagraphTokenizer" : {
       "title" : "LangChain4J Tokenizer with paragraph splitter",
       "description" : "Splits text into chunks by paragraph boundaries, using LangChain4j's paragraph tokenizer for AI text processing",
+      "deprecated" : true,
       "label" : "eip,transformation,ai",
       "children" : [ {
         "name" : "id",
@@ -19922,6 +20233,7 @@
     "langChain4jSentenceTokenizer" : {
       "title" : "LangChain4J Tokenizer with sentence splitter",
       "description" : "Splits text into chunks by sentence boundaries, using LangChain4j's sentence tokenizer for AI text processing",
+      "deprecated" : true,
       "label" : "eip,transformation,ai",
       "children" : [ {
         "name" : "id",
@@ -19999,6 +20311,7 @@
     "langChain4jWordTokenizer" : {
       "title" : "LangChain4J Tokenizer with word splitter",
       "description" : "Splits text into chunks by word boundaries, using LangChain4j's word tokenizer for AI text processing",
+      "deprecated" : true,
       "label" : "eip,transformation,ai",
       "children" : [ {
         "name" : "id",

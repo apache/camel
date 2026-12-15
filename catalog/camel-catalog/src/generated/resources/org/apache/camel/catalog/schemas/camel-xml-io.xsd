@@ -177,12 +177,31 @@ Unmarshal a CBOR payload to POJO and back
       </xs:documentation>
     </xs:annotation>
   </xs:element>
+  <xs:element name="character" type="tns:characterSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text into characters and fits as many characters as possible into a segment
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
   <xs:element name="choice" type="tns:choiceDefinition">
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
 Routes messages to different steps based on a series of conditions (predicates), similar to if-elseif-else in Java. Each
 condition is evaluated in order until one matches.
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="chunker" type="tns:chunkDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Chunks a text or a document (such as a PDF or an Office file) into an ordered list of segments of bounded size, for
+embedding and retrieval-augmented generation (RAG), with the document splitters of LangChain4j
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -824,7 +843,7 @@ URIs; this EIP is for special cases where direct invocation is needed.
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Splits text into chunks by character count, using LangChain4j's character tokenizer for AI text processing
+Deprecated: Splits text into chunks by character count, using LangChain4j's character tokenizer for AI text processing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -833,7 +852,7 @@ Splits text into chunks by character count, using LangChain4j's character tokeni
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Splits text into chunks line by line, using LangChain4j's line tokenizer for AI text processing
+Deprecated: Splits text into chunks line by line, using LangChain4j's line tokenizer for AI text processing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -842,7 +861,8 @@ Splits text into chunks line by line, using LangChain4j's line tokenizer for AI 
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Splits text into chunks by paragraph boundaries, using LangChain4j's paragraph tokenizer for AI text processing
+Deprecated: Splits text into chunks by paragraph boundaries, using LangChain4j's paragraph tokenizer for AI text
+processing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -851,7 +871,8 @@ Splits text into chunks by paragraph boundaries, using LangChain4j's paragraph t
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Splits text into chunks by sentence boundaries, using LangChain4j's sentence tokenizer for AI text processing
+Deprecated: Splits text into chunks by sentence boundaries, using LangChain4j's sentence tokenizer for AI text
+processing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -860,7 +881,7 @@ Splits text into chunks by sentence boundaries, using LangChain4j's sentence tok
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Splits text into chunks by word boundaries, using LangChain4j's word tokenizer for AI text processing
+Deprecated: Splits text into chunks by word boundaries, using LangChain4j's word tokenizer for AI text processing
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -870,6 +891,16 @@ Splits text into chunks by word boundaries, using LangChain4j's word tokenizer f
       <xs:documentation xml:lang="en">
 <![CDATA[
 Evaluates a custom language
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="line" type="tns:lineSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text at line breaks and fits as many lines as possible into a segment; a line that is too long is split by
+sentences
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -1097,6 +1128,16 @@ Scans Java packages on the classpath for RouteBuilder classes to auto-discover a
       </xs:documentation>
     </xs:annotation>
   </xs:element>
+  <xs:element name="paragraph" type="tns:paragraphSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text at blank lines and fits as many paragraphs as possible into a segment; a paragraph that is too long is split
+by sentences
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
   <xs:element name="param" type="tns:paramDefinition">
     <xs:annotation>
       <xs:documentation xml:lang="en">
@@ -1295,6 +1336,16 @@ Load balancer that randomly selects a destination endpoint for each message
 <![CDATA[
 Routes a message to a list of dynamically calculated endpoints, determined at runtime from an expression. Each recipient
 receives a copy of the message.
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="recursive" type="tns:recursiveSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text by paragraphs first and fits as many as possible into a segment; a paragraph that is too long is split by
+lines, then sentences, words and characters, as LangChain4j's recommended splitter for generic text does
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -1651,6 +1702,16 @@ Container for security scheme definitions used by REST services
       </xs:documentation>
     </xs:annotation>
   </xs:element>
+  <xs:element name="sentence" type="tns:sentenceSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text into sentences and fits as many sentences as possible into a segment; a sentence that is too long is split
+by words
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
   <xs:element name="setBody" type="tns:setBodyDefinition">
     <xs:annotation>
       <xs:documentation xml:lang="en">
@@ -1985,7 +2046,7 @@ Tokenize text payloads using delimiter patterns
     <xs:annotation>
       <xs:documentation xml:lang="en">
 <![CDATA[
-Tokenizes the message body for AI processing, splitting text into chunks suitable for embedding or LLM input
+Deprecated: Tokenizes the message body for AI processing, splitting text into chunks suitable for embedding or LLM input
 ]]>
       </xs:documentation>
     </xs:annotation>
@@ -2164,6 +2225,16 @@ sent asynchronously in a separate thread
       </xs:documentation>
     </xs:annotation>
   </xs:element>
+  <xs:element name="word" type="tns:wordSplitterDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Splits text at whitespace and fits as many words as possible into a segment; a word that is too long is split by
+characters
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
   <xs:element name="xmlSecurity" type="tns:xmlSecurityDataFormat">
     <xs:annotation>
       <xs:documentation xml:lang="en">
@@ -2248,6 +2319,7 @@ Compression and decompress streams using java.util.zip.Zip*Stream
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -2463,6 +2535,7 @@ values.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -3123,6 +3196,7 @@ Whether the script should support using Camel property placeholder syntax {{ }}.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -3245,6 +3319,7 @@ The exception class names (fully qualified) to catch.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -3410,6 +3485,7 @@ placeholders or simple expressions using only property placeholders are supporte
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -3502,6 +3578,7 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -3583,6 +3660,132 @@ Disables this EIP from the route. Default value: false
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
+  <xs:complexType name="chunkDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:noOutputDefinition">
+        <xs:sequence>
+          <xs:choice minOccurs="0">
+            <xs:element ref="tns:recursive"/>
+            <xs:element ref="tns:paragraph"/>
+            <xs:element ref="tns:line"/>
+            <xs:element ref="tns:sentence"/>
+            <xs:element ref="tns:word"/>
+            <xs:element ref="tns:character"/>
+          </xs:choice>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="recursiveSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType abstract="true" name="documentSplitter">
+    <xs:sequence/>
+    <xs:attribute name="maxSegmentSize" type="xs:string" use="required">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+The maximum size of a segment: a number of characters, or of tokens when a token count estimator is set, in which case a
+segment can count a few tokens more, as the splitters add up the counts of its parts. Must be greater than 0.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="maxOverlap" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+The maximum size of the end of a segment that the next segment repeats, in the unit of maxSegmentSize. The last
+sentences of the segment are repeated, as many as fit, so the overlap can be smaller, or empty; with the word and
+character splitters, it can be the fragment of a sentence that the segment cut. Must be 0 or more, and smaller than
+maxSegmentSize. Default value: 0
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="tokenCountEstimator" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+Measures maxSegmentSize and maxOverlap in tokens instead of characters. Either open-ai or azure-open-ai, which count the
+tokens of modelName locally and need the Maven dependency dev.langchain4j:langchain4j-open-ai or
+dev.langchain4j:langchain4j-azure-open-ai, or a reference (#name) to a LangChain4j TokenCountEstimator bean. An
+estimator that calls a service, such as the Qwen estimator of DashScope, receives the text that is split.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="modelName" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+The model whose tokens are counted, such as gpt-4o-mini, for the token count estimator open-ai or azure-open-ai.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="parser" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+Reads a binary body (a file, bytes or a stream) with a LangChain4j document parser before splitting it: apache-pdfbox
+(PDF), apache-poi (Word, Excel and PowerPoint) or apache-tika (any format Apache Tika detects), each needing the Maven
+dependency of its LangChain4j parser, or a reference (#name) to a LangChain4j DocumentParser bean. Without a parser, the
+body is read as text.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="textSegments" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+Whether the result is a List of LangChain4j TextSegment, which keep the metadata of the document and the index of the
+segment, instead of a List of String. Default value: false
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="paragraphSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="lineSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="sentenceSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="wordSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="characterSplitterDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:documentSplitter">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
   <xs:complexType name="circuitBreakerDefinition">
     <xs:complexContent>
       <xs:extension base="tns:output">
@@ -3596,6 +3799,7 @@ Disables this EIP from the route. Default value: false
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -4116,6 +4320,7 @@ References a custom thread pool to use when offloading a guarded action to anoth
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5229,6 +5434,7 @@ The logging level to use for logging transactional rollback. Default is WARN. De
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5321,6 +5527,7 @@ Name of an exchange property to store whether the filter predicate matched or no
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5485,6 +5692,7 @@ Global option value.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5645,6 +5853,7 @@ Whether validation is required for this input type. Default value: false
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5745,6 +5954,7 @@ Intercept incoming messages from the uri or uri pattern. If not configured, then
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5856,6 +6066,7 @@ After sending to the endpoint then send the message to this uri which allows to 
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -5958,6 +6169,7 @@ myname?count=4&type=gold.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -6286,6 +6498,7 @@ The language to use for evaluating the log message, such as simple or groovy.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -10262,6 +10475,7 @@ that the password makes sure the content was encrypted with it. Default value: f
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -10467,6 +10681,7 @@ own individual unit of work. Default value: false
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -10655,6 +10870,7 @@ onException steps complete. The exception is considered handled as well.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -10872,6 +11088,7 @@ When the predicate is called depends on the component.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -10955,6 +11172,7 @@ When the predicate is called depends on the component.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -11642,6 +11860,7 @@ Name of the variable to remove.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -11977,6 +12196,7 @@ Predicate in simple language to evaluate whether this route configuration should
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -12095,6 +12315,7 @@ Reference to the routes in the xml-dsl.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -12494,6 +12715,7 @@ Option values will be transformed into input headers of the compensation/complet
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -12986,6 +13208,7 @@ Sets a reference to lookup for the comparator to use for sorting.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -13265,6 +13488,7 @@ enables value-based watermarking instead of index-based. The expression is evalu
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
@@ -14121,6 +14345,7 @@ into.
             <xs:element ref="tns:cache"/>
             <xs:element ref="tns:doCatch"/>
             <xs:element ref="tns:choice"/>
+            <xs:element ref="tns:chunker"/>
             <xs:element ref="tns:circuitBreaker"/>
             <xs:element ref="tns:claimCheck"/>
             <xs:element ref="tns:convertBodyTo"/>
