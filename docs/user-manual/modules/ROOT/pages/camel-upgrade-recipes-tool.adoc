@@ -26,3 +26,8 @@ or use camel-jbang xref:camel-jbang.adoc#_update[update] action:
 ----
 $ camel update run $VERSION
 ----
+
+Without a version, `camel update run` updates a Camel Main or Spring Boot project to the Camel version of the Camel CLI.
+The version can be a release of the Camel Upgrade Recipes, or a patch release of an LTS line that the LTS recipes of a
+later release update to: for example 4.18.6, with the `Camel418LTSMigrationRecipe` (or
+`CamelSpringBoot418LTSMigrationRecipe`) of the recipes 4.24.0. `camel update list` shows the versions.

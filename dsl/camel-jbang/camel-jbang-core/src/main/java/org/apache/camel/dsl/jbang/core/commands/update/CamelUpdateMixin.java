@@ -25,7 +25,11 @@ import picocli.CommandLine;
 
 public class CamelUpdateMixin {
 
-    @CommandLine.Parameters(description = "The version to which the Camel project should be updated.", arity = "1")
+    @CommandLine.Parameters(description = "The version to which the Camel project should be updated: a release of the"
+                                          + " Camel upgrade recipes, or a patch release of an LTS line that their LTS"
+                                          + " recipes update to (camel update list shows them). The default is the Camel"
+                                          + " version of the Camel CLI; required with --runtime=quarkus.",
+                            arity = "0..1")
     String version;
 
     @CommandLine.Option(names = { "--openRewriteVersion" },
