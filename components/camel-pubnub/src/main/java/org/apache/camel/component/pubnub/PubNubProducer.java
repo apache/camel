@@ -151,6 +151,7 @@ public class PubNubProducer extends DefaultAsyncProducer {
         endpoint.getPubnub()
                 .fetchMessages()
                 .channels(List.of(getChannel(exchange)))
+                .maximumPerChannel(100)
                 .async((Result<PNFetchMessagesResult> result) -> {
                     LOG.debug("Got history message [{}]", result);
                     if (result.isFailure()) {
