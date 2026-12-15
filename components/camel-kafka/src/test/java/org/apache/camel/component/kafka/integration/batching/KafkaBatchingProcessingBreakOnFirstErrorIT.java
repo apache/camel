@@ -18,7 +18,10 @@
 package org.apache.camel.component.kafka.integration.batching;
 
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
@@ -29,14 +32,21 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * With breakOnFirstError in batching mode with auto commit, a failed batch is not committed: the consumer reconnects
+ * and consumes the whole batch again (CAMEL-28300).
+ */
 public class KafkaBatchingProcessingBreakOnFirstErrorIT extends BatchingProcessingITSupport {
     private static final Logger LOG = LoggerFactory.getLogger(KafkaBatchingProcessingBreakOnFirstErrorIT.class);
 
     public static final String TOPIC = "testBatchingProcessingBreakOnFirstError";
-    private volatile boolean errorThrown = false;
+
+    // message-3 fails on its first attempt only
+    private final AtomicInteger attemptsWithMessage3 = new AtomicInteger();
+    private final Set<String> processed = ConcurrentHashMap.newKeySet();
 
     @AfterEach
     public void after() {
@@ -68,19 +78,19 @@ public class KafkaBatchingProcessingBreakOnFirstErrorIT extends BatchingProcessi
                         return;
                     }
 
-                    // The records from the batch are stored in a list of exchanges in the original exchange.
-                    int i = 0;
                     for (Object o : exchanges) {
                         if (o instanceof Exchange exchange) {
-                            i++;
                             String body = exchange.getMessage().getBody(String.class);
                             LOG.info("Processing exchange with body {}", body);
 
-                            // Throw exception on message-3 to test breakOnFirstError
-                            if ("message-3".equals(body)) {
-                                errorThrown = true;
+                            if ("message-3".equals(body) && attemptsWithMessage3.incrementAndGet() == 1) {
                                 throw new RuntimeException("ERROR TRIGGERED BY TEST for breakOnFirstError in batching mode");
                             }
+                        }
+                    }
+                    for (Object o : exchanges) {
+                        if (o instanceof Exchange exchange) {
+                            processed.add(exchange.getMessage().getBody(String.class));
                         }
                     }
                 }).to(KafkaTestUtil.MOCK_RESULT);
@@ -89,44 +99,26 @@ public class KafkaBatchingProcessingBreakOnFirstErrorIT extends BatchingProcessi
     }
 
     @Test
-    public void kafkaBreakOnFirstErrorInBatchingMode() throws Exception {
-        to.reset();
-        to.expectedMinimumMessageCount(1);
-
-        // Send 6 messages where message-3 will cause an error
+    public void kafkaBreakOnFirstErrorInBatchingModeConsumesTheFailedBatchAgain() throws Exception {
+        // Send 6 messages where message-3 fails on its first attempt
         sendRecords(0, 6, TOPIC);
 
-        // Wait for the error to be thrown
+        // The failed batch is not committed, so the consumer reconnects and consumes it again from its first record
         Awaitility.await()
-                .atMost(10, TimeUnit.SECONDS)
-                .until(() -> errorThrown);
+                .atMost(20, TimeUnit.SECONDS)
+                .until(() -> processed.size() == 6);
 
-        // With breakOnFirstError=true in batching mode, the processing should stop
-        // when an error occurs and no further batches should be processed
-        assertTrue(errorThrown, "Error should have been thrown on message-3");
+        assertTrue(attemptsWithMessage3.get() >= 2, "The batch with message-3 should be consumed again");
+        for (int i = 0; i < 6; i++) {
+            assertTrue(processed.contains("message-" + i), "message-" + i + " should be processed");
+        }
 
-        // Reset error flag and send more messages to test reconnection
-        errorThrown = false;
-        to.reset();
-        to.expectedMinimumMessageCount(1);
-
-        // Send additional messages that should be processed after reconnection
-        // These messages don't contain "message-3" so should process successfully
-        sendRecords(10, 13, TOPIC);  // message-10, message-11, message-12
-
-        // Wait for the new messages to be processed, indicating successful reconnection
+        // The messages sent after the failure are processed as well
+        sendRecords(10, 13, TOPIC); // message-10, message-11, message-12
         Awaitility.await()
                 .atMost(15, TimeUnit.SECONDS)
-                .until(() -> to.getReceivedCounter() >= 1);
+                .until(() -> processed.size() == 9);
 
-        to.assertIsSatisfied(3000);
-
-        // Verify that no error was thrown for the second batch (reconnection successful)
-        assertFalse(errorThrown, "No error should be thrown for the second batch after reconnection");
-
-        // The route should have encountered the error, triggered breakOnFirstError,
-        // reconnected automatically, and continued processing new messages
-        // This verifies that the breakOnFirstError functionality works in batching mode
-        // and that automatic reconnection occurs as expected
+        assertEquals(9, processed.size());
     }
 }
