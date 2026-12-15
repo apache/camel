@@ -134,7 +134,7 @@ class GoogleCalendarStreamConsumerPaginationTest {
         // Poll 1: two pages, cursor advances to T2 (event "b")
         responses.add(page("a", "2023-11-14T22:13:20Z", "second"));
         responses.add(page("b", "2023-11-14T22:13:25Z", null));
-        // Poll 2: no updatedMin is sent (considerLastUpdate=false), so the real API returns all upcoming events again.
+        // Poll 2: no updatedMin is sent (considerLastUpdate=false), so the real API returns all matching events again.
         // Both "a" (older than cursor) and "b" (at the cursor) come back, but the in-memory cursor filters both out.
         responses.add(page("a", "2023-11-14T22:13:20Z", "second"));
         responses.add(page("b", "2023-11-14T22:13:25Z", null));

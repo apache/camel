@@ -72,8 +72,8 @@ With `syncFlow=false`, each poll reads all result pages, deduplicated by an in-m
 With `considerLastUpdate`, each poll starts from the last update of the events it has already seen:
 when set to `true`, the `updatedMin` filter is applied and results are ordered by update time, so
 only events modified since the previous poll (including deletions) are returned. With the default
-`considerLastUpdate=false`, the consumer scans all upcoming events on every poll and relies on the
-in-memory cursor to filter out already-delivered events.
+`considerLastUpdate=false`, the consumer scans all events matching the other filters on every poll
+and relies on the in-memory cursor to filter out already-delivered events.
 
 [source,yaml]
 ----

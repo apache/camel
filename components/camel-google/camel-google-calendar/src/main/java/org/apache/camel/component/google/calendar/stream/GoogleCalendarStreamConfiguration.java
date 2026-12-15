@@ -81,9 +81,9 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
     private boolean consumeFromNow = true;
     @UriParam(description = "Whether each poll applies the updatedMin filter to only return events modified since the newest"
                             + " last-modification time of the events delivered so far, and also returns events deleted since"
-                            + " then. With the default considerLastUpdate=false, every poll scans all upcoming events and"
-                            + " relies on the in-memory cursor to deduplicate already-delivered events. Cannot be used with"
-                            + " syncFlow.")
+                            + " then. With the default considerLastUpdate=false, every poll scans all events matching the"
+                            + " other filters and relies on the in-memory cursor to deduplicate already-delivered events."
+                            + " Cannot be used with syncFlow.")
     private boolean considerLastUpdate;
     @UriParam(description = "Whether to use the incremental synchronization of the Calendar API with sync tokens: the first"
                             + " poll starts a full sync, and later polls read only the events changed since the previous sync,"
@@ -292,8 +292,8 @@ public class GoogleCalendarStreamConfiguration implements Cloneable, GoogleCommo
     /**
      * Whether each poll applies the updatedMin filter to only return events modified since the newest last-modification
      * time of the events delivered so far, and also returns events deleted since then. With the default
-     * considerLastUpdate=false, every poll scans all upcoming events and relies on the in-memory cursor to deduplicate
-     * already-delivered events. Cannot be used with syncFlow.
+     * considerLastUpdate=false, every poll scans all events matching the other filters and relies on the in-memory
+     * cursor to deduplicate already-delivered events. Cannot be used with syncFlow.
      */
     public void setConsiderLastUpdate(boolean considerLastUpdate) {
         this.considerLastUpdate = considerLastUpdate;

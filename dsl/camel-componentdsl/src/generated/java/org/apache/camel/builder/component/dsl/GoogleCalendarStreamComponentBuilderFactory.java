@@ -150,9 +150,9 @@ public interface GoogleCalendarStreamComponentBuilderFactory {
          * Whether each poll applies the updatedMin filter to only return events
          * modified since the newest last-modification time of the events
          * delivered so far, and also returns events deleted since then. With
-         * the default considerLastUpdate=false, every poll scans all upcoming
-         * events and relies on the in-memory cursor to deduplicate
-         * already-delivered events. Cannot be used with syncFlow.
+         * the default considerLastUpdate=false, every poll scans all events
+         * matching the other filters and relies on the in-memory cursor to
+         * deduplicate already-delivered events. Cannot be used with syncFlow.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
