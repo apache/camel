@@ -26,6 +26,7 @@ import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 import org.xml.sax.helpers.DefaultHandler;
 
+import org.apache.camel.CamelExecutionException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spi.Registry;
@@ -33,6 +34,7 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -60,6 +62,15 @@ class XsltBuilderSAXSourceNPETest extends CamelTestSupport {
     private static final String XML_WITH_ENTITY
             = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
               + "<!DOCTYPE root [<!ENTITY ext SYSTEM \"urn:test:entity\">]>"
+              + "<root>&ext;</root>";
+
+    /**
+     * XML with a file: entity whose content the entity resolver returns null for. ACCESS_EXTERNAL_DTD="" on the reader
+     * must block the file: fetch when the resolver declines to handle it.
+     */
+    private static final String XML_WITH_FILE_ENTITY
+            = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+              + "<!DOCTYPE root [<!ENTITY ext SYSTEM \"file:///etc/passwd\">]>"
               + "<root>&ext;</root>";
 
     /** Sentinel value returned by the entity resolver — must appear in the XSLT output. */
@@ -112,6 +123,38 @@ class XsltBuilderSAXSourceNPETest extends CamelTestSupport {
                 "Entity resolver content must appear in XSLT output, proving the resolver was applied. Got: " + result);
     }
 
+    /**
+     * Negative test: when the entity resolver returns {@code null} for a {@code file:} entity, the
+     * {@code ACCESS_EXTERNAL_DTD=""} restriction on the XMLReader must block the file: fetch. The transformation must
+     * fail (CamelExecutionException) and the mock must receive zero messages, proving that entities the resolver
+     * declines are not silently fetched from the filesystem.
+     */
+    @Test
+    void testFileEntityBlockedWhenResolverReturnsNull() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:fileEntityProof");
+        mock.expectedMessageCount(0);
+
+        CamelExecutionException ex = assertThrows(CamelExecutionException.class,
+                () -> {
+                    SAXSource saxSource = new SAXSource(
+                            new InputSource(new ByteArrayInputStream(XML_WITH_FILE_ENTITY.getBytes(StandardCharsets.UTF_8))));
+                    template.sendBody("direct:fileEntityProof", saxSource);
+                },
+                "Expected CamelExecutionException when ACCESS_EXTERNAL_DTD blocks the file: fetch");
+        // The JDK parser refuses the file: URL with an error mentioning accessExternalDTD
+        Throwable cause = ex;
+        while (cause != null) {
+            if (cause.getMessage() != null && cause.getMessage().contains("accessExternalDTD")) {
+                break;
+            }
+            cause = cause.getCause();
+        }
+        assertTrue(cause != null,
+                "Exception chain must reference accessExternalDTD restriction, was: " + ex.getMessage());
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -135,6 +178,12 @@ class XsltBuilderSAXSourceNPETest extends CamelTestSupport {
                         .to("xslt-saxon:xslt/common/copy.xsl"
                             + "?output=string&secureProcessing=false&entityResolver=#proofResolver")
                         .to("mock:resolverProof");
+
+                // Negative test: file: entity with a resolver that returns null — blocked by ACCESS_EXTERNAL_DTD=""
+                from("direct:fileEntityProof")
+                        .to("xslt-saxon:xslt/common/copy.xsl"
+                            + "?output=string&secureProcessing=false&entityResolver=#proofResolver")
+                        .to("mock:fileEntityProof");
             }
         };
     }
