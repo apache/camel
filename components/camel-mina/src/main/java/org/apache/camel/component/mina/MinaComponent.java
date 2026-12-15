@@ -122,6 +122,10 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         return configuration;
     }
 
+    /**
+     * The shared configuration that the endpoints of this component start from. The options in the endpoint URI
+     * override it.
+     */
     public void setConfiguration(MinaConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -131,6 +135,10 @@ public class MinaComponent extends DefaultComponent implements SSLContextParamet
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether to use the global SSL context parameters of the CamelContext when an endpoint does not set
+     * sslContextParameters.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;

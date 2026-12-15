@@ -454,6 +454,10 @@ public class UndertowComponent extends DefaultComponent
         return undertowHttpBinding;
     }
 
+    /**
+     * A custom UndertowHttpBinding that maps between the Camel message and the Undertow request and response, used by
+     * every endpoint of this component that sets none of its own.
+     */
     public void setUndertowHttpBinding(UndertowHttpBinding undertowHttpBinding) {
         this.undertowHttpBinding = undertowHttpBinding;
     }
@@ -462,6 +466,10 @@ public class UndertowComponent extends DefaultComponent
         return sslContextParameters;
     }
 
+    /**
+     * The SSL/TLS configuration, such as the key store and the trust store, of the endpoints that set none of their
+     * own.
+     */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
     }
@@ -471,6 +479,10 @@ public class UndertowComponent extends DefaultComponent
         return this.useGlobalSslContextParameters;
     }
 
+    /**
+     * Whether the endpoints use the global SSLContextParameters of the CamelContext when sslContextParameters is not
+     * set.
+     */
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -480,6 +492,10 @@ public class UndertowComponent extends DefaultComponent
         return hostOptions;
     }
 
+    /**
+     * The options of the Undertow servers that the consumers listen on, one server per host and port, such as the
+     * number of threads, the buffers and the request limits. See Host Options in the documentation.
+     */
     public void setHostOptions(UndertowHostOptions hostOptions) {
         this.hostOptions = hostOptions;
     }
@@ -488,6 +504,11 @@ public class UndertowComponent extends DefaultComponent
         return muteException;
     }
 
+    /**
+     * Whether a consumer whose exchange failed answers with status 500 without the stack trace of the exception in the
+     * response body. Set it to false to send the stack trace as text/plain, or the serialized exception when
+     * transferException is enabled on the endpoint.
+     */
     public void setMuteException(boolean muteException) {
         this.muteException = muteException;
     }
@@ -504,6 +525,11 @@ public class UndertowComponent extends DefaultComponent
         return securityConfiguration;
     }
 
+    /**
+     * The configuration object of the UndertowSecurityProvider, of a type specific to the provider. When
+     * securityProvider is not set, the component uses the first provider found with the Java ServiceLoader that accepts
+     * this configuration.
+     */
     public void setSecurityConfiguration(Object securityConfiguration) {
         this.securityConfiguration = securityConfiguration;
     }
@@ -512,10 +538,18 @@ public class UndertowComponent extends DefaultComponent
         return allowedRoles;
     }
 
+    /**
+     * A comma-separated list of the roles that are allowed to access the endpoints, which the UndertowSecurityProvider
+     * checks. An endpoint can set its own allowedRoles.
+     */
     public void setAllowedRoles(String allowedRoles) {
         this.allowedRoles = allowedRoles;
     }
 
+    /**
+     * The UndertowSecurityProvider that authenticates the requests to the endpoints that set none of their own. When
+     * not set, a provider is found with the Java ServiceLoader from securityConfiguration.
+     */
     public void setSecurityProvider(UndertowSecurityProvider securityProvider) {
         this.securityProvider = securityProvider;
     }

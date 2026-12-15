@@ -33,6 +33,9 @@ import org.apache.camel.util.json.JsonRecordSupport;
 @DevConsole(name = "vertx-websocket", displayName = "Vert.x WebSocket",
             description = "Lists the Vert.x WebSocket consumers by host and path, with their connected peers")
 public class VertxWebsocketDevConsole extends AbstractDevConsole {
+    /**
+     * Whether to include the HTTP headers of the WebSocket handshake request of each peer
+     */
     @Metadata(label = "query",
               description = "Whether to include the HTTP headers of the WebSocket handshake request of each peer",
               defaultValue = "true", javaType = "java.lang.Boolean")

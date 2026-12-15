@@ -766,7 +766,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-hazelcast",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "5.4.0",
+  "serviceVersion" : "5.7.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.hivemq.services.HiveMQInfraService",
