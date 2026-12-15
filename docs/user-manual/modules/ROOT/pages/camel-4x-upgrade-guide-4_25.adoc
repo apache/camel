@@ -2796,6 +2796,19 @@ when `consumes` names only the other form content type than the one of the reque
 accepts no form with 415 before the body is read, as before; a contract-first API with
 `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
 
+=== camel-platform-http-vertx - a colon inside a path segment is literal
+
+A colon in the path of a platform-http consumer on the Vert.x engine that does not start a path segment is now a
+literal character, as in the custom methods of Google style APIs (`/message:send`, `/tasks/\{id}:cancel`). Before,
+Vert.x read it as the start of another path parameter: `/foo:bar` also matched `/fooXYZ` and set a `bar` header,
+and of `/message:send` and `/message:stream` the first route took the requests of both. Now such a path only matches
+the colon itself, and its text after the colon no longer becomes a header. A percent-encoded colon (`%3A`) in the
+request is not a literal colon, so `/message%3Asend` no longer matches `/message:send`. A colon that starts a
+segment, such as `/foo/:bar`, is a path parameter as before.
+To keep a parameter inside a segment, use the Camel syntax: `/foo\{bar}` matches `/fooXYZ` and sets the `bar` header.
+A typed parameter of Vert.x, such as `/foo/:id::integer`, works as before, but cannot be used in a path that also has
+a literal colon: such a route fails to start.
+
 === camel-odata - response headers CamelODataNextLink, CamelODataCount and CamelODataETag are cleared before each response
 
 The `CamelODataNextLink`, `CamelODataCount` and `CamelODataETag` headers are now removed before reading each OData
