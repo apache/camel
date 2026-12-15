@@ -42,6 +42,7 @@ import org.kiwiproject.consul.model.kv.Value;
 import org.kiwiproject.consul.model.session.ImmutableSession;
 import org.kiwiproject.consul.model.session.SessionInfo;
 import org.kiwiproject.consul.option.ImmutablePutOptions;
+import org.kiwiproject.consul.option.ImmutableQueryOptions;
 import org.kiwiproject.consul.option.QueryOptions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,7 +79,16 @@ final class ConsulClusterView extends AbstractCamelClusterView {
             return Optional.empty();
         }
 
-        return keyValueClient.getSession(path).map(ConsulClusterMember::new);
+        return lockHolder().map(ConsulClusterMember::new);
+    }
+
+    private Optional<String> lockHolder() {
+        String dc = configuration.getDatacenter();
+        if (dc == null) {
+            return keyValueClient.getSession(path);
+        }
+        return keyValueClient.getValue(path, ImmutableQueryOptions.builder().datacenter(dc).build())
+                .flatMap(Value::getSession);
     }
 
     @Override
@@ -324,7 +334,7 @@ final class ConsulClusterView extends AbstractCamelClusterView {
                 return false;
             }
 
-            return id.equals(keyValueClient.getSession(path).orElse(""));
+            return id.equals(lockHolder().orElse(""));
         }
 
         @Override

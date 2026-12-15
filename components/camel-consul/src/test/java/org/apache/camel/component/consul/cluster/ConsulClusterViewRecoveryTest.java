@@ -597,7 +597,9 @@ class ConsulClusterViewRecoveryTest {
             verify(localKv, timeout(5000).atLeastOnce()).putValue(eq(PATH), eq(""), anyLong(),
                     argThat((PutOptions po) -> po.getAcquire().isPresent()
                             && po.getDc().map("dc2"::equals).orElse(false)));
-        } finally {
+            // verify renewSession was called with the datacenter first
+            verify(localSession, timeout(5000).atLeastOnce()).renewSession(eq("dc2"), eq("session-dc2"));
+
             otherContext.stop();
             // verify releaseLock (via putValue with release PutOptions) was called with the correct session and datacenter
             verify(localKv, timeout(5000).atLeastOnce()).putValue(eq(PATH), eq(""), anyLong(),
@@ -605,6 +607,8 @@ class ConsulClusterViewRecoveryTest {
                             && po.getDc().map("dc2"::equals).orElse(false)));
             // verify destroySession was called with the datacenter on shutdown
             verify(localSession, timeout(5000).atLeastOnce()).destroySession(anyString(), eq("dc2"));
+        } finally {
+            otherContext.stop();
         }
     }
 
