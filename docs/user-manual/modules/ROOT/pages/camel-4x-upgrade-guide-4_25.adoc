@@ -727,6 +727,30 @@ A `putMetricData` body with more than 1000 `MetricDatum` items now fails the exc
 before any request is sent. Before, the request was sent and CloudWatch rejected it with a `CloudWatchException`. A
 route that handled that exception type for this case must now handle the `IllegalArgumentException` instead.
 
+=== camel-aws2-kinesis - CamelMessageTimestamp header now carries milliseconds
+
+The `CamelMessageTimestamp` header of a Kinesis record now carries the full millisecond-precision
+arrival time (`approximateArrivalTimestamp.toEpochMilli()`). Previously it was truncated to
+whole seconds (`getEpochSecond() * 1000`). Routes that compare or store the header value as a
+second-granularity number must account for the sub-second part.
+
+=== camel-aws2-kinesis - KCL consumer DynamoDB and CloudWatch clients now use endpoint configuration
+
+The DynamoDB and CloudWatch clients that the KCL consumer creates for its lease table and metrics
+are now built through `AwsClientBuilderUtil`, the same utility used for the main Kinesis client.
+This means they now honour `uriEndpointOverride`/`overrideEndpoint`, proxy settings,
+`trustAllCertificates`, and the `use*Credentials*` flags (`useSessionCredentials`,
+`useProfileCredentialsProvider`, `useDefaultCredentialsProvider`).
+
+If you use `overrideEndpoint=true` to point to a Kinesis-only endpoint (for example an interface
+VPC endpoint `vpce-...kinesis...`), DynamoDB and CloudWatch calls will now be sent to the same
+override URL, which will likely fail. In that configuration, supply your own
+`dynamoDbAsyncClient` and `cloudWatchAsyncClient` on the endpoint.
+
+If a route previously relied on the old credential selection (which used
+`profileCredentialsName` or `sessionToken` without requiring the corresponding
+`useProfileCredentialsProvider`/`useSessionCredentials` flags), it now needs those flags set.
+
 === camel-aws2-translate - a String CamelAwsTranslateTerminologyNames header is used, and other types fail
 
 The `CamelAwsTranslateTerminologyNames` header can now be a `String` with one terminology name or names separated by
