@@ -1211,6 +1211,18 @@ class CatalogDocsTest {
     }
 
     @Test
+    void aSearchOfAllKindsSaysTheKameletsWereNotSearched() {
+        KameletDefinitions.setTestCatalog("9.9.7-test", Map.of());
+        try {
+            CamelCatalog catalog = new DefaultCamelCatalog();
+            String json = CatalogDocs.find(catalog, "s3", null, 0, "9.9.7-test", null).toJson();
+            assertTrue(json.contains("Kamelet catalog 9.9.7-test could not be loaded"), json);
+        } finally {
+            KameletDefinitions.setTestCatalog("9.9.7-test", null);
+        }
+    }
+
+    @Test
     void aNameThatIsNotFoundSaysTheKameletsWereNotSearched() {
         KameletDefinitions.setTestCatalog("9.9.8-test", Map.of());
         try {

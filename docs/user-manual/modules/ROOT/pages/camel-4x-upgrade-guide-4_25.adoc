@@ -1288,8 +1288,8 @@ These tools of the Camel CLI MCP server (`camel mcp`) are removed:
 The following tools are removed as well, their work now part of another tool:
 
 * `camel_catalog_kamelets`: call `camel_catalog_find` with `kind=kamelet`. The `filter` argument is now `term`
-  (omit it to list), and `type`, `limit` and `kameletsVersion` are unchanged. The Kamelets are in `matches`, not
-  `kamelets`, and there is no `count` field.
+  (omit it to list), and `type` and `kameletsVersion` are unchanged. With a `term`, the default `limit` is 10 (before
+  50). The Kamelets are in `matches`, not `kamelets`.
 * `camel_catalog_kamelet_doc`: call `camel_catalog_doc` with the Kamelet as `name` (before `kamelet`). The options
   are in `properties`, not `options`, and `enumValues` is now `enum`. The answer also has `yaml`, how to write the
   Kamelet.
@@ -1299,8 +1299,8 @@ The following tools are removed as well, their work now part of another tool:
   `directory` when not given. The `platformBom` argument is not available.
 * `camel_route_context`: call `camel_project_overview` with the route as `content` (before `route`) and `file`
   naming its DSL, such as `route.xml` (before `format`). The answer has `routes` with their steps, `components` and
-  `eips`, each with its `name`, `title` and `description`. The `runtime` and `platformBom` arguments are not
-  available.
+  `eips`, each with its `name`, `title` and `description`. The `label`, `syntax`, `producerOnly`, `consumerOnly`,
+  `summary` and `format` fields, and the `runtime` and `platformBom` arguments, are not available.
 
 `camel_migration_wildfly_karaf` has new arguments. The `pomContent` and `sanitizePom` arguments are replaced by the
 required `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`). The answer no longer has `sourceCamelVersion`

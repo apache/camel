@@ -1662,6 +1662,9 @@ public final class CatalogDocs {
         }
         result.put("matches", matches);
         result.put("count", matches.size());
+        if (kind == null && KameletDefinitions.catalog(kameletsVersion).isEmpty()) {
+            result.put("note", kameletCatalogNotLoaded(kameletsVersion).getString("error"));
+        }
         if (matches.isEmpty()) {
             result.put("message", "Nothing in the catalog matches '" + term + "'");
         } else if (header != null) {

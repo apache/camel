@@ -785,9 +785,15 @@ public final class AuthoringTools {
         return result;
     }
 
+    /** The file name of route content given without one: its extension picks the DSL. */
+    private static String defaultRouteName(String content) {
+        String extension = RouteComponents.extension(null, content);
+        return "yaml".equals(extension) ? "route.camel.yaml" : "route." + extension;
+    }
+
     /** The routes of a source given as content, with the components and EIPs they use. */
     private static JsonObject describeRoute(ToolContext ctx, String file, String content) {
-        String name = file == null || file.isBlank() ? "route.camel.yaml" : file.trim();
+        String name = file == null || file.isBlank() ? defaultRouteName(content) : file.trim();
         CamelCatalog catalog = ctx.catalog();
         JsonArray routes = new JsonArray();
         JsonArray steps = null;

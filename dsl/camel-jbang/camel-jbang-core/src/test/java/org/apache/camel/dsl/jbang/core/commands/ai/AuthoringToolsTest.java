@@ -826,6 +826,12 @@ class AuthoringToolsTest {
     }
 
     @Test
+    void theDslIsReadFromTheContentWhenNoFileIsGiven() {
+        assertDescribed(call("camel_project_overview", new ToolContext(), Map.of("content", DESCRIBED_XML)));
+        assertDescribed(call("camel_project_overview", new ToolContext(), Map.of("content", DESCRIBED_JAVA)));
+    }
+
+    @Test
     void contentWithoutARouteIsAnError() {
         ToolContext ctx = new ToolContext();
         Map<String, Object> args = Map.of("content", "hello");

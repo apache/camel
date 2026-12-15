@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.assist;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -119,6 +120,10 @@ public final class KameletDefinitions {
     private static final Map<String, AtomicInteger> TEST_LOOKUPS = new ConcurrentHashMap<>();
 
     private static volatile Function<String, Map<String, Object>> testLoader;
+    // when a catalog could not be loaded, so that offline not every lookup tries to download it again
+    private static final Map<String, Long> FAILED = new ConcurrentHashMap<>();
+    private static final Duration RETRY_AFTER = Duration.ofSeconds(30);
+    private static volatile Duration retryAfter = RETRY_AFTER;
 
     private KameletDefinitions() {
     }
@@ -173,7 +178,7 @@ public final class KameletDefinitions {
         if (version == null) {
             return Map.of();
         }
-        Map<String, Definition> answer = CATALOGS.computeIfAbsent(version, KameletDefinitions::loadCatalog);
+        Map<String, Definition> answer = CATALOGS.computeIfAbsent(version, KameletDefinitions::loadUnlessJustFailed);
         return answer != null ? answer : Map.of();
     }
 
@@ -240,6 +245,26 @@ public final class KameletDefinitions {
     /** What reads the Kamelets of a version instead of the download, for tests; null for the download. */
     static void setTestLoader(Function<String, Map<String, Object>> loader) {
         testLoader = loader;
+        FAILED.clear();
+    }
+
+    /** How long a failed load is remembered, for tests; null for the default. */
+    static void setTestRetryAfter(Duration wait) {
+        retryAfter = wait != null ? wait : RETRY_AFTER;
+    }
+
+    private static Map<String, Definition> loadUnlessJustFailed(String version) {
+        Long failed = FAILED.get(version);
+        if (failed != null && System.nanoTime() - failed < retryAfter.toNanos()) {
+            return null;
+        }
+        Map<String, Definition> answer = loadCatalog(version);
+        if (answer == null) {
+            FAILED.put(version, System.nanoTime());
+        } else {
+            FAILED.remove(version);
+        }
+        return answer;
     }
 
     /** The Kamelets of a version, or null when the catalog cannot be read, so that nothing is cached. */

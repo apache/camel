@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.assist;
 
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.AfterEach;
@@ -28,11 +29,12 @@ class KameletDefinitionsTest {
     @AfterEach
     void realLoader() {
         KameletDefinitions.setTestLoader(null);
+        KameletDefinitions.setTestRetryAfter(null);
     }
 
-    /** CAMEL-28346: a catalog that could not be downloaded once is asked for again. */
+    /** CAMEL-28346: a catalog that could not be downloaded is asked for again, but not by every lookup. */
     @Test
-    void aFailedLoadIsNotCached() {
+    void aFailedLoadIsRetriedAfterAWhile() {
         AtomicInteger calls = new AtomicInteger();
         KameletDefinitions.setTestLoader(version -> {
             calls.incrementAndGet();
@@ -40,6 +42,10 @@ class KameletDefinitionsTest {
         });
 
         assertThat(KameletDefinitions.catalog("9.9.9-test")).isEmpty();
+        assertThat(KameletDefinitions.catalog("9.9.9-test")).isEmpty();
+        assertThat(calls).hasValue(1);
+
+        KameletDefinitions.setTestRetryAfter(Duration.ZERO);
         assertThat(KameletDefinitions.catalog("9.9.9-test")).isEmpty();
         assertThat(calls).hasValue(2);
     }
