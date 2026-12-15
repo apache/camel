@@ -76,7 +76,7 @@ public final class CamelUpdate implements Update {
         String artifactId = getArtifactCoordinates();
         String version = updateMixin.version;
         MavenArtifact recipes = downloadRecipes(artifactId, version);
-        // the version of the jar when the requested version is LATEST, RELEASE or a range
+        // the version of the jar when the requested version is LATEST or RELEASE
         String recipesVersion = isVersionSelector(version) && recipes.getGav().getVersion() != null
                 ? recipes.getGav().getVersion() : version;
         Path jar = recipes.getFile().toPath();
@@ -86,10 +86,11 @@ public final class CamelUpdate implements Update {
     }
 
     /**
-     * Whether a version selects a version from the repository metadata: LATEST, RELEASE or a range.
+     * Whether a version selects a version from the repository metadata: LATEST or RELEASE (the downloader does not
+     * resolve version ranges).
      */
     private static boolean isVersionSelector(String version) {
-        return "LATEST".equals(version) || "RELEASE".equals(version) || version.startsWith("[") || version.startsWith("(");
+        return "LATEST".equals(version) || "RELEASE".equals(version);
     }
 
     /**
