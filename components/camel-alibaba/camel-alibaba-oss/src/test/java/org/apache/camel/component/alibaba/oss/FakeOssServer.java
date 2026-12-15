@@ -26,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -46,6 +47,10 @@ import com.sun.net.httpserver.HttpServer;
  * an IP address. The server records each request. For a large object it makes the content while it sends it, and it
  * counts the bytes that it wrote. It checks no signature. It is no model of the whole service: it has what the tests
  * use.
+ * <p>
+ * For each object, the server keeps these headers of its put: Content-Type, Content-Encoding, Content-Disposition,
+ * Cache-Control, and each header whose name starts with x-oss-meta-. It keeps the name of a user metadata in lower
+ * case. It sends the kept headers with the answer of a get and of a head. A copy keeps them, as it keeps the object.
  */
 final class FakeOssServer implements AutoCloseable {
 
@@ -53,6 +58,12 @@ final class FakeOssServer implements AutoCloseable {
     static final String ACCESS_KEY_ID = "made-up-access-key-id";
     static final String ACCESS_KEY_SECRET = "made-up-access-key-secret";
     static final String REGION = "made-up-region";
+
+    // the headers of a put that the server keeps, besides the user metadata
+    private static final List<String> KEPT_HEADERS
+            = List.of("Content-Type", "Content-Encoding", "Content-Disposition", "Cache-Control");
+    // the start of the name of each header of a user metadata
+    private static final String USER_METADATA = "x-oss-meta-";
 
     // the Credential of a V4 Authorization header: Credential=<AccessKey ID>/<date>/<region>/oss/aliyun_v4_request
     private static final Pattern CREDENTIAL = Pattern.compile("Credential=([^/,]*)/[^/,]*/([^/,]*)/");
@@ -64,8 +75,9 @@ final class FakeOssServer implements AutoCloseable {
     record Request(String method, String path, String query, String accessKeyId, String region) {
     }
 
-    // the content and the size of an object. A large object has no content, as the server makes it while it sends it
-    private record StoredObject(byte[] content, long size) {
+    // the content, the size and the kept headers of an object. A large object has no content, as the server makes it
+    // while it sends it
+    private record StoredObject(byte[] content, long size, Map<String, String> headers) {
     }
 
     // the objects of each bucket, by key
@@ -92,7 +104,7 @@ final class FakeOssServer implements AutoCloseable {
      * The URI of a Camel endpoint whose client sends to this server, with the made-up region and AccessKey pair.
      */
     String uri(String bucketName) {
-        return "alibaba-oss:" + bucketName + "?endpoint=http://127.0.0.1:" + server.getAddress().getPort()
+        return "alibaba-oss:" + bucketName + "?endpoint=" + address()
                + "&region=" + REGION + "&accessKey=" + ACCESS_KEY_ID + "&secretKey=" + ACCESS_KEY_SECRET;
     }
 
@@ -104,7 +116,15 @@ final class FakeOssServer implements AutoCloseable {
     }
 
     void putObject(String bucketName, String key, byte[] content) {
-        bucket(bucketName).put(key, new StoredObject(content, content.length));
+        putObject(bucketName, key, content, Map.of());
+    }
+
+    /**
+     * Adds an object with headers, as a put with these headers adds it. The server keeps only the headers that it keeps
+     * of a put.
+     */
+    void putObject(String bucketName, String key, byte[] content, Map<String, String> headers) {
+        bucket(bucketName).put(key, new StoredObject(content, content.length, keptHeaders(headers)));
     }
 
     /**
@@ -112,7 +132,7 @@ final class FakeOssServer implements AutoCloseable {
      * size.
      */
     void putLargeObject(String bucketName, String key, long size) {
-        bucket(bucketName).put(key, new StoredObject(null, size));
+        bucket(bucketName).put(key, new StoredObject(null, size, Map.of()));
     }
 
     /**
@@ -121,6 +141,14 @@ final class FakeOssServer implements AutoCloseable {
     byte[] content(String bucketName, String key) {
         StoredObject object = bucket(bucketName).get(key);
         return object != null ? object.content() : null;
+    }
+
+    /**
+     * The headers that the server keeps for an object, or null for a key that the bucket does not have.
+     */
+    Map<String, String> headers(String bucketName, String key) {
+        StoredObject object = bucket(bucketName).get(key);
+        return object != null ? object.headers() : null;
     }
 
     /**
@@ -178,7 +206,9 @@ final class FakeOssServer implements AutoCloseable {
         if (method.equals("PUT") && copySource != null) {
             copyObject(http, bucket, key, copySource);
         } else if (method.equals("PUT")) {
-            bucket.put(key, new StoredObject(sent, sent.length));
+            Map<String, String> headers = new HashMap<>();
+            http.getRequestHeaders().forEach((name, values) -> headers.put(name, values.get(0)));
+            bucket.put(key, new StoredObject(sent, sent.length, keptHeaders(headers)));
             http.sendResponseHeaders(200, -1);
         } else if (method.equals("DELETE")) {
             bucket.remove(key);
@@ -186,14 +216,35 @@ final class FakeOssServer implements AutoCloseable {
         } else if (object == null) {
             error(http, 404, "NoSuchKey", "The specified key does not exist.");
         } else if (method.equals("HEAD")) {
+            object.headers().forEach(http.getResponseHeaders()::add);
             http.getResponseHeaders().add("Content-Length", String.valueOf(object.size()));
             http.sendResponseHeaders(200, -1);
         } else if (object.content() == null) {
+            object.headers().forEach(http.getResponseHeaders()::add);
             sendLargeObject(http, object.size());
         } else {
+            object.headers().forEach(http.getResponseHeaders()::add);
             http.sendResponseHeaders(200, object.content().length);
             http.getResponseBody().write(object.content());
         }
+    }
+
+    /**
+     * The headers that the server keeps of a put: the four of KEPT_HEADERS under these names, and each user metadata
+     * with its name in lower case. A name can come in any case.
+     */
+    private static Map<String, String> keptHeaders(Map<String, String> headers) {
+        Map<String, String> kept = new HashMap<>();
+        headers.forEach((name, value) -> {
+            String lowerCase = name.toLowerCase(Locale.ROOT);
+            if (lowerCase.startsWith(USER_METADATA)) {
+                kept.put(lowerCase, value);
+            } else {
+                KEPT_HEADERS.stream().filter(name::equalsIgnoreCase).findFirst()
+                        .ifPresent(keptName -> kept.put(keptName, value));
+            }
+        });
+        return Map.copyOf(kept);
     }
 
     private void copyObject(HttpExchange http, NavigableMap<String, StoredObject> bucket, String key, String copySource)

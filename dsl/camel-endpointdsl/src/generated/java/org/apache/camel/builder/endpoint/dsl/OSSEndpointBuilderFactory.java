@@ -1780,7 +1780,11 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssContentLength";
         }
         /**
-         * The type of content stored in the object.
+         * The content type of the object. The consumer sets it for a consumed
+         * object, and the producer for getObject. putObject stores it as the
+         * content type of the object. When it is not set, the SDK client
+         * derives the content type from the extension of the object name by
+         * default.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1790,6 +1794,63 @@ public interface OSSEndpointBuilderFactory {
          */
         public String alibabaOssContentType() {
             return "CamelAlibabaOssContentType";
+        }
+        /**
+         * The content encoding of the object, for example gzip. The consumer
+         * sets it for a consumed object, and the producer for getObject.
+         * putObject stores it with the object.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code AlibabaOssContentEncoding}.
+         */
+        public String alibabaOssContentEncoding() {
+            return "CamelAlibabaOssContentEncoding";
+        }
+        /**
+         * The content disposition of the object, for example attachment. The
+         * consumer sets it for a consumed object, and the producer for
+         * getObject. putObject stores it with the object.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code AlibabaOssContentDisposition}.
+         */
+        public String alibabaOssContentDisposition() {
+            return "CamelAlibabaOssContentDisposition";
+        }
+        /**
+         * The cache control of the object, for example no-cache. The consumer
+         * sets it for a consumed object, and the producer for getObject.
+         * putObject stores it with the object.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code AlibabaOssCacheControl}.
+         */
+        public String alibabaOssCacheControl() {
+            return "CamelAlibabaOssCacheControl";
+        }
+        /**
+         * The user metadata of the object, as a Map of names and text values. A
+         * name has no x-oss-meta- prefix. The consumer sets it for a consumed
+         * object, and the producer for getObject. putObject stores it with the
+         * object.
+         * 
+         * The option is a: {@code Map<String, String>} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code AlibabaOssMetadata}.
+         */
+        public String alibabaOssMetadata() {
+            return "CamelAlibabaOssMetadata";
         }
         /**
          * The name of the object. The consumer sets it for a consumed object,

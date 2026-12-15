@@ -20,6 +20,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -42,6 +43,7 @@ import com.aliyun.sdk.service.oss2.models.PutObjectRequest;
 import com.aliyun.sdk.service.oss2.models.PutObjectResult;
 import com.aliyun.sdk.service.oss2.transport.BinaryData;
 import org.apache.camel.Exchange;
+import org.apache.camel.TypeConverter;
 import org.apache.camel.WrappedFile;
 import org.apache.camel.component.alibaba.common.OpenApiClientSupport;
 import org.apache.camel.component.alibaba.oss.constants.OSSHeaders;
@@ -143,6 +145,7 @@ public class OSSProducer extends DefaultProducer {
 
         PutObjectRequest.Builder requestBuilder = PutObjectRequest.newBuilder()
                 .bucket(clientConfigurations.bucketName());
+        setObjectMetadata(requestBuilder, exchange);
 
         if (body instanceof File file) {
             String objectName = clientConfigurations.objectName();
@@ -185,6 +188,66 @@ public class OSSProducer extends DefaultProducer {
                 }
             }
         }
+    }
+
+    /**
+     * Sets on the request what the headers of the message say about the object: the content type, the content encoding,
+     * the content disposition, the cache control and the user metadata. A header that is not set, or that is empty,
+     * sets nothing.
+     */
+    private static void setObjectMetadata(PutObjectRequest.Builder requestBuilder, Exchange exchange) {
+        String contentType = exchange.getMessage().getHeader(OSSHeaders.CONTENT_TYPE, String.class);
+        if (ObjectHelper.isNotEmpty(contentType)) {
+            requestBuilder.contentType(contentType);
+        }
+        String contentEncoding = exchange.getMessage().getHeader(OSSHeaders.CONTENT_ENCODING, String.class);
+        if (ObjectHelper.isNotEmpty(contentEncoding)) {
+            requestBuilder.contentEncoding(contentEncoding);
+        }
+        String contentDisposition = exchange.getMessage().getHeader(OSSHeaders.CONTENT_DISPOSITION, String.class);
+        if (ObjectHelper.isNotEmpty(contentDisposition)) {
+            requestBuilder.contentDisposition(contentDisposition);
+        }
+        String cacheControl = exchange.getMessage().getHeader(OSSHeaders.CACHE_CONTROL, String.class);
+        if (ObjectHelper.isNotEmpty(cacheControl)) {
+            requestBuilder.cacheControl(cacheControl);
+        }
+        Map<String, String> metadata = userMetadataOf(exchange);
+        if (!metadata.isEmpty()) {
+            requestBuilder.metadata(metadata);
+        }
+    }
+
+    /**
+     * Returns the user metadata of the CamelAlibabaOssMetadata header, with each name and each value as a text. Returns
+     * an empty Map when the header is not set or empty. Fails when the header has another value that is no Map, or an
+     * entry without a name or without a value.
+     */
+    private static Map<String, String> userMetadataOf(Exchange exchange) {
+        Object header = exchange.getMessage().getHeader(OSSHeaders.METADATA);
+        if (ObjectHelper.isEmpty(header)) {
+            return Map.of();
+        }
+        if (!(header instanceof Map<?, ?> map)) {
+            throw new IllegalArgumentException(
+                    "The " + OSSHeaders.METADATA + " header must be a Map, but it is a "
+                                               + header.getClass().getTypeName());
+        }
+        TypeConverter typeConverter = exchange.getContext().getTypeConverter();
+        Map<String, String> metadata = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            String name = typeConverter.convertTo(String.class, exchange, entry.getKey());
+            if (ObjectHelper.isEmpty(name)) {
+                throw new IllegalArgumentException("The " + OSSHeaders.METADATA + " header has an entry without a name");
+            }
+            String value = typeConverter.convertTo(String.class, exchange, entry.getValue());
+            if (value == null) {
+                throw new IllegalArgumentException(
+                        "The " + OSSHeaders.METADATA + " header has no value for the name " + name);
+            }
+            metadata.put(name, value);
+        }
+        return metadata;
     }
 
     /**
@@ -380,6 +443,9 @@ public class OSSProducer extends DefaultProducer {
         map.put("eTag", result.eTag());
         map.put("contentLength", result.contentLength());
         map.put("contentType", result.contentType());
+        map.put("contentEncoding", result.contentEncoding());
+        map.put("contentDisposition", result.contentDisposition());
+        map.put("cacheControl", result.cacheControl());
         map.put("contentMd5", result.contentMd5());
         map.put("lastModified", result.lastModified());
         map.put("storageClass", result.storageClass());
