@@ -146,14 +146,12 @@ class DoclingCliOutputHeaderTest extends CamelTestSupport {
         });
 
         // Send a String body (not a file path, not a URL) — the producer should write it to a temp file
-        // and set the TEMP_INPUT_PROPERTY during processing, then clear it after
+        // and set the TEMP_INPUT_PROPERTY during processing. The marker is cleared at the start of each
+        // getInputPath call, so it does not need to be removed after the exchange completes.
         Exchange result = template.send("direct:temp-input", exchange -> exchange.getIn().setBody("some document content"));
 
         // With contentInBody=true the producer reads the output content and returns it
         assertThat(result.getIn().getBody(String.class)).isEqualTo("# Hello\n");
-
-        // The TEMP_INPUT_PROPERTY must be cleared by executeDoclingCommand after the exchange completes
-        assertThat(result.getProperty(DoclingProducer.TEMP_INPUT_PROPERTY)).isNull();
     }
 
     // ------------------------------------------------------------ helpers
