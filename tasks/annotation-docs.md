@@ -53,7 +53,7 @@ header constants). An option counts as described when one of its annotations has
    description part and keeps tags such as `@deprecated`. Do not edit that Javadoc by hand: change the annotation and
    build again.
 
-Also:
+### Other rules
 
 - Change only description texts: no option names, default values, labels or types. If you find such a problem, report
   it in the pull request description.
