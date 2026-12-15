@@ -76,8 +76,11 @@ public class DefaultLSResourceResolver implements LSResourceResolver {
             resourceURI = relatedURI;
         } else {
             // If systemId already carries a scheme, use it as-is regardless of baseURI.
-            String resolvedSystemId = getUri(systemId);
-            if (!resolvedSystemId.equals(systemId)) {
+            // Use hasScheme() directly (after lower-casing for RFC 3986 case-insensitivity) rather
+            // than comparing getUri(systemId) to systemId: when resourcePath is null, getUri()
+            // returns systemId unchanged even for a relative systemId, so the equality check
+            // cannot distinguish relative from absolute in that case.
+            if (!ResourceHelper.hasScheme(systemId.toLowerCase(Locale.ROOT))) {
                 // systemId was relative: resolve relative to relatedURI
                 String relatedPath = relatedURIMap.get(baseURI);
                 if (relatedPath == null) {
@@ -94,8 +97,8 @@ public class DefaultLSResourceResolver implements LSResourceResolver {
                 }
             } else {
                 // systemId has an absolute scheme: use it directly
-                relatedURI = resolvedSystemId;
-                resourceURI = resolvedSystemId;
+                relatedURI = systemId;
+                resourceURI = systemId;
             }
         }
         return new DefaultLSInput(publicId, systemId, baseURI, resourceURI);
