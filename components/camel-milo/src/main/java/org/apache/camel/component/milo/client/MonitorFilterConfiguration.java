@@ -55,6 +55,11 @@ public class MonitorFilterConfiguration implements Cloneable {
         return monitorFilterType;
     }
 
+    /**
+     * The filter of the monitored items of the consumer. The value dataChangeFilter sets a DataChangeFilter built from
+     * the dataChangeFilterTrigger, dataChangeFilterDeadbandType and dataChangeFilterDeadbandValue options. If not set,
+     * the monitored items have no filter.
+     */
     public void setMonitorFilterType(MonitorFilterType monitorFilterType) {
         this.monitorFilterType = monitorFilterType;
     }
@@ -63,6 +68,10 @@ public class MonitorFilterConfiguration implements Cloneable {
         return dataChangeFilterDeadbandType;
     }
 
+    /**
+     * The deadband type of the DataChangeFilter: 0 for none, 1 for an absolute deadband, 2 for a percentage of the EU
+     * range of the node. Only used when monitorFilterType is dataChangeFilter.
+     */
     public void setDataChangeFilterDeadbandType(Integer dataChangeFilterDeadbandType) {
         if (dataChangeFilterDeadbandType == null) {
             throw new IllegalArgumentException("dataChangeFilterDeadbandType must not be null");
@@ -74,6 +83,10 @@ public class MonitorFilterConfiguration implements Cloneable {
         return dataChangeFilterDeadbandValue;
     }
 
+    /**
+     * The deadband of the DataChangeFilter: a change of the value that is not larger than the deadband is not reported.
+     * Its unit depends on dataChangeFilterDeadbandType. Only used when monitorFilterType is dataChangeFilter.
+     */
     public void setDataChangeFilterDeadbandValue(Double dataChangeFilterDeadbandValue) {
         this.dataChangeFilterDeadbandValue = dataChangeFilterDeadbandValue;
     }
@@ -82,6 +95,11 @@ public class MonitorFilterConfiguration implements Cloneable {
         return dataChangeFilterTrigger;
     }
 
+    /**
+     * The changes that the DataChangeFilter reports: Status for a change of the status, StatusValue also for a change
+     * of the value, and StatusValueTimestamp also for a change of the source timestamp. Only used when
+     * monitorFilterType is dataChangeFilter.
+     */
     public void setDataChangeFilterTrigger(DataChangeTrigger dataChangeFilterTrigger) {
         this.dataChangeFilterTrigger = dataChangeFilterTrigger;
     }

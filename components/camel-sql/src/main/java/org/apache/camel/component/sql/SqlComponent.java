@@ -53,7 +53,7 @@ public class SqlComponent extends HealthCheckComponent implements SecretRotation
                             + " values), or a BeanPropertyRowMapper with outputClass.")
     private RowMapperFactory rowMapperFactory;
     @Metadata(label = "advanced",
-              description = "Whether to detect the network address location of the Database on startup."
+              description = "Whether to detect the network address location of the database on startup."
                             + " This information is gathered via reflection on the DataSource, and is vendor specific."
                             + " This option can be used to turn this off.",
               defaultValue = "true")
@@ -178,6 +178,9 @@ public class SqlComponent extends HealthCheckComponent implements SecretRotation
                 source);
     }
 
+    /**
+     * The DataSource to use to connect to the database, for the endpoints that do not set their own.
+     */
     public void setDataSource(DataSource dataSource) {
         this.dataSource = dataSource;
     }
@@ -186,6 +189,11 @@ public class SqlComponent extends HealthCheckComponent implements SecretRotation
         return dataSource;
     }
 
+    /**
+     * Whether to replace the placeholder of the endpoints (the placeholder option, # by default) with ? in their
+     * queries: the query and the onConsume, onConsumeFailed and onConsumeBatchComplete queries. This is the default for
+     * all sql endpoints and can be overridden per endpoint.
+     */
     public void setUsePlaceholder(boolean usePlaceholder) {
         this.usePlaceholder = usePlaceholder;
     }
@@ -198,6 +206,11 @@ public class SqlComponent extends HealthCheckComponent implements SecretRotation
         return rowMapperFactory;
     }
 
+    /**
+     * A custom RowMapperFactory that creates the Spring RowMapper of the rows, for the endpoints that do not set their
+     * own. By default, a ColumnMapRowMapper (a Map of the column names and their values), or a BeanPropertyRowMapper
+     * with outputClass.
+     */
     public void setRowMapperFactory(RowMapperFactory rowMapperFactory) {
         this.rowMapperFactory = rowMapperFactory;
     }
@@ -218,6 +231,11 @@ public class SqlComponent extends HealthCheckComponent implements SecretRotation
         return batchAutoCommitDisabled;
     }
 
+    /**
+     * Whether a batch (batch=true) turns off auto-commit on the connection, runs the batch and commits it at the end
+     * (or rolls it back when it fails), then turns auto-commit on again. This can improve the performance of a batch a
+     * lot. Not done when the exchange is transacted, as the transaction commits.
+     */
     public void setBatchAutoCommitDisabled(boolean batchAutoCommitDisabled) {
         this.batchAutoCommitDisabled = batchAutoCommitDisabled;
     }
@@ -231,13 +249,20 @@ public class SqlComponent extends HealthCheckComponent implements SecretRotation
     }
 
     /**
-     * Whether to allow overriding the endpoint-configured SQL query with the {@code CamelSqlQuery} header. Disabled by
-     * default; this is the default for all sql endpoints and can be overridden per endpoint.
+     * Whether to allow overriding the endpoint-configured SQL query with the CamelSqlQuery header. Disabled by default;
+     * enable it only when the header source is trusted, since it lets a message choose the executed SQL. This is the
+     * default for all sql endpoints and can be overridden per endpoint.
      */
     public void setAllowQueryFromHeader(boolean allowQueryFromHeader) {
         this.allowQueryFromHeader = allowQueryFromHeader;
     }
 
+    /**
+     * The number of rows that the JDBC driver fetches from the database at a time when more rows are needed
+     * (Statement.setFetchSize), for the endpoints that do not set their own. It is a hint that the driver may ignore: a
+     * higher value reads a large result faster at the cost of memory. 0 (the default) does not set it, so the driver
+     * default applies.
+     */
     public void setFetchSize(int fetchSize) {
         this.fetchSize = fetchSize;
     }

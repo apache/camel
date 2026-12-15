@@ -83,7 +83,11 @@ public class MiloClientConfiguration implements Cloneable {
                             + " is used.")
     private Long requestTimeout;
 
-    @UriParam(label = "client", defaultValue = "10000")
+    @UriParam(label = "client", defaultValue = "10000",
+              description = "The delay in milliseconds before the client tries again to connect to the server after "
+                            + "an attempt failed, and between two attempts to create the monitored items that the "
+                            + "server refused. Neither attempt is made while the OPC UA client recovers a lost "
+                            + "session on its own.")
     private long reconnectTimeout = 10_000;
 
     @UriParam(label = "client",
@@ -157,19 +161,40 @@ public class MiloClientConfiguration implements Cloneable {
                             + " use different connections.")
     private Double requestedPublishingInterval = DEFAULT_REQUESTED_PUBLISHING_INTERVAL;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The username for authentication. Use this instead of embedding credentials in the "
+                            + "endpoint URI when the username contains special characters (such as ?, /, , &).")
     private String username;
 
-    @UriParam(label = "security", security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password for authentication. Use this instead of embedding credentials in the "
+                            + "endpoint URI when the password contains special characters (such as ?, /, , &).")
     private String password;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "The directory holding the trust list used to validate the certificate of the OPC UA "
+                            + "server, in the layout used by Eclipse Milo: trusted certificates in trusted/certs, "
+                            + "CRLs of trusted certificates in trusted/crl, certificates of issuing CAs in "
+                            + "issuer/certs and their CRLs in issuer/crl. The directories are created if they do not "
+                            + "exist. Besides the chain of trust, the validity period, the revocation by a CRL of the "
+                            + "trust list and the application URI of the server certificate are checked. A "
+                            + "certificate issued by a CA is refused when the trust list holds no CRL of that CA; an "
+                            + "empty CRL is enough. A server certificate that does not chain up to a trusted "
+                            + "certificate is written to rejected/certs, from where it can be moved to trusted/certs "
+                            + "once it has been checked.")
     private String trustListDirectory;
 
-    @UriParam(label = "security")
+    @UriParam(label = "security",
+              description = "A custom validator for the certificate of the OPC UA server. When set, it is used "
+                            + "instead of the trust list configured with trustListDirectory. Endpoints share a "
+                            + "connection only when they use the same validator instance.")
     private CertificateValidator certificateValidator;
 
-    @UriParam(label = "security", security = "insecure:ssl")
+    @UriParam(label = "security", security = "insecure:ssl",
+              description = "Whether to accept any certificate presented by the OPC UA server. This is insecure: "
+                            + "the connection is encrypted, but the client does not authenticate the server it talks "
+                            + "to. It only applies when neither certificateValidator nor trustListDirectory is "
+                            + "configured.")
     private boolean trustAllCertificates;
 
     public MiloClientConfiguration() {
@@ -217,6 +242,10 @@ public class MiloClientConfiguration implements Cloneable {
         return this.endpointUri;
     }
 
+    /**
+     * The URI of the discovery endpoint that the client gets the endpoint descriptions of the server from, instead of
+     * the endpoint URI. It takes precedence over discoveryEndpointSuffix.
+     */
     public void setDiscoveryEndpointUri(final String endpointDiscoveryUri) {
         this.discoveryEndpointUri = endpointDiscoveryUri;
     }
@@ -225,6 +254,10 @@ public class MiloClientConfiguration implements Cloneable {
         return this.discoveryEndpointUri;
     }
 
+    /**
+     * A suffix that the client appends to the endpoint URI to get the URI of the discovery endpoint, for example
+     * /discovery. Not used when discoveryEndpointUri is set.
+     */
     public void setDiscoveryEndpointSuffix(final String endpointDiscoverySuffix) {
         this.discoveryEndpointSuffix = endpointDiscoverySuffix;
     }
@@ -233,6 +266,11 @@ public class MiloClientConfiguration implements Cloneable {
         return this.discoveryEndpointSuffix;
     }
 
+    /**
+     * An ID that is part of the key of the shared connections: endpoints with the same endpoint URI,
+     * requestedPublishingInterval and clientId use the same connection to the server. Set a different value to give an
+     * endpoint a connection of its own.
+     */
     public void setClientId(final String clientId) {
         this.clientId = clientId;
     }
@@ -241,6 +279,9 @@ public class MiloClientConfiguration implements Cloneable {
         return this.clientId;
     }
 
+    /**
+     * The application name of the client, which it sends to the server in its application description.
+     */
     public void setApplicationName(final String applicationName) {
         this.applicationName = applicationName;
     }
@@ -249,6 +290,10 @@ public class MiloClientConfiguration implements Cloneable {
         return this.applicationName;
     }
 
+    /**
+     * The application URI of the client, which it sends to the server in its application description. With a client
+     * certificate, it should match the application URI in that certificate.
+     */
     public void setApplicationUri(final String applicationUri) {
         this.applicationUri = applicationUri;
     }
@@ -257,6 +302,9 @@ public class MiloClientConfiguration implements Cloneable {
         return this.applicationUri;
     }
 
+    /**
+     * The product URI of the client, which it sends to the server in its application description.
+     */
     public void setProductUri(final String productUri) {
         this.productUri = productUri;
     }
@@ -265,6 +313,9 @@ public class MiloClientConfiguration implements Cloneable {
         return this.productUri;
     }
 
+    /**
+     * The timeout in milliseconds of a request to the server. If not set, the default of Eclipse Milo is used.
+     */
     public void setRequestTimeout(final Long requestTimeout) {
         this.requestTimeout = requestTimeout;
     }
@@ -289,6 +340,10 @@ public class MiloClientConfiguration implements Cloneable {
         return this.reconnectTimeout;
     }
 
+    /**
+     * The requested lifetime in milliseconds of the security token of the secure channel, after which the client renews
+     * it. If not set, the default of Eclipse Milo is used.
+     */
     public void setChannelLifetime(final Long channelLifetime) {
         this.channelLifetime = channelLifetime;
     }
@@ -297,6 +352,9 @@ public class MiloClientConfiguration implements Cloneable {
         return this.channelLifetime;
     }
 
+    /**
+     * The name of the session that the client creates on the server. If not set, Eclipse Milo generates one.
+     */
     public void setSessionName(final String sessionName) {
         this.sessionName = sessionName;
     }
@@ -305,6 +363,10 @@ public class MiloClientConfiguration implements Cloneable {
         return this.sessionName;
     }
 
+    /**
+     * The requested timeout in milliseconds of the session, after which the server closes a session without activity.
+     * If not set, the default of Eclipse Milo is used.
+     */
     public void setSessionTimeout(final Long sessionTimeout) {
         this.sessionTimeout = sessionTimeout;
     }
@@ -313,6 +375,10 @@ public class MiloClientConfiguration implements Cloneable {
         return this.sessionTimeout;
     }
 
+    /**
+     * The maximum number of publish requests that the client keeps pending at the server for its subscription. If not
+     * set, the default of Eclipse Milo is used.
+     */
     public void setMaxPendingPublishRequests(final Long maxPendingPublishRequests) {
         this.maxPendingPublishRequests = maxPendingPublishRequests;
     }
@@ -321,6 +387,10 @@ public class MiloClientConfiguration implements Cloneable {
         return this.maxPendingPublishRequests;
     }
 
+    /**
+     * The maximum size in bytes of a response message that the client accepts from the server. If not set, the default
+     * of Eclipse Milo is used.
+     */
     public void setMaxResponseMessageSize(final Long maxResponseMessageSize) {
         this.maxResponseMessageSize = maxResponseMessageSize;
     }
@@ -329,6 +399,10 @@ public class MiloClientConfiguration implements Cloneable {
         return this.maxResponseMessageSize;
     }
 
+    /**
+     * The URL of the key store with the certificate and the private key of the client, for example
+     * file:/etc/opcua/client.p12. A security policy other than None needs it.
+     */
     public void setKeyStoreUrl(String keyStoreUrl) {
         this.keyStoreUrl = keyStoreUrl;
     }
@@ -337,6 +411,9 @@ public class MiloClientConfiguration implements Cloneable {
         return this.keyStoreUrl;
     }
 
+    /**
+     * The type of the key store of keyStoreUrl, as a java.security.KeyStore type. The default is PKCS12.
+     */
     public void setKeyStoreType(final String keyStoreType) {
         this.keyStoreType = keyStoreType;
     }
@@ -345,6 +422,10 @@ public class MiloClientConfiguration implements Cloneable {
         return this.keyStoreType;
     }
 
+    /**
+     * The alias of the private key and its certificate in the key store. It can be omitted when the key store holds a
+     * single entry.
+     */
     public void setKeyAlias(final String keyAlias) {
         this.keyAlias = keyAlias;
     }
@@ -353,6 +434,9 @@ public class MiloClientConfiguration implements Cloneable {
         return this.keyAlias;
     }
 
+    /**
+     * The password of the key store of keyStoreUrl.
+     */
     public void setKeyStorePassword(final String keyStorePassword) {
         this.keyStorePassword = keyStorePassword;
     }
@@ -361,6 +445,9 @@ public class MiloClientConfiguration implements Cloneable {
         return this.keyStorePassword;
     }
 
+    /**
+     * The password of the private key of keyAlias in the key store.
+     */
     public void setKeyPassword(final String keyPassword) {
         this.keyPassword = keyPassword;
     }
@@ -369,10 +456,22 @@ public class MiloClientConfiguration implements Cloneable {
         return this.keyPassword;
     }
 
+    /**
+     * A comma-separated list of the security policies that the client may use, as URIs or as names of
+     * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy, for example Basic256Sha256. Of the endpoints of the
+     * server with an allowed policy, the client uses the one with the highest security level. If not set, every policy
+     * is allowed, None included.
+     */
     public void setAllowedSecurityPolicies(final Set<String> allowedSecurityPolicies) {
         this.allowedSecurityPolicies = allowedSecurityPolicies;
     }
 
+    /**
+     * A comma-separated list of the security policies that the client may use, as URIs or as names of
+     * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy, for example Basic256Sha256. Of the endpoints of the
+     * server with an allowed policy, the client uses the one with the highest security level. If not set, every policy
+     * is allowed, None included.
+     */
     public void setAllowedSecurityPolicies(final String allowedSecurityPolicies) {
 
         // check if we are reset or set
@@ -414,6 +513,10 @@ public class MiloClientConfiguration implements Cloneable {
         return this.allowedSecurityPolicies;
     }
 
+    /**
+     * Whether to replace the host of the endpoint URL that the server reports with the host of the endpoint URI. Use it
+     * when the server reports a host name that the client cannot reach.
+     */
     public void setOverrideHost(boolean overrideHost) {
         this.overrideHost = overrideHost;
     }
@@ -422,6 +525,10 @@ public class MiloClientConfiguration implements Cloneable {
         return overrideHost;
     }
 
+    /**
+     * Whether to replace the port of the endpoint URL that the server reports with the port of the endpoint URI. Use it
+     * when the server reports a port that the client cannot reach.
+     */
     public void setOverridePort(boolean overridePort) {
         this.overridePort = overridePort;
     }
@@ -430,13 +537,17 @@ public class MiloClientConfiguration implements Cloneable {
         return overridePort;
     }
 
+    /**
+     * The publishing interval in milliseconds that the client requests for the subscription of its connection, which
+     * carries the values of the monitored nodes. Endpoints with different values use different connections.
+     */
     public void setRequestedPublishingInterval(Double requestedPublishingInterval) {
         this.requestedPublishingInterval = requestedPublishingInterval;
     }
 
     /**
      * The username for authentication. Use this instead of embedding credentials in the endpoint URI when the username
-     * contains special characters (such as {@code ?}, {@code /}, {@code @}, {@code &}).
+     * contains special characters (such as ?, /, , &amp;).
      */
     public void setUsername(final String username) {
         this.username = username;
@@ -448,7 +559,7 @@ public class MiloClientConfiguration implements Cloneable {
 
     /**
      * The password for authentication. Use this instead of embedding credentials in the endpoint URI when the password
-     * contains special characters (such as {@code ?}, {@code /}, {@code @}, {@code &}).
+     * contains special characters (such as ?, /, , &amp;).
      */
     public void setPassword(final String password) {
         this.password = password;

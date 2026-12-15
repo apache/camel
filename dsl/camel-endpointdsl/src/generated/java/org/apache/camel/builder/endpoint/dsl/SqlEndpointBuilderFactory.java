@@ -1252,12 +1252,13 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled then the populateStatement method from
+         * If enabled, then the populateStatement method from
          * org.apache.camel.component.sql.SqlPrepareStatementStrategy is always
-         * invoked, also if there is no expected parameters to be prepared. When
-         * this is false then the populateStatement is only invoked if there is
-         * 1 or more expected parameters to be set; for example this avoids
-         * reading the message body/headers for SQL queries with no parameters.
+         * invoked, also if there are no expected parameters to be prepared.
+         * When this is false, then the populateStatement is only invoked if
+         * there are one or more expected parameters to be set; for example,
+         * this avoids reading the message body/headers for SQL queries with no
+         * parameters.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1272,12 +1273,13 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled then the populateStatement method from
+         * If enabled, then the populateStatement method from
          * org.apache.camel.component.sql.SqlPrepareStatementStrategy is always
-         * invoked, also if there is no expected parameters to be prepared. When
-         * this is false then the populateStatement is only invoked if there is
-         * 1 or more expected parameters to be set; for example this avoids
-         * reading the message body/headers for SQL queries with no parameters.
+         * invoked, also if there are no expected parameters to be prepared.
+         * When this is false, then the populateStatement is only invoked if
+         * there are one or more expected parameters to be set; for example,
+         * this avoids reading the message body/headers for SQL queries with no
+         * parameters.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1975,12 +1977,13 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled then the populateStatement method from
+         * If enabled, then the populateStatement method from
          * org.apache.camel.component.sql.SqlPrepareStatementStrategy is always
-         * invoked, also if there is no expected parameters to be prepared. When
-         * this is false then the populateStatement is only invoked if there is
-         * 1 or more expected parameters to be set; for example this avoids
-         * reading the message body/headers for SQL queries with no parameters.
+         * invoked, also if there are no expected parameters to be prepared.
+         * When this is false, then the populateStatement is only invoked if
+         * there are one or more expected parameters to be set; for example,
+         * this avoids reading the message body/headers for SQL queries with no
+         * parameters.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1995,12 +1998,13 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled then the populateStatement method from
+         * If enabled, then the populateStatement method from
          * org.apache.camel.component.sql.SqlPrepareStatementStrategy is always
-         * invoked, also if there is no expected parameters to be prepared. When
-         * this is false then the populateStatement is only invoked if there is
-         * 1 or more expected parameters to be set; for example this avoids
-         * reading the message body/headers for SQL queries with no parameters.
+         * invoked, also if there are no expected parameters to be prepared.
+         * When this is false, then the populateStatement is only invoked if
+         * there are one or more expected parameters to be set; for example,
+         * this avoids reading the message body/headers for SQL queries with no
+         * parameters.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2462,12 +2466,13 @@ public interface SqlEndpointBuilderFactory {
         }
 
         /**
-         * If enabled then the populateStatement method from
+         * If enabled, then the populateStatement method from
          * org.apache.camel.component.sql.SqlPrepareStatementStrategy is always
-         * invoked, also if there is no expected parameters to be prepared. When
-         * this is false then the populateStatement is only invoked if there is
-         * 1 or more expected parameters to be set; for example this avoids
-         * reading the message body/headers for SQL queries with no parameters.
+         * invoked, also if there are no expected parameters to be prepared.
+         * When this is false, then the populateStatement is only invoked if
+         * there are one or more expected parameters to be set; for example,
+         * this avoids reading the message body/headers for SQL queries with no
+         * parameters.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2482,12 +2487,13 @@ public interface SqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * If enabled then the populateStatement method from
+         * If enabled, then the populateStatement method from
          * org.apache.camel.component.sql.SqlPrepareStatementStrategy is always
-         * invoked, also if there is no expected parameters to be prepared. When
-         * this is false then the populateStatement is only invoked if there is
-         * 1 or more expected parameters to be set; for example this avoids
-         * reading the message body/headers for SQL queries with no parameters.
+         * invoked, also if there are no expected parameters to be prepared.
+         * When this is false, then the populateStatement is only invoked if
+         * there are one or more expected parameters to be set; for example,
+         * this avoids reading the message body/headers for SQL queries with no
+         * parameters.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
