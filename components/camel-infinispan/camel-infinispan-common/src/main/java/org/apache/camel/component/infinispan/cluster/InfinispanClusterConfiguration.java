@@ -41,6 +41,9 @@ public abstract class InfinispanClusterConfiguration<C extends InfinispanConfigu
     }
 
     public void setLifespan(long lifespan) {
+        if (lifespan <= 0) {
+            throw new IllegalArgumentException("lifespan must be greater than 0");
+        }
         this.lifespan = lifespan;
     }
 

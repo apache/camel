@@ -105,12 +105,14 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
     @XmlAttribute
     @Metadata(label = "advanced",
               description = "Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma."
-                            + " When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name.")
+                            + " When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name."
+                            + " The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.")
     private String enableFeatures;
     @XmlAttribute
     @Metadata(label = "advanced",
               description = "Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma."
-                            + " When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name.")
+                            + " When using Jackson 3, a feature can be qualified with its enum class name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name."
+                            + " The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.")
     private String disableFeatures;
     @XmlAttribute
     @Metadata(javaType = "java.lang.Boolean",
@@ -120,7 +122,8 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
     private String allowUnmarshallType;
     @XmlAttribute
     @Metadata(label = "advanced",
-              description = "If set then Jackson will use the Timezone when marshalling/unmarshalling.")
+              description = "If set then Jackson will use the Timezone when marshalling/unmarshalling."
+                            + " Has no effect on the other JSON libraries, such as Gson and Fastjson.")
     private String timezone;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "org.apache.camel.component.jackson.SchemaResolver",
@@ -626,7 +629,7 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * To configure the date format while marshall or unmarshall Date fields in JSON using Gson.
+         * To configure the date format while marshall or unmarshall Date fields in JSON using Gson
          */
         public Builder dateFormatPattern(String dateFormatPattern) {
             this.dateFormatPattern = dateFormatPattern;
@@ -660,9 +663,7 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * To enable pretty printing output nicely formatted.
-         * <p>
-         * Is by default false.
+         * To enable pretty printing output nicely formatted. Is by default false.
          */
         public Builder prettyPrint(String prettyPrint) {
             this.prettyPrint = prettyPrint;
@@ -670,9 +671,7 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * To enable pretty printing output nicely formatted.
-         * <p>
-         * Is by default false.
+         * To enable pretty printing output nicely formatted. Is by default false.
          */
         public Builder prettyPrint(boolean prettyPrint) {
             this.prettyPrint = Boolean.toString(prettyPrint);
@@ -680,7 +679,7 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Class name of the java type to use when unmarshalling
+         * Class name of the java type to use when unmarshalling.
          */
         public Builder unmarshalTypeName(String unmarshalTypeName) {
             this.unmarshalTypeName = unmarshalTypeName;
@@ -723,8 +722,8 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson
-         * you can use JSON views to accomplish this. This option is to refer to the class which has @JsonView
-         * annotations
+         * you can use JSON views to accomplish this. This option is to refer to the class which has &#64;JsonView
+         * annotations.
          */
         public Builder jsonViewTypeName(String jsonViewTypeName) {
             this.jsonViewTypeName = jsonViewTypeName;
@@ -742,8 +741,8 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * If you want to marshal a pojo to JSON, and the pojo has some fields with null values. And you want to skip
-         * these null values, you can set this option to <code>NON_NULL</code>
+         * If you want to marshal a POJO to JSON, and the POJO has some fields with null values. And you want to skip
+         * these null values, you can set this option to NON_NULL.
          */
         public Builder include(String include) {
             this.include = include;
@@ -816,14 +815,10 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Set of features to enable on the Jackson <code>com.fasterxml.jackson.databind.ObjectMapper</code>.
-         * <p>
-         * The features should be a name that matches an enum from
-         * <code>com.fasterxml.jackson.databind.SerializationFeature</code>,
-         * <code>com.fasterxml.jackson.databind.DeserializationFeature</code>, or
-         * <code>com.fasterxml.jackson.databind.MapperFeature</code>
-         * <p>
-         * Multiple features can be separated by comma
+         * Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. When
+         * using Jackson 3, a feature can be qualified with its enum class name (e.g.
+         * SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name. The features are names of
+         * Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
          */
         public Builder enableFeatures(String enableFeatures) {
             this.enableFeatures = enableFeatures;
@@ -831,14 +826,10 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Set of features to disable on the Jackson <code>com.fasterxml.jackson.databind.ObjectMapper</code>.
-         * <p>
-         * The features should be a name that matches an enum from
-         * <code>com.fasterxml.jackson.databind.SerializationFeature</code>,
-         * <code>com.fasterxml.jackson.databind.DeserializationFeature</code>, or
-         * <code>com.fasterxml.jackson.databind.MapperFeature</code>
-         * <p>
-         * Multiple features can be separated by comma
+         * Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. When
+         * using Jackson 3, a feature can be qualified with its enum class name (e.g.
+         * SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the same name. The features are names of
+         * Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature.
          */
         public Builder disableFeatures(String disableFeatures) {
             this.disableFeatures = disableFeatures;
@@ -847,9 +838,8 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * If enabled then Jackson, Gson or JSON-B is allowed to attempt to use the CamelJacksonUnmarshalType,
-         * CamelGsonUnmarshalType or CamelJsonbUnmarshallType header during the unmarshalling.
-         * <p>
-         * This should only be enabled when desired to be used.
+         * CamelGsonUnmarshalType or CamelJsonbUnmarshallType header during the unmarshalling. This should only be
+         * enabled when desired to be used.
          */
         public Builder allowUnmarshallType(String allowUnmarshallType) {
             this.allowUnmarshallType = allowUnmarshallType;
@@ -858,9 +848,8 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * If enabled then Jackson, Gson or JSON-B is allowed to attempt to use the CamelJacksonUnmarshalType,
-         * CamelGsonUnmarshalType or CamelJsonbUnmarshallType header during the unmarshalling.
-         * <p>
-         * This should only be enabled when desired to be used.
+         * CamelGsonUnmarshalType or CamelJsonbUnmarshallType header during the unmarshalling. This should only be
+         * enabled when desired to be used.
          */
         public Builder allowUnmarshallType(boolean allowUnmarshallType) {
             this.allowUnmarshallType = Boolean.toString(allowUnmarshallType);
@@ -868,8 +857,8 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * If set then Jackson will use the Timezone when marshalling/unmarshalling. This option will have no effect on
-         * the others Json DataFormat, like gson and fastjson.
+         * If set then Jackson will use the Timezone when marshalling/unmarshalling. Has no effect on the other JSON
+         * libraries, such as Gson and Fastjson.
          */
         public Builder timezone(String timezone) {
             this.timezone = timezone;
@@ -878,7 +867,8 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * If set to true (and useDefaultObjectMapper is true) then Camel will look for a Jackson ObjectMapper in the
-         * registry, and use it when there is exactly one.
+         * registry, and use it when there is exactly one. The options of this data format that configure the mapper,
+         * such as include, prettyPrint, enableFeatures and disableFeatures, are not applied to that ObjectMapper.
          */
         public Builder autoDiscoverObjectMapper(String autoDiscoverObjectMapper) {
             this.autoDiscoverObjectMapper = autoDiscoverObjectMapper;
@@ -887,7 +877,8 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
 
         /**
          * If set to true (and useDefaultObjectMapper is true) then Camel will look for a Jackson ObjectMapper in the
-         * registry, and use it when there is exactly one.
+         * registry, and use it when there is exactly one. The options of this data format that configure the mapper,
+         * such as include, prettyPrint, enableFeatures and disableFeatures, are not applied to that ObjectMapper.
          */
         public Builder autoDiscoverObjectMapper(boolean autoDiscoverObjectMapper) {
             this.autoDiscoverObjectMapper = Boolean.toString(autoDiscoverObjectMapper);
@@ -903,7 +894,7 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * When not disabled, the SchemaResolver will be looked up into the registry
+         * When not disabled, the SchemaResolver will be looked up into the registry.
          */
         public Builder autoDiscoverSchemaResolver(String autoDiscoverSchemaResolver) {
             this.autoDiscoverSchemaResolver = autoDiscoverSchemaResolver;
@@ -911,7 +902,7 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * When not disabled, the SchemaResolver will be looked up into the registry
+         * When not disabled, the SchemaResolver will be looked up into the registry.
          */
         public Builder autoDiscoverSchemaResolver(boolean autoDiscoverSchemaResolver) {
             this.autoDiscoverSchemaResolver = Boolean.toString(autoDiscoverSchemaResolver);
@@ -928,11 +919,7 @@ public class JsonDataFormat extends DataFormatDefinition implements ContentTypeH
         }
 
         /**
-         * Jackson. Sets the maximum string length (in chars or bytes, depending on input context). The default is
-         * 20,000,000. This limit is not exact, the limit is applied when we increase internal buffer sizes and an
-         * exception will happen at sizes greater than this limit. Some text values that are a little bigger than the
-         * limit may be treated as valid but no text values with sizes less than or equal to this limit will be treated
-         * as invalid.
+         * Sets the maximum string length (in chars or bytes, depending on input context). The default is 20,000,000.
          */
         public Builder maxStringLength(String maxStringLength) {
             this.maxStringLength = maxStringLength;

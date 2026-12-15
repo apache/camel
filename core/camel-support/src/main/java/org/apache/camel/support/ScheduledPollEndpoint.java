@@ -59,8 +59,10 @@ public abstract class ScheduledPollEndpoint extends DefaultEndpoint {
               description = "Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details.")
     private boolean useFixedDelay = true;
     @UriParam(label = "consumer,advanced",
-              description = "A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation"
-                            + " to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel.")
+              description = "A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation"
+                            + " to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel."
+                            + " In other words the error occurred while the polling was gathering information, for instance access to a file network failed"
+                            + " so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it.")
     private PollingConsumerPollStrategy pollStrategy;
     @UriParam(defaultValue = "TRACE", label = "consumer,scheduler",
               description = "The consumer logs a start/complete log line when it polls. This option allows you to configure the logging level for that.")
@@ -72,13 +74,17 @@ public abstract class ScheduledPollEndpoint extends DefaultEndpoint {
               description = "If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages.")
     private boolean greedy;
     @UriParam(defaultValue = "none", label = "consumer,scheduler",
-              description = "To use a cron scheduler from either camel-spring or camel-quartz component. Use value spring or quartz for built in scheduler")
+              description = "The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the consumer,"
+                            + " spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as #myScheduler"
+                            + " uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a scheduler"
+                            + " other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not be in use.")
     private Object scheduler = "none";
     @UriParam(prefix = "scheduler.", multiValue = true, label = "consumer,scheduler",
               description = "To configure additional properties when using a custom scheduler or any of the Quartz, Spring based scheduler.")
     private Map<String, Object> schedulerProperties;
     @UriParam(label = "consumer,scheduler",
-              description = "Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool.")
+              description = "Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool."
+                            + " This option allows you to share a thread pool among multiple consumers.")
     private ScheduledExecutorService scheduledExecutorService;
     @UriParam(label = "consumer,scheduler",
               description = "To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row."
@@ -234,8 +240,6 @@ public abstract class ScheduledPollEndpoint extends DefaultEndpoint {
 
     /**
      * Milliseconds before the first poll starts.
-     * <p>
-     * The default value is 1000.
      */
     public void setInitialDelay(long initialDelay) {
         this.initialDelay = initialDelay;
@@ -247,8 +251,6 @@ public abstract class ScheduledPollEndpoint extends DefaultEndpoint {
 
     /**
      * Milliseconds before the next poll.
-     * <p>
-     * The default value is 500.
      */
     public void setDelay(long delay) {
         this.delay = delay;
@@ -288,11 +290,11 @@ public abstract class ScheduledPollEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to
-     * control error handling usually occurred during the poll operation before an Exchange have been created and being
-     * routed in Camel. In other words the error occurred while the polling was gathering information, for instance
-     * access to a file network failed so Camel cannot access it to scan for files. The default implementation will log
-     * the caused exception at WARN level and ignore it.
+     * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation
+     * to control error handling usually occurred during the poll operation before an Exchange have been created and
+     * being routed in Camel. In other words the error occurred while the polling was gathering information, for
+     * instance access to a file network failed so Camel cannot access it to scan for files. The default implementation
+     * will log the caused exception at WARN level and ignore it.
      */
     public void setPollStrategy(PollingConsumerPollStrategy pollStrategy) {
         this.pollStrategy = pollStrategy;
@@ -336,14 +338,11 @@ public abstract class ScheduledPollEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * Allow to plugin a custom org.apache.camel.spi.ScheduledPollConsumerScheduler to use as the scheduler for firing
-     * when the polling consumer runs. This option is used for referring to one of the built-in schedulers either
-     * <code>spring</code>, or <code>quartz</code>. Using <code>none</code> refers to no scheduler to be used.
-     *
-     * Notice: If using a custom scheduler then the options for initialDelay, useFixedDelay, timeUnit, and
-     * scheduledExecutorService may not be in use. Use the text quartz to refer to use the Quartz scheduler; and use the
-     * text spring to use the Spring based; and use the text #myScheduler to refer to a custom scheduler by its id in
-     * the Registry. See Quartz page for an example.
+     * The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the
+     * consumer, spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as
+     * #myScheduler uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a
+     * scheduler other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not
+     * be in use.
      */
     public void setScheduler(Object schedulerName) {
         this.scheduler = schedulerName;

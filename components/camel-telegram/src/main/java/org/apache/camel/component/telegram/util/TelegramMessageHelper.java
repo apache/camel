@@ -16,8 +16,13 @@
  */
 package org.apache.camel.component.telegram.util;
 
+import java.util.List;
+
 import org.apache.camel.Exchange;
 import org.apache.camel.component.telegram.TelegramConstants;
+import org.apache.camel.component.telegram.model.IncomingCallbackQuery;
+import org.apache.camel.component.telegram.model.IncomingMessage;
+import org.apache.camel.component.telegram.model.IncomingMessageEntity;
 import org.apache.camel.component.telegram.model.Update;
 
 public final class TelegramMessageHelper {
@@ -37,6 +42,7 @@ public final class TelegramMessageHelper {
                 exchange.getMessage().setHeader(TelegramConstants.MESSAGE_TIMESTAMP,
                         update.getMessage().getDate().getEpochSecond() * 1000);
             }
+            populateCommand(exchange, update.getMessage());
         } else if (update.getChannelPost() != null) {
             exchange.getMessage().setBody(update.getChannelPost());
 
@@ -48,8 +54,16 @@ public final class TelegramMessageHelper {
                 exchange.getMessage().setHeader(TelegramConstants.MESSAGE_TIMESTAMP,
                         update.getChannelPost().getDate().getEpochSecond() * 1000);
             }
+            populateCommand(exchange, update.getChannelPost());
         } else if (update.getCallbackQuery() != null) {
-            exchange.getMessage().setBody(update.getCallbackQuery());
+            IncomingCallbackQuery callbackQuery = update.getCallbackQuery();
+            exchange.getMessage().setBody(callbackQuery);
+
+            // the message with the button, which a callback query from an inline message does not have
+            if (callbackQuery.getMessage() != null && callbackQuery.getMessage().getChat() != null) {
+                exchange.getMessage().setHeader(TelegramConstants.TELEGRAM_CHAT_ID,
+                        callbackQuery.getMessage().getChat().getId());
+            }
         } else if (update.getIncomingInlineQuery() != null) {
             exchange.getMessage().setBody(update.getIncomingInlineQuery());
         } else if (update.getPreCheckoutQuery() != null) {
@@ -60,6 +74,25 @@ public final class TelegramMessageHelper {
             exchange.getMessage().setBody(update.getPurchasedPaidMedia());
         }
 
+    }
+
+    /**
+     * Sets the bot command at the start of the message, such as /start, as a header.
+     */
+    private static void populateCommand(Exchange exchange, IncomingMessage message) {
+        String text = message.getText();
+        List<IncomingMessageEntity> entities = message.getEntities();
+        if (text == null || entities == null) {
+            return;
+        }
+        for (IncomingMessageEntity entity : entities) {
+            // the offset and length count UTF-16 code units, as the indexes of a Java String do
+            if ("bot_command".equals(entity.getType()) && entity.getOffset() != null && entity.getOffset() == 0
+                    && entity.getLength() != null && entity.getLength() > 0 && entity.getLength() <= text.length()) {
+                exchange.getMessage().setHeader(TelegramConstants.TELEGRAM_COMMAND, text.substring(0, entity.getLength()));
+                return;
+            }
+        }
     }
 
 }

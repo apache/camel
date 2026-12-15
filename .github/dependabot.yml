@@ -85,7 +85,3 @@ updates:
       Jackson:
         patterns: ["com.fasterxml.jackson:*", "com.fasterxml.jackson.*:*", "tools.jackson:*", "tools.jackson.*:*"]
     open-pull-requests-limit: 20
-  - package-ecosystem: "npm"
-    directory: "docs"
-    schedule:
-       interval: "weekly"

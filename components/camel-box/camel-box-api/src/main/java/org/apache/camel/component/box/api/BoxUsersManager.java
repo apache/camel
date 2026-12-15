@@ -75,8 +75,7 @@ public class BoxUsersManager {
      *
      * @param  filterTerm - the text that the name or login of the users starts with; if <code>null</code> all managed
      *                    users are returned.
-     * @param  fields     - the fields to retrieve; if <code>null</code> the standard fields are retrieved. Used only
-     *                    with filterTerm.
+     * @param  fields     - the fields to retrieve; if <code>null</code> the standard fields are retrieved.
      * @return            All the enterprise users or enterprise users that matches the filter.
      */
     public List<BoxUser.Info> getAllEnterpriseOrExternalUsers(String filterTerm, String... fields) {
@@ -84,12 +83,8 @@ public class BoxUsersManager {
             LOG.debug("Getting all enterprise users matching filterTerm={}", filterTerm);
 
             List<BoxUser.Info> users = new ArrayList<>();
-            Iterable<BoxUser.Info> iterable;
-            if (filterTerm == null) {
-                iterable = BoxUser.getAllEnterpriseUsers(boxConnection);
-            } else {
-                iterable = BoxUser.getAllEnterpriseUsers(boxConnection, filterTerm, fields);
-            }
+            Iterable<BoxUser.Info> iterable
+                    = BoxUser.getAllEnterpriseUsers(boxConnection, filterTerm, fields != null ? fields : new String[0]);
             for (BoxUser.Info info : iterable) {
                 users.add(info);
             }

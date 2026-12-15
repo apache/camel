@@ -31,6 +31,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.yaml.validator.ProjectFacts;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;

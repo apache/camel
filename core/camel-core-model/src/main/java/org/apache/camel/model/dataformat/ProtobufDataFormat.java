@@ -579,7 +579,7 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
         private String contentTypeHeader;
 
         /**
-         * Name of class to use when unmarshalling
+         * Name of class to use when unmarshalling.
          */
         public Builder instanceClass(String instanceClass) {
             this.instanceClass = instanceClass;
@@ -608,8 +608,7 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
 
         /**
          * Defines a content type format in which protobuf message will be serialized/deserialized from(to) the Java
-         * been. The format can either be native or json for either native protobuf or json fields representation. The
-         * default value is native.
+         * been. The format can either be native or json for either native protobuf or json fields representation.
          */
         public Builder contentTypeFormat(String contentTypeFormat) {
             this.contentTypeFormat = contentTypeFormat;
@@ -666,7 +665,7 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
         }
 
         /**
-         * Class name of the java type to use when unmarshalling
+         * Class name of the java type to use when unmarshalling.
          */
         public Builder unmarshalTypeName(String unmarshalTypeName) {
             this.unmarshalTypeName = unmarshalTypeName;
@@ -683,8 +682,8 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
 
         /**
          * When marshalling a POJO to JSON you might want to exclude certain fields from the JSON output. With Jackson
-         * you can use JSON views to accomplish this. This option is to refer to the class which has @JsonView
-         * annotations
+         * you can use JSON views to accomplish this. This option is to refer to the class which has &#64;JsonView
+         * annotations.
          */
         public Builder jsonViewTypeName(String jsonViewTypeName) {
             this.jsonViewTypeName = jsonViewTypeName;
@@ -703,7 +702,7 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
 
         /**
          * If you want to marshal a pojo to JSON, and the pojo has some fields with null values. And you want to skip
-         * these null values, you can set this option to <code>NON_NULL</code>
+         * these null values, you can set this option to NON_NULL.
          */
         public Builder include(String include) {
             this.include = include;
@@ -730,7 +729,7 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
 
         /**
          * Refers to a custom collection type to lookup in the registry to use. This option should rarely be used, but
-         * allows to use different collection types than java.util.Collection based as default.
+         * allows using different collection types than java.util.Collection based as default.
          */
         public Builder collectionTypeName(String collectionTypeName) {
             this.collectionTypeName = collectionTypeName;
@@ -776,14 +775,7 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
         }
 
         /**
-         * Set of features to enable on the Jackson <code>com.fasterxml.jackson.databind.ObjectMapper</code>.
-         * <p>
-         * The features should be a name that matches an enum from
-         * <code>com.fasterxml.jackson.databind.SerializationFeature</code>,
-         * <code>com.fasterxml.jackson.databind.DeserializationFeature</code>, or
-         * <code>com.fasterxml.jackson.databind.MapperFeature</code>
-         * <p>
-         * Multiple features can be separated by comma
+         * Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma.
          */
         public Builder enableFeatures(String enableFeatures) {
             this.enableFeatures = enableFeatures;
@@ -791,14 +783,7 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
         }
 
         /**
-         * Set of features to disable on the Jackson <code>com.fasterxml.jackson.databind.ObjectMapper</code>.
-         * <p>
-         * The features should be a name that matches an enum from
-         * <code>com.fasterxml.jackson.databind.SerializationFeature</code>,
-         * <code>com.fasterxml.jackson.databind.DeserializationFeature</code>, or
-         * <code>com.fasterxml.jackson.databind.MapperFeature</code>
-         * <p>
-         * Multiple features can be separated by comma
+         * Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma.
          */
         public Builder disableFeatures(String disableFeatures) {
             this.disableFeatures = disableFeatures;
@@ -808,8 +793,6 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
         /**
          * If enabled then Jackson is allowed to attempt to use the CamelJacksonUnmarshalType header during the
          * unmarshalling.
-         * <p>
-         * This should only be enabled when desired to be used.
          */
         public Builder allowUnmarshallType(String allowUnmarshallType) {
             this.allowUnmarshallType = allowUnmarshallType;
@@ -819,8 +802,6 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
         /**
          * If enabled then Jackson is allowed to attempt to use the CamelJacksonUnmarshalType header during the
          * unmarshalling.
-         * <p>
-         * This should only be enabled when desired to be used.
          */
         public Builder allowUnmarshallType(boolean allowUnmarshallType) {
             this.allowUnmarshallType = Boolean.toString(allowUnmarshallType);
@@ -837,7 +818,8 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
 
         /**
          * If set to true (and useDefaultObjectMapper is true) then Camel will look for a Jackson ProtobufMapper in the
-         * registry, and use it when there is exactly one.
+         * registry, and use it when there is exactly one. The options of this data format that configure the mapper,
+         * such as include, enableFeatures and disableFeatures, are not applied to that ProtobufMapper.
          */
         public Builder autoDiscoverObjectMapper(String autoDiscoverObjectMapper) {
             this.autoDiscoverObjectMapper = autoDiscoverObjectMapper;
@@ -846,7 +828,8 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
 
         /**
          * If set to true (and useDefaultObjectMapper is true) then Camel will look for a Jackson ProtobufMapper in the
-         * registry, and use it when there is exactly one.
+         * registry, and use it when there is exactly one. The options of this data format that configure the mapper,
+         * such as include, enableFeatures and disableFeatures, are not applied to that ProtobufMapper.
          */
         public Builder autoDiscoverObjectMapper(boolean autoDiscoverObjectMapper) {
             this.autoDiscoverObjectMapper = Boolean.toString(autoDiscoverObjectMapper);
@@ -862,7 +845,7 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
         }
 
         /**
-         * When not disabled, the SchemaResolver will be looked up into the registry
+         * When not disabled, the SchemaResolver will be looked up into the registry.
          */
         public Builder autoDiscoverSchemaResolver(String autoDiscoverSchemaResolver) {
             this.autoDiscoverSchemaResolver = autoDiscoverSchemaResolver;
@@ -870,7 +853,7 @@ public class ProtobufDataFormat extends DataFormatDefinition implements ContentT
         }
 
         /**
-         * When not disabled, the SchemaResolver will be looked up into the registry
+         * When not disabled, the SchemaResolver will be looked up into the registry.
          */
         public Builder autoDiscoverSchemaResolver(boolean autoDiscoverSchemaResolver) {
             this.autoDiscoverSchemaResolver = Boolean.toString(autoDiscoverSchemaResolver);

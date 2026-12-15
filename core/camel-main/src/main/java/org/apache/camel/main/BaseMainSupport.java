@@ -2475,6 +2475,9 @@ public abstract class BaseMainSupport extends BaseService {
             if ("cyberark".equalsIgnoreCase(name)) {
                 target = root.cyberark();
             }
+            if ("sql".equalsIgnoreCase(name)) {
+                target = root.sql();
+            }
             // configure all the properties on the vault at once (to ensure they are configured in right order)
             OrderedLocationProperties config = MainHelper.extractProperties(properties, name + ".");
             setPropertiesOnTarget(camelContext, target, config, "camel.vault." + name + ".", failIfNotSet, true,

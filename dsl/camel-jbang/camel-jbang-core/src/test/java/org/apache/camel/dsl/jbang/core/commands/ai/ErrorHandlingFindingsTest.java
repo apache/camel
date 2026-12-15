@@ -20,9 +20,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Route;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.Finding;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.Overview;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Route;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;

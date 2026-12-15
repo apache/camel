@@ -277,9 +277,8 @@ public class BindyDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * To configure a default locale to use, such as <code>us</code> for united states.
-         * <p>
-         * To use the JVM platform default locale then use the name <code>default</code>
+         * To configure a default locale to use, such as us for united states. To use the JVM platform default locale
+         * then use the name default.
          */
         public Builder locale(String locale) {
             this.locale = locale;
@@ -302,8 +301,7 @@ public class BindyDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * When unmarshalling should a single instance be unwrapped and returned instead of wrapped in a
-         * <code>java.util.List</code>.
+         * When unmarshalling should a single instance be unwrapped and returned instead of wrapped in a java.util.List.
          */
         public Builder unwrapSingleInstance(String unwrapSingleInstance) {
             this.unwrapSingleInstance = unwrapSingleInstance;
@@ -311,8 +309,7 @@ public class BindyDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * When unmarshalling should a single instance be unwrapped and returned instead of wrapped in a
-         * <code>java.util.List</code>.
+         * When unmarshalling should a single instance be unwrapped and returned instead of wrapped in a java.util.List.
          */
         public Builder unwrapSingleInstance(boolean unwrapSingleInstance) {
             this.unwrapSingleInstance = Boolean.toString(unwrapSingleInstance);

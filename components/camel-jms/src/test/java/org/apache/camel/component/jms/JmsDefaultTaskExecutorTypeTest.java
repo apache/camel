@@ -49,10 +49,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * resulting in failures.
  */
 @Tags({ @Tag("not-parallel"), @Tag("slow") })
-@Timeout(60)
+@Timeout(120)
 class JmsDefaultTaskExecutorTypeTest extends CamelTestSupport {
-    public static final int MESSAGE_COUNT = 500;
+    // enough request/replies to tell a thread per task from a pool, few enough for a slow CI node (CAMEL-25233)
+    public static final int MESSAGE_COUNT = 200;
     public static final int POOL_SIZE = 5;
+    // a thread per task (SimpleAsync) starts a new thread for (at least) every message
+    private static final long MIN_THREADS_THREAD_PER_TASK = MESSAGE_COUNT * 8L / 10;
+    // a pool reuses its threads: their number depends on the concurrent consumers, not on the messages
+    private static final long MAX_THREADS_POOLED = 50;
 
     private static final Logger LOG = LoggerFactory.getLogger(JmsDefaultTaskExecutorTypeTest.class);
 
@@ -62,61 +67,62 @@ class JmsDefaultTaskExecutorTypeTest extends CamelTestSupport {
     @Test
     void testThreadPoolTaskExecutor() throws Exception {
         context.getRouteController().startRoute("threadPool");
-        Long beforeThreadCount = currentThreadCount();
-        getMockEndpoint("mock:result.threadPool").expectedMessageCount(1000);
-        doSendMessages("foo.JmsDefaultTaskExecutorTypeTest.threadPool", DefaultTaskExecutorType.ThreadPool);
-        doSendMessages("foo.JmsDefaultTaskExecutorTypeTest.threadPool", DefaultTaskExecutorType.ThreadPool);
-        MockEndpoint.assertIsSatisfied(context, 40, TimeUnit.SECONDS);
+        long beforeThreadCount = currentThreadCount();
+        getMockEndpoint("mock:result.threadPool").expectedMessageCount(MESSAGE_COUNT);
+        doSendMessages("activemq:queue:foo.JmsDefaultTaskExecutorTypeTest.threadPool?defaultTaskExecutorType=ThreadPool");
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         long numberThreadsCreated = currentThreadCount() - beforeThreadCount;
         LOG.info("Number of threads created, testThreadPoolTaskExecutor: {}", numberThreadsCreated);
-        assertTrue(numberThreadsCreated <= 100, "Number of threads created should be equal or lower than "
-                                                + "100 with ThreadPoolTaskExecutor: " + numberThreadsCreated);
+        assertTrue(numberThreadsCreated <= MAX_THREADS_POOLED,
+                "Number of threads created should be equal or lower than " + MAX_THREADS_POOLED
+                                                               + " with ThreadPoolTaskExecutor: " + numberThreadsCreated);
     }
 
     @Test
     void testSimpleAsyncTaskExecutor() throws Exception {
         context.getRouteController().startRoute("simpleAsync");
-        Long beforeThreadCount = currentThreadCount();
-        getMockEndpoint("mock:result.simpleAsync").expectedMessageCount(1000);
-        doSendMessages("foo.JmsDefaultTaskExecutorTypeTest.simpleAsync", DefaultTaskExecutorType.SimpleAsync);
-        doSendMessages("foo.JmsDefaultTaskExecutorTypeTest.simpleAsync", DefaultTaskExecutorType.SimpleAsync);
-        MockEndpoint.assertIsSatisfied(context, 40, TimeUnit.SECONDS);
+        long beforeThreadCount = currentThreadCount();
+        getMockEndpoint("mock:result.simpleAsync").expectedMessageCount(MESSAGE_COUNT);
+        doSendMessages("activemq:queue:foo.JmsDefaultTaskExecutorTypeTest.simpleAsync?defaultTaskExecutorType=SimpleAsync");
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         long numberThreadsCreated = currentThreadCount() - beforeThreadCount;
         LOG.info("Number of threads created, testSimpleAsyncTaskExecutor: {}", numberThreadsCreated);
-        assertTrue(numberThreadsCreated >= 800, "Number of threads created should be equal or higher than "
-                                                + "800 with SimpleAsyncTaskExecutor: " + numberThreadsCreated);
+        assertTrue(numberThreadsCreated >= MIN_THREADS_THREAD_PER_TASK,
+                "Number of threads created should be equal or higher than " + MIN_THREADS_THREAD_PER_TASK
+                                                                        + " with SimpleAsyncTaskExecutor: "
+                                                                        + numberThreadsCreated);
     }
 
     @Test
     void testDefaultTaskExecutor() throws Exception {
         context.getRouteController().startRoute("default");
-        Long beforeThreadCount = currentThreadCount();
-        getMockEndpoint("mock:result.default").expectedMessageCount(1000);
-        doSendMessages("foo.JmsDefaultTaskExecutorTypeTest.default", null);
-        doSendMessages("foo.JmsDefaultTaskExecutorTypeTest.default", null);
-        MockEndpoint.assertIsSatisfied(context, 40, TimeUnit.SECONDS);
+        long beforeThreadCount = currentThreadCount();
+        getMockEndpoint("mock:result.default").expectedMessageCount(MESSAGE_COUNT);
+        doSendMessages("activemq:queue:foo.JmsDefaultTaskExecutorTypeTest.default");
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         long numberThreadsCreated = currentThreadCount() - beforeThreadCount;
         LOG.info("Number of threads created, testDefaultTaskExecutor: {}", numberThreadsCreated);
-        assertTrue(numberThreadsCreated >= 800, "Number of threads created should be equal or higher than "
-                                                + "800 with default behaviour: " + numberThreadsCreated);
+        // the consumer uses a cached pool, but the reply manager starts a thread per task by default
+        assertTrue(numberThreadsCreated >= MIN_THREADS_THREAD_PER_TASK,
+                "Number of threads created should be equal or higher than " + MIN_THREADS_THREAD_PER_TASK
+                                                                        + " with default behaviour: " + numberThreadsCreated);
     }
 
     @Test
     void testDefaultTaskExecutorThreadPoolAtComponentConfig() throws Exception {
-        // change the config of the component
-        context.getComponent("jms", JmsComponent.class).getConfiguration()
-                .setDefaultTaskExecutorType(DefaultTaskExecutorType.ThreadPool);
-
-        context.getRouteController().startRoute("default");
-        Long beforeThreadCount = currentThreadCount();
-        getMockEndpoint("mock:result.default").expectedMessageCount(1000);
-        doSendMessages("foo.JmsDefaultTaskExecutorTypeTest.default", DefaultTaskExecutorType.ThreadPool);
-        doSendMessages("foo.JmsDefaultTaskExecutorTypeTest.default", DefaultTaskExecutorType.ThreadPool);
-        MockEndpoint.assertIsSatisfied(context, 40, TimeUnit.SECONDS);
+        // the component sets ThreadPool, and the endpoints have no defaultTaskExecutorType option: without the
+        // component config, the reply manager would start a thread per task
+        context.getRouteController().startRoute("componentConfig");
+        long beforeThreadCount = currentThreadCount();
+        getMockEndpoint("mock:result.componentConfig").expectedMessageCount(MESSAGE_COUNT);
+        doSendMessages("activemqThreadPool:queue:foo.JmsDefaultTaskExecutorTypeTest.componentConfig");
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
         long numberThreadsCreated = currentThreadCount() - beforeThreadCount;
         LOG.info("Number of threads created, testDefaultTaskExecutorThreadPoolAtComponentConfig: {}", numberThreadsCreated);
-        assertTrue(numberThreadsCreated <= 100, "Number of threads created should be equal or lower than "
-                                                + "100 with ThreadPoolTaskExecutor as a component default");
+        assertTrue(numberThreadsCreated <= MAX_THREADS_POOLED,
+                "Number of threads created should be equal or lower than " + MAX_THREADS_POOLED
+                                                               + " with ThreadPoolTaskExecutor as a component default: "
+                                                               + numberThreadsCreated);
     }
 
     private Long currentThreadCount()
@@ -131,45 +137,45 @@ class JmsDefaultTaskExecutorTypeTest extends CamelTestSupport {
     protected CamelContext createCamelContext() throws Exception {
         CamelContext camelContext = super.createCamelContext();
         ConnectionFactory connectionFactory = ConnectionFactoryHelper.createConnectionFactory(service);
+        camelContext.addComponent("activemq", createJmsComponent(connectionFactory));
+
+        JmsComponent threadPoolComponent = createJmsComponent(connectionFactory);
+        threadPoolComponent.getConfiguration().setDefaultTaskExecutorType(DefaultTaskExecutorType.ThreadPool);
+        camelContext.addComponent("activemqThreadPool", threadPoolComponent);
+        return camelContext;
+    }
+
+    private static JmsComponent createJmsComponent(ConnectionFactory connectionFactory) {
         JmsComponent jmsComponent = jmsComponentAutoAcknowledge(connectionFactory);
         jmsComponent.getConfiguration().setMaxMessagesPerTask(1);
         jmsComponent.getConfiguration().setIdleTaskExecutionLimit(1);
         jmsComponent.getConfiguration().setConcurrentConsumers(3);
         jmsComponent.getConfiguration().setMaxConcurrentConsumers(10);
         jmsComponent.getConfiguration().setReceiveTimeout(50);
-        camelContext.addComponent("activemq", jmsComponent);
-        return camelContext;
+        return jmsComponent;
     }
 
-    private void doSendMessages(
-            final String queueName, int messages,
-            final DefaultTaskExecutorType defaultTaskExecutorType, CountDownLatch latch, ExecutorService executor) {
-
-        for (int i = 0; i < messages; i++) {
-            final int index = i;
-            executor.submit(() -> {
-                String options = defaultTaskExecutorType == null
-                        ? "" : "?defaultTaskExecutorType=" + defaultTaskExecutorType;
-                template.requestBody("activemq:queue:" + queueName + options, "Message " + index);
-                latch.countDown();
-                return null;
-            });
-        }
-    }
-
-    private void doSendMessages(
-            final String queueName,
-            final DefaultTaskExecutorType defaultTaskExecutorType)
-            throws Exception {
+    private void doSendMessages(final String uri) throws InterruptedException {
         final ExecutorService executor = Executors.newFixedThreadPool(POOL_SIZE);
         final CountDownLatch latch = new CountDownLatch(MESSAGE_COUNT);
 
         try {
-            doSendMessages(queueName, MESSAGE_COUNT, defaultTaskExecutorType, latch, executor);
+            for (int i = 0; i < MESSAGE_COUNT; i++) {
+                final int index = i;
+                executor.submit(() -> {
+                    template.requestBody(uri, "Message " + index);
+                    latch.countDown();
+                    return null;
+                });
+            }
             executor.shutdown();
-            executor.awaitTermination(POOL_SIZE, TimeUnit.SECONDS);
+            assertTrue(latch.await(30, TimeUnit.SECONDS),
+                    "All the replies should be received, but " + latch.getCount() + " are missing");
         } finally {
-            latch.await(POOL_SIZE, TimeUnit.SECONDS);
+            executor.shutdownNow();
+            // a sender stuck in request/reply only gives up after the requestTimeout (20 s by default),
+            // so wait for it instead of leaving it running into the next test
+            executor.awaitTermination(30, TimeUnit.SECONDS);
         }
     }
 
@@ -193,6 +199,12 @@ class JmsDefaultTaskExecutorTypeTest extends CamelTestSupport {
                 from("activemq:queue:foo.JmsDefaultTaskExecutorTypeTest.default").routeId("default")
                         .autoStartup(false)
                         .to("mock:result.default")
+                        .setBody(constant("Reply"));
+
+                from("activemqThreadPool:queue:foo.JmsDefaultTaskExecutorTypeTest.componentConfig")
+                        .routeId("componentConfig")
+                        .autoStartup(false)
+                        .to("mock:result.componentConfig")
                         .setBody(constant("Reply"));
             }
         };

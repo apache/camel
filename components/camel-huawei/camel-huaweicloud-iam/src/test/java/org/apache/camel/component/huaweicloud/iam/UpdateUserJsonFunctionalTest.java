@@ -36,6 +36,7 @@ public class UpdateUserJsonFunctionalTest extends CamelTestSupport {
     private static final String REGION = "replace_this_with_region";
     private static final String USER_ID = "replace_this_with_user_id";
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {

@@ -27,6 +27,7 @@ import dev.tamboui.buffer.Buffer;
 import dev.tamboui.layout.Rect;
 import dev.tamboui.terminal.Frame;
 import dev.tamboui.tui.event.KeyEvent;
+import org.apache.camel.dsl.jbang.assist.DocEntry;
 import org.apache.camel.dsl.jbang.core.commands.tui.SourceLiveColumn.LiveLine;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -210,12 +211,12 @@ class SourceBodyTypesTest {
 
     @Test
     void theQuickDocumentationHasThemAll() {
-        SourceViewer.DocEntry to = viewer.liveColumn().bodyTypesDoc(TO);
+        DocEntry to = viewer.liveColumn().bodyTypesDoc(TO);
         assertThat(to.title()).isEqualTo("Body types");
         assertThat(to.text()).isEqualTo("byte[] | LinkedHashMap   " + BodyTypes.MARK
                                         + " payload and data: the body here depends on the path a message takes");
 
-        SourceViewer.DocEntry unmarshal = viewer.liveColumn().bodyTypesDoc(UNMARSHAL);
+        DocEntry unmarshal = viewer.liveColumn().bodyTypesDoc(UNMARSHAL);
         assertThat(unmarshal.title()).isEqualTo("Body types (payload)");
         assertThat(unmarshal.text()).isEqualTo("ByteArrayInputStreamCache");
 

@@ -26,35 +26,33 @@ import com.aliyun.sdk.service.oss2.models.GetObjectResult;
 import com.aliyun.sdk.service.oss2.utils.IOUtils;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
-import org.apache.camel.RuntimeCamelException;
-import org.apache.camel.component.alibaba.common.models.ServiceKeys;
+import org.apache.camel.component.alibaba.common.OpenApiClientSupport;
 import org.apache.camel.component.alibaba.oss.constants.OSSConstants;
 import org.apache.camel.component.alibaba.oss.constants.OSSHeaders;
 import org.apache.camel.component.alibaba.oss.constants.OSSOperations;
 import org.apache.camel.component.alibaba.oss.constants.OSSProperties;
 import org.apache.camel.component.alibaba.oss.models.ClientConfigurations;
 import org.apache.camel.util.ObjectHelper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public final class OSSUtils {
-    private static final Logger LOG = LoggerFactory.getLogger(OSSUtils.class);
+
+    static final String REGION_MANDATORY
+            = "Region is mandatory to create the client, also when the endpoint option is set";
 
     private OSSUtils() {
     }
 
     public static ClientConfigurations createClientConfigurations(OSSEndpoint endpoint, Exchange exchange) {
-        String operation = resolveString(exchange, OSSProperties.OPERATION, endpoint.getOperation());
+        String operation = OpenApiClientSupport.resolveString(exchange, OSSProperties.OPERATION, endpoint.getOperation());
         if (ObjectHelper.isEmpty(operation)) {
-            LOG.error("No operation name given. Cannot proceed with OSS operations.");
             throw new IllegalArgumentException("Operation name not found");
         }
 
-        String bucketName = resolveString(exchange, OSSProperties.BUCKET_NAME, endpoint.getBucketName());
-        String objectName = resolveString(exchange, OSSProperties.OBJECT_NAME, endpoint.getObjectName());
-        String sourceBucketName = resolveString(exchange, OSSProperties.SOURCE_BUCKET_NAME, null);
-        String sourceObjectName = resolveString(exchange, OSSProperties.SOURCE_OBJECT_NAME, null);
-        String prefix = resolveString(exchange, OSSProperties.PREFIX, endpoint.getPrefix());
+        String bucketName = OpenApiClientSupport.resolveString(exchange, OSSProperties.BUCKET_NAME, endpoint.getBucketName());
+        String objectName = OpenApiClientSupport.resolveString(exchange, OSSProperties.OBJECT_NAME, endpoint.getObjectName());
+        String sourceBucketName = OpenApiClientSupport.resolveString(exchange, OSSProperties.SOURCE_BUCKET_NAME, null);
+        String sourceObjectName = OpenApiClientSupport.resolveString(exchange, OSSProperties.SOURCE_OBJECT_NAME, null);
+        String prefix = OpenApiClientSupport.resolveString(exchange, OSSProperties.PREFIX, endpoint.getPrefix());
         // only listObjects uses maxKeys, so another operation does not fail on its value
         Integer maxKeys = OSSOperations.LIST_OBJECTS.equals(operation)
                 ? resolveNumber(exchange, OSSProperties.MAX_KEYS, endpoint.getMaxKeys()) : null;
@@ -67,17 +65,6 @@ public final class OSSUtils {
                 sourceObjectName,
                 prefix,
                 maxKeys);
-    }
-
-    private static String resolveString(Exchange exchange, String name, String endpointValue) {
-        String value = exchange.getIn().getHeader(name, String.class);
-        if (ObjectHelper.isEmpty(value)) {
-            value = exchange.getProperty(name, String.class);
-        }
-        if (ObjectHelper.isEmpty(value)) {
-            value = endpointValue;
-        }
-        return value;
     }
 
     /**
@@ -106,7 +93,7 @@ public final class OSSUtils {
     }
 
     /**
-     * Maps the OSS object along with all its metadata into the exchange
+     * Reads the content of the object into a byte array, and sets it as the body, with the headers of the object.
      */
     public static void mapOssObject(Exchange exchange, String bucketName, String objectKey, GetObjectResult result)
             throws IOException {
@@ -124,8 +111,8 @@ public final class OSSUtils {
     }
 
     /**
-     * Maps the OSS object along with all its metadata into the exchange, with the stream of its content as the body,
-     * which the caller must close.
+     * Sets the stream of the content of the object as the body, with the headers of the object. The caller must close
+     * the stream.
      */
     public static void mapOssObject(
             Exchange exchange, String bucketName, String objectKey, GetObjectResult result,
@@ -139,7 +126,7 @@ public final class OSSUtils {
         Message message = exchange.getIn();
         message.setBody(body);
 
-        message.setHeader(OSSHeaders.BUCKET_NAME, bucketName);
+        message.setHeader(OSSHeaders.OBJECT_BUCKET, bucketName);
         message.setHeader(OSSHeaders.OBJECT_KEY, objectKey);
         message.setHeader(OSSHeaders.LAST_MODIFIED, result.lastModified());
         message.setHeader(OSSHeaders.CONTENT_LENGTH, result.contentLength());
@@ -155,52 +142,24 @@ public final class OSSUtils {
         }
     }
 
-    public static RuntimeCamelException wrapIOException(IOException e) {
-        return new RuntimeCamelException(e);
-    }
-
     public static OSSClient createClient(OSSEndpoint endpoint) {
-        String accessKey = resolveAccessKey(endpoint);
-        String secretKey = resolveSecretKey(endpoint);
+        String accessKey = OpenApiClientSupport.resolveAccessKey(endpoint.getAccessKey(), endpoint.getServiceKeys());
+        String secretKey = OpenApiClientSupport.resolveSecretKey(endpoint.getSecretKey(), endpoint.getServiceKeys());
         String region = endpoint.getRegion();
         String endpointUrl = endpoint.getEndpoint();
 
-        if (ObjectHelper.isEmpty(region) && ObjectHelper.isEmpty(endpointUrl)) {
-            throw new IllegalArgumentException("Region/endpoint not found");
+        if (ObjectHelper.isEmpty(region)) {
+            throw new IllegalArgumentException(REGION_MANDATORY);
         }
 
         OSSClientBuilder clientBuilder = OSSClient.newBuilder()
                 .credentialsProvider(new StaticCredentialsProvider(accessKey, secretKey));
 
-        if (ObjectHelper.isNotEmpty(region)) {
-            clientBuilder.region(region);
-        }
+        clientBuilder.region(region);
         if (ObjectHelper.isNotEmpty(endpointUrl)) {
             clientBuilder.endpoint(endpointUrl);
         }
 
         return clientBuilder.build();
-    }
-
-    private static String resolveAccessKey(OSSEndpoint endpoint) {
-        if (ObjectHelper.isNotEmpty(endpoint.getAccessKey())) {
-            return endpoint.getAccessKey();
-        }
-        ServiceKeys serviceKeys = endpoint.getServiceKeys();
-        if (serviceKeys != null && ObjectHelper.isNotEmpty(serviceKeys.getAccessKey())) {
-            return serviceKeys.getAccessKey();
-        }
-        throw new IllegalArgumentException("Authentication parameter 'access key (AK)' not found");
-    }
-
-    private static String resolveSecretKey(OSSEndpoint endpoint) {
-        if (ObjectHelper.isNotEmpty(endpoint.getSecretKey())) {
-            return endpoint.getSecretKey();
-        }
-        ServiceKeys serviceKeys = endpoint.getServiceKeys();
-        if (serviceKeys != null && ObjectHelper.isNotEmpty(serviceKeys.getSecretKey())) {
-            return serviceKeys.getSecretKey();
-        }
-        throw new IllegalArgumentException("Authentication parameter 'secret key (SK)' not found");
     }
 }

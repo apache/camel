@@ -79,8 +79,8 @@ public class GzipDeflaterDataFormat extends DataFormatDefinition {
 
         /**
          * Set the maximum decompressed size of the data (in bytes). The default value if not specified corresponds to 1
-         * gigabyte. An IOException will be thrown if the decompressed size exceeds this amount. Set to -1 to disable
-         * setting a maximum decompressed size.
+         * gigabyte. An IOException is thrown if the decompressed size exceeds this amount. Set to -1 to disable setting
+         * a maximum decompressed size.
          *
          * @param maxDecompressedSize the maximum decompressed size of the data (in bytes)
          */
@@ -91,8 +91,8 @@ public class GzipDeflaterDataFormat extends DataFormatDefinition {
 
         /**
          * Set the maximum decompressed size of the data (in bytes). The default value if not specified corresponds to 1
-         * gigabyte. An IOException will be thrown if the decompressed size exceeds this amount. Set to -1 to disable
-         * setting a maximum decompressed size.
+         * gigabyte. An IOException is thrown if the decompressed size exceeds this amount. Set to -1 to disable setting
+         * a maximum decompressed size.
          *
          * @param maxDecompressedSize the maximum decompressed size of the data (in bytes)
          */

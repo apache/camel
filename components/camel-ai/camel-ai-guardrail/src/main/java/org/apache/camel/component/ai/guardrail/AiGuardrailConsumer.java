@@ -76,6 +76,8 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
     private final LongAdder rewrites = new LongAdder();
     private final LongAdder failures = new LongAdder();
     private final LongAdder fatals = new LongAdder();
+    private final LongAdder retries = new LongAdder();
+    private final LongAdder reprompts = new LongAdder();
     private final LongAdder timeouts = new LongAdder();
     private final LongAdder rejections = new LongAdder();
 
@@ -126,6 +128,7 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
             case AiGuardrailResult.Rewrite r -> rewrites.increment();
             case AiGuardrailResult.Failure f -> failures.increment();
             case AiGuardrailResult.Fatal f -> fatals.increment();
+            case AiGuardrailResult.Retry r -> (r.reprompt() != null ? reprompts : retries).increment();
         }
         if (reason == Reason.TIMEOUT) {
             timeouts.increment();
@@ -159,6 +162,16 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
         return fatals.sum();
     }
 
+    @ManagedAttribute(description = "Number of calls that asked to call the model again (retry)")
+    public long getRetryCount() {
+        return retries.sum();
+    }
+
+    @ManagedAttribute(description = "Number of calls that asked to call the model again with a new prompt (reprompt)")
+    public long getRepromptCount() {
+        return reprompts.sum();
+    }
+
     @ManagedAttribute(description = "Number of calls that timed out")
     public long getTimeoutCount() {
         return timeouts.sum();
@@ -176,6 +189,8 @@ public class AiGuardrailConsumer extends DefaultConsumer implements ShutdownAwar
         rewrites.reset();
         failures.reset();
         fatals.reset();
+        retries.reset();
+        reprompts.reset();
         timeouts.reset();
         rejections.reset();
     }

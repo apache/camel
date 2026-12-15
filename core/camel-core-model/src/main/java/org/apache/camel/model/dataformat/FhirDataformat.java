@@ -65,7 +65,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
     private String serverBaseUrl;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
-              description = "If set to true (default is false) the ID of any resources being encoded will not be included in the output.")
+              description = "If set to true (default is false) the ID of any resources being encoded will not be included in the output."
+                            + " This applies only to root resources, not to contained resources.")
     private String omitResourceId;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
@@ -343,9 +344,7 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         private String contentTypeHeader;
 
         /**
-         * To use a custom fhir context.
-         *
-         * Reference to object of type ca.uhn.fhir.context.FhirContext
+         * To use a custom fhir context. Reference to object of type ca.uhn.fhir.context.FhirContext.
          */
         public T fhirContext(String fhirContext) {
             this.fhirContext = fhirContext;
@@ -353,7 +352,7 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * The version of FHIR to use. Possible values are: DSTU2,DSTU2_HL7ORG,DSTU2_1,DSTU3,R4,R5
+         * The version of FHIR to use. Possible values are: DSTU2, DSTU2_HL7ORG, DSTU2_1, DSTU3, R4, R5.
          */
         public T fhirVersion(String fhirVersion) {
             this.fhirVersion = fhirVersion;
@@ -361,8 +360,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * Sets the "pretty print" flag, meaning that the parser will encode resources with human-readable spacing and
-         * newlines between elements instead of condensing output as much as possible.
+         * Sets the pretty print flag, meaning that the parser will encode resources with human-readable spacing and
+         * newlines between elements.
          *
          * @param prettyPrint The flag
          */
@@ -372,8 +371,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * Sets the "pretty print" flag, meaning that the parser will encode resources with human-readable spacing and
-         * newlines between elements instead of condensing output as much as possible.
+         * Sets the pretty print flag, meaning that the parser will encode resources with human-readable spacing and
+         * newlines between elements.
          *
          * @param prettyPrint The flag
          */
@@ -383,9 +382,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * Registers an error handler which will be invoked when any parse errors are found.
-         *
-         * Reference to object of type ca.uhn.fhir.parser.IParserErrorHandler
+         * Registers an error handler which will be invoked when any parse errors are found. Reference to object of type
+         * ca.uhn.fhir.parser.IParserErrorHandler.
          */
         public T parserErrorHandler(String parserErrorHandler) {
             this.parserErrorHandler = parserErrorHandler;
@@ -394,8 +392,7 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
 
         /**
          * Sets the parser options object which will be used to supply default options to newly created parsers.
-         *
-         * Reference to object of type ca.uhn.fhir.context.ParserOptions
+         * Reference to object of type ca.uhn.fhir.context.ParserOptions.
          */
         public T parserOptions(String parserOptions) {
             this.parserOptions = parserOptions;
@@ -403,10 +400,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set, when parsing resources the parser will try to use the given types when possible, in the order that
-         * they are provided (from highest to lowest priority). For example, if a custom type which declares to
-         * implement the Patient resource is passed in here, and the parser is parsing a Bundle containing a Patient
-         * resource, the parser will use the given custom type.
+         * If set (FQN class names), when parsing resources the parser will try to use the given types when possible.
+         * Multiple class names can be separated by comma.
          *
          * @param preferTypes The preferred types, or <code>null</code>
          */
@@ -416,9 +411,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * When encoding, force this resource ID to be encoded as the resource ID
-         *
-         * Reference to object of type org.hl7.fhir.instance.model.api.IIdType
+         * When encoding, force this resource ID to be encoded as the resource ID. Reference to object of type
+         * org.hl7.fhir.instance.model.api.IIdType.
          */
         public T forceResourceId(String forceResourceId) {
             this.forceResourceId = forceResourceId;
@@ -437,10 +431,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (default is <code>false</code>) the ID of any resources being encoded will not be
-         * included in the output. Note that this does not apply to contained resources, only to root resources. In
-         * other words, if this is set to <code>true</code>, contained resources will still have local IDs but the
-         * outer/containing ID will not have an ID.
+         * If set to true (default is false) the ID of any resources being encoded will not be included in the output.
+         * This applies only to root resources, not to contained resources.
          *
          * @param omitResourceId Should resource IDs be omitted
          */
@@ -450,10 +442,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (default is <code>false</code>) the ID of any resources being encoded will not be
-         * included in the output. Note that this does not apply to contained resources, only to root resources. In
-         * other words, if this is set to <code>true</code>, contained resources will still have local IDs but the
-         * outer/containing ID will not have an ID.
+         * If set to true (default is false) the ID of any resources being encoded will not be included in the output.
+         * This applies only to root resources, not to contained resources.
          *
          * @param omitResourceId Should resource IDs be omitted
          */
@@ -463,9 +453,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (default is false), the values supplied to {@link #setEncodeElements(Set)} will
-         * not be applied to the root resource (typically a Bundle), but will be applied to any sub-resources contained
-         * within it (i.e. search result resources in that bundle)
+         * If set to true (default is false), the values supplied to setEncodeElements will not be applied to the root
+         * resource (typically a Bundle), but will be applied to any sub-resources contained within it.
          */
         public T encodeElementsAppliesToChildResourcesOnly(String encodeElementsAppliesToChildResourcesOnly) {
             this.encodeElementsAppliesToChildResourcesOnly = encodeElementsAppliesToChildResourcesOnly;
@@ -473,9 +462,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (default is false), the values supplied to {@link #setEncodeElements(Set)} will
-         * not be applied to the root resource (typically a Bundle), but will be applied to any sub-resources contained
-         * within it (i.e. search result resources in that bundle)
+         * If set to true (default is false), the values supplied to setEncodeElements will not be applied to the root
+         * resource (typically a Bundle), but will be applied to any sub-resources contained within it.
          */
         public T encodeElementsAppliesToChildResourcesOnly(boolean encodeElementsAppliesToChildResourcesOnly) {
             this.encodeElementsAppliesToChildResourcesOnly = Boolean.toString(encodeElementsAppliesToChildResourcesOnly);
@@ -505,19 +493,7 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
 
         /**
          * If provided, specifies the elements which should be encoded, to the exclusion of all others. Multiple
-         * elements can be separated by comma when using String parameter.
-         *
-         * Valid values for this field would include:
-         * <ul>
-         * <li><b>Patient</b> - Encode patient and all its children</li>
-         * <li><b>Patient.name</b> - Encode only the patient's name</li>
-         * <li><b>Patient.name.family</b> - Encode only the patient's family name</li>
-         * <li><b>*.text</b> - Encode the text element on any resource (only the very first position may contain a
-         * wildcard)</li>
-         * <li><b>*.(mandatory)</b> - This is a special case which causes any mandatory fields (min > 0) to be
-         * encoded</li>
-         * </ul>
-         * Multiple elements can be separated by comma.
+         * elements can be separated by comma.
          *
          * @param encodeElements The elements to encode (multiple elements can be separated by comma)
          * @see                  #setDontEncodeElements(Set)
@@ -554,22 +530,7 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If provided, specifies the elements which should NOT be encoded. Multiple elements can be separated by comma
-         * when using String parameter.
-         *
-         * Valid values for this field would include:
-         * <ul>
-         * <li><b>Patient</b> - Don't encode patient and all its children</li>
-         * <li><b>Patient.name</b> - Don't encode the patient's name</li>
-         * <li><b>Patient.name.family</b> - Don't encode the patient's family name</li>
-         * <li><b>*.text</b> - Don't encode the text element on any resource (only the very first position may contain a
-         * wildcard)</li>
-         * </ul>
-         * <p>
-         * DSTU2 note: Note that values including meta, such as <code>Patient.meta</code> will work for DSTU2 parsers,
-         * but values with subelements on meta such as <code>Patient.meta.lastUpdated</code> will only work in DSTU3+
-         * mode.
-         * </p>
+         * If provided, specifies the elements which should NOT be encoded. Multiple elements can be separated by comma.
          *
          * @param dontEncodeElements The elements to NOT encode
          * @see                      #setEncodeElements(Set)
@@ -580,14 +541,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (which is the default), resource references containing a version will have the
-         * version removed when the resource is encoded. This is generally good behaviour because in most situations,
-         * references from one resource to another should be to the resource by ID, not by ID and version. In some cases
-         * though, it may be desirable to preserve the version in resource links. In that case, this value should be set
-         * to <code>false</code>.
-         * <p>
-         * This method provides the ability to globally disable reference encoding. If finer-grained control is needed,
-         * use {@link #setDontStripVersionsFromReferencesAtPaths(List)}
+         * If set to true (which is the default), resource references containing a version will have the version removed
+         * when the resource is encoded.
          *
          * @param stripVersionsFromReferences Set this to <code>false</code> to prevent the parser from removing
          *                                    resource versions from references (or <code>null</code> to apply the
@@ -599,14 +554,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (which is the default), resource references containing a version will have the
-         * version removed when the resource is encoded. This is generally good behaviour because in most situations,
-         * references from one resource to another should be to the resource by ID, not by ID and version. In some cases
-         * though, it may be desirable to preserve the version in resource links. In that case, this value should be set
-         * to <code>false</code>.
-         * <p>
-         * This method provides the ability to globally disable reference encoding. If finer-grained control is needed,
-         * use {@link #setDontStripVersionsFromReferencesAtPaths(List)}
+         * If set to true (which is the default), resource references containing a version will have the version removed
+         * when the resource is encoded.
          *
          * @param stripVersionsFromReferences Set this to <code>false</code> to prevent the parser from removing
          *                                    resource versions from references (or <code>null</code> to apply the
@@ -618,10 +567,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (which is the default), the Bundle.entry.fullUrl will override the
-         * Bundle.entry.resource's resource id if the fullUrl is defined. This behavior happens when parsing the source
-         * data into a Bundle object. Set this to <code>false</code> if this is not the desired behavior (e.g. the
-         * client code wishes to perform additional validation checks between the fullUrl and the resource id).
+         * If set to true (which is the default), the Bundle.entry.fullUrl will override the Bundle.entry.resource's
+         * resource id if the fullUrl is defined.
          *
          * @param overrideResourceIdWithBundleEntryFullUrl Set this to <code>false</code> to prevent the parser from
          *                                                 overriding resource ids with the Bundle.entry.fullUrl (or
@@ -634,10 +581,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (which is the default), the Bundle.entry.fullUrl will override the
-         * Bundle.entry.resource's resource id if the fullUrl is defined. This behavior happens when parsing the source
-         * data into a Bundle object. Set this to <code>false</code> if this is not the desired behavior (e.g. the
-         * client code wishes to perform additional validation checks between the fullUrl and the resource id).
+         * If set to true (which is the default), the Bundle.entry.fullUrl will override the Bundle.entry.resource's
+         * resource id if the fullUrl is defined.
          *
          * @param overrideResourceIdWithBundleEntryFullUrl Set this to <code>false</code> to prevent the parser from
          *                                                 overriding resource ids with the Bundle.entry.fullUrl (or
@@ -650,8 +595,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (default is <code>false</code>) only elements marked by the FHIR specification as
-         * being "summary elements" will be included.
+         * If set to true (default is false) only elements marked by the FHIR specification as being summary elements
+         * will be included.
          */
         public T summaryMode(String summaryMode) {
             this.summaryMode = summaryMode;
@@ -659,8 +604,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (default is <code>false</code>) only elements marked by the FHIR specification as
-         * being "summary elements" will be included.
+         * If set to true (default is false) only elements marked by the FHIR specification as being summary elements
+         * will be included.
          */
         public T summaryMode(boolean summaryMode) {
             this.summaryMode = Boolean.toString(summaryMode);
@@ -668,8 +613,7 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (default is <code>false</code>), narratives will not be included in the encoded
-         * values.
+         * If set to true (default is false), narratives will not be included in the encoded values.
          */
         public T suppressNarratives(String suppressNarratives) {
             this.suppressNarratives = suppressNarratives;
@@ -677,8 +621,7 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
         }
 
         /**
-         * If set to <code>true</code> (default is <code>false</code>), narratives will not be included in the encoded
-         * values.
+         * If set to true (default is false), narratives will not be included in the encoded values.
          */
         public T suppressNarratives(boolean suppressNarratives) {
             this.suppressNarratives = Boolean.toString(suppressNarratives);
@@ -710,13 +653,8 @@ public abstract class FhirDataformat extends DataFormatDefinition implements Con
 
         /**
          * If supplied value(s), any resource references at the specified paths will have their resource versions
-         * encoded instead of being automatically stripped during the encoding process. This setting has no effect on
-         * the parsing process. Multiple elements can be separated by comma when using String parameter.
-         * <p>
-         * This method provides a finer-grained level of control than {@link #setStripVersionsFromReferences(String)}
-         * and any paths specified by this method will be encoded even if
-         * {@link #setStripVersionsFromReferences(String)} has been set to <code>true</code> (which is the default)
-         * </p>
+         * encoded instead of being automatically stripped during the encoding process. Multiple elements can be
+         * separated by comma.
          *
          * @param dontStripVersionsFromReferencesAtPaths A collection of paths for which the resource versions will not
          *                                               be removed automatically when serializing, e.g.

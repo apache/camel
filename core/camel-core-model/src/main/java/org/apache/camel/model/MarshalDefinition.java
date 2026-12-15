@@ -154,10 +154,12 @@ public class MarshalDefinition extends NoOutputDefinition<MarshalDefinition> imp
               description = "The data format to use for marshalling the message body into a specific format such as JSON, XML, CSV, Avro, Protobuf, etc.")
     private DataFormatDefinition dataFormatType;
     @XmlAttribute
-    @Metadata(description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.")
+    @Metadata(description = "To use a variable as the source for the message body to send. This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+                            + " The headers of the current message are still used.")
     private String variableSend;
     @XmlAttribute
-    @Metadata(description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.")
+    @Metadata(description = "To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+                            + " The received body is stored only in this variable, and not on the current message.")
     private String variableReceive;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean", defaultValue = "false",
@@ -255,10 +257,8 @@ public class MarshalDefinition extends NoOutputDefinition<MarshalDefinition> imp
 
     /**
      * To use a variable to store the received message body (only body, not headers). This makes it handy to use
-     * variables for user data and to easily control what data to use for sending and receiving.
-     *
-     * Important: When using receive variable then the received body is stored only in this variable and not on the
-     * current message.
+     * variables for user data and to easily control what data to use for sending and receiving. The received body is
+     * stored only in this variable, and not on the current message.
      */
     public MarshalDefinition variableReceive(String variableReceive) {
         setVariableReceive(variableReceive);
@@ -267,11 +267,8 @@ public class MarshalDefinition extends NoOutputDefinition<MarshalDefinition> imp
 
     /**
      * To use a variable as the source for the message body to send. This makes it handy to use variables for user data
-     * and to easily control what data to use for sending and receiving.
-     *
-     * Important: When using send variable then the message body is taken from this variable instead of the current
-     * message, however the headers from the message will still be used as well. In other words, the variable is used
-     * instead of the message body, but everything else is as usual.
+     * and to easily control what data to use for sending and receiving. The headers of the current message are still
+     * used.
      */
     public MarshalDefinition variableSend(String variableSend) {
         setVariableSend(variableSend);
@@ -279,8 +276,9 @@ public class MarshalDefinition extends NoOutputDefinition<MarshalDefinition> imp
     }
 
     /**
-     * Indicates whether a {@code null} body is skipped instead of marshalled. By default the data format marshals the
-     * {@code null}, and what that gives depends on the data format (JSON gives the text {@code null}).
+     * Indicates whether a null body is skipped instead of marshalled. By default the data format marshals the null, and
+     * what that gives depends on the data format (JSON gives the text null). When true, a null body is not marshalled
+     * and the body stays null.
      *
      * @param  allowNullBody {@code true} to skip marshalling a {@code null} body, so the body stays {@code null},
      *                       {@code false} to let the data format marshal it

@@ -113,7 +113,7 @@ class RuntimeToolsChaosSecurityTest {
         assertThat(offered(McpSecurityConfig.AccessLevel.READ_ONLY))
                 .containsExactly("camel_runtime_chaos_list", "camel_runtime_chaos_report", "camel_runtime_chaos_suggest",
                         "camel_runtime_chaos_check");
-        // as for route_control, sql, send and receive: no destructive tool at read-write
+        // as for route_control, sql and send: no destructive tool at read-write
         assertThat(offered(McpSecurityConfig.AccessLevel.READ_WRITE)).containsExactly(
                 "camel_runtime_chaos_list", "camel_runtime_chaos_report", "camel_runtime_chaos_suggest",
                 "camel_runtime_chaos_check",

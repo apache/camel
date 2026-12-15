@@ -56,6 +56,7 @@ public class SmbAtomicRenameBehaviorIT extends AbstractSmbRenameIT {
          *
          * @throws RuntimeException always, to fail the test if this method is called
          */
+        @Override
         public boolean copyAndDeleteRenameStrategy(File src, String to) throws SMBApiException {
             throw new RuntimeException("this should not have been thrown");
         }

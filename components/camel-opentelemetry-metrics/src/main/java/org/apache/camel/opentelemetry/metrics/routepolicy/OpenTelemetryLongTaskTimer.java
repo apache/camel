@@ -84,6 +84,7 @@ public class OpenTelemetryLongTaskTimer {
     }
 
     private class LongTask extends TaskTimer {
+        @Override
         public void stop() {
             activeTasks.remove(this);
             super.stop();

@@ -108,13 +108,11 @@ public class CamelJBangMain implements Command<CommandInvocation> {
     /**
      * The aesh metadata of the commands of the CLI, which the aesh annotation processor generates, together with its
      * registry GeneratedCommandMetadataRegistry (the aeshRegistryClass option in the pom). Export is extended by
-     * KubernetesExport, which has options of its own (and its super classes have no metadata, so they are not looked
-     * up).
+     * KubernetesExport, which has options of its own (and its super class has no metadata, so it is not looked up).
      */
     static final CommandMetadataRegistry COMMAND_METADATA = new CommandMetadataRegistry(
             new GeneratedCommandMetadataRegistry(),
             Set.of("org.apache.camel.dsl.jbang.core.commands.Export",
-                    "org.apache.camel.dsl.jbang.core.commands.ExportBaseCommand",
                     "org.apache.camel.dsl.jbang.core.commands.CamelCommand"));
 
     @Option(name = "version", shortName = 'V', hasValue = false, description = "Print version information and exit")

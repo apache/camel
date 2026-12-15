@@ -267,10 +267,11 @@ public interface Athena2EndpointBuilderFactory {
         /**
          * The location in Amazon S3 where startQueryExecution stores the query
          * results, such as s3://path/to/query/bucket/, ending with a forward
-         * slash. startQueryExecution fails if neither this option nor the
-         * CamelAwsAthenaOutputLocation header, which takes precedence, is set.
-         * If the workgroup enforces its own configuration, Athena uses the
-         * location of the workgroup.
+         * slash. If neither this option nor the CamelAwsAthenaOutputLocation
+         * header (which takes precedence) is set, Athena uses the workgroup's
+         * output location when the workgroup enforces its own configuration, or
+         * fails with an InvalidRequestException if the workgroup has no
+         * location configured.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1039,9 +1040,12 @@ public interface Athena2EndpointBuilderFactory {
          * string of 32 to 128 characters. If not set, the AWS SDK generates a
          * new token for each request. For a token it has seen before, Athena
          * starts no new query and returns the same query execution ID, or fails
-         * if the query string differs. A token set here is sent with every
-         * exchange and every retry. The CamelAwsAthenaClientRequestToken header
-         * takes precedence over this option.
+         * if the query string differs. The token is sent unchanged on the first
+         * attempt; on retries, a deterministic UUID derived from the token and
+         * the attempt number is used so each retry is treated as a new query
+         * while remaining within the length limit. The
+         * CamelAwsAthenaClientRequestToken header takes precedence over this
+         * option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1334,8 +1338,10 @@ public interface Athena2EndpointBuilderFactory {
         /**
          * The idempotency token of the query, a unique case-sensitive string of
          * 32 to 128 characters. For a token it has seen before, Athena starts
-         * no new query and returns the same query execution ID. It takes
-         * precedence over the clientRequestToken option.
+         * no new query and returns the same query execution ID. Sent unchanged
+         * on the first attempt; on retries, a deterministic UUID derived from
+         * the token and the attempt number is used. It takes precedence over
+         * the clientRequestToken option.
          * 
          * The option is a: {@code String} type.
          * 

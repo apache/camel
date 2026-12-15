@@ -38,6 +38,7 @@ import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.catalog.EndpointValidationResult;
 import org.apache.camel.catalog.impl.EditDistanceSuggestionStrategy;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.run.catalog.KameletDataTypeModel;
 import org.apache.camel.tooling.model.ApiReferenceModel;
 import org.apache.camel.tooling.model.BaseModel;
@@ -391,7 +392,7 @@ public final class CatalogDocs {
         name = name.trim();
         String suffixKind = kindOfSuffix(name);
         if (suffixKind != null && (kind == null || kind.equals(suffixKind))) {
-            // the page names camel_catalog_docs hands out (wireTap-eip, jackson-dataformat) name the artifact too
+            // a page name of the catalog (wireTap-eip, jackson-dataformat) names the artifact too
             name = name.substring(0, name.length() - suffixKind.length() - 1);
             kind = suffixKind;
         }
@@ -686,7 +687,7 @@ public final class CatalogDocs {
         return notFound;
     }
 
-    /** The kind a page name of camel_catalog_docs ends with (kafka-component, wireTap-eip), or null. */
+    /** The kind a page name of the catalog ends with (kafka-component, wireTap-eip), or null. */
     private static String kindOfSuffix(String name) {
         String lower = name.toLowerCase(Locale.ROOT);
         for (String kind : List.of("component", "dataformat", "language", "eip")) {
@@ -1028,9 +1029,6 @@ public final class CatalogDocs {
         }
         return err;
     }
-
-    /** The name camel_catalog_doc takes for the Rest DSL pages of the user manual, as the rest EIP with docPage. */
-    public static final String REST_DSL_NAME = "rest-dsl";
 
     /** The pages of the user manual about the Rest DSL that camel-jbang-core carries, in the order they are read. */
     static final List<String> REST_DSL_PAGES

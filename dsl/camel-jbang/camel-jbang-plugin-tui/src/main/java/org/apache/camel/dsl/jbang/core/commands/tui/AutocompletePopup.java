@@ -41,31 +41,9 @@ import dev.tamboui.widgets.list.ListWidget;
 import dev.tamboui.widgets.list.ScrollMode;
 import dev.tamboui.widgets.paragraph.Paragraph;
 import dev.tamboui.widgets.scrollbar.ScrollbarState;
+import org.apache.camel.dsl.jbang.assist.CompletionItem;
 
 class AutocompletePopup {
-
-    /**
-     * An entry of the popup; insert is the text that goes into the line when it differs from the key shown (a simple
-     * function is listed as date:command and inserted as date:), null otherwise.
-     */
-    record CompletionItem(String key, String description, String type, Object defaultValue,
-            boolean deprecated, String deprecationNote, String group, boolean required, String insert) {
-
-        CompletionItem(String key, String description, String type, Object defaultValue,
-                       boolean deprecated, String deprecationNote, String group, boolean required) {
-            this(key, description, type, defaultValue, deprecated, deprecationNote, group, required, null);
-        }
-
-        CompletionItem(String key, String description, String type, Object defaultValue,
-                       boolean deprecated, String deprecationNote, String group) {
-            this(key, description, type, defaultValue, deprecated, deprecationNote, group, false, null);
-        }
-
-        /** The text that goes into the line. */
-        String insertText() {
-            return insert != null ? insert : key;
-        }
-    }
 
     @FunctionalInterface
     interface AutocompleteProvider {
@@ -105,7 +83,7 @@ class AutocompletePopup {
     private int dividerAt = -1;
     private String dividerLabel = KAMELET_COMPONENT_OPTIONS;
 
-    static final String KAMELET_GROUP = "kamelet ";
+    static final String KAMELET_GROUP = CompletionItem.KAMELET_GROUP;
     static final String KAMELET_COMPONENT_OPTIONS = "kamelet component options";
 
     AutocompletePopup(List<CompletionItem> items, String initialPrefix, String lineKeyText) {

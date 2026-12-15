@@ -82,4 +82,12 @@ public interface FtpInfraService extends InfrastructureService {
     default String connectionBase() {
         return String.format("ftp:%s:%d", host(), port());
     }
+
+    /**
+     * The folder that the server resolves relative paths against, such as the directoryName of an endpoint
+     * ({@code sftp:localhost:2222/inbox} is the folder inbox in it), when it is not the root directory, or null.
+     */
+    default String homeDirectory() {
+        return null;
+    }
 }

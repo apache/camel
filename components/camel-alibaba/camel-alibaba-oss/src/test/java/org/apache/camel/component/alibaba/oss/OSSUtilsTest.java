@@ -17,6 +17,7 @@
 package org.apache.camel.component.alibaba.oss;
 
 import com.aliyun.sdk.service.oss2.OSSClient;
+import com.aliyun.sdk.service.oss2.models.ListBucketsRequest;
 import org.apache.camel.component.alibaba.common.models.ServiceKeys;
 import org.junit.jupiter.api.Test;
 
@@ -26,27 +27,31 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class OSSUtilsTest {
 
     @Test
-    void createClientWithRegion() throws Exception {
+    void createClientPrefersTheKeysOfTheEndpointOverTheServiceKeys() throws Exception {
         OSSEndpoint endpoint = new OSSEndpoint();
-        endpoint.setAccessKey("ak");
-        endpoint.setSecretKey("sk");
-        endpoint.setRegion("cn-hangzhou");
+        endpoint.setAccessKey("access-key-of-the-endpoint");
+        endpoint.setSecretKey("secret-key-of-the-endpoint");
+        endpoint.setServiceKeys(new ServiceKeys("access-key-of-the-service-keys", "secret-key-of-the-service-keys"));
 
-        try (OSSClient client = OSSUtils.createClient(endpoint)) {
-            assertThat(client).isNotNull();
-        }
+        assertThat(accessKeyIdOfOneRequest(endpoint)).isEqualTo("access-key-of-the-endpoint");
     }
 
     @Test
-    void createClientWithEndpoint() throws Exception {
+    void createClientPrefersTheKeysOfTheEndpointOverEmptyServiceKeys() throws Exception {
         OSSEndpoint endpoint = new OSSEndpoint();
-        endpoint.setAccessKey("ak");
-        endpoint.setSecretKey("sk");
-        endpoint.setEndpoint("https://oss-cn-hangzhou.aliyuncs.com");
+        endpoint.setAccessKey("access-key-of-the-endpoint");
+        endpoint.setSecretKey("secret-key-of-the-endpoint");
+        endpoint.setServiceKeys(new ServiceKeys("", ""));
 
-        try (OSSClient client = OSSUtils.createClient(endpoint)) {
-            assertThat(client).isNotNull();
-        }
+        assertThat(accessKeyIdOfOneRequest(endpoint)).isEqualTo("access-key-of-the-endpoint");
+    }
+
+    @Test
+    void createClientTakesTheServiceKeysWhenTheEndpointHasNoKeys() throws Exception {
+        OSSEndpoint endpoint = new OSSEndpoint();
+        endpoint.setServiceKeys(new ServiceKeys("access-key-of-the-service-keys", "secret-key-of-the-service-keys"));
+
+        assertThat(accessKeyIdOfOneRequest(endpoint)).isEqualTo("access-key-of-the-service-keys");
     }
 
     @Test
@@ -61,6 +66,17 @@ class OSSUtilsTest {
     }
 
     @Test
+    void createClientMissingSecretKey() {
+        OSSEndpoint endpoint = new OSSEndpoint();
+        endpoint.setAccessKey("ak");
+        endpoint.setRegion(FakeOssServer.REGION);
+
+        assertThatThrownBy(() -> OSSUtils.createClient(endpoint))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("secret key");
+    }
+
+    @Test
     void createClientMissingRegionAndEndpoint() {
         OSSEndpoint endpoint = new OSSEndpoint();
         endpoint.setAccessKey("ak");
@@ -68,19 +84,22 @@ class OSSUtilsTest {
 
         assertThatThrownBy(() -> OSSUtils.createClient(endpoint))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Region/endpoint");
+                .hasMessage("Region is mandatory to create the client, also when the endpoint option is set");
     }
 
-    @Test
-    void createClientPrefersEndpointCredentialsOverEmptyServiceKeys() throws Exception {
-        OSSEndpoint endpoint = new OSSEndpoint();
-        endpoint.setAccessKey("uri-ak");
-        endpoint.setSecretKey("uri-sk");
-        endpoint.setRegion("cn-hangzhou");
-        endpoint.setServiceKeys(new ServiceKeys("", ""));
-
-        try (OSSClient client = OSSUtils.createClient(endpoint)) {
-            assertThat(client).isNotNull();
+    /**
+     * Points the endpoint to a local server and its region, and sends one request with the client that
+     * OSSUtils.createClient creates. Returns the AccessKey ID of that request.
+     */
+    private static String accessKeyIdOfOneRequest(OSSEndpoint endpoint) throws Exception {
+        try (FakeOssServer server = new FakeOssServer()) {
+            endpoint.setEndpoint(server.address());
+            endpoint.setRegion(FakeOssServer.REGION);
+            try (OSSClient client = OSSUtils.createClient(endpoint)) {
+                client.listBuckets(ListBucketsRequest.newBuilder().build());
+            }
+            assertThat(server.requests()).hasSize(1);
+            return server.requests().get(0).accessKeyId();
         }
     }
 }

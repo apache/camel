@@ -35,12 +35,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.dsl.jbang.assist.YamlLines;
 import org.apache.camel.dsl.jbang.core.commands.ai.SourceValidator.BeanDeclarations;
 import org.apache.camel.tooling.model.EipModel;
 
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.YAML_URI_PATTERN;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.countLeadingSpaces;
-import static org.apache.camel.dsl.jbang.core.commands.ai.YamlLines.unquote;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.YAML_URI_PATTERN;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.countLeadingSpaces;
+import static org.apache.camel.dsl.jbang.assist.YamlLines.unquote;
 
 /**
  * The bean and resource reference checks of {@link SourceValidator}: every bean the YAML refers to is declared,

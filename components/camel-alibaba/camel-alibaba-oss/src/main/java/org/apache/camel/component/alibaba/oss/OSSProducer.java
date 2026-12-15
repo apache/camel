@@ -131,6 +131,8 @@ public class OSSProducer extends DefaultProducer {
             throw new IllegalArgumentException("Bucket name is mandatory to put objects into bucket");
         }
 
+        // a GenericFile of the file component names its file in the CamelFileName header
+        boolean genericFile = body instanceof WrappedFile;
         if (body instanceof WrappedFile<?> wf) {
             body = wf.getFile();
         }
@@ -143,39 +145,38 @@ public class OSSProducer extends DefaultProducer {
                 .bucket(clientConfigurations.bucketName());
 
         if (body instanceof File file) {
-            String objectName = ObjectHelper.isEmpty(clientConfigurations.objectName())
-                    ? file.getName()
-                    : clientConfigurations.objectName();
+            String objectName = clientConfigurations.objectName();
+            if (ObjectHelper.isEmpty(objectName) && genericFile) {
+                objectName = objectNameOf(exchange.getMessage().getHeader(OSSHeaders.FILE_NAME), file.getName(),
+                        File.separatorChar);
+            }
+            if (ObjectHelper.isEmpty(objectName)) {
+                objectName = file.getName();
+            }
             requestBuilder.key(objectName);
             PutObjectResult result = ossClient.putObjectFromFile(requestBuilder.build(), file);
             exchange.getMessage()
                     .setBody(toPutObjectMap(result, clientConfigurations.bucketName(), objectName));
-        } else if (body instanceof String stringBody) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromString(stringBody));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
-        } else if (body instanceof InputStream inputStream) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromStream(inputStream));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
-        } else if (body instanceof byte[] bytes) {
-            requestBuilder.key(clientConfigurations.objectName())
-                    .body(BinaryData.fromBytes(bytes));
-            PutObjectResult result = ossClient.putObject(requestBuilder.build());
-            exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
-                    clientConfigurations.objectName()));
         } else {
-            InputStream is = exchange.getMessage().getMandatoryBody(InputStream.class);
-            // the stream that is the body of a file belongs to the consumer of the file, which closes it
-            boolean closeStream = !(exchange.getMessage().getBody() instanceof WrappedFile<?> wf && wf.getBody() == is);
+            InputStream is = null;
+            boolean closeStream = false;
             try {
-                requestBuilder.key(clientConfigurations.objectName())
-                        .body(BinaryData.fromStream(is));
-                PutObjectResult result = ossClient.putObject(requestBuilder.build());
+                BinaryData data;
+                if (body instanceof String stringBody) {
+                    data = BinaryData.fromString(stringBody);
+                } else if (body instanceof InputStream inputStream) {
+                    data = BinaryData.fromStream(inputStream);
+                } else if (body instanceof byte[] bytes) {
+                    data = BinaryData.fromBytes(bytes);
+                } else {
+                    is = exchange.getMessage().getMandatoryBody(InputStream.class);
+                    // the stream that is the body of a file belongs to the consumer of the file, which closes it
+                    closeStream = !(exchange.getMessage().getBody() instanceof WrappedFile<?> wf && wf.getBody() == is);
+                    data = BinaryData.fromStream(is);
+                }
+                PutObjectResult result = ossClient.putObject(requestBuilder.key(clientConfigurations.objectName())
+                        .body(data)
+                        .build());
                 exchange.getMessage().setBody(toPutObjectMap(result, clientConfigurations.bucketName(),
                         clientConfigurations.objectName()));
             } finally {
@@ -184,6 +185,27 @@ public class OSSProducer extends DefaultProducer {
                 }
             }
         }
+    }
+
+    /**
+     * Returns the object name of a file from the CamelFileName header of its GenericFile. Returns null when the header
+     * does not name that file. To name the file, the header must be a text with a relative path. The last part of the
+     * path must be the name of the file. No part may be empty, "." or "..". The object name is that path, with a
+     * forward slash in place of each separator of the file system. On Linux and macOS, the file component can turn a
+     * backslash of a name into a separator in this header. Such a header does not name its file.
+     */
+    static String objectNameOf(Object fileName, String name, char separator) {
+        if (!(fileName instanceof String text) || text.isBlank() || new File(text).isAbsolute()) {
+            return null;
+        }
+        String path = text.replace(separator, '/');
+        String[] parts = path.split("/", -1);
+        for (String part : parts) {
+            if (part.isEmpty() || ".".equals(part) || "..".equals(part)) {
+                return null;
+            }
+        }
+        return name.equals(parts[parts.length - 1]) ? path : null;
     }
 
     private Map<String, Object> toPutObjectMap(PutObjectResult result, String bucketName, String objectName) {

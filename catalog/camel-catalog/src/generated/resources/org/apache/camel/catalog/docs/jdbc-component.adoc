@@ -64,6 +64,11 @@ column when it has one column, or `null` when there is no row, and
 A statement that is not a select leaves the body as it is, with the count
 in the `CamelJdbcUpdateCount` header.
 
+With `outputClass`, each row is a new instance of that class instead of a `Map`. The value of each column is set on the
+property that `beanRowMapper` maps the column name to, as the JDBC driver returns it, converted to the type of the
+property. A text with `{{` `}}` or a text that starts with `#` is set as it is: it is not resolved as a property
+placeholder or a bean reference.
+
 When reading a row of a `StreamList` fails (for example, the connection is lost), the iterator keeps failing instead
 of ending, so a split that is redelivered over it fails too, rather than succeeding with the rows read before the
 failure. The same applies when a row cannot be mapped to the `outputClass` (for example, a value that does not convert

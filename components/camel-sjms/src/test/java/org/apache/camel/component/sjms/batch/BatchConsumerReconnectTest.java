@@ -175,6 +175,7 @@ public class BatchConsumerReconnectTest extends JmsExclusiveTestSupport {
                 getBatchBodiesAsString(mock.getExchanges().get(0)));
     }
 
+    @Override
     protected RoutesBuilder[] createRouteBuilders() {
         // the session-tx and client-ack routes use a very long batch interval, so that the batches are only
         // completed by size and the tests do not depend on timing (slow CI, time taken by the reconnection)

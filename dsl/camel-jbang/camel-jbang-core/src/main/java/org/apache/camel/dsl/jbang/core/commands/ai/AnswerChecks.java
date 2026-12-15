@@ -31,6 +31,8 @@ import com.networknt.schema.Error;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.catalog.LanguageValidationResult;
+import org.apache.camel.dsl.jbang.assist.EndpointChecks;
+import org.apache.camel.dsl.jbang.assist.SimpleChecks;
 import org.apache.camel.dsl.yaml.validator.ProjectFacts;
 import org.apache.camel.dsl.yaml.validator.YamlValidator;
 import org.apache.camel.tooling.model.LanguageModel;

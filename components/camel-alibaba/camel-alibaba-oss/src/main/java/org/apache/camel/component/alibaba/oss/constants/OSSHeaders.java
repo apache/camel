@@ -27,9 +27,9 @@ public final class OSSHeaders {
                                                 + " name replaces the operation option, and this header replaces both.",
               javaType = "String", enums = "listBuckets,listObjects,putObject,getObject,deleteObject,copyObject,headObject")
     public static final String OPERATION = OSSProperties.OPERATION;
-    @Metadata(label = "common", description = "The name of the bucket. The consumer sets it for a consumed object, and the"
-                                              + " producer for getObject. An exchange property of the same name replaces the"
-                                              + " bucketName option for the producer, and this header replaces both.",
+    @Metadata(label = "producer", description = "The name of the bucket for the producer, or of the destination bucket for"
+                                                + " copyObject. An exchange property of the same name replaces the bucketName"
+                                                + " option, and this header replaces both.",
               javaType = "String")
     public static final String BUCKET_NAME = "CamelAlibabaOssBucketName";
     @Metadata(label = "producer", description = "The name of the object, or of the destination object for copyObject. An"
@@ -69,6 +69,10 @@ public final class OSSHeaders {
                                                 + " otherwise.",
               javaType = "String")
     public static final String NEXT_CONTINUATION_TOKEN = "CamelAlibabaOssNextContinuationToken";
+    @Metadata(label = "common", description = "The name of the bucket of the object. The consumer sets it for a consumed"
+                                              + " object, and the producer for getObject. The producer does not read it.",
+              javaType = "String")
+    public static final String OBJECT_BUCKET = "CamelAlibabaOssObjectBucket";
     @Metadata(label = "common", description = "The key that the object is stored under", javaType = "String")
     public static final String OBJECT_KEY = "CamelAlibabaOssObjectKey";
     @Metadata(label = "common", description = "The date and time that the object was last modified", javaType = "String")
@@ -86,7 +90,8 @@ public final class OSSHeaders {
     @Metadata(label = "common", description = "The type of content stored in the object", javaType = "String")
     public static final String CONTENT_TYPE = "CamelAlibabaOssContentType";
     @Metadata(label = "common", description = "The name of the object. The consumer sets it for a consumed object, and the"
-                                              + " producer for getObject.",
+                                              + " producer for getObject. Without an object name, putObject can take"
+                                              + " the folders of a file of the file component from it.",
               javaType = "String")
     public static final String FILE_NAME = Exchange.FILE_NAME;
 

@@ -40,6 +40,7 @@ public class Textract2DetectTextIT extends CamelTestSupport {
     @EndpointInject("mock:result")
     private MockEndpoint result;
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
 

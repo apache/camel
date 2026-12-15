@@ -155,8 +155,7 @@ public class PQCDataFormat extends DataFormatDefinition {
         private String keyGenerator;
 
         /**
-         * The Post-Quantum KEM algorithm to use for key encapsulation. Supported values: MLKEM, BIKE, HQC, CMCE, SABER,
-         * FRODO, NTRU, NTRULPRime, SNTRUPrime, KYBER
+         * The Post-Quantum KEM algorithm to use for key encapsulation.
          */
         public Builder keyEncapsulationAlgorithm(String keyEncapsulationAlgorithm) {
             this.keyEncapsulationAlgorithm = keyEncapsulationAlgorithm;
@@ -164,8 +163,9 @@ public class PQCDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The symmetric encryption algorithm to use with the shared secret. Only AEAD-capable algorithms are allowed:
-         * AES, ARIA, CAMELLIA, CAST6, DSTU7624, GOST3412_2015, SEED, SM4 (GCM) and CHACHA7539 (ChaCha20-Poly1305).
+         * The symmetric encryption algorithm to use with the shared secret. Only algorithms that support authenticated
+         * encryption (AEAD) are allowed: AES, ARIA, CAMELLIA, CAST6, DSTU7624, GOST3412_2015, SEED and SM4 are
+         * encrypted with GCM, and CHACHA7539 with ChaCha20-Poly1305.
          */
         public Builder symmetricKeyAlgorithm(String symmetricKeyAlgorithm) {
             this.symmetricKeyAlgorithm = symmetricKeyAlgorithm;
@@ -173,7 +173,8 @@ public class PQCDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The length (in bits) of the symmetric key.
+         * The length (in bits) of the symmetric key. SEED and SM4 only accept 128; GOST3412_2015 and CHACHA7539 only
+         * accept 256.
          */
         public Builder symmetricKeyLength(String symmetricKeyLength) {
             this.symmetricKeyLength = symmetricKeyLength;
@@ -181,7 +182,8 @@ public class PQCDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * The length (in bits) of the symmetric key.
+         * The length (in bits) of the symmetric key. SEED and SM4 only accept 128; GOST3412_2015 and CHACHA7539 only
+         * accept 256.
          */
         public Builder symmetricKeyLength(int symmetricKeyLength) {
             this.symmetricKeyLength = Integer.toString(symmetricKeyLength);
@@ -189,7 +191,7 @@ public class PQCDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Refers to the KeyPair to lookup from the register to use for KEM operations.
+         * Refers to the KeyPair to lookup from the registry to use for KEM operations.
          */
         public Builder keyPair(String keyPair) {
             this.keyPair = keyPair;
@@ -205,7 +207,7 @@ public class PQCDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Refers to a custom KeyGenerator to lookup from the register for KEM operations.
+         * Refers to a custom KeyGenerator to lookup from the registry for KEM operations.
          */
         public Builder keyGenerator(String keyGenerator) {
             this.keyGenerator = keyGenerator;

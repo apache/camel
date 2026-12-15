@@ -66,7 +66,6 @@ public final class ToolRegistry {
         registerRuntimeActionTools();
         registerDevConsoleTools();
         registerChaosTools();
-        registerAnalysisTools();
         registerCatalogTools();
         registerExampleTools();
         AuthoringTools.register(ToolRegistry::register);
@@ -1174,89 +1173,6 @@ public final class ToolRegistry {
         }
     }
 
-    // ---- Analysis tools (higher-level diagnostic tools) ----
-
-    private static void registerAnalysisTools() {
-        register(tool("get_route_analysis",
-                "Analyze route definitions for common anti-patterns and structural issues. "
-                                            + "Checks each route for: error handler configuration, dead letter channel, "
-                                            + "route complexity (processor count and nesting depth), component usage, "
-                                            + "and potential issues. Returns structured analysis results per route.")
-                .param("routeId", "string", "Route ID to analyze (use * for all routes, default: *)", false)
-                .executor((ctx, args) -> {
-                    String routeId = args.get("routeId");
-                    // Get route structure for analysis
-                    String structureJson = ctx.executeAction("route-structure",
-                            root -> root.put("filter", routeFilter(routeId)));
-                    // Get route dump for error handler info
-                    String dumpJson = ctx.executeAction("route-dump", root -> {
-                        root.put("filter", routeFilter(routeId));
-                        root.put("format", "yaml");
-                    });
-                    JsonObject response = new JsonObject();
-                    response.put("routeStructure", json(structureJson));
-                    response.put("routeDump", json(dumpJson));
-                    response.put("analysisHints", buildAnalysisHints());
-                    return response.toJson();
-                }));
-
-        register(tool("get_eip_stats",
-                "Aggregate EIP (Enterprise Integration Pattern) usage statistics across all routes. "
-                                       + "Shows which processors are used, how often, and their performance metrics "
-                                       + "(total exchanges, failures, mean/max processing time). "
-                                       + "Useful for understanding route complexity and identifying bottlenecks.")
-                .executor((ctx, args) -> {
-                    // Get top processor stats which include per-processor metrics
-                    String topJson = ctx.executeAction("top-processors", null);
-                    // Get route structure for EIP type counting
-                    String structureJson = ctx.executeAction("route-structure",
-                            root -> root.put("filter", "*"));
-                    JsonObject response = new JsonObject();
-                    response.put("processorStats", json(topJson));
-                    response.put("routeStructures", json(structureJson));
-                    return response.toJson();
-                }));
-
-        register(tool("detect_config_drift",
-                "Compare the running route configuration with the original source files. "
-                                             + "Dumps the running route definitions and the source files "
-                                             + "so they can be compared to detect configuration drift. "
-                                             + "Useful for verifying that runtime matches deployment artifacts.")
-                .param("format", "string", "Dump format for comparison: yaml or xml (default: yaml)", false)
-                .executor((ctx, args) -> {
-                    String format = args.get("format");
-                    if (format == null || format.isBlank()) {
-                        format = "yaml";
-                    }
-                    // Get running route definitions
-                    String dumpFormat = format;
-                    String runningRoutes = ctx.executeAction("route-dump", root -> {
-                        root.put("filter", "*");
-                        root.put("format", dumpFormat);
-                    });
-                    // Get source files
-                    String sourceFiles = ctx.executeAction("source",
-                            root -> root.put("filter", "*"));
-                    JsonObject response = new JsonObject();
-                    response.put("runningRoutes", json(runningRoutes));
-                    response.put("sourceFiles", json(sourceFiles));
-                    response.put("format", dumpFormat);
-                    response.put("hint",
-                            "Compare the running route definitions with the source files to identify any differences. "
-                                         + "Common drift causes: dynamic route modification, runtime property resolution, "
-                                         + "and hot-reloading changes.");
-                    return response.toJson();
-                }));
-    }
-
-    /**
-     * The answer of the integration in an answer of a tool: as JSON when it is, not as JSON text in the JSON.
-     */
-    private static Object json(String answer) {
-        Object parsed = Jsoner.deserialize(answer, (JsonObject) null);
-        return parsed != null ? parsed : answer;
-    }
-
     /** The route pattern of the route-dump and route-structure actions: all routes when none is given. */
     private static String routeFilter(String routeId) {
         return routeId != null && !routeId.isBlank() ? routeId : "*";
@@ -1308,29 +1224,6 @@ public final class ToolRegistry {
     /** Whether a heap dump name is only a file name, so the dump stays in the process working directory. */
     static boolean isPlainFileName(String name) {
         return !name.contains("/") && !name.contains("\\") && !".".equals(name) && !"..".equals(name);
-    }
-
-    private static JsonObject buildAnalysisHints() {
-        JsonObject hints = new JsonObject();
-        hints.put("errorHandling",
-                "Check if routes define an errorHandler or onException clause. "
-                                   + "Routes without error handling will propagate exceptions to the caller.");
-        hints.put("deadLetterChannel",
-                "Routes processing messages from queues should have a deadLetterChannel "
-                                       + "to avoid losing messages on repeated failures.");
-        hints.put("timeout",
-                "Routes calling external services (http, rest, soap) should configure "
-                             + "connection and read timeouts to avoid hanging threads.");
-        hints.put("idempotency",
-                "Routes consuming from non-idempotent sources (JMS, Kafka without exactly-once) "
-                                 + "should use an idempotentConsumer to handle duplicate messages.");
-        hints.put("circuitBreaker",
-                "Routes calling unreliable external services should wrap calls in a "
-                                    + "circuitBreaker (resilience4j) to prevent cascade failures.");
-        hints.put("logging",
-                "Routes should include appropriate logging (log EIP) at key points "
-                             + "for operational visibility, especially on error paths.");
-        return hints;
     }
 
     // ---- Catalog tools ----

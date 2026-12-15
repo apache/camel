@@ -24,6 +24,12 @@ public final class WeaviateProperties {
     public static final String WEAVIATE_ENDPOINT_GRPC_PORT = "weaviate.endpoint.grpc.port";
     public static final String WEAVIATE_CONTAINER = "weaviate.container";
 
+    /**
+     * The host port of the container in fixed port mode (camel infra run), so that it does not clash with the other
+     * services that listen on 8080
+     */
+    public static final int DEFAULT_HOST_PORT = 8084;
+
     private WeaviateProperties() {
 
     }

@@ -33,6 +33,7 @@ public class BucketMetadataFunctionalTest extends CamelTestSupport {
     private static final String REGION = "replace_this_with_region";
     private static final String BUCKET_NAME = "replace_this_with_bucket_name";
 
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override

@@ -29,8 +29,10 @@ import dev.tamboui.terminal.Frame;
 import dev.tamboui.text.Span;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.widgets.input.TextAreaState;
+import org.apache.camel.dsl.jbang.assist.RouteRefactorings;
+import org.apache.camel.dsl.jbang.assist.SourceRefactorings;
 
-import static org.apache.camel.dsl.jbang.core.commands.tui.SourceRefactorings.*;
+import static org.apache.camel.dsl.jbang.assist.SourceRefactorings.*;
 import static org.apache.camel.dsl.jbang.core.commands.tui.YamlSourceContext.countLeadingSpaces;
 
 /**

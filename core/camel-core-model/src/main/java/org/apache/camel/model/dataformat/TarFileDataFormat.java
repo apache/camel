@@ -120,8 +120,8 @@ public class TarFileDataFormat extends DataFormatDefinition {
         private String maxDecompressedSize;
 
         /**
-         * If the tar file has more than one entry, the setting this option to true, allows working with the splitter
-         * EIP, to split the data using an iterator in a streaming mode.
+         * Whether to use an iterator to split tar entries when the tar file has more than one entry, for use with the
+         * splitter EIP in streaming mode.
          */
         public Builder usingIterator(String usingIterator) {
             this.usingIterator = usingIterator;
@@ -129,8 +129,8 @@ public class TarFileDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * If the tar file has more than one entry, the setting this option to true, allows working with the splitter
-         * EIP, to split the data using an iterator in a streaming mode.
+         * Whether to use an iterator to split tar entries when the tar file has more than one entry, for use with the
+         * splitter EIP in streaming mode.
          */
         public Builder usingIterator(boolean usingIterator) {
             this.usingIterator = Boolean.toString(usingIterator);
@@ -138,8 +138,8 @@ public class TarFileDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * If the tar file has more than one entry, setting this option to true, allows to get the iterator even if the
-         * directory is empty
+         * Whether to allow getting the iterator even if the directory is empty, when the tar file has more than one
+         * entry.
          */
         public Builder allowEmptyDirectory(String allowEmptyDirectory) {
             this.allowEmptyDirectory = allowEmptyDirectory;
@@ -147,8 +147,8 @@ public class TarFileDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * If the tar file has more than one entry, setting this option to true, allows to get the iterator even if the
-         * directory is empty
+         * Whether to allow getting the iterator even if the directory is empty, when the tar file has more than one
+         * entry.
          */
         public Builder allowEmptyDirectory(boolean allowEmptyDirectory) {
             this.allowEmptyDirectory = Boolean.toString(allowEmptyDirectory);
@@ -156,8 +156,7 @@ public class TarFileDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * If the file name contains path elements, setting this option to true, allows the path to be maintained in the
-         * tar file.
+         * Whether to preserve path elements when the file name contains path elements in the tar file.
          */
         public Builder preservePathElements(String preservePathElements) {
             this.preservePathElements = preservePathElements;
@@ -165,8 +164,7 @@ public class TarFileDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * If the file name contains path elements, setting this option to true, allows the path to be maintained in the
-         * tar file.
+         * Whether to preserve path elements when the file name contains path elements in the tar file.
          */
         public Builder preservePathElements(boolean preservePathElements) {
             this.preservePathElements = Boolean.toString(preservePathElements);
@@ -174,9 +172,8 @@ public class TarFileDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Set the maximum decompressed size of a tar file (in bytes). The default value if not specified corresponds to
-         * 1 gigabyte. An IOException will be thrown if the decompressed size exceeds this amount. Set to -1 to disable
-         * setting a maximum decompressed size.
+         * The maximum decompressed size of a tar file (in bytes). An IOException is thrown if the decompressed size
+         * exceeds this amount. Set to -1 to disable.
          *
          * @param maxDecompressedSize the maximum decompressed size of a tar file (in bytes)
          */
@@ -186,9 +183,8 @@ public class TarFileDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Set the maximum decompressed size of a tar file (in bytes). The default value if not specified corresponds to
-         * 1 gigabyte. An IOException will be thrown if the decompressed size exceeds this amount. Set to -1 to disable
-         * setting a maximum decompressed size.
+         * The maximum decompressed size of a tar file (in bytes). An IOException is thrown if the decompressed size
+         * exceeds this amount. Set to -1 to disable.
          *
          * @param maxDecompressedSize the maximum decompressed size of a tar file (in bytes)
          */

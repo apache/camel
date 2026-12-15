@@ -43,7 +43,13 @@ import org.jboss.forge.roaster.model.source.MethodSource;
  * A Camel RouteBuilder parser that parses Camel Java routes source code.
  * <p/>
  * This implementation is higher level details, and uses the lower level parser {@link CamelJavaParserHelper}.
+ *
+ * @deprecated the Java DSL parser of camel-route-parser is built on Roaster, and is removed in a future release. Use
+ *             {@code org.apache.camel.java.in.LwJavaParser} of camel-java-io instead: it reads the routes of a Java
+ *             source into the Camel model without compiling it. The XML parsers ({@code XmlRouteParser}) are not
+ *             deprecated.
  */
+@Deprecated(since = "4.25.0")
 public final class RouteBuilderParser {
 
     public static final String METHOD_NAME = "configure";

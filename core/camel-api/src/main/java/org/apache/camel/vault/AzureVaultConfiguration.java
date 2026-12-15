@@ -26,29 +26,62 @@ import org.jspecify.annotations.Nullable;
  */
 public class AzureVaultConfiguration extends VaultConfiguration {
 
-    @Metadata(required = true)
+    @Metadata(required = true, description = "The name of the vault in Azure Key Vault: Camel reads the secrets from"
+                                             + " https://{vaultName}.vault.azure.net.")
     private @Nullable String vaultName;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The client ID of the Microsoft Entra ID application that accesses Azure Key Vault, together"
+                            + " with clientSecret and tenantId. Not used when azureIdentityEnabled is enabled.")
     private @Nullable String clientId;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The client secret of the Microsoft Entra ID application in clientId. Not used when"
+                            + " azureIdentityEnabled is enabled.")
     private @Nullable String clientSecret;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The ID of the Microsoft Entra ID tenant of the application in clientId. Not used when"
+                            + " azureIdentityEnabled is enabled.")
     private @Nullable String tenantId;
-    @Metadata
+
+    @Metadata(description = "Whether to authenticate with DefaultAzureCredential of the Azure Identity library (such as"
+                            + " environment variables, workload identity, managed identity or the Azure CLI login), instead of"
+                            + " clientId, clientSecret and tenantId.")
     private boolean azureIdentityEnabled;
-    @Metadata
+
+    @Metadata(description = "Whether to reload the CamelContext when a new version of a secret is created in Azure Key Vault"
+                            + " (a Microsoft.KeyVault.SecretNewVersionCreated event). Camel receives the events from the Azure"
+                            + " Event Hubs event hub in eventhubConnectionString.")
     private boolean refreshEnabled;
-    @Metadata(defaultValue = "30000")
+
+    @Metadata(defaultValue = "30000",
+              description = "The period (millis) of the secret refresh task. The secret updates arrive as Azure Event Hubs"
+                            + " events, which trigger the reload when they arrive, so the period does not delay a reload.")
     private long refreshPeriod = 30000;
-    @Metadata
+
+    @Metadata(description = "The secrets whose updates trigger the reload, separated by comma: a secret matches when its"
+                            + " name contains the value, or matches it as a wildcard or regular expression pattern. The"
+                            + " secrets that the azure: property placeholders have read are checked as well.")
     private @Nullable String secrets;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The connection string of the Azure Event Hubs event hub that receives the Azure Key Vault"
+                            + " events of the vault (through Azure Event Grid), for the secret refresh. It must include the"
+                            + " name of the event hub (EntityPath).")
     private @Nullable String eventhubConnectionString;
-    @Metadata(security = "secret")
+
+    @Metadata(security = "secret",
+              description = "The access key of the Azure Storage account in blobAccountName, which the Azure Event Hubs"
+                            + " event processor of the secret refresh uses as checkpoint store.")
     private @Nullable String blobAccessKey;
-    @Metadata
+
+    @Metadata(description = "The name of the Azure Storage account that the Azure Event Hubs event processor of the secret"
+                            + " refresh uses as checkpoint store.")
     private @Nullable String blobAccountName;
-    @Metadata
+
+    @Metadata(description = "The name of the blob container, in the Azure Storage account in blobAccountName, that the Azure"
+                            + " Event Hubs event processor of the secret refresh uses as checkpoint store.")
     private @Nullable String blobContainerName;
 
     public @Nullable String getVaultName() {

@@ -118,7 +118,7 @@ public interface BoxComponentBuilderFactory {
         
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -191,11 +191,11 @@ public interface BoxComponentBuilderFactory {
         }
     
         /**
-         * The proxy of STANDARD_AUTHENTICATION: the entry
-         * http.route.default-proxy (an HttpHost of Apache HttpComponents 5) is
-         * the proxy of the requests to the Box login page, and the entry
-         * http.route.socks-proxy set to true makes it a SOCKS proxy. The calls
-         * to the Box API do not use this proxy.
+         * The proxy for Box connections: the entry http.route.default-proxy (an
+         * HttpHost of Apache HttpComponents 5 or a host:port String) is the
+         * proxy of the Box API connections and of the requests to the Box login
+         * page of STANDARD_AUTHENTICATION, and the entry http.route.socks-proxy
+         * set to true makes it a SOCKS proxy.
          * 
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.Object&amp;gt;&lt;/code&gt; type.

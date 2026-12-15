@@ -64,7 +64,8 @@ public class EnrichDefinition extends ExpressionNode
     private String variableSend;
     @XmlAttribute
     @Metadata(description = "To use a variable to store the received message body (only body, not headers)."
-                            + " This makes it handy to use variables for user data and to easily control what data to use for sending and receiving.")
+                            + " This makes it handy to use variables for user data and to easily control what data to use for sending and receiving."
+                            + " The received body is stored only in this variable, and not on the current message.")
     private String variableReceive;
     @XmlAttribute
     @Metadata(javaType = "org.apache.camel.AggregationStrategy",
@@ -154,12 +155,9 @@ public class EnrichDefinition extends ExpressionNode
     // -------------------------------------------------------------------------
 
     /**
-     * To use a variable as the source for the message body to send. This makes it handy to use variables for user data
-     * and to easily control what data to use for sending and receiving.
-     *
-     * Important: When using send variable then the message body is taken from this variable instead of the current
-     * message, however the headers from the message will still be used as well. In other words, the variable is used
-     * instead of the message body, but everything else is as usual.
+     * To use a variable to store the received message body (only body, not headers). This makes it handy to use
+     * variables for user data and to easily control what data to use for sending and receiving. The received body is
+     * stored only in this variable, and not on the current message.
      */
     public EnrichDefinition variableReceive(String variableReceive) {
         setVariableReceive(variableReceive);
@@ -167,11 +165,9 @@ public class EnrichDefinition extends ExpressionNode
     }
 
     /**
-     * To use a variable to store the received message body (only body, not headers). This makes it handy to use
-     * variables for user data and to easily control what data to use for sending and receiving.
-     *
-     * Important: When using receive variable then the received body is stored only in this variable and not on the
-     * current message.
+     * To use a variable as the source for the message body to send. When using send variable then the message body is
+     * taken from this variable instead of the current message, however the headers from the message will still be used
+     * as well.
      */
     public EnrichDefinition variableSend(String variableSend) {
         setVariableSend(variableSend);
@@ -189,9 +185,9 @@ public class EnrichDefinition extends ExpressionNode
     }
 
     /**
-     * Sets an optional comma-separated allow-list of component schemes that the dynamic resource may resolve to (e.g.
-     * http,https). When set, a dynamic endpoint whose scheme is not in the list is rejected. By default (unset) any
-     * scheme is allowed.
+     * Sets an optional comma-separated allow-list of component schemes that the dynamic recipient may resolve to (e.g.
+     * http,https). When set, a dynamic endpoint whose scheme is not in the list is rejected. This is a defence-in-depth
+     * restriction, useful for low-code / Kamelet deployments; by default (unset) any scheme is allowed.
      *
      * @return the builder
      */
@@ -201,7 +197,7 @@ public class EnrichDefinition extends ExpressionNode
     }
 
     /**
-     * Refers to an AggregationStrategy to be used to merge the reply from the external service, into a single outgoing
+     * Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing
      * message. By default Camel will use the reply from the external service as outgoing message.
      */
     @Override
@@ -211,7 +207,8 @@ public class EnrichDefinition extends ExpressionNode
     }
 
     /**
-     * This option can be used to explicit declare the method name to use, when using POJOs as the AggregationStrategy.
+     * This option can be used to explicitly declare the method name to use, when using POJOs as the
+     * AggregationStrategy.
      */
     public EnrichDefinition aggregationStrategyMethodName(String aggregationStrategyMethodName) {
         setAggregationStrategyMethodName(aggregationStrategyMethodName);
@@ -231,8 +228,7 @@ public class EnrichDefinition extends ExpressionNode
     /**
      * If this option is false then the aggregate method is not used if there was an exception thrown while trying to
      * retrieve the data to enrich from the resource. Setting this option to true allows end users to control what to do
-     * if there was an exception in the aggregate method. For example to suppress the exception or set a custom message
-     * body etc.
+     * if there was an exception in the aggregate method.
      */
     public EnrichDefinition aggregateOnException(boolean aggregateOnException) {
         setAggregateOnException(Boolean.toString(aggregateOnException));
@@ -240,9 +236,9 @@ public class EnrichDefinition extends ExpressionNode
     }
 
     /**
-     * Shares the {@link org.apache.camel.spi.UnitOfWork} with the parent and the resource exchange. Enrich will by
-     * default not share unit of work between the parent exchange and the resource exchange. This means the resource
-     * exchange has its own individual unit of work.
+     * Shares the UnitOfWork with the parent and the resource exchange. Enrich will by default not share unit of work
+     * between the parent exchange and the resource exchange. This means the resource exchange has its own individual
+     * unit of work.
      */
     public EnrichDefinition shareUnitOfWork() {
         setShareUnitOfWork(Boolean.toString(true));
@@ -250,20 +246,8 @@ public class EnrichDefinition extends ExpressionNode
     }
 
     /**
-     * Sets the maximum size used by the {@link org.apache.camel.spi.ProducerCache} which is used to cache and reuse
-     * producer when uris are reused.
-     *
-     * Beware that when using dynamic endpoints then it affects how well the cache can be utilized. If each dynamic
-     * endpoint is unique then it's best to turn off caching by setting this to -1, which allows Camel to not cache both
-     * the producers and endpoints; they are regarded as prototype scoped and will be stopped and discarded after use.
-     * This reduces memory usage as otherwise producers/endpoints are stored in memory in the caches.
-     *
-     * However if there is a high degree of dynamic endpoints that have been used before, then it can benefit to use the
-     * cache to reuse both producers and endpoints and therefore the cache size can be set accordingly or rely on the
-     * default size (1000).
-     *
-     * If there is a mix of unique and used before dynamic endpoints, then setting a reasonable cache size can help
-     * reduce memory usage to avoid storing too many non frequent used producers.
+     * Sets the maximum size used by the ProducerCache which is used to cache and reuse producers when uris are reused.
+     * Use 0 for default cache size, or -1 to turn cache off.
      *
      * @param  cacheSize the cache size, use <code>0</code> for default cache size, or <code>-1</code> to turn cache
      *                   off.
@@ -275,20 +259,8 @@ public class EnrichDefinition extends ExpressionNode
     }
 
     /**
-     * Sets the maximum size used by the {@link org.apache.camel.spi.ProducerCache} which is used to cache and reuse
-     * producer when uris are reused.
-     *
-     * Beware that when using dynamic endpoints then it affects how well the cache can be utilized. If each dynamic
-     * endpoint is unique then it's best to turn off caching by setting this to -1, which allows Camel to not cache both
-     * the producers and endpoints; they are regarded as prototype scoped and will be stopped and discarded after use.
-     * This reduces memory usage as otherwise producers/endpoints are stored in memory in the caches.
-     *
-     * However if there is a high degree of dynamic endpoints that have been used before, then it can benefit to use the
-     * cache to reuse both producers and endpoints and therefore the cache size can be set accordingly or rely on the
-     * default size (1000).
-     *
-     * If there is a mix of unique and used before dynamic endpoints, then setting a reasonable cache size can help
-     * reduce memory usage to avoid storing too many non frequent used producers.
+     * Sets the maximum size used by the ProducerCache which is used to cache and reuse producers when uris are reused.
+     * Use 0 for default cache size, or -1 to turn cache off.
      *
      * @param  cacheSize the cache size, use <code>0</code> for default cache size, or <code>-1</code> to turn cache
      *                   off.
@@ -300,7 +272,7 @@ public class EnrichDefinition extends ExpressionNode
     }
 
     /**
-     * Ignore the invalidate endpoint exception when try to create a producer with that endpoint
+     * Whether to ignore an invalid endpoint URI when trying to create a producer with that endpoint.
      *
      * @return the builder
      */
@@ -310,7 +282,7 @@ public class EnrichDefinition extends ExpressionNode
     }
 
     /**
-     * Whether to allow components to optimise enricher if they are {@link org.apache.camel.spi.SendDynamicAware}
+     * Whether to allow components to optimise enricher if they are SendDynamicAware.
      *
      * @return the builder
      */
@@ -319,7 +291,7 @@ public class EnrichDefinition extends ExpressionNode
     }
 
     /**
-     * Whether to allow components to optimise enricher if they are {@link org.apache.camel.spi.SendDynamicAware}
+     * Whether to allow components to optimise enricher if they are SendDynamicAware.
      *
      * @return the builder
      */

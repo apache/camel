@@ -27,6 +27,7 @@ import org.apache.camel.Route;
 import org.apache.camel.Service;
 import org.apache.camel.spi.InflightRepository;
 import org.apache.camel.spi.UnitOfWork;
+import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.PatternHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -82,7 +83,7 @@ public class MDCUnitOfWork extends DefaultUnitOfWork implements Service {
             MDC.put(MDC_CORRELATION_ID, corrId);
         }
         // and add optional breadcrumb id
-        String breadcrumbId = exchange.getIn().getHeader(Exchange.BREADCRUMB_ID, String.class);
+        String breadcrumbId = ExchangeHelper.getBreadcrumbId(exchange);
         if (breadcrumbId != null) {
             MDC.put(MDC_BREADCRUMB_ID, breadcrumbId);
         }

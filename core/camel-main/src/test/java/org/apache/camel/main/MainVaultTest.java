@@ -535,4 +535,59 @@ public class MainVaultTest {
         Assertions.assertEquals("/tmp/ca.pem", cfg.getCertificatePath());
         main.stop();
     }
+
+    @Test
+    public void testMainSql() {
+        Main main = new Main();
+
+        main.addInitialProperty("camel.vault.sql.dataSource", "vaultDs");
+        main.addInitialProperty("camel.vault.sql.table", "secrets");
+        main.addInitialProperty("camel.vault.sql.keyColumn", "secret_key");
+        main.addInitialProperty("camel.vault.sql.valueColumn", "secret_value");
+
+        main.start();
+
+        CamelContext context = main.getCamelContext();
+        assertNotNull(context);
+
+        SqlVaultConfiguration cfg = context.getVaultConfiguration().sql();
+        assertNotNull(cfg);
+
+        Assertions.assertEquals("vaultDs", cfg.getDataSource());
+        Assertions.assertEquals("secrets", cfg.getTable());
+        Assertions.assertEquals("secret_key", cfg.getKeyColumn());
+        Assertions.assertEquals("secret_value", cfg.getValueColumn());
+        main.stop();
+    }
+
+    @Test
+    public void testMainSqlFluent() {
+        Main main = new Main();
+        main.configure().vault().sql()
+                .withUrl("jdbc:h2:mem:vault")
+                .withUsername("sa")
+                .withPassword("secret")
+                .withDriverClassName("org.h2.Driver")
+                .withTable("secrets")
+                .withKeyColumn("secret_key")
+                .withValueColumn("secret_value")
+                .end();
+
+        main.start();
+
+        CamelContext context = main.getCamelContext();
+        assertNotNull(context);
+
+        SqlVaultConfiguration cfg = context.getVaultConfiguration().sql();
+        assertNotNull(cfg);
+
+        Assertions.assertEquals("jdbc:h2:mem:vault", cfg.getUrl());
+        Assertions.assertEquals("sa", cfg.getUsername());
+        Assertions.assertEquals("secret", cfg.getPassword());
+        Assertions.assertEquals("org.h2.Driver", cfg.getDriverClassName());
+        Assertions.assertEquals("secrets", cfg.getTable());
+        Assertions.assertEquals("secret_key", cfg.getKeyColumn());
+        Assertions.assertEquals("secret_value", cfg.getValueColumn());
+        main.stop();
+    }
 }

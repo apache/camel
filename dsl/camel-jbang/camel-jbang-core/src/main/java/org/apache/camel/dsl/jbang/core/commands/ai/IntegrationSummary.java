@@ -33,13 +33,15 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Endpoint;
+import org.apache.camel.dsl.jbang.assist.ProjectRoutes.Route;
+import org.apache.camel.dsl.jbang.assist.RouteDecisions;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.EntryPoint;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.Finding;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.Link;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.Overview;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectOverview.SystemUse;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Endpoint;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectRoutes.Route;
 import org.apache.camel.dsl.yaml.validator.BodyOrigin;
 import org.apache.camel.util.SensitiveUtils;
 

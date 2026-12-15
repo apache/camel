@@ -16,13 +16,18 @@
  */
 package org.apache.camel.component.aws2.s3;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.SequenceInputStream;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +40,7 @@ import org.apache.camel.WrappedFile;
 import org.apache.camel.component.aws2.s3.utils.AWS2S3Utils;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.support.PayloadHelper;
+import org.apache.camel.trait.message.MessageTrait;
 import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
@@ -66,6 +72,13 @@ import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignReques
 public class AWS2S3Producer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(AWS2S3Producer.class);
+
+    // S3 accepts at most 10,000 parts in a multipart upload
+    private static final int MAX_PARTS = 10000;
+    // the largest part that a stream of unknown length is read into, which is the largest byte array the JVM allocates
+    private static final long MAX_BUFFERED_PART_SIZE = Integer.MAX_VALUE - 8;
+    // the largest size of the buffer that the first part of a stream of unknown length starts with, before it grows
+    private static final int INITIAL_PART_BUFFER_SIZE = 16 * 1024;
 
     public AWS2S3Producer(final Endpoint endpoint) {
         super(endpoint);
@@ -196,8 +209,19 @@ public class AWS2S3Producer extends DefaultProducer {
             if (contentLength <= 0) {
                 contentLength = PayloadHelper.getLength(inputStream);
                 if (contentLength == -1) {
-                    // fallback to copy the data to calculate the length, which uses stream caching
-                    // so big payloads are spooled to disk when spooling is enabled
+                    if (getConfiguration().getPartSize() <= MAX_BUFFERED_PART_SIZE) {
+                        // upload the stream part by part as it is read, without copying it first to learn its length
+                        try {
+                            uploadStreamOfUnknownLength(exchange, inputStream);
+                        } catch (Throwable e) {
+                            closeStream(inputStream, e);
+                            throw e;
+                        }
+                        closeStream(inputStream, null);
+                        return;
+                    }
+                    // a part of partSize bytes does not fit in a byte array: copy the data to calculate the length,
+                    // which uses stream caching so big payloads are spooled to disk when spooling is enabled
                     LOG.debug("The content length is not defined. It needs to be determined by copying the data");
                     inputStream = PayloadHelper.cacheStream(exchange, inputStream);
                     contentLength = PayloadHelper.getLength(inputStream);
@@ -223,6 +247,185 @@ public class AWS2S3Producer extends DefaultProducer {
 
         final String keyName = AWS2S3Utils.determineKey(exchange, getConfiguration());
         final String bucketName = AWS2S3Utils.determineBucketName(exchange, getConfiguration());
+        CreateMultipartUploadRequest.Builder createMultipartUploadRequest
+                = createMultipartUploadRequest(exchange, bucketName, keyName, objectMetadata);
+
+        LOG.trace("Initiating multipart upload [{}] from exchange [{}]...", createMultipartUploadRequest, exchange);
+
+        CreateMultipartUploadResponse initResponse
+                = getEndpoint().getS3Client().createMultipartUpload(createMultipartUploadRequest.build());
+        List<CompletedPart> completedParts = new ArrayList<CompletedPart>();
+        CompleteMultipartUploadResponse uploadResult;
+
+        long position = 0;
+        try {
+            for (int part = 1; position < contentLength; part++) {
+                partSize = Math.min(partSize, contentLength - position);
+
+                UploadPartRequest uploadRequest = UploadPartRequest.builder().bucket(bucketName)
+                        .key(keyName).uploadId(initResponse.uploadId())
+                        .partNumber(part).build();
+
+                LOG.debug("Uploading multi-part [{}] at position: [{}] for {}", part, position, keyName);
+
+                String etag = getEndpoint().getS3Client()
+                        .uploadPart(uploadRequest, RequestBody.fromInputStream(inputStream, partSize)).eTag();
+                CompletedPart partUpload = CompletedPart.builder().partNumber(part).eTag(etag).build();
+                completedParts.add(partUpload);
+                position += partSize;
+            }
+
+            uploadResult = completeMultipartUpload(bucketName, keyName, initResponse.uploadId(), completedParts);
+        } catch (Exception e) {
+            abortMultipartUpload(bucketName, keyName, initResponse.uploadId(), e);
+            throw e;
+        } finally {
+            IOHelper.close(inputStream);
+        }
+
+        setMultipartUploadResult(exchange, uploadResult, bucketName, keyName);
+
+        if (ObjectHelper.isNotEmpty(filePayload) && getConfiguration().isDeleteAfterWrite()) {
+            FileUtil.deleteFile(filePayload);
+        }
+    }
+
+    /**
+     * Uploads a stream whose length is not known without copying it first. The stream is read into a buffer of partSize
+     * bytes, and each part is uploaded as soon as the buffer is full, so at most one part is held in memory. A stream
+     * that ends before the first part is full is uploaded with a single PutObject, as a body of known length smaller
+     * than partSize is.
+     */
+    private void uploadStreamOfUnknownLength(final Exchange exchange, final InputStream body) throws Exception {
+        final long partSize = getConfiguration().getPartSize();
+        if (partSize <= 0) {
+            throw new IllegalArgumentException(
+                    "partSize must be greater than 0 to upload a stream of unknown length, but it is " + partSize);
+        }
+
+        // resolve the key and the bucket before the stream is read
+        final Message in = exchange.getIn();
+        final Object originalBody = in.getBody();
+        final String keyName;
+        final String bucketName;
+        final InputStream inputStream;
+        if (originalBody == body) {
+            // the body is the stream to upload, and an expression of keyName or bucketName can read it: it reads a
+            // stream that keeps the bytes, so that they are uploaded too
+            final RecordingInputStream recording = new RecordingInputStream(body);
+            final boolean dataTypeAware = in.hasTrait(MessageTrait.DATA_AWARE);
+            final Object dataType = dataTypeAware ? in.getPayloadForTrait(MessageTrait.DATA_AWARE) : null;
+            in.setBody(recording);
+            try {
+                keyName = AWS2S3Utils.determineKey(exchange, getConfiguration());
+                bucketName = AWS2S3Utils.determineBucketName(exchange, getConfiguration());
+            } finally {
+                in.setBody(originalBody);
+                if (dataTypeAware) {
+                    in.setPayloadForTrait(MessageTrait.DATA_AWARE, dataType);
+                }
+            }
+            inputStream = recording.replay();
+        } else {
+            // the stream was converted from another body (such as a URL): the expressions see that body, as before
+            keyName = AWS2S3Utils.determineKey(exchange, getConfiguration());
+            bucketName = AWS2S3Utils.determineBucketName(exchange, getConfiguration());
+            inputStream = body;
+        }
+        Map<String, String> objectMetadata = determineMetadata(exchange);
+
+        // read the first part: the buffer doubles up to partSize, so that a small body does not allocate a whole part.
+        // It starts at partSize halved as often as needed, so that its last growth is from half of partSize
+        int initialSize = (int) partSize;
+        while (initialSize > INITIAL_PART_BUFFER_SIZE) {
+            initialSize = (initialSize + 1) / 2;
+        }
+        byte[] buffer = new byte[initialSize];
+        int length = inputStream.readNBytes(buffer, 0, buffer.length);
+        while (length == buffer.length && buffer.length < partSize) {
+            buffer = Arrays.copyOf(buffer, (int) Math.min(2L * buffer.length, partSize));
+            length += inputStream.readNBytes(buffer, length, buffer.length - length);
+        }
+
+        if (length < partSize) {
+            LOG.debug("Payload of unknown length < partSize ({} < {}). Uploading payload in single operation", length,
+                    partSize);
+            doPutObject(exchange, bucketName, keyName, objectMetadata, null, new ByteArrayInputStream(buffer, 0, length),
+                    length);
+            return;
+        }
+
+        LOG.debug("Payload of unknown length >= partSize ({}). Uploading payload using multi-part operation as it is read",
+                partSize);
+
+        CreateMultipartUploadRequest.Builder createMultipartUploadRequest
+                = createMultipartUploadRequest(exchange, bucketName, keyName, objectMetadata);
+
+        LOG.trace("Initiating multipart upload [{}] from exchange [{}]...", createMultipartUploadRequest, exchange);
+
+        final S3Client s3Client = getEndpoint().getS3Client();
+        final String uploadId = s3Client.createMultipartUpload(createMultipartUploadRequest.build()).uploadId();
+        List<CompletedPart> completedParts = new ArrayList<>();
+        CompleteMultipartUploadResponse uploadResult;
+
+        long position = 0;
+        try {
+            for (int part = 1;; part++) {
+                UploadPartRequest uploadRequest = UploadPartRequest.builder().bucket(bucketName)
+                        .key(keyName).uploadId(uploadId)
+                        .partNumber(part).build();
+
+                LOG.debug("Uploading multi-part [{}] at position: [{}] for {}", part, position, keyName);
+
+                String etag = s3Client.uploadPart(uploadRequest, partRequestBody(buffer, length)).eTag();
+                completedParts.add(CompletedPart.builder().partNumber(part).eTag(etag).build());
+                position += length;
+
+                if (length < buffer.length) {
+                    // the stream ended within this part
+                    break;
+                }
+                if (part == MAX_PARTS) {
+                    // a single byte more is enough to know that the payload does not fit
+                    if (inputStream.read() != -1) {
+                        throw new IllegalArgumentException(
+                                "The payload is larger than " + MAX_PARTS + " parts of partSize (" + partSize
+                                                           + " bytes), and S3 accepts at most " + MAX_PARTS
+                                                           + " parts in a multipart upload. Increase partSize to upload"
+                                                           + " a payload of unknown length of this size.");
+                    }
+                    break;
+                }
+                // the client has sent the part when uploadPart returns, so the buffer can be filled with the next one
+                length = inputStream.readNBytes(buffer, 0, buffer.length);
+                if (length == 0) {
+                    // the stream ended at the end of this part
+                    break;
+                }
+            }
+
+            uploadResult = completeMultipartUpload(bucketName, keyName, uploadId, completedParts);
+        } catch (Throwable e) {
+            abortMultipartUpload(bucketName, keyName, uploadId, e);
+            throw e;
+        }
+
+        LOG.debug("Uploaded {} bytes in {} parts for {}", position, completedParts.size(), keyName);
+
+        setMultipartUploadResult(exchange, uploadResult, bucketName, keyName);
+    }
+
+    /**
+     * The body of a part held in the given buffer. Each call to newStream() starts again at the first byte, so the SDK
+     * can send the part again when it retries the request.
+     */
+    private static RequestBody partRequestBody(byte[] buffer, int length) {
+        return RequestBody.fromContentProvider(() -> new ByteArrayInputStream(buffer, 0, length), length,
+                "application/octet-stream");
+    }
+
+    private CreateMultipartUploadRequest.Builder createMultipartUploadRequest(
+            Exchange exchange, String bucketName, String keyName, Map<String, String> objectMetadata) {
         CreateMultipartUploadRequest.Builder createMultipartUploadRequest
                 = CreateMultipartUploadRequest.builder().bucket(bucketName).key(keyName).metadata(objectMetadata);
 
@@ -287,50 +490,117 @@ public class AWS2S3Producer extends DefaultProducer {
 
         AWS2S3Utils.setEncryption(createMultipartUploadRequest, getConfiguration());
 
-        LOG.trace("Initiating multipart upload [{}] from exchange [{}]...", createMultipartUploadRequest, exchange);
+        return createMultipartUploadRequest;
+    }
 
-        CreateMultipartUploadResponse initResponse
-                = getEndpoint().getS3Client().createMultipartUpload(createMultipartUploadRequest.build());
-        List<CompletedPart> completedParts = new ArrayList<CompletedPart>();
-        CompleteMultipartUploadResponse uploadResult;
+    private CompleteMultipartUploadResponse completeMultipartUpload(
+            String bucketName, String keyName, String uploadId, List<CompletedPart> completedParts) {
+        LOG.debug("Completing multi-part upload for {}", keyName);
+        CompletedMultipartUpload completeMultipartUpload = CompletedMultipartUpload.builder().parts(completedParts).build();
+        CompleteMultipartUploadRequest.Builder compRequestBuilder = CompleteMultipartUploadRequest.builder()
+                .multipartUpload(completeMultipartUpload).bucket(bucketName).key(keyName)
+                .uploadId(uploadId);
+        if (getConfiguration().isConditionalWritesEnabled()) {
+            compRequestBuilder.ifNoneMatch("*");
+        }
+        return getEndpoint().getS3Client().completeMultipartUpload(compRequestBuilder.build());
+    }
 
-        long position = 0;
+    /**
+     * Aborts a multipart upload that failed. When the abort fails too, its error is added as suppressed to the error
+     * that made the upload fail, which is the one to report.
+     */
+    private void abortMultipartUpload(String bucketName, String keyName, String uploadId, Throwable cause) {
+        // the client does not send a request on an interrupted thread: clear the interrupt for the abort, then
+        // restore it
+        boolean interrupted = Thread.interrupted();
         try {
-            for (int part = 1; position < contentLength; part++) {
-                partSize = Math.min(partSize, contentLength - position);
-
-                UploadPartRequest uploadRequest = UploadPartRequest.builder().bucket(bucketName)
-                        .key(keyName).uploadId(initResponse.uploadId())
-                        .partNumber(part).build();
-
-                LOG.debug("Uploading multi-part [{}] at position: [{}] for {}", part, position, keyName);
-
-                String etag = getEndpoint().getS3Client()
-                        .uploadPart(uploadRequest, RequestBody.fromInputStream(inputStream, partSize)).eTag();
-                CompletedPart partUpload = CompletedPart.builder().partNumber(part).eTag(etag).build();
-                completedParts.add(partUpload);
-                position += partSize;
-            }
-
-            LOG.debug("Completing multi-part upload for {}", keyName);
-            CompletedMultipartUpload completeMultipartUpload = CompletedMultipartUpload.builder().parts(completedParts).build();
-            CompleteMultipartUploadRequest.Builder compRequestBuilder = CompleteMultipartUploadRequest.builder()
-                    .multipartUpload(completeMultipartUpload).bucket(bucketName).key(keyName)
-                    .uploadId(initResponse.uploadId());
-            if (getConfiguration().isConditionalWritesEnabled()) {
-                compRequestBuilder.ifNoneMatch("*");
-            }
-            uploadResult = getEndpoint().getS3Client().completeMultipartUpload(compRequestBuilder.build());
-
-        } catch (Exception e) {
             getEndpoint().getS3Client()
                     .abortMultipartUpload(AbortMultipartUploadRequest.builder().bucket(bucketName)
-                            .key(keyName).uploadId(initResponse.uploadId()).build());
-            throw e;
+                            .key(keyName).uploadId(uploadId).build());
+        } catch (Throwable e) {
+            LOG.warn("Cannot abort the multipart upload {} of {} in bucket {}: {}", uploadId, keyName, bucketName,
+                    e.getMessage());
+            if (e != cause) {
+                cause.addSuppressed(e);
+            }
         } finally {
-            IOHelper.close(inputStream);
+            if (interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    /**
+     * Closes the stream of an upload. When the upload failed, an error of the close is added as suppressed to the error
+     * of the upload, which is the one to report. When the object is stored, an exception of the close does not make the
+     * upload fail.
+     */
+    private static void closeStream(InputStream inputStream, Throwable cause) {
+        try {
+            inputStream.close();
+        } catch (Throwable e) {
+            if (cause == null) {
+                if (e instanceof Error error) {
+                    throw error;
+                }
+                LOG.debug("Cannot close the stream of the uploaded payload: {}", e.getMessage(), e);
+            } else if (e != cause) {
+                cause.addSuppressed(e);
+            }
+        }
+    }
+
+    /**
+     * A stream that keeps the bytes read from it, and is not closed by its readers. {@link #replay()} gives the stream
+     * again from its first byte.
+     */
+    private static final class RecordingInputStream extends InputStream {
+        private final InputStream in;
+        private final ByteArrayOutputStream recorded = new ByteArrayOutputStream(0);
+
+        RecordingInputStream(InputStream in) {
+            this.in = in;
         }
 
+        @Override
+        public int read() throws IOException {
+            int b = in.read();
+            if (b >= 0) {
+                recorded.write(b);
+            }
+            return b;
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws IOException {
+            int n = in.read(b, off, len);
+            if (n > 0) {
+                recorded.write(b, off, n);
+            }
+            return n;
+        }
+
+        @Override
+        public int available() throws IOException {
+            return in.available();
+        }
+
+        @Override
+        public void close() {
+            // the stream is still to be uploaded
+        }
+
+        InputStream replay() {
+            if (recorded.size() == 0) {
+                return in;
+            }
+            return new SequenceInputStream(new ByteArrayInputStream(recorded.toByteArray()), in);
+        }
+    }
+
+    private static void setMultipartUploadResult(
+            Exchange exchange, CompleteMultipartUploadResponse uploadResult, String bucketName, String keyName) {
         Message message = getMessageForResponse(exchange);
         message.setHeader(AWS2S3Constants.E_TAG, uploadResult.eTag());
         message.setHeader(AWS2S3Constants.PRODUCED_KEY, keyName);
@@ -339,10 +609,6 @@ public class AWS2S3Producer extends DefaultProducer {
             message.setHeader(AWS2S3Constants.VERSION_ID, uploadResult.versionId());
         }
         populateHttpResponseCode(uploadResult, message);
-
-        if (ObjectHelper.isNotEmpty(filePayload) && getConfiguration().isDeleteAfterWrite()) {
-            FileUtil.deleteFile(filePayload);
-        }
     }
 
     public void processSingleOp(final Exchange exchange) throws Exception {
@@ -409,7 +675,12 @@ public class AWS2S3Producer extends DefaultProducer {
             File file, InputStream inputStream, long contentLength) {
         final String bucketName = AWS2S3Utils.determineBucketName(exchange, getConfiguration());
         final String keyName = AWS2S3Utils.determineKey(exchange, getConfiguration());
+        doPutObject(exchange, bucketName, keyName, objectMetadata, file, inputStream, contentLength);
+    }
 
+    private void doPutObject(
+            Exchange exchange, String bucketName, String keyName, Map<String, String> objectMetadata,
+            File file, InputStream inputStream, long contentLength) {
         PutObjectRequest.Builder putObjectRequest = PutObjectRequest.builder();
         putObjectRequest.bucket(bucketName).key(keyName).metadata(objectMetadata);
 

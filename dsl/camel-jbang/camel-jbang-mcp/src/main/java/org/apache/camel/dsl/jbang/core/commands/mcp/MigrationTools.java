@@ -32,9 +32,9 @@ import org.apache.camel.tooling.model.ReleaseModel;
 /**
  * MCP Tools for Camel migration and upgrade workflows.
  * <p>
- * Provides a guided, step-by-step migration pipeline: analyze → compatibility → recipes → guide search. Each tool
- * returns a {@code nextStep} hint that guides the LLM to the next action in the workflow. For migration summaries, use
- * {@code git diff --shortstat} directly.
+ * Provides the recipes and guide search steps of a migration, after camel_dependency_check has analyzed the pom.xml.
+ * Each tool returns a {@code nextStep} hint that guides the LLM to the next action in the workflow. For migration
+ * summaries, use {@code git diff --shortstat} directly.
  */
 @McpSecured
 @ApplicationScoped
@@ -55,152 +55,7 @@ public class MigrationTools {
     CatalogService catalogService;
 
     /**
-     * Step 1: Analyze a project's pom.xml to detect runtime, Camel version, Java version, and components.
-     */
-    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
-          description = "Analyze a Camel project's pom.xml to detect the runtime type (main, spring-boot, quarkus, "
-                        + "wildfly, karaf), Camel version, Java version, and Camel component dependencies. "
-                        + "This is the first step in a migration workflow. "
-                        + "POM content is automatically sanitized to mask sensitive data (passwords, tokens, API keys) "
-                        + "unless sanitizePom is set to false.")
-    public ProjectAnalysisResult camel_migration_analyze(
-            @ToolArg(description = "The pom.xml file content. "
-                                   + "IMPORTANT: Avoid including sensitive data such as passwords, tokens, or API keys. "
-                                   + "Sensitive content is automatically detected and masked.") String pomContent,
-            @ToolArg(description = "If true (default), automatically sanitize POM content by masking credentials",
-                     required = false) Boolean sanitizePom) {
-
-        if (pomContent == null || pomContent.isBlank()) {
-            throw new ToolCallException("pomContent is required", null);
-        }
-
-        try {
-            PomSanitizer.ProcessedPom processed = PomSanitizer.process(pomContent, sanitizePom);
-
-            MigrationData.PomAnalysis pom = MigrationData.parsePomContent(processed.content());
-
-            String runtimeType = pom.runtimeType();
-            int majorVersion = pom.majorVersion();
-
-            List<String> warnings = new ArrayList<>(processed.warnings());
-            if (pom.camelVersion() == null) {
-                warnings.add("Could not detect Camel version from pom.xml. "
-                             + "Check if the version is defined in a parent POM.");
-            }
-            if (pom.javaVersion() == null) {
-                warnings.add("Could not detect Java version from pom.xml.");
-            }
-
-            List<String> guideUrls = migrationData.getGuidesForVersion(majorVersion).stream()
-                    .map(MigrationData.MigrationGuide::url)
-                    .collect(Collectors.toList());
-
-            String nextStep;
-            if ("wildfly".equals(runtimeType) || "karaf".equals(runtimeType)) {
-                nextStep = "Call camel_migration_wildfly_karaf to get migration guidance for " + runtimeType + ".";
-            } else {
-                nextStep = "Call camel_migration_compatibility with the detected and the target Camel version.";
-            }
-
-            return new ProjectAnalysisResult(
-                    pom.camelVersion(), majorVersion, runtimeType, pom.javaVersion(),
-                    pom.dependencies(), warnings, guideUrls, nextStep);
-        } catch (ToolCallException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new ToolCallException("Failed to parse pom.xml: " + e.getMessage(), e);
-        }
-    }
-
-    /**
-     * Step 2: Check compatibility and provide relevant migration guide references.
-     */
-    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
-          description = "Check whether a migration between two Camel versions is possible on the project's Java version "
-                        + "(the JDK versions each Camel release supports, as camel_version_list reports them) and "
-                        + "return the relevant migration guide URLs. The LLM should consult the migration guides, or "
-                        + "camel_migration_guide_search, for component renames and API changes.")
-    public CompatibilityResult camel_migration_compatibility(
-            @ToolArg(description = "Current Camel version (e.g., 3.20.0)") String currentVersion,
-            @ToolArg(description = "Target Camel version (e.g., 4.18.0)") String targetVersion,
-            @ToolArg(description = ToolArgDocs.RUNTIME_REQUIRED) String runtime,
-            @ToolArg(description = "Current Java version (e.g., 21, 25)", required = false) String javaVersion) {
-
-        if (currentVersion == null || currentVersion.isBlank()) {
-            throw new ToolCallException("currentVersion is required", null);
-        }
-        if (targetVersion == null || targetVersion.isBlank()) {
-            throw new ToolCallException("targetVersion is required", null);
-        }
-
-        int currentMajor = parseMajorVersion(currentVersion);
-        int targetMajor = parseMajorVersion(targetVersion);
-        boolean crossesMajorVersion = currentMajor != targetMajor;
-
-        // Java version check
-        List<String> blockers = new ArrayList<>();
-        List<String> warnings = new ArrayList<>();
-        JavaCompatibility javaCompat = null;
-
-        if (javaVersion != null && !javaVersion.isBlank()) {
-            JavaRequirement requirement = javaRequirement(targetVersion);
-            if (requirement == null) {
-                warnings.add("The catalog has no release data for Camel " + targetVersion
-                             + ": check its Java requirement with camel_version_list.");
-            } else {
-                int javaVer = CamelReleases.javaVersion(javaVersion);
-                boolean javaCompatible = javaVer >= requirement.minimum();
-                if (!javaCompatible) {
-                    blockers.add(requirement.describe(targetVersion) + " Current Java version is " + javaVersion + ".");
-                }
-                javaCompat = new JavaCompatibility(
-                        javaVersion, String.valueOf(requirement.minimum()), requirement.supported(), javaCompatible);
-            }
-        }
-
-        // Collect relevant migration guides
-        List<MigrationData.MigrationGuide> guides = new ArrayList<>();
-        guides.add(migrationData.getMigrationGuide("migration-and-upgrade"));
-        if (crossesMajorVersion) {
-            if (currentMajor <= 2 && targetMajor >= 3) {
-                guides.add(migrationData.getMigrationGuide("camel-3-migration"));
-            }
-            if (currentMajor <= 3 && targetMajor >= 4) {
-                guides.add(migrationData.getMigrationGuide("camel-4-migration"));
-            }
-        } else {
-            if (targetMajor == 3) {
-                guides.add(migrationData.getMigrationGuide("camel-3x-upgrade"));
-            } else if (targetMajor >= 4) {
-                guides.add(migrationData.getMigrationGuide("camel-4x-upgrade"));
-            }
-        }
-
-        List<String> guideUrls = guides.stream()
-                .map(MigrationData.MigrationGuide::url)
-                .collect(Collectors.toList());
-
-        if (crossesMajorVersion) {
-            warnings.add("This is a major version upgrade (" + currentMajor + ".x → " + targetMajor
-                         + ".x). Review the migration guides for component renames, "
-                         + "discontinued components, and API changes.");
-        }
-
-        String nextStep;
-        if (!blockers.isEmpty()) {
-            nextStep = "Resolve blockers, then call camel_migration_recipes for OpenRewrite commands.";
-        } else {
-            nextStep = "Call camel_migration_recipes to get the OpenRewrite upgrade commands.";
-        }
-
-        return new CompatibilityResult(
-                blockers.isEmpty(), guideUrls, javaCompat, warnings, blockers, nextStep);
-    }
-
-    /**
-     * Step 3: Get Maven commands to run OpenRewrite migration recipes.
+     * Check the Java version and get the Maven commands to run the OpenRewrite migration recipes.
      */
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
@@ -208,13 +63,16 @@ public class MigrationTools {
                         + "Returns the exact Maven commands to execute on the project: camel-upgrade-recipes for "
                         + "Camel Main, camel-spring-boot-upgrade-recipes for Spring Boot, and the quarkus-maven-plugin "
                         + "update goal for Quarkus. "
+                        + "With javaVersion, also tells whether the target version runs on it (compatible, "
+                        + "javaCompatibility; both absent when not checked, see warnings). "
+                        + "Returns the relevant migration guide URLs. "
                         + "PREREQUISITE: The project MUST compile successfully ('mvn clean compile' must pass) "
                         + "BEFORE running the OpenRewrite recipes. If the project does not compile, fix the build "
                         + "errors first. OpenRewrite requires a compilable project to parse and transform the code.")
     public MigrationRecipesResult camel_migration_recipes(
             @ToolArg(description = ToolArgDocs.RUNTIME_REQUIRED) String runtime,
-            @ToolArg(description = "Current Camel version (e.g., 4.4.0)") String currentVersion,
-            @ToolArg(description = "Target Camel version (e.g., 4.18.0)") String targetVersion,
+            @ToolArg(description = "Current Camel version (<major>.<minor>.<patch>)") String currentVersion,
+            @ToolArg(description = "Target Camel version (<major>.<minor>.<patch>)") String targetVersion,
             @ToolArg(description = "Current Java version (e.g., 21, 25)", required = false) String javaVersion,
             @ToolArg(description = "If true, perform a dry run without making changes (default: true)",
                      required = false) Boolean dryRun,
@@ -225,6 +83,9 @@ public class MigrationTools {
 
         if (runtime == null || runtime.isBlank()) {
             throw new ToolCallException("runtime is required", null);
+        }
+        if (currentVersion == null || currentVersion.isBlank()) {
+            throw new ToolCallException("currentVersion is required", null);
         }
         if (targetVersion == null || targetVersion.isBlank()) {
             throw new ToolCallException("targetVersion is required", null);
@@ -289,25 +150,65 @@ public class MigrationTools {
                       + "use the next published one, which migrates to its own version, or LATEST for the newest.");
         }
 
-        // Java upgrade suggestion, from the JDK versions of the target release
+        // Java version check, from the JDK versions of the target release
+        List<String> warnings = new ArrayList<>();
         List<String> javaUpgradeSuggestions = new ArrayList<>();
-        if (javaVersion != null && !javaVersion.isBlank()) {
-            JavaRequirement requirement = javaRequirement(targetVersion);
-            int javaVer = CamelReleases.javaVersion(javaVersion);
-            if (requirement != null && javaVer > 0 && javaVer < requirement.minimum()) {
-                String suggestion = requirement.describe(targetVersion) + " The project uses Java " + javaVersion + ".";
-                if (requirement.minimum() == 17 && !"quarkus".equals(resolvedRuntime)) {
-                    suggestion += " The Camel recipes include org.apache.camel.upgrade.UpgradeToJava17.";
+        JavaCompatibility javaCompatibility = null;
+        // LATEST, which the recipes accept, is taken as the newest release the catalog knows
+        boolean latest = "LATEST".equalsIgnoreCase(targetVersion.strip());
+        String targetRelease = latest ? CamelReleases.latest(catalogService.getDefaultCatalog()) : targetVersion;
+        // 0 for a version that is not a number, such as the ${java.version} a pom.xml may have
+        int javaVer = javaVersion != null && !javaVersion.isBlank() ? CamelReleases.javaVersion(javaVersion) : 0;
+        if (javaVer <= 0) {
+            warnings.add("Java compatibility was not checked: pass javaVersion as a number"
+                         + (javaVersion != null && !javaVersion.isBlank() ? ", not " + javaVersion : "") + ".");
+        } else {
+            JavaRequirement requirement = javaRequirement(targetRelease);
+            if (latest) {
+                notes.add("The Java version was checked against Camel " + targetRelease
+                          + ", the newest release this catalog knows; LATEST may be newer.");
+            }
+            if (requirement == null) {
+                warnings.add("The catalog has no release data for Camel " + targetVersion
+                             + ": check its Java requirement with camel_version_list.");
+            } else {
+                boolean javaCompatible = javaVer >= requirement.minimum();
+                javaCompatibility = new JavaCompatibility(
+                        javaVersion, String.valueOf(requirement.minimum()), requirement.supported(), javaCompatible);
+                if (!javaCompatible) {
+                    String suggestion = requirement.describe(targetRelease) + " The project uses Java " + javaVersion + ".";
+                    if (requirement.minimum() == 17 && !"quarkus".equals(resolvedRuntime)) {
+                        suggestion += " The Camel recipes include org.apache.camel.upgrade.UpgradeToJava17.";
+                    }
+                    javaUpgradeSuggestions.add(suggestion);
                 }
-                javaUpgradeSuggestions.add(suggestion);
             }
         }
 
+        int currentMajor = parseMajorVersion(currentVersion);
+        int targetMajor = parseMajorVersion(targetRelease);
+        if (currentMajor == 0 || targetMajor == 0) {
+            warnings.add((currentMajor == 0 ? currentVersion : targetVersion)
+                         + " is not a version number: the migration guides of this version jump are unknown.");
+        } else if (currentMajor != targetMajor) {
+            warnings.add("This is a major version upgrade (" + currentMajor + ".x → " + targetMajor
+                         + ".x). Review the migration guides for component renames, "
+                         + "discontinued components, and API changes.");
+        }
+
+        // null when not checked: neither compatible nor incompatible
+        Boolean compatible = javaCompatibility != null ? javaCompatibility.compatible() : null;
         String nextStep = "Verify the project compiles with 'mvn clean compile' before and after running the recipes.";
+        if (compatible == null) {
+            nextStep = "Check that the project's Java version runs the target release (see warnings). " + nextStep;
+        } else if (!compatible) {
+            nextStep = "Upgrade the Java version first (see javaUpgradeSuggestions). " + nextStep;
+        }
 
         return new MigrationRecipesResult(
-                resolvedRuntime, currentVersion, targetVersion,
-                mavenCommands, javaUpgradeSuggestions, notes, isDryRun, nextStep);
+                resolvedRuntime, currentVersion, targetVersion, compatible, javaCompatibility,
+                mavenCommands, javaUpgradeSuggestions, warnings, notes, guideUrls(currentMajor, targetMajor),
+                isDryRun, nextStep);
     }
 
     /**
@@ -316,9 +217,9 @@ public class MigrationTools {
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "Search Camel migration and upgrade guides for a specific term or component name. "
-                        + "Each result is one topic entry of a release (e.g. 'Upgrading Camel 4.20 to 4.21 / camel-cxf') "
+                        + "Each result is one topic entry of a release (e.g. 'Upgrading Camel <major>.<minor> to <major>.<minor> / camel-cxf') "
                         + "with the lines around the best match, version info and URL. "
-                        + "Pass currentVersion/targetVersion (e.g. 2.25 and 4.22) to search only the guides for that "
+                        + "Pass currentVersion/targetVersion (<major>.<minor>) to search only the guides for that "
                         + "migration, with the 2.x to 3.0 and 3.x to 4.0 migration guides ranked higher. "
                         + "Results are ranked by relevance with typo tolerance; generic words such as camel, "
                         + "migration or upgrade are ignored, and no results are returned when nothing is relevant. "
@@ -328,10 +229,10 @@ public class MigrationTools {
             @ToolArg(description = "Search query — component name, API class, method, or keyword "
                                    + "(e.g., direct-vm, getOut, camel-http4, cxf servlet, camel-mail subject header)") String query,
             @ToolArg(description = "Maximum number of results to return (default: 3)", required = false) Integer limit,
-            @ToolArg(description = "Current Camel version, migrating from (e.g., 2.25 or 3.20.1). "
+            @ToolArg(description = "Current Camel version, migrating from (<major>.<minor> or <major>.<minor>.<patch>). "
                                    + "Guides for releases up to this version are omitted.",
                      required = false) String currentVersion,
-            @ToolArg(description = "Target Camel version, migrating to (e.g., 4.22). "
+            @ToolArg(description = "Target Camel version, migrating to (<major>.<minor> or <major>.<minor>.<patch>). "
                                    + "Guides for releases after this version are omitted.",
                      required = false) String targetVersion) {
 
@@ -368,6 +269,29 @@ public class MigrationTools {
     }
 
     // Helpers
+
+    /** The migration guides of the jump between the two major versions. */
+    private List<String> guideUrls(int currentMajor, int targetMajor) {
+        List<String> guides = new ArrayList<>();
+        guides.add("migration-and-upgrade");
+        if (currentMajor == 0 || targetMajor == 0) {
+            // the jump is unknown
+        } else if (currentMajor != targetMajor) {
+            if (currentMajor <= 2 && targetMajor >= 3) {
+                guides.add("camel-3-migration");
+            }
+            if (currentMajor <= 3 && targetMajor >= 4) {
+                guides.add("camel-4-migration");
+            }
+        } else if (targetMajor == 3) {
+            guides.add("camel-3x-upgrade");
+        } else if (targetMajor >= 4) {
+            guides.add("camel-4x-upgrade");
+        }
+        return guides.stream()
+                .map(name -> migrationData.getMigrationGuide(name).url())
+                .toList();
+    }
 
     private int parseMajorVersion(String version) {
         if (version == null) {
@@ -426,26 +350,6 @@ public class MigrationTools {
 
     // Result records
 
-    public record ProjectAnalysisResult(
-            String camelVersion,
-            int majorVersion,
-            String runtimeType,
-            String javaVersion,
-            List<String> camelComponents,
-            List<String> warnings,
-            List<String> migrationGuideUrls,
-            String nextStep) {
-    }
-
-    public record CompatibilityResult(
-            boolean compatible,
-            List<String> migrationGuideUrls,
-            JavaCompatibility javaCompatibility,
-            List<String> warnings,
-            List<String> blockers,
-            String nextStep) {
-    }
-
     /**
      * @param requiredVersion   the oldest Java version the target Camel version supports
      * @param supportedVersions the Java versions the target Camel version supports, e.g. "17, 21, 25"
@@ -461,9 +365,13 @@ public class MigrationTools {
             String runtime,
             String currentVersion,
             String targetVersion,
+            Boolean compatible,
+            JavaCompatibility javaCompatibility,
             List<String> mavenCommands,
             List<String> javaUpgradeSuggestions,
+            List<String> warnings,
             List<String> notes,
+            List<String> migrationGuideUrls,
             boolean dryRun,
             String nextStep) {
     }

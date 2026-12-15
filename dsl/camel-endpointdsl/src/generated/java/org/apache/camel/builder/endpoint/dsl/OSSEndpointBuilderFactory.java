@@ -46,7 +46,7 @@ public interface OSSEndpointBuilderFactory {
         /**
          * The endpoint of Object Storage Service, for example
          * oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the
-         * region option.
+         * region option. The region option is needed as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -77,9 +77,10 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of Object Storage Service, for example cn-hangzhou. The
-         * SDK uses it to sign requests, and to build the endpoint when the
-         * endpoint option is not set.
+         * The region ID of the bucket, for example cn-hangzhou. The SDK uses it
+         * to sign requests, and to build the endpoint when the endpoint option
+         * is not set. The Camel endpoint needs it to create its client, also
+         * when the endpoint option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -534,7 +535,8 @@ public interface OSSEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option is a:
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -551,7 +553,8 @@ public interface OSSEndpointBuilderFactory {
         /**
          * Allows for configuring a custom/shared thread pool to use for the
          * consumer. By default each consumer has its own single threaded thread
-         * pool.
+         * pool. This option allows you to share a thread pool among multiple
+         * consumers.
          * 
          * The option will be converted to a
          * <code>java.util.concurrent.ScheduledExecutorService</code> type.
@@ -566,8 +569,14 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option is a: <code>java.lang.Object</code> type.
          * 
@@ -582,8 +591,14 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a cron scheduler from either camel-spring or camel-quartz
-         * component. Use value spring or quartz for built in scheduler.
+         * The scheduler that fires the polls of the consumer: none (the
+         * default) uses the built-in scheduler of the consumer, spring or
+         * quartz uses the scheduler of camel-spring or camel-quartz, and a
+         * reference such as #myScheduler uses a custom
+         * org.apache.camel.spi.ScheduledPollConsumerScheduler from the
+         * registry. With a scheduler other than none, the options initialDelay,
+         * useFixedDelay, timeUnit and scheduledExecutorService may not be in
+         * use.
          * 
          * The option will be converted to a <code>java.lang.Object</code> type.
          * 
@@ -810,7 +825,7 @@ public interface OSSEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -836,7 +851,7 @@ public interface OSSEndpointBuilderFactory {
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
-         * which mean any exceptions (if possible) occurred while the Camel
+         * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
          * now be processed as a message and handled by the routing Error
          * Handler. Important: This is only possible if the 3rd party component
@@ -926,10 +941,14 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -944,10 +963,14 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing
+         * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
-         * been created and being routed in Camel.
+         * been created and being routed in Camel. In other words the error
+         * occurred while the polling was gathering information, for instance
+         * access to a file network failed so Camel cannot access it to scan for
+         * files. The default implementation will log the caused exception at
+         * WARN level and ignore it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.PollingConsumerPollStrategy</code> type.
@@ -1012,7 +1035,7 @@ public interface OSSEndpointBuilderFactory {
         /**
          * The endpoint of Object Storage Service, for example
          * oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the
-         * region option.
+         * region option. The region option is needed as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1043,9 +1066,10 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of Object Storage Service, for example cn-hangzhou. The
-         * SDK uses it to sign requests, and to build the endpoint when the
-         * endpoint option is not set.
+         * The region ID of the bucket, for example cn-hangzhou. The SDK uses it
+         * to sign requests, and to build the endpoint when the endpoint option
+         * is not set. The Camel endpoint needs it to create its client, also
+         * when the endpoint option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1301,7 +1325,7 @@ public interface OSSEndpointBuilderFactory {
         /**
          * The endpoint of Object Storage Service, for example
          * oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the
-         * region option.
+         * region option. The region option is needed as well.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1332,9 +1356,10 @@ public interface OSSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of Object Storage Service, for example cn-hangzhou. The
-         * SDK uses it to sign requests, and to build the endpoint when the
-         * endpoint option is not set.
+         * The region ID of the bucket, for example cn-hangzhou. The SDK uses it
+         * to sign requests, and to build the endpoint when the endpoint option
+         * is not set. The Camel endpoint needs it to create its client, also
+         * when the endpoint option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1552,14 +1577,13 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssOperation";
         }
         /**
-         * The name of the bucket. The consumer sets it for a consumed object,
-         * and the producer for getObject. An exchange property of the same name
-         * replaces the bucketName option for the producer, and this header
-         * replaces both.
+         * The name of the bucket for the producer, or of the destination bucket
+         * for copyObject. An exchange property of the same name replaces the
+         * bucketName option, and this header replaces both.
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code AlibabaOssBucketName}.
          */
@@ -1668,6 +1692,20 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssNextContinuationToken";
         }
         /**
+         * The name of the bucket of the object. The consumer sets it for a
+         * consumed object, and the producer for getObject. The producer does
+         * not read it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code AlibabaOssObjectBucket}.
+         */
+        public String alibabaOssObjectBucket() {
+            return "CamelAlibabaOssObjectBucket";
+        }
+        /**
          * The key that the object is stored under.
          * 
          * The option is a: {@code String} type.
@@ -1755,7 +1793,8 @@ public interface OSSEndpointBuilderFactory {
         }
         /**
          * The name of the object. The consumer sets it for a consumed object,
-         * and the producer for getObject.
+         * and the producer for getObject. Without an object name, putObject can
+         * take the folders of a file of the file component from it.
          * 
          * The option is a: {@code String} type.
          * 

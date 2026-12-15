@@ -7,7 +7,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-milvus",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "v2.6.27",
+  "serviceVersion" : "v2.6.28",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.aws.common.services.AWSInfraService",
@@ -128,7 +128,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-openfga",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "v1.23.0",
+  "serviceVersion" : "v1.23.1",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.google.bigquery.services.GoogleBigQueryInfraService",
@@ -172,7 +172,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-xmpp",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "0.3",
+  "serviceVersion" : "0.4",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.cyberark.vault.services.CyberArkVaultInfraService",
@@ -249,7 +249,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-apicurio-registry",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "3.3.6",
+  "serviceVersion" : "3.4.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.kafka.services.KafkaInfraService",
@@ -337,7 +337,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-docling",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "v1.41.0",
+  "serviceVersion" : "v1.42.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.fhir.services.FhirInfraService",
@@ -579,7 +579,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-opa",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "1.23.0-static",
+  "serviceVersion" : "1.23.2-static",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.google.firestore.services.GoogleFirestoreInfraService",
@@ -832,7 +832,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-ftp",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "2.20.0",
+  "serviceVersion" : "2.20.1",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.jaeger.services.JaegerInfraService",

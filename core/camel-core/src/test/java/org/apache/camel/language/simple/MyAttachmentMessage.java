@@ -29,6 +29,7 @@ public class MyAttachmentMessage extends DefaultMessage {
         return true;
     }
 
+    @Override
     public String toString() {
         return "MyAttachmentMessage";
     }
