@@ -21,9 +21,12 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingDeque;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.reactivex.Flowable;
 import org.apache.camel.RuntimeCamelException;
@@ -71,6 +74,41 @@ public class DelayedMonoPublisherTest {
 
         assertEquals(1, data.size());
         assertEquals(5, data.get(0).intValue());
+    }
+
+    @Test
+    public void testFlushAgainAfterTheWorkerPoolRejectedATask() throws Exception {
+        AtomicBoolean rejectNext = new AtomicBoolean(true);
+        ThreadPoolExecutor rejectingOnce = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new LinkedBlockingDeque<>()) {
+            @Override
+            public void execute(Runnable command) {
+                if (rejectNext.getAndSet(false)) {
+                    throw new RejectedExecutionException("rejected on purpose");
+                }
+                super.execute(command);
+            }
+        };
+
+        try {
+            DelayedMonoPublisher<Integer> pub = new DelayedMonoPublisher<>(rejectingOnce);
+
+            // the first flush task is rejected
+            assertThrows(RejectedExecutionException.class, () -> pub.setData(5));
+
+            // the rejection must not block the next flush
+            LinkedList<Integer> data = new LinkedList<>();
+            CountDownLatch latch = new CountDownLatch(1);
+            Flowable.fromPublisher(pub)
+                    .doOnNext(data::add)
+                    .doOnComplete(latch::countDown)
+                    .subscribe();
+
+            assertTrue(latch.await(10, TimeUnit.SECONDS));
+            assertEquals(1, data.size());
+            assertEquals(5, data.get(0).intValue());
+        } finally {
+            rejectingOnce.shutdownNow();
+        }
     }
 
     @Test

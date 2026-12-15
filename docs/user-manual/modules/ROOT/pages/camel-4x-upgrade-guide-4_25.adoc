@@ -2915,3 +2915,9 @@ on host port `8080`. This means they can run at the same time as each other and 
 * pulsar: the admin (HTTP) port is on host port `8089` (was `8080`)
 
 The port inside the container is still `8080`. Use the new host port to connect to these services from the host.
+
+=== camel-hazelcast - upgraded Hazelcast from 5.4.0 to 5.7.0
+
+Since Hazelcast 5.5, the CP Subsystem (`IAtomicLong`, `FencedLock`, etc.) is an Enterprise feature,
+so application code using CP structures on the same `HazelcastInstance` with Hazelcast Community Edition will now fail.
+Running cluster members of different minor versions during a rolling upgrade is also an Enterprise-only feature.
