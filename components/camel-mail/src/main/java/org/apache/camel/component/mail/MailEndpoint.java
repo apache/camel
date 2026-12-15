@@ -275,6 +275,11 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return binding;
     }
 
+    /**
+     * A custom MailBinding that converts between the Camel message and the mail. The options that configure the default
+     * binding (such as decodeFilename, mapMailMessage, maxMultipartDepth, headerFilterStrategy and contentTypeResolver)
+     * are not applied to a custom binding.
+     */
     public void setBinding(MailBinding binding) {
         this.binding = binding;
     }
@@ -295,6 +300,12 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return headerFilterStrategy;
     }
 
+    /**
+     * A HeaderFilterStrategy that decides which headers of the Camel message the producer copies into the mail as MIME
+     * headers, and which headers of the mail the consumer maps to Camel headers. The default drops the headers starting
+     * with Camel, and for the consumer also the headers starting with mail.smtp. or mail.smtps.; the producer copies
+     * every other header, apart from the ones the useHeader options control.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
@@ -304,6 +315,10 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return contentTypeResolver;
     }
 
+    /**
+     * A resolver that sets the Content-Type of each attachment the producer adds, from its file name. When it returns
+     * null, the content type of the DataHandler of the attachment is used.
+     */
     public void setContentTypeResolver(ContentTypeResolver contentTypeResolver) {
         this.contentTypeResolver = contentTypeResolver;
     }
@@ -312,6 +327,10 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return maxMessagesPerPoll;
     }
 
+    /**
+     * The maximum number of mails the consumer consumes per poll, used when fetchSize is -1. 0 or a negative value
+     * (default) means no limit.
+     */
     public void setMaxMessagesPerPoll(int maxMessagesPerPoll) {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
@@ -320,6 +339,13 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return searchTerm;
     }
 
+    /**
+     * A jakarta.mail.search.SearchTerm that selects the mails to consume, for example by subject, body, from or sent
+     * date. It replaces the unseen option, so include the unseen condition if needed. In the endpoint URI it can also
+     * be built with the searchTerm. options (searchTerm.subject, searchTerm.from, searchTerm.fromSentDate=now-24h and
+     * so on), which match only unseen mails unless searchTerm.unseen=false. IMAP runs the search on the server where it
+     * can; with POP3, Jakarta Mail runs it in the client.
+     */
     public void setSearchTerm(SearchTerm searchTerm) {
         this.searchTerm = searchTerm;
     }
@@ -328,6 +354,13 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return sortTerm == null ? null : sortTerm.clone();
     }
 
+    /**
+     * The order in which the consumer routes the mails of a poll: a comma-separated list of arrival, cc, date, from,
+     * size, subject and to, where reverse before a term sorts by it in descending order (for example reverse,date), or
+     * a SortTerm[] bean. An IMAP server with the SORT capability sorts the mails; otherwise (POP3, or no SORT) Camel
+     * sorts them itself. Sorting comes before the fetchSize or maxMessagesPerPoll limit, so it also selects the mails a
+     * limited poll consumes.
+     */
     public void setSortTerm(SortTerm[] sortTerm) {
         this.sortTerm = sortTerm == null ? null : sortTerm.clone();
     }
@@ -336,6 +369,10 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return postProcessAction;
     }
 
+    /**
+     * A MailBoxPostProcessAction that the consumer calls with the folder after a poll routed its mails, for example to
+     * clean up old mails. It is not called when the folder is empty or the poll failed.
+     */
     public void setPostProcessAction(MailBoxPostProcessAction postProcessAction) {
         this.postProcessAction = postProcessAction;
     }
@@ -344,6 +381,11 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return idempotentRepository;
     }
 
+    /**
+     * An IdempotentRepository that lets several consumers (in one or more applications) consume the same mailbox: a
+     * consumer routes a mail only when it can add the key of the mail (see mailUidGenerator) to the repository. The key
+     * is removed again when the exchange fails, so the mail can be consumed again. By default no repository is used.
+     */
     public void setIdempotentRepository(IdempotentRepository idempotentRepository) {
         this.idempotentRepository = idempotentRepository;
     }
@@ -352,6 +394,12 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return idempotentRepositoryRemoveOnCommit;
     }
 
+    /**
+     * Whether the consumer removes the key of a mail from the idempotentRepository once its exchange completed
+     * successfully (default), or keeps it (confirm). Removing it suits mails that are marked SEEN, moved or deleted, as
+     * no later poll finds them. Keep the key (false) when a consumed mail can match a later poll, for example with POP3
+     * without delete=true, a custom searchTerm or unseen=false, so it is not consumed again.
+     */
     public void setIdempotentRepositoryRemoveOnCommit(boolean idempotentRepositoryRemoveOnCommit) {
         this.idempotentRepositoryRemoveOnCommit = idempotentRepositoryRemoveOnCommit;
     }
@@ -360,6 +408,11 @@ public class MailEndpoint extends ScheduledPollEndpoint implements HeaderFilterS
         return mailUidGenerator;
     }
 
+    /**
+     * A MailUidGenerator that computes the key of a mail: the key in the idempotentRepository, and with POP3 the key
+     * that finds the mail again to mark it once its exchange completed. The default uses the Message-ID header, else a
+     * hash of all the mail headers, else the message number.
+     */
     public void setMailUidGenerator(MailUidGenerator mailUidGenerator) {
         this.mailUidGenerator = mailUidGenerator;
     }

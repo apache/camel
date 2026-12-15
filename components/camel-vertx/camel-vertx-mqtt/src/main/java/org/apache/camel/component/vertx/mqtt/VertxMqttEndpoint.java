@@ -209,6 +209,11 @@ public class VertxMqttEndpoint extends DefaultEndpoint implements EndpointServic
         return topic;
     }
 
+    /**
+     * The topic that the producer publishes on, or the topic filter that the consumer subscribes to. A filter may hold
+     * the wildcards + and #, a topic to publish on may not. The CamelVertxMqttOverrideTopic header replaces this topic
+     * for the producer.
+     */
     public void setTopic(String topic) {
         this.topic = topic;
     }

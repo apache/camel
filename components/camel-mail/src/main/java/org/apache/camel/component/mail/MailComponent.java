@@ -50,7 +50,8 @@ public class MailComponent extends HealthCheckComponent implements HeaderFilterS
                             + " name. When it returns null, the content type of the DataHandler of the attachment is"
                             + " used.")
     private ContentTypeResolver contentTypeResolver;
-    @Metadata(label = "security", defaultValue = "false")
+    @Metadata(label = "security", defaultValue = "false",
+              description = "Enable usage of global SSL context parameters.")
     private boolean useGlobalSslContextParameters;
     @Metadata(label = "filter",
               description = "A HeaderFilterStrategy for every endpoint of the component, instead of the default"
@@ -164,6 +165,10 @@ public class MailComponent extends HealthCheckComponent implements HeaderFilterS
         return configuration;
     }
 
+    /**
+     * A MailConfiguration whose options are the defaults of every endpoint of the component (each endpoint uses a copy
+     * of it).
+     */
     public void setConfiguration(MailConfiguration configuration) {
         this.configuration = configuration;
     }
@@ -172,6 +177,10 @@ public class MailComponent extends HealthCheckComponent implements HeaderFilterS
         return contentTypeResolver;
     }
 
+    /**
+     * A resolver that sets the Content-Type of each attachment the producer adds, from its file name. When it returns
+     * null, the content type of the DataHandler of the attachment is used.
+     */
     public void setContentTypeResolver(ContentTypeResolver contentTypeResolver) {
         this.contentTypeResolver = contentTypeResolver;
     }
@@ -194,6 +203,11 @@ public class MailComponent extends HealthCheckComponent implements HeaderFilterS
         return headerFilterStrategy;
     }
 
+    /**
+     * A HeaderFilterStrategy for every endpoint of the component, instead of the default MailHeaderFilterStrategy. It
+     * decides which headers of the Camel message the producer copies into the mail, and which headers of the mail the
+     * consumer maps to Camel headers.
+     */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy strategy) {
         headerFilterStrategy = strategy;
