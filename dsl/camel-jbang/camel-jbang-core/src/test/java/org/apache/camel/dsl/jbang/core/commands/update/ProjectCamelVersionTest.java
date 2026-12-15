@@ -314,14 +314,12 @@ class ProjectCamelVersionTest {
         Path pom = pom(project, """
                 <dependencies><dependency>
                   <groupId>org.apache.camel</groupId><artifactId>camel-main</artifactId><version>[4.22.3]</version>
-                </dependency><dependency>
-                  <groupId>org.apache.camel</groupId><artifactId>camel-core</artifactId><version>(,4.24.0]</version>
                 </dependency></dependencies>
                 """);
 
-        // not a range without a lower bound
         assertThat(ProjectCamelVersion.detect(pom)).hasValueSatisfying(f -> {
             assertThat(f.version()).isEqualTo("4.22.3");
+            assertThat(f.range()).isNull();
             assertThat(f.where()).isEqualTo("org.apache.camel:camel-main in pom.xml");
         });
     }
@@ -436,15 +434,21 @@ class ProjectCamelVersionTest {
     }
 
     @Test
-    void aRangeIsAtLeastItsLowerBound() throws Exception {
+    void aRangeIsTheNewestVersionItAllows() throws Exception {
+        // Maven takes the newest release of the range
         Path pom = pom(project, """
-                <properties><camel.version>[4.22.0,4.23.0)</camel.version></properties>
+                <properties><camel.version>[4.18.0,4.22.2]</camel.version></properties>
                 <dependencies><dependency>
                   <groupId>org.apache.camel</groupId><artifactId>camel-main</artifactId><version>${camel.version}</version>
                 </dependency></dependencies>
                 """);
 
-        assertThat(ProjectCamelVersion.detect(pom)).hasValueSatisfying(f -> assertThat(f.version()).isEqualTo("4.22.0"));
+        assertThat(ProjectCamelVersion.detect(pom)).hasValueSatisfying(f -> {
+            assertThat(f.version()).isEqualTo("4.22.2");
+            assertThat(f.describe()).isEqualTo("[4.18.0,4.22.2]");
+            assertThat(f.isNewerThan("4.18.5")).isTrue();
+            assertThat(f.isNewerThan("4.22.2")).isFalse();
+        });
     }
 
     @Test
@@ -475,7 +479,7 @@ class ProjectCamelVersionTest {
     }
 
     @Test
-    void aRangeAboveItsLowerBound() throws Exception {
+    void aRangeWithAnExclusiveUpperBound() throws Exception {
         Path pom = pom(project, """
                 <properties><camel.version>(4.18.5,4.19.0)</camel.version></properties>
                 <dependencies><dependency>
@@ -484,9 +488,9 @@ class ProjectCamelVersionTest {
                 """);
 
         assertThat(ProjectCamelVersion.detect(pom)).hasValueSatisfying(f -> {
-            assertThat(f.version()).isEqualTo("4.18.5");
-            assertThat(f.isNewerThan("4.18.5")).isTrue();
-            assertThat(f.isNewerThan("4.18.6")).isFalse();
+            assertThat(f.version()).isEqualTo("4.19.0");
+            assertThat(f.isNewerThan("4.18.6")).isTrue();
+            assertThat(f.isNewerThan("4.19.0")).isFalse();
         });
     }
 
@@ -534,7 +538,7 @@ class ProjectCamelVersionTest {
     }
 
     @Test
-    void aRangeOfSeveralRestrictionsIsAtLeastTheLowerBoundOfTheFirstOne() throws Exception {
+    void aRangeOfSeveralRestrictionsIsTheUpperBoundOfTheLastOne() throws Exception {
         Path pom = pom(project, """
                 <properties><camel.version>(4.22.0,4.22.1],[4.22.3,4.23.0)</camel.version></properties>
                 <dependencies><dependency>
@@ -543,9 +547,9 @@ class ProjectCamelVersionTest {
                 """);
 
         assertThat(ProjectCamelVersion.detect(pom)).hasValueSatisfying(f -> {
-            assertThat(f.version()).isEqualTo("4.22.0");
-            assertThat(f.isNewerThan("4.22.0")).isTrue();
+            assertThat(f.version()).isEqualTo("4.23.0");
             assertThat(f.isNewerThan("4.18.6")).isTrue();
+            assertThat(f.isNewerThan("4.23.0")).isFalse();
         });
     }
 
@@ -553,11 +557,34 @@ class ProjectCamelVersionTest {
     void aRangeWithoutALowerBound() throws Exception {
         Path pom = pom(project, """
                 <dependencies><dependency>
-                  <groupId>org.apache.camel</groupId><artifactId>camel-main</artifactId><version>(,4.23.0)</version>
+                  <groupId>org.apache.camel</groupId><artifactId>camel-main</artifactId><version>(,4.24.0]</version>
                 </dependency></dependencies>
                 """);
 
-        assertThat(ProjectCamelVersion.detect(pom)).isEmpty();
+        assertThat(ProjectCamelVersion.detect(pom)).hasValueSatisfying(f -> {
+            assertThat(f.version()).isEqualTo("4.24.0");
+            assertThat(f.isNewerThan("4.22.3")).isTrue();
+        });
+    }
+
+    @Test
+    void aRangeWithoutAnUpperBoundIsNewerThanAnyVersion() throws Exception {
+        // Maven takes the newest release
+        Path pom = pom(project, """
+                <dependencyManagement><dependencies><dependency>
+                  <groupId>org.apache.camel</groupId><artifactId>camel-bom</artifactId><version>4.22.3</version>
+                  <type>pom</type><scope>import</scope>
+                </dependency></dependencies></dependencyManagement>
+                <dependencies><dependency>
+                  <groupId>org.apache.camel</groupId><artifactId>camel-main</artifactId><version>[4.18.0,)</version>
+                </dependency></dependencies>
+                """);
+
+        assertThat(ProjectCamelVersion.detect(pom)).hasValueSatisfying(f -> {
+            assertThat(f.unbounded()).isTrue();
+            assertThat(f.describe()).isEqualTo("[4.18.0,)");
+            assertThat(f.isNewerThan("4.99.0")).isTrue();
+        });
     }
 
     @Test

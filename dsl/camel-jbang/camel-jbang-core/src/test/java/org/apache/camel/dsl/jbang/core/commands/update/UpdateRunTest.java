@@ -85,6 +85,9 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     private Boolean freshReleases;
     // the versions of the Camel Quarkus catalog: the Camel version and the Camel Quarkus version
     private final List<String[]> quarkusVersions = new ArrayList<>();
+    // whether the downloader downloads, and with fresh metadata, when the Camel Quarkus versions are looked up
+    private Boolean quarkusDownload;
+    private Boolean quarkusFresh;
     // the Camel version of the CLI
     private String cliVersion = "4.25.0-SNAPSHOT";
     // the command the update ran
@@ -562,6 +565,20 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    void anLtsVersionOfAnotherLineIsNotATarget() throws Exception {
+        ltsReleases();
+        // the 4.18 entry of this versions.properties is a version of the 4.22 line
+        release("camel-upgrade-recipes", "4.25.0", Map.of("camel4.18.lts.version", "4.22.4"),
+                "4.18LTS.yaml", "org.apache.camel.upgrade.Camel418LTSMigrationRecipe");
+
+        assertThat(command("4.22.4").doCall()).isEqualTo(-1);
+
+        assertThat(printer.getOutput()).contains("There are no Camel upgrade recipes that update to Camel 4.22.4")
+                .doesNotContain("(4.22.4, 4.22.3");
+        assertThat(command).isNull();
+    }
+
+    @Test
     void theLtsRecipesOfTheReleasesBefore423AreNotUsed() throws Exception {
         ltsReleases();
 
@@ -632,14 +649,20 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     void theReleasesCannotBeListed() throws Exception {
         missingFails = true;
         unreachable = true;
-        releasesFailure = downloadFailure();
+        // every metadata lookup fails: the failure lists the repositories, without marking the ones that cannot be
+        // reached, and the message has their URLs
+        MavenResolutionException cause = new MavenResolutionException("Could not transfer metadata");
+        cause.getRepositories().add("https://repo1.maven.org/maven2");
+        cause.getRepositories().add("https://user:secret@repo.example.com:8443/secret-token/maven2?token=secret");
+        releasesFailure = new DownloadException(
+                "Cannot resolve available versions in " + String.join(", ", cause.getRepositories()), cause);
 
         assertThat(command("4.18.6").doCall()).isEqualTo(-1);
 
         assertThat(printer.getOutput())
                 .contains("Cannot download the Camel upgrade recipes org.apache.camel.upgrade:camel-upgrade-recipes:4.18.6,"
-                          + " and the releases of the recipes cannot be looked up either (these Maven repositories"
-                          + " cannot be reached: https://repo.example.com:8443)")
+                          + " and the releases of the recipes cannot be looked up either (the releases cannot be listed"
+                          + " from these Maven repositories: https://repo1.maven.org, https://repo.example.com:8443)")
                 .doesNotContain("There are no Camel upgrade recipes")
                 // the repository URLs can have credentials
                 .doesNotContain("secret");
@@ -709,16 +732,31 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void aProjectAboveTheLowerBoundOfARangeIsNotDowngraded() throws Exception {
+    void aVersionRangeIsTheNewestVersionItAllows() throws Exception {
         ltsReleases();
-        Files.writeString(project.resolve("pom.xml"), corePom("(4.18.5,4.19.0)"));
+        // Maven takes the newest release of the range, such as 4.22.2
+        Files.writeString(project.resolve("pom.xml"), corePom("[4.18.0,4.22.2]"));
 
         assertThat(command("4.18.5").doCall()).isEqualTo(-1);
 
         assertThat(printer.getOutput())
-                .contains("The project uses Camel versions newer than 4.18.5 (property camel.version in pom.xml), which"
-                          + " is newer than 4.18.5")
-                .contains("Give a version that is newer than 4.18.5");
+                .contains("The project uses Camel [4.18.0,4.22.2] (property camel.version in pom.xml), which allows"
+                          + " versions newer than 4.18.5")
+                .contains("Give a version that is not older than 4.22.2");
+        assertThat(command).isNull();
+    }
+
+    @Test
+    void aVersionRangeWithoutAnUpperBoundIsNewerThanAnyVersion() throws Exception {
+        ltsReleases();
+        Files.writeString(project.resolve("pom.xml"), corePom("[4.18.0,)"));
+
+        assertThat(command("4.18.6").doCall()).isEqualTo(-1);
+
+        assertThat(printer.getOutput())
+                .contains("The project uses Camel [4.18.0,) (property camel.version in pom.xml), which allows versions"
+                          + " newer than 4.18.6")
+                .contains("Give the project a Camel version, or a version range with an upper bound, first.");
         assertThat(command).isNull();
     }
 
@@ -905,6 +943,19 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    void quarkusLooksUpTheCamelQuarkusVersionsAsBefore() throws Exception {
+        // --download and --fresh are for the update of Camel Main and Spring Boot
+        quarkusVersions.add(new String[] { "4.18.0", "3.33.2" });
+
+        assertThat(command("4.18.0", "--runtime=quarkus", "--quarkusMavenPluginVersion=3.33.2", "--download=false",
+                "--fresh").doCall()).isZero();
+
+        assertThat(quarkusDownload).isTrue();
+        assertThat(quarkusFresh).isFalse();
+        assertThat(command).contains("io.quarkus.platform:quarkus-maven-plugin:3.33.2:update").doesNotContain("--offline");
+    }
+
+    @Test
     void quarkusRunsTheQuarkusUpdateOfTheStreamOfTheCamelVersion() throws Exception {
         quarkusVersions.add(new String[] { "4.14.0", "3.27.1" });
         quarkusVersions.add(new String[] { "4.18.0", "3.33.2" });
@@ -984,6 +1035,8 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
             @Override
             public List<String[]> resolveAvailableVersions(
                     String groupId, String artifactId, String minimumVersion, String repo) {
+                quarkusDownload = isDownload();
+                quarkusFresh = isFresh();
                 return quarkusVersions;
             }
 

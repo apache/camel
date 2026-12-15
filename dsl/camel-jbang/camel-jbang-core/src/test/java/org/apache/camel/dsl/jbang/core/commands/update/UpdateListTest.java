@@ -174,17 +174,38 @@ public class UpdateListTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    public void theSpringBootVersionOfAReleaseOfTheRecipesOnlyIsTheOneOfTheFirstReleaseOfItsMinorRelease() throws Exception {
+        release("camel-upgrade-recipes", "4.14.0.1", Map.of());
+        release("camel-spring-boot-upgrade-recipes", "4.14.0.1", null);
+        springBootOfCamelSpringBoot.put("4.14.0", "3.5.4");
+        // a later patch release, the only one that a repository lists, such as with --repo
+        camelSpringBootVersions.add(new String[] { "4.14.9", null });
+        springBootOfCamelSpringBoot.put("4.14.9", "3.5.16");
+
+        assertThat(command("--json").doCall()).isZero();
+
+        JsonArray rows = (JsonArray) Jsoner.deserialize(printer.getOutput());
+        assertThat(rows.stream().map(JsonObject.class::cast)
+                .filter(r -> "spring-boot".equals(r.getString("runtime")))
+                .map(r -> r.getString("camelVersion") + " " + r.getString("runtimeVersion")))
+                .containsExactly("4.14.0.1 3.5.4");
+    }
+
+    @Test
     public void theReleasesCannotBeListed() throws Exception {
+        // every metadata lookup fails: the failure lists the repositories, without marking the ones that cannot be
+        // reached, and the message has their URLs
         MavenResolutionException cause = new MavenResolutionException("Could not transfer metadata");
-        cause.getRepositories().add("https://user:secret@repo.example.com/secret-token/maven2 (not reachable)");
+        cause.getRepositories().add("https://repo1.maven.org/maven2");
+        cause.getRepositories().add("https://user:secret@repo.example.com:8443/secret-token/maven2?token=secret");
         releasesFailure = new DownloadException(
-                "Cannot resolve available versions in https://user:secret@repo.example.com/secret-token/maven2", cause);
+                "Cannot resolve available versions in " + String.join(", ", cause.getRepositories()), cause);
 
         assertThat(command("--json").doCall()).isEqualTo(-1);
 
         assertThat(printer.getOutput())
-                .contains("Cannot list the releases of the Camel upgrade recipes (these Maven repositories cannot be"
-                          + " reached: https://repo.example.com)")
+                .contains("Cannot list the releases of the Camel upgrade recipes (the releases cannot be listed from"
+                          + " these Maven repositories: https://repo1.maven.org, https://repo.example.com:8443)")
                 .doesNotContain("secret");
     }
 

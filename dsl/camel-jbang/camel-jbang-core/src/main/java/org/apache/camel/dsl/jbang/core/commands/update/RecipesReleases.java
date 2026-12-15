@@ -23,6 +23,7 @@ import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -95,6 +96,9 @@ final class RecipesReleases {
     private final Map<String, Set<String>> recipeNames = new HashMap<>();
     // the releases that cannot be read, and why
     private final Set<String> unreadable = new LinkedHashSet<>();
+    // the repositories the releases cannot be listed from, by their scheme, host and port (camel update list reads
+    // them while another thread may list the releases)
+    private final Set<String> unlisted = Collections.synchronizedSet(new LinkedHashSet<>());
     // the LTS versions without a recipe for the runtime
     private final Set<String> notes = new LinkedHashSet<>();
 
@@ -122,7 +126,16 @@ final class RecipesReleases {
      */
     List<String> releases() {
         if (releases == null) {
-            releases = downloader.resolveAvailableVersions(GROUP_ID, runtimeArtifactId, fresh).stream()
+            List<String> versions;
+            try {
+                versions = downloader.resolveAvailableVersions(GROUP_ID, runtimeArtifactId, fresh);
+            } catch (DownloadException e) {
+                // the lookup fails when it fails in every repository, which the failure lists (without marking the
+                // ones that cannot be reached): not the message of the exception, which has their URLs
+                unlisted.addAll(repositories(e));
+                throw e;
+            }
+            releases = versions.stream()
                     .filter(v -> !v.endsWith("-SNAPSHOT"))
                     .distinct()
                     .sorted(Comparator.comparing(ComparableVersion::new).reversed())
@@ -141,6 +154,9 @@ final class RecipesReleases {
             return Optional.empty();
         }
         String line = m.group(1) + "." + m.group(2);
+        // newest first: when no release matches, the camel-upgrade-recipes jar of every release from 4.23.0 on is
+        // downloaded to read its versions.properties, a cost that grows by a jar per minor release (the jar of the
+        // Spring Boot recipes is only downloaded for a release that matches)
         for (String release : ltsReleases()) {
             if (camelVersion.equals(ltsVersions(release).get(line))) {
                 String recipe = recipeName(line);
@@ -159,6 +175,8 @@ final class RecipesReleases {
      */
     List<LtsTarget> targets() {
         Map<String, LtsTarget> answer = new LinkedHashMap<>();
+        // every release from 4.23.0 on: its camel-upgrade-recipes jar is downloaded, and for Spring Boot the jar of the
+        // Spring Boot recipes too, a cost that grows by a jar (two for Spring Boot) per minor release
         for (String release : ltsReleases()) {
             for (Map.Entry<String, String> e : ltsVersions(release).entrySet()) {
                 String recipe = recipeName(e.getKey());
@@ -208,10 +226,11 @@ final class RecipesReleases {
                 Properties properties = versionsProperties(jar, r);
                 for (String key : properties.stringPropertyNames()) {
                     Matcher m = LTS_VERSION_KEY.matcher(key);
-                    String value = properties.getProperty(key).trim();
-                    // a value that was not filtered when the recipes were built is not a version
-                    if (m.matches() && !value.isEmpty() && Character.isDigit(value.charAt(0))) {
-                        answer.put(m.group(1) + "." + m.group(2), value);
+                    Matcher v = LTS_LINE.matcher(properties.getProperty(key).trim());
+                    // a version of the LTS line of the key, as camel update run looks it up: a value that was not
+                    // filtered when the recipes were built is not a version
+                    if (m.matches() && v.matches() && m.group(1).equals(v.group(1)) && m.group(2).equals(v.group(2))) {
+                        answer.put(m.group(1) + "." + m.group(2), v.group());
                     }
                 }
             }
@@ -288,6 +307,30 @@ final class RecipesReleases {
                     }
                 }
                 return answer;
+            }
+        }
+        return List.of();
+    }
+
+    /**
+     * The repositories the releases cannot be listed from, when they cannot be listed, by their scheme, host and port.
+     */
+    List<String> unlistedRepositories() {
+        synchronized (unlisted) {
+            return List.copyOf(unlisted);
+        }
+    }
+
+    // the repositories of a failed download, by their scheme, host and port
+    private static List<String> repositories(Throwable failure) {
+        for (Throwable t = failure; t != null; t = t.getCause()) {
+            if (t instanceof MavenResolutionException mre && mre.getRepositories() != null) {
+                Set<String> answer = new LinkedHashSet<>();
+                for (String repository : mre.getRepositories()) {
+                    answer.add(safeUrl(repository.endsWith(NOT_REACHABLE)
+                            ? repository.substring(0, repository.length() - NOT_REACHABLE.length()) : repository));
+                }
+                return List.copyOf(answer);
             }
         }
         return List.of();
