@@ -34,6 +34,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import static org.awaitility.Awaitility.await;
+
 /**
  * Consumers of different topics that use the same client (the client option) each receive the messages of their own
  * topic.
@@ -222,6 +224,12 @@ class PahoMqtt5SharedClientConsumersTest {
         for (int i = 1; i <= 3; i++) {
             publisher.publish("sharedB", qos1Message("for stopped B " + i));
         }
+        // the third message is only sent once the client acknowledged one of the first two. Wait until the broker
+        // has all of them acknowledged before publishing for A: the broker prompts only the consumer of an acknowledged
+        // message when it frees a place in the receive window, so a message of another topic that arrives while the
+        // window is full would never be sent
+        String queueOfB = shared.getClientId() + ".sharedB";
+        await().atMost(30, TimeUnit.SECONDS).until(() -> service.countMessages(queueOfB) == 0);
         publisher.publish("sharedA", qos1Message("for A"));
 
         a.setResultWaitTime(10000);
