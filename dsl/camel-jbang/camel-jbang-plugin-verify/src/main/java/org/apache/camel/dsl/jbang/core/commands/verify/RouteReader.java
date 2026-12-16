@@ -1116,6 +1116,10 @@ final class RouteReader {
 
     /** Whether a setting is one of those verify reads or that change nothing the models have. */
     private static boolean readSetting(String key, String value) {
+        if (key.equals(VerifyCommand.ENCODING)) {
+            // the properties files are read in it
+            return true;
+        }
         if (key.startsWith("camel.component.")) {
             // the properties component in any case of its name, which Camel Main finds as well
             return !key.toLowerCase(Locale.ROOT).startsWith("camel.component.properties.");

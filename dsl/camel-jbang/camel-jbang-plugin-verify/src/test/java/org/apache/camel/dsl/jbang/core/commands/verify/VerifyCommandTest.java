@@ -463,6 +463,47 @@ class VerifyCommandTest {
     }
 
     @Test
+    void propertiesAreReadInTheEncodingOfThePropertiesComponent(@TempDir Path dir) throws Exception {
+        // camel run sets camel.component.properties.encoding on the properties component, which then reads its
+        // properties files again in it: the two bytes of \u00e9 in UTF-8 are one character
+        Path app = dir.resolve("application.properties");
+        Files.writeString(app, "camel.component.properties.encoding=UTF-8\nin=caf\u00e9\n", StandardCharsets.UTF_8);
+        String routes = route(dir, "from(\"file:{{in}}\").to(\"http:api\");");
+        assertThat(verify(routes)).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("Route    file:caf\u00e9 -> http:api").doesNotContain("Limits");
+
+        // without it, the same file is read in ISO-8859-1
+        Files.writeString(app, "in=caf\u00e9\n", StandardCharsets.UTF_8);
+        assertThat(verify(routes)).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("Route    file:caf\u00c3\u00a9 -> http:api");
+
+        // set in a file of --properties, or by --prop, it applies to every properties file
+        Path conf = Files.writeString(dir.resolve("encoding.properties"), "camel.component.properties.encoding=UTF-8\n");
+        assertThat(verify(routes, "--properties=" + conf)).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("Route    file:caf\u00e9 -> http:api").doesNotContain("Limits");
+        assertThat(verify(routes, "--prop=camel.component.properties.encoding=UTF-8")).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("Route    file:caf\u00e9 -> http:api").doesNotContain("Limits");
+
+        // a byte that is not UTF-8 is read as the replacement character, as the runtime decodes it, and does not fail
+        Files.writeString(app, "camel.component.properties.encoding=UTF-8\nin=caf\u00e9\n", StandardCharsets.ISO_8859_1);
+        assertThat(verify(routes)).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("Route    file:caf\ufffd -> http:api");
+    }
+
+    @Test
+    void anUnknownOrEmptyEncodingOfThePropertiesComponentFails(@TempDir Path dir) throws Exception {
+        // camel run does not start with it: the properties component cannot read its properties files
+        Path app = dir.resolve("application.properties");
+        String routes = route(dir, "from(\"file:{{in}}\").to(\"http:api\");");
+        Files.writeString(app, "camel.component.properties.encoding=NOPE-1\nin=cafe\n");
+        assertThatThrownBy(() -> verify(routes)).isInstanceOf(CliException.class)
+                .hasMessageContaining("camel.component.properties.encoding=NOPE-1 is not a charset of this JVM");
+        Files.writeString(app, "camel.component.properties.encoding=\nin=cafe\n");
+        assertThatThrownBy(() -> verify(routes)).isInstanceOf(CliException.class)
+                .hasMessageContaining("camel.component.properties.encoding is empty");
+    }
+
+    @Test
     void aRouteFileInUtf16WithoutAByteOrderMarkIsNotUtf8(@TempDir Path dir) throws Exception {
         // UTF-16LE without a byte order mark is valid UTF-8, with a NUL after each ASCII character, so it was read as a file
         // without routes and was left out silently
