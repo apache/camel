@@ -26,12 +26,10 @@ import java.net.Proxy;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
-import io.netty.buffer.ByteBufAllocator;
 import io.netty.util.ResourceLeakDetector;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
@@ -42,21 +40,16 @@ import org.apache.camel.spi.ShutdownStrategy;
 import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.core.LogEvent;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ProxyProtocolTest {
-
-    private static final Logger LOG = LoggerFactory.getLogger(ProxyProtocolTest.class);
 
     @RegisterExtension
     static AvailablePortFinder.Port originPort = AvailablePortFinder.find();
@@ -191,25 +184,13 @@ public class ProxyProtocolTest {
     public static void startLeakDetection() {
         System.setProperty("io.netty.leakDetection.maxRecords", "100");
         System.setProperty("io.netty.leakDetection.acquireAndReleaseOnly", "true");
+        NettyLeakCheck.start();
         ResourceLeakDetector.setLevel(ResourceLeakDetector.Level.PARANOID);
     }
 
     @AfterAll
-    public static void verifyNoLeaks() {
-        // Force GC to bring up leaks
-        System.gc();
-        // Kick leak detection logging
-        ByteBufAllocator.DEFAULT.buffer(1).release();
-        final Collection<LogEvent> events = LogCaptureAppender.getEvents();
-        if (!events.isEmpty()) {
-            final String message = "Leaks detected while running tests: " + events;
-            // Just write the message into log to help debug
-            for (final LogEvent event : events) {
-                LOG.info(event.getMessage().getFormattedMessage());
-            }
-            LogCaptureAppender.reset();
-            throw new AssertionError(message);
-        }
+    public static void verifyNoLeaks() throws InterruptedException {
+        NettyLeakCheck.verify();
     }
 
     private static void origin(final Exchange exchange) {

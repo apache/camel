@@ -16,11 +16,9 @@
  */
 package org.apache.camel.component.netty.http;
 
-import java.util.Collection;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
-import io.netty.buffer.ByteBufAllocator;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.MultiThreadIoEventLoopGroup;
 import io.netty.channel.nio.NioIoHandler;
@@ -30,7 +28,6 @@ import org.apache.camel.BindToRegistry;
 import org.apache.camel.CamelContext;
 import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
-import org.apache.logging.log4j.core.LogEvent;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -61,25 +58,12 @@ public class BaseNettyTestSupport extends CamelTestSupport {
         System.setProperty("io.netty.leakDetection.maxRecords", "100");
         System.setProperty("io.netty.leakDetection.acquireAndReleaseOnly", "true");
         System.setProperty("io.netty.leakDetection.targetRecords", "100");
-        LogCaptureAppender.reset();
+        NettyLeakCheck.start();
     }
 
     @AfterAll
-    public static void verifyNoLeaks() {
-        //Force GC to bring up leaks
-        System.gc();
-        //Kick leak detection logging
-        ByteBufAllocator.DEFAULT.buffer(1).release();
-        Collection<LogEvent> events = LogCaptureAppender.getEvents();
-        if (!events.isEmpty()) {
-            String message = "Leaks detected while running tests: " + events;
-            // Just write the message into log to help debug
-            for (LogEvent event : events) {
-                LOG.info(event.getMessage().getFormattedMessage());
-            }
-            LogCaptureAppender.reset();
-            throw new AssertionError(message);
-        }
+    public static void verifyNoLeaks() throws InterruptedException {
+        NettyLeakCheck.verify();
     }
 
     @Override
@@ -124,7 +108,7 @@ public class BaseNettyTestSupport extends CamelTestSupport {
         return port.getPort();
     }
 
-    private static final class SharedEventLoopGroup extends MultiThreadIoEventLoopGroup {
+    static final class SharedEventLoopGroup extends MultiThreadIoEventLoopGroup {
 
         SharedEventLoopGroup(int threads, String name) {
             super(threads, new DefaultThreadFactory(name, true), NioIoHandler.newFactory());

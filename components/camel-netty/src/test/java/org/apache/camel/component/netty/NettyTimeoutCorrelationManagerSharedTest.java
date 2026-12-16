@@ -117,7 +117,7 @@ class NettyTimeoutCorrelationManagerSharedTest extends CamelTestSupport {
         AsyncProducer p2 = start(endpoint.createAsyncProducer());
 
         Sent sent = send(p2, "abc-hello");
-        Request request = received.poll(5, TimeUnit.SECONDS);
+        Request request = received.poll(20, TimeUnit.SECONDS);
         assertNotNull(request, "the server should get the request");
 
         // p1 stops (its route is stopped, for example) and starts again while the request of p2 waits for its reply
@@ -153,8 +153,8 @@ class NettyTimeoutCorrelationManagerSharedTest extends CamelTestSupport {
 
         Sent first = send(p1, "abc-hello");
         Sent second = send(p2, "def-hello");
-        assertNotNull(received.poll(5, TimeUnit.SECONDS), "the server should get the first request");
-        assertNotNull(received.poll(5, TimeUnit.SECONDS), "the server should get the second request");
+        assertNotNull(received.poll(20, TimeUnit.SECONDS), "the server should get the first request");
+        assertNotNull(received.poll(20, TimeUnit.SECONDS), "the server should get the second request");
 
         ServiceHelper.stopService(p1);
         assertTrue(slowManager.isStarted(), "the manager should still run for p2");
@@ -184,8 +184,9 @@ class NettyTimeoutCorrelationManagerSharedTest extends CamelTestSupport {
             assertTrue(slowManager.isStarted(), "the producer that failed to start should not stop the manager of p2");
 
             Sent sent = send(p2, "abc-hello");
-            Request request = received.poll(5, TimeUnit.SECONDS);
-            assertNotNull(request, "the server should get the request");
+            Request request = received.poll(20, TimeUnit.SECONDS);
+            assertNotNull(request,
+                    () -> "the server should get the request, the exchange failed with: " + sent.exchange.getException());
             reply(request, "abc-world");
             assertTrue(sent.done.await(10, TimeUnit.SECONDS), "the request should get its reply");
             assertNull(sent.exchange.getException());

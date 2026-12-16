@@ -28,7 +28,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import io.netty.channel.EventLoopGroup;
 import org.apache.camel.BindToRegistry;
+import org.apache.camel.CamelContext;
 import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Exchange;
 import org.apache.camel.StreamCache;
@@ -66,6 +68,11 @@ class NettyHttpChunkedRequestDisableStreamCacheTest extends BaseNettyTestSupport
 
     // 200 chunks of 1000 bytes: more than the server keeps waiting to be read
     private static final int CHUNKS = 200;
+
+    // one I/O thread, kept for the JVM like the shared event loops of BaseNettyTestSupport, so that stopping the
+    // servers does not wait for an event loop of their own
+    private static final EventLoopGroup WORKER_GROUP
+            = new SharedEventLoopGroup(1, "NettyTestChunkedRequestWorker");
 
     private volatile InputStream responseBody;
     private final AtomicReference<Throwable> reportedFailure = new AtomicReference<>();
@@ -265,9 +272,11 @@ class NettyHttpChunkedRequestDisableStreamCacheTest extends BaseNettyTestSupport
     }
 
     @Override
-    protected boolean isUseSharedEventLoopGroups() {
-        // the server must have one I/O thread (workerCount=1)
-        return false;
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        // the servers must have one I/O thread
+        context.getComponent("netty-http", NettyHttpComponent.class).getConfiguration().setWorkerGroup(WORKER_GROUP);
+        return context;
     }
 
     @Override
@@ -275,7 +284,7 @@ class NettyHttpChunkedRequestDisableStreamCacheTest extends BaseNettyTestSupport
         return new RouteBuilder() {
             @Override
             public void configure() {
-                String options = "?disableStreamCache=true&workerCount=1";
+                String options = "?disableStreamCache=true";
 
                 // the routes do not use stream caching, which would read the body before the route
                 from("netty-http:http://localhost:" + getPort() + "/read" + options)
