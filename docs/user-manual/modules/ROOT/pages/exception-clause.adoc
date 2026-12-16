@@ -16,6 +16,7 @@ Java::
 [source,java]
 ----
 onException(ValidationException.class)
+    .handled(true)
     .to("activemq:validationFailed");
 
 from("seda:inputA")
@@ -32,6 +33,9 @@ XML::
 ----
 <onException>
     <exception>org.apache.camel.ValidationException</exception>
+    <handled>
+        <constant>true</constant>
+    </handled>
     <to uri="activemq:validationFailed"/>
 </onException>
 
@@ -56,6 +60,8 @@ YAML::
 - onException:
     exception:
       - org.apache.camel.ValidationException
+    handled:
+      constant: "true"
     steps:
       - to:
           uri: activemq:validationFailed
@@ -86,6 +92,13 @@ validation of the xref:components::validator-component.adoc[Validation] componen
 then the message will be sent to the
 *`activemq:validationFailed`* queue.
 
+The `handled` option marks the exception as handled: the exchange ends after the steps of the
+*`onException`*, without an error. Without `handled` (or `continued`), the steps of the *`onException`*
+run, and then the exchange still fails with the exception: the caller gets the exception, and a consumer
+such as the xref:components::file-component.adoc[File] component rolls back. With `continued`, the route
+goes on after the step that failed. See xref:exception-handling-patterns.adoc[Handling Patterns] for
+`handled` and `continued`.
+
 You can define multiple *`onException`* clauses for different behavior:
 
 [tabs]
@@ -96,9 +109,11 @@ Java::
 [source,java]
 ----
 onException(ValidationException.class)
+    .handled(true)
     .to("activemq:validationFailed");
 
 onException(com.foo.ShipOrderException.class)
+    .handled(true)
     .to("activemq:shipFailed");
 
 from("seda:order")
@@ -111,10 +126,16 @@ XML::
 ----
 <onException>
     <exception>org.apache.camel.ValidationException</exception>
+    <handled>
+        <constant>true</constant>
+    </handled>
     <to uri="activemq:validationFailed"/>
 </onException>
 <onException>
     <exception>com.foo.ShipOrderException</exception>
+    <handled>
+        <constant>true</constant>
+    </handled>
     <to uri="activemq:shipFailed"/>
 </onException>
 
@@ -131,12 +152,16 @@ YAML::
 - onException:
     exception:
       - org.apache.camel.ValidationException
+    handled:
+      constant: "true"
     steps:
       - to:
           uri: activemq:validationFailed
 - onException:
     exception:
       - com.foo.ShipOrderException
+    handled:
+      constant: "true"
     steps:
       - to:
           uri: activemq:shipFailed
