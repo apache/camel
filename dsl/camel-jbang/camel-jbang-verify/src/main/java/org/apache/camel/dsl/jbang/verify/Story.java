@@ -207,7 +207,7 @@ final class Story {
                 // without a crash or a stop between the two times the message is added to the group, it was read
                 // again after its exchange failed, which may be before or after the first add (a wait for seda that
                 // times out), and the group kept it, in memory as well
-                return "the exchange of a " + noun + " fails while the group keeps "
+                return "the exchange of a " + noun + " fails and the group keeps "
                        + (m.name().contains("#") ? "a record of it" : "it") + ", so the " + noun
                        + " is read again into the group, and " + effect.label() + " gets it twice in one call";
             }

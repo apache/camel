@@ -35,7 +35,7 @@ class AggregatorModelTest {
     private static final VerifyMessage F2 = new VerifyMessage("f2", "B");
     private static final Bounds TWO = Bounds.of(F1, F2).withCrashes(0).withFailedCalls(0);
     private static final String FAILED_EXCHANGE
-            = "the exchange of a file fails while the group keeps it, so the file is read again into the group, and the"
+            = "the exchange of a file fails and the group keeps it, so the file is read again into the group, and the"
               + " API gets it twice in one call";
 
     private static AggregatorModel aggregator() {

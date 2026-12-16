@@ -448,10 +448,10 @@ class VerifyCommandTest {
         String routes = route(dir, "from(\"file:{{in}}\").to(\"http:api\");");
         assertThat(verify(routes)).isEqualTo(1);
         assertThat(printer.getOutput()).contains("Route    file:caf\u00e9 -> http:api").doesNotContain("Limits");
-        // and in UTF-8, as Quarkus reads it: two bytes, which ISO-8859-1 would read as two characters
+        // and in UTF-8 still in ISO-8859-1, as camel run reads it: the two bytes of \u00e9 are two characters
         Files.writeString(dir.resolve("application.properties"), "in=caf\u00e9\n", StandardCharsets.UTF_8);
         assertThat(verify(routes)).isEqualTo(1);
-        assertThat(printer.getOutput()).contains("Route    file:caf\u00e9 -> http:api").doesNotContain("Limits");
+        assertThat(printer.getOutput()).contains("Route    file:caf\u00c3\u00a9 -> http:api").doesNotContain("Limits");
 
         // a route file that is not UTF-8: a limit when found in a directory, a failure when given by name
         Path other = dir.resolve("Other.java");
@@ -481,6 +481,19 @@ class VerifyCommandTest {
         assertThat(printer.getOutput()).contains("routes.xml: a file that is not UTF-8, which verify does not read");
         assertThatThrownBy(() -> verify(xml.toString())).isInstanceOf(CliException.class)
                 .hasMessageContaining("Cannot read routes.xml: a file that is not UTF-8");
+
+        // UTF-16BE without a byte order mark, with the NUL first, and a file that starts with two NULs (UTF-32BE)
+        Files.writeString(xml, "<routes/>\n", StandardCharsets.UTF_16BE);
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("routes.xml: a file that is not UTF-8, which verify does not read");
+        Files.writeString(xml, "\0\0\0<routes/>\n", StandardCharsets.UTF_8);
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("routes.xml: a file that is not UTF-8, which verify does not read");
+        assertThat(VerifyCommand.utf16("\0\0")).isTrue();
+        assertThat(VerifyCommand.utf16("\0<")).isTrue();
+        assertThat(VerifyCommand.utf16("<\0")).isTrue();
+        assertThat(VerifyCommand.utf16("<r")).isFalse();
+        assertThat(VerifyCommand.utf16("\0")).isFalse();
 
         // a NUL further on, which Java allows in a comment, is UTF-8 and is read
         Files.delete(xml);

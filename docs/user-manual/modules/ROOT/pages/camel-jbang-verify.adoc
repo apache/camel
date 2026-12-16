@@ -98,13 +98,13 @@ JBang folder, they are read),
 `src/test`, hidden directories and files, and the configuration of the logging frameworks by its usual names
 (`log4j2.properties`, `log4j2.xml`, `log4j2-test.xml`, `log4j.properties`, `logback.xml`, `logback-test.xml`,
 `logback-spring.xml`, `logging.properties` and the like). Symbolic links are followed, and a file reached by two paths
-is read once. A loop of links is a limit. So is a directory, or a Java, XML, YAML or properties file, that cannot be
-opened or is a link to nothing. A link to the directory given, or to a directory that holds it, is a loop too, so the
-walk does not enter the projects next to it. A Java, XML or YAML file that is not UTF-8 is a limit as well, even when it
-holds no route. UTF-16 without a byte order mark is not UTF-8 either. A file is named by its path relative to the
-directory given, so two files of the same name in different packages are both read. What verify does not read, and what
-may change the routes, is listed under *Not checked*, and is a limit of every route, as it may hold a route
-configuration or configure a component that the routes of all files use:
+is read once. A loop of links is a limit. So is a directory that cannot be opened, and a Java, XML, YAML or properties
+file that cannot be opened or is a link to nothing. A link to the directory given, or to a directory that holds it, is a
+loop too, so the walk does not enter the projects next to it. A Java, XML or YAML file that is not UTF-8 is a limit as
+well, even when it holds no route. UTF-16 without a byte order mark is not UTF-8 either. A file is named by its path
+relative to the directory given, so two files of the same name in different packages are both read. What verify does not
+read, and what may change the routes, is listed under *Not checked*, and is a limit of every route, as it may hold a
+route configuration or configure a component that the routes of all files use:
 
 * every YAML file, as YAML routes are not read yet. Only the `application.yaml` (or `application-dev.yml` and the
   like) of a runtime is left out, when it has no `camel` keys; Camel settings in YAML are not read, so give them in a
@@ -273,14 +273,13 @@ not a proof for more messages or more faults.
 Placeholders such as `{{csv.location}}`, `{{key:default}}` and `{{?key}}` are resolved from `application.properties`
 next to the first route file, and from `src/main/resources/application.properties` of a project when the project, its
 `src` or `src/main` directory, or a file below `src/main` is given (as the runtime reads it from the classpath), then
-from the files of `--properties`, then from `--prop`. A properties file is read as UTF-8 when it is valid UTF-8, as
-Quarkus reads it, and otherwise in ISO-8859-1. Camel Main and Spring Boot read every properties file in ISO-8859-1
-unless an encoding is set. So for them, a value with a character above ASCII in a UTF-8 file is read by verify as
-written, while the runtime reads two or more characters in its place. The same properties give the options of
-the components that verify reads (`camel.component.seda.queueSize`, `camel.component.http.throwExceptionOnFailure`).
-Any other properties file in the directories given is a limit of every route, as a runtime may read it. The
-configuration of a logging framework (`log4j2.properties`, `logging.properties`) is not read, even with `--properties`
-(the output says so, under *Not read*), as it does not change the routes:
+from the files of `--properties`, then from `--prop`. Properties files are read in ISO-8859-1, as `camel run` (Camel
+Main) and Spring Boot read them unless an encoding is set. Quarkus reads them as UTF-8, so a value with a character
+above ASCII, written in UTF-8, can differ there. The same properties give the options of the components that verify
+reads (`camel.component.seda.queueSize`, `camel.component.http.throwExceptionOnFailure`). Any other properties file in
+the directories given is a limit of every route, as a runtime may read it. The configuration of a logging framework
+(`log4j2.properties`, `logging.properties`) is not read, even with `--properties` (the output says so, under
+*Not read*), as it does not change the routes:
 
 [source,bash]
 ----

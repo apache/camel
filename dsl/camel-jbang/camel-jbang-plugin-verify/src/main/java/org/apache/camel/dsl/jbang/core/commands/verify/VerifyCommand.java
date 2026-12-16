@@ -17,8 +17,7 @@
 package org.apache.camel.dsl.jbang.core.commands.verify;
 
 import java.io.IOException;
-import java.io.StringReader;
-import java.nio.ByteBuffer;
+import java.io.Reader;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystemLoopException;
@@ -740,9 +739,10 @@ public class VerifyCommand extends CamelCommand {
         }
         List<Path> loaded = new ArrayList<>();
         for (Path f : files) {
-            Properties props;
-            try {
-                props = load(f);
+            Properties props = new Properties();
+            // in ISO-8859-1, as Properties.load(InputStream) of the runtime reads it
+            try (Reader r = Files.newBufferedReader(f, StandardCharsets.ISO_8859_1)) {
+                props.load(r);
             } catch (IOException e) {
                 if (given.contains(f)) {
                     throw CliException.failure("Cannot read " + f);
@@ -767,32 +767,13 @@ public class VerifyCommand extends CamelCommand {
     }
 
     /**
-     * Whether text read as UTF-8 is UTF-16 without a byte order mark, which decodes as UTF-8 with a NUL next to each
-     * ASCII character, and would not be read as routes, silently: one of its first two characters is a NUL, which no
-     * Java, XML or YAML file starts with. A NUL further on, as Java allows in a comment or a literal, is kept.
+     * Whether text read as UTF-8 is UTF-16 or UTF-32 without a byte order mark, which decodes as UTF-8 with NULs next
+     * to each ASCII character, and would not be read as routes, silently: its first or second character is a NUL, or
+     * both are, which no Java, XML or YAML file starts with. A NUL further on, as Java allows in a comment or a
+     * literal, is kept.
      */
     static boolean utf16(String content) {
-        return content.length() >= 2 && (content.charAt(0) == '\0') != (content.charAt(1) == '\0');
-    }
-
-    /**
-     * A properties file, read as UTF-8 when it is valid UTF-8, as Quarkus reads it, and otherwise in ISO-8859-1. Camel
-     * Main and Spring Boot read every properties file in ISO-8859-1 unless an encoding is set, so for them a value with
-     * a character above ASCII in a UTF-8 file is read here as written, where the runtime reads two or more characters.
-     * A file in ISO-8859-1 with a character above ASCII is seldom valid UTF-8, so it is read as all three read it.
-     */
-    static Properties load(Path f) throws IOException {
-        byte[] bytes = Files.readAllBytes(f);
-        String text;
-        try {
-            // the decoder of newDecoder() reports a malformed or unmappable input, where new String(...) replaces it
-            text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
-        } catch (CharacterCodingException e) {
-            text = new String(bytes, StandardCharsets.ISO_8859_1);
-        }
-        Properties props = new Properties();
-        props.load(new StringReader(text));
-        return props;
+        return content.length() >= 2 && (content.charAt(0) == '\0' || content.charAt(1) == '\0');
     }
 
     /** Whether a file is one of the files given by name, not found in a directory given. */
