@@ -1474,9 +1474,25 @@ class VerifyCommandTest {
         // a system property overrides application.properties: nested.timeout is 0 when the route runs, which deadlocks
         assertThat(verify(nestedRoute(dir, ".process(new com.acme.P(System.setProperty(\"nested.timeout\", \"0\")))"),
                 "--bodies=1", "--crashes=0", "--failed-calls=0")).isZero();
-        assertThat(printer.getOutput()).contains("Limits   R.java: System.setProperty: a change of the system properties")
+        assertThat(printer.getOutput())
+                .contains("Limits   R.java: System.setProperty: code that may change the system properties")
                 .contains("NoDeadlock          n/a");
+        // a write of the system properties that names no setter of System, or goes through reflection
+        for (String expression : List.of(
+                "java.util.Objects.requireNonNullElseGet(null, System::getProperties).setProperty(\"nested.timeout\", \"0\")",
+                "System.class.getMethod(\"setProperty\", String.class, String.class).invoke(null, \"nested.timeout\", \"0\")",
+                "Class.forName(\"java.lang.System\").getMethod(\"getProperties\").invoke(null)",
+                "com.acme.Holder.props().setProperty(\"nested.timeout\", \"0\")")) {
+            assertThat(verify(nestedRoute(dir, ".process(new com.acme.P(" + expression + "))"), "--bodies=1",
+                    "--crashes=0", "--failed-calls=0")).as(expression).isZero();
+            assertThat(printer.getOutput()).as(expression).contains("code that may change the system properties")
+                    .contains("NoDeadlock          n/a");
+        }
         for (String[] code : List.of(
+                new String[] {
+                        "", "",
+                        "process(new com.acme.BaseProcessor() {\n    static {\n        System.setProperty(\"a\", \"b\");"
+                                + "\n    }\n})" },
                 new String[] { "", "", "bean(() -> new com.acme.MyBean(System.setProperty(\"a\", \"b\")))" },
                 new String[] { "", "System.getProperties().put(\"a\", \"b\");", "to(\"http:api\")" },
                 new String[] { "", "System.clearProperty(\"a\");", "to(\"http:api\")" },
@@ -1487,8 +1503,20 @@ class VerifyCommandTest {
             Path file = Path.of(builder(dir, "", code[1] + "\nfrom(\"file:in\")." + code[2] + ".to(\"http:api\");"));
             Files.writeString(file, code[0] + Files.readString(file));
             assertThat(verify(file.toString())).as(code[0] + code[1] + code[2]).isZero();
-            assertThat(printer.getOutput()).as(code[0] + code[1] + code[2]).contains("a change of the system properties");
+            assertThat(printer.getOutput()).as(code[0] + code[1] + code[2])
+                    .contains("code that may change the system properties");
         }
+        // the properties of the exchange and of the DSL are no system properties
+        for (String step : List.of(
+                "setProperty(\"a\", constant(\"b\"))", "setProperty(\"a\").constant(\"b\")",
+                "process(e -> e.setProperty(\"a\", \"b\"))", "process(e -> e.getProperties().put(\"a\", \"b\"))")) {
+            assertThat(verify(builder(dir, "", "from(\"file:in\")." + step + ".to(\"http:api\");"))).as(step)
+                    .isEqualTo(1);
+            assertThat(printer.getOutput()).as(step).doesNotContain("Limits");
+        }
+        // a lambda value is a limit of its own, not one of the system properties
+        verify(builder(dir, "", "from(\"file:in\").setProperty(\"a\", () -> \"b\").to(\"http:api\");"));
+        assertThat(printer.getOutput()).doesNotContain("system properties");
     }
 
     @Test
@@ -1503,7 +1531,24 @@ class VerifyCommandTest {
                                            + ".to(\"http:api\");")))
                 .isEqualTo(1);
         assertThat(printer.getOutput()).contains("com.acme.P: its constructor").doesNotContain("UUID:");
+        // also when the object is made by a lambda of the file
+        for (String[] code : List.of(
+                new String[] { "private final Supplier<Processor> s = () -> new com.acme.Tuner();", "process(s.get())" },
+                new String[] { "private final Supplier<Object> s = () -> new com.acme.Tuner();", "bean(s)" },
+                new String[] {
+                        "private final Function<String, Processor> f = n -> new com.acme.Tuner(n);",
+                        "process(f.apply(\"a\"))" })) {
+            assertThat(verify(builder(dir, code[0], "from(\"file:in\")." + code[1] + ".to(\"http:api\");")))
+                    .as(code[1]).isEqualTo(1);
+            assertThat(printer.getOutput()).as(code[1]).doesNotContain("Limits")
+                    .contains("com.acme.Tuner: its constructor or static methods may run while the routes");
+        }
     }
+
+    /** A bean(...) step whose block lambda changes the routes, then makes a bean of the arguments in %s. */
+    private static final String CHANGES_BEAN
+            = "bean(() -> {\n    getRouteCollection().getRoutes().get(0).errorHandler(deadLetterChannel(\"log:dead\"));\n"
+              + "    return new com.acme.MyBean(%s);\n})";
 
     @Test
     void aBeanOrAClassThatRunsCodeAsItIsMadeStaysALimit(@TempDir Path dir) throws Exception {
@@ -1528,6 +1573,14 @@ class VerifyCommandTest {
                 new String[] {
                         "", "bean(() -> {\n    getRouteCollection().getRoutes().get(0).errorHandler("
                             + "deadLetterChannel(\"log:dead\"));\n    return new Object();\n})" },
+                // the parser prints a char without its quotes, and a string without its escapes
+                new String[] { "", CHANGES_BEAN.formatted("'A'") },
+                new String[] { "", CHANGES_BEAN.formatted("'\\''") },
+                new String[] { "", CHANGES_BEAN.formatted("')'") },
+                new String[] { "", CHANGES_BEAN.formatted("\"a\" + 'b'") },
+                new String[] { "", CHANGES_BEAN.formatted("\"a\\\"b\\n\"") },
+                new String[] { "", CHANGES_BEAN.formatted("\"\"\"\n    a)\n    \"\"\"") },
+                new String[] { "", CHANGES_BEAN.formatted("10L, 1_000, 0x10, 1.0e3f") },
                 new String[] {
                         bad.replace("Supplier<Object> bad = ", "Supplier<Supplier<Object>> ss = () -> "),
                         "bean(ss.get())" },

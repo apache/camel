@@ -280,11 +280,11 @@ final class RouteReader {
             beans.addAll(BeanReader.readJava(content));
             fileCode = Code.of(content);
             javaCode.put(fileName, fileCode);
-            Matcher system = SYSTEM_PROPERTIES.matcher(fileCode.text());
-            if (system.find()) {
+            String system = fileCode.systemProperties();
+            if (system != null) {
                 // a system property overrides application.properties for the placeholders that Camel resolves later
-                notRoutes.add(fileName + ": " + system.group().replaceAll("\\s|\\($", "") + ": a change of the system"
-                              + " properties, which the placeholders of the routes and the settings of Camel may read");
+                notRoutes.add(fileName + ": " + system + ": code that may change the system properties, which the"
+                              + " placeholders of the routes and the settings of Camel read");
             }
         } else {
             for (RouteModel.Bean bean : model.beans()) {
@@ -305,10 +305,12 @@ final class RouteReader {
             skipped.add(fileName + ": the rest DSL is not read by verify yet");
         }
         List<RouteModel.Unread> objects = model.unread().stream().filter(u -> !u.error()).toList();
+        Set<String> beanObjects = new HashSet<>();
+        model.routes().forEach(r -> beanObjects(r.getOutputs(), beanObjects));
         for (RouteModel.Unread object : objects) {
             // process(helper()): the method of the builder runs while the routes are built, and may change any of them
             if (model.dsl() == RouteModel.Dsl.JAVA && object.text() != null
-                    && runsBuilderCode(object.text(), fileCode)) {
+                    && runsBuilderCode(object.text(), fileCode, beanObjects.contains(object.text()))) {
                 notRoutes.add(fileName + ": " + shortened(unreadText(object)) + ": code of the route builder that runs"
                               + " while the routes are built, which verify does not read");
             }
@@ -614,8 +616,9 @@ final class RouteReader {
                 yield LocalStep.bean("process(" + source(pr.getRef() != null ? pr.getRef() : "") + ")");
             }
             case BeanDefinition b -> {
-                explain(b.getBean());
-                explain(b.getRef());
+                explain(b.getBean(), true);
+                explain(b.getRef(), true);
+                explain(b.getBeanType(), true);
                 yield LocalStep.bean("bean(" + source(b.getRef() != null ? b.getRef() : b.getBeanType()) + ")");
             }
             case ToDefinition to -> send(resolve(to.getEndpointUri()), to.getPattern(), sends);
@@ -709,13 +712,37 @@ final class RouteReader {
      * routes are built, and may change them.
      */
     private void explain(Object object) {
-        // the parser writes an object it did not create as ?{its source text}
+        explain(object, false);
+    }
+
+    /** As {@link #explain(Object)}, for the object of {@code bean(...)} when {@code bean}. */
+    private void explain(Object object, boolean bean) {
+        String source = unknownSource(object);
+        if (source != null && !runsBuilderCode(source, code, bean)) {
+            explained.add(source);
+        }
+    }
+
+    /** The source text of an object that the parser did not create, which it writes as ?{its source text}; or null. */
+    private static String unknownSource(Object object) {
         String text = object != null ? String.valueOf(object) : null;
-        if (text != null && RouteModel.hasUnknownValue(text) && text.startsWith("?{") && text.endsWith("}")) {
-            String source = text.substring(2, text.length() - 1);
-            if (!runsBuilderCode(source, code)) {
-                explained.add(source);
+        return text != null && RouteModel.hasUnknownValue(text) && text.startsWith("?{") && text.endsWith("}")
+                ? text.substring(2, text.length() - 1) : null;
+    }
+
+    /** The source texts of the objects of the bean(...) steps that the parser did not create. */
+    private static void beanObjects(List<ProcessorDefinition<?>> outputs, Set<String> into) {
+        for (ProcessorDefinition<?> output : outputs) {
+            if (output instanceof BeanDefinition b) {
+                // the parser has bean(object) as the bean, or as the reference to it when it is a ?{text} string
+                for (Object object : new Object[] { b.getBean(), b.getRef(), b.getBeanType() }) {
+                    String source = unknownSource(object);
+                    if (source != null) {
+                        into.add(source);
+                    }
+                }
             }
+            beanObjects(output.getOutputs(), into);
         }
     }
 
@@ -728,10 +755,6 @@ final class RouteReader {
      */
     private static final Pattern BUILDER_CODE = Pattern.compile(
             "(?<![\\w$.])(?<!new\\s{1,20})([a-zA-Z_$][\\w$]*)\\s*\\(|\\bthis\\b|\\bsuper\\b");
-    /** A change of the system properties, or a static import of System that may make one. */
-    private static final Pattern SYSTEM_PROPERTIES = Pattern.compile(
-            "\\bSystem\\s*\\.\\s*(?:setProperty|setProperties|clearProperty|getProperties)\\s*\\("
-                                                                     + "|\\bimport\\s+static\\s+java\\s*\\.\\s*lang\\s*\\.\\s*System\\b");
     private static final Pattern STRING = Pattern.compile("\"(\\\\.|[^\"\\\\])*\"|'(\\\\.|[^'\\\\])*'");
 
     /** The calls of the builder that only make an expression, as the Java parser has them. */
@@ -799,8 +822,13 @@ final class RouteReader {
      * of one the source declares.
      */
     static boolean runsBuilderCode(String source, Code code) {
+        return runsBuilderCode(source, code, false);
+    }
+
+    /** As {@link #runsBuilderCode(String, Code)}, for the object of {@code bean(...)} when {@code bean}. */
+    static boolean runsBuilderCode(String source, Code code, boolean bean) {
         String object = source.strip();
-        if (code.beanArguments().contains(beanKey(STRING.matcher(object).replaceAll("\"\"")))) {
+        if (bean) {
             return runsAsBean(object, code);
         }
         Matcher name = WHOLE_NAME.matcher(object);
@@ -884,17 +912,6 @@ final class RouteReader {
         }
         return runsBuilderCode("(" + object + ").get()", code);
     }
-
-    /**
-     * The text of an object as the source and the parser may both have it: without casts, parentheses and blanks, as
-     * the parser prints {@code bean((Supplier<Object>) (s))} as {@code bean(s)}.
-     */
-    static String beanKey(String text) {
-        return CAST.matcher(text).replaceAll("").replaceAll("[\\s()]", "");
-    }
-
-    private static final Pattern CAST = Pattern.compile(
-            "(?<![\\w$])\\(\\s*[\\w$.]+\\s*(?:<[^()]*>)?\\s*(?:\\[\\s*]\\s*)*\\)(?=\\s*[\\w$(\"'])");
 
     /** Whether a call by its name and what it is called on (the last of the chain is the method) runs nothing. */
     private static boolean callReads(String[] chain, int at, Code code, List<Lambda> lambdas) {
@@ -1066,9 +1083,9 @@ final class RouteReader {
      * blanked, at their positions.
      */
     record Code(Set<String> staticImports, boolean staticWildcard, Set<String> methods, Map<String, String> imports,
-            Set<String> classes, Set<String> subclasses, Set<String> beanArguments, String text) {
+            Set<String> classes, Set<String> subclasses, String text) {
 
-        static final Code NONE = new Code(Set.of(), false, Set.of(), Map.of(), Set.of(), Set.of(), Set.of(), "");
+        static final Code NONE = new Code(Set.of(), false, Set.of(), Map.of(), Set.of(), Set.of(), "");
 
         static Code of(String content) {
             String text = blank(content);
@@ -1096,18 +1113,7 @@ final class RouteReader {
             while (m.find()) {
                 subclasses.add(m.group(1));
             }
-            // the first argument of each bean(...), without blanks
-            Set<String> beanArguments = new HashSet<>();
-            m = BEAN.matcher(text);
-            while (m.find()) {
-                int end = m.end();
-                for (int depth = 0; end < text.length() && (depth > 0 || ",)".indexOf(text.charAt(end)) < 0); end++) {
-                    depth += "([{".indexOf(text.charAt(end)) >= 0 ? 1 : ")]}".indexOf(text.charAt(end)) >= 0 ? -1 : 0;
-                }
-                beanArguments.add(beanKey(text.substring(m.end(), end)));
-            }
-            return new Code(
-                    staticImports, wildcard, declaredMethods(content), imports, classes, subclasses, beanArguments, text);
+            return new Code(staticImports, wildcard, declaredMethods(content), imports, classes, subclasses, text);
         }
 
         /**
@@ -1156,6 +1162,81 @@ final class RouteReader {
                 found.add(-1);
             }
             return found;
+        }
+
+        /**
+         * What in the source may change the system properties, or null: reflection, {@code import static} of System,
+         * and a call or a method reference of {@code setProperty}, {@code clearProperty}, {@code setProperties} or
+         * {@code getProperties} on anything that may be System or a Properties. That is anything but a name that the
+         * source declares only with another type ({@code Exchange e}), or as the parameter of a lambda given to
+         * {@code process(...)}, and for {@code setProperty} of the DSL, a second argument that is an expression of the
+         * DSL or a lambda ({@code .setProperty("a", constant("b"))}).
+         */
+        String systemProperties() {
+            Matcher m = REFLECTION.matcher(text);
+            if (m.find()) {
+                return m.group().replaceAll("\\s", "");
+            }
+            m = PROPERTY_CALL.matcher(text);
+            while (m.find()) {
+                String on = m.group(1);
+                boolean dot = ".".equals(m.group(2));
+                if (dot && on != null && !propertiesType(on)) {
+                    continue;
+                }
+                if (dot && on == null && "setProperty".equals(m.group(3))) {
+                    // .setProperty(name, value) on a value: of the DSL when the value is an expression or a lambda
+                    int open = m.end() - 1;
+                    int close = text.charAt(open) == '(' ? closing(text, open, '(', ')') : -1;
+                    String arguments = close > 0 ? text.substring(open + 1, close) : "";
+                    int comma = topComma(arguments);
+                    String value = comma < 0 ? "" : arguments.substring(comma + 1).strip();
+                    if (close > 0 && (comma < 0 || LAMBDA.matcher(value).matches() || DSL_VALUE.matcher(value).lookingAt())) {
+                        continue;
+                    }
+                }
+                return m.group().replaceAll("\\s|\\($", "");
+            }
+            return null;
+        }
+
+        /**
+         * Whether a name, on which a properties method is called, may be System or a Properties: unless the source
+         * declares it only with other types ({@code Exchange e}) or as the parameter of a lambda given to process(...).
+         */
+        private boolean propertiesType(String name) {
+            String q = Pattern.quote(name);
+            long lambdas = Pattern.compile("(?<![\\w$.])" + q + "\\s*\\)?\\s*->|\\([^()]*,\\s*" + q + "\\s*\\)\\s*->")
+                    .matcher(text).results().count();
+            long processors = Pattern.compile("\\bprocess\\s*\\(\\s*\\(?\\s*" + q + "\\s*\\)?\\s*->").matcher(text)
+                    .results().count();
+            boolean other = processors > 0;
+            Matcher m = Pattern.compile("([\\w$.]+)\\s*(?:<[^<>;]*>)?\\s*(?:\\[\\s*]\\s*)*(?<=[\\w$>\\]])\\s+" + q
+                                        + "\\s*[=;,):]")
+                    .matcher(text);
+            while (m.find()) {
+                String type = m.group(1).substring(m.group(1).lastIndexOf('.') + 1);
+                if (NOT_DECLARING.contains(type)) {
+                    continue;
+                }
+                if (PROPERTIES_TYPES.contains(type) || type.length() == 1) {
+                    return true;
+                }
+                other = true;
+            }
+            return "System".equals(name) || lambdas != processors || !other;
+        }
+
+        private static int topComma(String arguments) {
+            int depth = 0;
+            for (int i = 0; i < arguments.length(); i++) {
+                char c = arguments.charAt(i);
+                depth += "([{<".indexOf(c) >= 0 ? 1 : ")]}>".indexOf(c) >= 0 ? -1 : 0;
+                if (c == ',' && depth == 0) {
+                    return i;
+                }
+            }
+            return -1;
         }
 
         /** Whether the name is the logger of RouteBuilder, which the source does not declare. */
@@ -1253,11 +1334,20 @@ final class RouteReader {
 
         /**
          * The classes that an object makes ({@code new X(...)}) or calls a static method of ({@code X.create(...)}), as
-         * the source names them, that verify does not load from Java or Camel and the source does not declare.
+         * the source names them, that verify does not load from Java or Camel and the source does not declare; also in
+         * the value of a lambda of the source that the object calls ({@code s.get()}, {@code bean(s)}).
          */
         Set<String> unreadClasses(String object) {
+            String text = STRING.matcher(object).replaceAll("\"\"");
+            Matcher used = Pattern.compile("(?<![\\w$.])(?:this\\s*\\.\\s*)?([a-zA-Z_$][\\w$]*)").matcher(text);
+            StringBuilder values = new StringBuilder(text);
+            while (used.find()) {
+                if (makesObject(used.group(1))) {
+                    values.append(' ').append(finalValue(used.group(1)));
+                }
+            }
             Set<String> names = new LinkedHashSet<>();
-            Matcher m = CLASS_USE.matcher(STRING.matcher(object).replaceAll("\"\""));
+            Matcher m = CLASS_USE.matcher(values);
             while (m.find()) {
                 String name = (m.group(1) != null ? m.group(1) : m.group(2)).replaceAll("\\s", "");
                 String simple = name.substring(name.lastIndexOf('.') + 1);
@@ -1292,10 +1382,27 @@ final class RouteReader {
         private static final Pattern TYPE_WORD_NAME
                 = Pattern.compile("\\b(?:class|interface|enum|record)\\s+([\\w$]+)");
         private static final Pattern FINAL = Pattern.compile("\\bfinal\\b");
+        /** Reflection, or a way to System that the reader does not follow. */
+        private static final Pattern REFLECTION = Pattern.compile(
+                "\\bjava\\s*\\.\\s*lang\\s*\\.\\s*reflect\\b|\\b(?:MethodHandles?|VarHandle|Unsafe|setAccessible|forName"
+                                                                  + "|get(?:Declared)?(?:Method|Field|Constructor)s?)\\b"
+                                                                  + "|\\bSystem\\s*(?:\\.\\s*class\\b|::)"
+                                                                  + "|\\bimport\\s+static\\s+java\\s*\\.\\s*lang\\s*\\.\\s*System\\b");
+        /**
+         * A call or method reference of a properties method, with {@code .} or {@code ::} as group 1, the simple name
+         * it is called on as group 2 (when it is one), and the method as group 3.
+         */
+        private static final Pattern PROPERTY_CALL = Pattern.compile(
+                "(?:(?<![\\w$.])([a-zA-Z_$][\\w$]*)\\s*)?(\\.|::)?\\s*\\b(setProperty|clearProperty|setProperties|getProperties)\\b\\s*\\(?");
+        /** The types whose properties methods change the system properties, or may: of System, or unknown. */
+        private static final Set<String> PROPERTIES_TYPES = Set.of(
+                "Properties", "Hashtable", "Map", "Dictionary", "Object", "var", "System");
+        /** A value of the DSL: an expression of the builder, or a builder of expressions. */
+        private static final Pattern DSL_VALUE = Pattern.compile(
+                "(?:simple|constant|header|body|bodyAs|exchangeProperty|variable|xpath|jsonpath|method|language|"
+                                                                 + "expression|ExpressionBuilder\\s*\\.\\s*\\w+)\\s*\\(");
         /** A class of the source that extends another, as group 1. */
         private static final Pattern SUBCLASS = Pattern.compile("\\bclass\\s+([\\w$]+)[^{;]*?\\bextends\\b");
-        /** A call of bean(, to its first argument. */
-        private static final Pattern BEAN = Pattern.compile("(?<![\\w$])bean\\s*\\(");
         /** {@code new X} with X as group 1, or a static call {@code X.m(} with X as group 2. */
         private static final Pattern CLASS_USE = Pattern.compile(
                 "\\bnew\\s+([\\w$.]+)|(?<![\\w$.])((?:[a-z][\\w$]*\\s*\\.\\s*)*[A-Z][\\w$]*)\\s*\\.\\s*[a-zA-Z_$][\\w$]*\\s*\\(");
