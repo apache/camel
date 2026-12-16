@@ -24,7 +24,6 @@ import org.apache.camel.component.ibm.watsonx.ai.WatsonxAiConstants;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,16 +38,14 @@ import static org.junit.jupiter.api.Assertions.*;
  * <li>camel.ibm.watsonx.ai.spaceId - The deployment space ID</li>
  * </ul>
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai API Key not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai Project ID not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.deploymentId", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai Deployment ID not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.spaceId", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai Space ID not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
+                         disabledReason = "IBM watsonx.ai API Key not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
+                         disabledReason = "IBM watsonx.ai Project ID not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.deploymentId", matches = ".+",
+                         disabledReason = "IBM watsonx.ai Deployment ID not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.spaceId", matches = ".+",
+                         disabledReason = "IBM watsonx.ai Space ID not provided")
 public class WatsonxAiDeploymentIT extends WatsonxAiTestSupport {
 
     private static final Logger LOG = LoggerFactory.getLogger(WatsonxAiDeploymentIT.class);

@@ -25,7 +25,6 @@ import org.apache.camel.component.ibm.watsonx.ai.TestOAuthClientAuthenticationFa
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,12 +37,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * as a Bearer token. Before CAMEL-XXXXX the endpoint posted this token to IAM as if it were an API key, which IAM
  * rejects.
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai API Key not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai Project ID not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
+                         disabledReason = "IBM watsonx.ai API Key not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
+                         disabledReason = "IBM watsonx.ai Project ID not provided")
 public class WatsonxAiOAuthIT extends WatsonxAiTestSupport {
 
     private static final AtomicInteger LOOKUPS = new AtomicInteger();

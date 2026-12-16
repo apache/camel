@@ -26,7 +26,6 @@ import org.apache.camel.component.ibm.watson.language.WatsonLanguageConstants;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,12 +35,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Integration tests for Watson Natural Language Understanding operations.
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.watson.apiKey", matches = ".*",
-                                 disabledReason = "IBM Watson API Key not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watson.serviceUrl", matches = ".*",
-                                 disabledReason = "IBM Watson NLU Service URL not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.watson.apiKey", matches = ".*", disabledReason = "IBM Watson API Key not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watson.serviceUrl", matches = ".*",
+                         disabledReason = "IBM Watson NLU Service URL not provided")
 public class WatsonNluIT extends WatsonLanguageTestSupport {
 
     private static final Logger LOG = LoggerFactory.getLogger(WatsonNluIT.class);

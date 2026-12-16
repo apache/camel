@@ -25,12 +25,13 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spring.spi.LegacyTransactionErrorHandlerBuilder;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.AbstractXmlApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
-@Tags({ @Tag("not-parallel"), @Tag("spring"), @Tag("tx") })
+@Tag("not-parallel")
+@Tag("spring")
+@Tag("tx")
 public class JMXTXUseOriginalBodyWithTXErrorHandlerIT extends JMXTXUseOriginalBodyIT {
 
     @EndpointInject("mock:end")

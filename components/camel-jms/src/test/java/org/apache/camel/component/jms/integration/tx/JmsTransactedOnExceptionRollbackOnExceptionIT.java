@@ -32,14 +32,14 @@ import org.apache.camel.test.infra.artemis.services.ArtemisService;
 import org.apache.camel.test.infra.artemis.services.ArtemisVMService;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.apache.camel.component.jms.JmsComponent.jmsComponentTransacted;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@Tags({ @Tag("not-parallel"), @Tag("transaction") })
+@Tag("not-parallel")
+@Tag("transaction")
 public class JmsTransactedOnExceptionRollbackOnExceptionIT extends CamelTestSupport {
 
     private static final String DLQ_NAME = "DLQ." + JmsTransactedOnExceptionRollbackOnExceptionIT.class.getSimpleName();

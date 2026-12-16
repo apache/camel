@@ -17,15 +17,12 @@
 package org.apache.camel.component.weaviate.it;
 
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 // Must be manually tested. Provide your own accessKey and secretKey according the example :
 // mvn -Dweaviate.apikey=YOURAPIKEY -Dweaviate.host=YOURHOST -Dweaviate.scheme=https verify
 
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "weaviate.apikey", matches = ".*", disabledReason = "weaviate API Key not provided"),
-})
+@EnabledIfSystemProperty(named = "weaviate.apikey", matches = ".*", disabledReason = "weaviate API Key not provided")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class WeaviateComponentIT extends WeaviateContainerIT {
 }

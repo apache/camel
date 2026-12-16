@@ -40,7 +40,6 @@ import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.keycloak.representations.AccessToken;
 import org.slf4j.Logger;
@@ -60,15 +59,11 @@ import static org.junit.jupiter.api.Assertions.*;
  * Example test users that should exist in the realm: - myuser (password: pippo123, role: admin-role) - test-user
  * (password: user123, role: user) - reader-user (password: reader123, role: reader)
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "keycloak.server.url", matches = ".*",
-                                 disabledReason = "Keycloak server URL not provided"),
-        @EnabledIfSystemProperty(named = "keycloak.realm", matches = ".*", disabledReason = "Keycloak realm not provided"),
-        @EnabledIfSystemProperty(named = "keycloak.client.id", matches = ".*",
-                                 disabledReason = "Keycloak client ID not provided"),
-        @EnabledIfSystemProperty(named = "keycloak.client.secret", matches = ".*",
-                                 disabledReason = "Keycloak client secret not provided")
-})
+@EnabledIfSystemProperty(named = "keycloak.server.url", matches = ".*", disabledReason = "Keycloak server URL not provided")
+@EnabledIfSystemProperty(named = "keycloak.realm", matches = ".*", disabledReason = "Keycloak realm not provided")
+@EnabledIfSystemProperty(named = "keycloak.client.id", matches = ".*", disabledReason = "Keycloak client ID not provided")
+@EnabledIfSystemProperty(named = "keycloak.client.secret", matches = ".*",
+                         disabledReason = "Keycloak client secret not provided")
 public class KeycloakSecurityIT extends CamelTestSupport {
 
     private static final Logger LOG = LoggerFactory.getLogger(KeycloakSecurityIT.class);

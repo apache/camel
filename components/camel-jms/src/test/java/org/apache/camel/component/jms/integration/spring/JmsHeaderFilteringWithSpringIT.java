@@ -23,10 +23,10 @@ import org.apache.camel.test.infra.core.annotations.ContextProvider;
 import org.apache.camel.util.IOHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
-@Tags({ @Tag("not-parallel"), @Tag("spring") })
+@Tag("not-parallel")
+@Tag("spring")
 public class JmsHeaderFilteringWithSpringIT extends JmsHeaderFilteringTest {
 
     private ClassPathXmlApplicationContext applicationContext;

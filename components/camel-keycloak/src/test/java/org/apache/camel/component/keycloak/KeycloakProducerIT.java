@@ -33,7 +33,6 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.keycloak.representations.idm.RealmRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
@@ -57,18 +56,12 @@ import static org.junit.jupiter.api.Assertions.*;
  * Example Docker command to start Keycloak: docker run -p 8080:8080 -e KEYCLOAK_ADMIN=admin -e
  * KEYCLOAK_ADMIN_PASSWORD=admin \ quay.io/keycloak/keycloak:latest start-dev
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "manual.keycloak.test", matches = "true",
-                                 disabledReason = "Manual test - set -Dmanual.keycloak.test=true to enable"),
-        @EnabledIfSystemProperty(named = "keycloak.server.url", matches = ".*",
-                                 disabledReason = "Keycloak server URL not provided"),
-        @EnabledIfSystemProperty(named = "keycloak.realm", matches = ".*",
-                                 disabledReason = "Keycloak realm not provided"),
-        @EnabledIfSystemProperty(named = "keycloak.username", matches = ".*",
-                                 disabledReason = "Keycloak username not provided"),
-        @EnabledIfSystemProperty(named = "keycloak.password", matches = ".*",
-                                 disabledReason = "Keycloak password not provided")
-})
+@EnabledIfSystemProperty(named = "manual.keycloak.test", matches = "true",
+                         disabledReason = "Manual test - set -Dmanual.keycloak.test=true to enable")
+@EnabledIfSystemProperty(named = "keycloak.server.url", matches = ".*", disabledReason = "Keycloak server URL not provided")
+@EnabledIfSystemProperty(named = "keycloak.realm", matches = ".*", disabledReason = "Keycloak realm not provided")
+@EnabledIfSystemProperty(named = "keycloak.username", matches = ".*", disabledReason = "Keycloak username not provided")
+@EnabledIfSystemProperty(named = "keycloak.password", matches = ".*", disabledReason = "Keycloak password not provided")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class KeycloakProducerIT extends CamelTestSupport {
 

@@ -20,16 +20,12 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 // Must be manually tested. Provide your own accessKey and secretKey using -Dsecrets-manager and -Dcamel.ibm.sm.serviceurl
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.sm.token", matches = ".*",
-                                 disabledReason = "Secrets Manager Token not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.sm.serviceurl", matches = ".*",
-                                 disabledReason = "Secrets Manager Service URL not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.sm.token", matches = ".*", disabledReason = "Secrets Manager Token not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.sm.serviceurl", matches = ".*",
+                         disabledReason = "Secrets Manager Service URL not provided")
 public class IBMSecretsManagerNoEnvPropertiesSourceTestIT extends CamelTestSupport {
 
     @Test
