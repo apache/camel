@@ -98,6 +98,7 @@ public final class RouteTemplateHelper {
      * @param  location     location of the route template as a resource such as from classpath or file system
      * @return              the first existing resource, or <tt>null</tt> when the location is <tt>null</tt> or none of
      *                      its entries has the route template
+     * @since               4.25
      */
     public static Resource resolveRouteTemplateResource(CamelContext camelContext, String templateId, String location) {
         if (location == null) {
