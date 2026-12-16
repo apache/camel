@@ -2163,4 +2163,58 @@ class VerifyCommandTest {
         assertExit(1, file.toString());
         assertThat(unwrapped()).doesNotContain("Limits");
     }
+
+    @Test
+    void aBeanOfAClassOfAnotherJavaFileGivenIsJudgedByItsCode(@TempDir Path dir) throws Exception {
+        Path route = dir.resolve("R.java");
+        Files.writeString(route, """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @BindToRegistry
+                    public MyBean myBean() {
+                        return new MyBean();
+                    }
+
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """);
+        // alone, the class of the bean is one that verify cannot read
+        assertExit(0, route.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean myBean, from its @BindToRegistry method, is of a class that verify cannot read"
+                                         + " (MyBean)");
+        // given next to the route, a plain class leaves the route checked
+        Path bean = dir.resolve("MyBean.java");
+        Files.writeString(bean, """
+                public class MyBean {
+                    public String hello(String name) {
+                        return "Hello " + name;
+                    }
+                }
+                """);
+        assertExit(1, dir.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+        assertExit(1, route.toString(), bean.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+        // a class whose code gets the CamelContext through an injected field is still a limit
+        Files.writeString(bean, """
+                public class MyBean {
+                    @jakarta.inject.Inject
+                    Object context;
+
+                    public String hello(String name) {
+                        return "Hello " + name;
+                    }
+                }
+                """);
+        assertExit(0, dir.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean myBean, from its @BindToRegistry method, is of MyBean, a class of the files given"
+                                         + " whose code can get the CamelContext (@jakarta.inject.Inject)");
+    }
 }

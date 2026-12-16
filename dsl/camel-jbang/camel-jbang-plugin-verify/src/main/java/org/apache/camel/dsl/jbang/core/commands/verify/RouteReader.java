@@ -229,7 +229,7 @@ final class RouteReader {
     private final Set<String> registryRules = new LinkedHashSet<>();
     private final Set<String> registryAssumptions = new LinkedHashSet<>();
     private final RegistryBeans registry = new RegistryBeans(new ClassPathLookup());
-    private final List<RegistryBean> registryBeans = new ArrayList<>();
+    private final List<FileBean> registryBeans = new ArrayList<>();
     private final Map<String, String> registrySources = new LinkedHashMap<>();
     /** The texts of the objects of the route being read that a model takes as they are, such as a strategy. */
     private final Set<String> explained = new LinkedHashSet<>();
@@ -293,25 +293,7 @@ final class RouteReader {
             }
         }
         if (model.dsl() == RouteModel.Dsl.JAVA) {
-            List<DeclaredBean> read = BeanReader.readJava(content);
-            List<DeclaredBean> created = BeanReader.readJavaCreated(content);
-            List<DeclaredBean> declared = BeanReader.readJavaDeclared(content);
-            List<BeanReader.Code> code = BeanReader.readJavaCode(content);
-            beans.addAll(read);
-            RegistryBeans.Imports imports = RegistryBeans.imports(content);
-            // the code that makes a bean may call any code of the file, which verify does not follow
-            String file = RegistryBeans.fileContext(content);
-            for (int i = 0; i < read.size(); i++) {
-                registryBeans.add(new RegistryBean(
-                        fileName, read.get(i), i < created.size() ? created.get(i).type() : null,
-                        i < declared.size() ? declared.get(i).type() : null, null, imports,
-                        i < code.size() ? code.get(i).init() : null, i < code.size() ? code.get(i).context() : null,
-                        file, i < code.size() ? code.get(i).parameters() : null,
-                        i < code.size() ? code.get(i).typeVariable() : null));
-            }
-            // its classes, such as a nested class, which a runtime may bind as a bean, or which a bean may have
-            registry.add(content);
-            registrySources.put(fileName, content);
+            javaBeans(fileName, content, true);
             Set<String> methods = new HashSet<>();
             Matcher m = STATIC_IMPORT.matcher(content);
             while (m.find()) {
@@ -324,10 +306,13 @@ final class RouteReader {
                 DeclaredBean declared = BeanReader.xmlBean(bean.name(), bean.type());
                 beans.add(declared);
                 // a bean made by a builder, a factory or a script may be of any class, whatever its type says
-                registryBeans.add(new RegistryBean(
-                        fileName, declared, bean.made() == null ? declared.type() : null, declared.type(),
-                        bean.made() != null ? "it is made by its " + bean.made() : null, RegistryBeans.Imports.NONE,
-                        init(bean), null, null, null, null));
+                BeanReader.JavaBean java = new BeanReader.JavaBean(
+                        declared, bean.made() == null ? declared.type() : null, declared.type(),
+                        new BeanReader.Code(declared.name(), init(bean), null, null, null));
+                registryBeans.add(new FileBean(
+                        fileName, new RegistryBeans.RegistryBean(
+                                java, bean.made() != null ? "it is made by its " + bean.made() : null,
+                                RegistryBeans.Imports.NONE, null)));
             }
         }
         routeConfigurations |= !model.routeConfigurations().isEmpty();
@@ -382,15 +367,38 @@ final class RouteReader {
         return true;
     }
 
+    /** A bean of a source, by the name printed for the source, for {@link RegistryBeans}. */
+    private record FileBean(String file, RegistryBeans.RegistryBean bean) {
+    }
+
     /**
-     * A bean of a source, for {@link RegistryBeans}: the class its declaration shows, or null; its declared type; why
-     * the class is not shown, when that is known; the imports of its source; what Camel runs of it as it binds it; what
-     * gives the code of its declaration the CamelContext; what gives it to code anywhere in its Java file; and the
-     * parameters of the method that makes it, with the first whose type is a type variable.
+     * Adds the beans and the classes of a Java source to the registry: those of a route builder, and those of a Java
+     * file given that is not one, such as a class of a bean that a route builder binds.
+     *
+     * @param routes whether the source holds routes, whose beans the steps may name
      */
-    private record RegistryBean(
-            String file, DeclaredBean bean, String created, String declared, String why, RegistryBeans.Imports imports,
-            String init, String context, String fileContext, String parameters, String typeVariable) {
+    private void javaBeans(String fileName, String content, boolean routes) {
+        RegistryBeans.Imports imports = RegistryBeans.imports(content);
+        // the code that makes a bean may call any code of the file, which verify does not follow
+        String file = RegistryBeans.fileContext(content);
+        for (BeanReader.JavaBean java : BeanReader.readJavaBeans(content)) {
+            if (routes) {
+                beans.add(java.bean());
+            }
+            registryBeans.add(new FileBean(fileName, new RegistryBeans.RegistryBean(java, null, imports, file)));
+        }
+        // its classes, such as a nested class, which a runtime may bind as a bean, or which a bean may have
+        registry.add(content);
+        registrySources.put(fileName, content);
+    }
+
+    /**
+     * Adds a Java source given that is not a route builder and that verify takes as a bean of the routes
+     * ({@link VerifyCommand#notRead(String, String, java.util.Set)} gives no reason for it): its classes are classes of
+     * the files given, so a bean of a route file that is of one of them is judged by its code.
+     */
+    void addJavaClasses(String fileName, String content) {
+        javaBeans(fileName, content, false);
     }
 
     /**
@@ -416,10 +424,8 @@ final class RouteReader {
             name(source.route().getErrorHandlerRef(), named);
             names(source.route().getOutputs(), named);
         }
-        for (RegistryBean b : registryBeans) {
-            RegistryBeans.Verdict verdict = registry.bean(
-                    b.bean().name(), b.bean().source(), b.created(), b.declared(), b.why(), b.imports(),
-                    named.contains(b.bean().name()), b.init(), b.context(), b.fileContext(), b.parameters(), b.typeVariable());
+        for (FileBean b : registryBeans) {
+            RegistryBeans.Verdict verdict = registry.bean(b.bean(), named.contains(b.bean().java().bean().name()));
             if (verdict.rule() != null) {
                 registryRules.add(b.file() + ": " + verdict.rule());
             }

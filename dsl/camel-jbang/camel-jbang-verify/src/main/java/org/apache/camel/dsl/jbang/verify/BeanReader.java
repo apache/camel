@@ -122,7 +122,7 @@ public final class BeanReader {
         if (source == null || source.isEmpty()) {
             return List.of();
         }
-        return new Scan(tokenize(source), Mode.CREATED).beans();
+        return readJavaBeans(source).stream().map(JavaBean::bean).toList();
     }
 
     /**
@@ -134,7 +134,8 @@ public final class BeanReader {
         if (source == null || source.isEmpty()) {
             return List.of();
         }
-        return new Scan(tokenize(source), Mode.DECLARED).beans();
+        return readJavaBeans(source).stream()
+                .map(b -> new DeclaredBean(b.bean().name(), b.declared(), b.bean().source())).toList();
     }
 
     /**
@@ -146,7 +147,8 @@ public final class BeanReader {
         if (source == null || source.isEmpty()) {
             return List.of();
         }
-        return new Scan(tokenize(source), Mode.KNOWN).beans();
+        return readJavaBeans(source).stream()
+                .map(b -> new DeclaredBean(b.bean().name(), b.created(), b.bean().source())).toList();
     }
 
     /**
@@ -236,12 +238,30 @@ public final class BeanReader {
      * and what gives the code of the declaration the CamelContext.
      */
     public static List<Code> readJavaCode(String source) {
+        return readJavaBeans(source).stream().map(JavaBean::code).toList();
+    }
+
+    /**
+     * A bean of a Java source, as one scan reads it.
+     *
+     * @param bean     the bean as {@link #readJava(String)} reads it: the class it is found to create, else its
+     *                 declared type
+     * @param created  the class it is found to create, or null, as {@link #readJavaCreated(String)} reads it
+     * @param declared the type its declaration gives, as {@link #readJavaDeclared(String)} reads it
+     * @param code     what its declaration runs, as {@link #readJavaCode(String)} reads it
+     */
+    public record JavaBean(DeclaredBean bean, String created, String declared, Code code) {
+    }
+
+    /**
+     * The beans a Java source declares, in source order, each with all that {@link #readJava(String)},
+     * {@link #readJavaCreated(String)}, {@link #readJavaDeclared(String)} and {@link #readJavaCode(String)} read of it.
+     */
+    public static List<JavaBean> readJavaBeans(String source) {
         if (source == null || source.isEmpty()) {
             return List.of();
         }
-        Scan scan = new Scan(tokenize(source), Mode.KNOWN);
-        scan.beans();
-        return scan.code;
+        return new Scan(tokenize(source)).beans();
     }
 
     /** What an init method, a destroy method or the post processing of a bean is, as "has an initMethod (init)". */
@@ -258,16 +278,6 @@ public final class BeanReader {
                      + " @Consume, as it binds it");
         }
         return runs.isEmpty() ? null : String.join(", ", runs);
-    }
-
-    /**
-     * Which type a bean gets: the class it is found to create, else its declared type; the declared type; the class
-     * only.
-     */
-    private enum Mode {
-        CREATED,
-        DECLARED,
-        KNOWN
     }
 
     private enum Kind {
@@ -410,8 +420,7 @@ public final class BeanReader {
         /** The class of each method a single static import names, by the name of the method. */
         private final Map<String, String> staticImports = new HashMap<>();
         private final List<String> wildcards = new ArrayList<>();
-        private final List<DeclaredBean> beans = new ArrayList<>();
-        private final List<Code> code = new ArrayList<>();
+        private final List<JavaBean> beans = new ArrayList<>();
         /** The tokens of the member being declared: the parameters and the body of a method, or a field initializer. */
         private List<Token> memberCode = List.of();
         /** The parameters of the method being declared, or empty. */
@@ -419,19 +428,16 @@ public final class BeanReader {
         /** The type variables of the classes of the source, and of the method being declared. */
         private final Set<String> classTypeVariables = new HashSet<>();
         private final Set<String> methodTypeVariables = new HashSet<>();
-        /** Which type each bean gets. */
-        private final Mode mode;
 
-        Scan(List<Token> tokens, Mode mode) {
+        Scan(List<Token> tokens) {
             this.tokens = tokens;
-            this.mode = mode;
         }
 
         private Token at(int i) {
             return i < tokens.size() ? tokens.get(i) : new Token(Kind.OTHER, "");
         }
 
-        List<DeclaredBean> beans() {
+        List<JavaBean> beans() {
             List<Annotation> pending = new ArrayList<>();
             int i = 0;
             while (i < tokens.size()) {
@@ -570,12 +576,7 @@ public final class BeanReader {
                 // the parameters, which Camel gives the method from the registry, and the body
                 memberCode = tokens.subList(Math.min(params, end), end);
                 memberParameters = tokens.subList(params + 1, Math.max(params + 1, matching(params, "(", ")")));
-                String type = switch (mode) {
-                    case CREATED -> created(body, declared.toString());
-                    case DECLARED -> declared.toString();
-                    case KNOWN -> created(body, null);
-                };
-                declare(annotations, true, memberName, declared.toString(), type);
+                declare(annotations, true, memberName, declared.toString(), created(body, null));
                 return i;
             } else if (at(i).is("=") || at(i).is(";")) {
                 String type = null;
@@ -586,12 +587,11 @@ public final class BeanReader {
                 }
                 memberCode = tokens.subList(i, Math.min(end, tokens.size()));
                 memberParameters = List.of();
-                if (at(i).is("=") && mode != Mode.DECLARED) {
+                if (at(i).is("=")) {
                     // only the first of the fields of one declaration is read
                     type = newExpression(tokens, i + 1, ";", ",");
                 }
-                declare(annotations, false, memberName, declared.toString(),
-                        type != null || mode == Mode.KNOWN ? type : declared.toString());
+                declare(annotations, false, memberName, declared.toString(), type);
             }
             return i;
         }
@@ -808,8 +808,11 @@ public final class BeanReader {
             return type.indexOf('.') >= 0 ? type : imports.getOrDefault(type, type);
         }
 
+        /**
+         * Adds the beans that a member declares, with its declared type and the class it is found to create, or null.
+         */
         private void declare(
-                List<Annotation> annotations, boolean method, String memberName, String declared, String type) {
+                List<Annotation> annotations, boolean method, String memberName, String declared, String found) {
             Annotation bind = find(annotations, "BindToRegistry");
             Annotation produces = find(annotations, "Produces");
             Annotation named = find(annotations, "Named");
@@ -839,7 +842,8 @@ public final class BeanReader {
                     && names(names, strings(bean, "value", "name"), List.of(memberName)) && source == null) {
                 source = "its @Bean method";
             }
-            String resolved = type == null ? null : resolve(type);
+            String created = found == null ? null : resolve(found);
+            String type = declared == null ? null : resolve(declared);
             String init = null;
             if (bind != null) {
                 List<String> initMethod = strings(bind, "initMethod");
@@ -867,11 +871,11 @@ public final class BeanReader {
                 parameters.append(joined ? "" : " ").append(t.text());
                 previous = t;
             }
+            String typeVariable = typeVariableParameter();
             for (String name : names) {
-                beans.add(new DeclaredBean(name, resolved, source));
-                code.add(new Code(
-                        name, init, context, parameters.isEmpty() ? null : parameters.toString(),
-                        typeVariableParameter()));
+                Code what = new Code(name, init, context, parameters.isEmpty() ? null : parameters.toString(), typeVariable);
+                beans.add(new JavaBean(
+                        new DeclaredBean(name, created != null ? created : type, source), created, type, what));
             }
         }
 

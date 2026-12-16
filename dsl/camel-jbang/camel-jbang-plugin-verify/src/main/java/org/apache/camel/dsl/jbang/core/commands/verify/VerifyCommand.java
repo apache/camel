@@ -227,6 +227,9 @@ public class VerifyCommand extends CamelCommand {
             if (why != null) {
                 yaml += yaml(leaf) && !APPLICATION_YAML.matcher(leaf.toLowerCase(Locale.ROOT)).matches() ? 1 : 0;
                 reader.notRead(other.getKey().name(), why);
+            } else if (leaf.endsWith(".java")) {
+                // a class of a bean, such as MyBean of return new MyBean(), is a class of the files given
+                reader.addJavaClasses(other.getKey().name(), other.getValue());
             }
         }
         unreadable.forEach(reader::notRead);

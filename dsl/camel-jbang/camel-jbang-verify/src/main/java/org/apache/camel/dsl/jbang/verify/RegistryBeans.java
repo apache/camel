@@ -498,30 +498,52 @@ public final class RegistryBeans {
      */
     public Verdict bean(
             String name, String from, String created, String declared, String why, Imports imports, boolean named) {
-        return bean(name, from, created, declared, why, imports, named, null, null, null, null, null);
+        BeanReader.Code none = new BeanReader.Code(name, null, null, null, null);
+        BeanReader.JavaBean java = new BeanReader.JavaBean(
+                new DeclaredBean(name, created != null ? created : declared, from), created, declared, none);
+        return bean(new RegistryBean(java, why, imports, null), named);
     }
 
     /**
-     * How a bean that the route files declare leaves the routes, when its declaration runs code.
+     * A bean that the route files declare, as {@link #bean(RegistryBean, boolean)} judges it.
      *
-     * @param init         what Camel runs of the bean as it binds it, as "has an initMethod (init)", or null: an init
-     *                     or a destroy method, or the post processing of its annotations
-     * @param context      what gives the CamelContext to the code that makes the bean (a parameter of the method, a
-     *                     call in its body), as written, or null
-     * @param file         what gives the CamelContext to code anywhere in the Java file that declares the bean, as
-     *                     {@link #fileContext(String)} reads it, or null: the declaration may call that code, through a
-     *                     helper method or a class of the file, which verify does not follow
-     * @param parameters   the parameters of the method that makes the bean, as written, or null when it has none: Camel
-     *                     fills them from the registry, and one whose type the CamelContext has, such as
-     *                     {@code Object}, with the CamelContext; the XML DSL gives the arguments of a factory method
-     * @param typeVariable a parameter of the method whose type is a type variable, as written, or null: Camel gives it
-     *                     what its erasure takes, the CamelContext for {@code Object}
-     * @see                #bean(String, String, String, String, String, Imports, boolean)
+     * @param java        the bean as {@link BeanReader#readJavaBeans(String)} reads it: its name, where it is declared,
+     *                    the class its declaration shows ({@code return new X(...)}, the type of a bean of the XML DSL
+     *                    that its constructor makes) or null, its declared type, and what its declaration runs: what
+     *                    Camel runs of it as it binds it (an init or a destroy method, the post processing of its
+     *                    annotations; for the XML DSL, a factory given arguments), what gives the CamelContext to the
+     *                    code that makes it, the parameters of the method that makes it, which Camel fills from the
+     *                    registry, and one whose type is a type variable, whose erasure may be {@code Object}
+     * @param why         why the declaration does not show the class, when it is known (a builder of the XML DSL), or
+     *                    null
+     * @param imports     the imports of its source
+     * @param fileContext what gives the CamelContext to code anywhere in the Java file that declares the bean, as
+     *                    {@link #fileContext(String)} reads it, or null: the declaration may call that code, through a
+     *                    helper method or a class of the file, which verify does not follow
      */
-    public Verdict bean(
-            String name, String from, String created, String declared, String why, Imports imports, boolean named,
-            String init, String context, String file, String parameters, String typeVariable) {
-        String bean = "bean " + name + ", from " + from;
+    public record RegistryBean(BeanReader.JavaBean java, String why, Imports imports, String fileContext) {
+    }
+
+    /**
+     * How a bean that the route files declare leaves the routes, with what its declaration runs.
+     *
+     * @param b     the bean
+     * @param named whether a step of the routes names the bean, such as {@code bean("audit")}
+     * @see         #bean(String, String, String, String, String, Imports, boolean)
+     */
+    public Verdict bean(RegistryBean b, boolean named) {
+        String name = b.java().bean().name();
+        String created = b.java().created();
+        String declared = b.java().declared();
+        Imports imports = b.imports();
+        BeanReader.Code code = b.java().code();
+        String context = code.context();
+        String typeVariable = code.typeVariable();
+        String parameters = code.parameters();
+        String init = code.init();
+        String file = b.fileContext();
+        String why = b.why();
+        String bean = "bean " + name + ", from " + b.java().bean().source();
         Judged byDeclared = declared == null ? null : judge(declared, imports, 0, true);
         Judged byClass = created == null ? null : judge(created, imports, 0, true);
         // a type of the list acts on every route, whether a step names the bean or not
@@ -791,13 +813,17 @@ public final class RegistryBeans {
             }
             return worst;
         }
+        Set<String> onDemand = onDemand(raw, imports);
         for (String candidate : candidates(raw, imports)) {
             Known known = lookup.find(candidate);
-            if (known != null) {
-                return judge(known);
-            }
-            if (candidate.indexOf('.') >= 0 && RepositoryClasses.find(candidate).isPresent()) {
-                return new Judged(SAFE, null, false);
+            Judged judged = known != null ? judge(known)
+                    : candidate.indexOf('.') >= 0 && RepositoryClasses.find(candidate).isPresent()
+                            ? new Judged(SAFE, null, false)
+                    : null;
+            if (judged != null) {
+                // as for a class of the files given (own), a class that only an import on demand gives is not sure:
+                // a class of the same package that is not given would be taken first
+                return judged.rank() == SAFE && onDemand.contains(candidate) ? new Judged(UNKNOWN, null, false) : judged;
             }
         }
         if (raw.indexOf('.') < 0 && RepositoryClasses.find(raw).isPresent()) {
@@ -904,6 +930,18 @@ public final class RegistryBeans {
             names.add("java.lang." + raw);
         }
         return names;
+    }
+
+    /** The full names of {@link #candidates(String, Imports)} that only an import on demand gives. */
+    private static Set<String> onDemand(String raw, Imports imports) {
+        if (raw.indexOf('.') >= 0 || imports.single().containsKey(raw)) {
+            return Set.of();
+        }
+        List<String> names = new ArrayList<>();
+        for (String wildcard : imports.wildcards()) {
+            nested(wildcard + "." + raw, names);
+        }
+        return new HashSet<>(names);
     }
 
     /**
