@@ -1158,7 +1158,6 @@ expanded and no file or URL is read, whoever sent the message. `isValidXml` retu
 and `compact`, `stripXmlComments` and `stripXmlNamespaces` return it as-is.
 
 
-[[_input_source]]
 ==== Input source
 
 The `jq`, `jsonpath`, `simpleJsonpath` and `xpath` functions use the message body by default.
@@ -1166,14 +1165,14 @@ To use another source, put it first, then a comma, then the expression:
 
 [width="100%",cols="40%,60%",options="header",]
 |====
-|Input |The JSON or XML document is taken from
+|Input |Source of the JSON or XML document
 |`header:name` |The message header with the given name.
 |`exchangeProperty:name` or `property:name` |The exchange property with the given name.
 |`variable:name` |The variable with the given name.
 |====
 
-For example, `${jsonpath(header:order, '$.id')}` reads the `id` from the JSON in the `order` header,
-and `${jq(variable:place, '.iso')}` reads the `iso` field from the JSON in the `place` variable.
+For example, `${jsonpath(header:order, '$.id')}` reads the `id` from the JSON in the `order` header.
+`${jq(variable:place, '.iso')}` reads the `iso` field from the JSON in the `place` variable.
 The expression after the comma can be in single or double quotes, or without quotes.
 
 There is no `body` input: to use the message body, leave out the input, as in `${jsonpath($.id)}`.
