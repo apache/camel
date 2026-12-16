@@ -527,7 +527,8 @@ public interface ODataEndpointBuilderFactory {
         /**
          * The key of the entity for READ_ENTRY, UPDATE and DELETE, appended to
          * the endpoint URI in parentheses, such as 101 or 'ABC-123'. The value
-         * is used as it is, so a string key needs its quotes.
+         * is used as it is, so a string key needs its quotes; only a ? or # in
+         * it is percent-encoded.
          * 
          * The option is a: {@code String} type.
          * 

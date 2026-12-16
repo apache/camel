@@ -111,7 +111,8 @@ public class ODataProducer extends DefaultProducer {
         httpExchange.getMessage().removeHeader(Exchange.HTTP_PATH);
         httpExchange.getMessage().removeHeader(Exchange.HTTP_QUERY);
         httpExchange.getMessage().removeHeader(Exchange.HTTP_RAW_QUERY);
-        httpExchange.getMessage().removeHeader("CamelRestHttpUri");
+        httpExchange.getMessage().removeHeader(Exchange.REST_HTTP_URI);
+        httpExchange.getMessage().removeHeader(Exchange.REST_HTTP_QUERY);
 
         // Sanitize internal OData control headers before delegation
         httpExchange.getMessage().removeHeader(ODataConstants.OPERATION);
@@ -281,13 +282,12 @@ public class ODataProducer extends DefaultProducer {
                 || operation == ODataOperation.UPDATE
                 || operation == ODataOperation.DELETE) && key != null && !key.isBlank()) {
 
-            if (key.startsWith("(")) {
-                base = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
-                base += key;
-            } else {
-                base = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
-                base += "(" + key + ")";
-            }
+            // A raw ? or # ends the path and would move the rest of the key into the query or the fragment. In a URI a
+            // key carries them percent-encoded, so encode those two and keep the rest of the value as it is: the HTTP
+            // producer encodes the other unsafe characters.
+            String predicate = key.replace("?", "%3F").replace("#", "%23");
+            base = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+            base += predicate.startsWith("(") ? predicate : "(" + predicate + ")";
         }
 
         Map<String, Object> params = new LinkedHashMap<>(endpoint.getOdataQueryParams());
@@ -338,11 +338,13 @@ public class ODataProducer extends DefaultProducer {
         return appendQueryParameters(base, params);
     }
 
-    private String appendQueryParameters(String uri, Map<String, Object> params) throws Exception {
+    private String appendQueryParameters(String uri, Map<String, Object> params) {
         if (params.isEmpty()) {
             return uri;
         }
 
-        return URISupport.appendParametersToURI(uri, params);
+        // The endpoint URI holds no query (its parameters are in params), so the query is only appended. Parsing the
+        // URI again would decode the percent-encoded characters of the key in the path.
+        return uri + "?" + URISupport.createQueryString(params);
     }
 }
