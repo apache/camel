@@ -55,13 +55,15 @@ public class StringDataTypeTransformer extends Transformer {
         Object originalCharset = exchange.getProperty(ExchangePropertyKey.CHARSET_NAME);
         exchange.setProperty(ExchangePropertyKey.CHARSET_NAME, StandardCharsets.UTF_8.name());
 
-        DELEGATE.transform(message, from, to);
-
-        // Restore: null removes the property; any other value restores the original.
-        if (originalCharset == null) {
-            exchange.removeProperty(ExchangePropertyKey.CHARSET_NAME);
-        } else {
-            exchange.setProperty(ExchangePropertyKey.CHARSET_NAME, originalCharset);
+        try {
+            DELEGATE.transform(message, from, to);
+        } finally {
+            // Restore: null removes the property; any other value restores the original.
+            if (originalCharset == null) {
+                exchange.removeProperty(ExchangePropertyKey.CHARSET_NAME);
+            } else {
+                exchange.setProperty(ExchangePropertyKey.CHARSET_NAME, originalCharset);
+            }
         }
 
         message.setHeader(Exchange.CONTENT_TYPE, "text/plain");

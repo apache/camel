@@ -129,7 +129,10 @@ public class DefaultHeaderFilterStrategy implements HeaderFilterStrategy {
         if (value != null) {
             Set<String> set = new HashSet<>();
             for (String s : value.split(",")) {
-                set.add(s.trim());
+                String trimmed = s.trim();
+                if (!trimmed.isEmpty()) {
+                    set.add(trimmed);
+                }
             }
             this.outFilter = set;
         }
@@ -209,7 +212,10 @@ public class DefaultHeaderFilterStrategy implements HeaderFilterStrategy {
         if (value != null) {
             Set<String> set = new HashSet<>();
             for (String s : value.split(",")) {
-                set.add(s.trim());
+                String trimmed = s.trim();
+                if (!trimmed.isEmpty()) {
+                    set.add(trimmed);
+                }
             }
             this.inFilter = set;
         }

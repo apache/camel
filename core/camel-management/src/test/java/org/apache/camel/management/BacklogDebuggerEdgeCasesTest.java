@@ -180,16 +180,16 @@ public class BacklogDebuggerEdgeCasesTest extends ManagementTestSupport {
         debugger.stepBreakpoint("throwStep");
 
         // wait for the completed (end) step after the exception
-        await().atMost(5, TimeUnit.SECONDS).until(() -> debugger.getSuspendedBreakpointNodeIds().isEmpty()
-                || debugger.getSuspendedBreakpointNodeIds().stream().anyMatch(id -> !id.equals("throwStep")));
-        if (!debugger.getSuspendedBreakpointNodeIds().isEmpty()) {
-            String nodeId = debugger.getSuspendedBreakpointNodeIds().iterator().next();
-            var msg = debugger.getSuspendedBreakpointMessage(nodeId);
-            // with includeException=false, the exception must NOT be captured even when the route throws
-            assertNotNull(msg);
-            assertNull(msg.getExceptionAsXml(), "Exception should not be captured when includeException is false");
-            debugger.resumeAll();
-        }
+        await().atMost(5, TimeUnit.SECONDS)
+                .until(() -> debugger.getSuspendedBreakpointNodeIds().stream().anyMatch(id -> !id.equals("throwStep")));
+        String nodeId = debugger.getSuspendedBreakpointNodeIds().stream()
+                .filter(id -> !id.equals("throwStep")).findFirst()
+                .orElseThrow(() -> new AssertionError("Expected a suspended end-step after the throw"));
+        var msg = debugger.getSuspendedBreakpointMessage(nodeId);
+        // with includeException=false, the exception must NOT be captured even when the route throws
+        assertNotNull(msg);
+        assertNull(msg.getExceptionAsXml(), "Exception should not be captured when includeException is false");
+        debugger.resumeAll();
     }
 
     @Test
@@ -203,16 +203,16 @@ public class BacklogDebuggerEdgeCasesTest extends ManagementTestSupport {
         debugger.stepBreakpoint("throwStep");
 
         // wait for the completed (end) step after the exception
-        await().atMost(5, TimeUnit.SECONDS).until(() -> debugger.getSuspendedBreakpointNodeIds().isEmpty()
-                || debugger.getSuspendedBreakpointNodeIds().stream().anyMatch(id -> !id.equals("throwStep")));
-        if (!debugger.getSuspendedBreakpointNodeIds().isEmpty()) {
-            String nodeId = debugger.getSuspendedBreakpointNodeIds().iterator().next();
-            var msg = debugger.getSuspendedBreakpointMessage(nodeId);
-            // with includeException=true, the exception MUST be captured
-            assertNotNull(msg);
-            assertNotNull(msg.getExceptionAsXml(), "Exception should be captured when includeException is true");
-            debugger.resumeAll();
-        }
+        await().atMost(5, TimeUnit.SECONDS)
+                .until(() -> debugger.getSuspendedBreakpointNodeIds().stream().anyMatch(id -> !id.equals("throwStep")));
+        String nodeId = debugger.getSuspendedBreakpointNodeIds().stream()
+                .filter(id -> !id.equals("throwStep")).findFirst()
+                .orElseThrow(() -> new AssertionError("Expected a suspended end-step after the throw"));
+        var msg = debugger.getSuspendedBreakpointMessage(nodeId);
+        // with includeException=true, the exception MUST be captured
+        assertNotNull(msg);
+        assertNotNull(msg.getExceptionAsXml(), "Exception should be captured when includeException is true");
+        debugger.resumeAll();
     }
 
     @Override
