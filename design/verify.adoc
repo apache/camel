@@ -506,13 +506,16 @@ the files given leaves the routes checked only when its code cannot get the `Cam
 names) uses no `CamelContext`, template, registry, route, endpoint or component, and has no bean injected. The method
 that makes a bean must not take the `CamelContext` either, and as it may call a helper method of the route builder or a
 class of its file, which `verify` does not follow, no code of that Java file may use the `CamelContext` (a word scan of
-the file, outside comments, strings and imports, for the `CamelContext`, `getContext()`, a template, the registry,
-`Main`, an `...Aware` interface or `@BeanInject`, or code that makes a consumer or a producer of an endpoint, such as
+the file, outside comments, strings and imports, for the `CamelContext`, `getContext()`, a type of the `CamelContext`
+such as `Model` or `AutoCloseable`, a template, the registry, `Main`, an `...Aware` interface, an injection annotation
+such as `@Inject` or `@Autowired` on any member, as a field of the route builder may get the `CamelContext` that way,
+or code that makes a consumer or a producer of an endpoint, such as
 `endpoint(...)` or `createConsumer`). A route builder that calls `getContext()` in `configure()` is a limit already, so
 this costs little more; `endpoint(...)` given to `from` or `to` is not told apart and blocks too. Camel fills the
 parameters of a bean method: one whose type the `CamelContext`, its registry or its type converter has (`Object`
 included) with them, and one of another type with the bean of the registry of that type. So a bean method with a
-parameter of such a type, a type variable or `@BeanInject` is a limit, and so is an XML DSL factory method given
+parameter of such a type, a type variable of the method or its class (read from its declaration, whatever its bound),
+a class of Camel that is `CamelContextAware`, or `@BeanInject` is a limit, and so is an XML DSL factory method given
 arguments. A class of Camel on the class path may be `CamelContextAware`
 (the repositories are), as it runs only the code of Camel. A bean with an init or destroy method, or `beanPostProcess`,
 is a limit unless its class is known as above. A class with a `@Consume`, `@Produce` or `@EndpointInject` member is a

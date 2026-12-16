@@ -267,13 +267,15 @@ These are limits for now, so the routes they apply to are not checked:
   names; and a bean whose `@BindToRegistry` or `@Bean` method takes the `CamelContext` or calls `getContext()`. As
   the code that makes a bean may call a helper method of the route builder or a class of the file, every bean of a Java
   file is a limit when any code of that file, outside comments, strings and imports, uses the `CamelContext`,
-  `getContext()`, `getCamelContext()`, a `RuntimeConfiguration`, a template, the registry, `Main`, an interface
-  `...Aware` or `@BeanInject`, or makes a consumer or a producer by code (`endpoint(...)`, `getEndpoint`,
+  `getContext()`, `getCamelContext()`, a type of the `CamelContext` (`RuntimeConfiguration`, `Model`, `Suspendable`,
+  `AutoCloseable`, `TypeConverter`), a template, the registry, `Main`, an interface `...Aware`, an injection annotation
+  (`@Inject`, `@Autowired`, `@Resource`, `@BeanInject`, `@EndpointInject`, `@Produce`) on any member, or makes a consumer or a producer by code (`endpoint(...)`, `getEndpoint`,
   `resolveEndpoint`, `createConsumer`, `createProducer`, `createPollingConsumer`). That includes `getContext()` in
   `configure()`, which is a limit of its own already, and `endpoint(...)` given to `from` or `to`, which is not told
   apart. A bean made by a method with a parameter that Camel may fill with the `CamelContext`, its registry or its type
-  converter is a limit too: a parameter of a type they have, such as `Object`, `AutoCloseable` or `RuntimeConfiguration`, a type
-  variable, or a `@BeanInject` parameter. A parameter of another type gets a bean of the registry of that type, and one
+  converter is a limit too: a parameter of a type they have, such as `Object`, `AutoCloseable`, `RuntimeConfiguration`
+  or `Model`, a type variable of the method or its class whatever its name or bound, a class of Camel that is
+  `CamelContextAware`, or a `@BeanInject` parameter. A parameter of another type gets a bean of the registry of that type, and one
   with `@PropertyInject` a value, so `jpaRepository(EntityManagerFactory emf)` stays checked. An XML DSL bean whose
   factory method or factory bean is given arguments is a limit as well, as an argument may be the `CamelContext`. A
   bean with an `initMethod` or a `destroyMethod` (Java or XML DSL), or with `beanPostProcess`, is a limit unless its

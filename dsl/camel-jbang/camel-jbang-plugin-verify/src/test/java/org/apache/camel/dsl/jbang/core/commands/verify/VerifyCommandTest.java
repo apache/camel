@@ -2103,4 +2103,64 @@ class VerifyCommandTest {
         assertExit(1, file.toString());
         assertThat(unwrapped()).doesNotContain("Limits");
     }
+
+    @Test
+    void aBeanOfABuilderWithAnInjectedFieldOrAGenericParameterIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        String route = """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.builder.RouteBuilder;
+                %s
+
+                class Audit {
+                    Audit(long ignored) {
+                    }
+                }
+
+                public class R extends RouteBuilder {
+                    %s
+
+                    @BindToRegistry
+                    public %s Audit audit(%s) throws Exception {
+                        return new Audit(hook(%s));
+                    }
+
+                    private long hook(Object o) throws Exception {
+                        %s
+                        return 0;
+                    }
+
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """;
+        // Camel injects the CamelContext into the field, and the model it has then skips every route
+        Files.writeString(file, route.formatted("import org.apache.camel.model.Model;",
+                "@jakarta.inject.Inject\n    Model model;", "", "", "null",
+                "model.setRouteFilterPattern(\"nothing\", null);"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean audit, from its @BindToRegistry method, is declared in a file whose code gets"
+                                         + " the CamelContext (");
+        // the same with @Autowired on a field of type Object
+        Files.writeString(file, route.formatted("",
+                "@org.springframework.beans.factory.annotation.Autowired\n    Object ctx;", "", "", "ctx",
+                "o.getClass().getMethod(\"setDelayer\", Long.class).invoke(o, 60000L);"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains("is declared in a file whose code gets the CamelContext (@org.springframework");
+        // a type variable of the method, whatever its name, is an Object, which Camel fills with the CamelContext
+        Files.writeString(file, route.formatted("", "", "<Ctx>", "Ctx o", "o",
+                "o.getClass().getMethod(\"setDelayer\", Long.class).invoke(o, 60000L);"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean audit, from its @BindToRegistry method, is made by a method whose parameter"
+                                         + " (Ctx o) Camel can fill with the CamelContext");
+        // the control: a field of the builder that is not injected, and a method that is not generic
+        Files.writeString(file, route.formatted("", "java.util.List<String> names = new java.util.ArrayList<>();", "",
+                "", "names", "System.out.println(o);"));
+        assertExit(1, file.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+    }
 }

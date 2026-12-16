@@ -403,46 +403,52 @@ class RegistryBeansTest {
         Imports imports = RegistryBeans.imports(source);
         String init = "has an initMethod (init) that Camel runs as it binds it";
         // a class that verify cannot read, or no class at all
-        assertThat(registry.bean("audit", SOURCE, "com.acme.Hook", "Object", null, imports, true, init, null, null, null))
+        assertThat(registry.bean("audit", SOURCE, "com.acme.Hook", "Object", null, imports, true, init, null, null, null, null))
                 .isEqualTo(new Verdict(
                         "bean audit, from its @BindToRegistry method, has an initMethod (init) that Camel runs as it"
                                        + " binds it, and is of a class that verify cannot read (Hook): " + REACHES,
                         null));
         assertThat(registry.bean("audit", "its bean element", null, "java.lang.Object", "it is made by its builderClass",
-                Imports.NONE, true, init, null, null, null).rule())
+                Imports.NONE, true, init, null, null, null, null).rule())
                 .startsWith("bean audit, from its bean element, has an initMethod (init) that Camel runs as it binds it,"
                             + " and gives no class that verify can read (it is made by its builderClass): ");
         // code that makes the bean with the CamelContext, whatever the class
-        assertThat(registry.bean("audit", SOURCE, "Plain", "Object", null, imports, true, null, "CamelContext", null, null))
+        assertThat(
+                registry.bean("audit", SOURCE, "Plain", "Object", null, imports, true, null, "CamelContext", null, null, null))
                 .isEqualTo(new Verdict(
                         "bean audit, from its @BindToRegistry method, is made by code that gets the CamelContext"
                                        + " (CamelContext): " + REACHES,
                         null));
         // a parameter that Camel fills with the CamelContext: an Object, a type variable, or any bean by its name
         assertThat(registry.bean("audit", SOURCE, "Plain", "Object", null, imports, true, null, null, null,
-                "String name, Object o"))
+                "String name, Object o", null))
                 .isEqualTo(new Verdict(
                         "bean audit, from its @BindToRegistry method, is made by a method whose parameter (Object o)"
                                        + " Camel can fill with the CamelContext, its registry or its type converter: "
                                        + REACHES,
                         null));
-        for (String parameters : List.of("T value", "final java.lang.Object o", "@BeanInject(audit) Plain p")) {
+        for (String parameters : List.of(
+                "final java.lang.Object o", "@BeanInject(audit) Plain p", "AutoCloseable c",
+                "org.apache.camel.model.Model m", "org.apache.camel.throttling.ThrottlingInflightRoutePolicy p")) {
             assertThat(registry.bean("audit", SOURCE, "Plain", "Object", null, imports, false, null, null, null,
-                    parameters).rule()).as(parameters).contains("is made by a method whose parameter");
+                    parameters, null).rule()).as(parameters).contains("is made by a method whose parameter");
         }
+        // a parameter whose type is a type variable, whatever its name or bound
+        assertThat(registry.bean("audit", SOURCE, "Plain", "Object", null, imports, false, null, null, null,
+                "Ctx context", "Ctx context").rule()).contains("is made by a method whose parameter (Ctx context)");
         // a bean of the registry of another type, or a value of the configuration
         for (String parameters : List.of(
                 "jakarta.persistence.EntityManagerFactory emf", "java.util.List<Object> all", "Object[] all",
                 "@PropertyInject(timeout) Object timeout", "int n")) {
             assertThat(registry.bean("audit", SOURCE, "Plain", "Object", null, imports, false, null, null, null,
-                    parameters)).as(parameters).isEqualTo(new Verdict(null, null));
+                    parameters, null)).as(parameters).isEqualTo(new Verdict(null, null));
         }
         // a class of the files whose code cannot get the CamelContext, or a class of the class path
-        assertThat(registry.bean("audit", SOURCE, "Plain", "Object", null, imports, false, init, null, null, null))
+        assertThat(registry.bean("audit", SOURCE, "Plain", "Object", null, imports, false, init, null, null, null, null))
                 .isEqualTo(new Verdict(null, null));
         assertThat(registry.bean("audit", "its bean element", "java.util.concurrent.atomic.AtomicLong",
                 "java.util.concurrent.atomic.AtomicLong", null, Imports.NONE, false,
-                "has an initMethod (incrementAndGet) that Camel runs as it binds it", null, null, null))
+                "has an initMethod (incrementAndGet) that Camel runs as it binds it", null, null, null, null))
                 .isEqualTo(new Verdict(null, null));
     }
 
@@ -590,18 +596,30 @@ class RegistryBeansTest {
                     public Audit object(Object o, java.util.List<String> names) {
                         return new Audit();
                     }
+
+                    @BindToRegistry
+                    public <Ctx> Audit generic(@Named("x") final Ctx context, Ctx[] all) {
+                        return new Audit();
+                    }
+
+                    @BindToRegistry
+                    public <T extends AutoCloseable & Runnable> Audit bounded(T value) {
+                        return new Audit();
+                    }
                 }
                 """;
         assertThat(BeanReader.readJavaCode(source)).containsExactly(
                 new BeanReader.Code(
                         "audit", "has an initMethod (init) that Camel runs as it binds it, has beanPostProcess, so Camel"
                                  + " runs the annotations of its class, such as @BeanInject or @Consume, as it binds it",
-                        null, null),
-                new BeanReader.Code("made", null, "CamelContext", "CamelContext context"),
-                new BeanReader.Code("field", null, "getContext", null),
-                new BeanReader.Code("plain", null, null, null),
-                new BeanReader.Code("spring", "has a destroyMethod (close) that Camel runs as it stops", null, null),
-                new BeanReader.Code("object", null, null, "Object o, java.util.List<String> names"));
+                        null, null, null),
+                new BeanReader.Code("made", null, "CamelContext", "CamelContext context", null),
+                new BeanReader.Code("field", null, "getContext", null, null),
+                new BeanReader.Code("plain", null, null, null, null),
+                new BeanReader.Code("spring", "has a destroyMethod (close) that Camel runs as it stops", null, null, null),
+                new BeanReader.Code("object", null, null, "Object o, java.util.List<String> names", null),
+                new BeanReader.Code("generic", null, null, "@Named ( x ) final Ctx context, Ctx [ ] all", "Ctx context"),
+                new BeanReader.Code("bounded", null, null, "T value", "T value"));
     }
 
     @Test
@@ -638,14 +656,15 @@ class RegistryBeansTest {
                 .isNull();
         registry.add(helper);
         Imports imports = RegistryBeans.imports(helper);
-        assertThat(registry.bean("audit", SOURCE, "Audit", "Audit", null, imports, false, null, null, "getContext", null))
+        assertThat(registry.bean("audit", SOURCE, "Audit", "Audit", null, imports, false, null, null, "getContext", null, null))
                 .isEqualTo(new Verdict(
                         "bean audit, from its @BindToRegistry method, is declared in a file whose code gets the"
                                        + " CamelContext (getContext), and verify does not follow the calls of the code that makes"
                                        + " the bean: " + REACHES,
                         null));
         // a type of the list says more
-        assertThat(registry.bean("audit", SOURCE, null, INTERCEPT, null, imports, false, null, null, "getContext", null).rule())
+        assertThat(registry.bean("audit", SOURCE, null, INTERCEPT, null, imports, false, null, null, "getContext", null, null)
+                .rule())
                 .contains("is an InterceptStrategy");
         assertThat(registry.bean("audit", SOURCE, "Audit", "Audit", null, imports, false)).isEqualTo(new Verdict(null, null));
     }

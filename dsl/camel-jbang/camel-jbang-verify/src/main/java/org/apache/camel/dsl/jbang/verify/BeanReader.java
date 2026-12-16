@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.verify;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -215,16 +216,18 @@ public final class BeanReader {
     /**
      * What the declaration of a bean runs as Camel binds it, read by {@link #readJavaCode(String)}.
      *
-     * @param name       the name the bean is bound with
-     * @param init       what Camel runs of the bean as it binds or stops it, as "has an initMethod (init) that Camel
-     *                   runs as it binds it", or null
-     * @param context    what gives the CamelContext to the code of the declaration (a parameter of the method, a call
-     *                   in its body or in the initializer of the field), as written, or null
-     * @param parameters the parameters of the method that makes the bean, as written, or null when it has none or the
-     *                   bean is a field: Camel fills them from the registry, and a parameter of a type that the
-     *                   CamelContext has, such as {@code Object}, with the CamelContext
+     * @param name         the name the bean is bound with
+     * @param init         what Camel runs of the bean as it binds or stops it, as "has an initMethod (init) that Camel
+     *                     runs as it binds it", or null
+     * @param context      what gives the CamelContext to the code of the declaration (a parameter of the method, a call
+     *                     in its body or in the initializer of the field), as written, or null
+     * @param parameters   the parameters of the method that makes the bean, as written, or null when it has none or the
+     *                     bean is a field: Camel fills them from the registry, and a parameter of a type that the
+     *                     CamelContext has, such as {@code Object}, with the CamelContext
+     * @param typeVariable the first parameter of the method whose type is a type variable, of the method or of a class
+     *                     of the source, as written, or null: its erasure may be {@code Object}
      */
-    public record Code(String name, String init, String context, String parameters) {
+    public record Code(String name, String init, String context, String parameters, String typeVariable) {
     }
 
     /**
@@ -413,6 +416,9 @@ public final class BeanReader {
         private List<Token> memberCode = List.of();
         /** The parameters of the method being declared, or empty. */
         private List<Token> memberParameters = List.of();
+        /** The type variables of the classes of the source, and of the method being declared. */
+        private final Set<String> classTypeVariables = new HashSet<>();
+        private final Set<String> methodTypeVariables = new HashSet<>();
         /** Which type each bean gets. */
         private final Mode mode;
 
@@ -439,6 +445,10 @@ public final class BeanReader {
                 } else if (t.kind() == Kind.IDENT && TYPE_KEYWORDS.contains(t.text())) {
                     // annotations of a type, not of a member
                     pending.clear();
+                    if (at(i + 1).kind() == Kind.IDENT && at(i + 2).is("<")) {
+                        // the type variables of a class, which a method of it may take a parameter of
+                        typeVariables(i + 2, classTypeVariables);
+                    }
                     i++;
                 } else if (!pending.isEmpty() && (t.kind() == Kind.IDENT || t.is("<"))) {
                     i = member(i, List.copyOf(pending));
@@ -532,8 +542,10 @@ public final class BeanReader {
          * body of a method, so that what is in the body is scanned as well.
          */
         private int member(int i, List<Annotation> annotations) {
+            methodTypeVariables.clear();
             if (at(i).is("<")) {
                 // the type parameters of a generic method
+                typeVariables(i, methodTypeVariables);
                 i = matching(i, "<", ">") + 1;
             }
             if (at(i).kind() != Kind.IDENT) {
@@ -857,7 +869,9 @@ public final class BeanReader {
             }
             for (String name : names) {
                 beans.add(new DeclaredBean(name, resolved, source));
-                code.add(new Code(name, init, context, parameters.isEmpty() ? null : parameters.toString()));
+                code.add(new Code(
+                        name, init, context, parameters.isEmpty() ? null : parameters.toString(),
+                        typeVariableParameter()));
             }
         }
 
@@ -910,6 +924,61 @@ public final class BeanReader {
                 }
             }
             return false;
+        }
+
+        /** Adds the names of the type parameters that start with the {@code <} at {@code i}. */
+        private void typeVariables(int i, Set<String> names) {
+            int close = matching(i, "<", ">");
+            int depth = 0;
+            for (int j = i; j < close; j++) {
+                if (at(j).is("<")) {
+                    depth++;
+                } else if (at(j).is(">")) {
+                    depth--;
+                } else if (depth == 1 && at(j).kind() == Kind.IDENT && (at(j - 1).is("<") || at(j - 1).is(","))) {
+                    names.add(at(j).text());
+                }
+            }
+        }
+
+        /**
+         * The first parameter whose type is a type variable of the method or of a class of the source, as written, or
+         * null: Camel gives such a parameter, whatever its bound, what its erasure takes, which may be the
+         * CamelContext.
+         */
+        private String typeVariableParameter() {
+            if (memberParameters.isEmpty()) {
+                return null;
+            }
+            for (List<Token> part : split(memberParameters)) {
+                int j = 0;
+                while (j < part.size()) {
+                    if (part.get(j).is("@")) {
+                        j += 2;
+                        while (j + 1 < part.size() && part.get(j).is(".")) {
+                            j += 2;
+                        }
+                        if (j < part.size() && part.get(j).is("(")) {
+                            j = matching(part, j, "(", ")") + 1;
+                        }
+                    } else if (part.get(j).isWord("final")) {
+                        j++;
+                    } else {
+                        break;
+                    }
+                }
+                if (j < part.size() && part.get(j).kind() == Kind.IDENT
+                        && (methodTypeVariables.contains(part.get(j).text())
+                                || classTypeVariables.contains(part.get(j).text()))
+                        && (j + 1 >= part.size() || part.get(j + 1).kind() == Kind.IDENT)) {
+                    StringBuilder text = new StringBuilder();
+                    for (Token t : part.subList(j, part.size())) {
+                        text.append(text.isEmpty() ? "" : " ").append(t.text());
+                    }
+                    return text.toString();
+                }
+            }
+            return null;
         }
 
         private static Annotation find(List<Annotation> annotations, String name) {
