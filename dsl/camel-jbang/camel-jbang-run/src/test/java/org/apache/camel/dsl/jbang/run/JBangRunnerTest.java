@@ -198,6 +198,21 @@ class JBangRunnerTest {
     }
 
     @Test
+    void thePropertiesFileIsGivenAsAUri() throws Exception {
+        // on Windows the run failed, as /C:/ is not a path (CAMEL-28411)
+        Path file = Files.writeString(dir.resolve("my.properties"), "greeting=hi\n");
+        RunRequest request = request();
+        request.propertiesFiles = file.toUri().toString();
+
+        assertThat(new ProjectRunner(context).configure(request).getExitCode()).as(printer.getOutput()).isZero();
+
+        Properties settings = new Properties();
+        RuntimeUtil.loadProperties(settings, request.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE));
+        assertThat(settings.getProperty("camel.component.properties.location"))
+                .isEqualTo("file:" + file.toString().replace('\\', '/'));
+    }
+
+    @Test
     void thePropertiesFileIsGivenWithAnAbsolutePath() throws Exception {
         // on Windows the run failed, as the path was added to the current directory (CAMEL-28392)
         Path file = Files.writeString(dir.resolve("my.properties"), "greeting=Hi\n");

@@ -865,7 +865,8 @@ public class RunPipeline {
             StringBuilder locations = new StringBuilder();
             for (String file : names) {
                 if (file.startsWith("file:/")) {
-                    file = PathUtils.withoutFilePrefix(file);
+                    String path = PathUtils.withoutFilePrefix(file);
+                    file = path.startsWith("file:") ? file : "file:" + path;
                 }
                 if (!file.startsWith("file:") && !file.startsWith("github:") && !file.startsWith("gist:")) {
                     if (!file.startsWith("/")) {
