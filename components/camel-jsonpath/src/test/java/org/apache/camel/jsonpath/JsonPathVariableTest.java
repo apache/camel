@@ -32,6 +32,12 @@ public class JsonPathVariableTest extends CamelTestSupport {
                         .setVariable("cars", constant("[\"Ford\", \"BMW\", \"Fiat\"]"))
                         .setBody(simple("${jsonpath(variable:cars , $.length())}"))
                         .to("mock:result");
+
+                from("direct:quoted")
+                        .setVariable("cars", constant("[\"Ford\", \"BMW\", \"Fiat\"]"))
+                        .setHeader("order", constant("{\"id\": \"ORD-1001\"}"))
+                        .setBody(simple("${jsonpath(variable:cars, '$.length()')} ${jsonpath(header:order, \"$.id\")}"))
+                        .to("mock:quoted");
             }
         };
     }
@@ -41,6 +47,15 @@ public class JsonPathVariableTest extends CamelTestSupport {
         getMockEndpoint("mock:result").expectedBodiesReceived(3);
 
         template.sendBody("direct:start", "{}");
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    public void testQuotedExpressionAfterInputSource() throws Exception {
+        getMockEndpoint("mock:quoted").expectedBodiesReceived("3 ORD-1001");
+
+        template.sendBody("direct:quoted", "{}");
 
         MockEndpoint.assertIsSatisfied(context);
     }

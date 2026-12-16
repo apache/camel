@@ -102,15 +102,8 @@ public final class QueryLanguageFunctionFactory implements SimpleLanguageFunctio
         }
         exp = StringHelper.removeLeadingAndEndingQuotes(exp);
         if (hasInputSource(exp)) {
-            String input = StringHelper.before(exp, ",");
-            exp = StringHelper.after(exp, ",");
-            if (input != null) {
-                input = input.trim();
-            }
-            if (exp != null) {
-                exp = exp.trim();
-            }
-            return ExpressionBuilder.singleInputLanguageExpression(name, exp, input);
+            String[] inputAndExp = splitInputSource(exp);
+            return ExpressionBuilder.singleInputLanguageExpression(name, inputAndExp[1], inputAndExp[0]);
         }
         return ExpressionBuilder.languageExpression(name, exp);
     }
@@ -123,14 +116,9 @@ public final class QueryLanguageFunctionFactory implements SimpleLanguageFunctio
         String input = null;
         exp = StringHelper.removeLeadingAndEndingQuotes(exp);
         if (hasInputSource(exp)) {
-            input = StringHelper.before(exp, ",");
-            exp = StringHelper.after(exp, ",");
-            if (input != null) {
-                input = input.trim();
-            }
-            if (exp != null) {
-                exp = exp.trim();
-            }
+            String[] inputAndExp = splitInputSource(exp);
+            input = inputAndExp[0];
+            exp = inputAndExp[1];
         }
         return MiscExpressionBuilder.simpleJsonPathExpression(input, exp);
     }
@@ -150,6 +138,22 @@ public final class QueryLanguageFunctionFactory implements SimpleLanguageFunctio
         public boolean matches(Exchange exchange) {
             return predicate.matches(exchange);
         }
+    }
+
+    /**
+     * Splits input,exp into the input source and the expression. The expression may be quoted, as in
+     * ${jsonpath(header:order, '$.id')}: the quotes are removed, as they are when there is no input source.
+     */
+    private static String[] splitInputSource(String text) {
+        String input = StringHelper.before(text, ",");
+        String exp = StringHelper.after(text, ",");
+        if (input != null) {
+            input = input.trim();
+        }
+        if (exp != null) {
+            exp = StringHelper.removeLeadingAndEndingQuotes(exp.trim());
+        }
+        return new String[] { input, exp };
     }
 
     private static boolean hasInputSource(String exp) {
